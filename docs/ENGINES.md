@@ -5,8 +5,8 @@ one-line status per engine and links here. Nothing below was changed in the move
 
 ## Current engines
 
-The working venv is **Python 3.11.9** (not 3.13, despite older comments
-elsewhere) — `funasr` and `editdistance` import fine in it. Engine-B
+Runs use PATH **Python 3.13.4** (no `.venv`; the 3.11.9 venv these notes were
+written on is gone). Engine-B
 candidates below are eval-gated, not environment-blocked.
 
 - **Engine A** (`faster_whisper`, active): `biodatlab/whisper-th-medium-combined`
@@ -16,7 +16,7 @@ candidates below are eval-gated, not environment-blocked.
   final timestamps. Convert the model per the comment in `requirements.txt`.
   `typhoon-whisper-turbo` was tried as a replacement (2026-07) and **reverted**
   — it regressed `cer_thai` to 0.1336 vs 0.1069 on the gold set despite its
-  published benchmark; see docs/IMPLEMENT_IMPROVEMENTS.md Phase 1.
+  published benchmark; see docs/archive/IMPLEMENT_IMPROVEMENTS.md Phase 1.
 - **Engine A alt** (`whisper_thai`): same checkpoint via HF `transformers` — kept
   as a fallback; per-chunk, word-level, much slower on 8 GB VRAM.
 - **Engine B active config: `passthrough`** (null) — single-engine fallback,
@@ -27,9 +27,9 @@ candidates below are eval-gated, not environment-blocked.
   and the 5-clip gold set now scores `switches=104` with a live baseline of
   `BER 0.8592` (hyp emits only 38 switch points, 10 matched) — a huge, real
   code-switch gap that Engine-B / LLM-reconciler A/B probes can finally be
-  judged against. See docs/IMPLEMENT_IMPROVEMENTS.md Phase 2 for history.
-- **`funasr`** (`FunAudioLLM/SenseVoiceSmall`): adapter registered, deps import
-  fine on this venv. **RETIRED as a Thai candidate (2026-07-16): the model
+  judged against. See docs/archive/IMPLEMENT_IMPROVEMENTS.md Phase 2 for history.
+- **`funasr`** (`FunAudioLLM/SenseVoiceSmall`): adapter code removed 2026-11-28
+  (git history keeps it). **RETIRED as a Thai candidate (2026-07-16): the model
   itself does not support Thai** — its README documents exactly five languages
   (zh/en/yue/ja/ko), and with `language="auto"` it misdetects Thai speech as
   Cantonese, decoding Chinese-script garbage throughout (confirmed via raw
@@ -43,8 +43,8 @@ candidates below are eval-gated, not environment-blocked.
   second hypothesis so cross-engine agreement would be a live confidence
   signal if activated. Probed 2026-07-16 — see TODO_LEDGER for the result.
 - **`typhoon_rt`**: SCB10X Typhoon ASR Real-time (FastConformer-Transducer,
-  ~115M) via NeMo — decorrelated Engine B candidate. Adapter built; NeMo
-  installed and verified clean on this 3.11.9 venv (`nemo_toolkit==2.7.3`) —
+  ~115M) via NeMo — decorrelated Engine B candidate. Adapter code removed 2026-11-28 (git history keeps it); NeMo
+  had installed clean on this 3.11.9 venv (`nemo_toolkit==2.7.3`) —
   the Py3.13 wheel risk originally logged doesn't apply here. **TRIED and
   REJECTED (2026-07-16):** regresses CER_thai and WER_latin vs baseline with
   only a marginal BER edge — worse than every other candidate on accuracy.

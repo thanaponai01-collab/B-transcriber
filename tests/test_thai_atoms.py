@@ -1,4 +1,4 @@
-"""transcribe/thai/atoms.py — HANDOFF_THAI_BREAK_ATOMS.md Phase 1.
+"""transcribe/thai/atoms.py — docs/archive/HANDOFF_THAI_BREAK_ATOMS.md Phase 1.
 
 Direct unit tests for the glue-atoms inversion (break-legality knowledge as
 data, not veto-at-break-time checks), plus the property test that makes the
@@ -17,7 +17,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from cutdeck.words import timed_tokens, words_from_pieces
+from transcribe.words import timed_tokens, words_from_pieces
 from transcribe.cues import CuePolicy, split_cues
 from transcribe.thai.atoms import default_lexicon, glue_atoms, snap_boundary_offsets
 
@@ -333,7 +333,7 @@ def test_unsplittable_terms_and_digit_glue_combine_when_both_active():
     rule (§7's numeral+unit protection) that also fires on '19' here — both
     rules just OR into the same glue_prev array, so the resulting atom can be
     bigger than the exception term alone. Over-gluing is the accepted safe
-    direction (HANDOFF_THAI_BREAK_ATOMS.md §2.4)."""
+    direction (docs/archive/HANDOFF_THAI_BREAK_ATOMS.md §2.4)."""
     lexicon = default_lexicon({"normalization": {"exception_lexicon": ["COVID-19"]}})
     atoms = _atoms_for("เขาเป็นCOVID-19ครับ", lexicon=lexicon)
     texts = [a[0] for a in atoms]
@@ -376,7 +376,7 @@ def test_atoms_never_change_text_concatenation_is_verbatim():
 # ── §2.3 item 4: CutDeck word-level rules keep seeing words, not atoms ─────
 
 def test_words_from_pieces_stays_word_level_not_atom_level():
-    """`words_from_pieces` (cutdeck/words.py) must not be rerouted through
+    """`words_from_pieces` (transcribe/words.py) must not be rerouted through
     glue_atoms — CutDeck's filler-excision rules operate on real words."""
     words = words_from_pieces(_char_pieces("เราทะเลาะกันเมื่อวาน"))
     texts = [w.text for w in words]
