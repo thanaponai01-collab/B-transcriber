@@ -1,0 +1,1275 @@
+[
+ {
+  "clip": "Short1.mp3",
+  "ref": [
+   {
+    "text": "ผู้หญิงคนนั้นโทรเข้ามา",
+    "script": "thai",
+    "start_ms": 0,
+    "end_ms": 1400
+   },
+   {
+    "text": "หนูกับแฟนหนู อยู่ในสถานะอะไร",
+    "script": "thai",
+    "start_ms": 1400,
+    "end_ms": 4140
+   },
+   {
+    "text": "หนูก็บอกว่า ก็เป็นเหมือนกัน",
+    "script": "thai",
+    "start_ms": 4760,
+    "end_ms": 6900
+   },
+   {
+    "text": "ฉันสามีภรรยา",
+    "script": "thai",
+    "start_ms": 6900,
+    "end_ms": 8160
+   },
+   {
+    "text": "เพิ่งมาอยู่ด้วยกัน ประมาณเกือบปีได้",
+    "script": "thai",
+    "start_ms": 8160,
+    "end_ms": 10480
+   },
+   {
+    "text": "เขาก็บอกสถานะเขาว่า ยี่สิบปีที่ผ่านมา",
+    "script": "thai",
+    "start_ms": 10480,
+    "end_ms": 13800
+   },
+   {
+    "text": "โอ้โห",
+    "script": "thai",
+    "start_ms": 13800,
+    "end_ms": 14660
+   },
+   {
+    "text": "แปลว่าเขาคบกันมา ยี่สิบปีอย่างนี้เหรอคะ",
+    "script": "thai",
+    "start_ms": 14660,
+    "end_ms": 17020
+   },
+   {
+    "text": "ค่ะ",
+    "script": "thai",
+    "start_ms": 17020,
+    "end_ms": 18260
+   },
+   {
+    "text": "โอ้โห",
+    "script": "thai",
+    "start_ms": 18260,
+    "end_ms": 18880
+   },
+   {
+    "text": "โดยที่หนูไม่รู้อะไรเลย",
+    "script": "thai",
+    "start_ms": 18880,
+    "end_ms": 20700
+   },
+   {
+    "text": "ไม่รู้เลย",
+    "script": "thai",
+    "start_ms": 20700,
+    "end_ms": 23080
+   },
+   {
+    "text": "คือปัญหาเนี้ย หนูแก้ไม่ได้หรอก",
+    "script": "thai",
+    "start_ms": 23080,
+    "end_ms": 25780
+   },
+   {
+    "text": "ตอนนี้มันเป็นเรื่อง ระหว่างเขากับผู้หญิงคนนั้น",
+    "script": "thai",
+    "start_ms": 25780,
+    "end_ms": 28220
+   },
+   {
+    "text": "ซึ่ง...",
+    "script": "thai",
+    "start_ms": 28220,
+    "end_ms": 28740
+   },
+   {
+    "text": "เขาต้องเป็นคนแก้ให้เรา",
+    "script": "thai",
+    "start_ms": 28740,
+    "end_ms": 30380
+   },
+   {
+    "text": "ซึ่งปฏิเสธไม่ได้หรอกว่า",
+    "script": "thai",
+    "start_ms": 30380,
+    "end_ms": 31320
+   },
+   {
+    "text": "แฟนลี่อ่ะ หลอกลี่แหละ",
+    "script": "thai",
+    "start_ms": 31320,
+    "end_ms": 32420
+   },
+   {
+    "text": "เลือกผิดก็เลือกใหม่ค่ะ น้องขา",
+    "script": "thai",
+    "start_ms": 32420,
+    "end_ms": 34080
+   },
+   {
+    "text": "จริงๆ ชีวิตของคนเรามีแค่นี้นะ",
+    "script": "thai",
+    "start_ms": 34080,
+    "end_ms": 35920
+   }
+  ],
+  "hyp": [
+   {
+    "idx": 0,
+    "text": "ผู้หญิงคนนั้นโทรเข้ามา",
+    "start_ms": 101,
+    "end_ms": 1470,
+    "script": "thai",
+    "confidence": 0.9733944847470238,
+    "source_engine": "a"
+   },
+   {
+    "idx": 1,
+    "text": "หนูกับแฟนหนูอยู่ในสถานะอะไร อ๋อ",
+    "start_ms": 1470,
+    "end_ms": 4800,
+    "script": "thai",
+    "confidence": 0.8772542317708334,
+    "source_engine": "a"
+   },
+   {
+    "idx": 2,
+    "text": "หนูก็บอกว่า",
+    "start_ms": 4800,
+    "end_ms": 5890,
+    "script": "thai",
+    "confidence": 0.9777730305989584,
+    "source_engine": "a"
+   },
+   {
+    "idx": 3,
+    "text": "ก็เป็นเหมือนกันฉันสามีภรรยาเพิ่งมาอยู่",
+    "start_ms": 5890,
+    "end_ms": 8803,
+    "script": "thai",
+    "confidence": 0.9166829427083334,
+    "source_engine": "a"
+   },
+   {
+    "idx": 4,
+    "text": "ด้วยกันประมาณเกือบปีได้",
+    "start_ms": 8803,
+    "end_ms": 10620,
+    "script": "thai",
+    "confidence": 0.9887806919642858,
+    "source_engine": "a"
+   },
+   {
+    "idx": 5,
+    "text": "เขาก็บอกสถานะ",
+    "start_ms": 10620,
+    "end_ms": 11488,
+    "script": "thai",
+    "confidence": 0.98743896484375,
+    "source_engine": "a"
+   },
+   {
+    "idx": 6,
+    "text": "เขาว่า 20 ปีที่ผ่านมา อ๋อ",
+    "start_ms": 11488,
+    "end_ms": 14850,
+    "script": "thai",
+    "confidence": 0.8304811507936508,
+    "source_engine": "a"
+   },
+   {
+    "idx": 7,
+    "text": "แปลว่าเขาคบกันมา",
+    "start_ms": 14850,
+    "end_ms": 15840,
+    "script": "thai",
+    "confidence": 0.9317138671875,
+    "source_engine": "a"
+   },
+   {
+    "idx": 8,
+    "text": "20 ปีอย่างนี้เหรอคะ ค่ะ โอ้โห",
+    "start_ms": 15840,
+    "end_ms": 18980,
+    "script": "thai",
+    "confidence": 0.8996159871419271,
+    "source_engine": "a"
+   },
+   {
+    "idx": 9,
+    "text": "โดยที่หนูไม่รู้อะไรเลย",
+    "start_ms": 18980,
+    "end_ms": 20770,
+    "script": "thai",
+    "confidence": 0.9978352864583334,
+    "source_engine": "a"
+   },
+   {
+    "idx": 10,
+    "text": "ไม่รู้เลย",
+    "start_ms": 20770,
+    "end_ms": 22170,
+    "script": "thai",
+    "confidence": 0.9960123697916667,
+    "source_engine": "a"
+   },
+   {
+    "idx": 11,
+    "text": "อืม คือปัญหานี้",
+    "start_ms": 22170,
+    "end_ms": 24904,
+    "script": "thai",
+    "confidence": 0.91474609375,
+    "source_engine": "a"
+   },
+   {
+    "idx": 12,
+    "text": "หนูแก้ไม่ได้หรอก",
+    "start_ms": 24904,
+    "end_ms": 25820,
+    "script": "thai",
+    "confidence": 0.915252685546875,
+    "source_engine": "a"
+   },
+   {
+    "idx": 13,
+    "text": "ตอนนี้มันเป็นเรื่องระหว่างเขากับผู้หญิงคนนั้น",
+    "start_ms": 25820,
+    "end_ms": 28322,
+    "script": "thai",
+    "confidence": 0.9356055019664117,
+    "source_engine": "a"
+   },
+   {
+    "idx": 14,
+    "text": "ซึ่งเขาต้องเป็นคนแก้ให้เรา",
+    "start_ms": 28322,
+    "end_ms": 30410,
+    "script": "thai",
+    "confidence": 0.9801737467447916,
+    "source_engine": "a"
+   },
+   {
+    "idx": 15,
+    "text": "ปฏิเสธไม่ได้หรอกว่าแฟนลี่",
+    "start_ms": 30410,
+    "end_ms": 31634,
+    "script": "thai",
+    "confidence": 0.9280802408854166,
+    "source_engine": "a"
+   },
+   {
+    "idx": 16,
+    "text": "อย่าหลอกลี่แหละ",
+    "start_ms": 31634,
+    "end_ms": 32622,
+    "script": "thai",
+    "confidence": 0.9207356770833334,
+    "source_engine": "a"
+   },
+   {
+    "idx": 17,
+    "text": "เลือกผิดก็เลือกใหม่ค่ะน้องค่ะ",
+    "start_ms": 32622,
+    "end_ms": 34120,
+    "script": "thai",
+    "confidence": 0.9661661783854165,
+    "source_engine": "a"
+   },
+   {
+    "idx": 18,
+    "text": "จริงๆ ชีวิตของคนเรามีแค่นี้นะ",
+    "start_ms": 34120,
+    "end_ms": 35830,
+    "script": "thai",
+    "confidence": 0.9858851841517857,
+    "source_engine": "a"
+   }
+  ]
+ },
+ {
+  "clip": "Short2.mp3",
+  "ref": [
+   {
+    "text": "13 ปีที่เราคบกัน",
+    "script": "thai",
+    "start_ms": 0,
+    "end_ms": 1240
+   },
+   {
+    "text": "เราก็พอจะรู้",
+    "script": "thai",
+    "start_ms": 1240,
+    "end_ms": 2040
+   },
+   {
+    "text": "ว่าเขาเป็นคนเจ้าชู้",
+    "script": "thai",
+    "start_ms": 2040,
+    "end_ms": 3500
+   },
+   {
+    "text": "แต่เรามองว่าเขาเป็นคนดี",
+    "script": "thai",
+    "start_ms": 3500,
+    "end_ms": 4820
+   },
+   {
+    "text": "เขาดีทุกอย่าง",
+    "script": "thai",
+    "start_ms": 4820,
+    "end_ms": 5780
+   },
+   {
+    "text": "คือเขาขอตั้งแต่วันแรก",
+    "script": "thai",
+    "start_ms": 5780,
+    "end_ms": 6880
+   },
+   {
+    "text": "ที่รู้เลยว่า",
+    "script": "thai",
+    "start_ms": 6880,
+    "end_ms": 7480
+   },
+   {
+    "text": "ขออยู่แบบ 3 คน แบบนี้ได้ไหม",
+    "script": "thai",
+    "start_ms": 7480,
+    "end_ms": 9260
+   },
+   {
+    "text": "เรารู้สึกว่า เราแบบ",
+    "script": "thai",
+    "start_ms": 9260,
+    "end_ms": 10000
+   },
+   {
+    "text": "ไม่ได้ยังไงก็ไม่ได้",
+    "script": "thai",
+    "start_ms": 10000,
+    "end_ms": 11040
+   },
+   {
+    "text": "เพราะว่า มันเป็นความสัมพันธ์",
+    "script": "thai",
+    "start_ms": 11040,
+    "end_ms": 12100
+   },
+   {
+    "text": "ที่มันไม่ถูกต้อง",
+    "script": "thai",
+    "start_ms": 12100,
+    "end_ms": 13480
+   },
+   {
+    "text": "เขาให้เหตุผลว่าใครๆ ก็ทำแบบนี้กันทั้งนั้น",
+    "script": "thai",
+    "start_ms": 13480,
+    "end_ms": 15900
+   },
+   {
+    "text": "นี่ไง",
+    "script": "thai",
+    "start_ms": 15900,
+    "end_ms": 16260
+   },
+   {
+    "text": "อย่าให้เขารู้สึก",
+    "script": "thai",
+    "start_ms": 16260,
+    "end_ms": 17000
+   },
+   {
+    "text": "ตัวเองเลอค่าเกินไปนัก คุณ",
+    "script": "thai",
+    "start_ms": 17000,
+    "end_ms": 18920
+   },
+   {
+    "text": "เขาก็แค่สามีเจ้าชู้ที่นอกใจ",
+    "script": "thai",
+    "start_ms": 18920,
+    "end_ms": 21240
+   },
+   {
+    "text": "และทำร้ายลูก ทำร้ายครอบครัว",
+    "script": "thai",
+    "start_ms": 21240,
+    "end_ms": 22960
+   },
+   {
+    "text": "เราอย่าไปให้ค่าเขาเกินจริง",
+    "script": "thai",
+    "start_ms": 22960,
+    "end_ms": 24740
+   },
+   {
+    "text": "พี่ถึงเข้าใจเสมอว่า",
+    "script": "thai",
+    "start_ms": 24740,
+    "end_ms": 26040
+   },
+   {
+    "text": "การที่เราจะต้องออก ไปจากชีวิตของคนที่เรารักอ่ะ",
+    "script": "thai",
+    "start_ms": 26040,
+    "end_ms": 27980
+   },
+   {
+    "text": "มันยากอยู่แล้ว",
+    "script": "thai",
+    "start_ms": 27980,
+    "end_ms": 29380
+   },
+   {
+    "text": "เพียงแต่แค่บังเอิญ เขาไม่น่ารักมากพอ",
+    "script": "thai",
+    "start_ms": 29380,
+    "end_ms": 31220
+   },
+   {
+    "text": "ให้หนูเดินต่อค่ะ",
+    "script": "thai",
+    "start_ms": 31220,
+    "end_ms": 32400
+   }
+  ],
+  "hyp": [
+   {
+    "idx": 0,
+    "text": "13 ปีที่เราคบกัน",
+    "start_ms": 179,
+    "end_ms": 1321,
+    "script": "thai",
+    "confidence": 0.887237548828125,
+    "source_engine": "a"
+   },
+   {
+    "idx": 1,
+    "text": "เราก็ไม่ค่อยจะรู้ว่าเขาเป็นคนเจ้าชู้",
+    "start_ms": 1321,
+    "end_ms": 3590,
+    "script": "thai",
+    "confidence": 0.9196613722167108,
+    "source_engine": "a"
+   },
+   {
+    "idx": 2,
+    "text": "แต่เรามองว่าเขาเป็นคนดี",
+    "start_ms": 3590,
+    "end_ms": 4923,
+    "script": "thai",
+    "confidence": 0.9921468098958334,
+    "source_engine": "a"
+   },
+   {
+    "idx": 3,
+    "text": "เขาดีทุกอย่าง คือเขาขอ",
+    "start_ms": 4923,
+    "end_ms": 6260,
+    "script": "thai",
+    "confidence": 0.9715808686755951,
+    "source_engine": "a"
+   },
+   {
+    "idx": 4,
+    "text": "เอามาแล้วที่รู้เลยว่า ขออยู่แบบ",
+    "start_ms": 6260,
+    "end_ms": 8000,
+    "script": "thai",
+    "confidence": 0.8823933919270834,
+    "source_engine": "a"
+   },
+   {
+    "idx": 5,
+    "text": "3 คนแบบนี้ได้ไหม",
+    "start_ms": 8000,
+    "end_ms": 8940,
+    "script": "thai",
+    "confidence": 0.9633517795138888,
+    "source_engine": "a"
+   },
+   {
+    "idx": 6,
+    "text": "เรารู้สึกว่าเราแบบไม่ได้ยังไงก็ไม่ได้",
+    "start_ms": 8940,
+    "end_ms": 10942,
+    "script": "thai",
+    "confidence": 0.9208244554924243,
+    "source_engine": "a"
+   },
+   {
+    "idx": 7,
+    "text": "เพราะว่ามันเป็นความสัมพันธ์ที่มันไม่ถูกต้อง",
+    "start_ms": 10942,
+    "end_ms": 13510,
+    "script": "thai",
+    "confidence": 0.9685443696521577,
+    "source_engine": "a"
+   },
+   {
+    "idx": 8,
+    "text": "เขาให้ผลว่าใครๆ",
+    "start_ms": 13510,
+    "end_ms": 14522,
+    "script": "thai",
+    "confidence": 0.8489990234375,
+    "source_engine": "a"
+   },
+   {
+    "idx": 9,
+    "text": "ก็ทำแบบนี้กันทั้งนั้นอย่าให้เขารู้สึกตัวเอง",
+    "start_ms": 14522,
+    "end_ms": 17343,
+    "script": "thai",
+    "confidence": 0.9472769278067131,
+    "source_engine": "a"
+   },
+   {
+    "idx": 10,
+    "text": "เลอค่าเกินไปนักโบ",
+    "start_ms": 17343,
+    "end_ms": 19010,
+    "script": "thai",
+    "confidence": 0.8447102864583333,
+    "source_engine": "a"
+   },
+   {
+    "idx": 11,
+    "text": "เขาก็แค่สามีเจ้าชู้ที่นอกใจ",
+    "start_ms": 19010,
+    "end_ms": 21310,
+    "script": "thai",
+    "confidence": 0.9846827500531462,
+    "source_engine": "a"
+   },
+   {
+    "idx": 12,
+    "text": "และทำร้ายลูกทำร้ายครอบครัว",
+    "start_ms": 21310,
+    "end_ms": 23020,
+    "script": "thai",
+    "confidence": 0.9582845052083332,
+    "source_engine": "a"
+   },
+   {
+    "idx": 13,
+    "text": "เราอย่าไปให้ค่าเขาเกินจริง",
+    "start_ms": 23020,
+    "end_ms": 24800,
+    "script": "thai",
+    "confidence": 0.9681854248046876,
+    "source_engine": "a"
+   },
+   {
+    "idx": 14,
+    "text": "พี่ถึงเข้าใจเสมอว่า",
+    "start_ms": 24800,
+    "end_ms": 26143,
+    "script": "thai",
+    "confidence": 0.9659586588541668,
+    "source_engine": "a"
+   },
+   {
+    "idx": 15,
+    "text": "การที่เราจะต้องออกไปจากชีวิตของคนที่เรารัก",
+    "start_ms": 26143,
+    "end_ms": 28210,
+    "script": "thai",
+    "confidence": 0.9687918526785715,
+    "source_engine": "a"
+   },
+   {
+    "idx": 16,
+    "text": "มันยากอยู่แล้ว",
+    "start_ms": 28210,
+    "end_ms": 29470,
+    "script": "thai",
+    "confidence": 0.9264865451388888,
+    "source_engine": "a"
+   },
+   {
+    "idx": 17,
+    "text": "เพียงแต่แค่บังเอิญเขาไม่น่ารักมากพอให้หนูเดิน",
+    "start_ms": 29470,
+    "end_ms": 31783,
+    "script": "thai",
+    "confidence": 0.9654989188058035,
+    "source_engine": "a"
+   },
+   {
+    "idx": 18,
+    "text": "ต่อค่ะ",
+    "start_ms": 31783,
+    "end_ms": 32340,
+    "script": "thai",
+    "confidence": 0.9913736979166667,
+    "source_engine": "a"
+   }
+  ]
+ },
+ {
+  "clip": "Short3.mp3",
+  "ref": [
+   {
+    "text": "หาไม่เจอสองวันละครับผม",
+    "script": "thai",
+    "start_ms": 0,
+    "end_ms": 1560
+   },
+   {
+    "text": "ผมขับรถตาม ทั้งวัน ทั้งคืนเลยครับ",
+    "script": "thai",
+    "start_ms": 1560,
+    "end_ms": 3380
+   },
+   {
+    "text": "ภรรยาหายไป อย่างเงี้ยหรอคะ",
+    "script": "thai",
+    "start_ms": 3380,
+    "end_ms": 4800
+   },
+   {
+    "text": "หายไปเลยครับผม",
+    "script": "thai",
+    "start_ms": 4800,
+    "end_ms": 5840
+   },
+   {
+    "text": "ก็เลยมาไล่กล้อง ไล่อะไรดูนะครับ",
+    "script": "thai",
+    "start_ms": 5840,
+    "end_ms": 7740
+   },
+   {
+    "text": "ผมก็คุ้ยดูตามอีเมล",
+    "script": "thai",
+    "start_ms": 7740,
+    "end_ms": 9520
+   },
+   {
+    "text": "ตามอะไรพวกนี้ผมก็รู้ว่า",
+    "script": "thai",
+    "start_ms": 9520,
+    "end_ms": 10920
+   },
+   {
+    "text": "เขานั่งรถกลับไปหา ฝั่งชู้นะครับ",
+    "script": "thai",
+    "start_ms": 10920,
+    "end_ms": 12960
+   },
+   {
+    "text": "เหมือนเขาให้ผม เป็นตัวสำรองหรือเปล่า",
+    "script": "thai",
+    "start_ms": 13620,
+    "end_ms": 15260
+   },
+   {
+    "text": "ก็ไม่รู้ครับ",
+    "script": "thai",
+    "start_ms": 15260,
+    "end_ms": 16300
+   },
+   {
+    "text": "เพราะว่าชู้ก็เหมือน มีภรรยาอยู่แล้วนะครับ",
+    "script": "thai",
+    "start_ms": 16300,
+    "end_ms": 18440
+   },
+   {
+    "text": "ใจของภรรยาเรา",
+    "script": "thai",
+    "start_ms": 18440,
+    "end_ms": 19580
+   },
+   {
+    "text": "ไปอยู่ทางนั้น พอสมควรเลยนะคะ",
+    "script": "thai",
+    "start_ms": 19580,
+    "end_ms": 21520
+   },
+   {
+    "text": "เดินหน้าต่อก็ได้นะ แต่ต้องยอมรับความจริง",
+    "script": "thai",
+    "start_ms": 21520,
+    "end_ms": 23620
+   },
+   {
+    "text": "ว่า คุณภรรยา ไม่ได้รักเราเท่าเดิมแล้วอ่ะค่ะ",
+    "script": "thai",
+    "start_ms": 23620,
+    "end_ms": 26500
+   },
+   {
+    "text": "ถึงแม้ว่าอาจจะไม่ได้ ถูกใจภรรยาเหมือนเดิม",
+    "script": "thai",
+    "start_ms": 26500,
+    "end_ms": 28400
+   },
+   {
+    "text": "เมื่อกี้บอกตอนนี้ทำอะไร ก็ดูผิดไปหมด",
+    "script": "thai",
+    "start_ms": 28400,
+    "end_ms": 31020
+   },
+   {
+    "text": "แต่ไม่ได้หมายความว่า เราเป็นคนผิด",
+    "script": "thai",
+    "start_ms": 31020,
+    "end_ms": 32600
+   },
+   {
+    "text": "เพราะอย่างน้อยที่สุด เราก็ซื่อสัตย์",
+    "script": "thai",
+    "start_ms": 32600,
+    "end_ms": 34020
+   },
+   {
+    "text": "มันก็ไม่แน่ว่าคนที่ซื่อสัตย์",
+    "script": "thai",
+    "start_ms": 34020,
+    "end_ms": 35620
+   },
+   {
+    "text": "บางทีก็ต้องเจ็บปวด ก็มี",
+    "script": "thai",
+    "start_ms": 35620,
+    "end_ms": 37120
+   }
+  ],
+  "hyp": [
+   {
+    "idx": 0,
+    "text": "หาไม่เจอสองวันนะครับผม",
+    "start_ms": 30,
+    "end_ms": 1401,
+    "script": "thai",
+    "confidence": 0.8882861328125001,
+    "source_engine": "a"
+   },
+   {
+    "idx": 1,
+    "text": "ผมขับรถตามทั้งวันทั้งคืนเลยครับ",
+    "start_ms": 1401,
+    "end_ms": 3450,
+    "script": "thai",
+    "confidence": 0.9660185314360119,
+    "source_engine": "a"
+   },
+   {
+    "idx": 2,
+    "text": "ภรรยาหายไปอย่างเงี้ยหรอคะ",
+    "start_ms": 3450,
+    "end_ms": 4925,
+    "script": "thai",
+    "confidence": 0.9415440538194446,
+    "source_engine": "a"
+   },
+   {
+    "idx": 3,
+    "text": "หายไปเลยครับผม",
+    "start_ms": 4925,
+    "end_ms": 5910,
+    "script": "thai",
+    "confidence": 0.9893663194444443,
+    "source_engine": "a"
+   },
+   {
+    "idx": 4,
+    "text": "ก็เลยมาไล่กล้องไล่อะไรดูนะครับ",
+    "start_ms": 5910,
+    "end_ms": 7801,
+    "script": "thai",
+    "confidence": 0.9704136439732143,
+    "source_engine": "a"
+   },
+   {
+    "idx": 5,
+    "text": "ผมก็คุยดูตามอีเมลตามอะไรพวกนี้ผมก็รู้ว่า",
+    "start_ms": 7801,
+    "end_ms": 11010,
+    "script": "thai",
+    "confidence": 0.9374744233630953,
+    "source_engine": "a"
+   },
+   {
+    "idx": 6,
+    "text": "เขานั่งรถกลับไปหาฝั่งชู้นะครับ",
+    "start_ms": 11010,
+    "end_ms": 13562,
+    "script": "thai",
+    "confidence": 0.9431036086309524,
+    "source_engine": "a"
+   },
+   {
+    "idx": 7,
+    "text": "เหมือนเขาว่าให้ผมเป็นตัวสำรองหรือเปล่า",
+    "start_ms": 13562,
+    "end_ms": 15425,
+    "script": "thai",
+    "confidence": 0.9119983249240452,
+    "source_engine": "a"
+   },
+   {
+    "idx": 8,
+    "text": "ก็ไม่รู้ครับ",
+    "start_ms": 15425,
+    "end_ms": 16360,
+    "script": "thai",
+    "confidence": 0.9259101019965277,
+    "source_engine": "a"
+   },
+   {
+    "idx": 9,
+    "text": "พอประชุมก็เหมือนมีภรรยาอยู่แล้วนะครับ",
+    "start_ms": 16360,
+    "end_ms": 18510,
+    "script": "thai",
+    "confidence": 0.8931989397321428,
+    "source_engine": "a"
+   },
+   {
+    "idx": 10,
+    "text": "ใจของ�เราไปอยู่ทางนั้นพอสมควรเลยนะคะเดินหน้า",
+    "start_ms": 18510,
+    "end_ms": 21942,
+    "script": "thai",
+    "confidence": 0.9051878297483765,
+    "source_engine": "a"
+   },
+   {
+    "idx": 11,
+    "text": "ต่อก็ได้นะแต่ต้องยอมรับความจริงว่าคุณภรรยา",
+    "start_ms": 21942,
+    "end_ms": 24643,
+    "script": "thai",
+    "confidence": 0.9521841543692129,
+    "source_engine": "a"
+   },
+   {
+    "idx": 12,
+    "text": "ไม่ได้รักเราเท่าเดิมแล้วค่ะ",
+    "start_ms": 24643,
+    "end_ms": 26520,
+    "script": "thai",
+    "confidence": 0.9709438747829862,
+    "source_engine": "a"
+   },
+   {
+    "idx": 13,
+    "text": "ถึงแม้ว่าอาจจะไม่ได้ถูกใจภรรยาเหมือนเดิม",
+    "start_ms": 26520,
+    "end_ms": 28261,
+    "script": "thai",
+    "confidence": 0.9916116381448413,
+    "source_engine": "a"
+   },
+   {
+    "idx": 14,
+    "text": "เมื่อกี้บอกตอนนี้ทำอะไรก็ดูผิดไปหมด",
+    "start_ms": 28261,
+    "end_ms": 31083,
+    "script": "thai",
+    "confidence": 0.9604085286458334,
+    "source_engine": "a"
+   },
+   {
+    "idx": 15,
+    "text": "แต่ไม่ได้หมายความว่าเราเป็นคนผิด",
+    "start_ms": 31083,
+    "end_ms": 32603,
+    "script": "thai",
+    "confidence": 0.9708325935132576,
+    "source_engine": "a"
+   },
+   {
+    "idx": 16,
+    "text": "เพราะอย่างน้อยที่สุดเราก็ซื่อสัตย์",
+    "start_ms": 32603,
+    "end_ms": 34182,
+    "script": "thai",
+    "confidence": 0.938866283275463,
+    "source_engine": "a"
+   },
+   {
+    "idx": 17,
+    "text": "มันก็ไม่แน่ว่าคนที่ซื่อสัตย์บางทีก็ต้องเจ็บปวดก็มี",
+    "start_ms": 34182,
+    "end_ms": 37140,
+    "script": "thai",
+    "confidence": 0.9902321052118763,
+    "source_engine": "a"
+   }
+  ]
+ },
+ {
+  "clip": "yt t1 singapore first min.wav",
+  "ref": [
+   {
+    "text": "โค้งแรกเอาไงกันดีครับที่สิงคโปร์ ที่นี่ครับ",
+    "script": "thai",
+    "start_ms": 0,
+    "end_ms": 1900
+   },
+   {
+    "text": "ที่นี่ครับ Start โค้งแรกถ้าใน",
+    "script": "mixed",
+    "start_ms": 1900,
+    "end_ms": 4466
+   },
+   {
+    "text": "Track ที่แห้งเนี้ย",
+    "script": "mixed",
+    "start_ms": 4466,
+    "end_ms": 5833
+   },
+   {
+    "text": "ไม่ค่อยมีปัญหากันเท่าไหร่นะครับแต่ในฝนก็อาจจะ",
+    "script": "thai",
+    "start_ms": 5833,
+    "end_ms": 8333
+   },
+   {
+    "text": "วุ่นวายนิดหนึ่งนะครับ",
+    "script": "thai",
+    "start_ms": 8333,
+    "end_ms": 9600
+   },
+   {
+    "text": "ซึ่งเราก็เห็นแล้วว่าใน Sprint Race เกิดอะไรขึ้นนะ",
+    "script": "mixed",
+    "start_ms": 9600,
+    "end_ms": 13033
+   },
+   {
+    "text": "เรามาดูจุดก่อนนะที่หนึ่งครับ",
+    "script": "thai",
+    "start_ms": 13033,
+    "end_ms": 15333
+   },
+   {
+    "text": "Start ใน outside นะครับ",
+    "script": "mixed",
+    "start_ms": 15333,
+    "end_ms": 17300
+   },
+   {
+    "text": "ใน Racing line ที่สองนะครับ",
+    "script": "mixed",
+    "start_ms": 17300,
+    "end_ms": 19300
+   },
+   {
+    "text": "start ใน inside ครับ ใน dirty track",
+    "script": "mixed",
+    "start_ms": 19300,
+    "end_ms": 21600
+   },
+   {
+    "text": "จากจุด Start นะครับ",
+    "script": "mixed",
+    "start_ms": 21600,
+    "end_ms": 22833
+   },
+   {
+    "text": "ถึงโค้งแรกเนี้ยมันไม่ไกลมากนะ",
+    "script": "thai",
+    "start_ms": 22833,
+    "end_ms": 25500
+   },
+   {
+    "text": "มันแป๊บเดียวโค้งหนึ่งนะครับซึ่งในช่วงแห้งเนี้ย",
+    "script": "thai",
+    "start_ms": 25500,
+    "end_ms": 29600
+   },
+   {
+    "text": "มันหาตำแหน่งกันค่อนข้างยากนะในโค้งแรกครับ",
+    "script": "thai",
+    "start_ms": 29600,
+    "end_ms": 32566
+   },
+   {
+    "text": "แล้วก็ แต่ในฝนเนี้ยมันจะวุ่นวายหน่อยครับ",
+    "script": "thai",
+    "start_ms": 32566,
+    "end_ms": 35300
+   },
+   {
+    "text": "เพราะว่าเหมือนมันจะกลับกันนะไอในไอไลน์ที่",
+    "script": "thai",
+    "start_ms": 35300,
+    "end_ms": 39533
+   },
+   {
+    "text": "มันค่อนข้างเป็น Racing line ที่มี rubber เนี่ย",
+    "script": "mixed",
+    "start_ms": 39533,
+    "end_ms": 42533
+   },
+   {
+    "text": "มันจะค่อนข้างลื่นครับ ส่วนใน Dirty track เนี้ย",
+    "script": "mixed",
+    "start_ms": 42533,
+    "end_ms": 45933
+   },
+   {
+    "text": "ที่ไม่มี rubber เลยมันกลับมี grip มากขึ้นมานะ",
+    "script": "mixed",
+    "start_ms": 45933,
+    "end_ms": 48833
+   },
+   {
+    "text": "ใน Sprint race เราก็ได้เห็นนะพี่จอร์จครับออกตัวดีนะ",
+    "script": "mixed",
+    "start_ms": 48833,
+    "end_ms": 51400
+   },
+   {
+    "text": "กับข้างหลังครับ Hamilton",
+    "script": "mixed",
+    "start_ms": 51400,
+    "end_ms": 52933
+   },
+   {
+    "text": "ซึ่งโค้งแรกผมว่าก็ถ้าสมมุติ",
+    "script": "thai",
+    "start_ms": 52933,
+    "end_ms": 55500
+   },
+   {
+    "text": "ใน dry นะไม่น่ามีปัญหาอะไรครับแต่น่าจะมีปัญหากัน",
+    "script": "mixed",
+    "start_ms": 55500,
+    "end_ms": 58600
+   },
+   {
+    "text": "ในคันหลังหลังนะ",
+    "script": "thai",
+    "start_ms": 58600,
+    "end_ms": 60200
+   }
+  ],
+  "hyp": [
+   {
+    "idx": 0,
+    "text": "โค้งแรกเอาง่ายกันดีครับที่สิงคโปร์ที่เนี้ยครับ",
+    "start_ms": 40,
+    "end_ms": 2470,
+    "script": "thai",
+    "confidence": 0.8888454861111111,
+    "source_engine": "a"
+   },
+   {
+    "idx": 1,
+    "text": "โค้งแรกถ้าใน",
+    "start_ms": 2470,
+    "end_ms": 4805,
+    "script": "thai",
+    "confidence": 0.9667561848958334,
+    "source_engine": "a"
+   },
+   {
+    "idx": 2,
+    "text": "ที่แห้งเนี้ย",
+    "start_ms": 4805,
+    "end_ms": 5690,
+    "script": "thai",
+    "confidence": 0.9110432942708333,
+    "source_engine": "a"
+   },
+   {
+    "idx": 3,
+    "text": "ไม่ค่อยมีปัญหากันเท่าไหร่นะครับ",
+    "start_ms": 5690,
+    "end_ms": 7543,
+    "script": "thai",
+    "confidence": 0.9819539388020834,
+    "source_engine": "a"
+   },
+   {
+    "idx": 4,
+    "text": "แต่ในฝนก็อาจจะวุ่นวายนิดหนึ่งนะครับ",
+    "start_ms": 7543,
+    "end_ms": 9542,
+    "script": "thai",
+    "confidence": 0.9516340813669217,
+    "source_engine": "a"
+   },
+   {
+    "idx": 5,
+    "text": "ซึ่งเราก็เห็นแล้วว่าในเกิดอะไรขึ้นนะ",
+    "start_ms": 9542,
+    "end_ms": 12940,
+    "script": "thai",
+    "confidence": 0.9517333984375,
+    "source_engine": "a"
+   },
+   {
+    "idx": 6,
+    "text": "เรามาดูจุดก่อนนะที่หนึ่งครับ",
+    "start_ms": 12940,
+    "end_ms": 15080,
+    "script": "thai",
+    "confidence": 0.955810546875,
+    "source_engine": "a"
+   },
+   {
+    "idx": 7,
+    "text": "ใน นะครับ",
+    "start_ms": 15080,
+    "end_ms": 17398,
+    "script": "thai",
+    "confidence": 0.86639404296875,
+    "source_engine": "a"
+   },
+   {
+    "idx": 8,
+    "text": "ใน ที่สองนะครับ",
+    "start_ms": 17398,
+    "end_ms": 19130,
+    "script": "thai",
+    "confidence": 0.8272659866898149,
+    "source_engine": "a"
+   },
+   {
+    "idx": 9,
+    "text": "ใน ครับ ใน จากจุด นะครับ",
+    "start_ms": 19130,
+    "end_ms": 22842,
+    "script": "thai",
+    "confidence": 0.9019707573784722,
+    "source_engine": "a"
+   },
+   {
+    "idx": 10,
+    "text": "ถึงโค้งแรกเนี้ยมันไม่ไกลมากนะ",
+    "start_ms": 22842,
+    "end_ms": 25644,
+    "script": "thai",
+    "confidence": 0.9326121012369792,
+    "source_engine": "a"
+   },
+   {
+    "idx": 11,
+    "text": "มันแป๊บเดียวโค้งหนึ่งนะครับ",
+    "start_ms": 25644,
+    "end_ms": 27483,
+    "script": "thai",
+    "confidence": 0.9601467556423611,
+    "source_engine": "a"
+   },
+   {
+    "idx": 12,
+    "text": "ซึ่งในช่วงแห้งเนี้ย",
+    "start_ms": 27483,
+    "end_ms": 29760,
+    "script": "thai",
+    "confidence": 0.9740673828125,
+    "source_engine": "a"
+   },
+   {
+    "idx": 13,
+    "text": "มันหาตำแหน่งกันค่อนข้างยากนะในโค้งแรกครับ",
+    "start_ms": 29760,
+    "end_ms": 32562,
+    "script": "thai",
+    "confidence": 0.971788315545945,
+    "source_engine": "a"
+   },
+   {
+    "idx": 14,
+    "text": "แล้วก็ แต่ในฝนเนี้ยมันจะวุ่นวายหน่อยครับ",
+    "start_ms": 32562,
+    "end_ms": 35157,
+    "script": "thai",
+    "confidence": 0.9691894531250002,
+    "source_engine": "a"
+   },
+   {
+    "idx": 15,
+    "text": "เพราะว่าเหมือนมันจะกลับกันนะไอในไอไลน์ที่",
+    "start_ms": 35157,
+    "end_ms": 39350,
+    "script": "thai",
+    "confidence": 0.8868431454613095,
+    "source_engine": "a"
+   },
+   {
+    "idx": 16,
+    "text": "มันค่อนข้างเป็นไลน์ที่มี",
+    "start_ms": 39350,
+    "end_ms": 41721,
+    "script": "thai",
+    "confidence": 0.9408772786458334,
+    "source_engine": "a"
+   },
+   {
+    "idx": 17,
+    "text": "เนี้ยมันจะค่อนข้างลื่นครับส่วนใน เนี้ย",
+    "start_ms": 41721,
+    "end_ms": 45870,
+    "script": "thai",
+    "confidence": 0.9197826244212963,
+    "source_engine": "a"
+   },
+   {
+    "idx": 18,
+    "text": "ที่ไม่มี เลยมันกลับมีมากขึ้นมานะใน",
+    "start_ms": 45870,
+    "end_ms": 49081,
+    "script": "thai",
+    "confidence": 0.9129987444196428,
+    "source_engine": "a"
+   },
+   {
+    "idx": 19,
+    "text": "เราก็ได้เห็นนะพี่จอร์จครับออกตัวดีนะกลับข้างหลังครับ",
+    "start_ms": 49081,
+    "end_ms": 52277,
+    "script": "thai",
+    "confidence": 0.9040997540509258,
+    "source_engine": "a"
+   },
+   {
+    "idx": 20,
+    "text": "คือโค้งแรกผมว่าก็ถ้าสมมุติใน นะ",
+    "start_ms": 52277,
+    "end_ms": 56224,
+    "script": "thai",
+    "confidence": 0.8949155454282409,
+    "source_engine": "a"
+   },
+   {
+    "idx": 21,
+    "text": "ไม่น่ามีปัญหาอะไรครับ",
+    "start_ms": 56224,
+    "end_ms": 57221,
+    "script": "thai",
+    "confidence": 0.9196835472470237,
+    "source_engine": "a"
+   },
+   {
+    "idx": 22,
+    "text": "แต่น่าจะมีปัญหากันในคันหลังหลังนะที่",
+    "start_ms": 57221,
+    "end_ms": 60140,
+    "script": "thai",
+    "confidence": 0.9553282238188244,
+    "source_engine": "a"
+   }
+  ]
+ }
+]

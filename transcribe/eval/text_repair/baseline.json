@@ -1,10 +1,5 @@
 {
- "label": "current config",
- "bias_terms": null,
- "reproduction": {
-  "exact_text": "3/61",
-  "latin_term_agreement": "40/43"
- },
+ "label": "text repair all",
  "items": [
   {
    "id": "purity-000",
@@ -155,12 +150,15 @@
    "id": "purity-043",
    "hyp": "จอ นะ ครับ คันเร่ง ออกจาก โค้ง แล้วก็ ใช้ ตรงนี้",
    "terms": [
+    "george",
     "runoff"
    ],
    "latin": [
+    false,
     false
    ],
    "any": [
+    false,
     false
    ],
    "spurious": 0
@@ -288,9 +286,15 @@
   {
    "id": "purity-067",
    "hyp": "น่ะ ออกตัว มา ครับ มอง กระจก ขวา หนึ่ง ที นะ พี่ แม็ก เห็น ไหม ครับ",
-   "terms": [],
-   "latin": [],
-   "any": [],
+   "terms": [
+    "max"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
    "spurious": 0
   },
   {
@@ -627,21 +631,30 @@
   {
    "id": "purity-119",
    "hyp": "สำหรับ คิม มี่ ประมาณ สี่ วิ",
-   "terms": [],
-   "latin": [],
-   "any": [],
+   "terms": [
+    "kimi"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
    "spurious": 0
   },
   {
    "id": "purity-122",
    "hyp": "เดี๋ยว นี่ ครับ เหมือน จะ พี่ จอห์น จะ เดา ว่า แฮม พิวเตอร์ น่าจะ",
    "terms": [
-    "hamilton"
+    "hamilton",
+    "george"
    ],
    "latin": [
+    false,
     false
    ],
    "any": [
+    false,
     false
    ],
    "spurious": 0
@@ -968,12 +981,15 @@
    "id": "singapore-19",
    "hyp": "มานะ ใน เรา ก็ได้ เห็น นะ พี่ จอร์จ ครับ ออก ตัวดี นะ กลับ",
    "terms": [
-    "sprintrace"
+    "sprintrace",
+    "george"
    ],
    "latin": [
+    false,
     false
    ],
    "any": [
+    false,
     false
    ],
    "spurious": 0
@@ -1025,41 +1041,41 @@
  ],
  "summary": {
   "all": {
-   "items_with_terms": 51,
+   "items_with_terms": 53,
    "spurious": 1,
-   "latin": 0.082,
+   "latin": 0.0758,
    "latin_hits": 5,
-   "terms": 61,
+   "terms": 66,
    "latin_ci": [
-    0.0175,
-    0.1639
+    0.0149,
+    0.1493
    ],
-   "any": 0.2459,
+   "any": 0.2273,
    "any_hits": 15,
    "any_ci": [
-    0.1429,
-    0.3729
+    0.1324,
+    0.3382
    ],
-   "latin_in_bias_list": "2/17",
+   "latin_in_bias_list": "2/22",
    "latin_not_in_bias_list": "3/44"
   },
   "purity": {
-   "items_with_terms": 38,
+   "items_with_terms": 40,
    "spurious": 1,
-   "latin": 0.1163,
+   "latin": 0.1064,
    "latin_hits": 5,
-   "terms": 43,
+   "terms": 47,
    "latin_ci": [
-    0.0417,
-    0.2326
+    0.0213,
+    0.2045
    ],
-   "any": 0.3488,
+   "any": 0.3191,
    "any_hits": 15,
    "any_ci": [
-    0.2174,
-    0.5
+    0.1915,
+    0.4583
    ],
-   "latin_in_bias_list": "2/14",
+   "latin_in_bias_list": "2/18",
    "latin_not_in_bias_list": "3/29"
   },
   "singapore": {
@@ -1067,7 +1083,7 @@
    "spurious": 0,
    "latin": 0.0,
    "latin_hits": 0,
-   "terms": 18,
+   "terms": 19,
    "latin_ci": [
     0.0,
     0.0
@@ -1078,7 +1094,7 @@
     0.0,
     0.0
    ],
-   "latin_in_bias_list": "0/3",
+   "latin_in_bias_list": "0/4",
    "latin_not_in_bias_list": "0/15"
   }
  }

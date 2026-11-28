@@ -1,5 +1,5 @@
 {
- "about": "English F1 term recall. A term is a run of Latin words in `ref`. Script policy (owner, 2026-11-28): F1 terms and names are correct only in Latin; everyday Thai loanwords stay Thai, so a term in `thai_ok` also counts in Thai script for the Latin metric. `aliases` are correct Thai-script spellings for the secondary any-script metric (hand-written, no mishearings). `latin_variants` are accepted Latin spellings. Keys: lowercase, no spaces or hyphens. Items purity-*: the owner's purity-review corrections of Engine A cues (2026-11-27, no-speech cues dropped); `production_hyp` is the whole-file Engine A cue they corrected. Items singapore-*: the reference cues of gold clip `yt t1 singapore first min`.",
+ "about": "English F1 term recall. A term is a run of Latin words in `ref`. Script policy (owner, 2026-11-28): F1 terms and names are correct only in Latin; everyday Thai loanwords stay Thai, so a term in `thai_ok` also counts in Thai script for the Latin metric. `aliases` are correct Thai-script spellings for the secondary any-script metric (hand-written, no mishearings). `latin_variants` are accepted Latin spellings. Keys: lowercase, no spaces or hyphens. Items purity-*: the owner's purity-review corrections of Engine A cues (2026-11-27, no-speech cues dropped); `production_hyp` is the whole-file Engine A cue they corrected. Items singapore-*: the reference cues of gold clip `yt t1 singapore first min`. Owner ruling 2026-11-28: driver nicknames are Latin too (พี่จอร์จ -> พี่ George); 5 refs changed (purity-043, -067, -119, -122, singapore-19).",
  "thai_ok": [
   "brake"
  ],
@@ -267,7 +267,7 @@
    "source": "E:\\Me\\2.Tasks\\20260312 - TIW CHINA\\5. EXPORTS\\yt ติว china 26.mp4",
    "start_ms": 486600,
    "end_ms": 489884,
-   "ref": "จอร์จนะครับคันเร่งออกจากโค้งแล้วก็ใช้ Run Off",
+   "ref": "George นะครับคันเร่งออกจากโค้งแล้วก็ใช้ Run Off",
    "production_hyp": "จอร์จนะครับคันเร่งออกจากโค้งแล้วก็ใช้"
   },
   {
@@ -347,7 +347,7 @@
    "source": "E:\\Me\\2.Tasks\\20260329 - DAY3\\5. EXPORTS\\yt t1 suzuka.mp4",
    "start_ms": 124502,
    "end_ms": 127762,
-   "ref": "ออกตัวมาครับมองกระจกขวาหนึ่งทีนะพี่แม็กเห็นไหมครับ",
+   "ref": "ออกตัวมาครับมองกระจกขวาหนึ่งทีนะพี่ Max เห็นไหมครับ",
    "production_hyp": "ออกตัวมาครับมองกระจกขวาหนึ่งทีนะพี่แม็กเห็นไหมครับ"
   },
   {
@@ -587,7 +587,7 @@
    "source": "E:\\Me\\2.Tasks\\20260614 - 3\\5. EXPORTS\\yt spani race.mp4",
    "start_ms": 346668,
    "end_ms": 347610,
-   "ref": "สำหรับคิมมี่ประมาณสี่วิ",
+   "ref": "สำหรับ Kimi ประมาณสี่วิ",
    "production_hyp": "สำหรับคิมมี่ประมาณสี่วิ"
   },
   {
@@ -595,7 +595,7 @@
    "source": "E:\\Me\\2.Tasks\\20260614 - 3\\5. EXPORTS\\yt spani race.mp4",
    "start_ms": 112322,
    "end_ms": 115103,
-   "ref": "นี่ครับเหมือนจะพี่จอร์จจะเดาว่า Hamilton",
+   "ref": "นี่ครับเหมือนจะพี่ George จะเดาว่า Hamilton",
    "production_hyp": "นี่ครับเหมือนจะพี่จอร์จจะเดาว่าแฮมพิวเตอร์"
   },
   {
@@ -800,7 +800,7 @@
    "source": "goldenset:yt t1 singapore first min.wav",
    "start_ms": 48833,
    "end_ms": 51400,
-   "ref": "ใน Sprint race เราก็ได้เห็นนะพี่จอร์จครับออกตัวดีนะ"
+   "ref": "ใน Sprint race เราก็ได้เห็นนะพี่ George ครับออกตัวดีนะ"
   },
   {
    "id": "singapore-20",

@@ -54,6 +54,26 @@ Line 2 is a fail. At least 2 inventions are real, 3 are unknown, and 4 wait on t
 A confidence floor of 0.5 would drop both Perez edits, จอห์น -> George, and two correct repairs
 (ด่า -> dive, แฮม พิวเตอร์ -> Hamilton); that floor was not chosen before the run, so it is not a result.
 
+## After the owner's ruling (2026-11-28): nicknames are Latin too
+
+Five references changed to match (`f1_terms.json`: purity-043, -067, -119, -122, singapore-19), so
+the set is now 66 terms and the baseline is 5 of 66. A second blind reader ran with the ruling and
+"replace only what was heard" added to its instructions.
+
+| | Baseline | Run 1 (rescored) | Run 2 |
+|---|---|---|---|
+| Latin recall (66) | 0.076 | 0.409 (27) | 0.394 (26), gain CI [+0.20, +0.44] |
+| Unmatched Latin runs | 1 | 6 | 4 |
+| Gold `cer_thai` | 0.0530 | 0.0553 | 0.0553 |
+
+- The two runs made the same 23 edits. Run 1 alone had Perez (twice) and ด่า -> dive; run 2 dropped
+  all three by itself, so no confidence floor was set.
+- Run 2's 3 new unmatched runs are the same in both runs and all sit outside the scored reference
+  span: "Max" before purity-073, "Leclerc" before purity-112, "Verstappen" after a cue that ends on
+  "Max". None is shown wrong; none is checkable from text. The line of 3 is still missed by one.
+- Gold `cer_thai` moves only because the Singapore gold reference still has "จอร์จ" in Thai. Under
+  the ruling that reference is the error; changing it needs a re-baseline, not done here.
+
 ## What the reader cannot do
 
 - Words the ear dropped. Singapore stays 0 of 18. Read against the references, the 13 cues with
@@ -67,8 +87,8 @@ A confidence floor of 0.5 would drop both Perez edits, จอห์น -> George
 
 ## Next steps, in order
 
-1. Get the owner's answer on nicknames, set the confidence floor on a part of the set, then score
-   on the rest. Run the reader twice to see how much one run differs from the next.
+1. Done: nickname ruling applied, second run made (section above). Still open: listen to the 3
+   unmatched names, and fix the Singapore gold reference with a re-baseline.
 2. Second listen for dropped English: `docs/ENGINES.md` records that this same checkpoint writes
    correct English when told `language: en`. That was an all-English broadcast; single English
    words inside Thai speech are untested. Re-decode only the spans the reader marks as broken, in
