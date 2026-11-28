@@ -221,7 +221,8 @@ brought back "ไม่มีเพื่อนครบ", "อื่นไป" 
 per window (measured: `max_new_tokens` 300 gave 152 tokens, 440 gave 222). Thai costs about one
 token per character, so a window holding more than ~260 characters stopped mid-word, often
 mid-character: the U+FFFD in 58 cues of 30 of the 87 jobs in `transcriber.db` (mostly HKS
-episodes), and 117 of 227 windows on a 41-min F1 commentary file. The tail recovery then re-decoded
+episodes), and most windows of a 41-min F1 commentary file (a processed copy that decodes as one
+pause-free span: 117 of its 227 decoded segments, tail re-decodes included, stopped at 224). The tail recovery then re-decoded
 from the cut, inside a word, and the decoder skipped that word. With 880 a window runs to 440
 tokens, inside the decoder's 448 positions; the two capped 25 s windows probed ended on a word at
 312 and 305 tokens. A prompted decode keeps 448, since the prompt shares those positions. A window

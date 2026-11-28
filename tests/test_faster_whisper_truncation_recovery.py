@@ -386,6 +386,16 @@ def test_capped_window_redecodes_its_tail_even_when_little_audio_is_left():
     assert [t.text for t in merged[None]] == ["มา", "เขา", " recovered"]
 
 
+def test_loop_test_flags_a_repeated_unit_but_not_doubling_or_one_held_character():
+    from transcribe.engines.faster_whisper import _loops
+    assert _loops("แตก แตก แตก แตก")
+    assert _loops("แป๊กแป๊กแป๊กแป๊กแป๊ก")
+    assert _loops("สิบเก้าสิบเก้าสิบเก้าสิบเก้า")
+    assert not _loops("ไปเรื่อยเรื่อย เร็วเร็ว ผมว่าผมว่า")
+    assert not _loops("ใช่ ใช่ ใช่")
+    assert not _loops("ๆๆๆๆ 100000 บาท")
+
+
 class _DecodedSegment(_FakeSegment):
     def __init__(self, start, text, n_tokens=10):
         super().__init__([_FakeWord(text, start, start + 1.0)])
@@ -410,4 +420,3 @@ def test_a_looping_window_is_decoded_again_at_the_library_limit_and_replaces_its
     segs, _ = eng._decode(np.zeros(46 * _SR), clips, False, {}, 8)
     assert [s.text for s in segs] == ["สวัสดีครับ", "แตกแล้วก็ไปต่อ"]
     assert limits == [(_MAX_LENGTH, 2), (_LIBRARY_MAX_LENGTH, 1)]
-    assert segs[1].token_cap == _LIBRARY_MAX_LENGTH // 2

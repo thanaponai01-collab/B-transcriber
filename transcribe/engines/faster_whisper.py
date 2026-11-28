@@ -115,11 +115,12 @@ _SEGMENT_START_SLACK_S = 0.05
 _LIBRARY_MAX_LENGTH = 448
 _MAX_LENGTH = 880
 _TOKEN_CAP = _MAX_LENGTH // 2
-# A decode loops when one short unit repeats this many times in a row ("แตก แตก แตก แตก").
-# Thai doubles words in normal speech (เร็วเร็ว), but not four times. Whisper's compression
-# ratio cannot tell: every Thai character's UTF-8 bytes share a prefix, so a long loop-free
-# Thai window compresses past its 2.4 too (F1 file 2026-11-29: most long windows flagged).
-_LOOP = re.compile(r"(\S.{0,19}?)(?:\s*\1){3,}")
+# A decode loops when a unit of 2-20 characters repeats four or more times in a row
+# ("แตก แตก แตก แตก"). Thai doubles words in normal speech (เร็วเร็ว), but not four times, and
+# one repeated character is a held sound or a number ("ๆๆๆๆ", "100000"), not a loop. Whisper's
+# compression ratio cannot tell: every Thai character's UTF-8 bytes share a prefix, so a long
+# loop-free Thai window compresses past its 2.4 too (F1 file 2026-11-29: most long windows flagged).
+_LOOP = re.compile(r"(\S.{1,19}?)(?:\s*\1){3,}")
 
 
 def _loops(text: str) -> bool:
@@ -282,14 +283,6 @@ class FasterWhisperEngine(Engine):
             return segments, bs
         again, bs = self._decode_at(audio_arr, [clip_timestamps[i] for i in looping], vad_filter,
                                     common_kwargs, bs, _LIBRARY_MAX_LENGTH)
-        # `seek` maps a segment to its window (_group_segments_by_window); a decode of a subset
-        # of the windows numbers its own, so the first decode's is restored.
-        seek_of = {}
-        for s in segments:
-            seek_of.setdefault(index(s), getattr(s, "seek", None))
-        for seg in again:
-            seg.token_cap = _LIBRARY_MAX_LENGTH // 2
-            seg.seek = seek_of.get(index(seg), getattr(seg, "seek", None))
         redone = set(looping)
         kept = [s for s in segments if index(s) not in redone]
         return sorted(kept + again, key=lambda s: s.start), bs
