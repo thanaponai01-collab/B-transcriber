@@ -8,3 +8,4 @@ One line per memory file: `- [Title](file.md) — hook`. Format and upkeep: [pro
 - [Dialogue cleanup of exports](dialogue-cleanup-of-exports.md) — defaults for cutting spoken mistakes from an export, and the join technique
 - [Frame holds](frame-holds.md) — CutDeck_Hold PNGs beside the .prproj: how to make one, place it above the feed, crop a callout
 - [LV GP 2026 sync](lv-gp-2026-sync.md) — race feed = voice − 1237.13; Editing = voice − 1759.367; logo and tower positions
+- [Names in Latin](names-in-latin.md) — F1 names, terms and driver nicknames in Latin (พี่ George); loanwords stay Thai

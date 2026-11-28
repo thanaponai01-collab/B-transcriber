@@ -78,28 +78,38 @@ the set is now 66 terms and the baseline is 5 of 66. A second blind reader ran w
 
 Engine A decoded the same windows again with `language: en`. On Thai speech that decode is a loose
 English translation, not a transcript, but the English words the speaker really said show up in it:
-alone it contains 35 of the 66 terms (Singapore 16 of 19) among 252 unmatched Latin runs. A third
-blind reader got each cue's Thai text plus that English listen, and could now insert a term into a
-gap in the Thai. Pass line written before the English decode ran.
+alone it contains 35 of the 66 terms (Singapore 16 of 19) among 252 unmatched Latin runs. A blind
+reader got each cue's Thai text plus that English listen, and could now insert a term where the Thai
+is missing a word. Pass line written before the English decode ran.
 
-| | Text-only reader (run 2) | Reader + English listen | Pass line | |
+The numbers below are run 4. Run 3 scored about the same (43 of 66) but its instructions quoted a
+Singapore test cue as the example, so it does not count; run 4 used invented examples only.
+Compared with the text-only reader, run 1 rescored (run 2's instructions quoted two test nicknames).
+
+| | Text-only (run 1) | + English listen (run 4) | Pass line | |
 |---|---|---|---|---|
-| Latin recall (66) | 0.394 (26) | **0.652 (43)**, paired gain CI [+0.15, +0.36] | gain CI above 0 | pass |
-| Singapore (19) | 1 | **13** | at least 5 | pass |
-| Unmatched Latin runs | 4 | **8** | at most 6 | **fail** |
+| Latin recall, all 66 | 0.409 (27) | **0.636 (42)**, paired gain CI [+0.11, +0.35] | gain CI above 0 | pass |
+| Singapore clip (19) | 1 | **13**, gain CI [+0.47, +0.80] | at least 5 | pass |
+| Purity cues (47, 17 videos) | 26 | 29, gain CI [-0.04, +0.18] | | not shown |
+| Unmatched Latin runs | 6 | **8** | at most 6 | **fail** |
 | Gold `cer_thai` | 0.0553 | 0.0553 | at most 0.058 | pass |
 | Gold `wer_latin` (26 words) | 0.923 | 0.231 | not in the line | |
 | Gold `boundary_error_rate` | 1.000 | 0.313 | not in the line | |
 
-- The 4 new unmatched runs: "Late", "Qualifying" and "Monza" sit outside the scored reference span;
-  "จุด Start ก่อน" is inside it and the gold reference has "จุดก่อน". None is shown wrong, none is
-  shown right. They need a listen.
-- 23 terms are still missed. Mostly the English listen did not carry them (Highspeed, Speed, Session,
-  Steering Wheel, Full Lock, Decreasing Radius) or carried them outside the cue ("Start" three times).
-- Singapore recall and the gold `wer_latin` / `boundary_error_rate` are the same one-minute clip, so
-  they are one piece of evidence, not three.
-- One run of one reader. The English decode ran on every window here; decoding only the spans the
-  reader marks as broken is untested, and decoding everything twice doubles Engine A's time.
+- **The gain is one clip.** The second listen brought back the dropped words on the Singapore minute
+  (13 inserts). On the 17 other videos it made 6 inserts and a net gain of 3 terms, which is not
+  distinguishable from none. Singapore recall and the gold `wer_latin` / `boundary_error_rate` are
+  that same clip: one piece of evidence, not three. I read that clip's references before runs 3 and
+  4, so it is not a clean test for anything I write after that.
+- Unmatched runs in run 4: "Max", "Leclerc", "Late", "Qualifying" and "Monza" sit outside the scored
+  reference span; "จุด Start ก่อน" is inside it and the gold reference has "จุดก่อน"; "Qualifying"
+  where the reference has "Qualify". None is shown wrong, none shown right. They need a listen.
+- Still missed on purity, because the English listen did not carry them or carried them outside the
+  cue: Highspeed, Speed, Session, Track, Steering Wheel, Full Lock, Decreasing Radius, Run Off.
+- Inserted terms are in the cue text only. The word timeline (`raw["words"]`) has no entry or time
+  for them, so word-level cutting does not see them.
+- The English decode ran on every window here. Decoding only the spans the reader marks is untested;
+  decoding everything twice doubles Engine A's time.
 
 ## What the reader cannot do
 
@@ -116,8 +126,9 @@ gap in the Thai. Pass line written before the English decode ran.
 
 1. Done: nickname ruling applied, second run made (section above). Still open: listen to the 3
    unmatched names, and fix the Singapore gold reference with a re-baseline.
-2. Done as a first test (section above); open: the 4 unmatched runs, and limiting the listen to
-   marked spans. Original note: second listen for dropped English: `docs/ENGINES.md` records that this same checkpoint writes
+2. First test done (section above). It needs a second referenced clip with dropped English before
+   it is believed: the owner would have to correct one more minute of footage. Also open: the
+   unmatched runs, and limiting the listen to marked spans. Original note: `docs/ENGINES.md` records that this same checkpoint writes
    correct English when told `language: en`. That was an all-English broadcast; single English
    words inside Thai speech are untested. Re-decode only the spans the reader marks as broken, in
    English, and hand both readings to the reader. Target: Singapore above 0 of 18.

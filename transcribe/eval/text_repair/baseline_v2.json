@@ -638,7 +638,7 @@
     false
    ],
    "any": [
-    false
+    true
    ],
    "spurious": 0
   },
@@ -990,7 +990,7 @@
    ],
    "any": [
     false,
-    false
+    true
    ],
    "spurious": 0
   },
@@ -1050,11 +1050,11 @@
     0.0149,
     0.1493
    ],
-   "any": 0.2273,
-   "any_hits": 15,
+   "any": 0.2576,
+   "any_hits": 17,
    "any_ci": [
-    0.1324,
-    0.3382
+    0.1594,
+    0.375
    ],
    "latin_in_bias_list": "2/22",
    "latin_not_in_bias_list": "3/44"
@@ -1069,11 +1069,11 @@
     0.0213,
     0.2045
    ],
-   "any": 0.3191,
-   "any_hits": 15,
+   "any": 0.3404,
+   "any_hits": 16,
    "any_ci": [
-    0.1915,
-    0.4583
+    0.2083,
+    0.4792
    ],
    "latin_in_bias_list": "2/18",
    "latin_not_in_bias_list": "3/29"
@@ -1088,11 +1088,11 @@
     0.0,
     0.0
    ],
-   "any": 0.0,
-   "any_hits": 0,
+   "any": 0.0526,
+   "any_hits": 1,
    "any_ci": [
     0.0,
-    0.0
+    0.1667
    ],
    "latin_in_bias_list": "0/4",
    "latin_not_in_bias_list": "0/15"
