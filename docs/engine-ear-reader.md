@@ -74,9 +74,36 @@ the set is now 66 terms and the baseline is 5 of 66. A second blind reader ran w
 - Gold `cer_thai` moves only because the Singapore gold reference still has "จอร์จ" in Thai. Under
   the ruling that reference is the error; changing it needs a re-baseline, not done here.
 
+## Second listen in English (2026-11-28)
+
+Engine A decoded the same windows again with `language: en`. On Thai speech that decode is a loose
+English translation, not a transcript, but the English words the speaker really said show up in it:
+alone it contains 35 of the 66 terms (Singapore 16 of 19) among 252 unmatched Latin runs. A third
+blind reader got each cue's Thai text plus that English listen, and could now insert a term into a
+gap in the Thai. Pass line written before the English decode ran.
+
+| | Text-only reader (run 2) | Reader + English listen | Pass line | |
+|---|---|---|---|---|
+| Latin recall (66) | 0.394 (26) | **0.652 (43)**, paired gain CI [+0.15, +0.36] | gain CI above 0 | pass |
+| Singapore (19) | 1 | **13** | at least 5 | pass |
+| Unmatched Latin runs | 4 | **8** | at most 6 | **fail** |
+| Gold `cer_thai` | 0.0553 | 0.0553 | at most 0.058 | pass |
+| Gold `wer_latin` (26 words) | 0.923 | 0.231 | not in the line | |
+| Gold `boundary_error_rate` | 1.000 | 0.313 | not in the line | |
+
+- The 4 new unmatched runs: "Late", "Qualifying" and "Monza" sit outside the scored reference span;
+  "จุด Start ก่อน" is inside it and the gold reference has "จุดก่อน". None is shown wrong, none is
+  shown right. They need a listen.
+- 23 terms are still missed. Mostly the English listen did not carry them (Highspeed, Speed, Session,
+  Steering Wheel, Full Lock, Decreasing Radius) or carried them outside the cue ("Start" three times).
+- Singapore recall and the gold `wer_latin` / `boundary_error_rate` are the same one-minute clip, so
+  they are one piece of evidence, not three.
+- One run of one reader. The English decode ran on every window here; decoding only the spans the
+  reader marks as broken is untested, and decoding everything twice doubles Engine A's time.
+
 ## What the reader cannot do
 
-- Words the ear dropped. Singapore stays 0 of 18. Read against the references, the 13 cues with
+- (Before the second listen.) Words the ear dropped. Singapore stays 0 of 18. Read against the references, the 13 cues with
   terms show the English words simply missing, with the Thai around them intact ("ใน Racing line
   ที่สอง" came out as "ใน ที่สอง"; "ที่ไม่มี rubber เลย" as "ที่ ไม่ มี เลย"); one is a Thai
   fragment ("ไลน์"). `cer_thai` is also mostly deletions (0.028 of 0.053). Only another listen
@@ -89,7 +116,8 @@ the set is now 66 terms and the baseline is 5 of 66. A second blind reader ran w
 
 1. Done: nickname ruling applied, second run made (section above). Still open: listen to the 3
    unmatched names, and fix the Singapore gold reference with a re-baseline.
-2. Second listen for dropped English: `docs/ENGINES.md` records that this same checkpoint writes
+2. Done as a first test (section above); open: the 4 unmatched runs, and limiting the listen to
+   marked spans. Original note: second listen for dropped English: `docs/ENGINES.md` records that this same checkpoint writes
    correct English when told `language: en`. That was an all-English broadcast; single English
    words inside Thai speech are untested. Re-decode only the spans the reader marks as broken, in
    English, and hand both readings to the reader. Target: Singapore above 0 of 18.

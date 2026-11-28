@@ -21,11 +21,12 @@ Design: `file:docs/engine-ear-reader.md`.
 |---|---|---|---|---|
 | 2026-11-28 | Fresh agent, blind to audio, references and term list, returns span substitutions for the 85 term-recall cues and the 4 gold clips. Pass line set first: Latin gain CI above 0 and at least +0.10; at most 3 unmatched Latin runs; gold `cer_thai` at most 0.058 | Latin recall 0.082 -> 0.377 (5 -> 23 of 61), paired CI [+0.17, +0.42]: pass. Gold `cer_thai` 0.0530 -> 0.0553: pass. Unmatched Latin runs 1 -> 10: fail (4 are nicknames the reference keeps in Thai, 3 outside the scored cue, 2 likely wrong "Perez" at confidence 0.4) | partial | Branch `engine/text-repair`, `file:transcribe/eval/text_repair/`: `PASSLINE.md`, blind inputs, `edits_blind.json`, `score_terms.py`, `score_gold.py` (needs `dump_gold.py` run first), `repair_all.json` |
 | 2026-11-28 | Same test after the nickname ruling: 5 references changed (66 terms), second fresh reader told the ruling and "replace only what was heard" | Baseline 0.076. Run 1 rescored 0.409, 6 unmatched. Run 2 0.394, CI [+0.20, +0.44], 4 unmatched (3 names outside the scored span, uncheckable from text; line of 3 missed by one). Gold `cer_thai` 0.0553 both runs, only because the Singapore gold reference keeps จอร์จ in Thai | partial | Same folder: `edits_blind2.json`, `repair2_all.json`, `baseline_v1.json` (before the ruling) |
+| 2026-11-28 | Second listen: Engine A decodes the same windows with `language: en`; a third blind reader gets Thai text + that English decode and may insert a term into a gap. Pass line set first: gain CI over run 2 above 0, Singapore at least 5 of 19, at most 6 unmatched, gold `cer_thai` at most 0.058 | English decode alone holds 35 of 66 terms among 252 unmatched runs (it translates the Thai). Merged: 0.652 (43 of 66), gain over run 2 CI [+0.15, +0.36]; Singapore 13 of 19; gold `cer_thai` 0.0553, `wer_latin` 0.923 -> 0.231, BER 1.0 -> 0.313 (same clip as Singapore). Unmatched 8: fail by 2 (3 outside the scored span, 1 "จุด Start ก่อน" against the gold reference) | partial | Same folder: `listen_en.json`, `blind3_*.json`, `edits_blind3.json`, `repair3_all.json`, `dump_gold_en.py` |
 
 ## Retry when
 
 - Next: listen to the 3 unmatched names; fix the Singapore gold reference (จอร์จ) with a re-baseline.
-- A second listen in `language: en` on spans the reader marks as nonsense (for dropped terms).
+- Next: listen to the unmatched names (Max, Leclerc, Verstappen, Late, Qualifying, Monza, จุด Start); run the English listen only on spans the reader marks, and measure the time.
 - More held-out terms exist: 61 terms give wide intervals.
 
 <!-- Index line in INDEX.md, under 150 characters:
