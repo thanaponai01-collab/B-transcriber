@@ -201,7 +201,9 @@ def run_file_job(
                 full_audio=engine_audio if job_plan.needs_full_audio else None,
                 bias_terms=bias_terms,
                 bias_weights=bias_weights,
-                speech_spans=speech_spans,
+                # `decode_on_ingest_spans: false` (absent = true) lets the engine run its own VAD;
+                # an experiment only, see TODO_LEDGER "F1 term recall".
+                speech_spans=speech_spans if config.get("decode_on_ingest_spans", True) else (),
             )
             try:
                 run_res = engine_run.run_engines(

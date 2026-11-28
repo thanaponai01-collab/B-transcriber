@@ -1,0 +1,834 @@
+{
+ "about": "English F1 term recall. A term is a run of Latin words in `ref`. Script policy (owner, 2026-11-28): F1 terms and names are correct only in Latin; everyday Thai loanwords stay Thai, so a term in `thai_ok` also counts in Thai script for the Latin metric. `aliases` are correct Thai-script spellings for the secondary any-script metric (hand-written, no mishearings). `latin_variants` are accepted Latin spellings. Keys: lowercase, no spaces or hyphens. Items purity-*: the owner's purity-review corrections of Engine A cues (2026-11-27, no-speech cues dropped); `production_hyp` is the whole-file Engine A cue they corrected. Items singapore-*: the reference cues of gold clip `yt t1 singapore first min`.",
+ "thai_ok": [
+  "brake"
+ ],
+ "latin_variants": {
+  "kerb": [
+   "curb"
+  ],
+  "tyreblankets": [
+   "tireblankets",
+   "tyreblanket"
+  ],
+  "redbull": [
+   "redbullracing"
+  ]
+ },
+ "aliases": {
+  "brake": [
+   "เบรก",
+   "เบรค"
+  ],
+  "chicane": [
+   "ชิเคน"
+  ],
+  "clip": [
+   "คลิป"
+  ],
+  "decreasingradius": [
+   "ดีครีสซิ่งเรเดียส"
+  ],
+  "dirtyair": [
+   "เดอร์ตี้แอร์"
+  ],
+  "dirtytrack": [
+   "เดอร์ตี้แทร็ก",
+   "เดอร์ตี้แทร็ค"
+  ],
+  "dive": [
+   "ไดฟ์"
+  ],
+  "dry": [
+   "ดราย"
+  ],
+  "fightback": [
+   "ไฟต์แบ็ก",
+   "ไฟท์แบ็ค",
+   "ไฟต์แบ็ค"
+  ],
+  "freepractice": [
+   "ฟรีแพร็กทิซ",
+   "ฟรีแพรคทิส",
+   "ฟรีแพรคติส",
+   "ฟรีแพร็คติส"
+  ],
+  "fulllock": [
+   "ฟูลล็อก",
+   "ฟูลล็อค"
+  ],
+  "grip": [
+   "กริป",
+   "กริ๊ป"
+  ],
+  "hairpin": [
+   "แฮร์พิน",
+   "แฮร์ปิน"
+  ],
+  "hamilton": [
+   "แฮมิลตัน",
+   "แฮมมิลตัน"
+  ],
+  "highspeed": [
+   "ไฮสปีด"
+  ],
+  "inside": [
+   "อินไซด์"
+  ],
+  "kerb": [
+   "เคิร์บ",
+   "เคิร์ฟ"
+  ],
+  "leclerc": [
+   "เลอแคลร์",
+   "เลอแคร์"
+  ],
+  "max": [
+   "แม็กซ์",
+   "แมกซ์"
+  ],
+  "monaco": [
+   "โมนาโก"
+  ],
+  "nouvellechicane": [
+   "นูแวลชิเคน"
+  ],
+  "oscar": [
+   "ออสการ์"
+  ],
+  "outside": [
+   "เอาท์ไซด์",
+   "เอาต์ไซด์"
+  ],
+  "pit": [
+   "พิท",
+   "พิต"
+  ],
+  "putpressure": [
+   "พุตเพรสเชอร์"
+  ],
+  "qualify": [
+   "ควอลิฟาย"
+  ],
+  "racingline": [
+   "เรซซิ่งไลน์"
+  ],
+  "redbull": [
+   "เรดบูล",
+   "เร้ดบูล"
+  ],
+  "rubber": [
+   "รับเบอร์"
+  ],
+  "runoff": [
+   "รันออฟ"
+  ],
+  "session": [
+   "เซสชั่น",
+   "เซสชัน"
+  ],
+  "short": [
+   "ชอร์ต"
+  ],
+  "snap": [
+   "สแนป",
+   "สแน็ป"
+  ],
+  "speed": [
+   "สปีด"
+  ],
+  "sprintrace": [
+   "สปรินท์เรซ",
+   "สปรินต์เรซ"
+  ],
+  "start": [
+   "สตาร์ท",
+   "สตาร์ต"
+  ],
+  "steering": [
+   "สเตียริ่ง",
+   "สเตียริง"
+  ],
+  "steeringwheel": [
+   "สเตียริ่งวีล",
+   "สเตียริงวีล"
+  ],
+  "swing": [
+   "สวิง"
+  ],
+  "technical": [
+   "เทคนิคอล"
+  ],
+  "track": [
+   "แทร็ก",
+   "แทร็ค"
+  ],
+  "tyreblankets": [
+   "ไทร์แบลงเก็ต",
+   "ไทเออร์แบลงเก็ต",
+   "ไทร์แบลงเก็ตส์"
+  ],
+  "undercut": [
+   "อันเดอร์คัท",
+   "อันเดอร์คัต"
+  ]
+ },
+ "items": [
+  {
+   "id": "purity-000",
+   "source": "E:\\Me\\2.Tasks\\20260521 - canada\\5. EXPORTS\\คุยก่อน Race Canada 2026  Live UNCUT.mp4",
+   "start_ms": 338252,
+   "end_ms": 340570,
+   "ref": "ซึ่งก็จะไม่ค่อยได้เห็น RedBull ที่",
+   "production_hyp": "ซึ่งก็จะไม่ค่อยได้เห็น ที่"
+  },
+  {
+   "id": "purity-002",
+   "source": "E:\\Me\\2.Tasks\\20260503 - 3\\5. EXPORTS\\20260503 - yt miami.mp4",
+   "start_ms": 331630,
+   "end_ms": 332988,
+   "ref": "โดน Undercut ไหม",
+   "production_hyp": "โดนอันเดอร์คลาสไหม"
+  },
+  {
+   "id": "purity-015",
+   "source": "E:\\Me\\2.Tasks\\20260625 - tiw\\5. EXPORTS\\yt tiw austrian.mp4",
+   "start_ms": 631761,
+   "end_ms": 634484,
+   "ref": "ขนาดนี้ครับแล้วโค้งนี้ Highspeed",
+   "production_hyp": "ขนาดนี้ครับแล้วโค้งนี้"
+  },
+  {
+   "id": "purity-016",
+   "source": "E:\\Me\\2.Tasks\\20260425 - regs\\5. EXPORTS\\yt f1 refinement reg.mp4",
+   "start_ms": 122501,
+   "end_ms": 125962,
+   "ref": "อย่าไหลเร็วเกินให้มันไหลเบาๆ หน่อย เพื่อที่ปลายทางเนี้ย",
+   "production_hyp": "อย่าไหลเร็วเกินให้มันไหลเบาเบเพื่อที่ปลายทางเนี้ย"
+  },
+  {
+   "id": "purity-017",
+   "source": "E:\\Me\\2.Tasks\\20260315 - D3\\5. EXPORTS\\race\\yt chinese.mp4",
+   "start_ms": 192954,
+   "end_ms": 194303,
+   "ref": "ใปใน Outside",
+   "production_hyp": "ใน อาวุธ ซ้าย"
+  },
+  {
+   "id": "purity-018",
+   "source": "E:\\Me\\2.Tasks\\20260521 - canada\\5. EXPORTS\\คุยก่อน Race Canada 2026  Live UNCUT.mp4",
+   "start_ms": 1244690,
+   "end_ms": 1248010,
+   "ref": "เพื่อให้รถตรงบางคนก็จะปีน Kerb",
+   "production_hyp": "เพื่อให้ลดตรงบางคนก็จะปีนเคิร์ฟ"
+  },
+  {
+   "id": "purity-021",
+   "source": "E:\\Me\\2.Tasks\\20260603 - tiw monaco\\5. EXPORTS\\yt monaco.mp4",
+   "start_ms": 699067,
+   "end_ms": 703173,
+   "ref": "แล้วก็จะเข้าสู่ Nouvelle Chicane เป็น Chicane ที่",
+   "production_hyp": "แล้วก็จะเข้าสู่ เป็น ที่"
+  },
+  {
+   "id": "purity-027",
+   "source": "E:\\Me\\2.Tasks\\20260603 - tiw monaco\\5. EXPORTS\\yt monaco.mp4",
+   "start_ms": 125823,
+   "end_ms": 128022,
+   "ref": "แล้วเข้า Free Practice 3 ก็ต้องมีสองเหมือนกัน",
+   "production_hyp": "แล้วเข้าฟรีแพ็กติดสามก็ต้องมีสองเหมือนกัน"
+  },
+  {
+   "id": "purity-029",
+   "source": "E:\\Me\\2.Tasks\\20260702 - tiw silver\\5. EXPORTS\\yt tiw british.mp4",
+   "start_ms": 533152,
+   "end_ms": 535232,
+   "ref": "จุดเลี้ยวของที่นี่นี่สำคัญมากนะ",
+   "production_hyp": "จุดเลี้ยวของที่นี่นี่สำคัญมากน่ะ"
+  },
+  {
+   "id": "purity-031",
+   "source": "E:\\Me\\2.Tasks\\20260702 - tiw silver\\5. EXPORTS\\yt tiw british.mp4",
+   "start_ms": 612829,
+   "end_ms": 614972,
+   "ref": "คือ Speed เราหายไปหมดเลยนะครับ",
+   "production_hyp": "คือปีดเราหายไปหมดเลยนะครับ"
+  },
+  {
+   "id": "purity-037",
+   "source": "E:\\Me\\2.Tasks\\20260315 - D3\\5. EXPORTS\\yt t1 chinese.mp4",
+   "start_ms": 197797,
+   "end_ms": 199420,
+   "ref": "โดน Dirty Air อยู่หรือเปล่านะครับ",
+   "production_hyp": "เดอร์ตี้แอร์อยู่หรือเปล่านะครับ"
+  },
+  {
+   "id": "purity-043",
+   "source": "E:\\Me\\2.Tasks\\20260312 - TIW CHINA\\5. EXPORTS\\yt ติว china 26.mp4",
+   "start_ms": 486600,
+   "end_ms": 489884,
+   "ref": "จอร์จนะครับคันเร่งออกจากโค้งแล้วก็ใช้ Run Off",
+   "production_hyp": "จอร์จนะครับคันเร่งออกจากโค้งแล้วก็ใช้"
+  },
+  {
+   "id": "purity-044",
+   "source": "E:\\Me\\2.Tasks\\20260425 - regs\\5. EXPORTS\\yt f1 refinement reg.mp4",
+   "start_ms": 656590,
+   "end_ms": 660062,
+   "ref": "Tyre Blankets คืออะไรก็คือไอ้ผ้า ผ้าคลุม ผ้าห่ม",
+   "production_hyp": "ไทเยอร์แบงเก็ตคืออะไรก็คือไอ้ผ้า ผ้าคลุม ผ้าห่ม"
+  },
+  {
+   "id": "purity-045",
+   "source": "E:\\Me\\2.Tasks\\20260430 - tiw miami\\5. EXPORTS\\yt_tiw_miami.mp4",
+   "start_ms": 329764,
+   "end_ms": 331480,
+   "ref": "รายสีเหลืองเนี้ยมันคือราย Short",
+   "production_hyp": "รายสีเหลืองเนี้ยมันคือราย Short"
+  },
+  {
+   "id": "purity-046",
+   "source": "E:\\Me\\2.Tasks\\20260625 - tiw\\5. EXPORTS\\yt tiw austrian.mp4",
+   "start_ms": 861693,
+   "end_ms": 864630,
+   "ref": "ที่เราคุยกันไว้ต้นคลิปนะครับก็คือ Track เนี้ย",
+   "production_hyp": "ที่เราคุยกันไว้ต้นคลิปนะครับก็คือ เนี้ย"
+  },
+  {
+   "id": "purity-048",
+   "source": "E:\\Me\\2.Tasks\\20260603 - tiw monaco\\5. EXPORTS\\yt monaco.mp4",
+   "start_ms": 570938,
+   "end_ms": 573341,
+   "ref": "ออกจากโค้งหกมานะครับใน Hairpin ก็จะเป็นโค้งเจ็ด",
+   "production_hyp": "ออกจากโค้งหกมานะครับในแฮร์พินก็จะเป็นโค้งเจ็ด"
+  },
+  {
+   "id": "purity-051",
+   "source": "E:\\Me\\2.Tasks\\20260603 - tiw monaco\\5. EXPORTS\\yt monaco.mp4",
+   "start_ms": 87117,
+   "end_ms": 91248,
+   "ref": "แน่นอนความสำคัญทุกอย่างมันจะถูกตีเข้ามาในวัน Qualify",
+   "production_hyp": "แน่นอนความสำคัญทุกอย่างมันจะถูกตีเข้ามาในวัน"
+  },
+  {
+   "id": "purity-053",
+   "source": "E:\\Me\\2.Tasks\\20260603 - tiw monaco\\5. EXPORTS\\yt monaco.mp4",
+   "start_ms": 119619,
+   "end_ms": 122844,
+   "ref": "Session ที่หนึ่งสมมุติความมั่นใจเต็มสองอันเนี้ย",
+   "production_hyp": "ที่หนึ่งสมมุติความมั่นใจเต็มสองอันเนี้ย"
+  },
+  {
+   "id": "purity-057",
+   "source": "E:\\Me\\2.Tasks\\20260521 - canada\\5. EXPORTS\\คุยก่อน Race Canada 2026  Live UNCUT.mp4",
+   "start_ms": 706012,
+   "end_ms": 709330,
+   "ref": "ในเรื่องของ Steering Wheel ไม่มีจังหวะที่",
+   "production_hyp": "ในเรื่องของ ไม่มีจังหวะที่"
+  },
+  {
+   "id": "purity-065",
+   "source": "E:\\Me\\2.Tasks\\20260603 - tiw monaco\\5. EXPORTS\\yt monaco.mp4",
+   "start_ms": 143321,
+   "end_ms": 147399,
+   "ref": "ยกตัวอย่างอันนี้เลยนะปีสองพันสิบแปดนะครับที่ Max",
+   "production_hyp": "ยกตัวอย่างอันนี้เลยนะปีสองพันสิบแปดนะครับที่"
+  },
+  {
+   "id": "purity-066",
+   "source": "E:\\Me\\2.Tasks\\20260425 - regs\\5. EXPORTS\\yt f1 refinement reg.mp4",
+   "start_ms": 29597,
+   "end_ms": 33158,
+   "ref": "เนี้ยเราจะชาร์จแบตได้น้อยลงนะครับลดลงมาเนี้ย",
+   "production_hyp": "เนี้ยเราจะชาร์จแบตได้น้อยลงนะครับลดลงมาเนี้ย"
+  },
+  {
+   "id": "purity-067",
+   "source": "E:\\Me\\2.Tasks\\20260329 - DAY3\\5. EXPORTS\\yt t1 suzuka.mp4",
+   "start_ms": 124502,
+   "end_ms": 127762,
+   "ref": "ออกตัวมาครับมองกระจกขวาหนึ่งทีนะพี่แม็กเห็นไหมครับ",
+   "production_hyp": "ออกตัวมาครับมองกระจกขวาหนึ่งทีนะพี่แม็กเห็นไหมครับ"
+  },
+  {
+   "id": "purity-068",
+   "source": "E:\\Me\\2.Tasks\\20260614 - 3\\5. EXPORTS\\yt spani race.mp4",
+   "start_ms": 66340,
+   "end_ms": 73582,
+   "ref": "โห้วว เกือบชนตูดกันครับ แล้วเหมือน Leclerc เริ่ม put pressure ใส่ Oscar ครับ",
+   "production_hyp": "โห้วว"
+  },
+  {
+   "id": "purity-069",
+   "source": "E:\\Me\\2.Tasks\\20260425 - regs\\5. EXPORTS\\yt f1 refinement reg.mp4",
+   "start_ms": 112934,
+   "end_ms": 116323,
+   "ref": "มันจะไหลหมดเร็วเกินเขาก็เลยอยู่ที่เลขสอง",
+   "production_hyp": "มันจะไหลหมดเร็วเกินเขาก็เลยอยู่ที่เลขสอง"
+  },
+  {
+   "id": "purity-070",
+   "source": "E:\\Me\\2.Tasks\\20260521 - canada\\5. EXPORTS\\คุยก่อน Race Canada 2026  Live UNCUT.mp4",
+   "start_ms": 4037538,
+   "end_ms": 4039622,
+   "ref": "ขอบคุณมากที่เข้ามาคุยกัน",
+   "production_hyp": "ขอบคุณมากที่เข้ามาคุยกัน"
+  },
+  {
+   "id": "purity-071",
+   "source": "E:\\Me\\2.Tasks\\20260625 - tiw\\5. EXPORTS\\yt tiw austrian.mp4",
+   "start_ms": 675163,
+   "end_ms": 676858,
+   "ref": "เรามี Grip เยอะมากนะครับ",
+   "production_hyp": "เรามีเยอะมากนะครับ"
+  },
+  {
+   "id": "purity-072",
+   "source": "E:\\Me\\2.Tasks\\20260425 - regs\\5. EXPORTS\\yt f1 refinement reg.mp4",
+   "start_ms": 304681,
+   "end_ms": 307941,
+   "ref": "ผมว่าหลักๆ ก็น่าจะเป็นสนามที่ทางตรงยาวยาว",
+   "production_hyp": "ผมว่าหลักหลักก็น่าจะเป็นสนามที่ทางตรงยาวยาว"
+  },
+  {
+   "id": "purity-073",
+   "source": "E:\\Me\\2.Tasks\\20260503 - 3\\5. EXPORTS\\20260503 - yt miami.mp4",
+   "start_ms": 608514,
+   "end_ms": 609524,
+   "ref": "แล้วเรียบร้อยเลยครับ",
+   "production_hyp": "แล้วเรียบร้อยเลยครับ"
+  },
+  {
+   "id": "purity-074",
+   "source": "E:\\Me\\2.Tasks\\20260312 - TIW CHINA\\5. EXPORTS\\yt ติว china 26.mp4",
+   "start_ms": 53402,
+   "end_ms": 56477,
+   "ref": "ด้วยครับใครสนใจก็ทักไปลงชื่อรอไว้ได้นะครับ",
+   "production_hyp": "ด้วยครับใครสนใจก็ทักไปลงชื่อรอไว้ได้นะครับ"
+  },
+  {
+   "id": "purity-075",
+   "source": "E:\\Me\\2.Tasks\\20260607 - 3\\5. EXPORTS\\yt t1 monaco.mp4",
+   "start_ms": 134984,
+   "end_ms": 135962,
+   "ref": "มันก็เป็นกำแพงอีกครับ",
+   "production_hyp": "มันก็เป็นกำแพงอีกครับ"
+  },
+  {
+   "id": "purity-076",
+   "source": "E:\\Me\\2.Tasks\\20260308 - DAY 3\\5. EXPORTS\\yt race.mp4",
+   "start_ms": 144756,
+   "end_ms": 146601,
+   "ref": "คู่กัดกันในโค้งสามครับ",
+   "production_hyp": "คู่กัดกันในโค้งสามครับ"
+  },
+  {
+   "id": "purity-077",
+   "source": "E:\\Me\\2.Tasks\\20260702 - tiw silver\\5. EXPORTS\\yt tiw british.mp4",
+   "start_ms": 390779,
+   "end_ms": 393067,
+   "ref": "แต่จะเป็นโค้งที่เรียกว่า Decreasing Radius",
+   "production_hyp": "แต่จะเป็นโค้งที่เรียกว่า"
+  },
+  {
+   "id": "purity-078",
+   "source": "E:\\Me\\2.Tasks\\20260308 - DAY 3\\5. EXPORTS\\yt race.mp4",
+   "start_ms": 168700,
+   "end_ms": 171162,
+   "ref": "ยังไงก็ต้องมีสักคนหนึ่งเข้า Pit นะครับ",
+   "production_hyp": "ยังไงก็ต้องมีสักคนหนึ่งเข้าพิษนะครับ"
+  },
+  {
+   "id": "purity-079",
+   "source": "E:\\Me\\2.Tasks\\20260521 - canada\\5. EXPORTS\\คุยก่อน Race Canada 2026  Live UNCUT.mp4",
+   "start_ms": 2802380,
+   "end_ms": 2803460,
+   "ref": "หรือ มี คำถาม",
+   "production_hyp": "หรือ มี คำถาม"
+  },
+  {
+   "id": "purity-080",
+   "source": "E:\\Me\\2.Tasks\\20260625 - tiw\\5. EXPORTS\\yt tiw austrian.mp4",
+   "start_ms": 761407,
+   "end_ms": 762118,
+   "ref": "เพราะว่าเรา brake",
+   "production_hyp": "เพราะว่าเรา"
+  },
+  {
+   "id": "purity-081",
+   "source": "E:\\Me\\2.Tasks\\20260625 - tiw\\5. EXPORTS\\yt tiw austrian.mp4",
+   "start_ms": 99510,
+   "end_ms": 103163,
+   "ref": "เนี้ยมันเอนขึ้นใช่ไหมปกติเขาจะเบรกกันประมาณ",
+   "production_hyp": "เนี้ยมันเอนขึ้นใช่ไหมปกติเขาจะเบรกกันประมาณ"
+  },
+  {
+   "id": "purity-084",
+   "source": "E:\\Me\\2.Tasks\\20260312 - TIW CHINA\\5. EXPORTS\\yt ติว china 26.mp4",
+   "start_ms": 705178,
+   "end_ms": 707510,
+   "ref": "เพื่อ Swing รถเข้าไปนะครับ",
+   "production_hyp": "เพื่อสวิงรถเข้าไปนะครับ"
+  },
+  {
+   "id": "purity-086",
+   "source": "E:\\Me\\2.Tasks\\20260603 - tiw monaco\\5. EXPORTS\\yt monaco.mp4",
+   "start_ms": 64989,
+   "end_ms": 67423,
+   "ref": "เพราะว่าสิ่งที่เราอยากได้ที่สุดใน Monaco",
+   "production_hyp": "เพราะว่าสิ่งที่เราอยากได้ที่สุดใน Monaco"
+  },
+  {
+   "id": "purity-088",
+   "source": "E:\\Me\\2.Tasks\\20260613 - 2\\5. EXPORTS\\yt q spain.mp4",
+   "start_ms": 405728,
+   "end_ms": 406190,
+   "ref": "fight back",
+   "production_hyp": "ไฟแบ็ก"
+  },
+  {
+   "id": "purity-093",
+   "source": "E:\\Me\\2.Tasks\\20260603 - tiw monaco\\5. EXPORTS\\yt monaco.mp4",
+   "start_ms": 45722,
+   "end_ms": 49130,
+   "ref": "มันจะสำคัญขึ้นมาทันทีเลยนะครับในช่วงความเร็วต่ำๆ",
+   "production_hyp": "มันจะสำคัญขึ้นมาทันทีเลยนะครับในช่วงความเร็วต่ำต่ำ"
+  },
+  {
+   "id": "purity-096",
+   "source": "E:\\Me\\2.Tasks\\20260521 - canada\\5. EXPORTS\\คุยก่อน Race Canada 2026  Live UNCUT.mp4",
+   "start_ms": 3513975,
+   "end_ms": 3514470,
+   "ref": "ยากๆ",
+   "production_hyp": "ยาก"
+  },
+  {
+   "id": "purity-100",
+   "source": "E:\\Me\\2.Tasks\\20260312 - TIW CHINA\\5. EXPORTS\\yt ติว china 26.mp4",
+   "start_ms": 766472,
+   "end_ms": 769248,
+   "ref": "ไม่ดีนะ โค้งสิบสองก็ถือว่าเป็นโค้ง Technical",
+   "production_hyp": "ไม่ดีนะ โค้งสิบสองก็ถือว่าเป็นโค้ง"
+  },
+  {
+   "id": "purity-101",
+   "source": "E:\\Me\\2.Tasks\\20260503 - 3\\5. EXPORTS\\20260503 - yt miami.mp4",
+   "start_ms": 373712,
+   "end_ms": 375532,
+   "ref": "แล้ว Dive เข้าไปใน Inside ครับ",
+   "production_hyp": "แล้วด่าเข้าไปในอินไซส์ครับ"
+  },
+  {
+   "id": "purity-111",
+   "source": "E:\\Me\\2.Tasks\\20260329 - DAY3\\5. EXPORTS\\yt suzuka reation.mp4",
+   "start_ms": 113258,
+   "end_ms": 114764,
+   "ref": "พวงมาลัยอยู่ๆ ก็หนักครับ",
+   "production_hyp": "พวงมาลัยอยู่ก็หนักครับ"
+  },
+  {
+   "id": "purity-112",
+   "source": "E:\\Me\\2.Tasks\\20260614 - 3\\5. EXPORTS\\yt spani race.mp4",
+   "start_ms": 541792,
+   "end_ms": 544373,
+   "ref": "เหมือนพวงมาลัยมันไม่เลี้ยวครับ Steering มัน",
+   "production_hyp": "เหมือนพวงมาลัยมันไม่เลี้ยวครับสเตียริ่งมัน"
+  },
+  {
+   "id": "purity-113",
+   "source": "E:\\Me\\2.Tasks\\20260521 - canada\\5. EXPORTS\\คุยก่อน Race Canada 2026  Live UNCUT.mp4",
+   "start_ms": 633970,
+   "end_ms": 637760,
+   "ref": "เราจะไปแบบเร็วๆ ก่อนนะเดี๋ยวเราค่อยมาเจาะอีกทีอ่ะ",
+   "production_hyp": "เราจะไปแบบเร็วก่อนนะเดี๋ยวเราค่อยมาเจาะอีกทีอ่ะ"
+  },
+  {
+   "id": "purity-114",
+   "source": "E:\\Me\\2.Tasks\\20260430 - tiw miami\\5. EXPORTS\\yt_tiw_miami.mp4",
+   "start_ms": 403209,
+   "end_ms": 404652,
+   "ref": "รถมัน Snap ไปเลยนะครับ",
+   "production_hyp": "รถมัน ไปเลยนะครับ"
+  },
+  {
+   "id": "purity-115",
+   "source": "E:\\Me\\2.Tasks\\20260329 - DAY3\\5. EXPORTS\\yt t1 suzuka.mp4",
+   "start_ms": 9604,
+   "end_ms": 10536,
+   "ref": "ใน Inside ครับ",
+   "production_hyp": "ในอินไซด์ครับ"
+  },
+  {
+   "id": "purity-116",
+   "source": "E:\\Me\\2.Tasks\\20260702 - tiw silver\\5. EXPORTS\\yt tiw british.mp4",
+   "start_ms": 367464,
+   "end_ms": 370559,
+   "ref": "แบบสุดๆ แล้วดูรถมันไม่เลี้ยวหรอกครับ ถ้า Full Lock",
+   "production_hyp": "แบบสุดสุดแล้วดูรถมันไม่เลี้ยวเหรอครับถ้า"
+  },
+  {
+   "id": "purity-117",
+   "source": "E:\\Me\\2.Tasks\\20260521 - canada\\5. EXPORTS\\คุยก่อน Race Canada 2026  Live UNCUT.mp4",
+   "start_ms": 1213982,
+   "end_ms": 1215525,
+   "ref": "จะมา น่าจะมาเพียบเลย",
+   "production_hyp": "จะ มา น่า จะ มา เพียบ เลย"
+  },
+  {
+   "id": "purity-118",
+   "source": "E:\\Me\\2.Tasks\\20260314 - D2\\5. EXPORTS\\yt qual.mp4",
+   "start_ms": 203184,
+   "end_ms": 204004,
+   "ref": "มาดู Hamilton",
+   "production_hyp": "มาดูแฮมมิวตัน"
+  },
+  {
+   "id": "purity-119",
+   "source": "E:\\Me\\2.Tasks\\20260614 - 3\\5. EXPORTS\\yt spani race.mp4",
+   "start_ms": 346668,
+   "end_ms": 347610,
+   "ref": "สำหรับคิมมี่ประมาณสี่วิ",
+   "production_hyp": "สำหรับคิมมี่ประมาณสี่วิ"
+  },
+  {
+   "id": "purity-122",
+   "source": "E:\\Me\\2.Tasks\\20260614 - 3\\5. EXPORTS\\yt spani race.mp4",
+   "start_ms": 112322,
+   "end_ms": 115103,
+   "ref": "นี่ครับเหมือนจะพี่จอร์จจะเดาว่า Hamilton",
+   "production_hyp": "นี่ครับเหมือนจะพี่จอร์จจะเดาว่าแฮมพิวเตอร์"
+  },
+  {
+   "id": "purity-126",
+   "source": "E:\\Me\\2.Tasks\\20260702 - tiw silver\\5. EXPORTS\\yt tiw british.mp4",
+   "start_ms": 550568,
+   "end_ms": 552534,
+   "ref": "Kerb ที่มันอยู่ข้างข้างตรงเนี้ย Kerb ครับตรงเนี้ย",
+   "production_hyp": "ไอ้ครับที่มันอยู่ข้างข้างตรงเนี้ย ครับตรงเนี้ย"
+  },
+  {
+   "id": "purity-130",
+   "source": "E:\\Me\\2.Tasks\\20260521 - canada\\5. EXPORTS\\คุยก่อน Race Canada 2026  Live UNCUT.mp4",
+   "start_ms": 1050088,
+   "end_ms": 1053671,
+   "ref": "เพื่อที่จะ Swing รถเข้าสู่โค้งสองกับอีกลาย",
+   "production_hyp": "เพื่อที่จะสวิงรถเข้าสู่โค้งสองกับอีกลาย"
+  },
+  {
+   "id": "purity-134",
+   "source": "E:\\Me\\2.Tasks\\20260314 - D2\\5. EXPORTS\\yt qual.mp4",
+   "start_ms": 127600,
+   "end_ms": 128590,
+   "ref": "โค้งสุดท้าย",
+   "production_hyp": "ของสุดท้าย"
+  },
+  {
+   "id": "purity-140",
+   "source": "E:\\Me\\2.Tasks\\20260521 - canada\\5. EXPORTS\\คุยก่อน Race Canada 2026  Live UNCUT.mp4",
+   "start_ms": 2379350,
+   "end_ms": 2380780,
+   "ref": "แต่ก็คล้ายๆกัน Hairpin ครับ",
+   "production_hyp": "แต่ก็คล้ายคล้ายกันแฮร์พินครับ"
+  },
+  {
+   "id": "purity-141",
+   "source": "E:\\Me\\2.Tasks\\20260702 - tiw silver\\5. EXPORTS\\yt tiw british.mp4",
+   "start_ms": 794320,
+   "end_ms": 796258,
+   "ref": "พอเราขึ้นเนินแล้วเราเบรคเนี้ย",
+   "production_hyp": "พอเราขึ้นเนอร์แล้วเราเบรคเนี้ย"
+  },
+  {
+   "id": "purity-142",
+   "source": "E:\\Me\\2.Tasks\\20260425 - regs\\5. EXPORTS\\yt f1 refinement reg.mp4",
+   "start_ms": 221723,
+   "end_ms": 222902,
+   "ref": "ทำไมรถมันต้อง Clip",
+   "production_hyp": "ทำไมรถมันต้อง"
+  },
+  {
+   "id": "purity-146",
+   "source": "E:\\Me\\2.Tasks\\20260607 - 3\\5. EXPORTS\\yt t1 monaco.mp4",
+   "start_ms": 133020,
+   "end_ms": 134984,
+   "ref": "พอออกจากโค้งหนึ่งมาอีกข้างๆ นี้",
+   "production_hyp": "พอออกจากโค้งหนึ่งมาอีกข้างข้างนี้"
+  },
+  {
+   "id": "purity-149",
+   "source": "E:\\Me\\2.Tasks\\20260625 - tiw\\5. EXPORTS\\yt tiw austrian.mp4",
+   "start_ms": 435223,
+   "end_ms": 438859,
+   "ref": "สำคัญอย่าลืม แล้วก็เข้าลงสู่โค้งสี่ครับ",
+   "production_hyp": "สำคัญอย่าลืมแล้วก็เข้าลงสู่โค้งสี่ครับ"
+  },
+  {
+   "id": "singapore-00",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 0,
+   "end_ms": 1900,
+   "ref": "โค้งแรกเอาไงกันดีครับที่สิงคโปร์ ที่นี่ครับ"
+  },
+  {
+   "id": "singapore-01",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 1900,
+   "end_ms": 4466,
+   "ref": "ที่นี่ครับ Start โค้งแรกถ้าใน"
+  },
+  {
+   "id": "singapore-02",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 4466,
+   "end_ms": 5833,
+   "ref": "Track ที่แห้งเนี้ย"
+  },
+  {
+   "id": "singapore-03",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 5833,
+   "end_ms": 8333,
+   "ref": "ไม่ค่อยมีปัญหากันเท่าไหร่นะครับแต่ในฝนก็อาจจะ"
+  },
+  {
+   "id": "singapore-04",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 8333,
+   "end_ms": 9600,
+   "ref": "วุ่นวายนิดหนึ่งนะครับ"
+  },
+  {
+   "id": "singapore-05",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 9600,
+   "end_ms": 13033,
+   "ref": "ซึ่งเราก็เห็นแล้วว่าใน Sprint Race เกิดอะไรขึ้นนะ"
+  },
+  {
+   "id": "singapore-06",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 13033,
+   "end_ms": 15333,
+   "ref": "เรามาดูจุดก่อนนะที่หนึ่งครับ"
+  },
+  {
+   "id": "singapore-07",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 15333,
+   "end_ms": 17300,
+   "ref": "Start ใน outside นะครับ"
+  },
+  {
+   "id": "singapore-08",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 17300,
+   "end_ms": 19300,
+   "ref": "ใน Racing line ที่สองนะครับ"
+  },
+  {
+   "id": "singapore-09",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 19300,
+   "end_ms": 21600,
+   "ref": "start ใน inside ครับ ใน dirty track"
+  },
+  {
+   "id": "singapore-10",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 21600,
+   "end_ms": 22833,
+   "ref": "จากจุด Start นะครับ"
+  },
+  {
+   "id": "singapore-11",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 22833,
+   "end_ms": 25500,
+   "ref": "ถึงโค้งแรกเนี้ยมันไม่ไกลมากนะ"
+  },
+  {
+   "id": "singapore-12",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 25500,
+   "end_ms": 29600,
+   "ref": "มันแป๊บเดียวโค้งหนึ่งนะครับซึ่งในช่วงแห้งเนี้ย"
+  },
+  {
+   "id": "singapore-13",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 29600,
+   "end_ms": 32566,
+   "ref": "มันหาตำแหน่งกันค่อนข้างยากนะในโค้งแรกครับ"
+  },
+  {
+   "id": "singapore-14",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 32566,
+   "end_ms": 35300,
+   "ref": "แล้วก็ แต่ในฝนเนี้ยมันจะวุ่นวายหน่อยครับ"
+  },
+  {
+   "id": "singapore-15",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 35300,
+   "end_ms": 39533,
+   "ref": "เพราะว่าเหมือนมันจะกลับกันนะไอในไอไลน์ที่"
+  },
+  {
+   "id": "singapore-16",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 39533,
+   "end_ms": 42533,
+   "ref": "มันค่อนข้างเป็น Racing line ที่มี rubber เนี่ย"
+  },
+  {
+   "id": "singapore-17",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 42533,
+   "end_ms": 45933,
+   "ref": "มันจะค่อนข้างลื่นครับ ส่วนใน Dirty track เนี้ย"
+  },
+  {
+   "id": "singapore-18",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 45933,
+   "end_ms": 48833,
+   "ref": "ที่ไม่มี rubber เลยมันกลับมี grip มากขึ้นมานะ"
+  },
+  {
+   "id": "singapore-19",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 48833,
+   "end_ms": 51400,
+   "ref": "ใน Sprint race เราก็ได้เห็นนะพี่จอร์จครับออกตัวดีนะ"
+  },
+  {
+   "id": "singapore-20",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 51400,
+   "end_ms": 52933,
+   "ref": "กับข้างหลังครับ Hamilton"
+  },
+  {
+   "id": "singapore-21",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 52933,
+   "end_ms": 55500,
+   "ref": "ซึ่งโค้งแรกผมว่าก็ถ้าสมมุติ"
+  },
+  {
+   "id": "singapore-22",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 55500,
+   "end_ms": 58600,
+   "ref": "ใน dry นะไม่น่ามีปัญหาอะไรครับแต่น่าจะมีปัญหากัน"
+  },
+  {
+   "id": "singapore-23",
+   "source": "goldenset:yt t1 singapore first min.wav",
+   "start_ms": 58600,
+   "end_ms": 60200,
+   "ref": "ในคันหลังหลังนะ"
+  }
+ ]
+}

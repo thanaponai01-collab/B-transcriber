@@ -1,0 +1,70 @@
+# F1 bias terms for the decoder-prompt lever (term_recall --bias-terms). One term per line, highest first.
+# Built without looking at f1_terms.json's references, so the term eval stays held out:
+#   1. the 2026 grid: 22 drivers (full name) and 11 teams;
+#   2. the corner-type names in the F1 knowledge base (E:/Me/5.Claude/F1/config/corner_types.json);
+#   3. F1 jargon among the 300 most frequent words of the F1 knowledge base's atomic-fact claims
+#      (kb/**/atomic_facts.jsonl, 557 files), kept only if it is racing vocabulary.
+# term_recall reports recall separately for eval terms that are and are not in this list.
+Max Verstappen
+Isack Hadjar
+Lando Norris
+Oscar Piastri
+Charles Leclerc
+Lewis Hamilton
+George Russell
+Kimi Antonelli
+Fernando Alonso
+Lance Stroll
+Pierre Gasly
+Franco Colapinto
+Carlos Sainz
+Alex Albon
+Liam Lawson
+Arvid Lindblad
+Esteban Ocon
+Oliver Bearman
+Nico Hulkenberg
+Gabriel Bortoleto
+Sergio Perez
+Valtteri Bottas
+Red Bull
+McLaren
+Ferrari
+Mercedes
+Aston Martin
+Alpine
+Williams
+Racing Bulls
+Haas
+Audi
+Cadillac
+Esses
+Hairpin
+Chicane
+Double Apex
+Constant Radius
+Decreasing Radius
+Increasing Radius
+fastest lap
+sector
+throttle
+tyres
+brakes
+stint
+pit stop
+pit lane
+pole position
+qualifying
+sprint
+safety car
+straight
+compound
+penalty
+power unit
+setup
+overtaking
+grid
+gravel
+downforce
+slipstream
+DRS
