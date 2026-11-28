@@ -1,5 +1,6 @@
 # F1 bias terms for the decoder-prompt lever (term_recall --bias-terms). One term per line, highest first.
-# Built without looking at f1_terms.json's references, so the term eval stays held out:
+# Sources are independent of f1_terms.json, but the selection was made after its references had been
+# read in the same session; the in-list / not-in-list recall split is the control. Sources:
 #   1. the 2026 grid: 22 drivers (full name) and 11 teams;
 #   2. the corner-type names in the F1 knowledge base (E:/Me/5.Claude/F1/config/corner_types.json);
 #   3. F1 jargon among the 300 most frequent words of the F1 knowledge base's atomic-fact claims

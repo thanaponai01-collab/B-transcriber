@@ -23,29 +23,35 @@ isn't in `EvalMetrics`.
 purity Latin 0.116 [0.042, 0.233], any-script 0.349; Singapore 0/18 in either script; all 61 terms:
 Latin 0.082 [0.018, 0.164], any 0.246.
 
-**Finding (not a lever yet): ingest spans cost terms on long files.** On `yt tiw british.mp4`, Engine A
-with its own VAD writes "Long corner", "Decreasing Radian", สปีด and ฟู ล็อก. Fed ingest's speech spans
-(issue #72, `b92c88b`, 2026-10-20; one span there runs 94 s), the same engine drops them, and the
-production cues lack them too. The short gold clips can't show this. Probe switch:
+**Single-file observation (not proven): ingest spans may cost English words on long files.** On
+`yt tiw british.mp4`, Engine A with its own VAD writes "Long corner", "Decreasing Radian", สปีด and
+ฟู ล็อก. Fed ingest's speech spans (issue #72, `b92c88b`, 2026-10-20; one span there runs 94 s), the
+same engine drops them, and the production cues lack them too. Scored on that file's 5 eval terms the
+two decodes differ by one any-script hit (Latin 0/5 vs 0/5; any 1/5 vs 0/5), since "Radian" is not
+"Radius". So this is one file and a term or so, not a measured effect. Probe switch:
 `decode_on_ingest_spans: false` (code default true, deliberately not in `config.yaml` so the resume
 fingerprint is unchanged). In the span-limited runner it made no difference to Latin recall (see
-below). A 90 s padded-window decode with the engine's VAD scored 0.163 purity Latin (7/43), so the
-gain needs the engine's VAD over a wider context. A real test needs whole-file pipeline runs on the
+below). A 90 s padded-window decode with the engine's VAD scored 0.163 purity Latin (7/43), which suggests the
+gain comes from the engine's VAD over a wider context (unproven). A real test needs whole-file pipeline runs on the
 17 videos (hours of GPU time), not done.
 
 | lever (`--set`) | all-61 Latin | paired delta CI | any-script | spurious Latin | 4-clip gate (vs id=13) | verdict |
 |---|---|---|---|---|---|---|
 | baseline | 0.082 | | 0.246 | 1 | | |
 | `decode_on_ingest_spans=false` | 0.082 | [0, 0] | 0.230 | 2 | UNRESOLVED (cer_thai, cue_BER, coverage) | no gain here, see finding |
-| F1 bias terms, `bias_channel` prompt | **0.180** | **[+0.016, +0.188]** | 0.295 | **16** | **REGRESSION** cer_thai 0.0530 -> 0.0770 | reject as is |
+| F1 bias terms, `bias_channel` prompt, file order | **0.180** | **[+0.016, +0.188]** | 0.295 | **16** | not gated in this order | |
+| same terms, harness order (`ORDER BY weight`, ties as stored) | 0.164 | [-0.033, +0.194] | 0.279 | **43** | **REGRESSION** cer_thai 0.0530 -> 0.0770 | reject as is |
 | bias terms, hotwords | 0.148 | [-0.053, +0.177] | 0.328 | 34 | REGRESSION cer_thai 0.312 | reject |
 | bias terms, both | 0.082 | [0, 0] | 0.197 | 14 | REGRESSION cer_thai, cue_BER | reject |
-| `language=auto` | 0.082 | [0, 0] | 0.246 | 4 | PASS, identical (every file picks th) | no-op on Thai-led F1 |
+| `language=auto` | 0.082 | [0, 0] | 0.246 | 4 | PASS, identical (gold clips pick th) | reject: decoded `yt chinese.mp4` (Thai commentary) as English, e.g. "And he didn 't outsize , and Hamilton" |
 | `engine_a=whisper_multi` | not measured | | | | | stopped (owner): VRAM full, >1 h; rejected before on cer_thai 0.23 vs 0.145 |
 
-Reading: only the prompt finds more terms with confidence. Its gains are mostly on in-list terms
+Reading: only the prompt finds more terms with confidence, and only in one term order. The 63 terms
+fit the 200-token budget either way, but the order the harness reads them from the DB changes the
+prompt, and in that order the gain is not confident and the decoder invents 43 Latin runs. The gated
+row and the confident row are different prompts. In file order its gains are mostly on in-list terms
 (6/17 vs 2/17; out-of-list 5/44 vs 3/44), and it makes the decoder invent names from the list or
-nonsense (Verstappen, Leclerc, "John Lennon", "Thire Bankage") and costs `cer_thai`. Nothing
+nonsense (Verstappen, Leclerc, "John Lennon", "Thire Bankage"); the gated order costs `cer_thai`. Nothing
 activated. Next, if the owner wants: (1) whole-file pipeline runs with `decode_on_ingest_spans=false`
 on the 17 videos, gated; (2) a short, per-episode prompt (that race's drivers and corners) instead of
 the full list, to cut spurious terms; (3) more held-out term cues: 61 terms give wide CIs.
