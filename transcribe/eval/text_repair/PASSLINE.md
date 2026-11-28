@@ -13,3 +13,15 @@ Pass, all three:
 
 Known ceiling, stated first: any-script recall is 0.246 and Singapore is 0/18 in either script, so a
 script-restoring pass alone cannot pass line 1 by much. A pass needs repaired mishearings.
+
+# Second listen in English: pass line (written 2026-11-28, before the English decode ran)
+
+Stage under test: Engine A decodes the same windows again with `language: en`. The blind reader gets
+each cue's Thai text plus the English-decode words over the same time span, and may now also insert
+an English term the Thai text dropped. It still sees no reference and no term list.
+
+Compared with run 2 of the text-only reader (`repair2_all.json`: 26 of 66, 4 unmatched). Pass, all:
+1. All-66 Latin recall: paired delta vs run 2 has a 95% CI lower bound above 0.
+2. Singapore: at least 5 of 19 (run 2: 1).
+3. Unmatched Latin runs: at most 6.
+4. Gold `cer_thai` with the repaired cues: at most 0.058.
