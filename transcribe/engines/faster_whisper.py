@@ -5,6 +5,7 @@ from dataclasses import replace
 import logging
 import os
 import sys
+import re
 from pathlib import Path
 
 import numpy as np
@@ -103,6 +104,36 @@ _COLLAPSED_PIECE_MS = 40
 _GROSS_STRETCH_MS = 3000
 _GROSS_STRETCH_SCAN_PIECES = 6
 _TRUNCATION_LOOKBACK_MS = 2500
+# faster-whisper 1.2.1 passes `WhisperModel.max_length` (448) to CTranslate2, which then
+# generates at most half of it: 224 tokens per window. Thai costs about one token per
+# character, so a window with more than ~260 characters ended mid-word, often
+# mid-character ("เ�"). 880 lets a window run to 440 tokens, inside the decoder's 448
+# positions (live 2026-11-29: two capped 25 s F1 windows then ended on a word at 312 and
+# 305 tokens). A window that still reaches the cap is looping or very dense.
+# A segment's start is rounded to 10 ms frames, so it can sit just before its window's start.
+_SEGMENT_START_SLACK_S = 0.05
+_LIBRARY_MAX_LENGTH = 448
+_MAX_LENGTH = 880
+_TOKEN_CAP = _MAX_LENGTH // 2
+# A decode loops when one short unit repeats this many times in a row ("แตก แตก แตก แตก").
+# Thai doubles words in normal speech (เร็วเร็ว), but not four times. Whisper's compression
+# ratio cannot tell: every Thai character's UTF-8 bytes share a prefix, so a long loop-free
+# Thai window compresses past its 2.4 too (F1 file 2026-11-29: most long windows flagged).
+_LOOP = re.compile(r"(\S.{0,19}?)(?:\s*\1){3,}")
+
+
+def _loops(text: str) -> bool:
+    return bool(_LOOP.search(text))
+
+
+def _drop_unfinished_word(pieces):
+    """Pieces of a window cut off at `_TOKEN_CAP`, without a trailing piece that holds a
+    broken character. The tail recovery re-decodes the rest of the window from its start.
+    Cutting back further, to the last word start, lost the words the re-decode then skipped
+    at its own start (gold yt clip, 2026-11-29)."""
+    while pieces and "�" in pieces[-1].word:
+        pieces = pieces[:-1]
+    return pieces
 
 
 def _lib_samples(seconds: float) -> int:
@@ -232,7 +263,42 @@ class FasterWhisperEngine(Engine):
         )
 
     def _decode(self, audio_arr, clip_timestamps, vad_filter, common_kwargs, bs):
+        # A prompt (up to inject's 200-token budget) or hotwords (up to half the limit, in the
+        # library's get_prompt) share the decoder's 448 positions, so such a decode keeps the
+        # library's limit (224 tokens per window).
+        prompted = common_kwargs.get("initial_prompt") or common_kwargs.get("hotwords")
+        limit = _LIBRARY_MAX_LENGTH if prompted else _MAX_LENGTH
+        segments, bs = self._decode_at(audio_arr, clip_timestamps, vad_filter, common_kwargs, bs, limit)
+        if limit == _LIBRARY_MAX_LENGTH or not clip_timestamps:
+            return segments, bs
+        # A window that loops runs on to the longer limit, where the library's limit stopped
+        # it and left its tail to the re-decode (talk-show file 2026-11-29: "แตก แตก ..." over
+        # a sentence). Such windows are decoded again as before.
+        starts = [c["start"] for c in clip_timestamps]
+        index = lambda seg: bisect_right(starts, seg.start + _SEGMENT_START_SLACK_S) - 1
+        looping = sorted({index(s) for s in segments
+                          if _loops(getattr(s, "text", "") or "")})
+        if not looping:
+            return segments, bs
+        again, bs = self._decode_at(audio_arr, [clip_timestamps[i] for i in looping], vad_filter,
+                                    common_kwargs, bs, _LIBRARY_MAX_LENGTH)
+        # `seek` maps a segment to its window (_group_segments_by_window); a decode of a subset
+        # of the windows numbers its own, so the first decode's is restored.
+        seek_of = {}
+        for s in segments:
+            seek_of.setdefault(index(s), getattr(s, "seek", None))
+        for seg in again:
+            seg.token_cap = _LIBRARY_MAX_LENGTH // 2
+            seg.seek = seek_of.get(index(seg), getattr(seg, "seek", None))
+        redone = set(looping)
+        kept = [s for s in segments if index(s) not in redone]
+        return sorted(kept + again, key=lambda s: s.start), bs
+
+    def _decode_at(self, audio_arr, clip_timestamps, vad_filter, common_kwargs, bs, max_length):
         import torch
+
+        if getattr(self, "_model", None) is not None:
+            self._model.max_length = max_length
 
         # BatchedInferencePipeline asserts duration >= duration_after_vad when formatting
         # VAD log info (faster_whisper/transcribe.py:460). For overlapping clips,
@@ -256,7 +322,10 @@ class FasterWhisperEngine(Engine):
                     batch_size=bs,
                     **common_kwargs,
                 )
-                return list(segments), bs  # materialize here so OOM lands in this try
+                segments = list(segments)  # materialize here so OOM lands in this try
+                for seg in segments:
+                    seg.token_cap = max_length // 2
+                return segments, bs
             except Exception as e:
                 if _is_cuda_oom(e) and bs > 1:
                     bs = max(1, bs // 2)
@@ -285,13 +354,20 @@ class FasterWhisperEngine(Engine):
                 and avg_logprob < log_prob_threshold
             ):
                 continue
-            for w in (seg.words or []):
-                if w.word.strip():  # keep w.word verbatim (its leading space marks the word boundary)
-                    out.append(RecognizedToken(
-                        text=w.word, start_ms=int(w.start * 1000), end_ms=int(w.end * 1000),
-                        confidence=w.probability, script=detect_script(w.word),
-                    ))
+            pieces = [w for w in (seg.words or []) if w.word.strip()]  # keep w.word verbatim (its leading space marks the word boundary)
+            if FasterWhisperEngine._capped([seg]):
+                pieces = _drop_unfinished_word(pieces)
+            for w in pieces:
+                out.append(RecognizedToken(
+                    text=w.word, start_ms=int(w.start * 1000), end_ms=int(w.end * 1000),
+                    confidence=w.probability, script=detect_script(w.word),
+                ))
         return out
+
+    @staticmethod
+    def _capped(segments) -> bool:
+        return any(len(getattr(s, "tokens", None) or ()) >= getattr(s, "token_cap", _TOKEN_CAP)
+                   for s in segments)
 
     @staticmethod
     def _find_safe_cut(tokens_before, anchor_ms, lookback_ms=_TRUNCATION_LOOKBACK_MS):
@@ -339,7 +415,7 @@ class FasterWhisperEngine(Engine):
             prev_start = seg.start
         return grouped
 
-    def _plan_truncated_tail(self, tokens, sub_audio, *, require_speech=False):
+    def _plan_truncated_tail(self, tokens, sub_audio, *, require_speech=False, capped=False):
         if not tokens and not require_speech:
             return None
         # Collapsed pieces at the end mean Whisper ran out of timeline: the
@@ -368,7 +444,7 @@ class FasterWhisperEngine(Engine):
             tail_start_ms = body[cut_i + 1].start_ms
         elif body is tokens and dur >= _TRUNCATION_TAIL_MS:
             return None
-        elif trailing_gap_ms >= _TRUNCATION_TAIL_MS:
+        elif trailing_gap_ms >= _TRUNCATION_TAIL_MS or capped:
             kept = tokens
             tail_start_ms = last.end_ms
         else:
@@ -558,13 +634,18 @@ class FasterWhisperEngine(Engine):
                     else:
                         outside.append(tok)
                 decoded = outside
+                capped = set()
+                for seg in segments:
+                    if self._capped([seg]):
+                        capped.add(bisect_right(starts, round((seg.start + _SEGMENT_START_SLACK_S) * 1000)) - 1)
                 tail_candidates = []
                 normal_tokens_map = {}
-                for win, span_tokens in zip(normal, grouped):
+                for n, (win, span_tokens) in enumerate(zip(normal, grouped)):
                     local = [replace(t, start_ms=t.start_ms - win.start_ms,
                                      end_ms=t.end_ms - win.start_ms) for t in span_tokens]
                     span_audio = audio[int(win.start_s * _SR):int(win.end_s * _SR)]
-                    plan = self._plan_truncated_tail(local, span_audio, require_speech=True)
+                    plan = self._plan_truncated_tail(local, span_audio, require_speech=True,
+                                                     capped=n in capped)
                     if plan is not None:
                         tail_candidates.append((win, plan))
                     else:
@@ -599,7 +680,8 @@ class FasterWhisperEngine(Engine):
                                  end_ms=t.end_ms - win.start_ms) for t in toks]
                 win_audio = audio[int(win.start_s * _SR):int(win.end_s * _SR)]
                 plan = self._plan_truncated_tail(
-                    local, win_audio, require_speech=self._recover_short_spans)
+                    local, win_audio, require_speech=self._recover_short_spans,
+                    capped=self._capped(w_segs))
                 if plan is not None:
                     tail_candidates.append((win, plan))
                 else:

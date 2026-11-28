@@ -356,3 +356,58 @@ def test_stretched_piece_with_no_pause_to_cut_on_still_gets_trailing_gap_recover
     eng._decode = _redecode_to(" recovered")
     merged, _ = eng._recover_truncated_tail(tokens, np.zeros(9 * _SR), {}, 8)
     assert [t.text for t in merged] == ["มา", "นะ", " recovered"]
+
+
+# ── windows cut off at the decoder's token cap ──────────────────────────────
+
+class _CappedSegment(_FakeSegment):
+    def __init__(self, words, n_tokens):
+        super().__init__(words)
+        self.tokens = list(range(n_tokens))
+
+
+def test_capped_window_drops_a_trailing_piece_with_a_broken_character():
+    from transcribe.engines.faster_whisper import _TOKEN_CAP
+    words = [_FakeWord(" ดู", 0.0, 0.2), _FakeWord("ของ", 3.0, 3.2), _FakeWord("เ�", 3.2, 3.3)]
+    toks = FasterWhisperEngine._words_of([_CappedSegment(words, _TOKEN_CAP)])
+    assert [t.text for t in toks] == [" ดู", "ของ"]
+    toks = FasterWhisperEngine._words_of([_CappedSegment(words, _TOKEN_CAP - 1)])
+    assert len(toks) == 3
+
+
+def test_capped_window_redecodes_its_tail_even_when_little_audio_is_left():
+    eng = FasterWhisperEngine()
+    tokens = [_tok("มา", 0, 300), _tok("เขา", 8200, 8500)]
+    eng._decode = _redecode_to(" recovered")
+    assert eng._plan_truncated_tail(tokens, np.zeros(9 * _SR)) is None
+    plan = eng._plan_truncated_tail(tokens, np.zeros(9 * _SR), capped=True)
+    assert plan[3] == 8500
+    merged, _ = eng._batch_recover_tails([(None, plan)], {}, 8)
+    assert [t.text for t in merged[None]] == ["มา", "เขา", " recovered"]
+
+
+class _DecodedSegment(_FakeSegment):
+    def __init__(self, start, text, n_tokens=10):
+        super().__init__([_FakeWord(text, start, start + 1.0)])
+        self.start, self.end, self.text, self.seek = start, start + 1.0, text, int(start * 100)
+        self.tokens = list(range(n_tokens))
+
+
+def test_a_looping_window_is_decoded_again_at_the_library_limit_and_replaces_its_first_decode():
+    from transcribe.engines.faster_whisper import _LIBRARY_MAX_LENGTH, _MAX_LENGTH
+    eng = FasterWhisperEngine()
+    clips = [{"start": 0.0, "end": 25.0}, {"start": 21.0, "end": 46.0}]
+    limits = []
+
+    def fake_at(audio, clip, vad, common, bs, max_length):
+        limits.append((max_length, len(clip)))
+        if max_length == _MAX_LENGTH:
+            # Segment starts are rounded to 10 ms frames: 20.996 belongs to the window at 21.0.
+            return [_DecodedSegment(0.0, "สวัสดีครับ"), _DecodedSegment(20.996, "แตก แตก แตก แตก แตก")], bs
+        return [_DecodedSegment(20.996, "แตกแล้วก็ไปต่อ")], bs
+
+    eng._decode_at = fake_at
+    segs, _ = eng._decode(np.zeros(46 * _SR), clips, False, {}, 8)
+    assert [s.text for s in segs] == ["สวัสดีครับ", "แตกแล้วก็ไปต่อ"]
+    assert limits == [(_MAX_LENGTH, 2), (_LIBRARY_MAX_LENGTH, 1)]
+    assert segs[1].token_cap == _LIBRARY_MAX_LENGTH // 2

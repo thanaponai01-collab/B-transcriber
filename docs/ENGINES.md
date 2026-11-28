@@ -216,6 +216,25 @@ with a leading space), falling back to the largest gap only when none is in rang
 word (ไม | ่มี) starts the redecode mid-word and the decoder skips that word. On real files this
 brought back "ไม่มีเพื่อนครบ", "อื่นไป" and "ว่า" (2026-11-25).
 
+**Token limit per window (`_MAX_LENGTH` 880, 2026-11-29).** faster-whisper 1.2.1 passes
+`WhisperModel.max_length` (448) to CTranslate2, which then generates at most half of it: 224 tokens
+per window (measured: `max_new_tokens` 300 gave 152 tokens, 440 gave 222). Thai costs about one
+token per character, so a window holding more than ~260 characters stopped mid-word, often
+mid-character: the U+FFFD in 58 cues of 30 of the 87 jobs in `transcriber.db` (mostly HKS
+episodes), and 117 of 227 windows on a 41-min F1 commentary file. The tail recovery then re-decoded
+from the cut, inside a word, and the decoder skipped that word. With 880 a window runs to 440
+tokens, inside the decoder's 448 positions; the two capped 25 s windows probed ended on a word at
+312 and 305 tokens. A prompted decode keeps 448, since the prompt shares those positions. A window
+whose text loops (one unit of up to 20 characters four or more times in a row) runs on to the
+longer limit, so it is decoded again at 448, where the cap stops the loop and the tail recovery
+finds the speech after it. Whisper's compression ratio cannot be the loop test here: every Thai
+character's UTF-8 bytes share a prefix, so long loop-free Thai windows compress past its 2.4. A
+window that still reaches its cap drops a trailing broken piece and always has its tail re-decoded
+from where it ends. A re-decode with 4 s of lead-in, joined only when the lead-in matched, was
+built for the 224 cap; once the limit was raised it ran on 0-4 windows per file and removing it
+changed the three test files by +3, -11 and 0 characters. Every attempt and its numbers:
+`.owner/memory/window-token-cap.md`.
+
 **VAD thresholds.** This engine is whole-file, so `ingest.py`'s VAD never runs on its audio. Left
 alone, faster-whisper uses threshold 0.5 / min silence 2000 ms, which clips soft Thai sentence-final
 particles (ครับ/ค่ะ). The adapter windows the audio itself with `config.yaml`'s tuned ingest values.
