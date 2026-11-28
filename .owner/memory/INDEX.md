@@ -5,3 +5,4 @@ What was tried on this system and what came of it. Read before starting a task; 
 ## Transcript engine
 
 - [failed] [Second opinion from one engine](second-opinion-from-one-engine.md) — shifted or pooled decodes differ, but a vote gains only 4%
+- [partial] [Text repair after decode](text-repair-after-decode.md) — blind reader lifts Latin term recall 0.08 -> 0.38; 2+ invented names
