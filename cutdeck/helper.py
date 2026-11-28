@@ -42,6 +42,9 @@ JOB_MAX_AGE_S = 30 * 24 * 3600  # job folders untouched this long are deleted wh
 # The `caller` a `premiere` request named (helper_protocol.caller). A context variable, so the panel
 # commands a helper command runs on the way are logged under the same caller.
 CALLER = contextvars.ContextVar("caller", default=None)
+# The call id of the helper command running, so each call it makes is logged with its `parent`
+# (tools/helper_log.py splits a composite's time into its children by this).
+PARENT = contextvars.ContextVar("parent", default=None)
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_MESSAGE = 1 << 24  # 16 MiB: the MCP client's limit too; a JSON sequence read can pass 64 KB
@@ -467,18 +470,21 @@ class Jobs:
         spec = COMMANDS.get(command)
         call = uuid.uuid4().hex
         self._log_command({"call": call, "event": "start", "command": command, "caller": CALLER.get(),
-                           "hint": spec.hint if spec else None, "args": args})
+                           "parent": PARENT.get(), "hint": spec.hint if spec else None, "args": args})
         try:
             if spec is None or not isinstance(args, dict):
                 raise ValueError(f"Unknown Premiere command; one of: {', '.join(COMMANDS)}")
             if spec.run is None:
                 result = await self._call_driver(command, args)
             else:
+                token = PARENT.set(call)
                 try:
                     result = await asyncio.wait_for(spec.run(spec.prepare(args, self._job), self.premiere),
                                                     spec.timeout_s)
                 except asyncio.TimeoutError:
                     raise ValueError(f"{command} did not finish in time") from None
+                finally:
+                    PARENT.reset(token)
         except BaseException as e:
             self._log_command_end({"call": call, "event": "end", "ok": False, "error": f"{type(e).__name__}: {e}"})
             raise

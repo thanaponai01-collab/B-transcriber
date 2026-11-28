@@ -79,8 +79,10 @@ def test_a_helper_command_logs_the_panel_calls_it_makes(tmp_path, monkeypatch):
         await ws.close()
 
     asyncio.run(_with_helper(Jobs(tmp_path), body))
-    starts = [r["command"] for r in _log(tmp_path) if r["event"] == "start"]
-    assert starts == ["menu_command", "read_sequence", "read_sequence"]
+    starts = [r for r in _log(tmp_path) if r["event"] == "start"]
+    assert [r["command"] for r in starts] == ["menu_command", "read_sequence", "read_sequence"]
+    # each panel call names the helper command it ran under; the outer call has none
+    assert [r["parent"] for r in starts] == [None, starts[0]["call"], starts[0]["call"]]
 
 
 def test_every_logged_call_names_its_caller_including_nested_panel_calls(tmp_path, monkeypatch):

@@ -114,8 +114,19 @@ async function mediaOf(ppro, projectItem) {
   try { return projectItem ? await projectItemMediaPath(ppro, projectItem) : null; } catch (_) { return null; }
 }
 
-async function readClip(ppro, kind, t, item, effects) {
+// Adds the milliseconds since t0 to clock[key] and returns now (no clock: nothing). Date.now is in
+// whole ms; summed over thousands of calls the rounding averages out.
+function lap(clock, key, t0) {
+  if (!clock) return 0;
+  const now = Date.now();
+  clock[key] = (clock[key] || 0) + now - t0;
+  return now;
+}
+
+async function readClip(ppro, kind, t, item, effects, clock = null) {
+  let t0 = clock ? Date.now() : 0;
   const [start, end, inPoint, outPoint] = await Promise.all([item.getStartTime(), item.getEndTime(), item.getInPoint(), item.getOutPoint()]);
+  t0 = lap(clock, "clip_times", t0);
   const startTicks = ticksOf(start);
   const clip = {
     id: clipId(kind, t, startTicks), name: await trackItemName(item),
@@ -125,8 +136,11 @@ async function readClip(ppro, kind, t, item, effects) {
   try { clip.speed = await item.getSpeed(); } catch (_) {}
   try { clip.reversed = !!(await item.isSpeedReversed()); } catch (_) {}
   if (kind === "video") { try { clip.adjustment_layer = await item.isAdjustmentLayer(); } catch (_) {} }
+  t0 = lap(clock, "clip_fields", t0);
   clip.media = await mediaOf(ppro, await item.getProjectItem());
+  t0 = lap(clock, "media", t0);
   if (effects) clip.effects = await readChain(item, effects === "params");
+  lap(clock, "effects", t0);
   return clip;
 }
 
@@ -144,7 +158,12 @@ async function readMarkers(ppro, seq) {
    4,700-clip sequence can be read a piece at a time. */
 async function readTimeline(ppro, { sequence: name = null, effects = false, tracks: only = null,
   from_ticks: from = null, to_ticks: to = null } = {}) {
+  // Milliseconds per phase, returned as `timings` (seconds) so a slow read shows where it went.
+  const clock = {};
+  const started = Date.now();
+  let t0 = started;
   const { project, sequence: seq } = await projectAndSequenceNamed(ppro, name);
+  t0 = lap(clock, "sequence", t0);
   const active = await project.getActiveSequence();
   const size = await seq.getFrameSize();
   const out = {
@@ -154,22 +173,35 @@ async function readTimeline(ppro, { sequence: name = null, effects = false, trac
     end_ticks: ticksOf(await seq.getEndTime()), playhead_ticks: ticksOf(await seq.getPlayerPosition()),
     tracks: [], markers: await readMarkers(ppro, seq),
   };
+  lap(clock, "header", t0);
+  let clipCount = 0;
   for (const kind of ["video", "audio"]) {
     const count = await trackCount(seq, kind);
     for (let t = 0; t < count; t++) {
       if (only && !only.includes(`${kind === "video" ? "V" : "A"}${t + 1}`)) continue;
+      t0 = Date.now();
       const tr = await track(seq, kind, t);
+      const items = await getTrackClipItems(tr, ppro);
+      t0 = lap(clock, "track_items", t0);
       const clips = [];
-      for (const item of await getTrackClipItems(tr, ppro)) {
-        if (from !== null && toTicks(await item.getEndTime()) <= BigInt(from)) continue;
-        if (to !== null && toTicks(await item.getStartTime()) >= BigInt(to)) continue;
-        clips.push(await readClip(ppro, kind, t, item, effects));
+      for (const item of items) {
+        t0 = Date.now();
+        if (from !== null && toTicks(await item.getEndTime()) <= BigInt(from)) { lap(clock, "range", t0); continue; }
+        if (to !== null && toTicks(await item.getStartTime()) >= BigInt(to)) { lap(clock, "range", t0); continue; }
+        lap(clock, "range", t0);
+        clips.push(await readClip(ppro, kind, t, item, effects, clock));
       }
+      clipCount += clips.length;
+      t0 = Date.now();
       let muted = null;
       try { muted = await tr.isMuted(); } catch (_) {}
+      lap(clock, "track_items", t0);
       out.tracks.push({ id: `${kind === "video" ? "V" : "A"}${t + 1}`, kind, name: tr.name, muted, clips });
     }
   }
+  clock.total = Date.now() - started;
+  out.timings = { clips: clipCount };
+  for (const [k, ms] of Object.entries(clock)) out.timings[k] = ms / 1000;
   return out;
 }
 
