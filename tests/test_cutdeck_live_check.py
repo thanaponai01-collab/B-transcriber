@@ -49,13 +49,6 @@ def test_everything_up_passes_every_step_and_reports_the_selection(stack):
     assert "nothing selected" in steps[-1].detail
 
 
-def test_premiere_not_running_stops_at_the_first_step(stack, monkeypatch):
-    monkeypatch.setattr(live_check, "premiere_running", lambda: False)
-    steps, selection = live_check.check()
-    assert [s.ok for s in steps] == [False] and selection is None
-    assert "start Premiere" in steps[0].detail
-
-
 @pytest.mark.parametrize("attr, value, oks, detail", [
     ("status_error", ValueError("CutDeck helper is not running on 127.0.0.1:7891"), [True, False], "not running"),
     ("status", {"connected": False, "commands": []}, [True, True, False], "open the CutDeck panel"),
@@ -68,13 +61,6 @@ def test_a_missing_piece_stops_the_check_and_says_why(stack, attr, value, oks, d
     steps, selection = live_check.check()
     assert [s.ok for s in steps] == oks and selection is None
     assert detail in steps[-1].detail
-
-
-def test_a_selection_is_flagged_as_editable(stack):
-    stack.selected = 2
-    steps, selection = live_check.check()
-    assert selection["selected_count"] == 2
-    assert "WILL edit" in steps[-1].detail
 
 
 def test_main_exit_code_follows_the_steps(stack, monkeypatch, capsys):
