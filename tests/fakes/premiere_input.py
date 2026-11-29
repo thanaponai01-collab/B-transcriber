@@ -25,7 +25,7 @@ so a command run without its precondition does nothing here too:
   one frame after the playhead; Mark Selection: In and Out around the selected clips; Clear In and Out.
 - Edit > Undo: restores the state before the last command that changed it.
 A menu item with no measured rule raises: the fake never guesses. Key and Premiere UI routes are not
-faked yet.
+faked here too: `keys.press` of a command's shortcut runs the command by name.
 """
 from __future__ import annotations
 
@@ -68,7 +68,7 @@ class FakePremiere:
         self.playhead = 0
         self.history: list = []
         self.unmodelled: list[str] = []
-        self.by_id = {it["id"]: it["path"] for it in _menu_items()}
+        self.by_id = {it["id"]: it["path"] for it in _menu_items()} | {999001: f"Window > Timelines > {name}"}
 
     # --- the panel commands the helper calls on the way ------------------------------------------
     async def premiere(self, command: str, args: dict | None = None):
@@ -127,7 +127,11 @@ class FakePremiere:
     def items(self, window=None) -> list[dict]:
         """The menu as Premiere shows it now: Clip > Link reads Clip > Unlink while a linked clip is selected."""
         unlink = self._linked_selected()
-        return [{**it, "path": "Clip > Unlink"} if it["path"] == "Clip > Link" and unlink else it for it in _menu_items()]
+        return [{**it, "path": "Clip > Unlink"} if it["path"] == "Clip > Link" and unlink else it for it in _menu_items()] + [
+            {"path": f"Window > Timelines > {self.name}", "keys": None, "id": 999001, "enabled_hint": True}]
+
+    def press_key(self, shortcut) -> None:
+        self.run(shortcut.command)
 
     def _used(self) -> list[str]:
         return [t for t, cs in self.tracks.items() if cs]
@@ -164,6 +168,8 @@ class FakePremiere:
 
     def run(self, path: str) -> None:
         before = self.snapshot()
+        if path.startswith("Window > Timelines > "):
+            return  # focuses the timeline; changes nothing
         if path == "Edit > Undo":
             if self.history:
                 self.restore(self.history.pop())
@@ -244,6 +250,38 @@ class FakePremiere:
             self.out_point = None
         elif path == "Sequence > Make Subsequence":
             self.subsequences += 1
+        elif path == "Markers > Mark Clip":
+            under = [c for cs in self.tracks.values() for c in cs if c["start"] <= self.playhead < c["end"]]
+            self.in_point, self.out_point = min(c["start"] for c in under), max(c["end"] for c in under)
+        elif path == "cmd.sequence.increaseclipvolume" or path == "cmd.sequence.decreaseclipvolume":
+            for _, c in self._selected_clips("A"):
+                c["volume"] = c.get("volume", 0) + (1 if "increase" in path else -1)  # one step: Level 0.178 -> 0.200 / 0.158
+        elif path in ("cmd.timeline.slide.right.one", "cmd.timeline.slide.left.one"):
+            step = FRAME if path.endswith("right.one") else -FRAME
+            for t, c in self._selected_clips():
+                prev = next((x for x in self.tracks[t] if x["end"] == c["start"]), None)
+                nxt = next((x for x in self.tracks[t] if x["start"] == c["end"]), None)
+                c["start"] += step
+                c["end"] += step
+                if prev:
+                    prev["end"] += step
+                    prev["out"] += step
+                if nxt:
+                    nxt["start"] += step
+                    nxt["in"] += step
+        elif path in ("cmd.timeline.slip.left.one", "cmd.timeline.slip.right.one"):
+            step = FRAME if path.endswith("left.one") else -FRAME  # slip left shows later source (live)
+            for _, c in self._selected_clips():
+                c["in"] += step
+                c["out"] += step
+        elif path == "cmd.sequence.rippletrimnextedittoplayhead":
+            for t in self._used():
+                for c in self.tracks[t]:
+                    if c["start"] < self.playhead < c["end"]:
+                        delta = self.playhead - c["end"]
+                        c["out"] += delta
+                        c["end"] = self.playhead
+                        self._shift([t], c["end"] - delta, delta)
         elif path.startswith("Clip > Video Options > Time Interpolation > "):
             value = INTERPOLATION[path.rpartition(" > ")[2]]
             for _, c in self._selected_clips():
@@ -275,10 +313,20 @@ class FakePremiere:
 
     @contextmanager
     def installed(self):
-        from cutdeck import menu, screenshot
-        with mock.patch.object(menu, "items", self.items), \
-             mock.patch.object(menu, "_user32", lambda: self), \
-             mock.patch.object(screenshot, "premiere_window", lambda: 1):
+        """The menu route (menu.items, a posted WM_COMMAND) and the key route (keys.press of a command's
+        shortcut, dispatched here by command name) on this fake."""
+        from types import SimpleNamespace
+        from cutdeck import keys, menu, screenshot
+        shortcut = lambda table, command: SimpleNamespace(command=command, keys=lambda: command, context="global")  # noqa: E731
+        patches = [(menu, "items", self.items), (menu, "_user32", lambda: self), (menu, "_bring_to_front", lambda h: True),
+                   (screenshot, "premiere_window", lambda: 1), (keys, "load", lambda: {}), (keys, "pick", shortcut),
+                   (keys, "press", self.press_key), (keys, "_bring_to_front", lambda h: True),
+                   (keys, "window_title", lambda h: "fake"), (keys, "active_kys", lambda: Path("fake.kys")),
+                   (keys, "focus_settled", lambda *a: 0.0), (keys.time, "sleep", lambda s: None)]
+        from contextlib import ExitStack
+        with ExitStack() as stack:
+            for target, attr, value in patches:
+                stack.enter_context(mock.patch.object(target, attr, value))
             yield self
 
 
@@ -296,10 +344,48 @@ def _with_unlinked(state: dict) -> dict:
     return state
 
 
+def _record(c: dict) -> dict:
+    """A fake clip as prproj_reader reads it (only the keys the fake models)."""
+    r = {"name": "clip", "start": c["start"] / TICKS, "end": c["end"] / TICKS, "source_in": c["in"] / TICKS,
+         "source_out": c["out"] / TICKS, "label": c.get("label"), "disabled": c.get("disabled", False),
+         "effects": c.get("volume", 0)}
+    for key in ("time_interpolation", "frame_hold", "unlinked"):
+        if key in c:
+            r[key] = c[key]
+    return r
+
+
+def _clip_changes(track: str, before: list[dict], after: list[dict]) -> set[tuple]:
+    """cutdeck.save_diff._clip_changes on fake clips: equal clips cancel; a removed clip pairs with the
+    added clip of the same name nearest its start as one changed clip, spanning both."""
+    canon = lambda c: json.dumps(c, sort_keys=True)  # noqa: E731
+    pool: dict = {}
+    for c in after:
+        pool.setdefault(canon(c), []).append(c)
+    removed = []
+    for c in before:
+        if pool.get(canon(c)):
+            pool[canon(c)].pop()
+        else:
+            removed.append(c)
+    added = [c for group in pool.values() for c in group]
+    out = set()
+    for old in removed:
+        twins = [c for c in added if c["name"] == old["name"]]
+        new = min(twins, key=lambda c: abs(c["start"] - old["start"])) if twins else None
+        if new is not None:
+            added.remove(new)
+            fields = tuple(sorted(k for k in old.keys() | new.keys() if old.get(k) != new.get(k)))
+            out.add(("changed", track, min(old["start"], new["start"]), max(old["end"], new["end"]), fields))
+        else:
+            out.add(("removed", track, old["start"], old["end"], ()))
+    out |= {("added", track, c["start"], c["end"], ()) for c in added}
+    return out
+
+
 def effect(before: dict, after: dict) -> set[tuple]:
-    """A fake state change in the golden's terms (snapshot.effect): one entry per clip added, removed
-    or changed (start and end in seconds; a changed clip's end is the later of before and after), per
-    track added or removed, and per track whose transitions changed."""
+    """A fake state change in the golden's terms (snapshot.effect / save_diff): clips added, removed or
+    changed, tracks added or removed, tracks whose transitions changed, markers, and new sequences."""
     before, after = _with_unlinked(before), _with_unlinked(after)
     out = set()
     if after.get("subsequences", 0) != before.get("subsequences", 0):
@@ -309,18 +395,7 @@ def effect(before: dict, after: dict) -> set[tuple]:
     for t in before["tracks"].keys() - after["tracks"].keys():
         out.add(("track", t, None, None, ("removed",)))
     for t in after["tracks"].keys() & before["tracks"].keys():
-        b = {c["start"]: c for c in before["tracks"][t]}
-        a = {c["start"]: c for c in after["tracks"][t]}
-        for s in b.keys() - a.keys():
-            out.add(("removed", t, s / TICKS, b[s]["end"] / TICKS, ()))
-        for s in a.keys() - b.keys():
-            out.add(("added", t, s / TICKS, a[s]["end"] / TICKS, ()))
-        for s in a.keys() & b.keys():
-            fields = tuple(sorted(f for f, k in (("end", "end"), ("source_in", "in"), ("source_out", "out"), ("label", "label"),
-                                                 ("disabled", "disabled"), ("time_interpolation", "time_interpolation"),
-                                                 ("frame_hold", "frame_hold"), ("unlinked", "unlinked")) if a[s].get(k) != b[s].get(k)))
-            if fields:  # the save diff names a changed clip by the span it covered before or after
-                out.add(("changed", t, s / TICKS, max(a[s]["end"], b[s]["end"]) / TICKS, fields))
+        out |= _clip_changes(t, [_record(c) for c in before["tracks"][t]], [_record(c) for c in after["tracks"][t]])
         if after["transitions"].get(t) != before["transitions"].get(t):
             out.add(("track", t, None, None, ("transitions",)))
     return out | _markers(before, after)
@@ -334,13 +409,13 @@ def golden_effect(golden: dict) -> set[tuple]:
     return {(e["kind"], e["track"], e["start"], e["end"], tuple(sorted(e["fields"]))) for e in golden["effect"]}
 
 
-FAKED = {"open_sequence", "select_clips", "set_playhead", "menu_command"}
+FAKED = {"open_sequence", "select_clips", "set_playhead", "menu_command", "key_command"}
 
 
 def replayable(case: dict) -> bool:
     """A replay case whose every step the fake runs: the menu route on the panel's state commands."""
     steps = case.get("setup", []) + [case["drive"]]
-    return case["drive"]["command"] == "menu_command" and all(s["command"] in FAKED for s in steps)
+    return case["drive"]["command"] in ("menu_command", "key_command") and all(s["command"] in FAKED for s in steps)
 
 
 async def replay(case: dict, fake: FakePremiere | None = None, measure=None) -> tuple[set, set]:
