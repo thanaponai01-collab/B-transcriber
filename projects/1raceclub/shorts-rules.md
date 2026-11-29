@@ -33,6 +33,7 @@ Most rules below are this principle applied to one case.
 | When the user names the line and the shot for the hook, that is the opener | Russell wall: "ไปชนอะไรไม่รู้พี่จอร์จครับ" over the debris shot first, the wall hit after (user: "I need that first … I want that shot first") | confirmed (2026-11-22) |
 | A title says the story in a few words, for sound-off viewers | yellow or white hook title over the hook only, ending **on a cut** | confirmed (colour, end on cut) |
 | Title wording: **driver code + what happened** | the 3-letter code, then the event in Thai: "RUS ชนกำแพง" (the user's rewrite of the agent's "รัสเซลชนอะไร?!") | confirmed (2026-11-22) |
+| The title names **what the hook shows**, not the story that comes later | Qatar: hook = Russell's lap, so "RUS เร็วจัด", not the Kimi-radio "ANT โวยทีม" the agent wrote ([memory](memory/qatar-short-user-fixes.md)) | seen (2026-11-29) |
 
 ## 3. The speech
 
@@ -91,7 +92,7 @@ Most rules below are this principle applied to one case.
 
 | Principle | Rules today | Status |
 |---|---|---|
-| A sound marks each new reason to keep watching, under the voice | Dramatic-Vine boom (−12 dB) at the start of each new incident, **~3 frames ahead** of the line | seen |
+| A sound marks each new reason to keep watching, under the voice | Dramatic-Vine boom at the start of each new incident, **~3 frames ahead** of the line (−12 dB on Russell wall); Qatar: one boom 3 frames before **each lap-time callout** (Pull Motion), −15 dB, none on the tower or radio boxes | seen (Qatar 2026-11-29) |
 | Announce a radio | F1 Radio Notification (−9 dB) on each radio caption; the real radio boosted (+9 dB) when it plays | seen |
 | A meme sound colours a reaction | auughhh (−27 dB), fahhh (−51 dB): low on purpose, still audible | confirmed |
 | Set SFX levels by ear against the voice, not by a fixed dB | a file mastered too loud goes very low | confirmed |

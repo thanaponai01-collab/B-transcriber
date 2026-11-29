@@ -27,3 +27,12 @@ and the tower when the line is about positions. See [shorts-rules.md](../shorts-
 7. **Even fewer visuals:** one hold over "let's watch Russell" + "P1 21.6" + "มาแล้ว" (2.67–11.07), one over
    both P3-fight lines; the radio box runs over all three Kimi lines (24.97–31.57) and the whole quote.
 8. Transitions on every callout: see [callout-transitions](callout-transitions.md).
+
+**Third pass (title + sound, read live 2026-11-29):**
+9. **Title = what the hook shows, not the whole Short's story.** The agent's "ANT โวยทีม" (the Kimi radio
+   story, which starts at 25 s) became **"RUS เร็วจัด"**: over 0-2.67 s the viewer sees and hears Russell's
+   lap ("โฮ้ย!", "21!"). Same layer, style and place; only the words changed.
+10. **The boom marks each lap-time callout, not just the opener.** Dramatic-Vine moved from 0 s to 0.5 s and
+   two more were added: 0.5 / 4.87 / 13.47 s = **3 frames before** each Pull Motion callout (1:21.870,
+   1:21.695, SECTOR 2). None on the tower (Travel Motion) or the radio boxes (they have the radio sound).
+   Level **−15 dB** (Volume Level 0.0316), down from the −12 dB copied from Russell wall.
