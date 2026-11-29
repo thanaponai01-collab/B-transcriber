@@ -102,3 +102,22 @@ def test_ocr_glyphs_after_a_label_or_option_are_ignored():
     assert ui.dropdown_row(lines, "Type")["value"] == "Cross Dis— v"
     assert ui.shows("Cross Dis— v", "Cross Dissolve") and not ui.shows("Cross Dis— v", "Film Dissolve")
     assert ui.shows("Natural Di. v", "Natural Dissolve")  # OCR read "..." as "."
+
+
+AUDIO = [_line("Duration 00:00:00:02", (461, 186, 566, 198)), _line("Alignment: Center at.. v", (451, 207, 592, 219)),
+         _line("Fade Shape", (318, 257, 375, 269)), _line("Cosine v", (554, 255, 615, 267)),
+         _line("Fade Value", (318, 279, 372, 291)), _line("19", (545, 279, 557, 289))]
+
+
+def test_a_label_joined_with_its_value_reads_the_rest_of_the_line():
+    """A Constant Power's rows as Effect Controls drew them (live 2026-11-30): OCR joins label and value."""
+    assert ui.timecode_row(AUDIO, "Duration")["value"] == "00:00:00:02"
+    row = ui.dropdown_row(AUDIO, "Alignment")
+    assert ui.shows(row["value"], "Center at Cut") and not ui.shows(row["value"], "Start at Cut")
+    assert ui.dropdown_row(AUDIO, "Fade Shape")["value"] == "Cosine v"
+    assert ui.setting_row(AUDIO, "Fade Value")["value"] == 19.0
+
+
+def test_a_row_without_a_timecode_refuses():
+    with pytest.raises(RuntimeError, match="no timecode"):
+        ui.timecode_row(AUDIO, "Fade Value")

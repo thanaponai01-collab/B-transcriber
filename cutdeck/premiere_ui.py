@@ -550,15 +550,26 @@ def _strip_glyphs(words: list[str]) -> list[str]:
     return words
 
 
+def _span(words: list[dict]) -> tuple:
+    boxes = [w["box"] for w in words]
+    return boxes[0][0], min(b[1] for b in boxes), boxes[-1][2], max(b[3] for b in boxes)
+
+
 def _label_line(lines: list[dict], label: str) -> dict:
-    """The OCR line that ends with `label` (glyphs after it ignored), its box cut to the label's words."""
+    """The OCR line that ends with `label` (glyphs after it ignored), its box cut to the label's words.
+    A label OCR joins with its value ("Alignment: Center at...", "Duration 00:00:00:02": a transition's
+    own rows, live 2026-11-30) matches at the line's start, a colon after it ignored; `rest` is the
+    value's words."""
     want = label.casefold().split()
+    n = len(want)
     hits = []
     for l in lines:
         kept = _strip_glyphs([w["text"] for w in l["words"]])
-        if [w.casefold() for w in kept[-len(want):]] == want:
-            boxes = [w["box"] for w in l["words"][len(kept) - len(want):len(kept)]]
-            hits.append({**l, "box": (boxes[0][0], min(b[1] for b in boxes), boxes[-1][2], max(b[3] for b in boxes))})
+        said = [w.casefold().rstrip(":") for w in kept]
+        if said[-n:] == want:
+            hits.append({**l, "box": _span(l["words"][len(kept) - n:len(kept)]), "rest": []})
+        elif said[:n] == want:
+            hits.append({**l, "box": _span(l["words"][:n]), "rest": l["words"][n:]})
     if len(hits) != 1:
         raise RuntimeError(f"Effect Controls shows {len(hits)} rows labelled {label!r} (open its group and scroll it "
                            "into view); nothing was typed")
@@ -566,9 +577,23 @@ def _label_line(lines: list[dict], label: str) -> dict:
 
 
 def _right_of(lines: list[dict], row: dict) -> list[dict]:
+    """The value right of a label: the rest of its own OCR line, then the lines beside it."""
     cy = (row["box"][1] + row["box"][3]) / 2
-    return sorted((l for l in lines if l["box"][0] > row["box"][2] and abs((l["box"][1] + l["box"][3]) / 2 - cy) <= 5),
-                  key=lambda l: l["box"][0])
+    own = [{"text": " ".join(w["text"] for w in row["rest"]), "box": _span(row["rest"])}] if row["rest"] else []
+    return own + sorted((l for l in lines if l["box"][0] > row["box"][2] and abs((l["box"][1] + l["box"][3]) / 2 - cy) <= 5),
+                        key=lambda l: l["box"][0])
+
+
+TIMECODE = re.compile(r"\d{2}[:;]\d{2}[:;]\d{2}[:;]\d{2}")
+
+
+def timecode_row(lines: list[dict], label: str) -> dict:
+    """The Effect Controls row `label` holding a timecode (a transition's Duration): its text and box."""
+    row = _label_line(lines, label)
+    values = [l for l in _right_of(lines, row) if TIMECODE.fullmatch(l["text"].replace(" ", ""))]
+    if not values:
+        raise RuntimeError(f"no timecode right of {label!r} in Effect Controls; nothing was typed")
+    return {"label": row["box"], "value": values[0]["text"].replace(" ", ""), "value_box": values[0]["box"]}
 
 
 def setting_row(lines: list[dict], label: str) -> dict:
@@ -645,6 +670,19 @@ def _number_row(lines: list[dict], origin: tuple[int, int], label: str, value: f
     time.sleep(0.4)
     after = setting_row(_ocr_window()[0], label)["value"]
     return {"before": before["value"], "after": after, "ok": after is not None and abs(after - value) <= 0.05}
+
+
+def _timecode(lines: list[dict], origin: tuple[int, int], label: str, value: str) -> dict:
+    before = timecode_row(lines, label)
+    cx, cy = _centre(before["value_box"])
+    click(origin[0] + cx, origin[1] + cy)
+    press(VK_CONTROL, VK_A)
+    type_text(value)
+    press(VK_RETURN)
+    time.sleep(0.4)
+    after = timecode_row(_ocr_window()[0], label)["value"]
+    digits = lambda t: re.sub(r"\D", "", t)
+    return {"before": before["value"], "after": after, "ok": digits(after) == digits(value)}
 
 
 def _checkbox(lines: list[dict], origin: tuple[int, int], label: str, value: bool) -> dict:
@@ -729,7 +767,8 @@ async def set_transition_setting(premiere, args: dict) -> dict:
         lines, origin = _ocr_window()
         if not any(l["text"].startswith("Alignment") for l in lines):
             raise RuntimeError("the click did not select a transition (Effect Controls shows no Alignment row); nothing was typed")
-        kind = _checkbox if isinstance(value, bool) else _dropdown if isinstance(value, str) else _number_row
+        kind = (_checkbox if isinstance(value, bool) else _number_row if not isinstance(value, str)
+                else _timecode if TIMECODE.fullmatch(value) else _dropdown)
         return kind(lines, origin, label, value)
     result = await keys.run_focused(premiere, None, seq, select_and_set)
     if not result["ok"]:
