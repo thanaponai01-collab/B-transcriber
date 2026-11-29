@@ -86,10 +86,10 @@ def main():
             path = ROOT / src
             if not path.exists():
                 continue
-            original = path.read_text(encoding="utf-8")
+            original = path.read_bytes().decode("utf-8")  # bytes: keep CRLF so offsets match V8
             try:
                 for pos, tok, fn in sites(original, sorted(rs), a.cap):
-                    path.write_text(original[:pos] + SWAP[tok] + original[pos + len(tok):], encoding="utf-8")
+                    path.write_bytes((original[:pos] + SWAP[tok] + original[pos + len(tok):]).encode("utf-8"))
                     killers = set().union(*pool.map(run, a.tests))
                     mid = f"{src}:{original.count(chr(10), 0, pos) + 1}:{tok}:{fn}"
                     mutants.append({"id": mid, "killed_by": sorted(killers)})
@@ -97,7 +97,7 @@ def main():
                         kills[k].add(mid)
                     print(f"{mid} killed by {len(killers)}", file=sys.stderr)
             finally:
-                path.write_text(original, encoding="utf-8")
+                path.write_bytes(original.encode("utf-8"))
     left, keep = {m["id"] for m in mutants if m["killed_by"]}, []
     while left:
         best = max(sorted(kills), key=lambda t: len(kills[t] & left))

@@ -81,13 +81,13 @@ def run_tests(tests):
         return set(tests)  # a hang fails every test that ran it
     failed = {re.sub(r"\[.*$", "", f) for f in re.findall(r"^FAILED (\S+?)(?: - |$)", p.stdout, re.M)}
     if p.returncode not in (0, 1) and not failed:
-        return set(tests)  # the mutant broke collection: every test sees it
+        return None  # the mutant broke collection: it says nothing about any one test
     return {ids[f] for f in failed if f in ids}
 
 
 def main():
     ctx = json.load(open(sys.argv[1], encoding="utf-8"))["files"]
-    kills, mutants, all_tests = defaultdict(set), [], set()
+    kills, mutants, all_tests, broke = defaultdict(set), [], set(), []
     for src in sys.argv[2:]:
         rec = ctx.get(src) or ctx.get(src.replace("/", "\\"))
         if not rec:
@@ -97,9 +97,9 @@ def main():
             for line in fn.get("executed_lines", []):
                 covered[qual] |= {c for c in rec["contexts"].get(str(line), []) if c}
         path = Path(src)
-        original = path.read_text(encoding="utf-8")
+        original = path.read_bytes().decode("utf-8")  # bytes: keep CRLF so offsets match V8
         every = set().union(*covered.values())
-        if run_tests(every):  # null control: unmutated code must fail nothing
+        if run_tests(every) != set():  # null control: unmutated code must fail nothing
             sys.exit(f"null control failed for {src}: tests fail on unmutated code")
         all_tests.update(every)
         tree = ast.parse(original)
@@ -108,22 +108,25 @@ def main():
                 mutant_tree = copy.deepcopy(tree)
                 target = sites(mutant_tree, {qual})[[n for n, q in sites(tree, {qual})].index(node)][0]
                 target._mutant = True
-                path.write_text(ast.unparse(Replace(target).visit(mutant_tree)), encoding="utf-8")
+                path.write_bytes(ast.unparse(Replace(target).visit(mutant_tree)).encode("utf-8"))
                 killers = run_tests(covered[qual])
                 mid = f"{src}:{node.lineno}:{type(node).__name__}:{i}"
+                if killers is None:
+                    broke.append(mid)
+                    continue
                 mutants.append({"id": mid, "killed_by": sorted(killers)})
                 for t in killers:
                     kills[t].add(mid)
                 print(f"{mid} killed by {len(killers)}", file=sys.stderr)
         finally:
-            path.write_text(original, encoding="utf-8")
+            path.write_bytes(original.encode("utf-8"))
     # Greedy cover: keep the test that kills the most still-unkilled mutants until all are killed.
     left, keep = {m["id"] for m in mutants if m["killed_by"]}, []
     while left:
         best = max(sorted(kills), key=lambda t: len(kills[t] & left))
         keep.append(best)
         left -= kills[best]
-    json.dump({"mutants": mutants, "survived": [m["id"] for m in mutants if not m["killed_by"]],
+    json.dump({"mutants": mutants, "broke_collection": broke, "survived": [m["id"] for m in mutants if not m["killed_by"]],
                "cover": keep, "not_in_cover": sorted(set(kills) - set(keep)),
                "kill_nothing": sorted(all_tests - set(kills))}, sys.stdout, indent=1)
 
