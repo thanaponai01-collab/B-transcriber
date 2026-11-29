@@ -2,7 +2,7 @@
 
     python .claude/skills/verify-cutdeck/scripts/cdv.py <step> [...]
 
-Steps (see ../SKILL.md): launch, doctor, start, scratch, call, shot, cleanup.
+Steps (see ../SKILL.md): launch, doctor, start, scratch, call, shot, cleanup, fixture-copy, replay.
 State of the current run: output/verify-cutdeck/current.json. Evidence of each run:
 output/verify-cutdeck/runs/<run_id>/ (never deleted by cleanup). Exit code 0 means the step
 passed; anything else prints why on stderr.
@@ -10,6 +10,7 @@ passed; anything else prints why on stderr.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -20,6 +21,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "tools" / "premiere"))
 
 from cutdeck.helper_protocol import PORT, VERSION, ask, exchange  # noqa: E402
 
@@ -190,10 +192,30 @@ def cmd_doctor(args) -> None:
     rev = subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%h %s"], capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(["git", "-C", str(REPO), "status", "--short"], capture_output=True, text=True).stdout.strip()
     print(f"INFO  checkout {rev}{' (uncommitted changes)' if dirty else ''}")
+    ok &= premiere_build_matches()
     state = load_state()
     if state.get("run_id"):
         print(f"INFO  current run {state['run_id']}: evidence in {run_dir(state)}")
     raise SystemExit(0 if ok else 1)
+
+
+def premiere_build_matches() -> bool:
+    """Premiere's build and command-table hash on disk against the ledger's; on a mismatch, name
+    the commands whose live proof no longer holds until they are re-probed."""
+    import catalogue
+    ledger = json.loads((REPO / "docs/research/premiere-coverage-ledger.json").read_text(encoding="utf-8"))
+    want = ledger["build"]
+    named = {n for n in ledger["commands"] if not n.startswith(("menu:", "id:"))}
+    names = {n for n in catalogue.exe_names(catalogue.EXE) if n.startswith(catalogue.PREFIXES)}
+    have = {"version": catalogue.exe_version(catalogue.EXE),
+            "command_table_hash": hashlib.sha256("\n".join(sorted(names | named)).encode()).hexdigest()}
+    same = all(have[k] == want[k] for k in have)
+    print(("PASS  " if same else "FAIL  ") + f"Premiere build {have['version']}, command table "
+          f"{have['command_table_hash'][:16]} (ledger: {want['version']}, {want['command_table_hash'][:16]})")
+    if not same:
+        stale = sorted(n for n, r in ledger["commands"].items() if r["status"] in ("LIVE", "LIVE-MODELLED"))
+        print(f"INFO  re-probe before trusting a replay ({len(stale)}): {', '.join(stale)}")
+    return same
 
 
 def cmd_start(args) -> None:
@@ -310,6 +332,94 @@ def cmd_cleanup(args) -> None:
     print(f"PASS  evidence kept: {folder} ({len(files)} files)")
 
 
+FIXTURE = ROOT / "fixture"
+FIXTURE_MASTER = FIXTURE / "fixture.prproj"
+
+
+def cmd_fixture_copy(args) -> None:
+    """Copy the fixture master to a fresh copy-<stamp>.prproj and open it in Premiere (the shell's
+    open verb, as a double-click does). The user's project stays open: Premiere 27 keeps several."""
+    if not FIXTURE_MASTER.exists():
+        fail(f"no fixture at {FIXTURE_MASTER}: build it with `python tools/premiere/fixture.py build`")
+    copy = FIXTURE / f"copy-{datetime.now():%Y%m%d-%H%M%S}.prproj"
+    shutil.copyfile(FIXTURE_MASTER, copy)
+    before = premiere("list_project", {}).get("path")
+    os.startfile(str(copy))
+    deadline = time.time() + 120
+    while time.time() < deadline:
+        time.sleep(1)
+        path = premiere("list_project", {}).get("path")
+        if path and Path(path).resolve() == copy.resolve():
+            state = load_state()
+            state.update(fixture_copy=str(copy), project_before_fixture=before)
+            save_state(state)
+            print(f"PASS  fixture copy open and active: {copy}")
+            return
+    fail(f"{copy.name} did not become the active project in 120 s")
+
+
+def cmd_replay(args) -> None:
+    """Offline tier always; with --live, then every modelled command on the open fixture copy."""
+    import replay
+    r = replay.offline(args.family)
+    for line in r["problems"]:
+        print(f"  {line}")
+    print(f"INFO  offline: {r['pairs']} pairs, {r['commands']} commands, Premiere {r['premiere']}")
+    if r["problems"] or (not r["pairs"] and not args.record):
+        fail("offline replay: " + ("no golden pair checked, not a pass" if not r["problems"] else "see above"))
+    print("PASS  offline replay")
+    if not args.live:
+        return
+    import snapshot
+    state = load_state()
+    folder = run_dir(state)
+    cases = json.loads((REPO / "docs/research/premiere-replay-set.json").read_text(encoding="utf-8"))
+    cases = [c for c in cases if args.all or args.family in (None, c["family"])]
+    results = []
+    for case in cases:
+        snapshot.guard_fixture(premiere("list_project", {}).get("path"))
+        for step in case.get("setup", []):
+            premiere(step["command"], step.get("args", {}))
+        seqs = [case["sequence"]]
+        before = snapshot.take(premiere, seqs, folder / case["id"], "before")
+        t0 = time.perf_counter()
+        premiere(case["drive"]["command"], case["drive"].get("args", {}))
+        seconds = time.perf_counter() - t0
+        after = snapshot.take(premiere, seqs, folder / case["id"], "after")
+        premiere("menu_command", {"path": "Edit > Undo", "focus": None})
+        undo = snapshot.take(premiere, seqs, folder / case["id"], "undo")
+        effect, undone = snapshot.diff(before, after), snapshot.diff(before, undo)
+        golden = REPO / "docs/research/premiere-goldens" / f"{case['id']}.json"
+        if snapshot.is_empty(effect):
+            verdict = "DID-NOTHING"
+        elif args.record:
+            verdict = "RECORDED"
+            golden.parent.mkdir(parents=True, exist_ok=True)
+            saves = {"before": Path(before["prproj"]), "after": Path(after["prproj"]), "undo": Path(undo["prproj"])}
+            golden.write_text(json.dumps({
+                "command": case["command"], "family": case["family"], "drive": case["drive"],
+                "setup": case.get("setup", []), "effect": effect["prproj"], "undo_effect": undone["prproj"],
+                "timeline_effect": effect["timeline"], "frames": effect["frames"], "seconds": round(seconds, 3),
+                "premiere": r["premiere"], "at": datetime.now().isoformat(timespec="seconds"),
+                "pair": {**{w: str(f.relative_to(REPO)) for w, f in saves.items()},
+                         "sha256": {w: hashlib.sha256(f.read_bytes()).hexdigest() for w, f in saves.items()}},
+            }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        else:
+            want = json.loads(golden.read_text(encoding="utf-8"))
+            same = effect["prproj"] == want["effect"] and snapshot.is_empty(undone)
+            verdict = "PASS" if same else "CHANGED"
+        results.append({"id": case["id"], "verdict": verdict, "seconds": round(seconds, 3),
+                        "changed": snapshot.json_diff(json.loads(golden.read_text(encoding="utf-8"))["effect"]
+                                                      if golden.exists() else [], effect["prproj"])
+                        if verdict == "CHANGED" else []})
+        print(f"{verdict:12s}{case['id']} {seconds:.2f} s")
+    (folder / "replay.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), encoding="utf-8")
+    bad = [x for x in results if x["verdict"] not in ("PASS", "RECORDED")]
+    if bad:
+        fail(f"live replay: {len(bad)} of {len(results)} not PASS")
+    print(f"PASS  live replay: {len(results)} commands")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="step", required=True)
@@ -332,6 +442,13 @@ def main() -> None:
     p.add_argument("label")
     p.add_argument("--frame", action="store_true")
     p.set_defaults(fn=cmd_shot)
+    sub.add_parser("fixture-copy").set_defaults(fn=cmd_fixture_copy)
+    p = sub.add_parser("replay")
+    p.add_argument("--live", action="store_true", help="after the offline tier, replay on the open fixture copy")
+    p.add_argument("--family")
+    p.add_argument("--all", action="store_true")
+    p.add_argument("--record", action="store_true", help="write golden diffs (the starting line) instead of comparing")
+    p.set_defaults(fn=cmd_replay)
     p = sub.add_parser("cleanup")
     p.add_argument("--keep-helper", action="store_true")
     p.set_defaults(fn=cmd_cleanup)
