@@ -7,7 +7,7 @@ Each feature lists the commands that prove it. A check passes when its command e
 Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-09-28): 1036 pytest passed / 8 skipped, 558 node passed.
 
 ## Cue segmentation and subtitles
-- test: `python -m pytest tests/test_align_srt.py tests/test_cue_conform.py tests/test_cues_grouping.py tests/test_cues_policy_config.py tests/test_cues_short_tail.py tests/test_cues_space_break.py tests/test_cues_split_dp.py tests/test_subtitle_layout.py tests/test_subtitles.py tests/test_srt_roundtrip.py -q -p no:cacheprovider`
+- test: `python -m pytest tests/test_cue_conform.py tests/test_cues_grouping.py tests/test_cues_policy_config.py tests/test_cues_short_tail.py tests/test_cues_space_break.py tests/test_cues_split_dp.py tests/test_subtitle_layout.py tests/test_subtitles.py tests/test_srt_roundtrip.py -q -p no:cacheprovider`
 - fail-signal: AssertionError
 - fail-proof: broke the silence-gap comparison in cues/split.py (gap_ms x1000), test_cues_* went red, reverted
 - fail-proof (2026-10-22, frame-exact SRT): in subtitles.frame_cues, wrote the nearest ms instead of the floor, dropped the one-frame minimum, dropped the sub-frame gap close, and dropped the overlap guard; test_subtitles went red on each, reverted
@@ -53,7 +53,7 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 ## Correction flywheel and finetune
 - test: `python -m pytest tests/test_flywheel_diff_span.py tests/test_phase5_flywheel.py -q -p no:cacheprovider`
 - fail-signal: AssertionError
-- fail-proof: on flywheel/diff.py, swapped the short-text `and` for `or`, changed `_SPAN_THRESHOLD` to 1, replaced `hi = max(hi, lo + 1)` with `hi = lo`, made every token a correction, and changed the default engine name; test_flywheel_diff_span went red on each (the first three had stayed green under test_phase5_flywheel and test_learn_from_srt). Equivalent mutant left alive: `hi = j2` for `max(hi, j2)`
+- fail-proof: on flywheel/diff.py, swapped the short-text `and` for `or`, changed `_SPAN_THRESHOLD` to 1, replaced `hi = max(hi, lo + 1)` with `hi = lo`, made every token a correction, and changed the default engine name; test_flywheel_diff_span went red on each (the first three had stayed green under test_phase5_flywheel). Equivalent mutant left alive: `hi = j2` for `max(hi, j2)`
 
 ## CutDeck helper
 - test: `python -m pytest tests/test_cutdeck_assistant.py tests/test_cutdeck_driver_commands.py tests/test_cutdeck_frame_bounds.py tests/test_cutdeck_helper_restart.py tests/test_cutdeck_helper_v2.py tests/test_cutdeck_live_check.py tests/test_cutdeck_live_premiere.py tests/test_cutdeck_mcp_backend.py tests/test_cutdeck_native_plan_golden.py tests/test_cutdeck_panel_wire.py tests/test_cutdeck_phase0.py tests/test_cutdeck_phase1.py tests/test_cutdeck_phase2.py tests/test_cutdeck_phase4.py tests/test_cutdeck_phase5.py tests/test_cutdeck_phase6.py tests/test_cutdeck_plan_sync_bridge.py tests/test_cutdeck_premiere.py tests/test_cutdeck_preview.py tests/test_cutdeck_sequence_json.py tests/test_cutdeck_sequence_mixdown.py tests/test_cutdeck_stacked_track_e2e.py tests/test_cutdeck_sync_audio.py tests/test_cutdeck_sync_plan.py tests/test_cutdeck_words.py tests/test_cutdeck_audio_extract.py tests/test_cutdeck_helper.py tests/test_cutdeck_rough_cut_cli.py tests/test_cutdeck_rough_cut_retirement.py -q -p no:cacheprovider`

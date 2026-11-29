@@ -2,8 +2,8 @@
 
 A batch, offline **Thai-primary code-switch ASR pipeline**. Two ASR engines transcribe the
 same audio independently; a select-only reconciler merges them; output is normalized,
-force-aligned (when needed), stored, human-corrected, and the corrections feed a flywheel
-that biases future runs — gated by an eval harness that blocks accuracy regressions.
+force-aligned (when needed) and stored, gated by an eval harness that blocks accuracy
+regressions.
 A CutDeck sub-system turns the token+VAD timeline into Premiere Pro rough cuts.
 
 **Stack:** Python **3.13.4** on PATH (no `.venv`; torch 2.6.0+cu124, CUDA on) · faster-whisper/CTranslate2
@@ -34,10 +34,9 @@ B-transcriber/
     ├── audio/                 # decode, VAD windowing, and span stitching
     ├── cues/                  # cue splitting and layout policies
     ├── db/                    # SQLite persistence (schema.sql + store.py)
-    ├── editor/                # FastAPI review & correction editor
     ├── engines/               # ASR adapters (faster_whisper, qwen3_asr, etc.)
     ├── eval/                  # metrics (v4), paired regression gate, evaluation harness
-    ├── flywheel/              # correction capture, diffing, bias index, prompt injection
+    ├── flywheel/              # diff.py: SubtitleDesk edits → correction rows
     ├── pipeline/              # orchestration (run.py), plan, refine, coverage guard (coverage.py)
     ├── subtitles/             # subtitle formatting and layout
     └── thai/                  # Thai language atoms and lint rules
@@ -62,7 +61,7 @@ Rule: `confidence=None` if the engine gives none — **never faked**.
 
 ### 2.1 Service & Review — `transcribe/service.py` and `transcribe/review.py`
 
-- **`service.py`** — The single transcription entry point for all frontends (CLI, web editor, Rough Cut, helper daemon, MCP). Wraps `pipeline.run.run_file_job`, anchors all callers to the shared database path (`store.resolve_db_path`), provides sha256 transcript caching, passes job glossaries into `EngineInput.bias_terms`, attaches `job_id`, and surfaces `coverage_gaps` and `review_flags` on the returned `Transcript`.
+- **`service.py`** — The single transcription entry point for all frontends (CLI, Rough Cut, helper daemon, MCP). Wraps `pipeline.run.run_file_job`, anchors all callers to the shared database path (`store.resolve_db_path`), provides sha256 transcript caching, passes job glossaries into `EngineInput.bias_terms`, attaches `job_id`, and surfaces `coverage_gaps` and `review_flags` on the returned `Transcript`.
 - **`review.py`** — Targeted acoustic review (`suspicion_reasons(cue) -> list[str]`). Evaluates cues for acoustic and lexical anomalies: short duration (<500 ms), high character density (>25 chars/sec), low recognition confidence (<0.8), unfamiliar Thai fragments outside PyThaiNLP corpus and colloquial atoms, and high compression ratio segments. Produces ranked `review_flags` prioritizing human inspection or targeted re-decode without generating text or inventing word timings.
 
 ---
@@ -173,9 +172,8 @@ from `engine_result.raw_words_json` (CutDeck Phase 5 filler excision).
   `_migrate()` (column adds for pre-existing DBs).
 
 Key columns: `token.source_engine ∈ {a,b,both,reconciler}`; `token.speaker_id` nullable
-(reserved for v2 diarization — do not remove); `correction.source_engine` (flywheel
-down-weights stale-engine corrections) + `correction.corrected_span` (sub-cue promotable
-term); `bias_term.added_by ∈ {manual,flywheel}` + `weight`; `eval_run.is_experiment`
+(reserved for v2 diarization — do not remove); `correction.source_engine` +
+`correction.corrected_span` (minimal changed span); `bias_term.added_by ∈ {manual,flywheel}` + `weight`; `eval_run.is_experiment`
 (A/B probes never become the baseline) + `eval_run.metrics_version` (baselines partition
 by metric definition — see §7).
 
@@ -228,45 +226,15 @@ CLI: `python -m transcribe.eval.harness --config transcribe/config.yaml --db tra
 
 ---
 
-## 8. Flywheel — `transcribe/flywheel/`
+## 8. Bias prompt — `transcribe/engines/bias_prompt.py`
 
-```
-web-editor edits ─[diff.py]────────→ CorrectionPair[] (idx-matched; corrected_span =
-                                     minimal changed word/phrase, not the whole cue)
-final NLE .srt  ─[align_srt.py]───→ connected-components
-                                     time-overlap grouping — survives Premiere re-cut/
-                                     re-time/merge/split — → correction rows
-                        → correction table
-                 [biasindex.py] weight by staleness (active engine ×1.0, swapped-out
-                                ×stale_engine_weight), promote terms crossing
-                                min_occurrences, refuse sentence-length terms
-                        → REGRESSION GATE: run_harness is the single gate authority;
-                          new terms rolled back on regression
-                        → bias_terms + weights feed the next run's EngineInput
-                 [inject.py]   budget-aware prompt packing (CT2 tokenizer counts,
-                                highest weight×recency first) → initial_prompt
-```
+The `bias_term` table plus a job's `glossary` become `EngineInput.bias_terms` + weights.
+`build_prompt` packs them into the engine's `initial_prompt` within `bias_prompt_budget`
+tokens, highest weight × recency first.
 
 ---
 
-## 9. Editor — `transcribe/editor/`
-
-FastAPI backend (`server.py`) + single-page `static/index.html`. Correction-capture only.
-Shows per-token confidence + corrected state; one-tap reason tags (misheard, spelling,
-code-switch boundary, name/term, style) ride into `correction.reason`.
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /jobs`, `GET /jobs/{id}` | list jobs / job + tokens (saved corrections merged in) |
-| `GET /jobs/{id}/audio` | stream source audio |
-| `POST /jobs/{id}/save` | diff submitted tokens vs original → upsert `correction` rows |
-| `GET /jobs/{id}/export/{srt,vtt}` | download corrected subtitles |
-
-Run: `uvicorn transcribe.editor.server:app --port 8000`.
-
----
-
-## 10. CutDeck — `cutdeck/` (Part B: rough cuts for Premiere)
+## 9. CutDeck — `cutdeck/` (Part B: rough cuts for Premiere)
 
 | File | Role |
 |---|---|
@@ -297,12 +265,12 @@ until watched on real footage.
 
 ---
 
-## 11. Config — `transcribe/config.yaml`
+## 10. Config — `transcribe/config.yaml`
 
 Drives the whole system without code edits: `engine_a`/`engine_b` selection, per-engine
 blocks under `engines:`, ingestion (denoise, Thai-tuned VAD thresholds 0.35/500,
 `chunk_overlap_ms`), `boundary_tol_ms`, the `normalization` policy + exception lexicon,
-`regression_tolerance` + `regression_abs_floor`, `flywheel` knobs, `reconciler.llm_enabled`
+`regression_tolerance` + `regression_abs_floor`, `reconciler.llm_enabled`
 + local Ollama settings, and the `cut:`/`segment:` CutDeck blocks.
 
 **To swap an engine:** add adapter in `engines/` → `@register` it → add an `engines:`
@@ -314,5 +282,4 @@ block → update `config.yaml` → re-run the harness. No pipeline code changes.
 
 `audio → ingest → Engine A ⟂ Engine B (sequential, stitched, checkpointed) → align_hyp →
 reconcile(select-only, optional local-LLM tiebreak) → normalize → (align_force if needed)
-→ DB → editor/.srt re-import → diff/align_srt → corrections → biasindex → (gated by eval,
-baselines partitioned by metrics_version) → next run`
+→ DB → SRT/VTT, all gated by eval (baselines partitioned by metrics_version)`

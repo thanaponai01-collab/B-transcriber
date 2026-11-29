@@ -17,6 +17,6 @@ FCP7 input/output is retired. New cut plans validate source audio before native 
 ## Coverage gaps
 - Helper -> ASR engines -> SQLite is outside this traced flow; consult SYSTEM_SPEC.md
   and features/transcribe.md, then read the actual chain before changing it.
-- Editor :8000, CLI jobs, evaluation, MCP and other panel workflows are inventoried
+- CLI jobs, evaluation, MCP and other panel workflows are inventoried
   in FEATURES.md but not fully traced here. No hosted CI directory was present.
 - Mermaid syntax inspected; renderer not run. Whole-system wiring remains partial.

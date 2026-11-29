@@ -13,22 +13,15 @@
 - trace: `transcribe` @ transcribe/service.py > `run_file_job` @ transcribe/pipeline/run.py
 - verify: Reconcile and pipeline; proven by tests/test_service.py
 
-## Transcribe and review
-- what: Transcribe a file and open the web editor on the result.
-- cli: `python transcribe_file.py <audio> [--no-editor] [--review-passages] [--layout-profile]`
-- trace: `transcribe.pipeline.run` @ transcribe_file.py; starts editor on 127.0.0.1:8000
+## Transcribe and export
+- what: Transcribe a file and export its subtitles.
+- cli: `python transcribe_file.py <audio> [--review-passages] [--layout-profile]`
+- trace: `transcribe.pipeline.run` > `scripts/export_job.py` @ transcribe_file.py
 - verify: Audio ingest; proven by --help
-
-## Web editor
-- what: Load finished job in browser, play audio, edit token text, save corrections, export SRT/VTT.
-- routes: `/`, `/jobs`, `/jobs/{job_id}`, `/audio`, `/save`, `/export/srt`, `/export/vtt` @ transcribe/editor/server.py
-- ui: `#btn-load`, `#btn-save`, `#btn-srt`, `#btn-vtt` @ transcribe/editor/static/index.html
-- trace: `saveCorrections` > `/save` > `create_correction` @ transcribe/db/store.py
-- verify: Correction flywheel and finetune; TestClient GET / and /jobs return 200
 
 ## Export a job to SRT/VTT
 - what: Write a job's tokens (with corrections applied) to SRT or VTT next to the media.
-- cli: `python scripts/export_job.py <job_id> --fps N [--vtt]` @ scripts/export_job.py (`--fps` required: cues snap to that sequence's frames; the editor's SRT button needs its fps field too)
+- cli: `python scripts/export_job.py <job_id> --fps N [--vtt]` @ scripts/export_job.py (`--fps` required: cues snap to that sequence's frames)
 - trace: `main` > `write_subtitles` @ transcribe/subtitles/__init__.py
 - verify: Reconcile and pipeline; covered by tests/test_export_job_layout.py
 

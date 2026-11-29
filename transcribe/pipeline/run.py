@@ -107,7 +107,7 @@ def run_file_job(
     These are also written to the DB.
 
     `glossary`: extra terms for this job only (show title, names, brands). They join the
-    flywheel's bias terms for the decode and are not written to the bias index.
+    `bias_term` table's terms for the decode and are not written to the bias index.
 
     `ingest_result`: an `ingest()` result the caller already computed for this
     exact file with the same VAD settings and `denoise=False`. Reused only when

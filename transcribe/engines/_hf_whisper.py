@@ -8,7 +8,7 @@ import torch
 from transcribe.contracts import EngineInput, EngineResult, RecognizedToken, detect_script
 from transcribe.engines._batch import run_batched_with_oom_backoff
 from transcribe.engines.base import Engine
-from transcribe.flywheel.inject import build_prompt_ids
+from transcribe.engines.bias_prompt import build_prompt_ids
 
 logger = logging.getLogger(__name__)
 
