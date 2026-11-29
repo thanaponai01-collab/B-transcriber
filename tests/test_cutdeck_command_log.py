@@ -68,8 +68,9 @@ def test_a_refused_command_logs_its_error(tmp_path):
 
 
 def test_a_helper_command_logs_the_panel_calls_it_makes(tmp_path, monkeypatch):
-    from cutdeck import menu
+    from cutdeck import keys, menu
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: {"menu": path})
+    monkeypatch.setattr(keys, "focus_settled", lambda: 0.0)  # no real Premiere focus to wait for
 
     async def body(port):
         ws, _, task = await _driver(port, lambda c: {"ok": True, "result": {"name": "Edit"}},
@@ -86,8 +87,9 @@ def test_a_helper_command_logs_the_panel_calls_it_makes(tmp_path, monkeypatch):
 
 
 def test_every_logged_call_names_its_caller_including_nested_panel_calls(tmp_path, monkeypatch):
-    from cutdeck import menu
+    from cutdeck import keys, menu
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: {"menu": path})
+    monkeypatch.setattr(keys, "focus_settled", lambda: 0.0)  # no real Premiere focus to wait for
     monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "session-a")
 
     async def body(port):

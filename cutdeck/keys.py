@@ -201,6 +201,35 @@ def press_command(command: str, settle_s: float = 0.5) -> dict:
             "note": "A pressed key is not proof: read the result back (premiere_read_timeline)."}
 
 
+FOCUS_SETTLE_S = 0.4  # the most run_focused waits for Window > Timelines > name to take focus
+FOCUS_STEADY_S = 0.03
+
+
+def focus_settled(timeout_s: float = FOCUS_SETTLE_S) -> float:
+    """Wait until Premiere's keyboard focus, after Window > Timelines > name, has left the main
+    window and sat on one panel window for FOCUS_STEADY_S; at most timeout_s. Live 2026-11-29
+    (27.0.0, 9 posts): focus went main window -> the timeline's own window within 0.08-0.13 s and
+    stayed there. Returns the seconds waited."""
+    from cutdeck import premiere_ui  # premiere_ui imports this module
+    hwnd = screenshot.premiere_window()
+
+    def on_main(focus) -> bool:
+        return focus == hwnd or (bool(focus) and premiere_ui._class(focus) == "Premiere Pro")
+
+    t0 = time.perf_counter()
+    left_main, last, since = False, None, t0
+    while (now := time.perf_counter()) - t0 < timeout_s:
+        info = premiere_ui._thread_info(hwnd)
+        focus = info.hwndFocus if info else None
+        left_main = left_main or on_main(focus)
+        if focus != last:
+            last, since = focus, now
+        elif left_main and focus and not on_main(focus) and now - since >= FOCUS_STEADY_S:
+            return now - t0
+        time.sleep(0.005)
+    return time.perf_counter() - t0
+
+
 async def run_focused(premiere, focus: str | None, sequence: str | None, action) -> dict:
     """Run `action()` (a blocking call that presses or posts the command) on the right sequence:
     open `sequence` (or keep the active one), focus the panel, check the active sequence did not
@@ -215,7 +244,7 @@ async def run_focused(premiere, focus: str | None, sequence: str | None, action)
     if expected is not None:
         # Window > Timelines > <name> focuses exactly that timeline, no key press (live 2026-11-21).
         await asyncio.to_thread(menu.invoke, f"Window > Timelines > {expected}", True)
-        await asyncio.sleep(0.4)
+        await asyncio.to_thread(focus_settled)  # was a fixed 0.4 s sleep (speed loop round 6)
         focused = {"focused": "timeline", "via": f"Window > Timelines > {expected}"}
     else:
         focused = await asyncio.to_thread(focus_panel, focus) if focus else None

@@ -73,6 +73,7 @@ def test_presses_only_when_the_timeline_kept_the_sequence(table, monkeypatch):
     pressed, posted = [], []
     monkeypatch.setattr(keys, "focus_panel", lambda panel: pytest.fail("timeline focus goes through the menu"))
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: posted.append(path) or {})
+    monkeypatch.setattr(keys, "focus_settled", lambda: 0.0)  # no real Premiere focus to wait for
     monkeypatch.setattr(keys, "press_command", lambda command: pressed.append(command) or {"command": command})
     ok = FakeBackend(["Edit", "Edit"])
     out = asyncio.run(keys.run_command(ok.premiere, "cmd.edit.rippledelete", "timeline", "Edit"))
@@ -136,3 +137,30 @@ def test_the_users_kys_is_found_under_onedrive_newest_version_first(tmp_path, mo
         (folder / "mine.kys").write_text(KYS, encoding="utf-8")
     monkeypatch.setattr(keys, "PROFILE_ROOTS", [one, docs])
     assert keys.active_kys() == one / "27.0" / "Profile-u" / "Win" / "mine.kys"
+
+
+def _focus_sequence(monkeypatch, focuses):
+    """focus_settled reads Premiere's keyboard focus from these hwnds in turn (the last one repeats).
+    1 is the main window; 7 and 8 are panel windows."""
+    from types import SimpleNamespace
+    from cutdeck import premiere_ui, screenshot
+    seq = iter(focuses)
+    last = [None]
+
+    def info(hwnd):
+        last[0] = next(seq, last[0])
+        return SimpleNamespace(hwndFocus=last[0])
+    monkeypatch.setattr(screenshot, "premiere_window", lambda: 1)
+    monkeypatch.setattr(premiere_ui, "_thread_info", info)
+    monkeypatch.setattr(premiere_ui, "_class", lambda h: "Premiere Pro" if h == 1 else "DroverLord - Window Class")
+
+
+def test_focus_settles_once_focus_left_the_main_window_and_stays_on_a_panel(monkeypatch):
+    # live 2026-11-29: old panel -> main window -> a passing panel -> the timeline's own window
+    _focus_sequence(monkeypatch, [7, 7, 1, 1, 8, 7])
+    assert keys.focus_settled(timeout_s=0.4) < 0.2
+
+
+def test_focus_waits_the_full_time_when_focus_never_passes_the_main_window(monkeypatch):
+    _focus_sequence(monkeypatch, [7])
+    assert keys.focus_settled(timeout_s=0.1) >= 0.1
