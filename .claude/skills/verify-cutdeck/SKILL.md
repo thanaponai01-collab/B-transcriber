@@ -21,9 +21,8 @@ python .claude/skills/verify-cutdeck/scripts/cdv.py <step>
 Set `PYTHONIOENCODING=utf-8` first (Thai sequence names break the Windows console otherwise).
 Run from the repo root. Every step exits 0 on PASS and prints `FAIL <why>` otherwise.
 
-Not covered here: the transcript web editor (`uvicorn transcribe.editor.server:app`, port 8000)
-and SubtitleDesk (`python -m subtitle_desk.server --port 8010`), see `.claude/launch.json`;
-and the GPU transcription pipeline. `VERIFY.md` maps features to their automated tests; this
+Not covered here: the transcript web editor (`uvicorn transcribe.editor.server:app`, port 8000),
+see `.claude/launch.json`; and the GPU transcription pipeline. `VERIFY.md` maps features to their automated tests; this
 skill is the live check on top.
 
 ## Hard rules
