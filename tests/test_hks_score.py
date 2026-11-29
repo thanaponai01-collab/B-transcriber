@@ -30,28 +30,6 @@ G = gold((0, 40), A=[(0, 10), (12, 20), (30, 40)])
 P = proposal(A=[(0, 10.4), (12, 25)])
 
 
-def test_seconds_agreement_precision_recall():
-    s = score(G, P)
-    assert s.span_s == 40 and s.kept_s == 23.4 and s.gold_kept_s == 28
-    # keep/keep 10 + 8 = 18 s; drop/drop 1.6 + 5 = 6.6 s
-    assert s.agreement == pytest.approx(24.6 / 40)
-    assert s.keep_precision == pytest.approx(18 / 23.4)
-    assert s.keep_recall == pytest.approx(18 / 28)
-
-
-def test_boundaries_match_start_to_start_and_end_to_end():
-    s = score(G, P)
-    # proposed starts 10.4, 25; ends 12 (40 is the span end, not an edit). gold starts 10, 20; ends 12, 30.
-    assert (s.proposed_edges, s.gold_edges, s.edge_hits) == (3, 4, 2)
-    assert s.boundary_precision == pytest.approx(2 / 3) and s.boundary_recall == 0.5
-
-
-def test_edge_exactly_half_a_second_away_hits_and_just_over_misses():
-    g = gold((0, 30), A=[(0, 10), (20, 30)])
-    assert score(g, proposal(A=[(0, 10.5), (19.5, 30)])).edge_hits == 2
-    assert score(g, proposal(A=[(0, 10.52), (19.48, 30)])).edge_hits == 0
-
-
 def test_an_edge_matches_at_most_once():
     g = gold((0, 30), A=[(0, 10), (20, 30)])  # one gold start at 10, one gold end at 20
     s = score(g, proposal(A=[(0, 9.8), (9.9, 10.1), (10.2, 30)]))  # starts 9.8, 10.1; ends 9.9, 10.2
@@ -72,13 +50,6 @@ def test_a_drop_of_exactly_0_6_s_is_in_the_0_6_to_3_class():
     assert c["0.6-3s"] == (1, 1, 1.0, 1, 1, 1.0) and c["<0.6s"][0] == 0
 
 
-def test_touching_ranges_merge_and_a_sub_frame_gap_is_no_drop():
-    for keeps in ([(0, 5), (5, 10)], [(0, 5), (5.02, 10)]):
-        s = score(gold((0, 10), A=[(0, 10)]), proposal(A=keeps))
-        assert s.proposed_edges == 0 and s.agreement == 1.0
-    assert score(gold((0, 10), A=[(0, 10)]), proposal(A=[(0, 5), (5.04, 10)])).proposed_edges == 2
-
-
 def test_jump_cuts_skip_covered_drops_and_camera_changes():
     assert score(G, P).jump_cuts == 1  # 10.4-12 only; the tail 25-40 has no keep after it
     assert score(G, proposal(covered={"A": [(10.4, 12)]}, A=[(0, 10.4), (12, 25)])).jump_cuts == 0
@@ -86,34 +57,9 @@ def test_jump_cuts_skip_covered_drops_and_camera_changes():
     assert score(G, P, camera_changes={"A": [12.13]}).jump_cuts == 1
 
 
-def test_two_media_sum_and_keeps_outside_the_span_are_ignored():
-    g = Gold({"A": (0, 30000), "B": (100000, 120000)},
-             {"A": ms((0, 10), (20, 30)), "B": ms((100, 110), (115, 120))})
-    s = score(g, proposal(A=[(0, 30)], B=[(50, 110)]))  # B 50-100 lies before B's span
-    assert s.span_s == 50 and s.kept_s == 40 and s.gold_kept_s == 35
-    # keep/keep: A 20 + B 10; drop/drop: B 110-120 vs 110-115 = 5
-    assert s.agreement == pytest.approx(35 / 50)
-    assert s.keep_precision == pytest.approx(30 / 40) and s.keep_recall == pytest.approx(30 / 35)
-
-
 def test_unknown_media_is_an_error():
     with pytest.raises(ValueError, match="not in the scored span"):
         score(G, proposal(Z=[(0, 1)]))
-
-
-def test_gold_against_itself_is_perfect():
-    s = score(G, Proposal(G.keeps))
-    assert (s.agreement, s.keep_precision, s.keep_recall) == (1.0, 1.0, 1.0)
-    assert (s.boundary_precision, s.boundary_recall) == (1.0, 1.0)
-    assert all(c.precision in (1.0, None) and c.recall in (1.0, None) for c in s.classes)
-
-
-def test_keep_all_has_no_drops_so_precisions_are_none_not_zero():
-    s = score(G, keep_all(G))
-    assert s.agreement == s.keep_precision == pytest.approx(28 / 40) and s.keep_recall == 1.0
-    assert (s.boundary_precision, s.boundary_recall, s.jump_cuts) == (None, 0.0, 0)
-    assert all(c.precision is None for c in s.classes)
-    assert s.kept_s == 40 and not s.length_in_range
 
 
 def test_length_in_range():

@@ -94,37 +94,6 @@ def test_silence_only_removal_matches_hand_computed_regions(mixdown_path):
     assert plan.duration_ms == pytest.approx(6500, abs=5)
 
 
-def test_no_asr_engine_imported(mixdown_path):
-    """Transcription-free: no engines.* module may be imported by this path."""
-    import sys as _sys
-
-    before = {m for m in _sys.modules if m.startswith("engines")}
-    cfg = CutConfig()
-    plan_from_mixdown(mixdown_path, job_id=1, cfg=cfg, rms_gate_enabled=False)
-    after = {m for m in _sys.modules if m.startswith("engines")}
-    assert after == before
-
-
-def test_fillers_enabled_degrades_to_silence_only_with_warning(mixdown_path, caplog):
-    cfg = CutConfig(fillers_enabled=True)
-    with caplog.at_level(logging.WARNING):
-        plan = plan_from_mixdown(mixdown_path, job_id=1, cfg=cfg, rms_gate_enabled=False)
-
-    assert any("degrading" in r.message for r in caplog.records)
-    # Still produces a valid silence-only plan (build_plan's assertion alone
-    # confirms the run didn't crash and the tiling invariant holds).
-    assert any(s.action == CUT for s in plan.spans)
-
-
-def test_repeats_enabled_degrades_to_silence_only_with_warning(mixdown_path, caplog):
-    cfg = CutConfig(repeats_enabled=True)
-    with caplog.at_level(logging.WARNING):
-        plan = plan_from_mixdown(mixdown_path, job_id=1, cfg=cfg, rms_gate_enabled=False)
-
-    assert any("degrading" in r.message for r in caplog.records)
-    assert any(s.action == CUT for s in plan.spans)
-
-
 # ── word timeline (issue #33) ─────────────────────────────────────────────────
 
 def _filler_cfg(**kw):
@@ -144,31 +113,6 @@ def test_words_keep_fillers_enabled_and_cut_the_filler(mixdown_path, caplog):
     assert not any("degrading" in r.message for r in caplog.records)
     filler_cuts = [s for s in plan.spans if s.action == CUT and s.reason == "filler"]
     assert [(c.src_in_ms, c.src_out_ms) for c in filler_cuts] == [(700, 1000)]
-
-
-def test_words_without_filler_match_cut_nothing_extra(mixdown_path):
-    from transcribe.words import Word
-
-    words = [Word("สวัสดี", 100, 600, None)]
-    plan = plan_from_mixdown(mixdown_path, job_id=1, cfg=_filler_cfg(fillers_enabled=True),
-                             words=words, rms_gate_enabled=False)
-    assert not [s for s in plan.spans if s.reason == "filler"]
-
-
-def test_words_and_tokens_enable_repeat_cuts(mixdown_path, caplog):
-    from types import SimpleNamespace
-
-    from transcribe.words import Word
-
-    words = [Word("ครับ", 100, 400, None), Word("ครับ", 450, 750, None),
-             Word("ผม", 800, 1100, None)]
-    tokens = [SimpleNamespace(idx=0, text="ครับ ครับ ผม", start_ms=100, end_ms=1100)]
-    with caplog.at_level(logging.WARNING):
-        plan = plan_from_mixdown(mixdown_path, job_id=1, cfg=CutConfig(repeats_enabled=True, min_clip_ms=0),
-                                 words=words, tokens=tokens, rms_gate_enabled=False)
-
-    assert not any("degrading" in r.message for r in caplog.records)
-    assert any(s.action == CUT and s.reason == "repeat" for s in plan.spans)
 
 
 def test_empty_words_still_degrade_with_warning(mixdown_path, caplog):

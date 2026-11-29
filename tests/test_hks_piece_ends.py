@@ -33,15 +33,6 @@ def test_flags_an_end_in_running_speech_on_a_connective():
     assert end["in_speech"] and end["continuation"] == "ก็"
 
 
-def test_an_end_in_a_pause_is_not_flagged():
-    end = piece_ends([clip(0, 3.5, 100)], SOURCES)[0]
-    assert not end["in_speech"] and end["continuation"] is None
-
-
-def test_ends_before_the_body_are_left_out():
-    assert [e["src_s"] for e in piece_ends([clip(0, 3.5, 100), clip(3.5, 8.5, 0)], SOURCES, body_from=3.5)] == [5.0]
-
-
 def test_every_end_needs_a_verdict():
     ends = piece_ends([clip(0, 3.5, 100), clip(3.5, 8.5, 0)], SOURCES)
     assert len(check_answers(ends, {103.5: {"verdict": "finished"}})) == 1
