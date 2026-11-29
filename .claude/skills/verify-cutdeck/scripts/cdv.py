@@ -543,7 +543,11 @@ def cmd_replay(args) -> None:
             continue
         after = snapshot.take(premiere, seqs, out, "after", tuple(case.get("frame_ticks", ["0"])), frames_out=folder / case["id"])
         gates(case, "undo")
-        undo()
+        if case.get("restore"):  # view state Undo does not hold: put back the value read before (round 26)
+            for step in case["restore"]:
+                premiere(step["command"], step.get("args", {}))
+        else:
+            undo()
         restored = snapshot.take(premiere, seqs, out, "undo", tuple(case.get("frame_ticks", ["0"])), frames_out=folder / case["id"])
         for step in case.get("setup", []):
             if step.get("undo"):  # only steps that leave an undo step (an extra Undo goes too far: FACTS)

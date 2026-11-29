@@ -98,7 +98,7 @@ def diff(a: dict, b: dict) -> list[dict]:
                         "fields": ["added" if name in seqs_b else "removed"]})
             continue
         sa, sb = seqs_a[name], seqs_b[name]
-        fields = [key for key in ("frame", "markers") if sa.get(key) != sb.get(key)]
+        fields = [key for key in ("frame", "markers", "playback_resolution", "scrubbing_resolution", "paused_resolution") if sa.get(key) != sb.get(key)]
         if fields:
             out.append({"kind": "sequence", "sequence": name, "track": None, "start": None, "end": None,
                         "fields": fields, "before": {key: sa.get(key) for key in fields},

@@ -156,3 +156,24 @@ def test_focus_settles_once_focus_left_the_main_window_and_stays_on_a_panel(monk
 def test_focus_waits_the_full_time_when_focus_never_passes_the_main_window(monkeypatch):
     _focus_sequence(monkeypatch, [7])
     assert keys.focus_settled(timeout_s=0.1) >= 0.1
+
+
+def test_menu_items_reads_each_check_mark(monkeypatch):
+    """View > Playback Resolution shows its value as a check mark (MF_CHECKED, round 26): items() reads it."""
+    menus = {"bar": [("&View", "view")], "view": [("Playback Resolution", "res")],
+             "res": [("Full", 0), ("1/&2", 0x8), ("1/4\tCtrl+4", 0x1)]}  # 0x8 checked, 0x1 grayed
+
+    class User32:
+        def SendMessageW(self, *a): return 0
+        def GetMenu(self, hwnd): return "bar"
+        def GetMenuItemCount(self, m): return len(menus[m])
+        def GetMenuStringW(self, m, i, buf, n, flags): buf.value = menus[m][i][0]
+        def GetSubMenu(self, m, i): return menus[m][i][1] if isinstance(menus[m][i][1], str) else 0
+        def GetMenuItemID(self, m, i): return 100 + i
+        def GetMenuState(self, m, i, flags): return menus[m][i][1]
+
+    monkeypatch.setattr(menu, "_user32", User32)
+    got = {it["path"]: (it["checked"], it["enabled_hint"], it["keys"]) for it in menu.items(window=1)}
+    assert got == {"View > Playback Resolution > Full": (False, True, None),
+                   "View > Playback Resolution > 1/2": (True, True, None),
+                   "View > Playback Resolution > 1/4": (False, False, "Ctrl+4")}

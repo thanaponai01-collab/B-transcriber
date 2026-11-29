@@ -42,6 +42,8 @@ TICKS = 254016000000  # per second
 LABELS = {"RED": 0, "PINK": 1, "Purple": 2, "DEEP PURPLE": 3, "Blue": 4, "LIGHT BLUE": 5, "CYAN": 6, "Teal": 7, "Green": 8,
           "LIGHT GREEN": 9, "Yellow": 10, "ORANGE": 11, "GREY": 12, "R": 13, "G": 14, "B": 15}  # Edit > Label > <name> -> saved index (goldens edit-label-*)
 FRAME = TICKS // 30
+VIEW_DEFAULTS = {"playback_resolution": 2, "scrubbing_resolution": 2, "paused_resolution": 1}  # fixture copy (round 26)
+RESOLUTION = {"Full": 1, "1/2": 2, "1/4": 4, "1/8": 8, "1/16": 16}
 FRAME_LEFT, FRAME_TOP = 0.1388888955116272, 0.052083343267440796  # a new shape's Position after Align Left / Top (round 24)
 INTERPOLATION = {"Frame Sampling": None, "Frame Blending": 1, "Optical Flow": 2}  # saved TimeInterpolationType; Sampling is the default, saved as nothing (round 20)
 WM_COMMAND = 0x0111
@@ -70,6 +72,7 @@ class FakePremiere:
         self.selected: set[tuple[str, int]] = set()
         self.layers: set[int] = set()  # the selected layers of the selected Graphic
         self.focus: str | None = None
+        self.view = dict(VIEW_DEFAULTS)  # View-menu state saved on the sequence; no undo step holds it
         self.playhead = 0
         self.history: list = []
         self.unmodelled: list[str] = []
@@ -94,7 +97,8 @@ class FakePremiere:
 
     # --- what the measured rules change ----------------------------------------------------------
     def state(self) -> dict:
-        return {"tracks": self.tracks, "transitions": self.transitions, "markers": self.markers, "subsequences": self.subsequences}
+        return {"tracks": self.tracks, "transitions": self.transitions, "markers": self.markers, "subsequences": self.subsequences,
+                "view": self.view}
 
     def _link(self) -> int:
         self.next_link += 1
@@ -306,6 +310,10 @@ class FakePremiere:
             self.subsequences += 1
         elif path.startswith("Graphics and Titles > "):
             self._graphics(path.removeprefix("Graphics and Titles > "))
+        elif path.startswith("View > Playback Resolution > "):  # writes Playback and Scrubbing (round 26)
+            self.view["playback_resolution"] = self.view["scrubbing_resolution"] = RESOLUTION[path.rpartition(" > ")[2]]
+        elif path.startswith("View > Paused Resolution > "):  # 1/8 and 1/16 saved as 4 on the fixture's media (round 26)
+            self.view["paused_resolution"] = min(RESOLUTION[path.rpartition(" > ")[2]], 4)
         elif path == "Edit > Select All":
             if self.focus == "uif.window.Program Monitors":  # every layer of the graphic under the playhead (round 25)
                 self.layers = set(range(len(self._graphic()["fx"])))
@@ -463,7 +471,10 @@ def effect(before: dict, after: dict) -> set[tuple]:
 
 
 def _markers(before: dict, after: dict) -> set[tuple]:
-    return {("sequence", None, None, None, ("markers",))} if before.get("markers") != after.get("markers") else set()
+    """The sequence's own fields save_diff compares: markers and the View resolutions."""
+    fields = (["markers"] if before.get("markers") != after.get("markers") else []) + [
+        k for k in VIEW_DEFAULTS if before.get("view", {}).get(k) != after.get("view", {}).get(k)]
+    return {("sequence", None, None, None, tuple(sorted(fields)))} if fields else set()
 
 
 def golden_effect(golden: dict) -> set[tuple]:
@@ -475,7 +486,7 @@ FAKED = {"open_sequence", "select_clips", "set_playhead", "menu_command", "key_c
 
 def replayable(case: dict) -> bool:
     """A replay case whose every step the fake runs: the menu route on the panel's state commands."""
-    steps = case.get("setup", []) + [case["drive"]]
+    steps = case.get("setup", []) + [case["drive"]] + case.get("restore", [])
     return case["drive"]["command"] in ("menu_command", "key_command") and all(s["command"] in FAKED for s in steps)
 
 
@@ -489,5 +500,6 @@ async def replay(case: dict, fake: FakePremiere | None = None, measure=None) -> 
         before = copy.deepcopy(fake.state())
         await fake.premiere(case["drive"]["command"], case["drive"]["args"])
         after = copy.deepcopy(fake.state())
-        await fake.premiere("menu_command", {"path": "Edit > Undo", "focus": None})
+        for step in case.get("restore") or [{"command": "menu_command", "args": {"path": "Edit > Undo", "focus": None}}]:
+            await fake.premiere(step["command"], step["args"])
         return measure(before, after), measure(before, copy.deepcopy(fake.state()))
