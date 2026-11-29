@@ -17228,6 +17228,9 @@
      "set_playhead",
      "menu_command",
      "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
      "focus=None"
     ],
     "effect": {
@@ -17236,11 +17239,11 @@
      "fields": [
       "effects"
      ],
-     "timeline": 1
+     "timeline": 2
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.032,
+     "seconds": 0.033,
      "route": "menu_command"
     },
     "golden": "graphics-align-frame-group-right.json"
@@ -17298,7 +17301,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.031,
+     "seconds": 0.034,
      "route": "menu_command"
     },
     "golden": "graphics-align-selection-right.json"
@@ -17342,6 +17345,8 @@
      "menu_command",
      "menu_command",
      "menu_command",
+     "menu_command",
+     "menu_command",
      "focus=None"
     ],
     "effect": {
@@ -17350,11 +17355,11 @@
      "fields": [
       "effects"
      ],
-     "timeline": 1
+     "timeline": 2
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.034,
+     "seconds": 0.032,
      "route": "menu_command"
     },
     "golden": "graphics-align-frame-group-center-horizontally.json"
@@ -17412,7 +17417,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.028,
+     "seconds": 0.039,
      "route": "menu_command"
     },
     "golden": "graphics-align-selection-center-horizontally.json"
@@ -17455,6 +17460,9 @@
      "set_playhead",
      "menu_command",
      "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
      "focus=None"
     ],
     "effect": {
@@ -17463,11 +17471,11 @@
      "fields": [
       "effects"
      ],
-     "timeline": 1
+     "timeline": 2
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.033,
+     "seconds": 0.043,
      "route": "menu_command"
     },
     "golden": "graphics-align-frame-group-left.json"
@@ -17525,7 +17533,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.041,
+     "seconds": 0.029,
      "route": "menu_command"
     },
     "golden": "graphics-align-selection-left.json"
@@ -17568,6 +17576,9 @@
      "set_playhead",
      "menu_command",
      "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
      "focus=None"
     ],
     "effect": {
@@ -17576,11 +17587,11 @@
      "fields": [
       "effects"
      ],
-     "timeline": 1
+     "timeline": 2
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.032,
+     "seconds": 0.03,
      "route": "menu_command"
     },
     "golden": "graphics-align-frame-group-bottom.json"
@@ -17638,7 +17649,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.035,
+     "seconds": 0.039,
      "route": "menu_command"
     },
     "golden": "graphics-align-selection-bottom.json"
@@ -17682,6 +17693,8 @@
      "menu_command",
      "menu_command",
      "menu_command",
+     "menu_command",
+     "menu_command",
      "focus=None"
     ],
     "effect": {
@@ -17690,11 +17703,11 @@
      "fields": [
       "effects"
      ],
-     "timeline": 1
+     "timeline": 2
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.034,
+     "seconds": 0.036,
      "route": "menu_command"
     },
     "golden": "graphics-align-frame-group-center-vertically.json"
@@ -17752,7 +17765,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.031,
+     "seconds": 0.027,
      "route": "menu_command"
     },
     "golden": "graphics-align-selection-center-vertically.json"
@@ -17795,6 +17808,9 @@
      "set_playhead",
      "menu_command",
      "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
      "focus=None"
     ],
     "effect": {
@@ -17803,11 +17819,11 @@
      "fields": [
       "effects"
      ],
-     "timeline": 1
+     "timeline": 2
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.034,
+     "seconds": 0.029,
      "route": "menu_command"
     },
     "golden": "graphics-align-frame-group-top.json"
@@ -17865,7 +17881,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.031,
+     "seconds": 0.04,
      "route": "menu_command"
     },
     "golden": "graphics-align-selection-top.json"
@@ -18377,7 +18393,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.032,
+     "seconds": 0.027,
      "route": "menu_command"
     },
     "golden": "graphics-distribute-horizontally.json"
@@ -18437,7 +18453,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.03,
+     "seconds": 0.031,
      "route": "menu_command"
     },
     "golden": "graphics-distribute-space-horizontally.json"
@@ -18497,7 +18513,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.038,
+     "seconds": 0.035,
      "route": "menu_command"
     },
     "golden": "graphics-distribute-vertically.json"
@@ -18557,7 +18573,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.03,
+     "seconds": 0.038,
      "route": "menu_command"
     },
     "golden": "graphics-distribute-space-vertically.json"

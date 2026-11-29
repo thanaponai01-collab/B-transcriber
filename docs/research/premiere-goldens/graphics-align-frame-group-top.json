@@ -1,6 +1,6 @@
 {
  "command": "cmd.graphics.align.vert.min.asGrp",
- "family": "gap-batch5",
+ "family": "gap-batch5-group-redo",
  "drive": {
   "command": "menu_command",
   "args": {
@@ -42,11 +42,37 @@
   {
    "command": "menu_command",
    "args": {
+    "path": "Graphics and Titles > Align to Video Frame > Right",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame > Bottom",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  },
+  {
+   "command": "menu_command",
+   "args": {
     "path": "Graphics and Titles > New Layer > Ellipse",
     "sequence": "fixture simple",
     "focus": null
    },
    "undo": true
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Select All",
+    "sequence": "fixture simple",
+    "focus": "program"
+   }
   }
  ],
  "effect": [
@@ -148,8 +174,8 @@
        },
        "Position": {
         "value": [
-         0.5,
-         0.5
+         0.8611111044883728,
+         0.9479166567325592
         ]
        },
        "Scale": {
@@ -311,7 +337,7 @@
        },
        "Position": {
         "value": [
-         0.5,
+         0.8611111044883728,
          0.5
         ]
        },
@@ -390,25 +416,26 @@
  ],
  "undo_effect": [],
  "timeline_effect": [
-  ".fixture simple.tracks[1].clips[0].effects[3].params[3].value[1]: 0.5 -> 0.052083343267440796"
+  ".fixture simple.tracks[1].clips[0].effects[3].params[3].value[1]: 0.5 -> 0.052083343267440796",
+  ".fixture simple.tracks[1].clips[0].effects[4].params[3].value[1]: 0.9479166567325592 -> 0.5"
  ],
  "frames": {},
- "seconds": 0.034,
+ "seconds": 0.029,
  "premiere": "27.0.0.88",
- "at": "2026-11-30T06:11:16",
+ "at": "2026-11-30T06:33:50",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\graphics-align-frame-group-top\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\graphics-align-frame-group-top\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\graphics-align-frame-group-top\\undo.prproj",
   "sha256": {
-   "before": "c6de275189e756b61658f6438e951333ccd9b240da8e1aa590a04c97895ec944",
-   "after": "a315747556d992ff37106100171baa5178676ad16b415635586302079c6da847",
-   "undo": "54c670086c9adf4697fcb853d7efd4f409968ad8272058718d8f645cf4d2f71d"
+   "before": "a8863a031e4ddfbdc58685f87951eef4a34fdf91d3b14f4870c48a0e12d6092c",
+   "after": "f2c736e3753add08a9ed26b92f640a937e5f3db260f063b5a4955b53b96efcca",
+   "undo": "fa4612daf30577d4f6060a0c7e3f1db2f647fe96dd04959c2dda04ef3103be2f"
   },
   "bytes": {
-   "before": 20656,
-   "after": 20666,
-   "undo": 20653
+   "before": 20695,
+   "after": 20693,
+   "undo": 20695
   }
  }
 }

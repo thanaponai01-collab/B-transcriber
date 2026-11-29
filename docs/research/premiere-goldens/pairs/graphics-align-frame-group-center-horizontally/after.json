@@ -340,7 +340,7 @@
            "index": 3,
            "name": "Position",
            "value": [
-            0.5,
+            0.6805555522441864,
             0.5
            ],
            "keyframes": 0
@@ -461,8 +461,8 @@
            "index": 3,
            "name": "Position",
            "value": [
-            0.5,
-            0.5
+            0.3194444477558136,
+            0.052083343267440796
            ],
            "keyframes": 0
           },
@@ -634,17 +634,17 @@
    "timings": {
     "clips": 3,
     "sequence": 0.001,
-    "header": 0.013,
-    "track_items": 0.001,
+    "header": 0.011,
+    "track_items": 0.002,
     "range": 0,
     "read_clips": 0.009,
-    "transitions": 0,
-    "total": 0.025
+    "transitions": 0.001,
+    "total": 0.024
    }
   }
  },
  "project": {
-  "name": "copy-20261130-060944.prproj",
+  "name": "copy-20261130-062927.prproj",
   "sequences": [
    {
     "name": "fixture layered",
@@ -682,6 +682,6 @@
  },
  "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\docs\\research\\premiere-goldens\\pairs\\graphics-align-frame-group-center-horizontally\\after.prproj",
  "frames": {
-  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-060616-round25-align\\graphics-align-frame-group-center-horizontally\\after-0.png"
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-062926-round25b-group\\graphics-align-frame-group-center-horizontally\\after-0.png"
  }
 }

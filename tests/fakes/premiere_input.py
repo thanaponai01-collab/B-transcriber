@@ -148,7 +148,9 @@ class FakePremiere:
         """Graphics and Titles items on layer positions [kind, x, y] (round 24-25 goldens). A New Layer adds a 5 s
         Graphic at the playhead on the first empty video track above V1, or a layer to the selected Graphic; only
         the new layer is then selected. Align to Video Frame aligns each selected layer; as Group, the selected
-        layers' box; to Selection, to the selected layers' extreme; Distribute spreads the middle ones (3 or more)."""
+        layers' box; to Selection, to the selected layers' extreme; Distribute spreads the middle ones (3 or more).
+        The positions decide only whether a layer moves, which is all the golden effect compares: frame edges are
+        live values, but shapes have no size here, so Distribute's 0.5 stands for live 0.491 / 0.513."""
         group, _, leaf = item.partition(" > ")
         axis = 1 if leaf in ("Top", "Bottom", "Center Vertically") or leaf.endswith("Vertically") else 0
         frame = {"Left": FRAME_LEFT, "Right": 1 - FRAME_LEFT, "Top": FRAME_TOP, "Bottom": 1 - FRAME_TOP}

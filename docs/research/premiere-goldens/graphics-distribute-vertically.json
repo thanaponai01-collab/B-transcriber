@@ -585,22 +585,22 @@
   ".fixture simple.tracks[1].clips[0].effects[5].params[3].value[1]: 0.052083343267440796 -> 0.4934895932674408"
  ],
  "frames": {},
- "seconds": 0.038,
+ "seconds": 0.035,
  "premiere": "27.0.0.88",
- "at": "2026-11-30T06:14:39",
+ "at": "2026-11-30T06:31:49",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\graphics-distribute-vertically\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\graphics-distribute-vertically\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\graphics-distribute-vertically\\undo.prproj",
   "sha256": {
-   "before": "0bab75b69ab3fcc98b201466e3ea56ae3e2d7c97982396951fc138f49fe13916",
-   "after": "55c4feefdde3462bd6ba9195c75a2c616a1505f274ad22021d425d744615b6f2",
-   "undo": "73bed3545372e399dda1009e225af0dd52d4968aee90451fd0d5dfe332b2b81b"
+   "before": "ca9ef4ec1467e8cc4486932e7775e3aa98641b7555b0ca698305dd722c5d71b2",
+   "after": "9b4d94618f7e222174274cb3a1942a232e46f1d87618c9d59cffb1d32ef8fbcd",
+   "undo": "3c0e8edafbd692684cf313e92fee2f9b772874f81f082beada29d2df9258965b"
   },
   "bytes": {
    "before": 21208,
-   "after": 21214,
-   "undo": 21209
+   "after": 21218,
+   "undo": 21211
   }
  }
 }

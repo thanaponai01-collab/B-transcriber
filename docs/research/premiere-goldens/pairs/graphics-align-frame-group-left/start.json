@@ -3,14 +3,14 @@
   "fixture simple": {
    "name": "fixture simple",
    "sequence_id": "8ffb2f2b-c298-431c-80aa-5db916b5f05a",
-   "active": true,
+   "active": false,
    "width": 1080,
    "height": 1920,
    "ticks_per_frame": "8467200000",
    "in_ticks": "-101606400000000000",
    "out_ticks": "-101606400000000000",
    "end_ticks": "1524096000000",
-   "playhead_ticks": "254016000000",
+   "playhead_ticks": "0",
    "tracks": [
     {
      "id": "V1",
@@ -221,18 +221,18 @@
    "markers": [],
    "timings": {
     "clips": 2,
-    "sequence": 0,
-    "header": 0.013,
-    "track_items": 0.001,
+    "sequence": 0.001,
+    "header": 0.004,
+    "track_items": 0.002,
     "range": 0,
     "read_clips": 0.003,
     "transitions": 0.001,
-    "total": 0.019
+    "total": 0.011
    }
   }
  },
  "project": {
-  "name": "copy-20261130-060944.prproj",
+  "name": "copy-20261130-063253.prproj",
   "sequences": [
    {
     "name": "fixture layered",
@@ -242,12 +242,12 @@
    {
     "name": "fixture simple",
     "sequence_id": "8ffb2f2b-c298-431c-80aa-5db916b5f05a",
-    "active": true
+    "active": false
    },
    {
     "name": "fixture nest",
     "sequence_id": "b8939f1c-faa3-4706-b806-4cb62a06f32a",
-    "active": false
+    "active": true
    }
   ],
   "items": [
@@ -270,6 +270,6 @@
  },
  "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\docs\\research\\premiere-goldens\\pairs\\graphics-align-frame-group-left\\start.prproj",
  "frames": {
-  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-060616-round25-align\\graphics-align-frame-group-left\\start-0.png"
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-062926-round25b-group\\graphics-align-frame-group-left\\start-0.png"
  }
 }

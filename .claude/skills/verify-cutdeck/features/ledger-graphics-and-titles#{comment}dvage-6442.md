@@ -70,17 +70,17 @@ Preconditions:
 - **Rectangle.** Run `C call menu_command '{"path": "Graphics and Titles > New Layer > Rectangle"}'`. Expect: 1 save changes (items added or removed), 1 timeline changes, golden `graphics-new-rectangle.json`; one Undo restores all.
 - **Text.** Run `C call menu_command '{"path": "Graphics and Titles > New Layer > Text"}'`. Expect: 1 save changes (items added or removed), 1 timeline changes, golden `graphics-new-text.json`; one Undo restores all.
 - **Vertical Text.** Run `C call menu_command '{"path": "Graphics and Titles > New Layer > Vertical Text"}'`. Expect: 1 save changes (items added or removed), 1 timeline changes, golden `graphics-new-vertical-text.json`; one Undo restores all.
-- **Right.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame as Group > Right"}'`. Expect: 1 save changes (effects), 1 timeline changes, golden `graphics-align-frame-group-right.json`; one Undo restores all.
+- **Right.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame as Group > Right"}'`. Expect: 1 save changes (effects), 2 timeline changes, golden `graphics-align-frame-group-right.json`; one Undo restores all.
 - **Right.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Selection > Right"}'`. Expect: 1 save changes (effects), 1 timeline changes, golden `graphics-align-selection-right.json`; one Undo restores all.
-- **Center Horizontally.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame as Group > Center Horizontally"}'`. Expect: 1 save changes (effects), 1 timeline changes, golden `graphics-align-frame-group-center-horizontally.json`; one Undo restores all.
+- **Center Horizontally.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame as Group > Center Horizontally"}'`. Expect: 1 save changes (effects), 2 timeline changes, golden `graphics-align-frame-group-center-horizontally.json`; one Undo restores all.
 - **Center Horizontally.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Selection > Center Horizontally"}'`. Expect: 1 save changes (effects), 2 timeline changes, golden `graphics-align-selection-center-horizontally.json`; one Undo restores all.
-- **Left.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame as Group > Left"}'`. Expect: 1 save changes (effects), 1 timeline changes, golden `graphics-align-frame-group-left.json`; one Undo restores all.
+- **Left.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame as Group > Left"}'`. Expect: 1 save changes (effects), 2 timeline changes, golden `graphics-align-frame-group-left.json`; one Undo restores all.
 - **Left.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Selection > Left"}'`. Expect: 1 save changes (effects), 1 timeline changes, golden `graphics-align-selection-left.json`; one Undo restores all.
-- **Bottom.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame as Group > Bottom"}'`. Expect: 1 save changes (effects), 1 timeline changes, golden `graphics-align-frame-group-bottom.json`; one Undo restores all.
+- **Bottom.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame as Group > Bottom"}'`. Expect: 1 save changes (effects), 2 timeline changes, golden `graphics-align-frame-group-bottom.json`; one Undo restores all.
 - **Bottom.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Selection > Bottom"}'`. Expect: 1 save changes (effects), 1 timeline changes, golden `graphics-align-selection-bottom.json`; one Undo restores all.
-- **Center Vertically.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame as Group > Center Vertically"}'`. Expect: 1 save changes (effects), 1 timeline changes, golden `graphics-align-frame-group-center-vertically.json`; one Undo restores all.
+- **Center Vertically.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame as Group > Center Vertically"}'`. Expect: 1 save changes (effects), 2 timeline changes, golden `graphics-align-frame-group-center-vertically.json`; one Undo restores all.
 - **Center Vertically.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Selection > Center Vertically"}'`. Expect: 1 save changes (effects), 2 timeline changes, golden `graphics-align-selection-center-vertically.json`; one Undo restores all.
-- **Top.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame as Group > Top"}'`. Expect: 1 save changes (effects), 1 timeline changes, golden `graphics-align-frame-group-top.json`; one Undo restores all.
+- **Top.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame as Group > Top"}'`. Expect: 1 save changes (effects), 2 timeline changes, golden `graphics-align-frame-group-top.json`; one Undo restores all.
 - **Top.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Selection > Top"}'`. Expect: 1 save changes (effects), 1 timeline changes, golden `graphics-align-selection-top.json`; one Undo restores all.
 - **Center Horizontally.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame > Center Horizontally"}'`. Expect: 1 save changes (effects), 1 timeline changes, golden `graphics-align-frame-center-horizontally.json`; one Undo restores all.
 - **Left.** Run `C call menu_command '{"path": "Graphics and Titles > Align to Video Frame > Left"}'`. Expect: 1 save changes (effects), 1 timeline changes, golden `graphics-align-frame-left.json`; one Undo restores all.
@@ -99,17 +99,17 @@ Preconditions:
 - `cmd.graphics.add.shape.rectangle`: needs open_sequence, select_clips, set_playhead, focus=None first.
 - `cmd.graphics.add.text`: needs open_sequence, select_clips, set_playhead, focus=None first; FACTS: MENTION: Premiere UI route: typing into a text layer in the Program Monitor.
 - `cmd.graphics.add.text.vertical`: needs open_sequence, select_clips, set_playhead, focus=None first.
-- `cmd.graphics.align.horz.max.asGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, focus=None first.
+- `cmd.graphics.align.horz.max.asGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, menu_command, menu_command, focus=None first.
 - `cmd.graphics.align.horz.max.ofGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, menu_command, menu_command, focus=None first.
-- `cmd.graphics.align.horz.mid.asGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, focus=None first.
+- `cmd.graphics.align.horz.mid.asGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, menu_command, menu_command, focus=None first.
 - `cmd.graphics.align.horz.mid.ofGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, menu_command, menu_command, focus=None first.
-- `cmd.graphics.align.horz.min.asGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, focus=None first.
+- `cmd.graphics.align.horz.min.asGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, menu_command, menu_command, focus=None first.
 - `cmd.graphics.align.horz.min.ofGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, menu_command, menu_command, focus=None first.
-- `cmd.graphics.align.vert.max.asGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, focus=None first.
+- `cmd.graphics.align.vert.max.asGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, menu_command, menu_command, focus=None first.
 - `cmd.graphics.align.vert.max.ofGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, menu_command, menu_command, focus=None first.
-- `cmd.graphics.align.vert.mid.asGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, focus=None first.
+- `cmd.graphics.align.vert.mid.asGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, menu_command, menu_command, focus=None first.
 - `cmd.graphics.align.vert.mid.ofGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, menu_command, menu_command, focus=None first.
-- `cmd.graphics.align.vert.min.asGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, focus=None first.
+- `cmd.graphics.align.vert.min.asGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, menu_command, menu_command, focus=None first.
 - `cmd.graphics.align.vert.min.ofGrp`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, menu_command, menu_command, menu_command, focus=None first.
 - `cmd.graphics.alignment.horizontal.center`: needs open_sequence, select_clips, set_playhead, menu_command, menu_command, focus=None first.
 - `cmd.graphics.alignment.horizontal.left`: needs open_sequence, select_clips, set_playhead, menu_command, focus=None first.

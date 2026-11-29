@@ -634,17 +634,17 @@
    "timings": {
     "clips": 3,
     "sequence": 0.001,
-    "header": 0.003,
+    "header": 0.011,
     "track_items": 0.002,
     "range": 0,
-    "read_clips": 0.01,
+    "read_clips": 0.008,
     "transitions": 0,
-    "total": 0.016
+    "total": 0.023
    }
   }
  },
  "project": {
-  "name": "copy-20261130-061310.prproj",
+  "name": "copy-20261130-062927.prproj",
   "sequences": [
    {
     "name": "fixture layered",
@@ -682,6 +682,6 @@
  },
  "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\docs\\research\\premiere-goldens\\pairs\\graphics-align-selection-left\\after.prproj",
  "frames": {
-  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-060616-round25-align\\graphics-align-selection-left\\after-0.png"
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-062926-round25b-group\\graphics-align-selection-left\\after-0.png"
  }
 }

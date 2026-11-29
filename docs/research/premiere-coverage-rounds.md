@@ -417,4 +417,8 @@ the save was byte-identical.
   work on. Edit > Select All with the Program Monitor focused selects every layer, and those 10 cases
   are now input cases.
 - Reset All Parameters changed nothing after Align Left. Dropped.
+Review fix: the six as-Group cases were first recorded with one layer selected, which made them the
+same as plain Align. They were re-recorded with every layer selected (run 20261130-062926-round25b-group),
+and both layers now move together. Left and Top use a mirrored setup, because the box already touched
+those edges.
 The menu fake models layer positions, the selected layers and the panel focus.

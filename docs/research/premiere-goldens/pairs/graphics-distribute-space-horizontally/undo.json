@@ -754,18 +754,18 @@
    "markers": [],
    "timings": {
     "clips": 3,
-    "sequence": 0,
-    "header": 0.015,
+    "sequence": 0.001,
+    "header": 0.004,
     "track_items": 0.001,
     "range": 0,
-    "read_clips": 0.011,
-    "transitions": 0.001,
-    "total": 0.028
+    "read_clips": 0.013,
+    "transitions": 0,
+    "total": 0.019
    }
   }
  },
  "project": {
-  "name": "copy-20261130-061310.prproj",
+  "name": "copy-20261130-062927.prproj",
   "sequences": [
    {
     "name": "fixture layered",
@@ -803,6 +803,6 @@
  },
  "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\docs\\research\\premiere-goldens\\pairs\\graphics-distribute-space-horizontally\\undo.prproj",
  "frames": {
-  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-060616-round25-align\\graphics-distribute-space-horizontally\\undo-0.png"
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-062926-round25b-group\\graphics-distribute-space-horizontally\\undo-0.png"
  }
 }
