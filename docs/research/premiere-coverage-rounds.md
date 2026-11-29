@@ -390,3 +390,16 @@ from 49 to 55.
 - The fake used to match clips by start time. `save_diff` pairs a removed and an added clip of the same
   name instead (a slid clip is `changed` with a `start` field), so the fake now uses that rule.
 - Offline: 79 pairs and 65 cases on the fakes PASS. A key command without its selection changes nothing.
+
+## Round 24 (coverage): GAP batch 4, Graphics and Titles
+
+Written 2026-11-30 before running: graphics menu items on the no-input route. Pass as rounds 20-23.
+
+Results (live 2026-11-30, run 20261130-055432-round24-graphics): 7 recorded and compared PASS. They are
+New Layer > Text, Vertical Text, Rectangle, Ellipse, Polygon, and Align to Video Frame > Left and Top.
+LIVE-MODELLED rose from 55 to 62. Each New Layer adds a 5 s Graphic on V2 at the playhead.
+Results that are not a PASS, each checked against the raw XML:
+- Send to Back is UNSEEN: the two Shape components swap, but the reader reads both as the same Shape.
+- Reset Duration on a fresh graphic changes nothing.
+- File > New > Bin is refused by CutDeck's guard, as it should be.
+The menu fake holds the New Layer and Align rules.

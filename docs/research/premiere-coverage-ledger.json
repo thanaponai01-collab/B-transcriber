@@ -6,11 +6,11 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 55,
+  "LIVE-MODELLED": 62,
   "LIVE": 14,
   "DID-NOTHING": 3,
   "REFUSED-by-rule": 97,
-  "GAP": 627,
+  "GAP": 620,
   "lead-only": 991
  },
  "cutdeck_calls": {
@@ -14853,7 +14853,9 @@
    ],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Graphics and Titles menu, no input (focus null), round 24"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -16927,7 +16929,7 @@
   "cmd.graphics.add.shape.ellipse": {
    "display": "Ellipse",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -16961,11 +16963,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "added": 1,
+     "fields": [],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.028,
+     "route": "menu_command"
+    },
+    "golden": "graphics-new-ellipse.json"
    },
    "proof": {
     "tier": null,
@@ -17007,7 +17022,7 @@
   "cmd.graphics.add.shape.rectangle": {
    "display": "Rectangle",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17041,11 +17056,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "added": 1,
+     "fields": [],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.03,
+     "route": "menu_command"
+    },
+    "golden": "graphics-new-rectangle.json"
    },
    "proof": {
     "tier": null,
@@ -17056,7 +17084,7 @@
   "cmd.graphics.add.text": {
    "display": "Text",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17092,11 +17120,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "added": 1,
+     "fields": [],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.03,
+     "route": "menu_command"
+    },
+    "golden": "graphics-new-text.json"
    },
    "proof": {
     "tier": null,
@@ -17107,7 +17148,7 @@
   "cmd.graphics.add.text.vertical": {
    "display": "Vertical Text",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17129,11 +17170,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "added": 1,
+     "fields": [],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.032,
+     "route": "menu_command"
+    },
+    "golden": "graphics-new-vertical-text.json"
    },
    "proof": {
     "tier": null,
@@ -17638,7 +17692,7 @@
   "cmd.graphics.alignment.horizontal.left": {
    "display": "Left",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17661,11 +17715,27 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.031,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-frame-left.json"
    },
    "proof": {
     "tier": null,
@@ -17790,7 +17860,7 @@
   "cmd.graphics.alignment.vertical.top": {
    "display": "Top",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17813,11 +17883,27 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.032,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-frame-top.json"
    },
    "proof": {
     "tier": null,
@@ -55768,7 +55854,7 @@
   "menu:Graphics and Titles > New Layer > Polygon": {
    "display": null,
    "family": "graphics-and-titles",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -55786,11 +55872,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "added": 1,
+     "fields": [],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.031,
+     "route": "menu_command"
+    },
+    "golden": "graphics-new-polygon.json"
    },
    "proof": {
     "tier": null,

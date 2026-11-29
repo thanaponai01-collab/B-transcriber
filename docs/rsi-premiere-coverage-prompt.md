@@ -61,15 +61,19 @@ Done. Don't redo these.
 - Key route replay and fake (round 23, PR #248): 5 key commands (clip volume up / down, slide, slip,
   ripple trim to playhead) and Mark Clip modelled live; the menu fake runs `key_command` cases too.
   Every route with a replay case now runs offline. LIVE-MODELLED 49 -> 55.
+- GAP batch 4 (round 24, PR #249): Graphics and Titles > New Layer (Text, Vertical Text, Rectangle,
+  Ellipse, Polygon) and Align to Video Frame (Left, Top) modelled live. LIVE-MODELLED 55 -> 62.
 
 Open, in order.
-1. The GAP queue: 627 commands, and 14 LIVE commands still without a model (most are view-only:
+1. The GAP queue: 620 commands, and 14 LIVE commands still without a model (most are view-only:
    Match Frame, Select All, next-edit navigation; or need a source clip: Overwrite). Take the next batch from the no-dialog Clip / Sequence / Edit /
    Markers menu items on the no-input menu route; record each in a replay family with its fake rule.
    A DID-NOTHING result is checked against the raw saved XML before it is believed (round 20:
    Frame Blending changed the save, the reader missed it).
    Open from batches 2-3: Clip > Group did not reproduce (Node IDs in round 21, no change in round 22):
-   find what Group needs; Fit / Fill frame need media of another size.
+   find what Group needs; Fit / Fill frame need media of another size. Next in the queue: the other
+   Align / Distribute / Arrange items (Arrange needs the reader to tell shapes apart: UNSEEN today).
+   View and Window items change only the view: they need a view check (screenshot), not a save diff.
 2. The user's choice, still open: whether to install the Control Surface plugin.
 
 ## Goal

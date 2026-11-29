@@ -68,4 +68,5 @@ updated: 2026-11-30
 - 2026-11-30 (round 21): GAP batch 2, 34 LIVE-MODELLED. A save can stick on Premiere's 'Saving project' window: panel goes busy; Escape (gated) clears it.
 - 2026-11-30 (round 22): GAP batch 3, 49 LIVE-MODELLED; reader reads clip links (unlinked flag). Group not reproducible.
 - 2026-11-30 (round 23): key route replay + fake (keys.press dispatched by name); 55 LIVE-MODELLED. Fake clip diff = save_diff pairing.
-- Next: GAP batch 4 (627 GAP).
+- 2026-11-30 (round 24): Graphics New Layer + Align modelled (62 LIVE-MODELLED). Send to Back UNSEEN (reader can't tell shapes apart).
+- Next: more Align/Distribute; a view-check verdict for View/Window items.
