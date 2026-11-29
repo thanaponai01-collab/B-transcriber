@@ -41,9 +41,12 @@ Done. Don't redo these.
 
 - `premiere_dialog` popup and checkbox fields (round 16, PR #241).
 
+- The helper-side fake for the menu route (`tests/fakes/premiere_input.py`, round 17, PR #242): the
+  offline replay runs every menu-route case through the real helper code on it.
+
 Open, in order.
-1. The helper-side fake for the menu, key and UI routes. Until it exists, the offline tier covers
-   UXP routes only.
+1. The helper-side fake for the key and Premiere UI routes (dialogs, Effect Controls). Until then, the
+   offline tier covers the UXP and menu routes only.
 2. The user's choice, still open: whether to install the Control Surface plugin.
 
 ## Goal
@@ -185,8 +188,9 @@ the user. It checks:
   side only. The menu, key and Premiere UI routes live in the Python helper, and their
   tests patch `menu.invoke` and the key sender one test at a time. Round 1 builds one
   shared helper-side fake that holds each measured precondition, so a command run with the
-  wrong focus or selection does nothing in the fake too. Until it exists, say that the
-  offline tier covers UXP routes only.
+  wrong focus or selection does nothing in the fake too. `tests/fakes/premiere_input.py` is that
+  fake for the menu route (round 17); the key and UI routes are not faked yet, so say that the
+  offline tier covers the UXP and menu routes only.
 - The build and command-table hash read from the exe on disk match the ledger's.
 - The fixture built by the script reads back (`prproj_reader`) as its manifest says.
 

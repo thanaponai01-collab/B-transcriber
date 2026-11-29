@@ -61,4 +61,5 @@ updated: 2026-11-30
 - 2026-11-30 (round 14): colours read as [r,g,b,a] and written as new ppro.Color. A UDT-loaded panel floats over Effect Controls: guard clicks (_click_main) and move it.
 - 2026-11-30 (round 15): premiere_dialog fills number fields of any .eve-described dialog. An unfocused number field is blue text: click the digits, not beside them; don't Tab between fields; read back with WM_GETTEXT.
 - 2026-11-30 (round 16): premiere_dialog popups (OS_PopupWindow list, OCR + click) and checkboxes (15 px left of label, pixels). Dialogs remember checkbox state: set it back.
-- Next: helper-side fake for menu/key/UI routes.
+- 2026-11-30 (round 17): tests/fakes/premiere_input.py fakes the menu route at Win32 (menu.items/_user32/premiere_window) with measured rules; offline replay runs menu cases on it. Unmeasured items raise.
+- Next: fake key + UI routes.
