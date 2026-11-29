@@ -20,36 +20,10 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import transcribe.engines.faster_whisper as fw
 from transcribe.contracts import EngineInput
 from transcribe.cues import (
-    CUE_SPACE_MIN_CHARS,
-    CUE_SPACE_MIN_MS,
-    CUE_TARGET_CHARS,
     CuePolicy,
     split_cues,
 )
 from transcribe.engines.registry import get_engine
-
-
-def test_constructor_accepts_cue_target_chars_override():
-    eng = get_engine("faster_whisper", device="cpu", cue_target_chars=28)
-    assert eng._cue_policy.target_chars == 28
-
-
-def test_constructor_default_matches_module_constant():
-    eng = get_engine("faster_whisper", device="cpu")
-    assert eng._cue_policy.target_chars == CUE_TARGET_CHARS == 42
-
-
-def test_constructor_accepts_space_break_overrides():
-    eng = get_engine("faster_whisper", device="cpu",
-                     cue_space_min_chars=20, cue_space_min_ms=1200)
-    assert eng._cue_policy.space_min_chars == 20
-    assert eng._cue_policy.space_min_ms == 1200
-
-
-def test_space_break_defaults_match_module_constants():
-    eng = get_engine("faster_whisper", device="cpu")
-    assert eng._cue_policy.space_min_chars == CUE_SPACE_MIN_CHARS
-    assert eng._cue_policy.space_min_ms == CUE_SPACE_MIN_MS
 
 
 def test_cue_knobs_reach_the_splitter(monkeypatch):

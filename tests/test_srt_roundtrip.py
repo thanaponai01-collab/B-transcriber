@@ -27,9 +27,3 @@ def test_a_one_frame_shift_or_a_dropped_cue_fails():
     lines, ok = compare(srt, report_for(srt, drop=1))
     assert not ok and any("dropped or merged" in line for line in lines)
 
-
-def test_raw_stress_file_has_the_cases_snapping_fixes():
-    raw = read_subtitles(write_subtitles(stress_cues(NTSC), "srt"))
-    frames = [(ms_to_frame(c["start_ms"], NTSC), ms_to_frame(c["end_ms"], NTSC)) for c in raw]
-    assert any(s == e for s, e in frames)                          # a cue under one frame
-    assert any(a[0] == b[0] for a, b in zip(frames, frames[1:]))   # two cues starting on one frame

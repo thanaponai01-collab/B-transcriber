@@ -1,20 +1,18 @@
 """Layer contract, from the import graph measured in .cleanup/2026-11-28.md.
 
-transcribe sits at the bottom. cutdeck's control modules sit on it, the hks_* modules on both, and
-subtitle_desk on top. Every import counts, a lazy one inside a function included.
+transcribe sits at the bottom. cutdeck's control modules sit on it, and the hks_* modules on both. Every import counts, a lazy one inside a function included.
 """
 import ast
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = ("transcribe", "cutdeck", "subtitle_desk")
+PACKAGES = ("transcribe", "cutdeck")
 
 # Which layers each layer may import, besides itself.
 MAY_IMPORT = {
     "transcribe": set(),
     "cutdeck": {"transcribe"},
     "hks": {"cutdeck", "transcribe"},
-    "subtitle_desk": {"cutdeck", "transcribe"},
 }
 # The one place control reaches into hks_*: the premiere_hks_* commands run hks_enforce.
 EXCEPTIONS = {("cutdeck/commands/hks.py", "cutdeck.hks_enforce")}
