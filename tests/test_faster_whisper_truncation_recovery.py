@@ -10,6 +10,7 @@ gap instead of an arbitrary offset.
 """
 
 import numpy as np
+import pytest
 
 from transcribe.contracts import RecognizedToken
 from transcribe.engines.faster_whisper import (
@@ -139,43 +140,50 @@ def test_recovers_when_suspicious_word_ends_well_short_of_window_end():
     assert [t.text for t in merged] == ["มา", " recovered"]
 
 
-def test_no_recovery_when_last_word_duration_is_normal():
+def _redecode_to(text):
+    def fake_decode(audio_arr, clip_timestamps, vad_filter, common_kwargs, bs):
+        return [_FakeSegment([_FakeWord(text, 0.0, 1.0)])], bs
+    return fake_decode
+
+
+def _no_redecode(*a, **k):
+    raise AssertionError("should not redecode")
+
+
+@pytest.mark.parametrize("tokens,sub_audio", [
+    pytest.param([_tok("มา", 0, 300), _tok("เขา", 2000, 2300)], np.zeros(_SR), id="normal_last_word"),
+    # one token before the suspicious tail: _find_safe_cut has nothing to compare, so bail out
+    pytest.param([_tok("มา", 0, 300), _tok("อง", 300, 9000)], np.zeros(int(9.0 * _SR)), id="no_safe_cut"),
+    # the safe cut (at เขา's start) leaves only 300 ms of audio to redecode
+    pytest.param([_tok("มา", 0, 300), _tok("เขา", 2000, 2300), _tok("อง", 2300, 4000)],
+                 np.zeros(int(2.3 * _SR), dtype=np.float32), id="tail_audio_too_short"),
+    # the window ends only 200 ms after the last word
+    pytest.param([_tok("มา", 0, 300), _tok("เขา", 2000, 2300)], np.zeros(int(2.5 * _SR)),
+                 id="window_ends_close_to_last_word"),
+])
+def test_no_recovery(tokens, sub_audio):
     eng = FasterWhisperEngine()
-    tokens = [_tok("มา", 0, 300), _tok("เขา", 2000, 2300)]
-    eng._decode = lambda *a, **k: (_ for _ in ()).throw(AssertionError("should not redecode"))
-    merged, bs = eng._recover_truncated_tail(tokens, np.zeros(_SR), {}, 8)
-    assert merged is tokens
-    assert bs == 8
-
-
-def test_no_recovery_when_no_safe_cut_available():
-    eng = FasterWhisperEngine()
-    win_dur_ms = 9000
-    # Only one token before the suspicious tail -> _find_safe_cut has nothing
-    # to compare and returns None -> bail out rather than guess a boundary.
-    tokens = [_tok("มา", 0, 300), _tok("อง", 300, win_dur_ms)]
-    eng._decode = lambda *a, **k: (_ for _ in ()).throw(AssertionError("should not redecode"))
-    merged, bs = eng._recover_truncated_tail(tokens, np.zeros(int(win_dur_ms / 1000 * _SR)), {}, 8)
-    assert merged is tokens
-    assert bs == 8
-
-
-def test_no_recovery_when_tail_audio_too_short():
-    """The safe-cut point (tokens_before's own largest gap, ahead of the
-    suspicious word) lands close enough to sub_audio's own end that there's
-    under 0.5s of real leftover audio to redecode -- still correctly a no-op
-    even though the boundary-proximity gate itself is gone."""
-    eng = FasterWhisperEngine()
-    tokens = [
-        _tok("มา", 0, 300),
-        _tok("เขา", 2000, 2300),   # safe cut lands at this token's own start
-        _tok("อง", 2300, 4000),    # suspicious (>=1500ms)
-    ]
-    sub_audio = np.zeros(int(2.3 * _SR), dtype=np.float32)  # only 300ms left after the cut
-    eng._decode = lambda *a, **k: (_ for _ in ()).throw(AssertionError("should not redecode"))
+    eng._decode = _no_redecode
     merged, bs = eng._recover_truncated_tail(tokens, sub_audio, {}, 8)
     assert merged is tokens
     assert bs == 8
+
+
+@pytest.mark.parametrize("tokens,audio_s", [
+    pytest.param([_tok("มา", 0, 300), _tok("ไป", 900, 1100), _tok("อ้า", 1100, 3100),
+                  _tok("ก็", 3100, 3300), _tok("ได้", 3300, 3500)], 3.6, id="2_s_piece_then_normal_pieces"),
+    pytest.param([_tok("มา", 0, 300), _tok("เขา", 2000, 2200), _tok("นะ", 2200, 2240)], 2.4,
+                 id="normal_piece_then_short_piece"),
+    pytest.param([_tok("มา", 0, 300), _tok("เขา", 2000, 2200), _tok("นะ", 2200, 2200)], 2.4,
+                 id="normal_piece_then_0_ms_piece"),
+    pytest.param([_tok("มา", 0, 300), _tok("ไป", 900, 1100), _tok("อะไร", 1100, 2400)], 2.6,
+                 id="1300_ms_last_piece_no_0_ms_pieces"),
+])
+def test_issue_94_piece_is_not_redecoded(tokens, audio_s):
+    eng = FasterWhisperEngine()
+    eng._decode = _no_redecode
+    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(int(audio_s * _SR)), {}, 8)
+    assert merged is tokens
 
 
 def test_empty_tokens_returns_unchanged():
@@ -214,145 +222,48 @@ def test_recovers_trailing_gap_after_normal_last_word():
     assert merged[-1].end_ms == 3180
 
 
-def test_no_trailing_gap_recovery_when_window_ends_close_to_last_word():
-    eng = FasterWhisperEngine()
-    tokens = [_tok("มา", 0, 300), _tok("เขา", 2000, 2300)]
-    eng._decode = lambda *a, **k: (_ for _ in ()).throw(AssertionError("should not redecode"))
-    # window ends only 200ms after the last word -- well under the threshold
-    merged, bs = eng._recover_truncated_tail(tokens, np.zeros(int(2.5 * _SR)), {}, 8)
-    assert merged is tokens
-    assert bs == 8
-
-
 # ── issue #94: zero-length pieces trail the stretched one ───────────────────
 
-def _redecode_to(text):
-    def fake_decode(audio_arr, clip_timestamps, vad_filter, common_kwargs, bs):
-        return [_FakeSegment([_FakeWord(text, 0.0, 1.0)])], bs
-    return fake_decode
-
-
-def _no_redecode(*a, **k):
-    raise AssertionError("should not redecode")
-
-
-def test_stretched_piece_hidden_behind_a_zero_length_piece_is_recovered():
+@pytest.mark.parametrize("tokens,redecoded,audio_s,texts,tail_start_ms", [
+    ([_tok("เดิม", 0, 400), _tok("ไป", 900, 1100), _tok("เรื่อย", 1100, 2600), _tok("เร", 2600, 2600)],
+     "ไปเรื่อยเรื่อย", 2.8, ["เดิม", "ไปเรื่อยเรื่อย"], 900),
+    # last window of job 59: a 1300 ms vowel mark, two 0 ms pieces, ~210 ms left
+    ([_tok("เดิม", 18000, 18400), _tok("ม", 18900, 19000), _tok("ไป", 19000, 19160),
+      _tok("เร", 19160, 19360), _tok("ื่", 19360, 20660), _tok("อย", 20660, 20660), _tok("เร", 20660, 20660)],
+     "มันก็จะเฉือนเราไปเรื่อยเรื่อย", 20.867, ["เดิม", "มันก็จะเฉือนเราไปเรื่อยเรื่อย"], None),
+    # gold Short2 at -1.2 dB, first long window: a 6.8 s vowel mark, then 20 ms and 0 ms pieces;
+    # 17.1-21.3 s of speech was never decoded (2026-11-25)
+    ([_tok("ทั้งนั้น", 15240, 15740), _tok("อย่าให้เขารู้ส", 16340, 17080),
+      _tok("ึ", 17080, 23900), _tok("ก", 23900, 23920), _tok("ต", 23920, 23920)],
+     "อย่าให้เขารู้สึกตัวเอง", 25, ["ทั้งนั้น", "อย่าให้เขารู้สึกตัวเอง"], 16340),
+    # gold Short3: behind a 40 ms piece
+    ([_tok("ใจ", 17000, 17300), _tok("ของ", 18000, 19040),
+      _tok("ภ", 19040, 24940), _tok("ร", 24940, 24980), _tok("ร", 24980, 24980)],
+     "ของภรรยาเรา", 25, ["ใจ", "ของภรรยาเรา"], None),
+    # gold Short2 at -12 dB: a gross stretch behind a 1020 ms piece
+    ([_tok("ทั้งนั้น", 15240, 15740), _tok("อย่าให้เขารู้ส", 16340, 17080),
+      _tok("ึ", 17080, 23900), _tok("ก", 23900, 23920), _tok("ต", 23920, 23920), _tok("ั", 23920, 24940)],
+     "อย่าให้เขารู้สึกตัวเอง", 25, ["ทั้งนั้น", "อย่าให้เขารู้สึกตัวเอง"], None),
+    # gold Short3 at -12 dB: a gross stretch behind a 540 ms piece
+    ([_tok("ใจ", 17000, 17300), _tok("ของ", 18000, 19040), _tok("ภ", 19040, 24440),
+      _tok("ร", 24440, 24980), _tok("ร", 24980, 24980), _tok("ย", 24980, 24980), _tok("า", 24980, 24980)],
+     "ของภรรยาเรา", 25, ["ใจ", "ของภรรยาเรา"], None),
+    # collapsed pieces don't use up the scan: five 0 ms marks after the 540 ms piece
+    ([_tok("ใจ", 17000, 17300), _tok("ของ", 18000, 19040), _tok("ภ", 19040, 24440),
+      _tok("ร", 24440, 24980)] + [_tok("ะ", 24980, 24980) for _ in range(5)],
+     "ของภรรยาเรา", 25, ["ใจ", "ของภรรยาเรา"], None),
+    # trailing-gap recovery keeps a zero-length last piece: the redecode starts at its timestamp
+    ([_tok("มา", 0, 300), _tok("เขา", 2000, 2180), _tok("ไง", 2180, 2180)],
+     " recovered", 9, ["มา", "เขา", "ไง", " recovered"], None),
+    # a stretched piece with no pause to cut on still gets trailing-gap recovery
+    ([_tok("มา", 0, 2000), _tok("นะ", 2000, 2000)], " recovered", 9, ["มา", "นะ", " recovered"], None),
+], ids=["hidden_behind_0_ms_piece", "job_59", "gold_short2", "gold_short3", "gold_short2_minus_12_db",
+        "gold_short3_minus_12_db", "many_0_ms_pieces", "trailing_gap_keeps_0_ms_last_piece",
+        "stretch_with_no_pause_to_cut_on"])
+def test_zero_length_pieces_after_a_stretch(tokens, redecoded, audio_s, texts, tail_start_ms):
     eng = FasterWhisperEngine()
-    tokens = [_tok("เดิม", 0, 400), _tok("ไป", 900, 1100),
-              _tok("เรื่อย", 1100, 2600), _tok("เร", 2600, 2600)]
-    eng._decode = _redecode_to("ไปเรื่อยเรื่อย")
-    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(int(2.8 * _SR)), {}, 8)
-    assert [t.text for t in merged] == ["เดิม", "ไปเรื่อยเรื่อย"]
-    assert merged[-1].start_ms == 900
-
-
-def test_job_59_shape_is_recovered():
-    # Last window of job 59: a 1300 ms vowel mark, two 0 ms pieces, ~210 ms left.
-    eng = FasterWhisperEngine()
-    tokens = [_tok("เดิม", 18000, 18400), _tok("ม", 18900, 19000), _tok("ไป", 19000, 19160),
-              _tok("เร", 19160, 19360), _tok("ื่", 19360, 20660),
-              _tok("อย", 20660, 20660), _tok("เร", 20660, 20660)]
-    eng._decode = _redecode_to("มันก็จะเฉือนเราไปเรื่อยเรื่อย")
-    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(int(20.867 * _SR)), {}, 8)
-    assert [t.text for t in merged] == ["เดิม", "มันก็จะเฉือนเราไปเรื่อยเรื่อย"]
-
-
-def test_gold_short2_shape_stretched_piece_behind_a_20_ms_piece_is_recovered():
-    # Gold Short2 at -1.2 dB, first long window (0-25 s): a 6.8 s vowel mark, then 20 ms and
-    # 0 ms pieces. 17.1-21.3 s of speech was never decoded (2026-11-25).
-    eng = FasterWhisperEngine()
-    tokens = [_tok("ทั้งนั้น", 15240, 15740), _tok("อย่าให้เขารู้ส", 16340, 17080),
-              _tok("ึ", 17080, 23900), _tok("ก", 23900, 23920), _tok("ต", 23920, 23920)]
-    eng._decode = _redecode_to("อย่าให้เขารู้สึกตัวเอง")
-    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(25 * _SR), {}, 8)
-    assert [t.text for t in merged] == ["ทั้งนั้น", "อย่าให้เขารู้สึกตัวเอง"]
-    assert merged[-1].start_ms == 16340
-
-
-def test_gold_short3_shape_stretched_piece_behind_a_40_ms_piece_is_recovered():
-    eng = FasterWhisperEngine()
-    tokens = [_tok("ใจ", 17000, 17300), _tok("ของ", 18000, 19040),
-              _tok("ภ", 19040, 24940), _tok("ร", 24940, 24980), _tok("ร", 24980, 24980)]
-    eng._decode = _redecode_to("ของภรรยาเรา")
-    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(25 * _SR), {}, 8)
-    assert [t.text for t in merged] == ["ใจ", "ของภรรยาเรา"]
-
-
-def test_gold_short2_at_minus_12_db_gross_stretch_behind_a_1020_ms_piece_is_recovered():
-    eng = FasterWhisperEngine()
-    tokens = [_tok("ทั้งนั้น", 15240, 15740), _tok("อย่าให้เขารู้ส", 16340, 17080),
-              _tok("ึ", 17080, 23900), _tok("ก", 23900, 23920), _tok("ต", 23920, 23920),
-              _tok("ั", 23920, 24940)]
-    eng._decode = _redecode_to("อย่าให้เขารู้สึกตัวเอง")
-    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(25 * _SR), {}, 8)
-    assert [t.text for t in merged] == ["ทั้งนั้น", "อย่าให้เขารู้สึกตัวเอง"]
-
-
-def test_gold_short3_at_minus_12_db_gross_stretch_behind_a_540_ms_piece_is_recovered():
-    eng = FasterWhisperEngine()
-    tokens = [_tok("ใจ", 17000, 17300), _tok("ของ", 18000, 19040), _tok("ภ", 19040, 24440),
-              _tok("ร", 24440, 24980), _tok("ร", 24980, 24980), _tok("ย", 24980, 24980),
-              _tok("า", 24980, 24980)]
-    eng._decode = _redecode_to("ของภรรยาเรา")
-    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(25 * _SR), {}, 8)
-    assert [t.text for t in merged] == ["ใจ", "ของภรรยาเรา"]
-
-
-def test_gross_stretch_behind_many_zero_length_pieces_is_recovered():
-    # Collapsed pieces don't use up the scan: five 0 ms marks after the 540 ms piece.
-    eng = FasterWhisperEngine()
-    tokens = [_tok("ใจ", 17000, 17300), _tok("ของ", 18000, 19040), _tok("ภ", 19040, 24440),
-              _tok("ร", 24440, 24980)] + [_tok("ะ", 24980, 24980) for _ in range(5)]
-    eng._decode = _redecode_to("ของภรรยาเรา")
-    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(25 * _SR), {}, 8)
-    assert [t.text for t in merged] == ["ใจ", "ของภรรยาเรา"]
-
-
-def test_2_s_piece_followed_by_normal_pieces_is_not_redecoded():
-    eng = FasterWhisperEngine()
-    tokens = [_tok("มา", 0, 300), _tok("ไป", 900, 1100), _tok("อ้า", 1100, 3100),
-              _tok("ก็", 3100, 3300), _tok("ได้", 3300, 3500)]
-    eng._decode = _no_redecode
-    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(int(3.6 * _SR)), {}, 8)
-    assert merged is tokens
-
-
-def test_normal_piece_before_a_short_piece_is_not_redecoded():
-    eng = FasterWhisperEngine()
-    tokens = [_tok("มา", 0, 300), _tok("เขา", 2000, 2200), _tok("นะ", 2200, 2240)]
-    eng._decode = _no_redecode
-    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(int(2.4 * _SR)), {}, 8)
-    assert merged is tokens
-
-
-def test_normal_piece_before_a_zero_length_piece_is_not_redecoded():
-    eng = FasterWhisperEngine()
-    tokens = [_tok("มา", 0, 300), _tok("เขา", 2000, 2200), _tok("นะ", 2200, 2200)]
-    eng._decode = _no_redecode
-    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(int(2.4 * _SR)), {}, 8)
-    assert merged is tokens
-
-
-def test_1300_ms_last_piece_without_zero_length_pieces_is_not_redecoded():
-    eng = FasterWhisperEngine()
-    tokens = [_tok("มา", 0, 300), _tok("ไป", 900, 1100), _tok("อะไร", 1100, 2400)]
-    eng._decode = _no_redecode
-    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(int(2.6 * _SR)), {}, 8)
-    assert merged is tokens
-
-
-def test_trailing_gap_recovery_keeps_a_zero_length_last_piece():
-    # The redecode starts at the piece's own timestamp, so dropping it loses it.
-    eng = FasterWhisperEngine()
-    tokens = [_tok("มา", 0, 300), _tok("เขา", 2000, 2180), _tok("ไง", 2180, 2180)]
-    eng._decode = _redecode_to(" recovered")
-    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(9 * _SR), {}, 8)
-    assert [t.text for t in merged] == ["มา", "เขา", "ไง", " recovered"]
-
-
-def test_stretched_piece_with_no_pause_to_cut_on_still_gets_trailing_gap_recovery():
-    eng = FasterWhisperEngine()
-    tokens = [_tok("มา", 0, 2000), _tok("นะ", 2000, 2000)]
-    eng._decode = _redecode_to(" recovered")
-    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(9 * _SR), {}, 8)
-    assert [t.text for t in merged] == ["มา", "นะ", " recovered"]
+    eng._decode = _redecode_to(redecoded)
+    merged, _ = eng._recover_truncated_tail(tokens, np.zeros(int(audio_s * _SR)), {}, 8)
+    assert [t.text for t in merged] == texts
+    if tail_start_ms is not None:
+        assert merged[-1].start_ms == tail_start_ms
