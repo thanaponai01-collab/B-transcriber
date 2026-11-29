@@ -76,18 +76,22 @@ def test_build_stops_when_the_active_project_is_another(monkeypatch, tmp_path, f
     monkeypatch.setattr(fixture, "FIXTURE_DIR", tmp_path)
     out = tmp_path / "fixture.prproj"
     other = r"C:\Users\someone\their project.prproj"
-    paths = iter([str(out).replace("\\", "/").upper() if fixture_active_first else other, other])
+    state = {"active": str(out).replace("\\", "/").upper() if fixture_active_first else other}
     asked = []
 
     def fake_ask(request):
         asked.append(request["command"])
+        if request["command"] == "set_param":  # the last edit: another project becomes active
+            state["active"] = other
         if request["command"] == "list_project":
-            return {"result": {"path": next(paths), "sequences": []}}
+            return {"result": {"path": state["active"], "sequences": [], "items": []}}
+        if request["command"] == "read_timeline":
+            return {"result": {"tracks": []}}
         return {"result": {}}
 
     monkeypatch.setattr(fixture, "ask", fake_ask)
     monkeypatch.setattr(fixture, "ready_media", lambda media: [Path("a.mp4"), Path("b.mp4")])
     with pytest.raises(SystemExit):
         fixture.build(out)
-    assert asked.count("list_project") == (2 if fixture_active_first else 1)
     assert asked[-1] == "list_project" and "save_project" not in asked
+    assert ("place_media" in asked) == fixture_active_first

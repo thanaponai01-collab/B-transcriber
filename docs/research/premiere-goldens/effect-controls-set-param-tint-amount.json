@@ -1,0 +1,52 @@
+{
+ "command": "cutdeck:set_param",
+ "family": "effect-controls",
+ "drive": {
+  "command": "set_param",
+  "args": {
+   "sequence": "fixture simple",
+   "clip": "V1@0",
+   "component": "AE.ADBE Tint",
+   "param": 2,
+   "value": 50
+  }
+ },
+ "setup": [
+  {
+   "command": "add_effect",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "effect": "AE.ADBE Tint"
+   }
+  }
+ ],
+ "effect": [],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.tracks[0].clips[0].effects[2].params[2].value: 100 -> 50"
+ ],
+ "frames": {
+  "fixture simple@0": 0.999878
+ },
+ "seconds": 0.008,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-29T17:09:06",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-tint-amount\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-tint-amount\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-tint-amount\\undo.prproj",
+  "sha256": {
+   "before": "43a74e90ab472d67aae3533d0092a5c8f52911625ffcacaad75d57c87a97dd87",
+   "after": "a143ab5e670612099873a6f148deff09ad6e947c800efc244cb7444e49c73d72",
+   "undo": "487d6fbc53dec1f6bb720ea1b905004b1eff7e62ed7ab9583e65e3727421e3d1"
+  },
+  "bytes": {
+   "before": 19643,
+   "after": 19646,
+   "undo": 19643
+  }
+ }
+}

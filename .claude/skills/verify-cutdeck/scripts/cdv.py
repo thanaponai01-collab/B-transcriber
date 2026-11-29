@@ -333,7 +333,7 @@ def cmd_cleanup(args) -> None:
 
 
 FIXTURE = ROOT / "fixture"
-FIXTURE_MASTER = FIXTURE / "fixture.prproj"
+FIXTURE_MASTER = FIXTURE / "master.prproj"
 
 
 def cmd_fixture_copy(args) -> None:
@@ -349,7 +349,7 @@ def cmd_fixture_copy(args) -> None:
     while time.time() < deadline:
         time.sleep(1)
         path = premiere("list_project", {}).get("path")
-        if path and Path(path).resolve() == copy.resolve():
+        if path and Path(path.removeprefix("\\\\?\\")).resolve() == copy.resolve():
             state = load_state()
             state.update(fixture_copy=str(copy), project_before_fixture=before)
             save_state(state)
@@ -404,7 +404,7 @@ def other_sessions(window_s: float = INPUT_IDLE_S) -> list[str]:
 def cmd_replay(args) -> None:
     """Offline tier always; with --live, then every modelled command on the open fixture copy."""
     import replay
-    r = replay.offline(args.family)
+    r = replay.offline(args.family, pairs=not args.record)
     for line in r["problems"]:
         print(f"  {line}")
     print(f"INFO  offline: {r['pairs']} pairs, {r['commands']} commands, Premiere {r['premiere']}")
@@ -441,24 +441,25 @@ def cmd_replay(args) -> None:
             continue
         out = (REPO / "docs/research/premiere-goldens/pairs" / case["id"]) if args.record else folder / case["id"]
         seqs = [case["sequence"]]
-        start = snapshot.take(premiere, seqs, out, "start")
+        start = snapshot.take(premiere, seqs, out, "start", frames_out=folder / case["id"])
         if baseline is None:
             baseline = start
-        elif not snapshot.is_empty(snapshot.diff(baseline, start)):
+        elif not snapshot.is_empty(drift := snapshot.diff(baseline, start)):
+            print(json.dumps({k: v for k, v in drift.items() if v}, ensure_ascii=False)[:1500])
             fail(f"{case['id']}: the fixture copy is not at its baseline (an earlier case left a change): "
                  "open a fresh copy with `cdv.py fixture-copy`")
         for step in case.get("setup", []):
             premiere(step["command"], step.get("args", {}))
-        before = snapshot.take(premiere, seqs, out, "before")
+        before = snapshot.take(premiere, seqs, out, "before", frames_out=folder / case["id"])
         if gates(case, "drive"):
             fail(f"{case['id']}: the user came back before the drive; setup left in place, undo it by hand")
         t0 = time.perf_counter()
         premiere(case["drive"]["command"], case["drive"].get("args", {}))
         seconds = time.perf_counter() - t0
-        after = snapshot.take(premiere, seqs, out, "after")
+        after = snapshot.take(premiere, seqs, out, "after", frames_out=folder / case["id"])
         gates(case, "undo")
         undo()
-        restored = snapshot.take(premiere, seqs, out, "undo")
+        restored = snapshot.take(premiere, seqs, out, "undo", frames_out=folder / case["id"])
         for _ in case.get("setup", []):
             gates(case, "undo setup")
             undo()
@@ -468,6 +469,7 @@ def cmd_replay(args) -> None:
             verdict = "UNSEEN" if case.get("unseen_by") else "DID-NOTHING"
         elif args.record and not snapshot.is_empty(undone):
             verdict = "UNDO-INCOMPLETE"
+            print(json.dumps({k: v for k, v in undone.items() if v}, ensure_ascii=False)[:1500])
         elif args.record:
             verdict = "RECORDED"
             saves = {"before": Path(before["prproj"]), "after": Path(after["prproj"]), "undo": Path(restored["prproj"])}
@@ -482,10 +484,17 @@ def cmd_replay(args) -> None:
             }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         else:
             want = json.loads(golden.read_text(encoding="utf-8"))
-            verdict = "PASS" if effect["prproj"] == want["effect"] and snapshot.is_empty(undone) else "CHANGED"
+            # The save diff misses parameter values (prproj_reader reads few) and read_timeline misses
+            # transitions (FACTS), so all three must match: save, timeline, and which frames changed.
+            same = (effect["prproj"] == want["effect"] and effect["timeline"] == want["timeline_effect"]
+                    and set(effect["frames"]) == set(want["frames"]))
+            verdict = "PASS" if same and snapshot.is_empty(undone) else "CHANGED"
         changed = []
         if verdict == "CHANGED":
-            changed = snapshot.json_diff(json.loads(golden.read_text(encoding="utf-8"))["effect"], effect["prproj"])
+            want = json.loads(golden.read_text(encoding="utf-8"))
+            changed = (snapshot.json_diff(want["effect"], effect["prproj"])
+                       + snapshot.json_diff(want["timeline_effect"], effect["timeline"])
+                       + snapshot.json_diff(sorted(want["frames"]), sorted(effect["frames"])))
         results.append({"id": case["id"], "verdict": verdict, "seconds": round(seconds, 3), "changed": changed})
         print(f"{verdict:16s}{case['id']} {seconds:.2f} s")
     (folder / "replay.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), encoding="utf-8")

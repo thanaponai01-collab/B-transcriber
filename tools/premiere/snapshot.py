@@ -20,7 +20,7 @@ from pathlib import Path
 from cutdeck import prproj_reader, save_diff
 
 # Fields that change on every save without any edit (measured noise goes here, nothing else).
-NOISE: tuple[str, ...] = ("path", "guid")
+NOISE: tuple[str, ...] = ("path", "guid", "timings")  # timings: read_timeline latency, measured 2026-11-29
 FIXTURE_DIR = Path(__file__).resolve().parents[2] / "output" / "verify-cutdeck" / "fixture"
 
 
@@ -61,14 +61,18 @@ def frame_change(a: Path, b: Path) -> float:
 
 def guard_fixture(project_path: str) -> None:
     """Stop unless the active project is a fixture copy: call before every save and every close."""
-    p = Path(project_path or "").resolve()
+    p = Path((project_path or "").removeprefix("\\\\?\\")).resolve()  # Premiere reports \?\E:\...
     if FIXTURE_DIR.resolve() not in p.parents or not p.name.startswith("copy-"):
         raise RuntimeError(f"active project {project_path!r} is not a fixture copy under {FIXTURE_DIR}")
 
 
-def take(premiere, sequences: list[str], out: Path, tag: str, frame_ticks: tuple[str, ...] = ("0",)) -> dict:
-    """A live snapshot. `premiere(command, args)` is the helper call cdv.py uses."""
+def take(premiere, sequences: list[str], out: Path, tag: str, frame_ticks: tuple[str, ...] = ("0",),
+         frames_out: Path | None = None) -> dict:
+    """A live snapshot. `premiere(command, args)` is the helper call cdv.py uses. Frames go to
+    `frames_out` (default `out`): a run folder, so kept pairs hold only saves and JSON."""
     out.mkdir(parents=True, exist_ok=True)
+    frames_out = frames_out or out
+    frames_out.mkdir(parents=True, exist_ok=True)
     project = premiere("list_project", {})
     guard_fixture(project.get("path"))
     saved = premiere("save_project", {})
@@ -79,9 +83,11 @@ def take(premiere, sequences: list[str], out: Path, tag: str, frame_ticks: tuple
     for seq in sequences:
         for t in frame_ticks:
             png = Path(premiere("export_frame", {"sequence": seq, "ticks": t})["path"])
-            frames[f"{seq}@{t}"] = str(shutil.copyfile(png, out / f"{tag}-{len(frames)}.png"))
-    return {"timeline": {s: premiere("read_timeline", {"sequence": s, "effects": "params"}) for s in sequences},
+            frames[f"{seq}@{t}"] = str(shutil.copyfile(png, frames_out / f"{tag}-{len(frames)}.png"))
+    snap = {"timeline": {s: premiere("read_timeline", {"sequence": s, "effects": "params"}) for s in sequences},
             "project": _strip(project, NOISE), "prproj": str(prproj), "frames": frames}
+    (out / f"{tag}.json").write_text(json.dumps(snap, indent=1, ensure_ascii=False), encoding="utf-8")
+    return snap
 
 
 def diff(before: dict, after: dict) -> dict:

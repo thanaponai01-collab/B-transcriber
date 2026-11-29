@@ -62,7 +62,8 @@ def check_pair(g: dict) -> list[str]:
     return problems
 
 
-def offline(family: str | None = None) -> dict:
+def offline(family: str | None = None, pairs: bool = True) -> dict:
+    """`pairs=False` (a --record run, which replaces the goldens) skips the golden checks."""
     import catalogue
     import features
     import ledger
@@ -78,7 +79,7 @@ def offline(family: str | None = None) -> dict:
     if want != have:
         problems.append(f"features out of date: {sorted(n for n in want.keys() | have.keys() if want.get(n) != have.get(n))}")
 
-    gs = goldens(family)
+    gs = goldens(family) if pairs else []
     for g in gs:
         cutdeck = g["command"].startswith("cutdeck:") and g["command"].removeprefix("cutdeck:") in COMMANDS
         if g["command"] not in rows["commands"] and not cutdeck:

@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import subprocess
+import time
 import sys
 from pathlib import Path
 
@@ -36,11 +37,20 @@ def fail(message: str) -> None:
 
 
 def premiere(command: str, args: dict | None = None):
-    return ask({"type": "premiere", "command": command, "args": args or {}})["result"]
+    for attempt in range(5):  # the panel's own hks_status poll can hold it for a moment (live 2026-11-29)
+        try:
+            return ask({"type": "premiere", "command": command, "args": args or {}})["result"]
+        except ValueError as exc:
+            if "busy" not in str(exc) or attempt == 4:
+                raise
+            time.sleep(1)
 
 
 def same_path(a: str, b: str) -> bool:
-    return os.path.normcase(os.path.normpath(os.path.abspath(a))) == os.path.normcase(os.path.normpath(os.path.abspath(b)))
+    """Equal paths; Premiere reports the active project with the long-path prefix (backslash backslash ? backslash, live 2026-11-29)."""
+    def norm(p: str) -> str:
+        return os.path.normcase(os.path.normpath(os.path.abspath(p.removeprefix("\\\\?\\"))))
+    return norm(a) == norm(b)
 
 
 def require_active(out: Path) -> None:
@@ -71,45 +81,52 @@ def build(out: Path) -> None:
         fail(f"--out must be a .prproj under {FIXTURE_DIR}")
     out.parent.mkdir(parents=True, exist_ok=True)
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    preset = manifest["preset"]
+    preset = str(Path(manifest["preset"]))  # Windows form: the forward-slash path was "Preset file is invalid" (live 2026-11-29)
     clip1, clip2 = (str(p) for p in ready_media(manifest["media"]))
 
     # create_project: FACTS "Project.createProject" row, the new project becomes active.
-    premiere("create_project", {"path": str(out)})
+    # A build that stopped after these steps resumes on its still-active project.
+    resumed = out.exists() and same_path(premiere("list_project").get("path") or "", str(out))
+    if not resumed:
+        premiere("create_project", {"path": str(out)})
     require_active(out)  # list_project: FACTS route-proof row, run 20261121-233204-close-gaps
-    premiere("import_files", {"paths": [clip1, clip2]})  # FACTS route-proof row, call 6bf5b3c7
+    if not resumed or not premiere("list_project").get("items"):
+        premiere("import_files", {"paths": [clip1, clip2]})  # FACTS route-proof row, call 6bf5b3c7
 
-    def new_sequence(name: str) -> None:
+    def new_sequence(name: str) -> bool:
+        """Create and open a sequence; False when it already holds clips (a resumed build: skip it)."""
         # create_sequence + open_sequence, as cdv.py cmd_scratch does (FACTS route-proof rows).
-        premiere("create_sequence", {"name": name, "preset_path": preset})
+        if not any(s["name"] == name for s in premiere("list_project")["sequences"]):
+            premiere("create_sequence", {"name": name, "preset_path": preset})
         premiere("open_sequence", {"sequence": name})
+        return not any(t["clips"] for t in premiere("read_timeline", {"sequence": name})["tracks"])
 
     def place(sequence: str, v: int, a: int, **source) -> None:
         # place_media: FACTS route-proof row, run 20261122-013033-timeline-listen-final.
         # Tracks are filled in ascending order, so an index is never past the track count.
         premiere("place_media", {"sequence": sequence, "at_ticks": "0", "v": v, "a": a, **source})
 
-    new_sequence("fixture simple")
-    place("fixture simple", 0, 0, media=clip1)
+    if new_sequence("fixture simple"):
+        place("fixture simple", 0, 0, media=clip1)
 
     layered = "fixture layered"
-    new_sequence(layered)
-    place(layered, 0, 0, media=clip1)
-    place(layered, 1, 1, media=clip2)
-    # place_text: template and text key as run 20261121-230511-mogrttext 16-place_text-ppro. Its `a`
-    # there named an empty existing audio track; A3 is one here (every 9x16 sequence in
-    # output/debloat/live-212-216/scratch/verify-scratch.prproj has 4 or more audio tracks).
-    premiere("place_text", {"sequence": layered, "template": manifest["text_template"],
-                            "texts": {"TextLayer": manifest["text"]}, "at_ticks": "0", "v": 2, "a": 2})
-    place(layered, 3, 3, media=clip1)
-    # add_effect + set_param: as run 20261122-000256-maintain-timeline 86 and 88 (Tint, Amount to Tint).
-    # Clip ids are V<track>@<start ticks> (uxp/cutdeck/timeline/control.js clipId).
-    premiere("add_effect", {"sequence": layered, "clips": ["V4@0"], "effect": "AE.ADBE Tint"})
-    premiere("set_param", {"sequence": layered, "clip": "V4@0", "component": "AE.ADBE Tint", "param": 2, "value": 50})
+    if new_sequence(layered):
+        place(layered, 0, 0, media=clip1)
+        place(layered, 1, 1, media=clip2)
+        # place_text: template and text key as run 20261121-230511-mogrttext 16-place_text-ppro. Its `a`
+        # there named an empty existing audio track; A3 is one here (every 9x16 sequence in
+        # output/debloat/live-212-216/scratch/verify-scratch.prproj has 4 or more audio tracks).
+        premiere("place_text", {"sequence": layered, "template": manifest["text_template"],
+                                "texts": {"TextLayer": manifest["text"]}, "at_ticks": "0", "v": 2, "a": 2})
+        place(layered, 3, 3, media=clip1)
+        # add_effect + set_param: as run 20261122-000256-maintain-timeline 86 and 88 (Tint, Amount to Tint).
+        # Clip ids are V<track>@<start ticks> (uxp/cutdeck/timeline/control.js clipId).
+        premiere("add_effect", {"sequence": layered, "clips": ["V4@0"], "effect": "AE.ADBE Tint"})
+        premiere("set_param", {"sequence": layered, "clip": "V4@0", "component": "AE.ADBE Tint", "param": 2, "value": 50})
 
     # A sequence nested by place_media `nest`: FACTS "a sequence's project item (nesting)" row.
-    new_sequence("fixture nest")
-    place("fixture nest", 0, 0, nest="fixture simple")
+    if new_sequence("fixture nest"):
+        place("fixture nest", 0, 0, nest="fixture simple")
 
     require_active(out)
     saved = premiere("save_project")  # FACTS route-proof row, run 20261123-223331-issue130-cross-seq-paste

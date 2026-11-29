@@ -1,0 +1,65 @@
+{
+ "command": "cutdeck:add_transition",
+ "family": "effect-controls",
+ "drive": {
+  "command": "add_transition",
+  "args": {
+   "sequence": "fixture simple",
+   "clips": [
+    "V1@0"
+   ],
+   "transition": "AE.ADBE Cross Dissolve New"
+  }
+ },
+ "setup": [],
+ "effect": [
+  {
+   "kind": "track",
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": null,
+   "end": null,
+   "fields": [
+    "transitions"
+   ],
+   "before": {
+    "transitions": null
+   },
+   "after": {
+    "transitions": [
+     {
+      "name": "Cross Dissolve (Legacy)",
+      "match_name": "AE.ADBE Cross Dissolve New",
+      "start": 5.0,
+      "end": 6.0,
+      "alignment": 254016000000,
+      "outgoing": true,
+      "incoming": false
+     }
+    ]
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "seconds": 0.007,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-29T17:09:09",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\effect-controls-add-transition-cross-dissolve\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\effect-controls-add-transition-cross-dissolve\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\effect-controls-add-transition-cross-dissolve\\undo.prproj",
+  "sha256": {
+   "before": "84c4603fb2f4a20bc25ce32b7129cc584064ac6dea076c20ebacc47760275a66",
+   "after": "59e94f7578ae7399b070d2554d99151440b289ce513e1d14465a84baf0d5e3ad",
+   "undo": "18d7e15c73ecb55fd74842d9b282ca4df766b841cbc1bbbc4b64706669a11469"
+  },
+  "bytes": {
+   "before": 19605,
+   "after": 19865,
+   "undo": 19604
+  }
+ }
+}
