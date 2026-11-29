@@ -28,8 +28,10 @@ table-driving same-shape cases and deleting cases whose mutants a staying case a
 
 ## Killed sets
 
-Base `e6ae80a`, then after the deletions (`6a6fce2`). K3 was also run after the table-drive
-commit (`39d3486`), and its deletions were planned on that run.
+Base `e6ae80a`, then after the deletions: K1, K2 and the single-file runs at `2467e40` (their
+files are byte-identical at `6a6fce2`), K3 at `6a6fce2`. K3 was also run after the table-drive
+commit (`39d3486`, matrix: [k3_table_drive.json](p3-cutdeck-group2/k3_table_drive.json)), and
+its deletions were planned on that run.
 
 | run | sites base / after | killed base / after | killed by a named case | same killed set |
 | --- | --- | --- | --- | --- |
@@ -79,7 +81,9 @@ Compact matrices (site key to killing cases):
 
 The cover is greedy and weighted by case length: the staying set is the cheapest one, by lines,
 that still kills every site the run killed. Cases that kill nothing and cases named from a
-template stay.
+template stay. Only a named case counts as a staying killer: neither a hang (`file::*`) nor
+node's line for a crashed file. Rerun with that rule, `kills.py cover` gives the same 124
+cases, and every site each one killed has a named, staying killer in its planning run.
 
 ## kills.py
 
@@ -91,7 +95,7 @@ template stay.
     python kills.py killed RUN.json                      print the killed site keys
 
 A site key is `id#n`, n its ordinal among same-id entries in the run's ordered mutants list.
-`file::*` (a timeout or crash) is never credited as a staying test. Tests named from a template
+A hang (`file::*`) or a crashed file is never credited as a staying test. Tests named from a template
 (the loops) and tests killing nothing always stay. Run from the checkout root.
 """
 import json, re, sys
@@ -107,11 +111,14 @@ def keyed(run):
     return out
 
 
+def is_case(t):
+    """A named case: not file::* (a hang), nor file::tests\\file.cjs (node's line for a crashed file)."""
+    name = t.split("::", 1)[1]
+    return name != "*" and not name.startswith(("tests\\", "tests/"))
+
+
 def named(run):
-    """Sites killed by at least one named case (not only by file::* or a file-level crash)."""
-    def is_case(t):  # file::* is a hang; file::tests\\file.cjs is node's line for a file that crashed
-        name = t.split("::", 1)[1]
-        return name != "*" and not name.startswith(("tests\\", "tests/"))
+    """Sites killed by at least one named case."""
     return {k for k, by in keyed(run) if any(map(is_case, by))}
 
 
@@ -141,18 +148,18 @@ def cover(runs):
             f, name = t.split("::", 1)
             size[t] = spans(f).get(name.replace("\\#", "#")) if name != "*" else None
         killed = {k for k, by in ms if by}
-        keep = {t for t in kills if size[t] is None and not t.endswith("::*")}  # template-named
+        keep = {t for t in kills if size[t] is None and is_case(t)}  # template-named
         left = killed - set().union(*(kills[t] for t in keep)) if keep else set(killed)
         while left:
-            pool = sorted(t for t in kills if t not in keep and not t.endswith("::*"))
+            pool = sorted(t for t in kills if t not in keep and is_case(t))
             best = max(pool, key=lambda t: (len(kills[t] & left) / size[t], -size[t])) if pool else None
-            if best is None or not kills[best] & left:  # killed only by file::* (a hang): no
-                break                                   # named test to keep; the rerun checks it
+            if best is None or not kills[best] & left:  # killed only by a hang or a crashed file:
+                break                                   # no named test to keep; the rerun checks it
             keep.add(best)
             left -= kills[best]
-        drop = sorted(t for t in kills if t not in keep and not t.endswith("::*"))
+        drop = sorted(t for t in kills if t not in keep and is_case(t))
         plan[run] = {"drop": {t: {"lines": size[t],
-                                  "covered_by": {k: sorted(b - {t} - set(drop) - {x for x in b if x.endswith("::*")})
+                                  "covered_by": {k: sorted(x for x in b - {t} - set(drop) if is_case(x))
                                                  for k, b in ms if t in b}}
                               for t in drop},
                      "killed": len(killed), "sites": len(ms)}
