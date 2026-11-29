@@ -16,21 +16,13 @@ const TPF_5994 = 4237833600n;
 // --- Phase 3: Adversarial Attack Suite for Issue #57 Correctness Gate ---
 
 // 1. Dead Code Isolation Invariants
-test("ATTACK [dead-code]: assemblyPlan.js is physically unresolvable and cannot be required", () => {
-  assert.throws(
-    () => require("../uxp/cutdeck/assemblyPlan.js"),
-    (err) => err.code === "MODULE_NOT_FOUND",
-    "assemblyPlan.js must be completely removed from filesystem"
-  );
-});
-
-test("ATTACK [dead-code]: assembleProbe.js is physically unresolvable and cannot be required", () => {
-  assert.throws(
-    () => require("../uxp/cutdeck/assembleProbe.js"),
-    (err) => err.code === "MODULE_NOT_FOUND",
-    "assembleProbe.js must not exist in uxp/cutdeck"
-  );
-});
+for (const [file, message] of [["assemblyPlan.js", "must be completely removed from filesystem"],
+  ["assembleProbe.js", "must not exist in uxp/cutdeck"]]) {
+  test(`ATTACK [dead-code]: ${file} is physically unresolvable and cannot be required`, () => {
+    assert.throws(() => require(`../uxp/cutdeck/${file}`), (err) => err.code === "MODULE_NOT_FOUND",
+      `${file} ${message}`);
+  });
+}
 
 test("ATTACK [dead-code]: no production file or test imports assemblyPlan or planAppend", () => {
   const root = path.join(__dirname, "..");

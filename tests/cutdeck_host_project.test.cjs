@@ -196,27 +196,20 @@ test("getOrCreateBin throws if project is missing or pathArray is invalid", asyn
 
 // --- activeProjectAndSequence ------------------------------------------------
 
-test("activeProjectAndSequence throws if project is null (requireProject: true)", async () => {
-  const ppro = { Project: { getActiveProject: async () => null } };
-  await assert.rejects(
-    activeProjectAndSequence(ppro),
-    /Open a Premiere project first/
-  );
-});
+for (const [name, project, error] of [
+  ["activeProjectAndSequence throws if project is null (requireProject: true)", null, /Open a Premiere project first/],
+  ["activeProjectAndSequence throws default sequence error when sequence is missing",
+    { getActiveSequence: async () => null }, /Open a sequence first/],
+]) {
+  test(name, async () => {
+    await assert.rejects(activeProjectAndSequence({ Project: { getActiveProject: async () => project } }), error);
+  });
+}
 
 test("activeProjectAndSequence returns nulls if project is null and requireProject is false", async () => {
   const ppro = { Project: { getActiveProject: async () => null } };
   const res = await activeProjectAndSequence(ppro, { requireProject: false });
   assert.deepEqual(res, { project: null, sequence: null });
-});
-
-test("activeProjectAndSequence throws default sequence error when sequence is missing", async () => {
-  const project = { getActiveSequence: async () => null };
-  const ppro = { Project: { getActiveProject: async () => project } };
-  await assert.rejects(
-    activeProjectAndSequence(ppro),
-    /Open a sequence first/
-  );
 });
 
 test("activeProjectAndSequence uses custom sequence error message when provided", async () => {
