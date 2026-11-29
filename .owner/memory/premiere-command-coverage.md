@@ -17,9 +17,18 @@ updated: 2026-11-29
 - The idle-clock probe (`GetLastInputInfo` vs an injected F24) was INCONCLUSIVE on 2026-11-29: the control (no key) also read under 1 s of idle, because someone was giving input.
 - The 1,417-command Control Surface read of 2026-10-16 is gone; the `harness-temp/commands-*.json` files are the synthetic harness's own output (`test.command.N`), not that read.
 
+- Live 2026-11-29: the menu route takes no input once UXP `open_sequence` ran: `Sequence > Add Edit` as WM_COMMAND with `focus: null` worked 5/5 with Premiere in the background (foreground unchanged); without `open_sequence` on a freshly opened copy it did nothing 5/5.
+- A fixture copy opens with the shell open verb in ~1.2 s and becomes active; nothing closes it again (no route), so copies pile up open: tell the user.
+- The save is the strongest read: it holds labels, transitions (with `cut_at`) and every filter param with its range; `read_timeline` misses labels and transitions; the save missed parameter values until prproj_reader read named video params. Compare save + timeline + changed frames, never one alone.
+- Only measured read noise: `read_timeline` `timings`. Baselines ignore view state (active sequence, playhead, selection).
+- Value inventory by UXP, no input: 118/118 transitions (2,381 saved values) and 115/115 effects (1,758) read from saves in ~50 s each; one Undo restored every one.
+- Shell heredocs through the Bash tool collapse `\` (the `\?\` long-path prefix broke three times): write such code with the Write tool.
+
 ## Tried
 
 - 2026-11-29: catalogue + ledger + snapshot/diff + offline replay built, no Premiere used except one read-only `menu.items()`. Ledger baseline: LIVE 30, DID-NOTHING 3, REFUSED-by-rule 82, GAP 665, lead-only 1,001, LIVE-MODELLED 0. Tools: `file:tools/premiere/catalogue.py`, `file:tools/premiere/ledger.py`, `file:tools/premiere/replay.py`.
+
+- 2026-11-29 (live): fixture built (resumable), 5 goldens (3 Effect Controls on UXP, Add Edit and Label on the no-input menu route); full live replay PASS twice unchanged (~40 s); planted breaks (set_param 60, transition at start, a save_diff change) all caught.
 
 ## When to retry
 

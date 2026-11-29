@@ -26,6 +26,10 @@ skill is the live check on top.
 
 ## Hard rules
 
+- **A run belongs to the session that started it.** `start` records the session; `doctor` and a
+  refused `start` name the owner. Never `cleanup` or `start --force` a run another session started:
+  wait, or ask the user. Run state is per checkout (`output/verify-cutdeck/current.json`), so two
+  sessions in one worktree share it: use your own worktree.
 - **One Premiere, one panel, one helper.** The panel connects only to port 7891, so two
   verifications cannot run side by side. Never run two at once. Helper-only commands
   (`screenshot`, `list_menu`, `list_key_commands`) can be tried on a second helper
@@ -48,8 +52,11 @@ cdv.py launch --reload-panel      # after changing uxp/cutdeck/*: save project, 
 ```
 
 Ready means `launch` printed `PASS panel connected, N panel commands` (N is what the panel
-registered; doctor's "panel offers every command the helper knows" line is the check that matters)
-and `doctor` exits 0. The panel reconnects on its own within 5 to 30 s
+registered; doctor's "panel offers every command the helper knows" line is the check that matters;
+N can exceed that count by panel-internal handlers) and `doctor` exits 0, or exits 1 only on the
+"helper is older than the cutdeck code" line when that helper serves another session (see Replay).
+A WARN "UXP Developer Tool does not point at this checkout" means a panel reload would not load this
+checkout's panel code; it blocks nothing unless you changed `uxp/cutdeck/`. The panel reconnects on its own within 5 to 30 s
 after a helper restart. If it never connects, the panel is closed: ask the user to open
 Window > UXP Plugins > CutDeck (or load it in UXP Developer Tool).
 

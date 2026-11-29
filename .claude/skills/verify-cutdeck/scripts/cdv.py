@@ -201,7 +201,8 @@ def cmd_doctor(args) -> None:
     ok &= premiere_build_matches()
     state = load_state()
     if state.get("run_id"):
-        print(f"INFO  current run {state['run_id']}: evidence in {run_dir(state)}")
+        owner = "this session" if state.get("session") and state["session"] == os.environ.get("CLAUDE_CODE_SESSION_ID")             else f"session {state.get('session') or 'unknown'} (not yours: leave it)"
+        print(f"INFO  current run {state['run_id']}, started {state.get('started', '?')} by {owner}: evidence in {run_dir(state)}")
     raise SystemExit(0 if ok else 1)
 
 
@@ -228,13 +229,19 @@ def cmd_start(args) -> None:
     """Begin a run: a fresh evidence folder, and the user's active sequence remembered so
     cleanup can give it back."""
     state = load_state()
+    me = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     if state.get("run_id") and not args.force:
-        fail(f"run {state['run_id']} is still open: run `cdv.py cleanup` first (or start --force)")
+        mine = bool(me) and state.get("session") == me
+        fail(f"run {state['run_id']} is still open, started by "
+             + ("this session: run `cdv.py cleanup` first" if mine else
+                f"session {state.get('session') or 'unknown'}: it is not yours, so do not clean it up or "
+                "--force it; wait, or ask the user"))
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S") + (f"-{args.label}" if args.label else "")
     folder = ROOT / "runs" / run_id
     folder.mkdir(parents=True, exist_ok=True)
     active = premiere("read_sequence")
-    state.update({"run_id": run_id, "user_sequence": active["name"], "calls": 0})
+    state.update({"run_id": run_id, "user_sequence": active["name"], "calls": 0, "session": me,
+                  "started": datetime.now().isoformat(timespec="seconds")})
     save_state(state)
     (folder / "run.json").write_text(json.dumps({"run_id": run_id, "started": datetime.now().isoformat(),
                                                  "user_sequence": active["name"], "project": active["project_path"]},
@@ -331,7 +338,7 @@ def cmd_cleanup(args) -> None:
     files = sorted(p.name for p in folder.iterdir())
     (folder / "cleanup.json").write_text(json.dumps({"at": datetime.now().isoformat(), "notes": notes,
                                                      "evidence": files}, indent=1, ensure_ascii=False), encoding="utf-8")
-    for key in ("run_id", "user_sequence", "calls", "scratch"):
+    for key in ("run_id", "user_sequence", "calls", "scratch", "session", "started"):
         state.pop(key, None)
     save_state(state)
     print("PASS  " + "; ".join(notes or ["nothing to undo"]))
