@@ -73,6 +73,32 @@ async function findClip(ppro, seq, id) {
   throw new Error(`${id}: no clip starts at ${ref.start} ticks on that track, in ${CLIP_READS} reads.`);
 }
 
+// Several clip ids at once: one concurrent start-time read per track; an id not found there
+// falls back to findClip and its re-reads. Same clips as findClip one by one (speed loop round 4:
+// 20 ids on a 7,859-clip sequence 0.44 s -> 0.11 s).
+async function findClips(ppro, seq, ids) {
+  const byTrack = new Map();
+  for (const id of ids) {
+    const ref = parseClipId(id);
+    const key = `${ref.kind}${ref.track}`;
+    if (!byTrack.has(key)) byTrack.set(key, ref);
+  }
+  const starts = new Map(); // "kind track start" -> item
+  await Promise.all([...byTrack.values()].map(async (ref) => {
+    if (ref.track >= await trackCount(seq, ref.kind)) return;
+    const items = await getTrackClipItems(await track(seq, ref.kind, ref.track), ppro);
+    const times = await Promise.all(items.map((item) => item.getStartTime()));
+    times.forEach((s, i) => { const k = `${ref.kind} ${ref.track} ${ticksOf(s)}`; if (!starts.has(k)) starts.set(k, items[i]); });
+  }));
+  const found = [];
+  for (const id of ids) {
+    const ref = parseClipId(id);
+    const item = starts.get(`${ref.kind} ${ref.track} ${ref.start}`);
+    found.push(item ? { ...ref, id: String(id), item } : await findClip(ppro, seq, id));
+  }
+  return found;
+}
+
 // A MOGRT text control's start value is a MogrtText (premierepro.txt MogrtText.getText, 27.0;
 // live 2026-11-21: reads on After Effects templates, null on Premiere-made Source Text).
 async function paramValue(param) {
@@ -383,8 +409,7 @@ async function removePiece(ppro, { name }) {
 /* select_clips: replace the timeline selection with `clips` (ids); [] clears it. */
 async function selectClips(ppro, { sequence: name = null, clips }) {
   const { sequence } = await projectAndSequenceNamed(ppro, name);
-  const found = [];
-  for (const id of clips) found.push(await findClip(ppro, sequence, id));
+  const found = await findClips(ppro, sequence, clips);
   await sequence.clearSelection();
   let set = true;
   if (found.length) {
