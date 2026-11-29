@@ -17,9 +17,7 @@ selection without loading models. Add repeated `--window START:END` arguments
 Explicit requests that do not fit the budget fail rather than disappear silently.
 
 Each passage includes whole neighboring captions where they fit within 12 seconds.
-Thai Whisper and Qwen receive identical 16kHz audio excerpts. They load sequentially
-and unload even after decode failures. They can still segment that audio differently
-internally, but their full-passage text is compared over the same input samples.
+Thai Whisper re-decodes each excerpt at 16kHz and unloads even after decode failures.
 No cross-model confidence comparison or automatic replacement is performed.
 
 Open the generated `review.html` in a browser, keeping its `audio` folder alongside
@@ -56,8 +54,7 @@ The normal entry point supports both features:
 ```
 
 `scripts/export_job.py --layout-profile output/style.json` also applies the layout
-to SRT/VTT exports. Its exports honor saved corrections. Review generation remains opt-in because it loads models
-and requires the installed Qwen adapter/dependencies and weights.
+to SRT/VTT exports. Its exports honor saved corrections. Review generation remains opt-in because it loads a model.
 
 ## CFD 95 evaluation, 2026-09-18
 

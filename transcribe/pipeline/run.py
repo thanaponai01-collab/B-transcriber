@@ -228,7 +228,6 @@ def run_file_job(
             pipeline_tokens = refine.refine(
                 hypotheses,
                 config=config,
-                bias_terms=bias_terms,
                 silence_spans=silence_spans,
                 audio=engine_audio,
                 sample_rate=ingest_result.sample_rate,

@@ -48,7 +48,6 @@ transcribe/
     mock.py            MockEngine for testing
     registry.py        Name → adapter (config-driven)
     faster_whisper.py  Engine A — Thai Whisper on CTranslate2 (active)
-    whisper_thai.py    Fallback — same checkpoint via HF transformers
   pipeline/
     ingest.py          Denoise + VAD → speech chunks
     align_hyp.py       Hypothesis-to-hypothesis alignment

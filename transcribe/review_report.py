@@ -36,7 +36,7 @@ report.windows.forEach((w,i)=>{const card=element('section',null,document.getEle
 element('h2',stamp(w.start_ms)+' – '+stamp(w.end_ms),card);
 element('p',w.reasons.join(' · '),card,'tag');
 const audio=element('audio',null,card);audio.controls=true;audio.preload='none';audio.src='audio/'+String(i+1).padStart(3,'0')+'.wav';
-Object.entries(w.alternatives).forEach(([name,text])=>{element('h3',({'faster_whisper':'Thai Whisper — passage recheck','qwen3_asr':'Qwen — passage recheck'})[name]||name,card);element('div',text||'(no speech returned)',card,'alternative');});
+Object.entries(w.alternatives).forEach(([name,text])=>{element('h3',({'faster_whisper':'Thai Whisper — passage recheck'})[name]||name,card);element('div',text||'(no speech returned)',card,'alternative');});
 element('h3','Your captions — edit after listening',card);
 w.cue_indices.forEach(idx=>{const c=cues[idx];element('label',String(idx+1)+' · '+stamp(c.start_ms)+' – '+stamp(c.end_ms),card);
 const input=element('textarea',null,card);input.value=c.text;input.dataset.cue=idx;input.setAttribute('aria-label','Caption '+(idx+1));

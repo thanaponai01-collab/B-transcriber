@@ -1,13 +1,9 @@
 from __future__ import annotations
 
-import logging
 from dataclasses import dataclass
 from typing import Callable, Optional
 
-logger = logging.getLogger(__name__)
-
 _THAI_LO, _THAI_HI = "฀", "๿"
-_BUDGET_TOKENS = 200
 
 
 @dataclass
@@ -51,27 +47,3 @@ def build_prompt(
             chosen.append(t.term)
             used += sep + cost
     return " ".join(chosen)
-
-
-def build_prompt_ids(processor, device: str, bias_terms: list[str],
-                     budget_tokens: int = _BUDGET_TOKENS):
-    """Build Whisper prompt_ids from bias terms within the token budget (GAP-5).
-
-    Shared by both Whisper engine adapters — each just supplies its own
-    processor/device. Non-fatal: a prompt failure must never block ASR.
-    """
-    if not bias_terms:
-        return None
-    try:
-        tok = processor.tokenizer
-        prompt = build_prompt(
-            [BiasTerm(t) for t in bias_terms],
-            budget_tokens=budget_tokens,
-            count_tokens=lambda s: len(tok(s, add_special_tokens=False).input_ids),
-        )
-        if not prompt:
-            return None
-        return processor.get_prompt_ids(prompt, return_tensors="pt").to(device)
-    except Exception as e:
-        logger.warning("Bias prompt injection skipped (%s)", e)
-        return None

@@ -176,22 +176,16 @@ def test_reconciler_no_generation():
     assert chosen_text in {"ครับ", "คะ"}, f"Reconciler emitted unknown text: {chosen_text!r}"
 
 
-def test_reconciler_agreement_skips_llm():
+def test_reconciler_agreement_is_both():
     from transcribe.contracts import RecognizedToken
     from transcribe.pipeline.align_hyp import AlignSlot
     from transcribe.pipeline.reconcile import reconcile
-
-    llm_called = []
-    def fake_llm(ta, tb, bias):
-        llm_called.append(True)
-        return 0
 
     slot = AlignSlot(
         candidates_a=[RecognizedToken("hello", 0, 500, 0.9, "latin")],
         candidates_b=[RecognizedToken("hello", 0, 500, 0.85, "latin")],
     )
-    results = reconcile([slot], llm_fn=fake_llm)
-    assert not llm_called, "LLM should not be called when engines agree"
+    results = reconcile([slot])
     assert results[0][1] == "both"
 
 

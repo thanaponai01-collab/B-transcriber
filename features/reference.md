@@ -13,5 +13,4 @@
 **Not built** (roadmap or reserved, not features):
 
 - No second ASR engine (`passthrough` stands in for engine B), so no agreement signal.
-- LLM reconciler tiebreak exists but is off (`reconciler.llm_enabled: false`).
 - Speaker diarization: `token.speaker_id` is reserved, always null.

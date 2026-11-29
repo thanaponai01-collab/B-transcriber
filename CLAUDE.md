@@ -102,8 +102,8 @@ Boundaries that must hold:
   torch or CTranslate2. If a new adapter needs something another adapter has, lift it
   into one of these.
 - **The reconciler selects, never generates.** Every output token's text must exist in
-  its slot's candidate set (an assertion enforces it). Agreeing tokens never reach the
-  LLM tiebreak, which is off anyway (see Current engines).
+  its slot's candidate set (an assertion enforces it). Disagreements go to
+  `_script_fallback`.
 - **VRAM (RTX 3070, 8 GB):** load → run → `unload()` → `del` →
   `torch.cuda.empty_cache()`, one engine at a time. Never load two models at once.
 
@@ -133,17 +133,16 @@ There is no `.venv`. Every run uses PATH **Python 3.13.4** (torch 2.6.0+cu124, C
 |---|---|
 | `faster_whisper` (Engine A) | **Active.** `biodatlab/whisper-th-medium-combined` as CTranslate2 (`models/whisper-th-medium-ct2`, convert per `requirements.txt`), whole-file, batched. `typhoon-whisper-turbo` tried and reverted (worse `cer_thai`). |
 | `passthrough` (Engine B) | **Active**: single-engine setup, so no agreement signal. |
-| `whisper_thai` | Fallback: same checkpoint via HF `transformers`; slow. |
-| `whisper_multi` | Candidate (`whisper-large-v3`), Thai-capable; not activated. |
-| `qwen3_asr` | Built, **not activated**: transliterates English loanwords into Thai script (model quality, not a reconciler bug). |
+| `whisper_thai` | **Removed**: same checkpoint via HF `transformers`, slower than `faster_whisper`. Code removed (git history keeps it). |
+| `whisper_multi` | **Removed**: `whisper-large-v3` regressed `cer_thai`. Code removed (git history keeps it). |
+| `qwen3_asr` | **Removed**: transliterates English loanwords into Thai script. Code removed (git history keeps it). |
 | `typhoon_rt` | **Rejected**: worse `cer_thai` and `wer_latin`. Code removed (git history keeps it). Don't retry without new evidence. |
 | `funasr` | **Retired**: SenseVoiceSmall has no Thai. Code removed (git history keeps it). Don't re-probe without a different model. |
 | `mock` | Canned tokens, no GPU; used by all pipeline tests. |
 
-**LLM reconciler tiebreak** (`transcribe/pipeline/llm_reconcile.py`, local Ollama
-`qwen2.5:3b-instruct`): wired, bias-fixed and tested, but **off**
-(`reconciler.llm_enabled: false`) because it made `cer_thai` worse. Don't revisit its
-wiring or prompt framing. Still open: a larger model or a richer prompt.
+**LLM reconciler tiebreak** (local Ollama `qwen2.5:3b-instruct`): **removed**, it made
+`cer_thai` worse. Code removed (git history keeps it). Still open: a larger model or a
+richer prompt.
 
 ## Eval and the regression gate
 

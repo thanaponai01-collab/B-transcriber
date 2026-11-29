@@ -1,7 +1,7 @@
 """Regression-baseline partitioning: an A/B experiment run's pass must never
 become the baseline a subsequent production run is compared against.
 
-The failure mode this pins: `harness --engine-b X` (or --llm-enabled) writes a
+The failure mode this pins: `harness --engine-b X` (or --self-ensemble) writes a
 passing eval_run for a config that is NOT config.yaml. If get_last_passing_eval
 returned it, the next production run would be gated against the experiment's
 (possibly better) numbers and could fail — or worse, silently drift the baseline

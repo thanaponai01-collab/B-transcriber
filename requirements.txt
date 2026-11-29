@@ -18,11 +18,6 @@ faster-whisper>=1.2.0   # Engine A default (CTranslate2) — needs a CT2-convert
                         #     --copy_files tokenizer.json preprocessor_config.json
 # word_align's Thai CTC model, exported once as a torchaudio checkpoint (models/wav2vec2-th-ctc.pt):
 #   python -c "from transcribe.pipeline.word_align import export_checkpoint; export_checkpoint()"
-# Engine B candidate (Qwen3-ASR) — LLM-decoder ASR, the code-switch-wall
-# priority candidate per docs/archive/HANDOFF_CEILING_BREAK.md §6/4.1. Not yet probed;
-# kept commented out until an eval run judges it. `qwen-asr` is Qwen's own
-# inference wrapper, not the transformers pipeline other adapters share.
-# qwen-asr>=0.1.0
 
 # Thai NLP
 pythainlp>=5.0.0

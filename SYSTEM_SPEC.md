@@ -34,7 +34,7 @@ B-transcriber/
     ├── audio/                 # decode, VAD windowing, and span stitching
     ├── cues/                  # cue splitting and layout policies
     ├── db/                    # SQLite persistence (schema.sql + store.py)
-    ├── engines/               # ASR adapters (faster_whisper, qwen3_asr, etc.)
+    ├── engines/               # ASR adapters (faster_whisper, passthrough, mock)
     ├── eval/                  # metrics (v4), paired regression gate, evaluation harness
     ├── flywheel/              # diff.py: SubtitleDesk edits → correction rows
     ├── pipeline/              # orchestration (run.py), plan, refine, coverage guard (coverage.py)
@@ -76,9 +76,9 @@ thresholds, batch_size, bias budget) — an engine/model/compute swap is a YAML 
 |---|---|---|---|
 | `faster_whisper.py` | **Engine A (active)** `faster_whisper` | `biodatlab/whisper-th-medium-combined` via CTranslate2 (`models/whisper-th-medium-ct2`). Whole-file (`prefers_whole_file=True`), `BatchedInferencePipeline` VAD-batched decode, own uncapped Silero VAD pass, long-span split+stitch, truncated-tail recovery, phrase-cue grouping (crfcut sentence boundaries). | active |
 | `null_engine.py` | **Engine B (active)** `passthrough` | single-engine fallback — no second hypothesis | active |
-| `whisper_thai.py` | `whisper_thai` | same checkpoint via HF transformers — slower per-chunk fallback | registered |
-| `whisper_multi.py` | `whisper_multi` | `openai/whisper-large-v3` — multilingual code-switch slot | registered |
-| `qwen3_asr.py` | `qwen3_asr` | `Qwen/Qwen3-ASR-1.7B` via `qwen_asr`. LLM-decoder ASR candidate for code-switching; own internal VAD segmentation (`speech_windows`, capped at `max_span_s: 8.0`); context prompt injection. Probed with real disagreements; **not activated** because model transliterates English loanwords into Thai script (model quality, not a reconciler bug; docs/ENGINES.md:53-70). | built, not activated |
+| — | `whisper_thai` | same checkpoint via HF transformers — slower per-chunk fallback. Code removed 2026-11-29; git history keeps `whisper_thai.py`. | removed |
+| — | `whisper_multi` | `openai/whisper-large-v3`. **Rejected**: regresses `cer_thai`. Code removed 2026-11-29; git history keeps `whisper_multi.py`. | rejected, code removed |
+| — | `qwen3_asr` | `Qwen/Qwen3-ASR-1.7B`. **Not activated**: transliterates English loanwords into Thai script. Code removed 2026-11-29; git history keeps `qwen3_asr.py`. | not activated, code removed |
 | — | `typhoon_rt` | SCB10X Typhoon ASR Real-time (FastConformer-Transducer, ~115M) via NeMo — decorrelated Engine B candidate. **Rejected**: regresses `cer_thai` and `wer_latin` vs baseline (docs/ENGINES.md:46-52). Code removed 2026-11-28; git history keeps `typhoon_rt.py`. Do not retry without new evidence. | rejected, code removed |
 | — | `funasr` | `SenseVoiceSmall`. **Retired**: model has no Thai support (only zh/en/yue/ja/ko); auto-detects Thai as Cantonese and emits CJK garbage (docs/ENGINES.md:31-40). Code removed 2026-11-28; git history keeps `funasr.py`. Do not re-probe without a different model. | retired, code removed |
 | `mock.py` | `mock` | canned tokens, no GPU — used by all pipeline tests | tests only |
@@ -115,9 +115,8 @@ audio
  │                  sliding temporal window (near-linear) → AlignSlot[]
  │
  ├─[reconcile.py]   SELECT one candidate per slot → (RecognizedToken, source_engine).
- │                  agree → 'both' (merged span/conf); disagree → optional llm_fn
- │                  (llm_reconcile.py, local Ollama, gated by reconciler.llm_enabled)
- │                  else _script_fallback (confidence first, script only as tiebreak).
+ │                  agree → 'both' (merged span/conf); disagree → _script_fallback
+ │                  (confidence first, script only as tiebreak).
  │                  Select-only enforced by ReconcilerViolation raise (survives -O).
  │
  ├─[normalize.py]   deterministic text policy (§6) → _filter_hallucinations (loop
@@ -218,7 +217,7 @@ lives in `config.yaml`.
   `wer_latin`, `boundary_error_rate`, `cue_boundary_error_rate`, `speech_coverage_miss`)
   regresses beyond `regression_tolerance` (+`regression_abs_floor`) via paired delta
   bootstrap 95% CIs vs the last passing **production** run of the **same metrics version**,
-  or if `overlapping_cues > 0`. CLI `--engine-b X` / `--llm-enabled` /
+  or if `overlapping_cues > 0`. CLI `--engine-b X` / `--self-ensemble` /
   `--experiment` mark A/B probes that are judged against the baseline but can never
   become it. An empty gold set refuses to write a run.
 
@@ -270,8 +269,7 @@ until watched on real footage.
 Drives the whole system without code edits: `engine_a`/`engine_b` selection, per-engine
 blocks under `engines:`, ingestion (denoise, Thai-tuned VAD thresholds 0.35/500,
 `chunk_overlap_ms`), `boundary_tol_ms`, the `normalization` policy + exception lexicon,
-`regression_tolerance` + `regression_abs_floor`, `reconciler.llm_enabled`
-+ local Ollama settings, and the `cut:`/`segment:` CutDeck blocks.
+`regression_tolerance` + `regression_abs_floor`, and the `cut:`/`segment:` CutDeck blocks.
 
 **To swap an engine:** add adapter in `engines/` → `@register` it → add an `engines:`
 block → update `config.yaml` → re-run the harness. No pipeline code changes.
@@ -281,5 +279,5 @@ block → update `config.yaml` → re-run the harness. No pipeline code changes.
 ## Data-flow summary (one line)
 
 `audio → ingest → Engine A ⟂ Engine B (sequential, stitched, checkpointed) → align_hyp →
-reconcile(select-only, optional local-LLM tiebreak) → normalize → (align_force if needed)
+reconcile(select-only) → normalize → (align_force if needed)
 → DB → SRT/VTT, all gated by eval (baselines partitioned by metrics_version)`

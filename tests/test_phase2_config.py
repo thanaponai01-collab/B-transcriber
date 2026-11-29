@@ -35,11 +35,6 @@ def test_vad_config_reaches_silero(monkeypatch):
 
 # ── 2.2 Flywheel constants threaded through signatures ────────────────────────
 
-def test_build_prompt_ids_accepts_budget():
-    import inspect
-    from transcribe.engines.bias_prompt import build_prompt_ids
-    assert "budget_tokens" in inspect.signature(build_prompt_ids).parameters
-
 
 def test_build_prompt_respects_budget():
     from transcribe.engines.bias_prompt import build_prompt, BiasTerm
