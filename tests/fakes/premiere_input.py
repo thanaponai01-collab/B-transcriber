@@ -141,10 +141,14 @@ class FakePremiere:
 
 def effect(before: dict, after: dict) -> set[tuple]:
     """A fake state change in the golden's terms (snapshot.effect): one entry per clip added, removed
-    or changed (start and end in seconds, the clip's before values when changed) and per track whose
-    transitions changed."""
+    or changed (start and end in seconds; a changed clip's end is the later of before and after), per
+    track added or removed, and per track whose transitions changed."""
     out = set()
-    for t in after["tracks"]:
+    for t in after["tracks"].keys() - before["tracks"].keys():
+        out.add(("track", t, None, None, ("added",)))
+    for t in before["tracks"].keys() - after["tracks"].keys():
+        out.add(("track", t, None, None, ("removed",)))
+    for t in after["tracks"].keys() & before["tracks"].keys():
         b = {c["start"]: c for c in before["tracks"][t]}
         a = {c["start"]: c for c in after["tracks"][t]}
         for s in b.keys() - a.keys():
@@ -153,8 +157,8 @@ def effect(before: dict, after: dict) -> set[tuple]:
             out.add(("added", t, s / TICKS, a[s]["end"] / TICKS, ()))
         for s in a.keys() & b.keys():
             fields = tuple(sorted(f for f, k in (("end", "end"), ("source_out", "out"), ("label", "label")) if a[s][k] != b[s][k]))
-            if fields:
-                out.add(("changed", t, s / TICKS, b[s]["end"] / TICKS, fields))
+            if fields:  # the save diff names a changed clip by the span it covered before or after
+                out.add(("changed", t, s / TICKS, max(a[s]["end"], b[s]["end"]) / TICKS, fields))
         if after["transitions"][t] != before["transitions"][t]:
             out.add(("track", t, None, None, ("transitions",)))
     return out
@@ -173,9 +177,9 @@ def replayable(case: dict) -> bool:
     return case["drive"]["command"] == "menu_command" and all(s["command"] in FAKED for s in steps)
 
 
-async def replay(case: dict) -> tuple[set, set]:
+async def replay(case: dict, fake: FakePremiere | None = None) -> tuple[set, set]:
     """Run a replay case's setup and drive through the real helper code on the fake: (effect, Undo effect)."""
-    fake = FakePremiere()
+    fake = fake or FakePremiere()
     with fake.installed():
         for step in case.get("setup", []):
             await fake.premiere(step["command"], step["args"])
