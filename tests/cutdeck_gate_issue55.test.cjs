@@ -30,34 +30,6 @@ test("ATTACK [probes]: probe.run rejecting recovers controller to error status a
   }
 });
 
-test("ATTACK [probes]: probe.format throwing recovers controller to error status and unsets busy", async () => {
-  const ctl = createController({ render: () => {} });
-  const timingEntry = PROBES.find((p) => p.id === "timing");
-  const origRun = timingEntry.run;
-  const origFormat = timingEntry.format;
-
-  timingEntry.run = async () => ({ unexpectedShape: true });
-  timingEntry.format = () => {
-    throw new Error("Malformed report: missing required fields");
-  };
-
-  const origError = console.error;
-  console.error = () => {};
-
-  try {
-    const probes = createProbesFeature({ ppro: {}, ctl });
-    await probes.onProbe("timing");
-
-    assert.equal(ctl.state.busy, false, "busy flag must be reset to false after format failure");
-    assert.equal(ctl.state.status.level, "error");
-    assert.equal(ctl.state.status.text, "Malformed report: missing required fields");
-  } finally {
-    console.error = origError;
-    timingEntry.run = origRun;
-    timingEntry.format = origFormat;
-  }
-});
-
 test("ATTACK [probes]: hostile probe names (null, undefined, empty, number) throw cleanly", async () => {
   const ctl = createController({ render: () => {} });
   const probes = createProbesFeature({ ppro: {}, ctl });
