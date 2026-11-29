@@ -1,11 +1,4 @@
 {
   "version": "0.0.1",
-  "configurations": [
-    {
-      "name": "subtitle_desk",
-      "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "subtitle_desk.server", "--port", "8010"],
-      "port": 8010
-    }
-  ]
+  "configurations": []
 }

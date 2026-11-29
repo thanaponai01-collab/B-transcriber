@@ -1,9 +1,9 @@
 # State machines
 
 The status fields and flags in this repo that behave as state machines, with every write and
-check accounted for by `file:line`. Both bugs found are fixed;
+check accounted for by `file:line`. The bug found is fixed;
 [tests/test_state_machine_bugs.py](../tests/test_state_machine_bugs.py) failed on the code before
-each fix. Surveyed 2026-11-09 at `77e5cbd`.
+the fix. Surveyed 2026-11-09 at `77e5cbd`.
 
 ## 1. Pipeline job: `job.status` + `job.job_phase`
 
@@ -95,39 +95,7 @@ then exits, cancelling it ("Helper stopped during processing"). Fix: `_allocate`
 now refuse while `restarting`. Proof:
 `test_helper_refuses_new_job_once_it_agreed_to_restart`.
 
-## 3. SubtitleDesk session: `session["state"]` (`output/subtitle_desk/<id>/session.json`)
-
-```mermaid
-stateDiagram-v2
-    [*] --> extracting: POST /api/sessions
-    extracting --> transcribing: audio extracted
-    extracting --> failed: extract/submit error, or server restarted
-    transcribing --> failed: no helper job id at server start
-    transcribing --> ready: helper job succeeded
-    transcribing --> failed: helper job failed/interrupted
-    transcribing --> failed: helper says "Unknown job"
-    ready --> [*]
-    failed --> [*]
-```
-
-| Move | Where |
-|---|---|
-| → `extracting` | `subtitle_desk/server.py:270` |
-| → `transcribing` | `server.py:196` (saved at `:202` with `helper_job_id`) |
-| → `ready` | `server.py:299` |
-| → `failed` | `server.py:200`, `:210` (startup sweep), `:301` |
-| Checks | `server.py:209,286,289,300,320,343,359`; `subtitle_desk/static/app.js:36,43,51,52,53,55,60,61` |
-
-**Bug (fixed):** `get_session` (`server.py:303-305`) treats every `RuntimeError` or `ValueError`
-from the helper as a passing connection problem. A stopped helper (RuntimeError) is, but a
-refused status ("Unknown job; start a new operation", `cutdeck/helper.py:362`) is permanent:
-the session stays `transcribing`, the page polls it every 2 s forever and its Start button stays
-disabled. The panel's Resume already treats "Unknown job" as final
-(`uxp/cutdeck/features/roughCut.js:171`). Fix: an "Unknown job" refusal now fails the session;
-other errors still keep it for a reconnect. Proof:
-`test_subtitle_desk_session_fails_when_helper_forgets_its_job`.
-
-## 4. Panel action lock: `state.busy` + `state.showBusy` (per controller)
+## 3. Panel action lock: `state.busy` + `state.showBusy` (per controller)
 
 ```mermaid
 stateDiagram-v2
@@ -143,7 +111,7 @@ Writes: `uxp/cutdeck/features/controller.js:11-12,23-24,29,45-46`;
 `uxp/cutdeck/core/alignPanel.js:338`; `uxp/cutdeck/main.js:109`. `showBusy` without `busy` cannot
 be reached: the timer re-checks `busy` and `finally` clears both. No bugs found.
 
-## 5. Panel's saved rough-cut job: `localStorage["cutdeck.xml.lastJob"]`
+## 4. Panel's saved rough-cut job: `localStorage["cutdeck.xml.lastJob"]`
 
 ```mermaid
 stateDiagram-v2
@@ -167,5 +135,5 @@ Writes: `uxp/cutdeck/workflow.js:72-75`, `roughCut.js:53-62` (`save`/`clearJob`)
   production caller and nothing reads the column. A declared lifecycle, not a running one.
 - `eval_run.gate_status`: written once per row (`transcribe/eval/harness.py:365`), read as a
   filter (`store.py:844`; NULL = rows from before the column).
-- `Placement.status` (`cutdeck/sync_plan.py:67`), `engine_sharpener` row `status`, the adjust
+- `Placement.status` (`cutdeck/sync_plan.py:67`), the adjust
   `mode` strings: one-shot classifications, never moved.

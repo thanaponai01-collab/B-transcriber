@@ -24,8 +24,8 @@ B-transcriber/
 ├── transcriber.db             # SQLite store (schema in transcribe/db/schema.sql)
 ├── models/whisper-th-medium-ct2/   # CT2-converted Engine A checkpoint (local, untracked)
 ├── tests/                     # 184 tests, MockEngine-based (no GPU needed)
-├── tools/                     # make_gold.py, bench_transcribe.py, dev utilities
-├── scripts/                   # export_job.py, preflight.py
+├── tools/                     # make_gold.py, HKS registry tools, Adobe API checks
+├── scripts/                   # export_job.py, start_cutdeck_mcp.py, timeline_listen/
 ├── cutdeck/                   # Part B: rough-cut planning + FCP7 XML export
 └── transcribe/                # the package
     ├── service.py             # unified transcription entry point (shared DB, sha256 cache)
@@ -229,8 +229,7 @@ CLI: `python -m transcribe.eval.harness --config transcribe/config.yaml --db tra
 
 The `bias_term` table plus a job's `glossary` become `EngineInput.bias_terms` + weights.
 `build_prompt` packs them into the engine's `initial_prompt` within `bias_prompt_budget`
-tokens, highest weight × recency first. `transcribe/flywheel/diff.py` writes SubtitleDesk's
-edits as `correction` rows.
+tokens, highest weight × recency first.
 
 ---
 

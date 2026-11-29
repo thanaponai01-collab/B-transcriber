@@ -3,22 +3,11 @@ include: .drive/preset-selection/VERIFY.md
 
 include: verification/rough-cut.md
 
-Foundation scope (2026-10-11): selected SubtitleDesk backend checks run from the Git
-root E:/Me/5.Claude/Transcriber_v2 using `python` (observed Python 3.13.4).
-The TestClient recipe owns temporary directories; no live launch/readiness/cleanup
-is required. Helper and extractor are fakes; real extraction/ASR remain blind spots.
-Use installed verify-loop/scripts/verify.py with this repo argument and
-`--only "SubtitleDesk quote workspace" --strict` for the selected recipe.
-A filtered strict pass does not update whole-repository status. Selected proof is
-retained in `.verify-evidence/subtitle_desk-foundation/.verify-state.json`; see
-[foundation evidence](verification/foundation.md) for its isolation and limits. Historical baseline
-and rejection descriptions below are retained, not current proof.
-
 Each feature lists the commands that prove it. A check passes when its command exits 0.
 Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-09-28): 1036 pytest passed / 8 skipped, 558 node passed.
 
 ## Cue segmentation and subtitles
-- test: `python -m pytest tests/test_compare_subtitles.py tests/test_cue_conform.py tests/test_cues_grouping.py tests/test_cues_policy_config.py tests/test_cues_short_tail.py tests/test_cues_space_break.py tests/test_cues_split_dp.py tests/test_subtitle_layout.py tests/test_subtitles.py tests/test_srt_roundtrip.py -q -p no:cacheprovider`
+- test: `python -m pytest tests/test_cue_conform.py tests/test_cues_grouping.py tests/test_cues_policy_config.py tests/test_cues_short_tail.py tests/test_cues_space_break.py tests/test_cues_split_dp.py tests/test_subtitle_layout.py tests/test_subtitles.py tests/test_srt_roundtrip.py -q -p no:cacheprovider`
 - fail-signal: AssertionError
 - fail-proof: broke the silence-gap comparison in cues/split.py (gap_ms x1000), test_cues_* went red, reverted
 - fail-proof (2026-10-22, frame-exact SRT): in subtitles.frame_cues, wrote the nearest ms instead of the floor, dropped the one-frame minimum, dropped the sub-frame gap close, and dropped the overlap guard; test_subtitles went red on each, reverted
@@ -62,7 +51,7 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - fail-proof: made the gate skip the regression test in eval/gate.py, test_eval_gate went red, reverted
 
 ## Correction flywheel and finetune
-- test: `python -m pytest tests/test_finetune_lora.py tests/test_flywheel_diff_span.py tests/test_make_finetune_set.py tests/test_phase5_flywheel.py -q -p no:cacheprovider`
+- test: `python -m pytest tests/test_flywheel_diff_span.py tests/test_phase5_flywheel.py -q -p no:cacheprovider`
 - fail-signal: AssertionError
 - fail-proof: on flywheel/diff.py, swapped the short-text `and` for `or`, changed `_SPAN_THRESHOLD` to 1, replaced `hi = max(hi, lo + 1)` with `hi = lo`, made every token a correction, and changed the default engine name; test_flywheel_diff_span went red on each (the first three had stayed green under test_phase5_flywheel). Equivalent mutant left alive: `hi = j2` for `max(hi, j2)`
 
@@ -93,7 +82,7 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - live (2026-11-23, same bench, standard-library client and lazy subprocess/ctypes): c4b47d3 median 281 ms (275-325, n=24), new median 102 ms (97-109, n=24), 0 failures; recorded result, unknown-command record, stdout and exit code identical to c4b47d3; 0 bytes added to the helper log; `doctor` and plain `launch` run live on the new client (`scratch`, `cleanup`, `launch --restart-helper` not run live). Left: python start ~32 ms, argparse + re ~19, socket + client ~9, pathlib/json ~11, first Winsock connect ~4, the command ~4.
 
 ## Premiere project readers
-- test: `python -m pytest tests/test_prproj_anchor_check.py tests/test_prproj_pixels.py tests/test_prproj_reader.py tests/test_scrub_fcpxml.py -q -p no:cacheprovider`
+- test: `python -m pytest tests/test_prproj_anchor_check.py tests/test_prproj_pixels.py tests/test_prproj_reader.py -q -p no:cacheprovider`
 - fail-signal: AssertionError
 - fail-proof: read u32 big-endian in cutdeck/prproj_reader.py, test_prproj_reader went red, reverted
 
@@ -109,7 +98,7 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - fail-signal: AssertionError
 - fail-proof (2026-11-23): safe-zone bottom back to 1440 (1 red); moving-video limit raised to 99 s (4 red); each restored.
 - offline (2026-11-23, `python -m cutdeck.shorts_check` on the saved 11-21 and 11-22 projects): moving race video 3.53 s on `TT russell wall v3`, 5.10 s on v4, under 3 s on v5, equal to the hand measurements in projects/1raceclub/workflow-log.md; 0 flags on the user's `TT editing` (11-21) and `max interview`. Not a fresh trial: every timeline was seen in the first trial and the definitions were set against them. On the 11-21 project the race feed is date-named, so `--feed 10-55-45` is needed (it then measures 1.73 s and 2.3 s).
-- fresh trial (2026-11-23, `python tools/shorts_check_trial.py`, protocol posted on issue 128 before the run): the user's own `tt` timelines in 18 episodes from 2026-09-03 to 11-19 (the other 17 held out, not run). 56 gap-separated runs, 51 flags against a pass line of 1: **not met**. 10 runs are 5-min-plus working stretches, not Shorts. The check measured anything (feed, box or title) on only 22 runs; `FEED` matched no clip on 50 (feeds named `Qualifyin.ts`, `race.mp4`, `fp2.mp4`…), so a missed feed name passes silently. Each flag looked at: safe zone 44, all picture-in-picture boxes of moving feed in older Shorts; the box geometry matches the user's own export (`20260925 - q ant.mp4`, 5 s), so this is the user's practice before the 11-22 safe-zone rule, not a check bug. Moving video 5: the 68-min working stretch; 24.7 s (`TT max radio`) and 3.83 s (`NOR CHAMPENGE BROKE`) in exported Shorts, older practice before the 11-21 rule; two unexported runs. Title 2: both word-by-word subtitles that start on the first frame, so "text on the first frame" also catches subtitles (definition gap). Catching an agent's Short not tested here.
+- fresh trial (2026-11-23, protocol posted on issue 128 before the run): the user's own `tt` timelines in 18 episodes from 2026-09-03 to 11-19 (the other 17 held out, not run). 56 gap-separated runs, 51 flags against a pass line of 1: **not met**. 10 runs are 5-min-plus working stretches, not Shorts. The check measured anything (feed, box or title) on only 22 runs; `FEED` matched no clip on 50 (feeds named `Qualifyin.ts`, `race.mp4`, `fp2.mp4`…), so a missed feed name passes silently. Each flag looked at: safe zone 44, all picture-in-picture boxes of moving feed in older Shorts; the box geometry matches the user's own export (`20260925 - q ant.mp4`, 5 s), so this is the user's practice before the 11-22 safe-zone rule, not a check bug. Moving video 5: the 68-min working stretch; 24.7 s (`TT max radio`) and 3.83 s (`NOR CHAMPENGE BROKE`) in exported Shorts, older practice before the 11-21 rule; two unexported runs. Title 2: both word-by-word subtitles that start on the first frame, so "text on the first frame" also catches subtitles (definition gap). Catching an agent's Short not tested here.
 
 ## place_text (text into Premiere via a baked .mogrt)
 - test: `python -m pytest tests/test_cutdeck_mogrt_text.py tests/test_cutdeck_text_document.py tests/test_cutdeck_driver_commands.py -q`
@@ -146,7 +135,7 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - test: `python -m pytest tests/test_cutdeck_driver_commands.py -k "derive or paste or arrange" -q -p no:cacheprovider`, `node --test tests/cutdeck_build_sequence.test.cjs tests/cutdeck_native_cut.test.cjs`
 - fail-proof (2026-11-26): the two `razor:` tests fail on master with the live message "razor filler on audio track 0 is not one frame long"; the `ranges` clone test fails on the old `buildSequence.js`.
 - fail-proof (2026-11-28, memory guard patches on `cutdeck.commands.pieces._commit_free_gb`): the autouse 64.0 set to 2.0 turned 12 paste_pieces tests red; the refusal test's 2.0 set to 64.0 turned it red.
-- live (2026-11-26, scratch `output/short-bench/short-bench.prproj`, `python tools/short_route_bench.py --route A|D --n 5|20|40 ...`, log `output/short-bench/bench.jsonl`): route A (derive) 19.6 / 24.0 / 35.0 s and 6-8 top-level calls at N 5 / 20 / 40, route D (paste per piece) 43 / 172 / 411 s and 1+N calls; both exact against the plan; A and D render pixel-identical at all 80 piece edges (`output/short-bench/frames/edges.json`); `paste_pieces` (then `derive_short`) 40 pieces in 47.5 s, 0 missing, temporaries removed; a third `paste_from` into one target refused live.
+- live (2026-11-26, scratch `output/short-bench/short-bench.prproj`, log `output/short-bench/bench.jsonl`): route A (derive) 19.6 / 24.0 / 35.0 s and 6-8 top-level calls at N 5 / 20 / 40, route D (paste per piece) 43 / 172 / 411 s and 1+N calls; both exact against the plan; A and D render pixel-identical at all 80 piece edges (`output/short-bench/frames/edges.json`); `paste_pieces` (then `derive_short`) 40 pieces in 47.5 s, 0 missing, temporaries removed; a third `paste_from` into one target refused live.
 - stale handles (2026-11-26, `output/short-bench/stale_exp.py tiny|control40 N [--no-reload]`, log `stale_exp.jsonl`): `node --test tests/cutdeck_control.test.cjs tests/cutdeck_driver.test.cjs tests/cutdeck_build_sequence.test.cjs` cover the fresh-fetch retry and the null-entry re-read; live, 6 of 6 two-piece reordered builds exact with one logged recovery in a settled session; in a storm (PREMIERE_FACTS "Panel writes right after another command's commits") builds still fail loudly and name every temporary left.
 
 ## Derive from a sequence: Make Subsequence, paste_from, arrange
@@ -213,19 +202,11 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 ## HKS handover gates and rule registry
 - path: cutdeck/commands/hks.py, cutdeck/hks_enforce.py, cutdeck/hks_gate_store.py, cutdeck/hks_registry.py, uxp/cutdeck/features/hks.js, projects/hks/registry/
 - oracle: projects/hks/gates/redesign-20261126.md
-- test: `python -m pytest tests/test_hks_enforce.py tests/test_hks_gate_store.py tests/test_hks_registry.py tests/test_hks_gates.py tests/test_hks_gates_mutate.py -q -p no:cacheprovider` and `node --test tests/cutdeck_feature_hks.test.cjs`
+- test: `python -m pytest tests/test_hks_enforce.py tests/test_hks_gate_store.py tests/test_hks_registry.py tests/test_hks_gates.py -q -p no:cacheprovider` and `node --test tests/cutdeck_feature_hks.test.cjs`
 - fail-signal: AssertionError
 - live: `cdv.py call hks_handover '{"sequence":"<guid>","body_from":<s>}'` then `cdv.py call hks_status '{}'` on a copied day project (run 20261126-163421-hks-gates)
 
-## SubtitleDesk quote workspace
-- path: subtitle_desk/
-- oracle: subtitle_desk/README.md, tests/conftest.py
-- test: `python -m pytest tests/test_subtitle_desk.py -q -p no:cacheprovider`
-- fail-signal: AssertionError
-- fail-proof: dropped the range offset from cue times in subtitle_desk/server.py, test_session_reaches_ready_with_cues_shifted_by_range_offset went red, reverted
-
 ## Blind spots
-- SubtitleDesk: the browser page (subtitle_desk/static/app.js) has no automated check, and nothing here transcribes a real range or imports the SRT into live Premiere; the backend runs against a fake helper and extractor.
 - SRT placement in live Premiere is manual: `python -m tools.srt_roundtrip make DIR --fps N`, drag the file onto a test sequence (Subtitle, Source timecode), then `python -m tools.srt_roundtrip check FILE.srt` reads the captions back through the panel's Caption Timing probe.
 - No real run of the pipeline: nothing here transcribes real audio on GPU. `transcribe.pipeline.run` on a real file and `transcribe.eval.harness` on the gold set are manual.
 - CutDeck panel checks run against `tests/fakes/premiere.cjs`, not live Premiere; real-host behaviour is only in docs/PREMIERE_FACTS.md.
