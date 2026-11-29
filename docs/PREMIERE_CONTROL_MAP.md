@@ -69,6 +69,7 @@ A static read of the 27.0.0 executable found its stored third-party allow-list (
 | Active sequence summary | `premiere_read_sequence` | UXP | LIVE |
 | Open / switch sequence | `premiere_open_sequence` | UXP | LIVE 2026-11-21 |
 | Delete rough-cut copies (CutDeck > Rough Cuts only, never the active one) | `premiere_remove_rough_cuts` | UXP `FolderItem.createRemoveItemAction` | LIVE 2026-11-22 |
+| Delete sequences by name from any bin (temp grabs, donors, imported copies; never the active one) | `premiere_remove_sequences` | UXP `ProjectItem.getParentBin` + `FolderItem.createRemoveItemAction` | LIVE 2026-11-29 |
 | Playhead | `premiere_set_playhead` | UXP | LIVE 2026-11-21 |
 | In/Out marks | `premiere_set_in_out` | UXP | LIVE 2026-11-21 |
 | Select clips | `premiere_select_clips` | UXP `setSelection` | LIVE 2026-11-21 |
