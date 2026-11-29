@@ -167,5 +167,5 @@ Writes: `uxp/cutdeck/workflow.js:72-75`, `roughCut.js:53-62` (`save`/`clearJob`)
   production caller and nothing reads the column. A declared lifecycle, not a running one.
 - `eval_run.gate_status`: written once per row (`transcribe/eval/harness.py:365`), read as a
   filter (`store.py:844`; NULL = rows from before the column).
-- `Placement.status` (`cutdeck/sync_plan.py:67`), `engine_sharpener` row `status`, the adjust
+- `Placement.status` (`cutdeck/sync_plan.py:67`), the adjust
   `mode` strings: one-shot classifications, never moved.
