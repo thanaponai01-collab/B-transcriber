@@ -9,6 +9,32 @@ ROUNDS: 2          (start small: Round 1 measures what one probe costs; raise it
                     Stop earlier under "When to stop")
 FOCUS: gaps        (gaps | dispatch | dialogs | panels | effect-controls | values | prefs | all)
 
+## Status (update at the end of each round; details in `docs/research/premiere-coverage-rounds.md`)
+
+Done. Don't redo these.
+- Round 1 tools (PR #231): the fixture and manifest, `snapshot()` and diff, the catalogue and the
+  joined ledger (1,787 rows), the use ranking, and `cdv.py replay` in its offline and `--live`
+  forms. `doctor` checks the build and the command-table hash. The menu route needs no input once
+  `open_sequence` has run. The idle clock counted the agent's own keys; round 4 fixed that.
+- Transitions (PR #232): `read_timeline` counts transitions per track. UXP hands back only nulls,
+  so the save gives their times, kind and settings. The three Apply Transition menu commands are
+  LIVE-MODELLED. The value inventory covers 118 transitions and 115 effects, read from saves.
+- A transition's own settings in place: `premiere_set_transition_setting` (Effect Controls UI,
+  input queue). It sets number rows (round 6, PR #232) and dropdown and checkbox rows (round 7,
+  PR #233).
+- verify-cutdeck: replay, version-aware `doctor`, `features/ledger-*.md` generated from the ledger,
+  and three cold runs by subagents.
+
+Open, in order.
+1. Round 8, audio transitions: Duration and Alignment of an A1 Constant Power through
+   `set_transition_setting`. This is pre-registered in the rounds file and needs Premiere running.
+2. Rows hidden in collapsed Effect Controls groups.
+3. Tool round: the replay should give a verdict to a case whose command errors and then go on to
+   the next case.
+4. `premiere_dialog`, and the helper-side fake for the menu, key and UI routes. Until that fake
+   exists, the offline tier covers UXP routes only.
+5. The user's choice, still open: whether to install the Control Surface plugin.
+
 ## Goal
 
 Any agent working through the CutDeck MCP server (`cutdeck/mcp_server.py`) should be able to
@@ -106,11 +132,11 @@ Check them against the raw material, and don't treat them as the inventory.
      duration, start or end, single-sided and alignment only when adding
      (`premierepro.txt:28-35`, `:735-737`). The typings show no member that reads or
      changes a transition already on the timeline, and none that adds an audio transition.
-     `premiere_read_timeline` does not report transitions (FACTS row 407).
+     `premiere_read_timeline` counts transitions per track, and their times and settings
+     come from the save.
 
-   So the known gaps are: read a transition, change one in place, its own settings (the
-   ones Effect Controls shows when the transition is selected), and audio transitions.
-   Start with these, then do the same for any effect whose values `set_param` can't reach.
+   The gaps that started this (read a transition, change one in place, its own settings) are
+   closed for video transitions. See Status for what is left, audio transitions first.
 
    - **Inventory by reading, not from memory.** For each of the 118 transitions and each
      effect family, put it on the fixture, select it, and take what Effect Controls shows
