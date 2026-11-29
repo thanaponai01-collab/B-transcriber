@@ -650,3 +650,12 @@ def test_a_single_sided_head_transition_stays_on_its_own_clip():
     assert prep({**base, "at_start": True, "single_sided": True, "alignment": 3}, None)["alignment"] == 3
     assert "alignment" not in prep({**base, "single_sided": True}, None)
     assert "alignment" not in prep({**base, "at_start": True}, None)
+
+
+def test_set_param_takes_a_colour_as_four_fractions():
+    prep = driver_commands.COMMANDS["set_param"].prepare
+    base = {"clip": "V1@0", "component": "AE.ADBE Tint", "param": 0}
+    assert prep({**base, "value": [1, 0.5, 0, 1]}, None)["value"] == [1, 0.5, 0, 1]
+    for bad in ([255, 0, 0, 1], [1, 0, 0]):
+        with pytest.raises(ValueError, match="colour"):
+            prep({**base, "value": bad}, None)

@@ -175,3 +175,27 @@ def test_an_audio_transitions_number_far_right_of_its_label_is_read(monkeypatch)
     canvas.paste(Image.open(STRIPS / "fade-value-300-270.png"), (300, 270))
     monkeypatch.setattr(ui, "window_image", lambda: canvas)
     assert ui.number_row((318, 280, 372, 290))["value"] == 50.0
+
+
+def test_a_click_covered_by_another_window_is_refused(monkeypatch):
+    """A UDT-loaded CutDeck panel floated over Effect Controls; clicks landed on it (live 2026-11-30)."""
+    clicks = []
+
+    class User32:
+        def __init__(self, root):
+            self.root = root
+
+        def WindowFromPoint(self, point):
+            return 7
+
+        def GetAncestor(self, hwnd, flag):
+            return self.root
+
+    monkeypatch.setattr(ui.screenshot, "premiere_window", lambda: 100)
+    monkeypatch.setattr(ui, "click", lambda x, y: clicks.append((x, y)))
+    monkeypatch.setattr(ui, "_user32", lambda: User32(200))
+    with pytest.raises(RuntimeError, match="covers"):
+        ui._click_main(5, 6)
+    monkeypatch.setattr(ui, "_user32", lambda: User32(100))
+    ui._click_main(5, 6)
+    assert clicks == [(5, 6)]

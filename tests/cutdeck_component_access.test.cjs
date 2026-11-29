@@ -19,6 +19,17 @@ test("point values ([x, y] as captured) are written as PointF, other values pass
   assert.equal(components.toParamValue(host, 100), 100);
   assert.equal(components.toParamValue(host, true), true);
   assert.deepEqual(components.toParamValue(host, [1, 2, 3]), [1, 2, 3], "not a 2D point");
+  assert.deepEqual(components.toParamValue(host, [1, 2, 3, 4]), [1, 2, 3, 4], "no Color on this host");
+});
+
+test("four numbers are written as a Color; a Color start value reads back as [r, g, b, a]", () => {
+  // premierepro-27.0.0.d.ts:1108-1128: new Color(red, green, blue, alpha), each 0-1; getStartValue can resolve to a Color.
+  class Color { constructor(red, green, blue, alpha) { Object.assign(this, { red, green, blue, alpha }); } }
+  const c = components.toParamValue({ Color }, [1, 0.5, 0, 1]);
+  assert.ok(c instanceof Color);
+  assert.deepEqual(components.unwrapKeyframeValue(c), [1, 0.5, 0, 1]);
+  assert.deepEqual(components.toParamValue({}, [1, 0.5, 0, 1]), [1, 0.5, 0, 1], "no Color class: passed through");
+  assert.equal(components.unwrapKeyframeValue({ value: { value: 3 } }), 3, "other params unchanged");
 });
 
 // --- isTrackItemSelected --------------------------------------------------------------------

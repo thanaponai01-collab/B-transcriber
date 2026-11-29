@@ -568,7 +568,9 @@ def _param_value(value):
         return value
     if isinstance(value, list) and len(value) == 2 and all(type(v) in (int, float) for v in value):
         return value
-    raise ValueError("value must be a number, boolean, string or [x, y]")
+    if isinstance(value, list) and len(value) == 4 and all(type(v) in (int, float) and 0 <= v <= 1 for v in value):
+        return value  # a colour: [red, green, blue, alpha], each 0-1 (ppro.Color)
+    raise ValueError("value must be a number, boolean, string, [x, y] or a colour [red, green, blue, alpha] (0-1)")
 
 
 def _set_param_arguments(args: dict, jobs) -> dict:
@@ -798,8 +800,8 @@ CONTROL_COMMANDS: dict[str, Command] = {
         """
         Set any effect parameter on one clip, as in Effect Controls. component: chain index
         (video 0 Opacity, 1 Motion; added effects follow) or a match name; param: index (read
-        both with read_timeline effects="params"). value: number, boolean, string or [x, y]
-        (Position is a fraction of the sequence frame). at_ticks (MEDIA time, like in_ticks):
+        both with read_timeline effects="params"). value: number, boolean, string, [x, y]
+        (Position is a fraction of the sequence frame) or a colour [red, green, blue, alpha], 0-1. at_ticks (MEDIA time, like in_ticks):
         add a keyframe there instead. Motion: 0 Position, 1 Scale, 2 Scale Width, 3 Uniform,
         4 Rotation, 5 Anchor, 6 Anti-flicker, 7-10 Crop L/T/R/B. Audio Volume Level is linear
         (dB = 20*log10(v) + 15).

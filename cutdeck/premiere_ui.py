@@ -390,6 +390,18 @@ def click(x: int, y: int) -> None:
     time.sleep(0.4)
 
 
+def _click_main(x: int, y: int) -> None:
+    """Click a spot of Premiere's main window, refusing when another window covers it. A CutDeck panel
+    loaded by UXP Developer Tool floats over Effect Controls; clicks there landed on it while OCR read
+    the main window beneath (live 2026-11-30)."""
+    main = screenshot.premiere_window()
+    under = _user32().GetAncestor(_user32().WindowFromPoint(wintypes.POINT(x, y)), 2)  # GA_ROOT
+    if under != main:
+        raise RuntimeError(f"another window covers ({x}, {y}) over Premiere's main window (a floating panel?); "
+                           "nothing was clicked: move it off Effect Controls and the timeline")
+    click(x, y)
+
+
 def find_selection_tool(window: Image.Image) -> tuple[int, int]:
     """Centre of the Tools panel's Selection tool (the arrow), in window pixels, found by its
     glyph (ui_templates/selection_tool.png; scores 0.905 selected or not, nothing else above 0.85)."""
@@ -729,7 +741,7 @@ def _show_row(lines: list[dict], origin: tuple[int, int], label: str) -> list[di
         if not closed:
             return lines
         twirl = closed[0]["words"][0]["box"]
-        click(origin[0] + (twirl[0] + twirl[2]) // 2, origin[1] + (twirl[1] + twirl[3]) // 2)
+        _click_main(origin[0] + (twirl[0] + twirl[2]) // 2, origin[1] + (twirl[1] + twirl[3]) // 2)
         time.sleep(0.6)
         lines = _ocr_window()[0]
     return lines
@@ -771,7 +783,7 @@ def _number_row(lines: list[dict], origin: tuple[int, int], label: str, value: f
     box = _label_line(lines, label)["box"]
     before = number_row(box)
     cx, cy = _centre(before["value_box"])
-    click(origin[0] + cx, origin[1] + cy)
+    _click_main(origin[0] + cx, origin[1] + cy)
     press(VK_CONTROL, VK_A)
     type_text(f"{value:g}")
     press(VK_RETURN)
@@ -797,7 +809,7 @@ def _timecode(lines: list[dict], origin: tuple[int, int], label: str, value: str
     box = _label_line(lines, label)["box"]
     before = timecode_row(box)
     cx, cy = _centre(before["value_box"])
-    click(origin[0] + cx, origin[1] + cy)
+    _click_main(origin[0] + cx, origin[1] + cy)
     press(VK_CONTROL, VK_A)
     type_text(value)
     press(VK_RETURN)
@@ -809,7 +821,7 @@ def _checkbox(lines: list[dict], origin: tuple[int, int], label: str, value: boo
     centre = checkbox_at(window_image(), _label_line(lines, label)["box"])
     before = box_ticked(window_image(), centre)
     if before != value:
-        click(origin[0] + centre[0], origin[1] + centre[1])
+        _click_main(origin[0] + centre[0], origin[1] + centre[1])
         time.sleep(0.3)
     after = box_ticked(window_image(), centre)
     return {"before": before, "after": after, "ok": after == value}
@@ -822,7 +834,7 @@ def _dropdown(lines: list[dict], origin: tuple[int, int], label: str, value: str
         return {"before": before["value"], "after": before["value"], "ok": True}
     main = screenshot.premiere_window()
     cx, cy = _centre(before["value_box"])
-    click(origin[0] + cx, origin[1] + cy)
+    _click_main(origin[0] + cx, origin[1] + cy)
     popup = _user32().GetForegroundWindow()
     if popup == main or _pid(popup) != _pid(main):
         raise RuntimeError(f"clicking {label!r} opened no list; nothing was picked")
@@ -883,7 +895,7 @@ async def set_transition_setting(premiere, args: dict) -> dict:
     point = (left + x + 3, top_w + y0 + round(0.7 * (y1 - y0)))
 
     def select_and_set() -> dict:
-        click(*point)
+        _click_main(*point)
         lines, origin = _ocr_window()
         if not any(l["text"].startswith("Alignment") for l in lines):
             raise RuntimeError("the click did not select a transition (Effect Controls shows no Alignment row); nothing was typed")
