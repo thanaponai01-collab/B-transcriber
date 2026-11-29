@@ -372,12 +372,12 @@ note, and all are fixed with tests:
   name lists in place of real speech and dropped 28-30% of the text. Even a 3-name list invented
   "แม็คลาเรน" 17 times and dropped 14% (details in docs/ENGINES.md). The `bias_term` table goes
   through the same channel, so the same risk grows with the terms in it.
-  Fix names after decoding instead (a reviewed substitution list, or SubtitleDesk corrections).
+  Fix names after decoding instead (a reviewed substitution list).
 - **Thai text accuracy is unchanged.** This work fixes *where* words are and which language they
   are decoded in, not how well Thai is recognized. `biodatlab whisper-th-medium` still mishears
   casual speech and F1 names. Any engine
   change needs the gold set (still the #1 blocker).
-- **Corrections are applied, but approximately.** A cue corrected in SubtitleDesk
+- **Corrections are applied, but approximately.** A cue with a stored correction
   replaces that cue's words, and its lines say `corrected: true`. When the corrected text
   has a different word count, its word times are shared by characters, so word positions inside
   that cue are estimates. No corrections exist in the store yet, so this is unit-tested only.

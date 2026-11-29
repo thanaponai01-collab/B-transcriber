@@ -172,7 +172,6 @@ Full rules: `transcribe/eval/README.md` and `STYLE_GUIDE.md`.
 - **Offline project reads**: `cutdeck/prproj_reader.py` reads a saved `.prproj`.
 - **HKS pipeline**: the `cutdeck/hks_*.py` modules build โหนกระแส episodes. The plan and
   its steps are in `projects/hks/build-plan.md`.
-- **SubtitleDesk** (`subtitle_desk/`): quote editor on the shared helper; see its README.
 
 ## Agent workflow
 

@@ -20,7 +20,7 @@ built again each time.
 | "Plan cuts on a timeline" | **No: three stacks** | Rough Cut v1 (`rough_cut` → `sequence_mixdown` / `plan` → `rules` → `segment`, on a mixdown it ingests itself), word cuts v2 (`timeline_transcript` → `word_cut` / `speech_clean`), and HKS (24 `hks_*` modules; only `hks_cut_check` uses the v2 core, `hks_judge` / `hks_draft` use `hks_tighten.silences`). Rough Cut already prefers the v2 mapped transcript and falls back to its own ASR. |
 | Map of the layers | **No** | `SYSTEM_SPEC.md` goes folder by folder and gives all of `cutdeck/` (60+ modules) one section; `FEATURES.md` lists features. Neither says which layer a module belongs to or which layer may call which, and nothing stops a new module from rolling its own. |
 
-**Not checked:** the UXP panel JS (`uxp/cutdeck/`), `subtitle_desk/`, the subtitle writers
+**Not checked:** the UXP panel JS (`uxp/cutdeck/`), the subtitle writers
 (`cutdeck/srt_subtitles.py`, `transcribe/subtitles/`). They may hold more
 copies of the same rules.
 
