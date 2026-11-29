@@ -674,6 +674,15 @@ CONTROL_COMMANDS: dict[str, Command] = {
         Ask the user before deleting a copy you did not make for a test.
         """,
         (("sequences", list[str]),)),
+    "remove_sequences": Command(
+        120, _remove_rough_cuts_arguments, "destructive",
+        """
+        Delete sequences by exact name from any bin (temporary sequences an agent made: grabs,
+        donors, imported copies), never the active one. One undo step. Refuses the whole list if
+        any name is not exactly one sequence. Delete only what the user asked for or what you
+        made yourself; anything else, ask first.
+        """,
+        (("sequences", list[str]),)),
     "set_playhead": Command(
         30, _set_playhead_arguments, "write",
         """

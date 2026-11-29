@@ -321,6 +321,32 @@ async function removeRoughCuts(ppro, { sequences: names }) {
   return { removed: names.filter((n) => !left.has(n)), still_there: names.filter((n) => left.has(n)) };
 }
 
+/* remove_sequences: delete sequences by exact name from whatever bin holds them, each one sequence in
+   the project, never the active one; one transaction. Sequence.getProjectItem, ProjectItem.getParentBin,
+   FolderItem.createRemoveItemAction (premierepro.txt:542,343), as removePiece does (LIVE 2026-11-24). */
+async function removeSequences(ppro, { sequences: names }) {
+  await withFreshHandles(async () => {
+    const project = await activeProject(ppro);
+    const all = await allSequences(project);
+    const active = await project.getActiveSequence();
+    const plan = [];
+    for (const name of names) {
+      const found = all.filter((s) => s.name === name);
+      if (found.length !== 1) throw new Error(`"${name}" is ${found.length} sequences, not one; nothing removed`);
+      if (active && String(active.guid) === String(found[0].guid)) throw new Error(`"${name}" is the active sequence; open another first. Nothing removed`);
+      const item = await found[0].getProjectItem();
+      plan.push({ name, item, bin: item.getParentBin() });
+    }
+    runTransaction(project, "CutDeck: remove sequences", (compound) => {
+      for (const p of plan) if (!compound.addAction(p.bin.createRemoveItemAction(p.item))) throw new Error(`addAction(remove ${p.name}) returned false`);
+    });
+  });
+  return withFreshHandles(async () => {
+    const left = new Set((await allSequences(await activeProject(ppro))).map((s) => s.name));
+    return { removed: names.filter((n) => !left.has(n)), still_there: names.filter((n) => left.has(n)) };
+  });
+}
+
 async function setPlayhead(ppro, { sequence: name = null, ticks }) {
   const { sequence } = await projectAndSequenceNamed(ppro, name);
   const set = await sequence.setPlayerPosition(tick(ppro, ticks));
@@ -747,6 +773,7 @@ function controlHandlers(ppro) {
     list_project: (args) => listProject(ppro, args),
     open_sequence: (args) => openSequence(ppro, args),
     remove_rough_cuts: (args) => removeRoughCuts(ppro, args),
+    remove_sequences: (args) => removeSequences(ppro, args),
     set_playhead: (args) => setPlayhead(ppro, args),
     set_in_out: (args) => setInOut(ppro, args),
     make_subsequence: (args) => makeSubsequence(ppro, args),
