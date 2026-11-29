@@ -270,6 +270,21 @@ test("remove_rough_cuts deletes only copies in CutDeck > Rough Cuts, never the a
   assert.deepEqual((await h.project.getSequences()).map((s) => s.name), ["Edit", "Mine"]);
 });
 
+test("remove_sequences deletes named sequences from any bin, never the active one, all or nothing", async () => {
+  const clip = [[{ media: "D:\a.mp4", start: 0n, end: 10n * S, in: 0n }]];
+  const h = fake.createTimelineHost({
+    media: [{ path: "D:\a.mp4", video: true, audio: true, duration: 60n * S }],
+    sequences: ["Edit", "grab (temp)", "donor (temp)"].map((name) => ({ name, video: clip, audio: clip })),
+  });
+  const run = controlHandlers(h.ppro);
+  h.fileSequence(["Sequences"], "donor (temp)");
+  await assert.rejects(run.remove_sequences({ sequences: ["grab (temp)", "Nope"] }), /"Nope" is 0 sequences/);
+  await assert.rejects(run.remove_sequences({ sequences: ["grab (temp)", "Edit"] }), /active sequence/);
+  assert.equal((await h.project.getSequences()).length, 3, "a refusal removes nothing");
+  assert.deepEqual(await run.remove_sequences({ sequences: ["grab (temp)", "donor (temp)"] }), { removed: ["grab (temp)", "donor (temp)"], still_there: [] });
+  assert.deepEqual((await h.project.getSequences()).map((s) => s.name), ["Edit"]);
+});
+
 // importSequences is unproven live (issue #130), so it lives in this test, not in the shared fake.
 test("import_sequences passes Guids and reports only the sequences it added", async () => {
   const { h, run } = setup();

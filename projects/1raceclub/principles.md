@@ -57,6 +57,18 @@ Status: **confirmed** = the user said so; **guess** = inferred from the timeline
    logo... should be the last step"; "the last part I use paste attributes... select the whole live broadcast, then
    I just paste it all")* There is no re-transcription: `premiere_timeline_transcript` maps the one source
    transcript onto any cut.
+1d. **A clean-up plays as one flowing sentence: no repeats, no left-over fragments, no slivers.** Cutting fillers is
+   not enough: a restart, a word said twice, a half-sentence the user then rephrases, and a 1–6 frame piece left between
+   joins all break the flow, and the slivers flash on screen. *(confirmed: user, 2026-11-28, on the Qatar day-one v3:
+   "you left small pieces in the video, instead of cleaning them, and i want it like one flow sentence, not like repeat
+   one")* Why (agent's reading): the viewer should hear the point said once, smoothly, as if he never stumbled.
+   How to check before handover: (1) no agent-made A1 piece of 6 frames or less (source in/out not in the rough cut)
+   and no wordless one; (2) the back-to-back repeat scan and the short/dangling-line list are read, and each
+   stutter, restart and fragment is cut (keep the complete take) unless it is on purpose (numbers read out, sound
+   effects, Thai reduplication, emphasis said three times); (3) a cut that removes words is gated on a quiet frame at both edges (1b);
+   a word said twice in one breath has no pause, so it is cut as a matched splice (cut exactly one copy's length
+   where the sound at both ends matches best), tried on a dry-run WAV, re-transcribed, and kept only if nothing
+   but the repeat is gone. The ones that fail are marked and counted in the handover, never clipped. Remove slivers last: each new cut makes more.
 4. **Cut method: delete pieces and leave gaps, close them in batches.** Keeps the timeline
    readable against the source while reviewing. *(guess)*
 
