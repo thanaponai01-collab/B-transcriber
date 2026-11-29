@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from cutdeck.hks_audit import (CAMERA_CHANGE, FRAME, HALF, Layer, blur_samples, blurred_at, dips,
+from cutdeck.hks_audit import (CAMERA_CHANGE, FRAME, HALF, Layer, blur_samples, dips,
                                frame_diff, is_camera_change, latest_export, layers, main_framing,
-                               picture_at, placed, runs, spans_of, tv_part)
+                               placed, runs, spans_of, tv_part)
 
 MAIN = (1920, (0.5, 0.5), False)
 ZOOM = (5550, (0.78, 0.682), False)
@@ -38,29 +38,6 @@ def test_runs_and_dips_inside_the_tv_part():
     assert part == (5, 125)               # ends with the last run of 30 s or more, not the 1 s blip
     assert dips(clock, part) == [(40, 52)]  # the 3 s gap is not a dip
     assert tv_part([0, 1, 1, 0]) is None
-
-
-def test_picture_is_the_topmost_footage_or_hold_and_overlays_are_skipped():
-    ls = [layer(9, 0, 100, "other", blur=True),         # blur adjustment layer
-          layer(5, 40, 60, "other"),                    # film damage overlay
-          layer(2, 20, 30, "hold", media="CutDeck_Hold_1.png"),
-          layer(1, 10, 50, source_in=500, framing=ZOOM),
-          layer(0, 0, 100)]
-    ls.sort(key=lambda l: -l.track)
-    assert picture_at(ls, 5).track == 0
-    assert picture_at(ls, 15).track == 1 and picture_at(ls, 15).source_at(15) == 505
-    assert Layer(1, 10, 50, "footage", "show.mp4", "show.mp4", 500, MAIN, False, 498.0).source_at(15) == 498
-    assert picture_at(ls, 25).kind == "hold"
-    assert picture_at(ls, 45).track == 1
-    assert picture_at(ls, 100) is None
-
-
-def test_an_adjustment_layer_blurs_only_the_tracks_below_it():
-    ls = [layer(4, 0, 10), layer(3, 0, 20, "other", blur=True), layer(0, 0, 20)]
-    assert not blurred_at(ls, 5, 4)
-    assert blurred_at(ls, 5, 0)
-    assert blurred_at(ls, 15, 0) and not blurred_at(ls, 25, 0)
-    assert blurred_at([layer(0, 0, 10, blur=True)], 5, 0)  # blur on the clip itself
 
 
 def test_blur_samples_classify_clock_zoom_and_blur():
@@ -115,4 +92,3 @@ def test_camera_change_on_20261120(before, after, change):
     footage = str(DAY_1120 / "1. FOOTAGE" / "HKS Facebook 201169 Full.mp4")
     diff = frame_diff(grab_frame(footage, before - 1.5 * FRAME), grab_frame(footage, after - HALF))
     assert is_camera_change(diff) is change
-

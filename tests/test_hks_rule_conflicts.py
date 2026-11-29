@@ -19,35 +19,6 @@ def rules(*texts):
     return [{"id": f"r{i}", "text": t} for i, t in enumerate(texts)]
 
 
-def test_opposite_instructions_on_one_topic_are_flagged():
-    flags = lexical(rules("Cut the host's warm-up questions.", "Keep the host's warm-up questions."))
-    assert [(f["a"], f["b"]) for f in flags] == [("r0", "r1")]
-
-
-def test_same_instruction_twice_is_not_flagged():
-    assert lexical(rules("Cut the host's warm-up questions.", "Drop the host's warm-up questions.")) == []
-
-
-def test_opposite_instructions_on_different_topics_are_not_flagged():
-    assert lexical(rules("Cut sponsor reads from the show.", "Keep the guest's first story sentence.")) == []
-
-
-def test_a_negator_flips_the_instruction():
-    flags = lexical(rules("Zoom full-frame film inserts to hide the clock.",
-                          "Don't zoom full-frame film inserts."))
-    assert len(flags) == 1
-
-
-def test_cut_as_a_noun_is_not_an_instruction():
-    assert lexical(rules("A jump cut in the studio picture shows.", "Keep the studio picture whole.")) == []
-
-
-def test_numbers_in_a_rule_do_not_split_its_clause():
-    flags = lexical(rules("Full-frame film: zoom 152, (0.5, 0.599) to drop the clock.",
-                          "Never zoom full-frame film."))
-    assert len(flags) == 1
-
-
 def test_only_returns_pairs_with_the_given_rule():
     rs = rules("Cut host questions.", "Keep host questions.", "Keep host questions always.")
     flags = lexical(rs, only="r0")

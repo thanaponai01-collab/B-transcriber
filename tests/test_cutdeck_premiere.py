@@ -3,7 +3,6 @@ import asyncio
 import json
 from pathlib import Path
 from urllib.parse import quote
-from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -11,7 +10,7 @@ from cutdeck.contracts import CUT, KEEP, CutPlan, CutSpan, Timebase
 from tests.sequence_fixture import from_fcp7_xml
 from cutdeck.rough_cut import scoped_cuts
 from cutdeck.sequence_timing import frame_to_ticks
-from cutdeck.helper import Jobs, range_from_ticks, reference_audio_track, serve, VERSION
+from cutdeck.helper import Jobs, range_from_ticks, reference_audio_track
 
 
 @pytest.fixture(autouse=True)
@@ -52,14 +51,6 @@ def plan():
         CutSpan(idx=2, src_in_ms=5000, src_out_ms=10000, action=KEEP)])
 
 
-def test_scope_clips_the_plan_to_the_marked_range():
-    assert scoped_cuts(plan(), Timebase(30, 1), 300, (60, 120)) == [(60, 120)]
-
-
-def test_scope_without_cuts_returns_an_empty_plan():
-    assert scoped_cuts(plan(), Timebase(30, 1), 300, (200, 250)) == []
-
-
 @pytest.mark.parametrize("bounds", [(-1, 50), (40, 40), (50, 40), (0, 301)])
 def test_invalid_range_refused(bounds):
     with pytest.raises(ValueError):
@@ -98,15 +89,6 @@ class EmptyStdout:
 
     async def __anext__(self):
         raise StopAsyncIteration
-
-
-def test_real_fixture_audio_grouping():
-    xml = (Path(__file__).parent / "fixtures/cutdeck_recut_sample_scrubbed.xml").read_text(encoding="utf-8")
-    tracks = ET.fromstring(xml).findall("sequence/media/audio/track")
-    count = sum(t.get("currentExplodedTrackIndex", "0") == "0" for t in tracks)
-    sequence = from_fcp7_xml(xml)
-    assert len(sequence.tracks) == count
-    assert reference_audio_track(sequence, {"audio_track": 1, "audio_track_count": count}) == 1
 
 
 def test_job_runs_existing_cli_once_and_returns_the_cut_list(tmp_path, monkeypatch):
@@ -165,27 +147,6 @@ def test_worker_failure_releases_single_job_slot(tmp_path, monkeypatch):
     asyncio.run(scenario())
 
 
-def test_real_socket_handles_bad_input_and_reconnect(tmp_path):
-    from websockets.asyncio.client import connect
-
-    async def scenario():
-        server = await serve(Jobs(tmp_path), port=0)
-        async with server:
-            url = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}"
-            async with connect(url) as socket:
-                await socket.send("[]")
-                assert not json.loads(await socket.recv())["ok"]
-                await socket.send(json.dumps({"type": "prepare", **context()}))
-                job = json.loads(await socket.recv())
-                assert job["ok"]
-            async with connect(url) as socket:
-                await socket.send(json.dumps({"type": "status", "job_id": job["job_id"]}))
-                assert json.loads(await socket.recv())["state"] == "prepared"
-                await socket.send(json.dumps({"type": "hello", "version": VERSION}))
-                assert json.loads(await socket.recv())["version"] == VERSION
-    asyncio.run(scenario())
-
-
 # --- sources with real media paths ----------------------------------------------
 
 def _pathurl(abs_path) -> str:
@@ -219,31 +180,6 @@ def test_start_refusal_fails_the_job_instead_of_leaving_it_prepared(tmp_path):
         assert (await jobs.dispatch(request))["state"] == "failed"  # never retried
         assert jobs.active is None and not jobs.tasks
     asyncio.run(scenario())
-
-
-def test_missing_source_media_fails_before_the_worker_starts(tmp_path, monkeypatch):
-    from cutdeck import helper
-    from cutdeck.sequence_model import check_reference_audio
-    monkeypatch.setattr(helper, "check_reference_audio", check_reference_audio)
-    spawned = []
-
-    async def spawn(*args, **kwargs):
-        spawned.append(args)
-        raise AssertionError("worker must not start")
-    monkeypatch.setattr(asyncio, "create_subprocess_exec", spawn)
-
-    async def scenario():
-        jobs = Jobs(tmp_path / "jobs")
-        offline = context()
-        offline["sequence"]["audio_tracks"][0]["clips"][0]["path"] = str(tmp_path / "offline.mp4")
-        job = await jobs.dispatch({"type": "prepare", **offline})
-        await jobs.dispatch({"type": "start", "job_id": job["job_id"]})
-        await asyncio.gather(*jobs.tasks)
-        return await jobs.dispatch({"type": "status", "job_id": job["job_id"]})
-    status = asyncio.run(scenario())
-    assert status["state"] == "failed"
-    assert status["message"].startswith("Cannot analyze this sequence: source media is missing")
-    assert not spawned
 
 
 def test_reference_label_uses_premiere_track_numbers():

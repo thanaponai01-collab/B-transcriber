@@ -1,7 +1,7 @@
 /* General Premiere control for agents: the small, typed operations a person does by hand
    (read the timeline, open a sequence, park the playhead, select, move, trim, remove, place,
-   add effects and transitions, set any effect parameter or keyframe, mute a track, remove
-   markers, import, save, grab a frame). Each one is a handler of the panel driver
+   add effects, set any effect parameter or keyframe, remove markers, import, save, grab a
+   frame). Each one is a handler of the panel driver
    (features/driver.js); the helper validates arguments first (cutdeck/driver_commands.py).
    The full route map, including what UXP cannot do: docs/PREMIERE_CONTROL_MAP.md.
 
@@ -13,13 +13,11 @@
    Project.getSequences/getActiveSequence/getRootItem/importFiles/importSequences/save/name/path; Guid.fromString; Sequence.getPlayerPosition/setPlayerPosition/createSetInPointAction/
    createSetOutPointAction/clearSelection/setSelection/getFrameSize/getTimebase/getInPoint/
    getOutPoint/getEndTime/getProjectItem/get{Video,Audio}Track(Count); {Video,Audio}Track.name/
-   isMuted/setMute/getTrackItems; {Video,Audio}ClipTrackItem.getName/getStartTime/getEndTime/
+   isMuted/getTrackItems; {Video,Audio}ClipTrackItem.getName/getStartTime/getEndTime/
    getInPoint/getOutPoint/getSpeed/isDisabled/getIsSelected/isAdjustmentLayer/getProjectItem/
    getComponentChain/createMoveAction/createSetInPointAction/createSetOutPointAction/
-   createSetDisabledAction/createSetNameAction; VideoClipTrackItem.createAddVideoTransitionAction;
-   AddTransitionOptions constructor + setApplyToStart/setDuration (docs ppro-reference/classes/
-   addtransitionoptions.md "Constructor"; samples premiere-api/src/transition.ts);
-   TransitionFactory.createVideoTransition/getVideoTransitionMatchNames; VideoFilterFactory.
+   createSetDisabledAction/createSetNameAction;
+   TransitionFactory.getVideoTransitionMatchNames; VideoFilterFactory.
    createComponent/getMatchNames/getDisplayNames; AudioFilterFactory.createComponentByDisplayName/
    getDisplayNames; {Video,Audio}ComponentChain.getComponentCount/getComponentAtIndex/
    createAppendComponentAction; Component.getMatchName/getDisplayName/getParamCount/getParam;
@@ -381,28 +379,6 @@ async function removePiece(ppro, { name }) {
   return withFreshHandles(async () => ({ removed: !(await allSequences(await activeProject(ppro))).some((s) => s.name === name) }));
 }
 
-/* remove_style_bin: delete the root bin that importing a restyle's .prtextstyle made (Premiere
-   files a style file's item in a root bin named after the file, live 2026-11-27). Only a name
-   "CutDeck restyle *.prtextstyle", exactly one such bin. Project.getRootItem (premierepro.txt:501),
-   FolderItem.getItems / createRemoveItemAction (:349, :343), as removeRoughCuts does. */
-const RESTYLE_BIN = /^CutDeck restyle [^\\/]+\.prtextstyle$/;
-async function removeStyleBin(ppro, { name }) {
-  if (!RESTYLE_BIN.test(String(name))) throw new Error(`"${name}" is not a CutDeck restyle bin; nothing removed`);
-  const inRoot = async () => {
-    const root = asBinLike(await (await activeProject(ppro)).getRootItem());
-    return { root, found: ((await root.getItems()) || []).filter((it) => it && it.name === name) };
-  };
-  await withFreshHandles(async () => {
-    const project = await activeProject(ppro);
-    const { root, found } = await inRoot();
-    if (found.length !== 1) throw new Error(`"${name}" is ${found.length} root bins, not one; nothing removed`);
-    runTransaction(project, "CutDeck: remove restyle bin", (compound) => {
-      if (!compound.addAction(root.createRemoveItemAction(found[0]))) throw new Error("addAction(remove restyle bin) returned false");
-    });
-  });
-  return withFreshHandles(async () => ({ removed: (await inRoot()).found.length === 0 }));
-}
-
 /* select_clips: replace the timeline selection with `clips` (ids); [] clears it. */
 async function selectClips(ppro, { sequence: name = null, clips }) {
   const { sequence } = await projectAndSequenceNamed(ppro, name);
@@ -634,40 +610,6 @@ async function setParam(ppro, { sequence: name = null, clip, component, param: p
   return { clip, param: fresh.displayName, value: await paramValue(fresh), keyframes_ticks: keyframes };
 }
 
-/* add_transition: a video transition (match name from list_effects) on each clip's start or end. */
-async function addTransition(ppro, { sequence: name = null, clips, transition, duration_ticks: duration = null, at_start: atStart = false }) {
-  const { project, sequence } = await projectAndSequenceNamed(ppro, name);
-  const staged = [];
-  for (const id of clips) {
-    const f = await findClip(ppro, sequence, id);
-    if (f.kind !== "video") throw new Error(`${id}: transitions go on video clips only.`);
-    staged.push({ f, transition: await ppro.TransitionFactory.createVideoTransition(transition) });
-  }
-  runTransaction(project, `CutDeck: add ${transition}`, (compound) => {
-    for (const s of staged) {
-      const options = new ppro.AddTransitionOptions();
-      options.setApplyToStart(!!atStart);
-      if (duration !== null) options.setDuration(tick(ppro, duration));
-      if (!compound.addAction(s.f.item.createAddVideoTransitionAction(s.transition, options))) throw new Error(`addAction(transition on ${s.f.id}) returned false`);
-    }
-  });
-  return { name: sequence.name, transition, clips: staged.map((s) => s.f.id) };
-}
-
-/* set_track_mute: mute or unmute track V<n>/A<n>. Each call is its own History entry
-   ("Disable/Enable Track Output", PREMIERE_FACTS "Measuring a Graphic's text box ... setMute"). */
-async function setTrackMute(ppro, { sequence: name = null, track: id, muted }) {
-  const { sequence } = await projectAndSequenceNamed(ppro, name);
-  const m = /^([VA])(\d+)$/.exec(String(id));
-  if (!m) throw new Error(`"${id}" is not a track like V1 or A2.`);
-  const kind = m[1] === "V" ? "video" : "audio";
-  const index = Number(m[2]) - 1;
-  if (index < 0 || index >= await trackCount(sequence, kind)) throw new Error(`The sequence has no track ${id}.`);
-  const tr = await track(sequence, kind, index);
-  const set = await tr.setMute(!!muted);
-  return { name: sequence.name, track: id, set, muted: await tr.isMuted() };
-}
-
 /* remove_markers: remove every sequence marker that starts at one of `starts_ticks`. */
 async function removeMarkers(ppro, { sequence: name = null, starts_ticks: starts }) {
   const { project, sequence } = await projectAndSequenceNamed(ppro, name);
@@ -756,7 +698,6 @@ function controlHandlers(ppro) {
     set_in_out: (args) => setInOut(ppro, args),
     make_subsequence: (args) => makeSubsequence(ppro, args),
     remove_piece: (args) => removePiece(ppro, args),
-    remove_style_bin: (args) => removeStyleBin(ppro, args),
     select_clips: (args) => selectClips(ppro, args),
     edit_clips: (args) => editClips(ppro, args),
     place_media: (args) => placeMedia(ppro, args),
@@ -764,8 +705,6 @@ function controlHandlers(ppro) {
     list_effects: () => listEffects(ppro),
     add_effect: (args) => addEffect(ppro, args),
     set_param: (args) => setParam(ppro, args),
-    add_transition: (args) => addTransition(ppro, args),
-    set_track_mute: (args) => setTrackMute(ppro, args),
     remove_markers: (args) => removeMarkers(ppro, args),
     import_files: (args) => importFiles(ppro, args),
     import_sequences: (args) => importSequences(ppro, args),

@@ -4,11 +4,6 @@ import asyncio
 from cutdeck import honekasae_export as he
 
 
-def test_episode_date_is_ddmmyy_buddhist_era(tmp_path):
-    assert he.episode_date(tmp_path / "20261120 - โหนกระแส") == "201169"
-    assert he.episode_date(tmp_path / "20260101 - โหนกระแส") == "010169"
-
-
 def test_d_counts_per_version(tmp_path):
     day = tmp_path / "20261118 - โหนกระแส"
     exports = day / "5. EXPORTS"

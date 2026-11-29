@@ -25,12 +25,11 @@ anything:
     far back* the retake reaches, over the window of segments preceding the
     marker.
 
-``llm_fn`` is injected exactly like ``reconcile.py``/``llm_reconcile.py``:
+``llm_fn`` is injected:
 ``label_takes`` calls it with a plain structured candidate list (no
 timestamps) and expects a parsed ``[{"id": int, "action": "keep"|"cut",
 "reason": str}, ...]`` list back. Building an actual prompt and calling a
-real model (Ollama, Anthropic, whatever) is a separate adapter — the same
-split ``llm_reconcile.py`` uses for the reconciler — and isn't built here:
+real model (Ollama, Anthropic, whatever) is a separate adapter and isn't built here:
 no eval baseline exists yet to gate it on (``cut.takes_llm_enabled`` stays
 ``false``), same discipline as every other new CutDeck behaviour in this
 handoff. See docs/ENGINES.md's 2026-07-16 LLM-reconciler note before wiring one:

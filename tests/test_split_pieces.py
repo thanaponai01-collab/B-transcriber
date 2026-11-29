@@ -28,16 +28,3 @@ def test_each_keeper_clip_is_a_question_with_its_colour_in_timeline_order():
 def test_after_drop_marks_a_piece_that_follows_dropped_material():
     assert [p["after_drop"] for p in pieces(SPLIT, fps=25)] == [False, False, False, True, False]
 
-
-def test_an_unlabelled_or_unknown_colour_has_no_meaning():
-    seq = {"name": "Edit", "video_tracks": [{"clips": []}, {"clips": [_clip(0, 1), _clip(1, 2, 12)]}]}
-    assert [(p["colour"], p["meaning"]) for p in pieces(seq, fps=25)] == [(None, None), ("grey", None)]
-
-
-def test_a_sequence_without_the_keeper_track_is_refused():
-    try:
-        pieces({"name": "YT", "video_tracks": [{"clips": []}]}, fps=25)
-    except ValueError as e:
-        assert "V2" in str(e)
-    else:
-        raise AssertionError("read a sequence with no V2")

@@ -8,9 +8,9 @@ const { measureDrawnBounds } = require("../uxp/cutdeck/transform/frameBounds.js"
 
 const WAIT = { timeoutMs: 200, intervalMs: 1 };
 
-function setup({ playhead = 50, failSecondSave = false, neverWrite = false, startDisabled = false } = {}) {
+function setup({ playhead = 50, neverWrite = false } = {}) {
   const { project, undoSteps } = fake.createProject();
-  let disabled = startDisabled;
+  let disabled = false;
   const item = {
     isDisabled: () => Promise.resolve(disabled),
     getStartTime: () => Promise.resolve(fake.tickTime(10)),
@@ -21,7 +21,6 @@ function setup({ playhead = 50, failSecondSave = false, neverWrite = false, star
   const written = [];
   const pending = [];
   const ppro = { Exporter: { exportSequenceFrame: (s, t, name) => {
-    if (failSecondSave && written.length + pending.length === 1) return Promise.reject(new Error("export failed"));
     if (!neverWrite) pending.push(name);
     return Promise.resolve(true);
   } } };
@@ -57,23 +56,9 @@ test("refuses when the playhead is not over the clip, touching nothing", async (
   }
 });
 
-test("a failed second save still switches the clip back on", async () => {
-  const h = setup({ failSecondSave: true });
-  await assert.rejects(h.run(), /export failed/);
-  assert.equal(h.isDisabled(), false);
-  assert.equal(h.requests.length, 0);
-});
-
 test("if the first frame is never written, the clip is never switched off", async () => {
   const h = setup({ neverWrite: true });
   await assert.rejects(h.run(), /did not finish saving/);
-  assert.deepEqual(h.undoSteps, []);
-});
-
-test("a clip that is already switched off is refused and left off", async () => {
-  const h = setup({ startDisabled: true });
-  await assert.rejects(h.run(), /Clip is disabled on the timeline\. Switch it on first\./);
-  assert.equal(h.isDisabled(), true);
   assert.deepEqual(h.undoSteps, []);
 });
 

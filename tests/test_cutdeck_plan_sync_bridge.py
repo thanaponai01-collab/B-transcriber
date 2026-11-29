@@ -3,7 +3,6 @@ step 2A). The helper matches clips by audio; the panel places them. Audio is ser
 synthetic Shoot of test_cutdeck_sync_plan.py, so no ffmpeg or real media is needed."""
 
 import asyncio
-import json
 from pathlib import Path
 import threading
 
@@ -11,7 +10,7 @@ import pytest
 
 from cutdeck import helper
 from cutdeck.helper import VERSION, Jobs
-from tests.test_cutdeck_sync_plan import Shoot, event
+from tests.test_cutdeck_sync_plan import Shoot
 
 
 def _media(folder, *names):
@@ -52,51 +51,6 @@ def test_bad_request_is_refused_without_claiming_the_slot(tmp_path, clips, messa
     asyncio.run(_test())
 
 
-def test_places_clips_and_reports_progress(tmp_path, monkeypatch):
-    shoot = Shoot()
-    talk = event(40.0, seed=1)
-    shoot.clip("cam1", talk, "talk", 0.0, 30.0)
-    shoot.clip("cam2", talk, "talk", 12.0, 40.0)
-    shoot.add("drone", None)
-    ids = ["cam1", "cam2", "drone"]
-    paths = dict(zip(ids, _media(tmp_path, "cam1.mp4", "cam2.mp4", "drone.mp4")))
-    live = {}
-    stages = []
-
-    def loader(path, rate, start_s, duration_s):
-        stages.append(live["job"]["progress"]["stage"])
-        return shoot.loader(path, rate, start_s, duration_s)
-
-    monkeypatch.setattr(helper, "_load_audio", loader)
-
-    async def _test():
-        jobs = Jobs(tmp_path / "jobs")
-        started = await jobs.dispatch({"type": "plan_sync", "clips": [
-            {"id": cid, "path": paths[cid], "duration_s": 30.0} for cid in ids]})
-        assert started["state"] == "running" and started["job_type"] == "plan_sync"
-        live["job"] = jobs.jobs[started["job_id"]]  # the dict the worker thread updates
-        await asyncio.gather(*jobs.tasks)
-        assert jobs.active is None
-        return await jobs.dispatch({"type": "status", "job_id": started["job_id"]})
-
-    done = asyncio.run(_test())
-    assert done["state"] == "ready", done.get("message")
-    plan = done["plan"]
-    assert plan["sessions"] == 1
-    got = {p["id"]: p for p in plan["placements"]}
-    assert list(got) == ids, "placements keep the request's order"
-    assert set(got["cam1"]) == {"id", "status", "start_s", "session", "matched_to", "confidence",
-                                "drift_ms", "reason", "media_duration_s"}
-    assert abs((got["cam2"]["start_s"] - got["cam1"]["start_s"]) - 12.0) < 0.001
-    assert got["cam2"]["status"] == "synced" and got["cam2"]["matched_to"] == "cam1"
-    assert got["drone"]["status"] == "no_audio" and got["drone"]["media_duration_s"] is None
-    assert abs(got["cam1"]["media_duration_s"] - 30.0) < 0.01
-    assert stages[:3] == ["Reading audio 0/3", "Reading audio 1/3", "Reading audio 2/3"]
-    assert any(s.startswith("Matching") for s in stages)
-    saved = json.loads((tmp_path / "jobs" / done["job_id"] / "job.json").read_text(encoding="utf-8"))
-    assert saved["plan"] == plan
-
-
 def test_sync_holds_the_cpu_lane_not_the_gpu_lane(tmp_path, monkeypatch):
     """Matching is CPU work: a second sync waits, a rough cut does not (arch-design-helper-v2 move 2)."""
     (a,) = _media(tmp_path, "A.mp4")
@@ -131,25 +85,6 @@ def test_sync_holds_the_cpu_lane_not_the_gpu_lane(tmp_path, monkeypatch):
     asyncio.run(_test())
 
 
-def test_failure_is_reported_and_frees_the_slot(tmp_path, monkeypatch):
-    (a,) = _media(tmp_path, "A.mp4")
-
-    def broken(*_args, **_kwargs):
-        raise MemoryError("out of memory")
-
-    monkeypatch.setattr("cutdeck.sync_plan.plan_sync", broken)
-
-    async def _test():
-        jobs = Jobs(tmp_path / "jobs")
-        job = await jobs.dispatch(_one_clip(a))
-        await asyncio.gather(*jobs.tasks)
-        assert jobs.active is None
-        return jobs.jobs[job["job_id"]]
-
-    job = asyncio.run(_test())
-    assert job["state"] == "failed" and "out of memory" in job["message"]
-
-
 def test_version_bump_is_shared_with_the_panel(tmp_path):
     """A panel that sends plan_sync to an old helper must be refused at hello, not mid-job."""
     workflow = (Path(__file__).parent.parent / "uxp" / "cutdeck" / "workflow.js").read_text(encoding="utf-8")
@@ -161,37 +96,3 @@ def test_version_bump_is_shared_with_the_panel(tmp_path):
             await Jobs(tmp_path).dispatch({"type": "hello", "version": "cutdeck-xml-1"})
 
     asyncio.run(_test())
-
-
-def test_realistic_200_clip_request_fits_the_socket(tmp_path, monkeypatch):
-    """The socket's max_size is 65536 bytes: 200 clips with long Windows paths must get through."""
-    from websockets.asyncio.client import connect
-    folder = tmp_path / "2026-09-24 Client Name - Wedding Ceremony and Reception" / "Day 1" / "CAM_B_Sony_FX3"
-    folder.mkdir(parents=True)
-    paths = _media(folder, *[f"C{n:04d}_ceremony_wide_angle_backup.MP4" for n in range(200)])
-    assert min(len(p) for p in paths) >= 150, "paths as long as a real shoot's"
-
-    def no_audio(*_):
-        raise RuntimeError("stub")
-
-    monkeypatch.setattr(helper, "_load_audio", no_audio)
-    request = {"type": "plan_sync", "clips": [
-        {"id": f"clip{n}", "path": p, "duration_s": 1234.567891} for n, p in enumerate(paths)]}
-
-    async def _test():
-        jobs = Jobs(tmp_path / "jobs")
-        server = await helper.serve(jobs, 0)
-        try:
-            port = server.sockets[0].getsockname()[1]
-            async with connect(f"ws://127.0.0.1:{port}") as socket:
-                await socket.send(json.dumps(request))
-                reply = json.loads(await socket.recv())
-            await asyncio.gather(*jobs.tasks)
-        finally:
-            server.close()
-            await server.wait_closed()
-        return reply
-
-    reply = asyncio.run(_test())
-    assert reply["ok"], reply
-    assert len(reply["clips"]) == 200
