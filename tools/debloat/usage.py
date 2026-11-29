@@ -29,7 +29,7 @@ def tracked():
 
 def transcripts(since):
     for d in PROJECTS.glob("*" + re.sub(r"[^A-Za-z0-9]", "-", MAIN.name) + "*"):
-        for f in d.glob("*.jsonl"):
+        for f in d.rglob("*.jsonl"):  # sessions and their subagents/
             if dt.datetime.fromtimestamp(f.stat().st_mtime) >= since:
                 yield f
 
