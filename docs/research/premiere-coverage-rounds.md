@@ -161,3 +161,28 @@ second's head single-sided must both land (pass), not one shared transition or o
 | Three clips cut at 2 s and 4 s, 0.5 s each end, tails first and heads first | PASS both orders. Four transitions each on its own clip; frames inside the new ones change; one Undo clean. |
 
 Replay `transitions-single-sided` PASS 3/3 relying on the default, then 5 cases recorded.
+
+## Round 10 (command): a read-back for timecode rows (Duration)
+
+Written 2026-11-30 before running. Windows OCR drops every `dd:dd:dd:dd` string (round 8), so read the
+digits from pixels: `add_transition` (UXP, no input) puts a Cross Dissolve of a known N frames at the
+3 s cut of `fixture simple`; selecting it shows `00:00:SS:FF` beside Duration. Templates come from
+N = 10-29 (every digit in the units slot); the held-out set N = 1, 5, 31, 47, 58, 73, 89 checks them.
+
+| Probe | Expect | Pass line | Wrong if |
+| --- | --- | --- | --- |
+| H harvest | the blue run right of `Duration` has the same width for every N (fixed-width digits) | slot positions agree across samples | widths differ (proportional digits: slots must be found per image) |
+| R read held-out | the reader returns each held-out N's timecode | 7/7 exact | any wrong digit |
+| W write: `set_transition_setting` V1 3 s "Duration" "00:00:00:20" on a 10-frame Cross Dissolve | save: the transition is 20 frames (start/end move); Undo empty | one transition's times change | a clip changes, or the read-back disagrees with the save |
+
+### Round 10 results (live 2026-11-30, run 20261130-020130-round10-duration, input queue)
+
+| Probe | Result |
+| --- | --- |
+| H harvest | PASS. 27 strips; every one's timecode starts at the same column, and digits are fixed-width (6 px digits, 3 px colons). The first attempt stopped: OCR read "Center at Cut" as "Centerat Cut", so dropdown names are now compared without spaces. |
+| R held-out | PASS 7/7 exact. Worst in-class distance 12.7k; the nearest two digits are 170k apart; the reader refuses above 4x the worst. |
+| W write | PASS. Video 10 -> 20 frames, centred; audio 2 -> 10 frames. Only the transition's times change; Undo empty; 5.0-6.9 s. |
+| Replay | `effect-controls-ui-duration` PASS 2/2 after recording; `effect-controls-ui` 3/3 and `-audio` 3/3 still PASS. Planted break (21 frames asked, golden 20): CHANGED. |
+
+Next round faster: the replay still stops on a command error (the next open item), and each UI
+family waits for its own idle window; one window could carry all three families.

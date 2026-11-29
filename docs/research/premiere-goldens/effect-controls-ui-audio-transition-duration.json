@@ -1,0 +1,120 @@
+{
+ "command": "cutdeck:set_transition_setting",
+ "family": "effect-controls-ui-duration",
+ "drive": {
+  "command": "set_transition_setting",
+  "args": {
+   "sequence": "fixture simple",
+   "track": "A1",
+   "at_ticks": "762048000000",
+   "setting": "Duration",
+   "value": "00:00:00:10"
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "762048000000"
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Add Edit",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Apply Audio Transition",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "track",
+   "sequence": "fixture simple",
+   "track": "A1",
+   "start": null,
+   "end": null,
+   "fields": [
+    "transitions"
+   ],
+   "before": {
+    "transitions": [
+     {
+      "name": "Constant Power",
+      "match_name": "Constant Power",
+      "start": 2.966666666666667,
+      "end": 3.033333333333333,
+      "cut_at": 0.03333333333333333,
+      "outgoing": true,
+      "incoming": true,
+      "settings": {
+       "AudioChannelLayout": "[{\"channellabel\":100},{\"channellabel\":101}]"
+      }
+     }
+    ]
+   },
+   "after": {
+    "transitions": [
+     {
+      "name": "Constant Power",
+      "match_name": "Constant Power",
+      "start": 2.8333333333333335,
+      "end": 3.1666666666666665,
+      "cut_at": 0.16666666666666666,
+      "outgoing": true,
+      "incoming": true,
+      "settings": {
+       "AudioChannelLayout": "[{\"channellabel\":100},{\"channellabel\":101}]"
+      }
+     }
+    ]
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "seconds": 6.911,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T02:08:28",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\effect-controls-ui-audio-transition-duration\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\effect-controls-ui-audio-transition-duration\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\effect-controls-ui-audio-transition-duration\\undo.prproj",
+  "sha256": {
+   "before": "74ed126abae3bf7105178d1cd4b9256ea3595d2718b23c3ac461e15830cedff6",
+   "after": "40cef6df1f7430d8b983ef74adead05f8a4ab9913e8ce2f06696553d0898b9d6",
+   "undo": "9183d1d8ca7b7a69a6e3726aa97759fa540fb161789cd3bd4df690a00447cd6e"
+  },
+  "bytes": {
+   "before": 19935,
+   "after": 19957,
+   "undo": 19957
+  }
+ }
+}
