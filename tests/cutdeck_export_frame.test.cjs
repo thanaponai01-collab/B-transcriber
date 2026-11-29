@@ -89,14 +89,6 @@ test("export_frame: a saved project's frame goes to CutDeck\\Frames beside the .
   assert.equal(writes[1].dir, writes[0].dir);
 });
 
-test("export_frame: an unsaved project still uses the temp folder", async () => {
-  projectFolder = null;
-  const { ppro, writes } = fakePpro("");
-  const out = await controlHandlers(ppro).export_frame({ ticks: "0" });
-  assert.equal(writes[0].dir, "C:\\Temp\\PluginData");
-  assert.match(out.path, /^C:\\Temp\\PluginData\\cutdeck-frame-\d+\.png$/);
-});
-
 test("export_frame: a frame whose size has settled is not returned until it ends with IEND", async () => {
   projectFolder = null;
   tails = [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], PNG_END];

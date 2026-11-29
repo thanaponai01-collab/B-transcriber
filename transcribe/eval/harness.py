@@ -149,6 +149,7 @@ def run_harness(
     experiment: bool = False,
     establish_baseline: bool = False,
     robustness: bool = False,
+    dump_dir: Path | None = None,
 ) -> HarnessResult | None:
     """
     Run the golden set through the pipeline and compute aggregate metrics.
@@ -161,7 +162,7 @@ def run_harness(
         establish_baseline: Explicit production re-evaluation to seed per-clip
                             evidence, skipping historical comparisons but not
                             structural checks. Incompatible with experiments.
-        experiment: True for an A/B probe (e.g. `--engine-b X`, `--llm-enabled`).
+        experiment: True for an A/B probe (e.g. `--engine-b X`, `--self-ensemble`).
                     The run is still gated against the production baseline, but
                     its eval_run row is marked is_experiment=1 so it can never
                     BECOME the baseline a later production run is compared to.
@@ -254,6 +255,12 @@ def run_harness(
                     total_audio_s += _audio_duration_s(audio_path)
             else:
                 total_audio_s += _audio_duration_s(audio_path)
+            if dump_dir is not None:
+                dump_dir.mkdir(parents=True, exist_ok=True)
+                (dump_dir / f"{audio_path.stem}.json").write_text(
+                    json.dumps({"tokens": [{k: t.get(k) for k in ("text", "start_ms", "end_ms", "script")}
+                                           for t in hyp_tokens]}, ensure_ascii=False, indent=1),
+                    encoding="utf-8")
             m = compute_metrics(ref_tokens, hyp_tokens, config=config, boundary_tol_ms=tol)
             if _cue_excluded(gold_path, config):
                 m = dataclasses.replace(m, ref_cues=0, hyp_cues=0, matched_cues=0, cue_boundary_error_rate=0.0)
@@ -425,11 +432,11 @@ if __name__ == "__main__":
     parser.add_argument("--config", default="config.yaml")
     parser.add_argument("--db", default=None,
                         help="Eval database; default is store.path from config.yaml")
+    parser.add_argument("--dump-hyp", default=None, metavar="DIR",
+                        help="Write each clip's output cues to DIR/<clip>.json "
+                             "(for `python -m transcribe.eval.errors`)")
     parser.add_argument("--engine-b", help="Override engine_b for a one-command A/B "
-                        "comparison, e.g. --engine-b whisper_multi (4.2)")
-    parser.add_argument("--llm-enabled", action="store_true",
-                        help="Turn on the local-Ollama LLM reconciler tiebreak for this "
-                        "run, for an A/B comparison against the script fallback (Phase 3)")
+                        "comparison, e.g. --engine-b faster_whisper (4.2)")
     parser.add_argument("--self-ensemble", action="store_true",
                         help="Turn on the N-best self-ensemble (HANDOFF_ONE_ENGINE §6, "
                         "Phase D): pseudo-Engine-B is a second decode pass through "
@@ -459,14 +466,14 @@ if __name__ == "__main__":
     parser.add_argument("--experiment", action="store_true",
                         help="Mark this run as an A/B experiment: gated against the "
                         "production baseline but never recorded AS a baseline. Implied "
-                        "by --engine-b / --llm-enabled / --self-ensemble (those override "
+                        "by --engine-b / --self-ensemble (those override "
                         "config.yaml, so their runs don't describe the production config).")
     args = parser.parse_args()
 
     cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     self_ensemble = bool(args.self_ensemble or args.self_ensemble_temp_b is not None
                           or args.self_ensemble_beam_b is not None)
-    experiment = bool(args.experiment or args.engine_b or args.llm_enabled or self_ensemble or args.set)
+    experiment = bool(args.experiment or args.engine_b or self_ensemble or args.set)
     for override in args.set:
         dotted, _, raw = override.partition("=")
         *parents, leaf = dotted.split(".")
@@ -477,8 +484,6 @@ if __name__ == "__main__":
         print(f"[harness] override {dotted} = {node[leaf]!r}")
     if args.engine_b:
         cfg["engine_b"] = args.engine_b
-    if args.llm_enabled:
-        cfg.setdefault("reconciler", {})["llm_enabled"] = True
     if self_ensemble:
         se_cfg = cfg.setdefault("self_ensemble", {})
         se_cfg["enabled"] = True
@@ -491,7 +496,8 @@ if __name__ == "__main__":
         print("[harness] experiment run - result will not become the regression baseline")
     import sys
     result = run_harness(cfg, Path(args.db) if args.db else store.resolve_db_path(cfg), experiment=experiment,
-                         establish_baseline=args.establish_baseline, robustness=args.robustness)
+                         establish_baseline=args.establish_baseline, robustness=args.robustness,
+                         dump_dir=Path(args.dump_hyp) if args.dump_hyp else None)
     if result is not None and result.status == "unresolved":
         sys.exit(2)
     if result is None or not result.passed:

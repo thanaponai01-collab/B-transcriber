@@ -1,17 +1,4 @@
 {
   "version": "0.0.1",
-  "configurations": [
-    {
-      "name": "editor",
-      "runtimeExecutable": ".venv/Scripts/python.exe",
-      "runtimeArgs": ["-m", "uvicorn", "transcribe.editor.server:app", "--host", "127.0.0.1", "--port", "8000"],
-      "port": 8000
-    },
-    {
-      "name": "subtitle_desk",
-      "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "subtitle_desk.server", "--port", "8010"],
-      "port": 8010
-    }
-  ]
+  "configurations": []
 }

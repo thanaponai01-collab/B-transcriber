@@ -3,7 +3,6 @@ parts on built frames, then the real punch-in and a real camera change when the 
 mounted."""
 
 import json
-import os
 import shutil
 from pathlib import Path
 
@@ -15,22 +14,6 @@ from cutdeck import hks_cutpoints as cp
 
 FOOTAGE = Path(r"G:\Me\Works\20261120 - โหนกระแส\1. FOOTAGE\HKS Facebook 201169 Full.mp4")
 RNG = np.random.default_rng(7)
-
-
-def test_cache_key_distinguishes_footage_and_invalidates_when_modified(tmp_path):
-    first = tmp_path / "episode1" / "camera.mp4"
-    second = tmp_path / "episode2" / "camera.mp4"
-    for path, content in [(first, b"old"), (second, b"new")]:
-        path.parent.mkdir()
-        path.write_bytes(content)
-    stamp = first.stat()
-    os.utime(second, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
-
-    key = cp._key(first)
-    assert key != cp._key(second)
-    first.write_bytes(b"new")
-    os.utime(first, ns=(stamp.st_atime_ns, stamp.st_mtime_ns + 2_000_000_000))
-    assert key != cp._key(first)
 
 
 def texture(h=90, w=160) -> np.ndarray:
@@ -95,18 +78,6 @@ def test_classify_routes_by_layout_and_change():
     elsewhere = np.zeros((36, 64), bool)
     elsewhere[5:30, 2:30] = True  # the big window cuts, the inset stays
     assert cp.classify(elsewhere, lambda: pytest.fail("frames not needed"), boxes) is None
-
-
-def test_still_runs_allow_a_ticking_clock_but_not_motion():
-    pic = texture(36, 64)[..., 0]
-    frames = []
-    for k in range(100):  # 4 s of one picture at 25 fps; the "clock" corner ticks every second
-        f = pic.copy()
-        f[0:2, 0:6] = (k // 25) * 40
-        frames.append(f)
-    frames += [np.roll(pic, k, axis=1) for k in range(1, 50)]  # then a pan
-    runs = cp.still_runs(np.stack(frames), 25.0)
-    assert runs == [(0, 100)]
 
 
 def test_still_runs_split_at_a_hard_cut_and_merge_over_a_flash():

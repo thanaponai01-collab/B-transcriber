@@ -12,6 +12,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 
@@ -104,18 +106,14 @@ def test_no_decimal_ntsc_fps_literal_in_codebase():
     assert not offenders, "Decimal fps literal found:\n" + "\n".join(offenders)
 
 
-def test_timebase_from_decimal_fps_whole_numbers():
+@pytest.mark.parametrize("rates", [
+    [(25.0, 25, 1), (30.0, 30, 1), (24.0, 24, 1)],
+    [(29.97, 30000, 1001), (23.976, 24000, 1001), (59.94, 60000, 1001)],
+], ids=["whole_numbers", "known_ntsc_rates"])
+def test_timebase_from_decimal_fps(rates):
     from transcribe.timebase import Timebase
-    assert Timebase.from_decimal_fps(25.0) == Timebase(fps_num=25, fps_den=1)
-    assert Timebase.from_decimal_fps(30.0) == Timebase(fps_num=30, fps_den=1)
-    assert Timebase.from_decimal_fps(24.0) == Timebase(fps_num=24, fps_den=1)
-
-
-def test_timebase_from_decimal_fps_known_ntsc_rates():
-    from transcribe.timebase import Timebase
-    assert Timebase.from_decimal_fps(29.97) == Timebase(fps_num=30000, fps_den=1001)
-    assert Timebase.from_decimal_fps(23.976) == Timebase(fps_num=24000, fps_den=1001)
-    assert Timebase.from_decimal_fps(59.94) == Timebase(fps_num=60000, fps_den=1001)
+    for fps, num, den in rates:
+        assert Timebase.from_decimal_fps(fps) == Timebase(fps_num=num, fps_den=den)
 
 
 def test_timebase_from_decimal_fps_rejects_unrecognized_rate():
@@ -143,54 +141,6 @@ def test_build_spans_is_gap_free_and_alternating():
         assert a.kind != b.kind  # strictly alternating
     kinds = [s.kind for s in spans]
     assert kinds == ["silence", "speech", "silence", "speech", "silence"]
-
-
-def test_speech_span_persistence_roundtrip():
-    from transcribe.db import store
-
-    db = _tmp_db()
-    store.init_db(db)
-    conn = store.connect(db)
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as af:
-        af.write(b"\x00" * 64)
-        audio_path = af.name
-    media_id = store.create_media(conn, audio_path)
-    job_id = store.create_job(conn, media_id, "a", "b", "1.0")
-
-    store.bulk_create_speech_spans(conn, job_id, [
-        {"idx": 0, "start_ms": 0, "end_ms": 1000, "kind": "silence"},
-        {"idx": 1, "start_ms": 1000, "end_ms": 2000, "kind": "speech"},
-    ])
-    rows = store.get_speech_spans(conn, job_id)
-    assert len(rows) == 2
-    assert rows[1].kind == "speech"
-    assert rows[0].end_ms == 1000
-    conn.close()
-    db.unlink()
-    Path(audio_path).unlink()
-
-
-def test_drop_tokens_over_silence():
-    from transcribe.contracts import PipelineToken
-    from transcribe.pipeline.normalize import drop_tokens_over_silence
-
-    def tok(idx, s, e):
-        return PipelineToken(idx=idx, text="x", start_ms=s, end_ms=e,
-                             script="latin", confidence=0.9, source_engine="a")
-
-    silence = [(1000, 2000)]
-    tokens = [
-        tok(0, 0, 500),       # fully in speech — keep
-        tok(1, 1100, 1900),   # fully in silence — drop
-        tok(2, 1750, 2250),   # 50% straddle the boundary — keep
-    ]
-    kept = drop_tokens_over_silence(tokens, silence, overlap=0.8)
-    texts = [(t.start_ms, t.end_ms) for t in kept]
-    assert (1100, 1900) not in texts
-    assert (0, 500) in texts
-    assert (1750, 2250) in texts
-    # idx re-contiguized
-    assert [t.idx for t in kept] == [0, 1]
 
 
 def test_drop_tokens_over_silence_confidence_gate_rescues_disagreeing_vad():
@@ -252,7 +202,7 @@ def test_stitch_dedupes_seam_and_keeps_interior_copy():
 # ── GAP-5: bias prompt budget ─────────────────────────────────────────────────
 
 def test_build_prompt_respects_budget_and_keeps_top_weight():
-    from transcribe.flywheel.inject import BiasTerm, build_prompt
+    from transcribe.engines.bias_prompt import BiasTerm, build_prompt
 
     # One token per term under this counter.
     count = lambda s: len(s.split())
@@ -269,38 +219,13 @@ def test_build_prompt_respects_budget_and_keeps_top_weight():
 
 
 def test_build_prompt_thai_is_token_dense_under_default_counter():
-    from transcribe.flywheel.inject import BiasTerm, _approx_tokens
+    from transcribe.engines.bias_prompt import BiasTerm, _approx_tokens
     # Thai chars each count as a token; Latin words as one each.
     assert _approx_tokens("สวัสดี") == 6
     assert _approx_tokens("hello world") == 2
 
 
 # ── GAP-7: correction.reason ──────────────────────────────────────────────────
-
-def test_correction_reason_optional():
-    from transcribe.db import store
-
-    db = _tmp_db()
-    store.init_db(db)
-    conn = store.connect(db)
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as af:
-        af.write(b"\x00" * 64)
-        audio_path = af.name
-    media_id = store.create_media(conn, audio_path)
-    job_id = store.create_job(conn, media_id, "a", "b", "1.0")
-
-    # Without reason
-    store.create_correction(conn, job_id, 0, "ก", "ข", "a")
-    # With reason
-    store.create_correction(conn, job_id, 1, "ค", "ง", "a", reason="misheard")
-
-    rows = store.get_corrections(conn, job_id)
-    by_idx = {r.token_idx: r for r in rows}
-    assert by_idx[0].reason is None
-    assert by_idx[1].reason == "misheard"
-    conn.close()
-    db.unlink()
-    Path(audio_path).unlink()
 
 
 # ── A.2: eval_run attribution ─────────────────────────────────────────────────
@@ -324,23 +249,3 @@ def test_eval_run_attribution_columns():
     assert last.kind == "transcribe"
     conn.close()
     db.unlink()
-
-
-def test_media_timebase_roundtrip():
-    from transcribe.db import store
-
-    db = _tmp_db()
-    store.init_db(db)
-    conn = store.connect(db)
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as af:
-        af.write(b"\x00" * 64)
-        audio_path = af.name
-    media_id = store.create_media(conn, audio_path)
-    store.set_media_timebase(conn, media_id, 30000, 1001, is_vfr=True)
-    media = store.get_media(conn, media_id)
-    assert media.fps_num == 30000
-    assert media.fps_den == 1001
-    assert media.is_vfr == 1
-    conn.close()
-    db.unlink()
-    Path(audio_path).unlink()

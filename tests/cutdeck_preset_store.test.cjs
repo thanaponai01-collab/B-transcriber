@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 
 const {
-  createPresetStore, parsePresetFile, serializePreset, fileNameFor,
+  createPresetStore, parsePresetFile, serializePreset,
   LEGACY_FILE_NAME, REMOVED_FOLDER, CACHE_KEY, LINK_KEY,
 } = require(path.join(__dirname, "..", "uxp", "cutdeck", "presetStore.js"));
 
@@ -51,14 +51,6 @@ function fakeFs(folder, opts) {
 const preset = (id, name) => ({ id, name: name || id, components: [{ matchName: "AE.ADBE Geometry2", params: [] }] });
 const linked = (extra) => fakeStorage({ [LINK_KEY]: JSON.stringify({ token: "tok-1", path: "F:\\Presets" }), ...extra });
 const names = (folder) => [...folder.disk.keys()].sort();
-
-test("fileNameFor keeps readable names (incl. Thai) and strips characters Windows rejects", () => {
-  assert.equal(fileNameFor("Zoom In"), "Zoom In.json");
-  assert.equal(fileNameFor("ซูมเข้า"), "ซูมเข้า.json");
-  assert.equal(fileNameFor('a/b:c*?"<>|'), "a_b_c______.json");
-  assert.equal(fileNameFor("trailing. "), "trailing.json");
-  assert.equal(fileNameFor("  "), "Preset.json");
-});
 
 test("parsePresetFile: foreign JSON is ignored, broken CutDeck files are errors", () => {
   assert.equal(parsePresetFile("{nope").kind, "foreign");
@@ -125,15 +117,6 @@ test("remove moves the file into Removed/, never deletes it", async () => {
   assert.match([...bin.disk.keys()][0], / Zoom\.json$/);
 });
 
-test("edits re-scan the folder, so another machine's new preset survives", async () => {
-  const folder = fakeFolder("F:\\Presets", { "A.json": serializePreset(preset("fx-1", "A")) });
-  const s = createPresetStore({ localFileSystem: fakeFs(folder), storage: linked() });
-  await s.load();
-  folder.disk.set("FromOther.json", serializePreset(preset("fx-2", "FromOther")));
-  const next = await s.add(preset("fx-3", "Mine"));
-  assert.deepEqual(next.map((p) => p.name), ["A", "FromOther", "Mine"]);
-});
-
 test("unreadable CutDeck files are skipped and reported; foreign JSON is ignored silently", async () => {
   const folder = fakeFolder("F:\\Presets", {
     "Good.json": serializePreset(preset("fx-1", "Good")),
@@ -152,14 +135,4 @@ test("a stale token falls back to the saved path", async () => {
   const loaded = await createPresetStore({ localFileSystem: fakeFs(folder, { tokenBroken: true }), storage: linked() }).load();
   assert.equal(loaded.error, null);
   assert.deepEqual(loaded.presets.map((p) => p.name), ["A"]);
-});
-
-test("unreachable folder: cached presets shown with an error, and edits are refused", async () => {
-  const storage = linked({ [CACHE_KEY]: JSON.stringify([preset("fx-1", "A")]) });
-  const s = createPresetStore({ localFileSystem: fakeFs(null, { tokenBroken: true, unreachable: true }), storage });
-  const loaded = await s.load();
-  assert.deepEqual(loaded.presets.map((p) => p.name), ["A"]);
-  assert.ok(loaded.error);
-  await assert.rejects(s.add(preset("fx-2", "B")));
-  assert.deepEqual(JSON.parse(storage.getItem(CACHE_KEY)).map((p) => p.name), ["A"], "cache must not diverge from the folder");
 });

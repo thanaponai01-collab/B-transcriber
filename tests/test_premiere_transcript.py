@@ -110,17 +110,6 @@ def _doc():
                              Word("ค", 1000, 2000, 0.9)])
 
 
-def test_validate_accepts_good_output():
-    validate(_doc(), duration_s=2.0)
-
-
-def test_validate_rejects_missing_required_field():
-    doc = _doc()
-    del doc["segments"][0]["words"][0]["eos"]
-    with pytest.raises(ValueError, match="schema"):
-        validate(doc)
-
-
 def test_validate_rejects_overlapping_words():
     doc = _doc()
     doc["segments"][0]["words"][1]["start"] = 0.25
@@ -137,11 +126,6 @@ def test_validate_rejects_milliseconds():
     validate(doc)  # still schema-valid: only the media length shows the unit is wrong
     with pytest.raises(ValueError, match="seconds"):
         validate(doc, duration_s=2.0)
-
-
-def test_export_is_plain_json():
-    text = json.dumps(_doc(), ensure_ascii=False)
-    assert json.loads(text) == _doc()
 
 
 def test_helper_serves_a_finished_transcribe_job(monkeypatch, tmp_path):

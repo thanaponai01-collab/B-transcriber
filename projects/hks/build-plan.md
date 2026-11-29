@@ -33,7 +33,7 @@ sequence**. ⚑ = needs a panel reload or the user's go-ahead.
    - head trim: `createSetInPointAction`
    - copying a sequence: `createCloneAction`
    - adding effects: `VideoFilterFactory` + `createAppendComponentAction`
-   - Motion writes (scale, position): the `set_transform_field` command
+   - Motion writes (scale, position): the `set_param` command (Motion component)
    - removing items of one media type, leaving a gap: `createRemoveItemsAction(sel, false, type)`
    - an adjustment layer: imported from a seed project (`Project.importFiles`); there is no
      create call

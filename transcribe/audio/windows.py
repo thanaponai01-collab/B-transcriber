@@ -42,8 +42,7 @@ class Window:
 class WindowPolicy:
     """How to turn audio into decodable windows.
 
-    Defaults are faster-whisper's production values. Qwen3-ASR's differ
-    deliberately.
+    Defaults are faster-whisper's production values.
 
     `merge_max_gap_s`: maximum reported inter-span gap to treat as an artifact
     of VAD padding and merge across. **`None` disables merging entirely**, which

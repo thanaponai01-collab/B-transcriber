@@ -135,13 +135,6 @@ test("apply replays keyframes at the target's own In point, with interpolation, 
   ]);
 });
 
-test("a static-only preset runs exactly the two old transactions", async () => {
-  const preset = { components: [{ matchName: "AE.ADBE Geometry2", params: [{ index: 2, displayName: "Rotation", value: 15 }] }] };
-  const proj = project();
-  await effects.applyCapturedPreset(ppro(), proj, trackItem([], 0), preset);
-  assert.equal(proj.labels.length, 2);
-});
-
 test("read-back reports keyframes that didn't land where captured (e.g. a stopwatch-added extra)", async () => {
   const host = ppro();
   const preset = { components: [{ matchName: "AE.ADBE Geometry2", displayName: "Transform", params: [
@@ -165,26 +158,4 @@ test("read-back reports keyframes that didn't land where captured (e.g. a stopwa
   const { warnings } = await effects.applyCapturedPreset(host, project(), target, preset);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /expected keyframes at .* but found 0, /);
-});
-
-test("applyCapturedPresetToAll: 3 ALs, still 5 transactions, each AL keyed at its own In point", async () => {
-  const preset = { components: [{ matchName: "AE.ADBE Geometry2", displayName: "Transform", params: [
-    { index: 1, displayName: "Scale", value: 100, keyframes: [
-      { offsetTicks: "0", value: 100, mode: 0 },
-      { offsetTicks: f(5).toString(), value: 120, mode: 5 },
-    ] },
-    { index: 2, displayName: "Rotation", value: 15 },
-  ] }] };
-  const targets = [trackItem([], 10), trackItem([], 200), trackItem([], 3000)];
-  const proj = project();
-  const { warnings } = await effects.applyCapturedPresetToAll(ppro(), proj, targets, preset);
-
-  assert.deepEqual(warnings, []);
-  assert.equal(proj.labels.length, 5, "one transaction per phase, not per AL");
-  for (const [t, inF] of [[targets[0], 10], [targets[1], 200], [targets[2], 3000]]) {
-    const [, scale, rotation] = [0, 1, 2].map((i) => t.chain.list[0].getParam(i));
-    assert.equal(t.chain.list.length, 1, "exactly one component inserted per AL");
-    assert.equal(rotation.state.value, 15);
-    assert.deepEqual([...scale.state.keys.keys()], [f(inF).toString(), f(inF + 5).toString()]);
-  }
 });

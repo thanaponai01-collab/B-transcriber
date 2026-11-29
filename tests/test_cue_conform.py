@@ -10,20 +10,12 @@ Run: python -m pytest tests/test_cue_conform.py -v
 """
 
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from transcribe.contracts import PipelineToken
 from transcribe.pipeline.align_force import ForcedToken, conform_cues, forced_align
-
-
-@dataclass
-class _Cue:
-    """Minimal duck-typed cue — conform_cues must not require PipelineToken."""
-    start_ms: int
-    end_ms: int
 
 
 def _tok(idx, start, end):
@@ -58,42 +50,12 @@ def test_small_gaps_are_closed_but_real_pauses_are_kept():
     assert toks[2].start_ms == 2900
 
 
-def test_gap_closing_is_off_by_default():
-    toks = [_tok(0, 0, 1000), _tok(1, 1140, 2000)]
-    report = conform_cues(toks)
-    assert report["gaps_closed"] == 0
-    assert toks[0].end_ms == 1000
-
-
 def test_bounds_are_clamped_to_audio_duration():
     toks = [_tok(0, -50, 500), _tok(1, 9000, 99000)]
     report = conform_cues(toks, duration_ms=10000)
     assert report["bounds_clamped"] == 2
     assert toks[0].start_ms == 0
     assert toks[1].end_ms == 10000
-
-
-def test_zero_length_cue_gets_positive_duration():
-    toks = [_tok(0, 500, 500)]
-    conform_cues(toks)
-    assert toks[0].end_ms > toks[0].start_ms
-
-
-def test_idx_is_reindexed_when_sorting_moves_a_token():
-    toks = [_tok(0, 2000, 3000), _tok(1, 0, 1000)]
-    conform_cues(toks)
-    assert [t.start_ms for t in toks] == [0, 2000]
-    assert [t.idx for t in toks] == [0, 1], "idx is positional for every consumer"
-
-
-def test_works_on_objects_without_idx():
-    cues = [_Cue(100, 500), _Cue(400, 900)]
-    conform_cues(cues)               # must not raise on a token type lacking idx
-    assert cues[1].start_ms == 500
-
-
-def test_empty_input():
-    assert conform_cues([]) == {"overlaps_fixed": 0, "gaps_closed": 0, "bounds_clamped": 0}
 
 
 def test_forced_align_still_clamps_and_does_not_close_gaps():

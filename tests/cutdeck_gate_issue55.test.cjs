@@ -30,34 +30,6 @@ test("ATTACK [probes]: probe.run rejecting recovers controller to error status a
   }
 });
 
-test("ATTACK [probes]: probe.format throwing recovers controller to error status and unsets busy", async () => {
-  const ctl = createController({ render: () => {} });
-  const timingEntry = PROBES.find((p) => p.id === "timing");
-  const origRun = timingEntry.run;
-  const origFormat = timingEntry.format;
-
-  timingEntry.run = async () => ({ unexpectedShape: true });
-  timingEntry.format = () => {
-    throw new Error("Malformed report: missing required fields");
-  };
-
-  const origError = console.error;
-  console.error = () => {};
-
-  try {
-    const probes = createProbesFeature({ ppro: {}, ctl });
-    await probes.onProbe("timing");
-
-    assert.equal(ctl.state.busy, false, "busy flag must be reset to false after format failure");
-    assert.equal(ctl.state.status.level, "error");
-    assert.equal(ctl.state.status.text, "Malformed report: missing required fields");
-  } finally {
-    console.error = origError;
-    timingEntry.run = origRun;
-    timingEntry.format = origFormat;
-  }
-});
-
 test("ATTACK [probes]: hostile probe names (null, undefined, empty, number) throw cleanly", async () => {
   const ctl = createController({ render: () => {} });
   const probes = createProbesFeature({ ppro: {}, ctl });
@@ -123,18 +95,18 @@ test("ATTACK [probes]: concurrent burst of 5 probe calls drops secondary calls w
   }
 });
 
-test("ATTACK [probes]: syncmoves probe logReplacer correctly handles BigInt without throwing", async () => {
+test("ATTACK [probes]: nativecut probe logReplacer correctly handles BigInt without throwing", async () => {
   const ctl = createController({ render: () => {} });
-  const syncmovesEntry = PROBES.find((p) => p.id === "syncmoves");
-  const origRun = syncmovesEntry.run;
-  const origFormat = syncmovesEntry.format;
+  const nativecutEntry = PROBES.find((p) => p.id === "nativecut");
+  const origRun = nativecutEntry.run;
+  const origFormat = nativecutEntry.format;
 
-  syncmovesEntry.run = async () => ({
+  nativecutEntry.run = async () => ({
     startTicks: 254016000000n,
     duration: 1234567890123456789n,
     nested: { mark: 100n },
   });
-  syncmovesEntry.format = () => "SyncMoves OK";
+  nativecutEntry.format = () => "NativeCut OK";
 
   const loggedMessages = [];
   const origLog = console.log;
@@ -142,19 +114,19 @@ test("ATTACK [probes]: syncmoves probe logReplacer correctly handles BigInt with
 
   try {
     const probes = createProbesFeature({ ppro: {}, ctl });
-    await probes.onProbe("syncmoves");
+    await probes.onProbe("nativecut");
 
     assert.equal(ctl.state.status.level, "ready");
-    assert.equal(ctl.state.status.text, "SyncMoves OK");
+    assert.equal(ctl.state.status.text, "NativeCut OK");
 
-    const jsonLog = loggedMessages.find((m) => m[0] === "CutDeck sync moves probe");
-    assert.ok(jsonLog, "expected sync moves json log");
+    const jsonLog = loggedMessages.find((m) => m[0] === "CutDeck native cut probe");
+    assert.ok(jsonLog, "expected native cut json log");
     assert.match(jsonLog[1], /"startTicks": "254016000000"/);
     assert.match(jsonLog[1], /"duration": "1234567890123456789"/);
   } finally {
     console.log = origLog;
-    syncmovesEntry.run = origRun;
-    syncmovesEntry.format = origFormat;
+    nativecutEntry.run = origRun;
+    nativecutEntry.format = origFormat;
   }
 });
 

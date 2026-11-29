@@ -24,9 +24,6 @@ SECTION = "## Route proof per command"
 # First-party only: PREMIERE_FACTS "UXP platform" rows on hSLScripting and the built-in MCP server.
 OFF_LIMITS = {"first_party_mcp", "hsl_scripting"}
 OFF_LIMITS_CODE = re.compile(r"hSLScripting|EnableMCPServer|(?:localhost|127\.0\.0\.1|::1)\W{1,4}3111\b")
-# Panel code that names first-party scripting yet no agent command can run: the "List Premiere MCP
-# Tools" probe, a button only the user clicks. The helper's run_probe list must leave it out.
-PANEL_ONLY = {"uxp/cutdeck/mcpToolsProbe.js": "mcptools"}
 ROW = re.compile(r"^\|\s*`([A-Za-z0-9_]+)`\s*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|\s*$")
 
 
@@ -90,12 +87,8 @@ def check(commands_module: str, facts: Path) -> dict:
         problems.append(f"{name}: row for a command that does not exist")
     for f in [Path(module.__file__)] + code_files():
         rel = f.resolve().relative_to(ROOT).as_posix() if f.resolve().is_relative_to(ROOT) else str(f)
-        if rel not in PANEL_ONLY and OFF_LIMITS_CODE.search(f.read_text(encoding="utf-8")):
+        if OFF_LIMITS_CODE.search(f.read_text(encoding="utf-8")):
             problems.append(f"{rel}: names Premiere's first-party scripting")
-    probe_gate = inspect.getsource(module._run_probe_arguments)
-    for rel, probe in PANEL_ONLY.items():
-        if f'"{probe}"' in probe_gate:
-            problems.append(f"run_probe: lets agents run the {probe} probe ({rel})")
     return {"commands": len(commands), "rows": len(rows), "problems": problems}
 
 
