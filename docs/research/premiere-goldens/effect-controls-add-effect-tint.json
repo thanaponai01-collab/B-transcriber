@@ -22,7 +22,6 @@
     "source_in": 0.0,
     "source_out": 6.0,
     "disabled": false,
-    "media_path": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\output\\verify-cutdeck\\media\\verify-clip-1080x1920-30fps.mp4",
     "source_frame": [
      1080,
      1920
@@ -37,7 +36,6 @@
     "source_in": 0.0,
     "source_out": 6.0,
     "disabled": false,
-    "media_path": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\output\\verify-cutdeck\\media\\verify-clip-1080x1920-30fps.mp4",
     "source_frame": [
      1080,
      1920
@@ -68,22 +66,22 @@
  "frames": {
   "fixture simple@0": 1.0
  },
- "seconds": 0.018,
+ "seconds": 0.009,
  "premiere": "27.0.0.88",
- "at": "2026-11-29T17:09:03",
+ "at": "2026-11-29T17:21:42",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\effect-controls-add-effect-tint\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\effect-controls-add-effect-tint\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\effect-controls-add-effect-tint\\undo.prproj",
   "sha256": {
-   "before": "fd1cec5497843c204975d0e26778929532415cc559b0353b737abcb0e2c31880",
-   "after": "e5167bdc3d9b5b0beaf3f480993b1d7be69f5d2099b443350b81a246f7e48f55",
-   "undo": "a78d5347e9d7a282125512e05ca792a285a7acad2972d74ea75d482f169027ae"
+   "before": "b9ae0878d2749eb2c3ab32510405a5345f3aba3edfdc4fa210d4c7c3d7442882",
+   "after": "54025391d326b1375de6728b7d991e7e41fd24cd02e58be88ea0cac3ea327046",
+   "undo": "1c0d51b9e813c52ce01a2df2f08f727c87031cf151b2b80c71b11eedf55386d1"
   },
   "bytes": {
-   "before": 19436,
-   "after": 19490,
-   "undo": 19438
+   "before": 19621,
+   "after": 19674,
+   "undo": 19622
   }
  }
 }

@@ -151,6 +151,8 @@ def build() -> dict:
                                  "did_nothing": n in subject and bool(NOTHING.search(fr["text"]))})
 
     frozen = json.loads(USAGE.read_text(encoding="utf-8"))
+    goldens = {json.loads(f.read_text(encoding="utf-8"))["command"]: f.name
+               for f in sorted((REPO / "docs" / "research" / "premiere-goldens").glob("*.json"))}
     calls = frozen["internal"]
     mentions = frozen["notes"]
     rows = {}
@@ -174,6 +176,7 @@ def build() -> dict:
         prior = old.get(name, {})
         model = prior.get("model") or {"preconditions": None, "effect": None, "undo": None, "cost": None,
                                        "golden": None}
+        model = {**model, "golden": goldens.get(name, model.get("golden"))}
         rows_facts = facts.get(name, [])
         works = [f for f in rows_facts if f["status"].upper().startswith("WORKS")]
         if refused:

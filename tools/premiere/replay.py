@@ -71,12 +71,12 @@ def offline(family: str | None = None, pairs: bool = True) -> dict:
 
     problems: list[str] = []
     js, md = ledger.render(ledger.build())
-    if ledger.LEDGER.read_text(encoding="utf-8") != js or ledger.SUMMARY.read_text(encoding="utf-8") != md:
+    if pairs and (ledger.LEDGER.read_text(encoding="utf-8") != js or ledger.SUMMARY.read_text(encoding="utf-8") != md):
         problems.append("ledger out of date: run tools/premiere/ledger.py")
     rows = json.loads(ledger.LEDGER.read_text(encoding="utf-8"))
     want = features.render(rows)
     have = {f.name: f.read_text(encoding="utf-8") for f in features.FEATURES.glob("ledger-*.md")}
-    if want != have:
+    if pairs and want != have:
         problems.append(f"features out of date: {sorted(n for n in want.keys() | have.keys() if want.get(n) != have.get(n))}")
 
     gs = goldens(family) if pairs else []

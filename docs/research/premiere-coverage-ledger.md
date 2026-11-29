@@ -6,8 +6,8 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 
 | Status | Commands |
 | --- | --- |
-| LIVE-MODELLED | 0 |
-| LIVE | 30 |
+| LIVE-MODELLED | 2 |
+| LIVE | 28 |
 | DID-NOTHING | 3 |
 | REFUSED-by-rule | 97 |
 | GAP | 666 |
@@ -26,7 +26,6 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | `menu:Window > UXP Plugins > CutDeck` |  | LIVE | 2 | 1 |  |
 | `menu:Edit > Label > LIGHT GREEN` |  | GAP | 2 | 0 |  |
 | `cmd.clip.linkaudioandvideo` | Link | LIVE | 0 | 2 |  |
-| `cmd.sequence.razorateditline` | Add Edit | LIVE | 0 | 1 | Ctrl+Alt+D |
 | `cmd.transport.sequence.end` |  | GAP | 1 | 0 |  |
 | `cmd.clip.aeify` | Replace with After Effects Composition | GAP | 0 | 0 | Ctrl+Alt+1 |
 | `cmd.clip.audiooptions.nudgevolumedown3` |  | GAP | 0 | 0 | code 0xc0000036 |
@@ -48,6 +47,7 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | `cmd.edit.rippledelete` | Ripple Delete | LIVE | 0 | 0 | Ctrl+Alt+F |
 | `cmd.edit.selectall` | Select All | LIVE | 0 | 1 |  |
 | `cmd.file.batchcapture` |  | GAP | 0 | 0 | code 0xc |
+| `cmd.file.capture` |  | GAP | 0 | 0 | code 0xb |
 
 ## CutDeck commands by agent calls
 

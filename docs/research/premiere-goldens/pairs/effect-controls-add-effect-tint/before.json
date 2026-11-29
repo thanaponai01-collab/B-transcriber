@@ -222,8 +222,8 @@
    "timings": {
     "clips": 2,
     "sequence": 0,
-    "header": 0,
-    "track_items": 0.001,
+    "header": 0.001,
+    "track_items": 0,
     "range": 0,
     "read_clips": 0.003,
     "total": 0.004
@@ -231,7 +231,7 @@
   }
  },
  "project": {
-  "name": "copy-20261129-170835.prproj",
+  "name": "copy-20261129-172113.prproj",
   "sequences": [
    {
     "name": "fixture layered",
@@ -251,12 +251,10 @@
   ],
   "items": [
    {
-    "name": "verify-clip-1080x1920-30fps.mp4",
-    "media": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\output\\verify-cutdeck\\media\\verify-clip-1080x1920-30fps.mp4"
+    "name": "verify-clip-1080x1920-30fps.mp4"
    },
    {
-    "name": "fixture-clip-2-1080x1920-30fps.mp4",
-    "media": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\output\\verify-cutdeck\\media\\fixture-clip-2-1080x1920-30fps.mp4"
+    "name": "fixture-clip-2-1080x1920-30fps.mp4"
    },
    {
     "name": "fixture simple"
@@ -271,6 +269,6 @@
  },
  "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\docs\\research\\premiere-goldens\\pairs\\effect-controls-add-effect-tint\\before.prproj",
  "frames": {
-  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\docs\\research\\premiere-goldens\\pairs\\effect-controls-add-effect-tint\\before-0.png"
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\output\\verify-cutdeck\\runs\\20261129-170943-planted-transition\\effect-controls-add-effect-tint\\before-0.png"
  }
 }

@@ -20,7 +20,8 @@
      "V1@0"
     ],
     "effect": "AE.ADBE Tint"
-   }
+   },
+   "undo": true
   }
  ],
  "effect": [],
@@ -31,22 +32,22 @@
  "frames": {
   "fixture simple@0": 0.999878
  },
- "seconds": 0.008,
+ "seconds": 0.009,
  "premiere": "27.0.0.88",
- "at": "2026-11-29T17:09:06",
+ "at": "2026-11-29T17:21:45",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-tint-amount\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-tint-amount\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-tint-amount\\undo.prproj",
   "sha256": {
-   "before": "43a74e90ab472d67aae3533d0092a5c8f52911625ffcacaad75d57c87a97dd87",
-   "after": "a143ab5e670612099873a6f148deff09ad6e947c800efc244cb7444e49c73d72",
-   "undo": "487d6fbc53dec1f6bb720ea1b905004b1eff7e62ed7ab9583e65e3727421e3d1"
+   "before": "63b6230e6543350278a6e002c67fab997cd1d23e42a94eece0d001ddd4d6a922",
+   "after": "6adc626f6f0e1bfe173d53924a48bb347d61e7c7f1683f91119dd38a3c9e53a4",
+   "undo": "23dc5e638750c52595ef98facca2f15a9ec276e7ebe8f2058c87dd1bd2b7c7f0"
   },
   "bytes": {
-   "before": 19643,
-   "after": 19646,
-   "undo": 19643
+   "before": 19824,
+   "after": 19828,
+   "undo": 19825
   }
  }
 }

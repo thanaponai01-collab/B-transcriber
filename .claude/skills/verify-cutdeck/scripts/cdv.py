@@ -55,7 +55,13 @@ def run_dir(state: dict) -> Path:
 
 
 def premiere(command: str, args: dict | None = None):
-    return ask({"type": "premiere", "command": command, "args": args or {}})["result"]
+    for attempt in range(5):  # the panel's own hks_status poll can hold it for a moment (live 2026-11-29)
+        try:
+            return ask({"type": "premiere", "command": command, "args": args or {}})["result"]
+        except ValueError as exc:
+            if "busy" not in str(exc) or attempt == 4:
+                raise
+            time.sleep(1)
 
 
 def helper_hello() -> dict | None:
@@ -444,7 +450,7 @@ def cmd_replay(args) -> None:
         start = snapshot.take(premiere, seqs, out, "start", frames_out=folder / case["id"])
         if baseline is None:
             baseline = start
-        elif not snapshot.is_empty(drift := snapshot.diff(baseline, start)):
+        elif not snapshot.is_empty(drift := snapshot.diff(baseline, start, ignore=snapshot.VIEW)):
             print(json.dumps({k: v for k, v in drift.items() if v}, ensure_ascii=False)[:1500])
             fail(f"{case['id']}: the fixture copy is not at its baseline (an earlier case left a change): "
                  "open a fresh copy with `cdv.py fixture-copy`")
@@ -460,9 +466,10 @@ def cmd_replay(args) -> None:
         gates(case, "undo")
         undo()
         restored = snapshot.take(premiere, seqs, out, "undo", frames_out=folder / case["id"])
-        for _ in case.get("setup", []):
-            gates(case, "undo setup")
-            undo()
+        for step in case.get("setup", []):
+            if step.get("undo"):  # only steps that leave an undo step (an extra Undo goes too far: FACTS)
+                gates(case, "undo setup")
+                undo()
         effect, undone = snapshot.diff(before, after), snapshot.diff(before, restored)
         golden = REPO / "docs/research/premiere-goldens" / f"{case['id']}.json"
         if snapshot.is_empty(effect):
@@ -498,6 +505,11 @@ def cmd_replay(args) -> None:
         results.append({"id": case["id"], "verdict": verdict, "seconds": round(seconds, 3), "changed": changed})
         print(f"{verdict:16s}{case['id']} {seconds:.2f} s")
     (folder / "replay.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), encoding="utf-8")
+    if args.record:  # the ledger marks modelled commands from the goldens: rebuild it and its feature files
+        import features
+        import ledger
+        ledger.main([])
+        features.main([])
     bad = [x for x in results if x["verdict"] not in ("PASS", "RECORDED", "SKIPPED-INPUT")]
     if bad:
         fail(f"live replay: {len(bad)} of {len(results)} not PASS")

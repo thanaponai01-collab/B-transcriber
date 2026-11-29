@@ -6,8 +6,8 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 0,
-  "LIVE": 30,
+  "LIVE-MODELLED": 2,
+  "LIVE": 28,
   "DID-NOTHING": 3,
   "REFUSED-by-rule": 97,
   "GAP": 666,
@@ -9129,7 +9129,9 @@
    "rebound": [
     "Ctrl+Shift+4"
    ],
-   "facts": [],
+   "facts": [
+    "MENTION: Menu `Edit > Label > Green` as WM_COMMAND, `focus: null`, after `open_sequence` + `select_"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -36797,7 +36799,7 @@
   "cmd.sequence.razorateditline": {
    "display": "Add Edit",
    "family": "sequence",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -36828,7 +36830,9 @@
    ],
    "facts": [
     "MENTION: Control Surface command catalog (native C++ plugin, 26.5.2)",
-    "WORKS: Key `cmd.tlnav.toggle.all.target.video` (Ctrl+0) then `Sequence > Add Edit` at 20.0"
+    "WORKS: Key `cmd.tlnav.toggle.all.target.video` (Ctrl+0) then `Sequence > Add Edit` at 20.0",
+    "DID-NOTHING: Menu `Sequence > Add Edit` as WM_COMMAND, `focus: null`, Premiere in the background, no `o",
+    "WORKS: Menu `Sequence > Add Edit` as WM_COMMAND, `focus: null`, after UXP `open_sequence`, Premie"
    ],
    "usage": {
     "calls": 0,
@@ -36839,7 +36843,7 @@
     "effect": null,
     "undo": null,
     "cost": null,
-    "golden": null
+    "golden": "sequence-add-edit.json"
    },
    "proof": {
     "tier": null,
@@ -53075,7 +53079,7 @@
   "menu:Edit > Label > Green": {
    "display": null,
    "family": "edit",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -53089,7 +53093,8 @@
    "rebound": [],
    "facts": [
     "MENTION: `Sequence.guid` (as `list_project` `sequence_id`) vs the saved `.prproj`",
-    "WORKS: `Edit > Label > GREEN`, clip selected"
+    "WORKS: `Edit > Label > GREEN`, clip selected",
+    "WORKS: Menu `Edit > Label > Green` as WM_COMMAND, `focus: null`, after `open_sequence` + `select_"
    ],
    "usage": {
     "calls": 0,
@@ -53100,7 +53105,7 @@
     "effect": null,
     "undo": null,
     "cost": null,
-    "golden": null
+    "golden": "edit-label-green.json"
    },
    "proof": {
     "tier": null,

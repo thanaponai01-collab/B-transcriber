@@ -46,20 +46,20 @@
  "frames": {},
  "seconds": 0.007,
  "premiere": "27.0.0.88",
- "at": "2026-11-29T17:09:09",
+ "at": "2026-11-29T17:21:48",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\effect-controls-add-transition-cross-dissolve\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\effect-controls-add-transition-cross-dissolve\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\effect-controls-add-transition-cross-dissolve\\undo.prproj",
   "sha256": {
-   "before": "84c4603fb2f4a20bc25ce32b7129cc584064ac6dea076c20ebacc47760275a66",
-   "after": "59e94f7578ae7399b070d2554d99151440b289ce513e1d14465a84baf0d5e3ad",
-   "undo": "18d7e15c73ecb55fd74842d9b282ca4df766b841cbc1bbbc4b64706669a11469"
+   "before": "a9ba1c4d64bf97527c8215418113cb4a2846ee3e97d98d730177b8dce3a64326",
+   "after": "343a2ae11d0a2894f6b0356a414ef50f2716ef5d9b7c3057014515fac90921ec",
+   "undo": "87d175bfb966becbbe072de17cfc865c7b27cfe00e01e4d81f9c9a04becad823"
   },
   "bytes": {
-   "before": 19605,
-   "after": 19865,
-   "undo": 19604
+   "before": 19789,
+   "after": 20055,
+   "undo": 19787
   }
  }
 }

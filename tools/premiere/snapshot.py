@@ -20,7 +20,9 @@ from pathlib import Path
 from cutdeck import prproj_reader, save_diff
 
 # Fields that change on every save without any edit (measured noise goes here, nothing else).
-NOISE: tuple[str, ...] = ("path", "guid", "timings")  # timings: read_timeline latency, measured 2026-11-29
+NOISE: tuple[str, ...] = ("path", "guid", "timings", "media", "media_path")  # timings: read latency (measured 2026-11-29); media paths: where the checkout sits
+# View state a case's setup sets and Undo does not restore: ignored only when checking a baseline.
+VIEW: tuple[str, ...] = ("active", "playhead_ticks", "selected")
 FIXTURE_DIR = Path(__file__).resolve().parents[2] / "output" / "verify-cutdeck" / "fixture"
 
 
@@ -90,13 +92,14 @@ def take(premiere, sequences: list[str], out: Path, tag: str, frame_ticks: tuple
     return snap
 
 
-def diff(before: dict, after: dict) -> dict:
-    """Everything that differs between two snapshots; every part empty means nothing changed."""
+def diff(before: dict, after: dict, ignore: tuple[str, ...] = ()) -> dict:
+    """Everything that differs between two snapshots; every part empty means nothing changed.
+    `ignore` drops more keys from the reads (VIEW, for a baseline check)."""
     frames = {k: round(frame_change(Path(v), Path(after["frames"][k])), 6)
               for k, v in before["frames"].items() if k in after["frames"]}
     return {
-        "timeline": json_diff(_strip(before["timeline"], NOISE), _strip(after["timeline"], NOISE)),
-        "project": json_diff(before["project"], after["project"]),
+        "timeline": json_diff(_strip(before["timeline"], NOISE + ignore), _strip(after["timeline"], NOISE + ignore)),
+        "project": json_diff(_strip(before["project"], ignore), _strip(after["project"], ignore)),
         "prproj": effect(Path(before["prproj"]), Path(after["prproj"])),
         "frames": {k: v for k, v in frames.items() if v},
     }
