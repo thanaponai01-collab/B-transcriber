@@ -47,7 +47,7 @@ Preconditions:
 
 ## Gotchas
 
-- `cmd.sequence.applydefaultaudiotransition`: needs open_sequence, select_clips, set_playhead, menu_command, focus=None first; FACTS: UNPROVEN: Menu `Sequence > Apply Audio Transition`, playhead on an A1 edit; WORKS: Menu `Sequence > Apply Audio Transition` as WM_COMMAND, `focus: null`, after `open_sequenc; WORKS (MATCH): Keys Ctrl+Shift+D / Ctrl+D / Shift+D (the user's `.kys` bindings for `cmd.sequence.applyde.
+- `cmd.sequence.applydefaultaudiotransition`: needs open_sequence, select_clips, set_playhead, menu_command, focus=None first; FACTS: WORKS (Alignment, Fade Shape, Fade Value); Duration NO READ-BACK: Effect Controls, an **audio** transition selected (Constant Power on A1, from `Sequence > ; UNPROVEN: Menu `Sequence > Apply Audio Transition`, playhead on an A1 edit; WORKS: Menu `Sequence > Apply Audio Transition` as WM_COMMAND, `focus: null`, after `open_sequenc; WORKS (MATCH): Keys Ctrl+Shift+D / Ctrl+D / Shift+D (the user's `.kys` bindings for `cmd.sequence.applyde.
 - `cmd.sequence.applydefaulttransitions`: needs open_sequence, select_clips, set_playhead, menu_command, select_clips, focus=None first; FACTS: WORKS (needs a selection): Menu `Sequence > Apply Default Transitions to Selection` as WM_COMMAND, `focus: null`, aft.
 - `cmd.sequence.applydefaultvideotransition`: needs open_sequence, select_clips, set_playhead, menu_command, focus=None first; FACTS: WORKS: Menu `Sequence > Apply Video Transition` as WM_COMMAND, `focus: null`, after `open_sequenc.
 - `cmd.sequence.close.gaps`: returned and changed nothing in the runs FACTS records; blocked by CutDeck guard keys.BLOCKED; FACTS: CATCH: Menu `Sequence > Close Gap`, playhead in a gap on V2+A1.
