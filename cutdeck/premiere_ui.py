@@ -29,7 +29,7 @@ import numpy as np
 from PIL import Image, ImageGrab
 
 from cutdeck import keys, menu, screenshot
-from cutdeck.win_input import _class, _thread_info  # noqa: F401  (also used by keys.focus_settled)
+from cutdeck.win_input import _class, _thread_info, send_input  # noqa: F401  (also used by keys.focus_settled)
 
 SPEED_TITLE, PASTE_TITLE = "Clip speed / duration", "Paste Attributes"
 SPEED_SIZE = (488, 437)  # the dialog the offsets below were measured on (96 DPI)
@@ -60,9 +60,7 @@ class _INPUT(ctypes.Structure):
 
 
 def _send(events: list[_INPUT]) -> None:
-    array = (_INPUT * len(events))(*events)
-    if _user32().SendInput(len(events), array, ctypes.sizeof(_INPUT)) != len(events):
-        raise RuntimeError("SendInput was blocked")
+    send_input((_INPUT * len(events))(*events), len(events), ctypes.sizeof(_INPUT))
 
 
 def type_text(text: str) -> None:

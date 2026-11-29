@@ -5,7 +5,67 @@ from __future__ import annotations
 
 import ctypes
 from ctypes import wintypes
+import json
+import tempfile
 import time
+from pathlib import Path
+
+# Windows counts the agent's own SendInput as input (GetLastInputInfo, live 2026-11-29: PREMIERE_FACTS
+# "GetLastInputInfo ... after the agent's own keybd_event"). Every send goes through send_input, which
+# records its tick window here, so user_idle_s can tell the user's input from the agent's.
+AGENT_SENDS = Path(tempfile.gettempdir()) / "cutdeck-agent-input.json"
+SEND_SLACK_MS = 250  # an input Windows stamps this long after a send is still that send
+
+
+def _tick() -> int:
+    return ctypes.windll.kernel32.GetTickCount()
+
+
+def send_input(array, count: int, size: int) -> None:
+    """The one SendInput call: sends, then records the send's tick window for user_idle_s."""
+    start = _tick()
+    if ctypes.windll.user32.SendInput(count, array, size) != count:
+        raise RuntimeError("SendInput was blocked")
+    _write(AGENT_SENDS, {"start": start, "end": _tick()})
+
+
+def _write(path: Path, data: dict) -> None:
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+
+def _read(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+class _LASTINPUTINFO(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
+
+
+def _last_input_tick() -> int:
+    info = _LASTINPUTINFO(ctypes.sizeof(_LASTINPUTINFO))
+    ctypes.windll.user32.GetLastInputInfo(ctypes.byref(info))
+    return info.dwTime
+
+
+USER_INPUT = Path(tempfile.gettempdir()) / "cutdeck-user-input.json"
+
+
+def user_idle_s() -> float:
+    """Seconds since the user (not the agent) last gave keyboard or mouse input. The last input is
+    the agent's when it falls inside the latest send window; then the user's last input is the one
+    an earlier call saw (stored), or unknown (0 s: treat the user as present). Call it before every
+    send: user input in the gap between this call and the next send is the only input it can miss."""
+    last, now = _last_input_tick(), _tick()
+    send = _read(AGENT_SENDS)
+    agents = bool(send) and send["start"] <= last <= send["end"] + SEND_SLACK_MS
+    if not agents:
+        _write(USER_INPUT, {"tick": last})
+        return (now - last) / 1000
+    seen = _read(USER_INPUT).get("tick")
+    return (now - seen) / 1000 if seen is not None and seen <= send["start"] else 0.0
 
 
 class _KEYBDINPUT(ctypes.Structure):
@@ -30,9 +90,7 @@ def _send(vks_down: list[int]) -> None:
         up = len(events) >= len(vks_down)
         flags = (0x0002 if up else 0) | (0x0001 if vk in _EXTENDED else 0)
         events.append(_INPUT(type=1, ki=_KEYBDINPUT(vk, user32.MapVirtualKeyW(vk, 0), flags, 0, 0)))
-    array = (_INPUT * len(events))(*events)
-    if user32.SendInput(len(events), array, ctypes.sizeof(_INPUT)) != len(events):
-        raise RuntimeError("SendInput was blocked")
+    send_input((_INPUT * len(events))(*events), len(events), ctypes.sizeof(_INPUT))
 
 
 def _class(hwnd: int) -> str:

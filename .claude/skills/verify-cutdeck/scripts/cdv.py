@@ -384,16 +384,9 @@ INPUT_IDLE_S = 300  # input routes run only after 5 min with no user input (user
 
 
 def user_idle_s() -> float:
-    """Seconds since Windows last saw keyboard or mouse input (GetLastInputInfo). Whether the
-    agent's own SendInput counts is unmeasured (2026-11-29 probe inconclusive)."""
-    import ctypes
-    from ctypes import wintypes
-
-    class LASTINPUTINFO(ctypes.Structure):
-        _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
-    info = LASTINPUTINFO(ctypes.sizeof(LASTINPUTINFO))
-    ctypes.windll.user32.GetLastInputInfo(ctypes.byref(info))
-    return (ctypes.windll.kernel32.GetTickCount() - info.dwTime) / 1000
+    """Seconds since the user, not the agent, last gave input (cutdeck.win_input.user_idle_s)."""
+    from cutdeck.win_input import user_idle_s as idle
+    return idle()
 
 
 def other_sessions(window_s: float = INPUT_IDLE_S) -> list[str]:
