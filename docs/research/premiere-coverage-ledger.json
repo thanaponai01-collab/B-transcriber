@@ -34834,7 +34834,8 @@
    "rebound": [],
    "facts": [
     "UNPROVEN: Menu `Sequence > Apply Audio Transition`, playhead on an A1 edit",
-    "WORKS: Menu `Sequence > Apply Audio Transition` as WM_COMMAND, `focus: null`, after `open_sequenc"
+    "WORKS: Menu `Sequence > Apply Audio Transition` as WM_COMMAND, `focus: null`, after `open_sequenc",
+    "WORKS (MATCH): Keys Ctrl+Shift+D / Ctrl+D / Shift+D (the user's `.kys` bindings for `cmd.sequence.applyde"
    ],
    "usage": {
     "calls": 0,

@@ -14,7 +14,7 @@ updated: 2026-11-29
 - The live Win32 menu (462 items) joins the `.eve` by path for 70% of items (308 of 440 kept); the rest are added at runtime (File > New > Project..., Team Project, labels renamed by the user). They keep their Win32 id as `menu:<path>` rows. `list_menu` caps its reply at 400 items; `cutdeck.menu.items()` does not.
 - Live menu items hold private data (recent file paths, sequence names under Window > Timelines, the account email under Help > Sign Out): `catalogue.PRIVATE` drops them. Never commit a raw live menu read.
 - The command log is a weak use signal for internal commands (16 Undo calls is the top): it records CutDeck calls, not hand edits. Agent use by CutDeck command: hks_status, list_project, then set_param (762).
-- `GetLastInputInfo` counts the agent's own keys (2026-11-29, user idle 325 s: 5/5 F24 presses reset it to 0.05 s, control grew 2 s). The input-queue gate must subtract the agent's own send times, or it blocks itself 5 min after every key/click step. Not fixed yet.
+- `GetLastInputInfo` counts the agent's own keys (2026-11-29, user idle 325 s: 5/5 F24 presses reset it to 0.05 s, control grew 2 s). Fixed 2026-11-29: `cutdeck.win_input.send_input` records each send; `user_idle_s` skips it (live: idle kept growing through 5 F24 sends). Every SendInput must go through `send_input`, or the gate breaks again.
 - The 1,417-command Control Surface read of 2026-10-16 is gone; the `harness-temp/commands-*.json` files are the synthetic harness's own output (`test.command.N`), not that read.
 
 - Live 2026-11-29: the menu route takes no input once UXP `open_sequence` ran: `Sequence > Add Edit` as WM_COMMAND with `focus: null` worked 5/5 with Premiere in the background (foreground unchanged); without `open_sequence` on a freshly opened copy it did nothing 5/5.
@@ -27,6 +27,9 @@ updated: 2026-11-29
 - UXP cannot hand back a transition: `getTrackItems(TRANSITION)` gives one null per transition (count only). Own transition settings in place need the Effect Controls UI (input queue); the donor route makes a copy.
 - The three Apply Transition menu commands work on the no-input menu route after `open_sequence`: nearest edit to the playhead with nothing selected, every edge of the selection otherwise; Default to Selection needs a selection.
 
+- Transition own settings in place: the Effect Controls UI works (Ease In 34 -> 50, exact one-value diff, Undo clean, repeatable); run it from the input queue with `tools/premiere/ui_step.py`. No CutDeck command yet.
+- The user's shortcuts for the three Apply Transition commands give diffs equal to the menu route.
+
 ## Tried
 
 - 2026-11-29: catalogue + ledger + snapshot/diff + offline replay built, no Premiere used except one read-only `menu.items()`. Ledger baseline: LIVE 30, DID-NOTHING 3, REFUSED-by-rule 82, GAP 665, lead-only 1,001, LIVE-MODELLED 0. Tools: `file:tools/premiere/catalogue.py`, `file:tools/premiere/ledger.py`, `file:tools/premiere/replay.py`.
@@ -35,8 +38,10 @@ updated: 2026-11-29
 
 - 2026-11-29 (round 2b tool, round 3 command, branch coverage/round2-transitions): ledger model fields from goldens; read_timeline counts transitions; 3 Apply Transition commands LIVE-MODELLED (LIVE-MODELLED 2 -> 5); UXP transition handle tried and failed (null items: `file:uxp/cutdeck/transitionProbe.js`).
 
+- 2026-11-29 (round 4 tool, round 5 command): idle gate fixed; Effect Controls UI sets a transition's own setting; gold a-d all PASS.
+
 ## When to retry
 
 - Re-run `tools/premiere/catalogue.py` and `ledger.py` on every Premiere update (27.1 Beta); `cdv.py doctor` flags a changed build or command table.
 - Re-run `transitionitems` on every Premiere update: if entries stop being null, a UXP read/set of transition settings becomes possible.
-- Fix the idle gate (subtract own sends) before the first input-queue round (Effect Controls UI for transition settings).
+- Next: a `premiere_set_transition_setting` command on the Premiere UI route (find the row by label), with an input replay case.

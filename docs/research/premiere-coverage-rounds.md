@@ -49,3 +49,17 @@ a fixture copy active), one gated step at a time (`tools/premiere/ui_step.py`).
 | Gold a/b: Add Edit at 3 s, nothing selected, playhead 3 s, timeline focused, key Ctrl+Shift+D (audio) / Ctrl+D (video) | save diff equal to golden `transitions-apply-audio-at-edit` / `-video-at-edit` (menu route) | identical effect | a different placement (the key acts on another target) |
 | Gold c: all four halves selected, key Shift+D | equal to golden `transitions-apply-default-to-selection` | identical effect | different |
 | Gold d = E1 | equal to what E1 recorded on a second fresh copy | identical effect | different |
+
+### Round 5 results (live 2026-11-29, run 20261129-195213-round5-ec-ui, all from the input queue)
+
+| Probe | Result |
+| --- | --- |
+| E1 Ease In via Effect Controls | PASS. Save diff exactly `Ease In` 34.0 -> 50.0; one Undo: empty diff. The panel shows the same setting names the save holds. |
+| Gold a / b / c (Ctrl+Shift+D, Ctrl+D, Ctrl+A + Shift+D) | PASS, each equal to its menu-route golden; each Undo restored the base. |
+| Gold d (E1 on a second fresh copy) | PASS, identical diff to E1. |
+
+The idle gate held: every step re-checked user idle >= 300 s, and the agent's own clicks and keys did
+not reset it. Not done: a CutDeck command for transition settings (it would locate the transition and
+the row by pixels; `cutdeck/ocr.py` is not in this checkout), so these are probes, not replayable goldens.
+Next round faster: build `premiere_set_transition_setting` on the Premiere UI route with the row found
+by label, and give the replay an `input` case for it.
