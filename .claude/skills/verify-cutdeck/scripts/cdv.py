@@ -410,6 +410,9 @@ def other_sessions(window_s: float = INPUT_IDLE_S) -> list[str]:
 def cmd_replay(args) -> None:
     """Offline tier always; with --live, then every modelled command on the open fixture copy."""
     import replay
+    families = {c["family"] for c in json.loads((REPO / "docs/research/premiere-replay-set.json").read_text(encoding="utf-8"))}
+    if args.family and args.family not in families:
+        fail(f"no replay case in family {args.family!r}; families: {', '.join(sorted(families))}")
     r = replay.offline(args.family, pairs=not args.record)
     for line in r["problems"]:
         print(f"  {line}")
@@ -424,6 +427,8 @@ def cmd_replay(args) -> None:
     folder = run_dir(state)
     cases = json.loads((REPO / "docs/research/premiere-replay-set.json").read_text(encoding="utf-8"))
     cases = [c for c in cases if args.all or args.family in (None, c["family"])]
+    if not state.get("run_id"):
+        fail("no run of your own: run `cdv.py start --label replay` first")
     results, baseline = [], None
 
     def gates(case: dict, step: str) -> str | None:

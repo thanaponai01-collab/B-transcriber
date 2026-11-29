@@ -160,22 +160,22 @@
   ".fixture simple.tracks[3].clips: [{\"id\": \"A1@0\", \"name\": \"verify-clip-1080x1920-30fps.mp4\", \"start_ticks\": \"0\", \"end_ticks\": \"1524096000000\", \"in_ticks\": \"0\", \"out_ticks\": \"1524096000000\", \"disabled\": false, \"selected\": false, \"speed\": 1, \"reversed\": false, \"effects\": [{\"index\": 0, \"match_name\": \"Internal Volume Mono\", \"name\": \"Volume\", \"params\": [{\"index\": 0, \"name\": \"Mute\", \"value\": false, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Level\", \"value\": 0.17782793939113617, \"keyframes\": 0}]}]}] -> [{\"id\": \"A1@0\", \"name\": \"verify-clip-1080x1920-30fps.mp4\", \"start_ticks\": \"0\", \"end_ticks\": \"762048000000\", \"in_ticks\": \"0\", \"out_ticks\": \"762048000000\", \"disabled\": false, \"selected\": false, \"speed\": 1, \"reversed\": false, \"effects\": [{\"index\": 0, \"match_name\": \"Internal Volume Mono\", \"name\": \"Volume\", \"params\": [{\"index\": 0, \"name\": \"Mute\", \"value\": false, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Level\", \"value\": 0.17782793939113617, \"keyframes\": 0}]}]}, {\"id\": \"A1@762048000000\", \"name\": \"verify-clip-1080x1920-30fps.mp4\", \"start_ticks\": \"762048000000\", \"end_ticks\": \"1524096000000\", \"in_ticks\": \"762048000000\", \"out_ticks\": \"1524096000000\", \"disabled\": false, \"selected\": false, \"speed\": 1, \"reversed\": false, \"effects\": [{\"index\": 0, \"match_name\": \"Internal Volume Mono\", \"name\": \"Volume\", \"params\": [{\"index\": 0, \"name\": \"Mute\", \"value\": false, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Level\", \"value\": 0.17782793939113617, \"keyframes\": 0}]}]}]"
  ],
  "frames": {},
- "seconds": 0.031,
+ "seconds": 0.038,
  "premiere": "27.0.0.88",
- "at": "2026-11-29T17:21:52",
+ "at": "2026-11-29T17:30:35",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\sequence-add-edit\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\sequence-add-edit\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\sequence-add-edit\\undo.prproj",
   "sha256": {
-   "before": "d9be5ea89259b798a6843f33fc41d8053dd0cc6d1a814e2b8d165667e3dd6c87",
-   "after": "c93ceca2bc060cda3432c9347112ff5856cdaf0d5cbbcae2d621850668c0ffd5",
-   "undo": "1342a21f6ae62687d22e0bab117948d9f20f0c569762dfda0c166fc46dba199a"
+   "before": "caefbc00ddacfdeaed12956e388dccfee11195cc3cafb793097b33f9f1211857",
+   "after": "1576625e153ded1f7054a3d223bc0d7464ceb9bd1db7f647ee1099f8e6e7f380",
+   "undo": "0e1f4a584678ca70213f69389cf8fc5cfd6b4512b4d274b1e0e188d20a068eb5"
   },
   "bytes": {
-   "before": 19813,
-   "after": 20060,
-   "undo": 19815
+   "before": 19904,
+   "after": 20150,
+   "undo": 19906
   }
  }
 }
