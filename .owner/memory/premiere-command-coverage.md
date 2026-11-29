@@ -64,4 +64,5 @@ updated: 2026-11-30
 - 2026-11-30 (round 17): tests/fakes/premiere_input.py fakes the menu route at Win32 (menu.items/_user32/premiere_window) with measured rules; offline replay runs menu cases on it. Unmeasured items raise.
 - 2026-11-30 (round 18): tests/fakes/premiere_dialogs.py fakes dialog pixels/OCR/clicks from measured layouts (tests/data/dialogs/layouts.json); offline replay runs dialog cases.
 - 2026-11-30 (round 19): tests/fakes/premiere_effect_controls.py: all 17 helper-route replay cases run offline. Keys: no case, no fake.
-- Next: nothing queued in the prompt; the Control Surface plugin is the user's choice.
+- 2026-11-30 (round 20): GAP batch 1, 10 menu commands LIVE-MODELLED (17 total). Check DID-NOTHING against raw XML: the reader missed TimeInterpolationType.
+- Next: GAP batch 2 (Clip/Sequence/Edit/Markers no-dialog items).

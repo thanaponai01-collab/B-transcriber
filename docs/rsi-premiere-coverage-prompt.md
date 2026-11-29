@@ -51,9 +51,16 @@ Done. Don't redo these.
   PR #244): every `set_transition_setting` case runs offline. Every replay case now runs offline,
   through the UXP fake, the kept save pairs, or a helper-side fake.
 
+- GAP batch 1 (round 20, PR #245): 10 menu commands modelled live and replayed (Enable, Clear, labels,
+  markers, Mark In, time interpolation). LIVE-MODELLED 7 -> 17.
+
 Open, in order.
-1. The key route has no replay case and no fake. Add both when a command first uses keys.
-2. The user's choice, still open: whether to install the Control Surface plugin.
+1. The GAP queue: 652 commands. Take the next batch from the no-dialog Clip / Sequence / Edit /
+   Markers menu items on the no-input menu route; record each in a replay family with its fake rule.
+   A DID-NOTHING result is checked against the raw saved XML before it is believed (round 20:
+   Frame Blending changed the save, the reader missed it).
+2. The key route has no replay case and no fake. Add both when a command first uses keys.
+3. The user's choice, still open: whether to install the Control Surface plugin.
 
 ## Goal
 

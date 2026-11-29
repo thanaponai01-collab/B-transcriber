@@ -6,11 +6,11 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 7,
+  "LIVE-MODELLED": 17,
   "LIVE": 27,
   "DID-NOTHING": 3,
   "REFUSED-by-rule": 97,
-  "GAP": 662,
+  "GAP": 652,
   "lead-only": 991
  },
  "cutdeck_calls": {
@@ -3047,7 +3047,7 @@
   "cmd.clip.enable": {
    "display": "Enable",
    "family": "clip",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -3075,17 +3075,33 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "disabled"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.034,
+     "route": "menu_command"
+    },
+    "golden": "clip-enable.json"
    },
    "proof": {
     "tier": null,
@@ -3341,7 +3357,7 @@
   "cmd.clip.frameblend": {
    "display": "Frame Blending",
    "family": "clip",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -3360,17 +3376,33 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "time_interpolation"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.031,
+     "route": "menu_command"
+    },
+    "golden": "clip-frame-blending.json"
    },
    "proof": {
     "tier": null,
@@ -3381,7 +3413,7 @@
   "cmd.clip.framesample": {
    "display": "Frame Sampling",
    "family": "clip",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -3406,11 +3438,26 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "time_interpolation"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.034,
+     "route": "menu_command"
+    },
+    "golden": "clip-frame-sampling-after-blending.json"
    },
    "proof": {
     "tier": null,
@@ -4656,7 +4703,7 @@
   "cmd.clip.opticalflow": {
    "display": "Optical Flow",
    "family": "clip",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -4681,11 +4728,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "time_interpolation"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.033,
+     "route": "menu_command"
+    },
+    "golden": "clip-optical-flow.json"
    },
    "proof": {
     "tier": null,
@@ -7593,7 +7654,7 @@
   "cmd.common.setin": {
    "display": "Mark In",
    "family": "markers",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -7632,6 +7693,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
+    "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch",
     "MENTION: Three-point overwrite: key `cmd.clip.overlay` (.) with the timeline focused, playhead 5.0,"
    ],
    "usage": {
@@ -7639,11 +7701,23 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.038,
+     "route": "menu_command"
+    },
+    "golden": "markers-mark-in.json"
    },
    "proof": {
     "tier": null,
@@ -8014,7 +8088,7 @@
   "cmd.edit.clear": {
    "display": "Clear",
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -8141,6 +8215,7 @@
     "Ctrl+Alt+X"
    ],
    "facts": [
+    "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch",
     "CATCH: `Edit > Clear` with only the video half selected (`select_clips`)"
    ],
    "usage": {
@@ -8148,11 +8223,23 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "removed": 1,
+     "fields": [],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.032,
+     "route": "menu_command"
+    },
+    "golden": "edit-clear.json"
    },
    "proof": {
     "tier": null,
@@ -20001,7 +20088,7 @@
   "cmd.marker.clearmarker.all": {
    "display": "Clear Markers",
    "family": "markers",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -20039,17 +20126,35 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "markers"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.027,
+     "route": "menu_command"
+    },
+    "golden": "markers-clear-markers.json"
    },
    "proof": {
     "tier": null,
@@ -38497,7 +38602,7 @@
   "cmd.set.marker": {
    "display": "Add Marker",
    "family": "markers",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -38536,17 +38641,34 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "markers"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.041,
+     "route": "menu_command"
+    },
+    "golden": "markers-add-marker.json"
    },
    "proof": {
     "tier": null,
@@ -53552,7 +53674,7 @@
   "menu:Edit > Label > Blue": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -53564,17 +53686,33 @@
    "guards": [],
    "in_exe": false,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.034,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-blue.json"
    },
    "proof": {
     "tier": null,
@@ -53801,7 +53939,7 @@
   "menu:Edit > Label > LIGHT GREEN": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -53819,11 +53957,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.043,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-light-green.json"
    },
    "proof": {
     "tier": null,

@@ -6,11 +6,11 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 
 | Status | Commands |
 | --- | --- |
-| LIVE-MODELLED | 7 |
+| LIVE-MODELLED | 17 |
 | LIVE | 27 |
 | DID-NOTHING | 3 |
 | REFUSED-by-rule | 97 |
-| GAP | 662 |
+| GAP | 652 |
 | lead-only | 991 |
 | total | 1787 |
 
@@ -24,7 +24,6 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | `cmd.edit.pasteinsert` | Paste Insert | LIVE | 0 | 5 |  |
 | `cmd.sequence.matchframe` | Match Frame | LIVE | 0 | 5 |  |
 | `menu:Window > UXP Plugins > CutDeck` |  | LIVE | 2 | 1 |  |
-| `menu:Edit > Label > LIGHT GREEN` |  | GAP | 2 | 0 |  |
 | `cmd.clip.linkaudioandvideo` | Link | LIVE | 0 | 2 |  |
 | `cmd.transport.sequence.end` |  | GAP | 1 | 0 |  |
 | `cmd.clip.aeify` | Replace with After Effects Composition | GAP | 0 | 0 | Ctrl+Alt+1 |
@@ -34,7 +33,6 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | `cmd.clip.nestify` | Nest... | LIVE | 0 | 0 | Ctrl+Alt+2 |
 | `cmd.clip.synchronizeclips` | Synchronize... | GAP | 0 | 0 | Ctrl+Alt+4 |
 | `cmd.clip.videooptions.addframehold` | Add Frame Hold | LIVE | 0 | 0 | Ctrl+Alt+H |
-| `cmd.edit.clear` | Clear | GAP | 0 | 0 | Ctrl+Alt+G, Ctrl+Alt+X |
 | `cmd.edit.label.0` | Violet | GAP | 0 | 0 | Ctrl+Shift+8 |
 | `cmd.edit.label.1` | Iris | GAP | 0 | 0 | Ctrl+Shift+1 |
 | `cmd.edit.label.10` | Teal | GAP | 0 | 0 | Ctrl+Shift+5 |
@@ -48,6 +46,8 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | `cmd.edit.selectall` | Select All | LIVE | 0 | 1 |  |
 | `cmd.file.batchcapture` |  | GAP | 0 | 0 | code 0xc |
 | `cmd.file.capture` |  | GAP | 0 | 0 | code 0xb |
+| `cmd.file.save` | Save | GAP | 0 | 1 |  |
+| `cmd.marker.add.1` |  | GAP | 0 | 0 | code 0xc0000032 |
 
 ## Panel-value commands with goldens (not in the totals)
 

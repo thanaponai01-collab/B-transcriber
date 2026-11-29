@@ -1,0 +1,95 @@
+{
+ "command": "cmd.clip.enable",
+ "family": "gap-batch1",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Clip > Enable",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ]
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": true,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "fields": [
+    "disabled"
+   ],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.tracks[0].clips[0].disabled: false -> true"
+ ],
+ "frames": {
+  "fixture simple@0": 1.0
+ },
+ "seconds": 0.034,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T04:37:47",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\clip-enable\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\clip-enable\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\clip-enable\\undo.prproj",
+  "sha256": {
+   "before": "d06ebb899d3a02a7928e802834142adbd45fcb86449bfc67073dd644938a725f",
+   "after": "7d33a5fad84ddc1775595b73728211983d34908c7563d6a2e1527b8eb23ea461",
+   "undo": "83bee2b4e0dec125b1eb4b0337482d48c9edfe248e7c4e878950226c7c4f41c3"
+  },
+  "bytes": {
+   "before": 19241,
+   "after": 19273,
+   "undo": 19256
+  }
+ }
+}
