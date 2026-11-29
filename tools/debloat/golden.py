@@ -21,13 +21,15 @@ def main():
     for f in (a.main / "transcribe/eval/goldenset").iterdir():
         if f.suffix.lower() in (".wav", ".mp3", ".flac") and not (gold / f.name).exists():
             shutil.copy2(f, gold / f.name)
-    if not (ROOT / "models").exists():
-        subprocess.run(["cmd", "/c", "mklink", "/J", str(ROOT / "models"), str(a.main / "models")],
-                       check=True, capture_output=True)
+    # Point at the main checkout's models by absolute path. Never link them into a worktree: a
+    # worktree deleted with its link deletes the models through it (2026-11-29).
+    models = (a.main / "models").resolve()
     db = a.out.with_suffix(".db")
     shutil.copy2(a.main / "transcriber.db", db)
     run = subprocess.run([sys.executable, "-m", "transcribe.eval.harness", "--config",
-                          "transcribe/config.yaml", "--db", str(db), "--experiment"], cwd=ROOT,
+                          "transcribe/config.yaml", "--db", str(db), "--experiment",
+                          "--set", f"engines.faster_whisper.model_id={models / 'whisper-th-medium-ct2'}",
+                          "--set", f"word_align.model={models / 'wav2vec2-th-ctc.pt'}"], cwd=ROOT,
                          env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
     con = sqlite3.connect(db)
     rid = con.execute("SELECT max(id) FROM eval_run").fetchone()[0]
