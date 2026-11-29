@@ -66,4 +66,5 @@ updated: 2026-11-30
 - 2026-11-30 (round 19): tests/fakes/premiere_effect_controls.py: all 17 helper-route replay cases run offline. Keys: no case, no fake.
 - 2026-11-30 (round 20): GAP batch 1, 10 menu commands LIVE-MODELLED (17 total). Check DID-NOTHING against raw XML: the reader missed TimeInterpolationType.
 - 2026-11-30 (round 21): GAP batch 2, 34 LIVE-MODELLED. A save can stick on Premiere's 'Saving project' window: panel goes busy; Escape (gated) clears it.
-- Next: GAP batch 3; Group via Ungroup probe.
+- 2026-11-30 (round 22): GAP batch 3, 49 LIVE-MODELLED; reader reads clip links (unlinked flag). Group not reproducible.
+- Next: GAP batch 4; the 18 LIVE commands still unmodelled.

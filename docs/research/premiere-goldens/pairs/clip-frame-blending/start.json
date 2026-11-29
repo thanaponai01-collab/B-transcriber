@@ -221,18 +221,18 @@
    "markers": [],
    "timings": {
     "clips": 2,
-    "sequence": 0.001,
-    "header": 0.003,
-    "track_items": 0.001,
+    "sequence": 0,
+    "header": 0.012,
+    "track_items": 0.002,
     "range": 0,
-    "read_clips": 0.003,
+    "read_clips": 0.002,
     "transitions": 0,
-    "total": 0.008
+    "total": 0.017
    }
   }
  },
  "project": {
-  "name": "copy-20261130-043710.prproj",
+  "name": "copy-20261130-051736.prproj",
   "sequences": [
    {
     "name": "fixture layered",
@@ -270,6 +270,6 @@
  },
  "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\docs\\research\\premiere-goldens\\pairs\\clip-frame-blending\\start.prproj",
  "frames": {
-  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-043338-round20-gap\\clip-frame-blending\\start-0.png"
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-051337-round22-gap\\clip-frame-blending\\start-0.png"
  }
 }

@@ -50,6 +50,46 @@
    "start": 0.0,
    "end": 6.0,
    "sequence_name": "fixture simple"
+  },
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": [],
+    "unlinked": true
+   },
+   "fields": [
+    "unlinked"
+   ],
+   "sequence": "fixture simple",
+   "track": "A1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
   }
  ],
  "undo_effect": [],
@@ -61,20 +101,20 @@
  },
  "seconds": 0.032,
  "premiere": "27.0.0.88",
- "at": "2026-11-30T05:02:41",
+ "at": "2026-11-30T05:21:18",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\edit-cut\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\edit-cut\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\edit-cut\\undo.prproj",
   "sha256": {
-   "before": "af4ef1cc2a46dca43376c71a3ef5144d6728af71554d49a9bba55afd5608aa72",
-   "after": "34e9c6544efa4ec5750f756b4eeb7b21700185c1b39752e1d656e3b70a817986",
-   "undo": "2b09bf7beb7a3d080300263c1a5f50df5ebff087a2a72410723d5cd0f81c4022"
+   "before": "b4811892888706f86dbe4418ae216fc6bf0199c87461657e2da6b2451dd04d64",
+   "after": "513e2702b6b80604283456957e44ae3bf0632d60f62c339f514d06bdc4bce90b",
+   "undo": "9982372bf42dfd117a36209970a8f897ffb5fe97ad6c3e960acb05d1bf14ba07"
   },
   "bytes": {
-   "before": 19263,
-   "after": 19178,
-   "undo": 19264
+   "before": 19261,
+   "after": 19179,
+   "undo": 19260
   }
  }
 }

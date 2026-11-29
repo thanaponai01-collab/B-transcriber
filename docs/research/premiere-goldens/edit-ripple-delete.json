@@ -1,0 +1,210 @@
+{
+ "command": "cmd.edit.rippledelete",
+ "family": "gap-batch3",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Edit > Ripple Delete",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "762048000000"
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Add Edit",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0",
+     "A1@0"
+    ]
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "removed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 3.0,
+    "end": 6.0,
+    "source_in": 3.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": null,
+   "fields": [],
+   "sequence": "fixture simple",
+   "track": "A1",
+   "start": 3.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  },
+  {
+   "kind": "removed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 3.0,
+    "end": 6.0,
+    "source_in": 3.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": null,
+   "fields": [],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 3.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  },
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 3.0,
+    "source_in": 0.0,
+    "source_out": 3.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 3.0,
+    "source_in": 3.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "fields": [
+    "source_in",
+    "source_out"
+   ],
+   "sequence": "fixture simple",
+   "track": "A1",
+   "start": 0.0,
+   "end": 3.0,
+   "sequence_name": "fixture simple"
+  },
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 3.0,
+    "source_in": 0.0,
+    "source_out": 3.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 3.0,
+    "source_in": 3.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "fields": [
+    "source_in",
+    "source_out"
+   ],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 0.0,
+   "end": 3.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.end_ticks: \"1524096000000\" -> \"762048000000\"",
+  ".fixture simple.tracks[0].clips: [{\"id\": \"V1@0\", \"name\": \"verify-clip-1080x1920-30fps.mp4\", \"start_ticks\": \"0\", \"end_ticks\": \"762048000000\", \"in_ticks\": \"0\", \"out_ticks\": \"762048000000\", \"disabled\": false, \"speed\": 1, \"reversed\": false, \"adjustment_layer\": false, \"effects\": [{\"index\": 0, \"match_name\": \"AE.ADBE Opacity\", \"name\": \"Opacity\", \"params\": [{\"index\": 0, \"name\": \"Opacity\", \"value\": 100, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Blend Mode\", \"value\": 18, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Blend Mode\", \"value\": 0, \"keyframes\": 0}]}, {\"index\": 1, \"match_name\": \"AE.ADBE Motion\", \"name\": \"Motion\", \"params\": [{\"index\": 0, \"name\": \"Position\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 1, \"name\": \"Scale\", \"value\": 100, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Scale Width\", \"value\": 100, \"keyframes\": 0}, {\"index\": 3, \"name\": \" \", \"value\": true, \"keyframes\": 0}, {\"index\": 4, \"name\": \"Rotation\", \"value\": 0, \"keyframes\": 0}, {\"index\": 5, \"name\": \"Anchor Point\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 6, \"name\": \"Anti-flicker Filter\", \"value\": 0, \"keyframes\": 0}, {\"index\": 7, \"name\": \"Crop Left\", \"value\": 0, \"keyframes\": 0}, {\"index\": 8, \"name\": \"Crop Top\", \"value\": 0, \"keyframes\": 0}, {\"index\": 9, \"name\": \"Crop Right\", \"value\": 0, \"keyframes\": 0}, {\"index\": 10, \"name\": \"Crop Bottom\", \"value\": 0, \"keyframes\": 0}]}]}, {\"id\": \"V1@762048000000\", \"name\": \"verify-clip-1080x1920-30fps.mp4\", \"start_ticks\": \"762048000000\", \"end_ticks\": \"1524096000000\", \"in_ticks\": \"762048000000\", \"out_ticks\": \"1524096000000\", \"disabled\": false, \"speed\": 1, \"reversed\": false, \"adjustment_layer\": false, \"effects\": [{\"index\": 0, \"match_name\": \"AE.ADBE Opacity\", \"name\": \"Opacity\", \"params\": [{\"index\": 0, \"name\": \"Opacity\", \"value\": 100, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Blend Mode\", \"value\": 18, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Blend Mode\", \"value\": 0, \"keyframes\": 0}]}, {\"index\": 1, \"match_name\": \"AE.ADBE Motion\", \"name\": \"Motion\", \"params\": [{\"index\": 0, \"name\": \"Position\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 1, \"name\": \"Scale\", \"value\": 100, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Scale Width\", \"value\": 100, \"keyframes\": 0}, {\"index\": 3, \"name\": \" \", \"value\": true, \"keyframes\": 0}, {\"index\": 4, \"name\": \"Rotation\", \"value\": 0, \"keyframes\": 0}, {\"index\": 5, \"name\": \"Anchor Point\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 6, \"name\": \"Anti-flicker Filter\", \"value\": 0, \"keyframes\": 0}, {\"index\": 7, \"name\": \"Crop Left\", \"value\": 0, \"keyframes\": 0}, {\"index\": 8, \"name\": \"Crop Top\", \"value\": 0, \"keyframes\": 0}, {\"index\": 9, \"name\": \"Crop Right\", \"value\": 0, \"keyframes\": 0}, {\"index\": 10, \"name\": \"Crop Bottom\", \"value\": 0, \"keyframes\": 0}]}]}] -> [{\"id\": \"V1@0\", \"name\": \"verify-clip-1080x1920-30fps.mp4\", \"start_ticks\": \"0\", \"end_ticks\": \"762048000000\", \"in_ticks\": \"762048000000\", \"out_ticks\": \"1524096000000\", \"disabled\": false, \"speed\": 1, \"reversed\": false, \"adjustment_layer\": false, \"effects\": [{\"index\": 0, \"match_name\": \"AE.ADBE Opacity\", \"name\": \"Opacity\", \"params\": [{\"index\": 0, \"name\": \"Opacity\", \"value\": 100, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Blend Mode\", \"value\": 18, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Blend Mode\", \"value\": 0, \"keyframes\": 0}]}, {\"index\": 1, \"match_name\": \"AE.ADBE Motion\", \"name\": \"Motion\", \"params\": [{\"index\": 0, \"name\": \"Position\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 1, \"name\": \"Scale\", \"value\": 100, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Scale Width\", \"value\": 100, \"keyframes\": 0}, {\"index\": 3, \"name\": \" \", \"value\": true, \"keyframes\": 0}, {\"index\": 4, \"name\": \"Rotation\", \"value\": 0, \"keyframes\": 0}, {\"index\": 5, \"name\": \"Anchor Point\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 6, \"name\": \"Anti-flicker Filter\", \"value\": 0, \"keyframes\": 0}, {\"index\": 7, \"name\": \"Crop Left\", \"value\": 0, \"keyframes\": 0}, {\"index\": 8, \"name\": \"Crop Top\", \"value\": 0, \"keyframes\": 0}, {\"index\": 9, \"name\": \"Crop Right\", \"value\": 0, \"keyframes\": 0}, {\"index\": 10, \"name\": \"Crop Bottom\", \"value\": 0, \"keyframes\": 0}]}]}]",
+  ".fixture simple.tracks[3].clips: [{\"id\": \"A1@0\", \"name\": \"verify-clip-1080x1920-30fps.mp4\", \"start_ticks\": \"0\", \"end_ticks\": \"762048000000\", \"in_ticks\": \"0\", \"out_ticks\": \"762048000000\", \"disabled\": false, \"speed\": 1, \"reversed\": false, \"effects\": [{\"index\": 0, \"match_name\": \"Internal Volume Mono\", \"name\": \"Volume\", \"params\": [{\"index\": 0, \"name\": \"Mute\", \"value\": false, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Level\", \"value\": 0.17782793939113617, \"keyframes\": 0}]}]}, {\"id\": \"A1@762048000000\", \"name\": \"verify-clip-1080x1920-30fps.mp4\", \"start_ticks\": \"762048000000\", \"end_ticks\": \"1524096000000\", \"in_ticks\": \"762048000000\", \"out_ticks\": \"1524096000000\", \"disabled\": false, \"speed\": 1, \"reversed\": false, \"effects\": [{\"index\": 0, \"match_name\": \"Internal Volume Mono\", \"name\": \"Volume\", \"params\": [{\"index\": 0, \"name\": \"Mute\", \"value\": false, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Level\", \"value\": 0.17782793939113617, \"keyframes\": 0}]}]}] -> [{\"id\": \"A1@0\", \"name\": \"verify-clip-1080x1920-30fps.mp4\", \"start_ticks\": \"0\", \"end_ticks\": \"762048000000\", \"in_ticks\": \"762048000000\", \"out_ticks\": \"1524096000000\", \"disabled\": false, \"speed\": 1, \"reversed\": false, \"effects\": [{\"index\": 0, \"match_name\": \"Internal Volume Mono\", \"name\": \"Volume\", \"params\": [{\"index\": 0, \"name\": \"Mute\", \"value\": false, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Level\", \"value\": 0.17782793939113617, \"keyframes\": 0}]}]}]"
+ ],
+ "frames": {
+  "fixture simple@0": 0.104337
+ },
+ "seconds": 0.046,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:22:46",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\edit-ripple-delete\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\edit-ripple-delete\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\edit-ripple-delete\\undo.prproj",
+  "sha256": {
+   "before": "e815fd7e930ff5afb73b86579cc8ff7c88af0ecaf19792e84a632a0ea15ba15c",
+   "after": "1edfc881542f0699912c6882d8cce30c683a53a69e2050a525b086b7c213b639",
+   "undo": "b3f6a3813caa8eace080f28fd65807d825a2cf82b1822664d449c424080f1204"
+  },
+  "bytes": {
+   "before": 19736,
+   "after": 19449,
+   "undo": 19734
+  }
+ }
+}

@@ -62,22 +62,22 @@
   ".fixture simple.markers: [] -> [{\"name\": \"\", \"start_ticks\": \"254016000000\", \"duration_ticks\": \"0\", \"comments\": \"\", \"type\": \"Comment\", \"color_index\": 0}]"
  ],
  "frames": {},
- "seconds": 0.041,
+ "seconds": 0.03,
  "premiere": "27.0.0.88",
- "at": "2026-11-30T04:38:03",
+ "at": "2026-11-30T05:18:34",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\markers-add-marker\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\markers-add-marker\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\markers-add-marker\\undo.prproj",
   "sha256": {
-   "before": "76605fa79ce7087a13b7c54da491ca9751294b98e3438cd0b0808cae71155c63",
-   "after": "6e41404d03a248b67626f81879548c977f9405eb0438f78a347be1f131b6099b",
-   "undo": "214bba0ca7ec07643fa26eb274a9adffdfe46c37792929275adfba8c8d9cb630"
+   "before": "a01d0a0a56febb45507dd45c1baddf21536c31175936bc11bdc9aa0d3dc34c39",
+   "after": "da258ee5b67d3fb05618da64554be14228fc595d96b362ea7a7897918e29a814",
+   "undo": "f8f662835b1e72c26ee6912ee6fd87a69c07b2de8963bd624d5cf413ab07a206"
   },
   "bytes": {
-   "before": 19263,
-   "after": 19435,
-   "undo": 19262
+   "before": 19261,
+   "after": 19440,
+   "undo": 19261
   }
  }
 }
