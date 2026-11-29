@@ -6,11 +6,11 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 2,
+  "LIVE-MODELLED": 5,
   "LIVE": 28,
   "DID-NOTHING": 3,
   "REFUSED-by-rule": 97,
-  "GAP": 666,
+  "GAP": 663,
   "lead-only": 991
  },
  "cutdeck_calls": {
@@ -80,11 +80,11 @@
     "fields": [
      "transitions"
     ],
-    "timeline": 0
+    "timeline": 1
    },
    "undo": "restores all",
    "cost": {
-    "seconds": 0.009,
+    "seconds": 0.007,
     "route": "add_transition"
    },
    "golden": "effect-controls-add-transition-cross-dissolve.json",
@@ -34810,7 +34810,7 @@
   "cmd.sequence.applydefaultaudiotransition": {
    "display": "Apply Audio Transition",
    "family": "sequence",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -34833,18 +34833,35 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    "UNPROVEN: Menu `Sequence > Apply Audio Transition`, playhead on an A1 edit"
+    "UNPROVEN: Menu `Sequence > Apply Audio Transition`, playhead on an A1 edit",
+    "WORKS: Menu `Sequence > Apply Audio Transition` as WM_COMMAND, `focus: null`, after `open_sequenc"
    ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "set_playhead",
+     "menu_command",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "track": 1,
+     "fields": [
+      "transitions"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.027,
+     "route": "menu_command"
+    },
+    "golden": "transitions-apply-audio-at-edit.json"
    },
    "proof": {
     "tier": null,
@@ -34855,7 +34872,7 @@
   "cmd.sequence.applydefaulttransitions": {
    "display": "Apply Default Transitions to Selection",
    "family": "sequence",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -34878,17 +34895,35 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "WORKS (needs a selection): Menu `Sequence > Apply Default Transitions to Selection` as WM_COMMAND, `focus: null`, aft"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "set_playhead",
+     "menu_command",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 2,
+     "track": 2,
+     "fields": [
+      "transitions"
+     ],
+     "timeline": 2
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.029,
+     "route": "menu_command"
+    },
+    "golden": "transitions-apply-default-to-selection.json"
    },
    "proof": {
     "tier": null,
@@ -34899,7 +34934,7 @@
   "cmd.sequence.applydefaultvideotransition": {
    "display": "Apply Video Transition",
    "family": "sequence",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -34921,17 +34956,35 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "WORKS: Menu `Sequence > Apply Video Transition` as WM_COMMAND, `focus: null`, after `open_sequenc"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "set_playhead",
+     "menu_command",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "track": 1,
+     "fields": [
+      "transitions"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.024,
+     "route": "menu_command"
+    },
+    "golden": "transitions-apply-video-at-edit.json"
    },
    "proof": {
     "tier": null,

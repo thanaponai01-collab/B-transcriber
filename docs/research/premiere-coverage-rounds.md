@@ -15,3 +15,19 @@ Written 2026-11-29 before the live run, on a fresh fixture copy, `fixture simple
 | P1 read: `add_transition` Cross Dissolve (`AE.AE_Impact_Dissolve`) on V1@0 end, then `read_timeline effects=params` | V1 lists one transition `V1~<5 s>`, 5.0-6.0 s, with a name and match name; its effects show the 19 params the save holds (Ease In 34) | id and times equal the save's transition start/end | no transition listed, or times differ from the save |
 | P2 set own setting: `set_param` on `V1~<start>`, component `AE.AE_Impact_Dissolve`, Ease In -> 50 | the save's transition Ease In 34 -> 50, nothing else; one Undo returns the save to the state before | save diff = one changed transition param; Undo diff empty | getComponentChain is null or throws on a transition item; or the save does not change (DID-NOTHING) |
 | P3 audio transition: `menu_command` `Sequence > Apply Audio Transition` (`cmd.sequence.applydefaultaudiotransition`), `focus: null`, after `open_sequence`; grid: playhead on an A1 edit (after Add Edit at 3 s) or not, A1 targeted or not | an audio transition at the A1 edit in the save | save diff adds an A1 transition; Undo diff empty | empty save diff in every cell (DID-NOTHING), or a change off A1 |
+
+### Round 3 results (live 2026-11-29, 27.0.0.88, run 20261129-193026-round3-transitions)
+
+| Probe | Result | Evidence |
+| --- | --- | --- |
+| P1 read | Wrong premise. `getTrackItems(TRANSITION)` gives one `null` per transition: UXP knows how many, nothing else. `read_timeline` now reports that count per track; times, kind and own settings come from the save only. | probe `transitionitems`; FACTS "getTrackItems(TRANSITION) entries" |
+| P2 own setting in place | Not reachable without input: UXP has no handle to the transition. Routes left: patched donor + `import_sequences` (a copy, LIVE), the Effect Controls UI (input queue). | same |
+| P3 Apply Transition grid | 3 commands LIVE-MODELLED on the no-input menu route. Audio/Video: the edit nearest the playhead with nothing selected, every edge of the selected clips otherwise. Default to Selection: needs a selection (empty diff without one). One Undo restores in all 12 cells. | `output/coverage/apply-transition-grid/report.json`; goldens `transitions-*` |
+| Idle clock (Round 1 experiment) | `GetLastInputInfo` counts the agent's own keys (5/5 reset to 0.05 s; control grew 2.0 s). The input-queue gate must subtract the agent's own sends before any key or click route runs from the queue. | `output/coverage/idle-clock.json` |
+
+Checks: live replay `transitions` PASS 3/3 on a fresh copy; `effect-controls` 4/4 after re-recording only
+`add_transition` (its timeline effect now shows the count); planted breaks caught live (audio drive
+swapped to video: CHANGED) and offline (`prproj_reader` start +0.5 s: the offline replay FAILED, every pair with a clip or transition start CHANGED).
+
+Next round faster: sample a frame inside each golden's transition (the snapshot renders only 0 s, so
+the video-at-edit golden records no frame change), and fix the idle gate before any input-route round.

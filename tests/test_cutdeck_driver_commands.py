@@ -194,7 +194,6 @@ def test_control_commands_check_ids_ticks_and_ops(tmp_path):
         "effects": False, "tracks": ["V1", "A2"], "from_ticks": "0", "to_ticks": "5"}
     assert c["select_clips"].prepare({"clips": [], "sequence": "Edit"}, None) == {"sequence": "Edit", "clips": []}
     assert c["set_param"].prepare({"clip": "V1@0", "component": 1, "param": 0, "value": [0.5, 0.5]}, None)["value"] == [0.5, 0.5]
-    assert c["set_param"].prepare({"clip": "V1~9", "component": "AE.AE_Impact_Dissolve", "param": 5, "value": 50}, None)["clip"] == "V1~9"
     media = tmp_path / "b.mp4"
     media.write_bytes(b"x")
     assert c["place_media"].prepare({"media": str(media), "at_ticks": "0", "v": 0, "a": 2}, None)["mode"] == "overwrite"
@@ -214,7 +213,6 @@ def test_control_commands_check_ids_ticks_and_ops(tmp_path):
         ("set_in_out", {"in_ticks": "9", "out_ticks": "3"}),
         ("set_in_out", {}),
         ("set_param", {"clip": "V1@0", "component": 1, "param": 0, "value": {"x": 1}}),
-        ("set_param", {"clip": "V0~9", "component": 1, "param": 0, "value": 1}),          # track 0
         ("place_media", {"media": str(media), "nest": "Edit", "at_ticks": "0", "v": 0, "a": 0}),
         ("place_media", {"media": str(tmp_path / "none.mp4"), "at_ticks": "0", "v": 0, "a": 0}),
         ("place_media", {"media": str(media), "at_ticks": "0", "v": 0, "a": -1}),       # -1 lands on A1

@@ -155,18 +155,11 @@ function createTimelineHost({ path = "", media = [], sequences = [], place = () 
     }
     return items.get(raw);
   };
-  // A transition (`transitions`: [[{ start, end, name, matchName, chain }]] per video track) comes
-  // back only for TrackItemType.TRANSITION; every other type lists the clips.
-  const transitionItems = new WeakMap();
-  const transitionItem = (raw) => {
-    if (!transitionItems.has(raw)) {
-      transitionItems.set(raw, { getStartTime: async () => tickTime(raw.start), getEndTime: async () => tickTime(raw.end),
-        getName: async () => raw.name, getMatchName: async () => raw.matchName, getComponentChain: async () => raw.chain || null });
-    }
-    return transitionItems.get(raw);
-  };
-  const track = (list, transitions = []) => ({ name: "",
-    getTrackItems: (type) => (type === Constants.TrackItemType.TRANSITION ? transitions.map(transitionItem) : list.map(trackItem)) });
+  // `transitions`: [[n]], how many each video track holds. TrackItemType.TRANSITION lists one null
+  // per transition (live 27.0.0.88, PREMIERE_FACTS "getTrackItems(TRANSITION) entries"); every
+  // other type lists the clips.
+  const track = (list, transitions = 0) => ({ name: "",
+    getTrackItems: (type) => (type === Constants.TrackItemType.TRANSITION ? Array(transitions).fill(null) : list.map(trackItem)) });
 
   let guids = 0;
   const raws = [];
@@ -189,7 +182,7 @@ function createTimelineHost({ path = "", media = [], sequences = [], place = () 
         guid: { toString: () => s.guid },
         getVideoTrackCount: async () => s.video.length,
         getAudioTrackCount: async () => s.audio.length,
-        getVideoTrack: async (i) => track(s.video[i], (s.transitions || [])[i]),
+        getVideoTrack: async (i) => track(s.video[i], (s.transitions || [])[i] || 0),
         getAudioTrack: async (i) => track(s.audio[i]),
         getProjectItem: async () => item,
         createCloneAction: () => action(() => addSequence({ name: `${s.name} Copy`, guid: `seq${guids++}`, video: copy(s.video), audio: copy(s.audio), marks: { ...(s.marks || {}) } })),

@@ -222,16 +222,17 @@
    "timings": {
     "clips": 2,
     "sequence": 0,
-    "header": 0.002,
-    "track_items": 0.003,
+    "header": 0.001,
+    "track_items": 0.001,
     "range": 0,
-    "read_clips": 0.001,
-    "total": 0.006
+    "read_clips": 0.002,
+    "transitions": 0,
+    "total": 0.004
    }
   }
  },
  "project": {
-  "name": "copy-20261129-180038.prproj",
+  "name": "copy-20261129-193307.prproj",
   "sequences": [
    {
     "name": "fixture layered",
@@ -267,8 +268,8 @@
    }
   ]
  },
- "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\docs\\research\\premiere-goldens\\pairs\\effect-controls-add-transition-cross-dissolve\\before.prproj",
+ "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r2\\docs\\research\\premiere-goldens\\pairs\\effect-controls-add-transition-cross-dissolve\\before.prproj",
  "frames": {
-  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\output\\verify-cutdeck\\runs\\20261129-175059-transition-write\\effect-controls-add-transition-cross-dissolve\\before-0.png"
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r2\\output\\verify-cutdeck\\runs\\20261129-193026-round3-transitions\\effect-controls-add-transition-cross-dissolve\\before-0.png"
  }
 }

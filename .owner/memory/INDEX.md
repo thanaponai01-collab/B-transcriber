@@ -13,7 +13,7 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 ## Premiere command coverage
 
-- [open] [Internal command layer](premiere-command-coverage.md) — menus/dialogs are plain .eve text; .kys lists all 1,516 commands; ledger baseline LIVE 30, 0 modelled
+- [open] [Internal command layer](premiere-command-coverage.md) — menus/dialogs are plain .eve text; .kys lists all 1,516 commands; LIVE-MODELLED 5; UXP sees transitions as nulls; idle clock counts own keys
 
 ## Timeline (CutDeck)
 

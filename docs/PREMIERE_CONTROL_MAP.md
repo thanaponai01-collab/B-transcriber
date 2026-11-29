@@ -83,6 +83,10 @@ A static read of the 27.0.0 executable found its stored third-party allow-list (
 | Add a video transition (head-only on a clip touching another: `single_sided` + `alignment` 0) | `premiere_add_transition` | UXP | LIVE 2026-11-21; single-sided 2026-11-29 |
 | Change a video transition already on a clip (duration, alignment, single-sided, or swap the kind; its own settings reset) | `premiere_set_transition` | UXP | LIVE 2026-11-29 |
 | Change a transition as a copy of the sequence (keeps its own settings) | patched donor + `premiere_import_sequences` | UXP | LIVE 2026-11-29 |
+| Add the default audio or video transition at the edit nearest the playhead, or on every edge of the selected clips | `premiere_menu_command` `Sequence > Apply Audio Transition` / `Apply Video Transition`, `focus: null` after `premiere_open_sequence` | menu (no input) | LIVE-MODELLED 2026-11-29 |
+| Add the default transitions on every edge of the selected clips (needs a selection) | `premiere_menu_command` `Sequence > Apply Default Transitions to Selection`, `focus: null` | menu (no input) | LIVE-MODELLED 2026-11-29 |
+| Read the transitions on a track | `premiere_read_timeline` (count only: UXP returns null items) and the saved `.prproj` (`cutdeck/prproj_reader.py`: kind, times, `cut_at`, own settings) | UXP + save | LIVE 2026-11-29 |
+| Set a transition's own settings in place (Effect Controls with the transition selected) | none without input: the Premiere UI route (click the row, type, read back) is the only one; UXP has no handle to the transition (FACTS "getTrackItems(TRANSITION) entries") | Premiere UI | GAP |
 | Remove markers / add markers | `premiere_remove_markers` / `premiere_add_markers` | UXP | LIVE 2026-11-21 |
 | Save | `premiere_save_project` | UXP | LIVE 2026-11-21 |
 | New sequence from a preset; copy-and-cut; build a sequence | `premiere_create_sequence`, `_cut_copy`, `_build_sequence` | UXP | LIVE |

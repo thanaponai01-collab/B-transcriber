@@ -45,7 +45,6 @@ const { projectItemMediaPath } = require("../host/sequenceRead.js");
 const { getHoldExportFolder } = require("./frameHold.js");
 
 const CLIP_ID = /^([VA])(\d+)@(\d+)$/;
-const TRANSITION_ID = /^([VA])(\d+)~(\d+)$/;
 
 const clipId = (kind, track, start) => `${kind === "video" ? "V" : "A"}${track + 1}@${start}`;
 
@@ -77,38 +76,11 @@ async function findClip(ppro, seq, id) {
   throw new Error(`${id}: no clip starts at ${ref.start} ticks on that track, in ${CLIP_READS} reads.`);
 }
 
-/* Transitions on a track: getTrackItems(TrackItemType.TRANSITION) (premierepro.txt:780, :85), live
-   in timeline/nativeCut.js; null entries dropped (PREMIERE_FACTS "getTrackItems(...) null entries").
-   A transition is named "V1~<start_ticks>". getName, getMatchName and getComponentChain are
-   {Video,Audio}ClipTrackItem members (premierepro.txt:744, :749, :751); what each gives on a
-   transition item is read soft (PREMIERE_FACTS "read_timeline transitions"). */
-async function trackTransitions(ppro, tr) {
-  try {
-    return ((await tr.getTrackItems(ppro.Constants.TrackItemType.TRANSITION, false)) || []).filter((x) => x != null);
-  } catch (_) { return []; }
-}
-
-async function findTransition(ppro, seq, id) {
-  const m = TRANSITION_ID.exec(String(id || ""));
-  if (!m || Number(m[2]) < 1) throw new Error(`"${id}" is not a transition id like V1~0.`);
-  const kind = m[1] === "V" ? "video" : "audio";
-  const t = Number(m[2]) - 1;
-  if (t >= await trackCount(seq, kind)) throw new Error(`${id}: the sequence has no track ${m[1]}${m[2]}.`);
-  for (const item of await trackTransitions(ppro, await track(seq, kind, t))) {
-    if (ticksOf(await item.getStartTime()) === m[3]) return { kind, track: t, id: String(id), item };
-  }
-  throw new Error(`${id}: no transition starts at ${m[3]} ticks on that track (read_timeline lists them).`);
-}
-
-async function readTransition(kind, t, item, effects) {
-  const soft = (call) => Promise.resolve().then(call).catch(() => null);
-  const [start, end, name, matchName] = await Promise.all([item.getStartTime(), item.getEndTime(),
-    soft(() => item.getName()), soft(() => item.getMatchName())]);
-  const startTicks = ticksOf(start);
-  const out = { id: `${kind === "video" ? "V" : "A"}${t + 1}~${startTicks}`, start_ticks: startTicks,
-    end_ticks: ticksOf(end), name, match_name: matchName };
-  if (effects) out.effects = await soft(() => readChain(item, effects === "params"));
-  return out;
+/* How many transitions a track holds: getTrackItems(TrackItemType.TRANSITION) (premierepro.txt:780,
+   :85). Live 27.0.0.88 every entry is null (PREMIERE_FACTS "getTrackItems(TRANSITION) entries"), so
+   UXP gives their number, never their times or settings: the save (prproj_reader) holds those. */
+async function transitionCount(ppro, tr) {
+  try { return ((await tr.getTrackItems(ppro.Constants.TrackItemType.TRANSITION, false)) || []).length; } catch (_) { return 0; }
 }
 
 // Several clip ids at once: one concurrent start-time read per track; an id not found there
@@ -281,9 +253,9 @@ async function readTimeline(ppro, { sequence: name = null, effects = false, trac
       lap(clock, "track_items", t0);
       const entry = { id: `${kind === "video" ? "V" : "A"}${t + 1}`, kind, name: tr.name, muted, clips };
       t0 = Date.now();
-      const transitions = await Promise.all((await trackTransitions(ppro, tr)).map((x) => readTransition(kind, t, x, effects)));
+      const transitions = await transitionCount(ppro, tr);
       lap(clock, "transitions", t0);
-      if (transitions.length) entry.transitions = transitions;
+      if (transitions) entry.transitions = transitions;
       out.tracks.push(entry);
     }
   }
@@ -667,7 +639,7 @@ async function addEffect(ppro, { sequence: name = null, clips, effect }) {
 async function setParam(ppro, { sequence: name = null, clip, component, param: paramIndex, value, at_ticks: at = null }) {
   const { project, sequence } = await projectAndSequenceNamed(ppro, name);
   const resolve = async () => {
-    const { item } = TRANSITION_ID.test(String(clip)) ? await findTransition(ppro, sequence, clip) : await findClip(ppro, sequence, clip);
+    const { item } = await findClip(ppro, sequence, clip);
     const chain = await item.getComponentChain();
     let comp = null;
     if (typeof component === "number") comp = component < chain.getComponentCount() ? chain.getComponentAtIndex(component) : null;

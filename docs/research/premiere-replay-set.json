@@ -156,5 +156,148 @@
     "duration_ticks": "127008000000"
    }
   }
+ },
+ {
+  "id": "transitions-apply-audio-at-edit",
+  "family": "transitions",
+  "command": "cmd.sequence.applydefaultaudiotransition",
+  "sequence": "fixture simple",
+  "why": "grid 2026-11-29 (output/coverage/apply-transition-grid/report.json): no-input menu route after open_sequence; nothing selected: one default audio transition at the edit nearest the playhead (3 s)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Apply Audio Transition",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "transitions-apply-video-at-edit",
+  "family": "transitions",
+  "command": "cmd.sequence.applydefaultvideotransition",
+  "sequence": "fixture simple",
+  "why": "grid 2026-11-29 (output/coverage/apply-transition-grid/report.json): no-input menu route after open_sequence; nothing selected: one default video transition at the edit nearest the playhead (3 s)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Apply Video Transition",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "transitions-apply-default-to-selection",
+  "family": "transitions",
+  "command": "cmd.sequence.applydefaulttransitions",
+  "sequence": "fixture simple",
+  "why": "grid 2026-11-29 (output/coverage/apply-transition-grid/report.json): no-input menu route after open_sequence; all four halves selected: default video and audio transitions on every edge of the selection; nothing selected does nothing",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "V1@762048000000",
+      "A1@0",
+      "A1@762048000000"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Apply Default Transitions to Selection",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
  }
 ]

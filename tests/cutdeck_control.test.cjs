@@ -232,33 +232,15 @@ test("set_transition removes the transition at that edge and adds the new one in
   assert.equal(h.undoSteps.length, before + 1);
 });
 
-test("read_timeline lists each transition with an id set_param accepts, and set_param sets its own settings", async () => {
-  const values = [];
-  const param = { displayName: "Ease In", getStartValue: async () => ({ value: 34 }), isTimeVarying: () => false,
-    createKeyframe: (v) => ({ v }), createSetValueAction: (k) => fake.action(() => values.push(k.v)) };
-  const comp = { getMatchName: async () => "AE.AE_Impact_Dissolve", getDisplayName: async () => "Cross Dissolve",
-    getParamCount: () => 1, getParam: () => param };
-  const chain = { getComponentCount: () => 1, getComponentAtIndex: () => comp };
+test("read_timeline counts each track's transitions, the one thing UXP gives of them", async () => {
   const h = fake.createTimelineHost({
     media: [{ path: "D:\a.mp4", video: true, audio: true, duration: 60n * S }],
-    sequences: [{ name: "Edit", video: [[{ media: "D:\a.mp4", start: 0n, end: 10n * S, in: 0n }]], audio: [[]],
-      transitions: [[{ start: 9n * S, end: 10n * S, name: "Cross Dissolve", matchName: "AE.AE_Impact_Dissolve", chain }]] }],
+    sequences: [{ name: "Edit", video: [[{ media: "D:\a.mp4", start: 0n, end: 10n * S, in: 0n }]], audio: [[]], transitions: [2] }],
   });
-  const run = controlHandlers(h.ppro);
-  const seq = (await h.project.getSequences())[0];
-  for (const item of (await seq.getVideoTrack(0)).getTrackItems()) item.getComponentChain = async () => null;
-  const t = await run.read_timeline({ effects: "params" });
+  const t = await controlHandlers(h.ppro).read_timeline({});
   assert.deepEqual(t.tracks[0].clips.map((c) => c.id), ["V1@0"]);
-  const [tr] = t.tracks[0].transitions;
-  assert.deepEqual({ ...tr, effects: undefined }, { id: `V1~${9n * S}`, start_ticks: String(9n * S), end_ticks: String(10n * S),
-    name: "Cross Dissolve", match_name: "AE.AE_Impact_Dissolve", effects: undefined });
-  assert.deepEqual(tr.effects[0].params.map((p) => [p.name, p.value]), [["Ease In", 34]]);
+  assert.equal(t.tracks[0].transitions, 2);
   assert.equal(t.tracks[1].transitions, undefined);
-  const before = h.undoSteps.length;
-  await run.set_param({ clip: tr.id, component: "AE.AE_Impact_Dissolve", param: 0, value: 50 });
-  assert.deepEqual(values, [50]);
-  assert.equal(h.undoSteps.length, before + 1);
-  await assert.rejects(run.set_param({ clip: "V1~5", component: 0, param: 0, value: 1 }), /no transition starts at 5/);
 });
 
 test("list_project lists sequences and the media in bins", async () => {
