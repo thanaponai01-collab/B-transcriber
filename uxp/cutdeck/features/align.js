@@ -386,8 +386,6 @@ function createAlignFeature({ ppro, ctl, uxp = null, rpc = null, ensureHelper = 
     }),
     noteActivity,
     currentPollInterval,
-    measure,
-    textBoxes,
     refresh: refreshAlignSequence,
     // The pointer entering the panel reads fresh: an Effect Controls drag made while the idle
     // poll was backed off shows as soon as the user comes back. Not mid-playback: a full read

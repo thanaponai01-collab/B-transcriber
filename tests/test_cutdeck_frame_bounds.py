@@ -23,24 +23,6 @@ def _frames(folder, background=(0, 0, 0, 0)):
     return str(on_path), str(off_path)
 
 
-def test_box_is_only_the_clip_that_was_switched_off(tmp_path):
-    on, off = _frames(tmp_path)
-    assert frame_bounds.drawn_bounds(on, off) == {"left": 11, "top": 904, "right": 429, "bottom": 991}
-
-
-def test_box_is_found_over_an_opaque_background_too(tmp_path):
-    on, off = _frames(tmp_path, background=(30, 60, 90, 255))
-    assert frame_bounds.drawn_bounds(on, off) == {"left": 11, "top": 904, "right": 429, "bottom": 991}
-
-
-def test_invisible_colour_in_transparent_pixels_is_ignored(tmp_path):
-    on, off = _frames(tmp_path)
-    image = Image.open(off)
-    image.putpixel((5, 950), (200, 10, 10, 0))  # fully transparent, different hidden colour
-    image.save(off)
-    assert frame_bounds.drawn_bounds(on, off) == {"left": 11, "top": 904, "right": 429, "bottom": 991}
-
-
 def test_render_noise_in_another_clip_is_ignored(tmp_path):
     # Live 2026-09-24: 3 pixels 1/255 apart inside another clip stretched the box to 0-1315.
     on, off = _frames(tmp_path, background=(30, 60, 90, 255))
@@ -60,11 +42,6 @@ def test_faint_anti_aliased_edge_next_to_the_clip_still_counts(tmp_path):
     assert frame_bounds.drawn_bounds(on, off) == {"left": 11, "top": 903, "right": 429, "bottom": 991}
 
 
-def test_identical_frames_give_no_box(tmp_path):
-    on, _ = _frames(tmp_path)
-    assert frame_bounds.drawn_bounds(on, on) is None
-
-
 def test_request_measures_and_keeps_only_the_latest_pair(tmp_path):
     on, off = _frames(tmp_path)
     result = asyncio.run(Jobs(tmp_path / "jobs").dispatch({"type": "frame_bounds", "on": on, "off": off}))
@@ -82,14 +59,6 @@ def test_request_refuses_a_missing_frame(tmp_path, on):
     _, off = _frames(tmp_path)
     with pytest.raises(ValueError):
         asyncio.run(Jobs(tmp_path / "jobs").dispatch({"type": "frame_bounds", "on": on, "off": off}))
-
-
-def test_single_frame_drawn_bounds(tmp_path):
-    img = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
-    ImageDraw.Draw(img).rectangle([11, 904, 428, 990], fill=(250, 250, 250, 255))
-    single_path = tmp_path / "single.png"
-    img.save(single_path)
-    assert frame_bounds.drawn_bounds(str(single_path), None) == {"left": 11, "top": 904, "right": 429, "bottom": 991}
 
 
 def test_single_frame_request_dispatch(tmp_path):

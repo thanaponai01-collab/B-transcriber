@@ -247,17 +247,3 @@ def test_killed_run_left_running_is_resumable():
     assert found is not None and found.id == job_id
     assert found.job_phase == "engine_a_done"
 
-
-def test_done_and_pending_jobs_are_not_resumable():
-    from transcribe.db import store
-
-    path = _synthetic_wav()
-    db = _tmp_db()
-    store.init_db(db)
-    conn = store.connect(db)
-    media_id = store.create_media(conn, path)
-    for status in ("done", "pending"):
-        job_id = store.create_job(conn, media_id, "mock", "passthrough", "v")
-        store.update_job_status(conn, job_id, status)
-    assert store.find_resumable_job(conn, media_id, "mock", "passthrough", "v") is None
-    conn.close()

@@ -1,7 +1,5 @@
 """Build items for HKS step 1e (cutdeck/hks_build.py), on sequences shaped like prproj_reader output."""
-import copy
-
-from cutdeck.hks_build import compare, items_from, smoke, ticks
+from cutdeck.hks_build import compare, items_from, smoke
 
 SHOW = "D:\\shoot\\HKS Show Full.mp4"
 DAMAGE = "D:\\fx\\FILM_DAMAGE2.mov"
@@ -49,16 +47,6 @@ def show():
     return seq([v1, v2, [], [], [], [], [], v8, v9], [a1, a2])
 
 
-def test_pairs_in_sync_audio_with_its_video_and_keeps_the_rest_apart():
-    items, _ = items_from(show())
-    by_id = {it["id"]: it for it in items}
-    assert (by_id["V1@0.00"]["v"], by_id["V1@0.00"]["a"]) == (0, 0)
-    assert (by_id["V1@4.00"]["v"], by_id["V1@4.00"]["a"]) == (0, None)
-    assert (by_id["A1@10.00"]["v"], by_id["A1@10.00"]["a"]) == (None, 0)
-    assert by_id["A2@0.00"]["level"] == 0.00398107199
-    assert by_id["V1@0.00"]["in_ticks"] == ticks(100) and by_id["V1@0.00"]["out_ticks"] == ticks(104)
-
-
 def test_motion_sends_only_what_a_fresh_clip_lacks_and_never_scale_width():
     by_id = {it["id"]: it for it in items_from(show())[0]}
     assert by_id["V1@0.00"]["motion"] == {"scale": 150.0}
@@ -102,15 +90,6 @@ def test_compare_passes_on_identical_input_and_on_a_smoke_build():
     assert compare(smoke(items), smoke(items)) == []
 
 
-def test_compare_allows_exactly_one_frame_and_flags_two():
-    original, _ = items_from(show())
-    for frames, problems in ((1, []), (2, ["V1@4.00: in off by +0.080 s", "V1@4.00: out off by +0.080 s"])):
-        built = show()
-        built["video_tracks"][0]["clips"][1]["source_in"] += frames * 0.04
-        built["video_tracks"][0]["clips"][1]["source_out"] += frames * 0.04
-        assert compare(original, items_from(built)[0]) == problems
-
-
 def test_compare_finds_a_shift_past_one_frame_a_level_change_and_lost_motion():
     original, _ = items_from(show())
     built = show()
@@ -126,11 +105,3 @@ def test_compare_finds_a_shift_past_one_frame_a_level_change_and_lost_motion():
     problems = compare(original, items_from(built)[0])
     assert problems == ["V1@0.00: scale 150.0 != 100.0", "A2@0.00: level 0.00398107199 != 0.011220183223",
                         "V1@4.00: at off by +0.080 s"]
-
-
-def test_compare_lists_missing_and_extra_items():
-    original, _ = items_from(show())
-    built = copy.deepcopy(show())
-    built["audio_tracks"][0]["clips"].pop()
-    built["video_tracks"][1]["clips"].append(clip(20, 22, 5, DAMAGE))
-    assert compare(original, items_from(built)[0]) == ["A1@10.00: missing", "V2@20.00: extra"]

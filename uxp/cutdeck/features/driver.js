@@ -34,18 +34,10 @@ const {
   readGraphicLayers,
   isGraphic,
 } = require("../transform/params.js");
-const {
-  setField,
-  setAnchor,
-  alignToFrame,
-  alignToFrameAsGroup,
-  alignToSelection,
-  distribute,
-} = require("../transform/edit.js");
 
 const seconds = (ticks) => Number(BigInt(ticks) * 1000n / TICKS_PER_SECOND) / 1000;
 
-function createDriver({ ppro, ctl, align = null, measure = null, queueWaitMs = 30000, teardown = null }) {
+function createDriver({ ppro, ctl, queueWaitMs = 30000, teardown = null }) {
   async function readSequence() {
     const { project, sequence } = await activeProjectAndSequence(ppro, {
       sequenceErrorMessage: "Open a sequence in Premiere first." });
@@ -272,43 +264,6 @@ function createDriver({ ppro, ctl, align = null, measure = null, queueWaitMs = 3
     };
   }
 
-  async function setTransformField({ field, value }) {
-    const r = await setField(ppro, field, value);
-    if (align && typeof align.refresh === "function") {
-      try { await align.refresh(); } catch (_) {}
-    }
-    return { done: r.done, skipped: r.skipped, field, value: Number(value) };
-  }
-
-  // `layer`: one text layer (0-based) of a multi-text Graphic, as the panel's Text 1 / Text 2
-  // switcher; left out = the whole Graphic.
-  const layerOptions = (layer) => (Number.isInteger(layer) ? { layerTarget: layer } : {});
-
-  async function setAnchorCmd({ target, layer = null }) {
-    const r = await setAnchor(ppro, target, measure, { ...layerOptions(layer), textBoxes: align ? align.textBoxes : null });
-    if (align && typeof align.refresh === "function") {
-      try { await align.refresh(); } catch (_) {}
-    }
-    return { done: r.done, skipped: r.skipped, notes: r.notes || [], target };
-  }
-
-  async function alignClips({ edge, to = "frame", layer = null }) {
-    const run = to === "selection" ? alignToSelection : to === "group" ? alignToFrameAsGroup : alignToFrame;
-    const r = await run(ppro, edge, measure, { ...layerOptions(layer), textBoxes: align ? align.textBoxes : null });
-    if (align && typeof align.refresh === "function") {
-      try { await align.refresh(); } catch (_) {}
-    }
-    return { done: r.done, skipped: r.skipped, notes: r.notes || [], edge, to };
-  }
-
-  async function distributeClips({ kind, to = "frame" }) {
-    const r = await distribute(ppro, kind, measure, to, { textBoxes: align ? align.textBoxes : null });
-    if (align && typeof align.refresh === "function") {
-      try { await align.refresh(); } catch (_) {}
-    }
-    return { done: r.done, skipped: r.skipped, notes: r.notes || [], kind, to };
-  }
-
   /* The ACTIVE sequence only: a project can hold several sequences with one name. The helper
      has already refused an existing output file and a missing preset. */
   /* queue "ame": Constants.ExportType.QUEUE_TO_AME (premierepro.txt:204, docs constants
@@ -379,10 +334,6 @@ function createDriver({ ppro, ctl, align = null, measure = null, queueWaitMs = 3
     add_markers: addMarkers,
     run_probe: runProbeCmd,
     inspect_selection: inspectSelection,
-    set_transform_field: setTransformField,
-    set_anchor: setAnchorCmd,
-    align_clips: alignClips,
-    distribute_clips: distributeClips,
     export_sequence: exportSequence,
     cut_copy: cutCopy,
     create_sequence: createSequence,

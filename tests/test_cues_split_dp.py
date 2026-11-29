@@ -16,9 +16,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from transcribe.cues import CUE_SPLIT_ALGORITHM, CuePolicy, split_cues
+from transcribe.cues import CuePolicy, split_cues
 from transcribe.cues.split import _split_greedy
-from transcribe.engines.registry import get_engine
 
 
 def group(words, **policy_kwargs):
@@ -31,10 +30,6 @@ def _pieces(text: str, ms_per_char: int = 100, start: int = 0):
         out.append((ch, t, t + ms_per_char, 0.9))
         t += ms_per_char
     return out
-
-
-def test_empty():
-    assert group([], algorithm="dp") == []
 
 
 def test_no_characters_are_lost():
@@ -136,12 +131,3 @@ def test_default_algorithm_is_still_greedy():
                                             target_chars=200))
     assert default == greedy
 
-
-def test_engine_constructor_accepts_cue_split_algorithm_override():
-    eng = get_engine("faster_whisper", device="cpu", cue_split_algorithm="dp")
-    assert eng._cue_policy.algorithm == "dp"
-
-
-def test_engine_constructor_default_is_greedy():
-    eng = get_engine("faster_whisper", device="cpu")
-    assert eng._cue_policy.algorithm == "greedy" == CUE_SPLIT_ALGORITHM

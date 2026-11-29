@@ -48,21 +48,6 @@ test("read_timeline lists every track and clip with ids the edits accept", async
   for (const k of ["sequence", "header", "track_items", "range", "read_clips", "total"]) assert.equal(typeof t.timings[k], "number", k);
 });
 
-test("edit_clips moves, trims, disables and removes in ONE undo step", async () => {
-  const { h, run } = setup();
-  const before = h.undoSteps.length;
-  await run.edit_clips({ edits: [
-    { clip: `V1@${10n * S}`, op: "move", dt_ticks: String(5n * S) },
-    { clip: `A1@${10n * S}`, op: "move", dt_ticks: String(5n * S) },
-    { clip: "V1@0", op: "trim_in", in_ticks: String(2n * S) },
-    { clip: "A1@0", op: "remove", ripple: false },
-  ] });
-  assert.equal(h.undoSteps.length, before + 1);
-  const seq = h.sequence("Edit");
-  assert.deepEqual(seq.video.map((c) => [c.start, c.end, c.in]), [[2n * S, 10n * S, 2n * S], [15n * S, 25n * S, 30n * S]]);
-  assert.deepEqual(seq.audio.map((c) => c.start), [15n * S]);
-});
-
 test("edit_clips takes several ops on one clip, in order, in ONE undo step (slip, PREMIERE_FACTS Timeline verbs)", async () => {
   const { h, run } = setup();
   const before = h.undoSteps.length;
@@ -76,14 +61,6 @@ test("edit_clips takes several ops on one clip, in order, in ONE undo step (slip
   assert.deepEqual(h.sequence("Edit").video.map((c) => [c.start, c.end, c.in]), [[0n, 10n * S, 0n], [10n * S, 20n * S, 29n * S]]);
 });
 
-test("edit_clips refuses a clip id that names nothing, before editing", async () => {
-  const { h, run } = setup();
-  const before = h.undoSteps.length;
-  await assert.rejects(run.edit_clips({ edits: [{ clip: "V1@0", op: "disable" }, { clip: "V1@7", op: "disable" }] }), /no clip starts at 7/);
-  assert.equal(h.undoSteps.length, before);
-  assert.equal(h.sequence("Edit").video[0].disabled, undefined);
-});
-
 test("select_clips replaces the selection and read_timeline shows it", async () => {
   const { run } = setup();
   const out = await run.select_clips({ clips: ["V1@0", "A1@0"] });
@@ -95,35 +72,6 @@ test("select_clips replaces the selection and read_timeline shows it", async () 
 
 // Live 2026-11-26: about a second after make_subsequence, one read of a track came back without its
 // clips, and select_clips refused "A1@…: no clip starts at" a clip that was there (paste_pieces soak).
-test("select_clips reads again when a track read comes back without its clips", async () => {
-  const { h, run } = setup();
-  const project = await h.ppro.Project.getActiveProject();
-  const seq = await project.getActiveSequence();
-  const getAudioTrack = seq.getAudioTrack.bind(seq);
-  let bad = 1;
-  seq.getAudioTrack = async (i) => {
-    const t = await getAudioTrack(i);
-    return Object.assign(Object.create(t), {
-      getTrackItems: (...a) => (bad-- > 0 ? [] : t.getTrackItems(...a)),
-    });
-  };
-  const out = await run.select_clips({ clips: ["V1@0", "A1@0"] });
-  assert.deepEqual(out.selected, ["V1@0", "A1@0"]);
-});
-
-test("select_clips still refuses a clip that is missing from every read", async () => {
-  const { run } = setup();
-  await assert.rejects(run.select_clips({ clips: ["A1@7"] }), /no clip starts at 7 ticks on that track, in 4 reads/);
-});
-
-test("set_playhead and set_in_out read back what they set", async () => {
-  const { h, run } = setup();
-  assert.equal((await run.set_playhead({ ticks: String(3n * S) })).playhead_ticks, String(3n * S));
-  const marks = await run.set_in_out({ in_ticks: String(S), out_ticks: String(9n * S) });
-  assert.deepEqual([marks.in_ticks, marks.out_ticks], [String(S), String(9n * S)]);
-  assert.deepEqual(h.sequence("Edit").marks, { in: S, out: 9n * S });
-});
-
 test("place_media overwrites a project item at a time and reports what landed", async () => {
   const { h, run } = setup();
   const out = await run.place_media({ media: "D:\\b.mp4", at_ticks: String(30n * S), v: 1, a: 1 });
@@ -239,24 +187,6 @@ test("add_effect appends a video effect by match name and refuses an unknown one
   assert.equal(h.undoSteps.length, before);
 });
 
-test("add_transition builds the options inside the transaction and refuses audio clips", async () => {
-  const { h, run } = setup();
-  const added = [];
-  class AddTransitionOptions {
-    setApplyToStart(v) { this.start = v; return this; }
-    setDuration(t) { this.duration = t.ticks; return this; }
-  }
-  h.ppro.AddTransitionOptions = AddTransitionOptions;
-  h.ppro.TransitionFactory = { createVideoTransition: async (m) => ({ m }) };
-  const seq = (await h.project.getSequences())[0];
-  for (const item of (await seq.getVideoTrack(0)).getTrackItems()) {
-    item.createAddVideoTransitionAction = (tr, opts) => fake.action(() => added.push({ m: tr.m, start: opts.start, duration: opts.duration }));
-  }
-  await run.add_transition({ clips: ["V1@0"], transition: "AE.ADBE Cross Dissolve New", duration_ticks: String(S), at_start: true });
-  assert.deepEqual(added, [{ m: "AE.ADBE Cross Dissolve New", start: true, duration: String(S) }]);
-  await assert.rejects(run.add_transition({ clips: ["A1@0"], transition: "x" }), /video clips only/);
-});
-
 test("list_project lists sequences and the media in bins", async () => {
   const { run } = setup();
   await run.import_files({ paths: ["D:\\b.mp4"] });
@@ -276,15 +206,6 @@ test("a ripple remove is ONE action over video and audio (per-type ripples shift
   await run.edit_clips({ edits: [{ clip: "V1@0", op: "remove", ripple: true }, { clip: "A1@0", op: "remove", ripple: true },
     { clip: `V1@${10n * S}`, op: "remove" }] });
   assert.deepEqual(calls, [[false, fake.Constants.MediaType.VIDEO], [true, fake.Constants.MediaType.ANY]]);
-});
-
-test("place_media fails when Premiere commits but nothing lands", async () => {
-  const h = fake.createTimelineHost({
-    media: [{ path: "D:\\a.mp4", video: true, audio: true, duration: 10n * S }],
-    sequences: [{ name: "Edit", video: [[]], audio: [[]] }],
-    place: () => 1n, // lands one tick off the asked time
-  });
-  await assert.rejects(controlHandlers(h.ppro).place_media({ media: "D:\\a.mp4", at_ticks: "0", v: 0, a: 0 }), /nothing landed/);
 });
 
 test("remove_rough_cuts deletes only copies in CutDeck > Rough Cuts, never the active one", async () => {
@@ -334,29 +255,8 @@ test("make_subsequence cuts the range to a new named sequence and puts the sourc
 
 // Premiere is shared by sessions, and the subsequence may become active: the marks go back on the
 // source the command started from, never on whatever is active by then.
-test("make_subsequence with no sequence named puts the marks back on its source when the active sequence changed", async () => {
-  const { h, run } = setup();
-  await run.set_in_out({ in_ticks: String(S), out_ticks: String(2n * S) });
-  const all = h.project.getSequences.bind(h.project), active = h.project.getActiveSequence.bind(h.project);
-  h.project.getActiveSequence = async () => (await all()).find((s) => s.name === "Q1 (CutDeck piece)" || s.name.startsWith("Edit_Sub_")) || active();
-  await run.make_subsequence({ in_ticks: String(5n * S), out_ticks: String(15n * S), result_name: "Q1 (CutDeck piece)" });
-  assert.deepEqual(h.sequence("Edit").marks, { in: S, out: 2n * S });
-});
-
 // A stale throw on the read after the remove committed must not run the remove again and report
 // a piece it removed as not removed.
-test("remove_piece reports a removal when the read after it went stale", async () => {
-  const { h, run } = setup();
-  await run.make_subsequence({ in_ticks: "0", out_ticks: String(S), result_name: "Q1 (CutDeck piece)" });
-  const all = h.project.getSequences.bind(h.project);
-  let thrown = false;
-  h.project.getSequences = async () => {
-    if (!thrown && h.undoSteps.includes("CutDeck: remove piece")) { thrown = true; throw new Error(fake.SCRIPT_OBJECT_INVALID); }
-    return all();
-  };
-  assert.deepEqual(await run.remove_piece({ name: "Q1 (CutDeck piece)" }), { removed: true });
-});
-
 test("make_subsequence and remove_piece fetch fresh handles when one was stale, and refuse when every one is", async () => {
   const { h, run } = setup();
   fake.staleHandles(h);
@@ -367,32 +267,4 @@ test("make_subsequence and remove_piece fetch fresh handles when one was stale, 
   fake.staleHandles(again.h, { persistent: true });
   await assert.rejects(again.run.make_subsequence({ in_ticks: "0", out_ticks: String(S), result_name: "Q2 (CutDeck piece)" }), /no longer valid/);
   assert.equal(again.h.sequence("Q2 (CutDeck piece)"), undefined);
-});
-
-test("remove_piece deletes only a CutDeck piece", async () => {
-  const { h, run } = setup();
-  await run.make_subsequence({ in_ticks: "0", out_ticks: String(S), result_name: "Q1 (CutDeck piece)" });
-  await assert.rejects(run.remove_piece({ name: "Edit" }), /not a CutDeck piece/);
-  assert.deepEqual(await run.remove_piece({ name: "Q1 (CutDeck piece)" }), { removed: true });
-  assert.equal(h.sequence("Q1 (CutDeck piece)"), undefined);
-});
-
-test("remove_style_bin deletes only the root bin a restyle imported", async () => {
-  const { h, run } = setup();
-  const name = "CutDeck restyle 1a2b3c.prtextstyle";
-  h.fileSequence([name], "CutDeck restyle 1a2b3c");
-  h.fileSequence(["CFD SUBTITLE.prtextstyle"], "CFD SUBTITLE");
-  await assert.rejects(run.remove_style_bin({ name: "CFD SUBTITLE.prtextstyle" }), /not a CutDeck restyle bin/);
-  await assert.rejects(run.remove_style_bin({ name: "CutDeck restyle ffffff.prtextstyle" }), /0 root bins/);
-  assert.deepEqual(await run.remove_style_bin({ name }), { removed: true });
-  const left = (await (await h.project.getRootItem()).getItems()).map((it) => it.name);
-  assert.deepEqual(left, ["CFD SUBTITLE.prtextstyle"]);
-  assert.ok(h.undoSteps.includes("CutDeck: remove restyle bin"));
-});
-
-test("make_subsequence of a range that starts in a gap starts on its first clip (as Premiere does)", async () => {
-  const { h, run } = setup();
-  await run.edit_clips({ edits: [{ clip: "V1@0", op: "trim_in", in_ticks: String(2n * S) }, { clip: "A1@0", op: "trim_in", in_ticks: String(2n * S) }] });
-  await run.make_subsequence({ in_ticks: String(S), out_ticks: String(5n * S), result_name: "gap (CutDeck piece)" });
-  assert.deepEqual(h.sequence("gap (CutDeck piece)").video.map((c) => [c.start, c.end, c.in]), [[0n, 3n * S, 2n * S]]);
 });

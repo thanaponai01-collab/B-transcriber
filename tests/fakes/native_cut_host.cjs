@@ -127,7 +127,6 @@ function fakeHost(rows, { speedOf = () => 1, transitions = [], staleMoveCalls = 
   const project = {
     getRootItem: async () => rootBin,
     getSequences: async () => sequences.map(wrapSeq), openSequence: async () => true,
-    getActiveSequence: async () => wrapSeq(src),
     setActiveSequence: async (w) => { events.push(`open ${w.name}`); return true; },
     lockedAccess: (cb) => cb(),
     save: async () => { events.push("save"); return true; }, // Project.save (premierepro.txt:516)
@@ -142,7 +141,6 @@ function fakeHost(rows, { speedOf = () => 1, transitions = [], staleMoveCalls = 
     },
   };
   const ppro = {
-    Project: { getActiveProject: async () => project },
     ClipProjectItem: { cast: (pi) => pi },
     Constants: { TrackItemType: { CLIP: 1, TRANSITION: 2 }, MediaType: { ANY: 0, DATA: 1, VIDEO: 2, AUDIO: 3 } },
     TickTime: { createWithTicks: (s) => ({ ticks: s }) },
