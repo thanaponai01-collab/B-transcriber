@@ -245,3 +245,18 @@ changed `effect-controls-add-effect-tint`'s timeline read (`null` -> the colours
 re-recorded (diff checked: only those two values) and compared PASS 4/4.
 Found on the way: the UDT-loaded panel floats over Effect Controls and took the UI route's clicks
 (5 UI cases ERROR, the replay went on). Fixed with a click guard plus a window move; 9/9 UI PASS.
+
+## Round 15 (method 5): premiere_dialog
+
+Written 2026-11-30 before running: one command fills any dialog its .eve template describes. Pass:
+Sequence > Add Tracks... with video Amount 2 and audio Amount 0 adds exactly V4 and V5, and one Undo
+leaves an empty diff. Wrong if a field is typed into the wrong control or the dialog stays open.
+
+Results (live 2026-11-30, run 20261130-032508-round15-dialog): PASS. Save diff: V4 and V5 added,
+nothing else. Undo empty. Compare run PASS, 4.6 s. Templates: 144 dialogs, 596 controls
+(`docs/research/premiere-dialogs.json`, from `tools/premiere/eve_dialogs.py`).
+Three failed tries on the way, each recorded in the run:
+1. OCR could not read the number in a focused field. Fixed by reading the field's own Edit control with WM_GETTEXT.
+2. Tab after typing moved focus to a popup, and the next click could not take it back. Fixed by dropping Tab.
+3. A click 20 px right of the label missed a field that had no focus. Fixed by clicking on the field's blue digits.
+Only number fields so far; checkbox and popup fields refuse with Escape until each is proven live.
