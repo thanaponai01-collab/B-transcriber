@@ -63,4 +63,5 @@ updated: 2026-11-30
 - 2026-11-30 (round 16): premiere_dialog popups (OS_PopupWindow list, OCR + click) and checkboxes (15 px left of label, pixels). Dialogs remember checkbox state: set it back.
 - 2026-11-30 (round 17): tests/fakes/premiere_input.py fakes the menu route at Win32 (menu.items/_user32/premiere_window) with measured rules; offline replay runs menu cases on it. Unmeasured items raise.
 - 2026-11-30 (round 18): tests/fakes/premiere_dialogs.py fakes dialog pixels/OCR/clicks from measured layouts (tests/data/dialogs/layouts.json); offline replay runs dialog cases.
-- Next: fake Effect Controls (set_transition_setting) and keys.
+- 2026-11-30 (round 19): tests/fakes/premiere_effect_controls.py: all 17 helper-route replay cases run offline. Keys: no case, no fake.
+- Next: nothing queued in the prompt; the Control Surface plugin is the user's choice.
