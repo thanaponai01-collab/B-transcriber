@@ -80,7 +80,8 @@ def offline(family: str | None = None) -> dict:
 
     gs = goldens(family)
     for g in gs:
-        if g["command"] not in rows["commands"]:
+        cutdeck = g["command"].startswith("cutdeck:") and g["command"].removeprefix("cutdeck:") in COMMANDS
+        if g["command"] not in rows["commands"] and not cutdeck:
             problems.append(f"{g['_file']}: {g['command']} is not in the ledger")
         if g["drive"]["command"] not in COMMANDS:
             problems.append(f"{g['_file']}: CutDeck has no command {g['drive']['command']}")

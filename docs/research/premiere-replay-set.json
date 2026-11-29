@@ -1,0 +1,20 @@
+[
+ {"id": "effect-controls-add-effect-tint", "family": "effect-controls", "command": "cutdeck:add_effect",
+  "sequence": "fixture simple", "why": "verify-cutdeck features/effects.md, proven 2026-11-22",
+  "drive": {"command": "add_effect", "args": {"sequence": "fixture simple", "clips": ["V1@0"], "effect": "AE.ADBE Tint"}}},
+ {"id": "effect-controls-set-param-tint-amount", "family": "effect-controls", "command": "cutdeck:set_param",
+  "sequence": "fixture simple", "why": "features/effects.md: Tint param 2 is Amount to Tint, default 100",
+  "setup": [{"command": "add_effect", "args": {"sequence": "fixture simple", "clips": ["V1@0"], "effect": "AE.ADBE Tint"}}],
+  "drive": {"command": "set_param", "args": {"sequence": "fixture simple", "clip": "V1@0", "component": "AE.ADBE Tint", "param": 2, "value": 50}}},
+ {"id": "effect-controls-add-transition-cross-dissolve", "family": "effect-controls", "command": "cutdeck:add_transition",
+  "sequence": "fixture simple", "why": "FACTS route proof add_transition LIVE 2026-11-29; match name from features/effects.md",
+  "drive": {"command": "add_transition", "args": {"sequence": "fixture simple", "clips": ["V1@0"], "transition": "AE.ADBE Cross Dissolve New"}}},
+ {"id": "sequence-add-edit", "family": "sequence", "command": "cmd.sequence.razorateditline", "input": true,
+  "sequence": "fixture simple", "why": "FACTS line 429 WORKS; playhead 3 s (254016000000 ticks per second)",
+  "setup": [{"command": "set_playhead", "args": {"sequence": "fixture simple", "ticks": "762048000000"}}],
+  "drive": {"command": "menu_command", "args": {"path": "Sequence > Add Edit", "sequence": "fixture simple"}}},
+ {"id": "edit-label-green", "family": "edit", "command": "cmd.edit.label.13", "input": true,
+  "sequence": "fixture simple", "why": "FACTS line 423 WORKS (read_timeline has no label; the save may)",
+  "setup": [{"command": "select_clips", "args": {"sequence": "fixture simple", "clips": ["V1@0"]}}],
+  "drive": {"command": "menu_command", "args": {"path": "Edit > Label > Green", "sequence": "fixture simple"}}}
+]

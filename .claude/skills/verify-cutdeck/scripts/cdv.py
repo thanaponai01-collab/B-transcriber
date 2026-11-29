@@ -358,6 +358,49 @@ def cmd_fixture_copy(args) -> None:
     fail(f"{copy.name} did not become the active project in 120 s")
 
 
+INPUT_IDLE_S = 300  # input routes run only after 5 min with no user input (user, 2026-11-29)
+
+
+def user_idle_s() -> float:
+    """Seconds since Windows last saw keyboard or mouse input (GetLastInputInfo). Whether the
+    agent's own SendInput counts is unmeasured (2026-11-29 probe inconclusive)."""
+    import ctypes
+    from ctypes import wintypes
+
+    class LASTINPUTINFO(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
+    info = LASTINPUTINFO(ctypes.sizeof(LASTINPUTINFO))
+    ctypes.windll.user32.GetLastInputInfo(ctypes.byref(info))
+    return (ctypes.windll.kernel32.GetTickCount() - info.dwTime) / 1000
+
+
+def other_sessions(window_s: float = INPUT_IDLE_S) -> list[str]:
+    """Callers other than this session in the live helper's command log over the last window_s
+    (the log is the one in the helper's own --jobs-dir: worktrees log apart). Panel polls name none."""
+    import subprocess
+    hello = helper_hello() or {}
+    line = subprocess.run(["powershell", "-NoProfile", "-Command",
+                           f"(Get-CimInstance Win32_Process -Filter 'ProcessId={hello.get('pid', 0)}').CommandLine"],
+                          capture_output=True, text=True).stdout
+    jobs = line.split("--jobs-dir", 1)[1].strip().strip('"') if "--jobs-dir" in line else None
+    log = Path(jobs) / "premiere_commands.jsonl" if jobs else None
+    if not log or not log.exists():
+        return ["unknown: no command log found for the live helper"]
+    me, since, seen = os.environ.get("CLAUDE_CODE_SESSION_ID", "no session id"), time.time() - window_s, set()
+    with log.open("rb") as f:
+        f.seek(max(0, log.stat().st_size - 400_000))
+        for raw in f.read().decode("utf-8", "replace").splitlines()[1:]:
+            try:
+                rec = json.loads(raw)
+                at = datetime.fromisoformat(rec["time"]).timestamp()
+            except (ValueError, KeyError):
+                continue
+            who = rec.get("caller") or ""
+            if rec.get("event") == "start" and at >= since and who and me not in who:
+                seen.add(who)
+    return sorted(seen)
+
+
 def cmd_replay(args) -> None:
     """Offline tier always; with --live, then every modelled command on the open fixture copy."""
     import replay
@@ -377,6 +420,13 @@ def cmd_replay(args) -> None:
     cases = [c for c in cases if args.all or args.family in (None, c["family"])]
     results = []
     for case in cases:
+        others = other_sessions()
+        if others:
+            fail(f"another session is driving Premiere ({', '.join(others)}): stop, retry later")
+        if case.get("input") and user_idle_s() < INPUT_IDLE_S:
+            results.append({"id": case["id"], "verdict": "SKIPPED-INPUT", "seconds": None, "changed": []})
+            print(f"SKIPPED-INPUT {case['id']}: the user gave input {user_idle_s():.0f} s ago (needs {INPUT_IDLE_S} s)")
+            continue
         snapshot.guard_fixture(premiere("list_project", {}).get("path"))
         for step in case.get("setup", []):
             premiere(step["command"], step.get("args", {}))
@@ -414,7 +464,7 @@ def cmd_replay(args) -> None:
                         if verdict == "CHANGED" else []})
         print(f"{verdict:12s}{case['id']} {seconds:.2f} s")
     (folder / "replay.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), encoding="utf-8")
-    bad = [x for x in results if x["verdict"] not in ("PASS", "RECORDED")]
+    bad = [x for x in results if x["verdict"] not in ("PASS", "RECORDED", "SKIPPED-INPUT")]
     if bad:
         fail(f"live replay: {len(bad)} of {len(results)} not PASS")
     print(f"PASS  live replay: {len(results)} commands")

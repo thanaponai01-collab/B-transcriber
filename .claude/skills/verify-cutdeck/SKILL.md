@@ -63,7 +63,9 @@ Read-only. Checks, in order: Premiere running, helper answering, panel connected
 panel offering every panel command (else it runs older code: `launch --reload-panel`), a
 sequence readable, the current selection (a non-empty selection is what `inspect_selection`
 reads), the helper started after the newest `cutdeck/**/*.py` change (else
-`launch --restart-helper`), and that UXP Developer Tool loads this checkout's `uxp/cutdeck`.
+`launch --restart-helper`), that UXP Developer Tool loads this checkout's `uxp/cutdeck`, and
+that Premiere's build and command-table hash on disk equal the coverage ledger's. On a mismatch
+it lists the LIVE commands to re-probe before anyone trusts a replay.
 Run it first, and again whenever anything looks off.
 
 ## Drive
@@ -93,6 +95,32 @@ cdv.py cleanup [--keep-helper]    # give Premiere back (see Cleanup)
 
 Per-feature recipes: [features/README.md](features/README.md).
 
+## Replay
+
+The coverage ledger (`docs/research/premiere-coverage-ledger.json`, built by
+`tools/premiere/catalogue.py` then `tools/premiere/ledger.py`) has one row per Premiere internal
+command. A command is LIVE-MODELLED when a golden diff for it sits in
+`docs/research/premiere-goldens/`. Two tiers, one step:
+
+```
+cdv.py replay                     # offline: Premiere closed is fine; takes nothing from the user
+cdv.py fixture-copy               # copy the fixture master and open the copy (asks the user first, once a session)
+cdv.py replay --live [--family F | --all]   # offline first, stop on failure, then live on the open copy
+cdv.py replay --live --record     # write the goldens (the starting line) instead of comparing
+```
+
+- Offline checks that the ledger and the `features/ledger-*.md` files equal a fresh build, every golden
+  names a ledger command and a CutDeck command, every kept pair of saves (`before`, `after`,
+  `undo`, hashes in the golden) turns back into its golden diff, and the Premiere build on disk is
+  the ledger's. It prints how many pairs and commands it checked. **Zero pairs is FAIL, not a pass.**
+- Live runs each case in `docs/research/premiere-replay-set.json`. For each case it does setup, then a
+  snapshot (`tools/premiere/snapshot.py`: `read_timeline` with params, `list_project`, a save of
+  the fixture copy read by `prproj_reader`, and frames), then the drive call, a snapshot, `Edit > Undo`
+  and a snapshot. It reports PASS, CHANGED (with the diff of diffs) or DID-NOTHING, with the time.
+- Every snapshot saves, so it first checks that the active project is a fixture copy
+  (`output/verify-cutdeck/fixture/copy-*.prproj`) and stops if it is not. The fixture master
+  (`fixture.prproj`) is never saved by a replay.
+
 ## Evidence
 
 Each run writes `output/verify-cutdeck/runs/<run_id>/`: `run.json`, one `NN-<command>[-label].json`
@@ -115,7 +143,8 @@ git-ignored. Proof standards:
 cdv.py cleanup
 ```
 
-Reopens the user's sequence that `start` remembered, stops the helper only if this run's
+Reopens the user's sequence that `start` remembered (a fixture copy opened by `fixture-copy` stays
+open: no route closes a project, so ask the user to close it), stops the helper only if this run's
 `launch` started it (pass `--keep-helper` to leave it for the user), and closes the run. It never
 deletes evidence, never saves the project, and never deletes the scratch sequence (no API can;
 `scratch` reuses and resets it next run). It cannot undo edits: undo them yourself during the run.
