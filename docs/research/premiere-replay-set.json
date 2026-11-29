@@ -1714,5 +1714,611 @@
     "focus": null
    }
   }
+ },
+ {
+  "id": "edit-label-purple",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > Purple",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > Purple",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-yellow",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > Yellow",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > Yellow",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-red",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > RED",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > RED",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-orange",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > ORANGE",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > ORANGE",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-pink",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > PINK",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > PINK",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-grey",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > GREY",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > GREY",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-cyan",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > CYAN",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > CYAN",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-light-blue",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > LIGHT BLUE",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > LIGHT BLUE",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-deep-purple",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > DEEP PURPLE",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > DEEP PURPLE",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-teal",
+  "family": "gap-batch2",
+  "command": "cmd.edit.label.10",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > Teal",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-b",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > B",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > B",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-g",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > G",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence); G is label 14, the fixture clip's own, so Blue is set first",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Label > Blue",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > G",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-r",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > R",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > R",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-mark-out",
+  "family": "gap-batch2",
+  "command": "cmd.common.setout",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Mark Out",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-mark-selection",
+  "family": "gap-batch2",
+  "command": "cmd.marker.setsequenceinoutmarkeraroundselection.out",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Mark Selection",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-clear-in-and-out",
+  "family": "gap-batch2",
+  "command": "cmd.clear.inandout",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark In",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Clear In and Out",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-cut",
+  "family": "gap-batch2",
+  "command": "cmd.edit.cut",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Cut",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "clip-group",
+  "family": "gap-unseen",
+  "command": "cmd.clip.group",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Group",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "unseen_by": "prproj_reader: Clip > Group adds a TrackItem Node ID to each grouped clip (raw XML, round 21) and nothing names the group; not read"
  }
 ]

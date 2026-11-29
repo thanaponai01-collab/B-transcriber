@@ -53,12 +53,16 @@ Done. Don't redo these.
 
 - GAP batch 1 (round 20, PR #245): 10 menu commands modelled live and replayed (Enable, Clear, labels,
   markers, Mark In, time interpolation). LIVE-MODELLED 7 -> 17.
+- GAP batch 2 (round 21, PR #246): 17 more (all 16 labels, Cut, Mark Out, Mark Selection, Clear In and
+  Out). LIVE-MODELLED 17 -> 34. Group is UNSEEN (family `gap-unseen`).
 
 Open, in order.
-1. The GAP queue: 652 commands. Take the next batch from the no-dialog Clip / Sequence / Edit /
+1. The GAP queue: 635 commands. Take the next batch from the no-dialog Clip / Sequence / Edit /
    Markers menu items on the no-input menu route; record each in a replay family with its fake rule.
    A DID-NOTHING result is checked against the raw saved XML before it is believed (round 20:
    Frame Blending changed the save, the reader missed it).
+   Open from batch 2: read Clip > Group from the save (each grouped clip gains a TrackItem Node ID;
+   probe Ungroup to learn what names the group); Fit / Fill frame need media of another size.
 2. The key route has no replay case and no fake. Add both when a command first uses keys.
 3. The user's choice, still open: whether to install the Control Surface plugin.
 

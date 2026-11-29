@@ -343,3 +343,19 @@ On the way:
 - Clear Markers' setup Add Marker needed `undo: true`: without it the next case found the copy off its baseline.
 - Mark In shows only in `read_timeline`; the save diff does not read the sequence In point.
 The menu fake holds the rules for all 10, so the offline replay runs 27 cases on the fakes.
+
+## Round 21 (coverage): GAP batch 2
+
+Written 2026-11-30 before running. Pass as in round 20: each command changes what its name says, and one
+Undo restores it. A DID-NOTHING is checked against the raw XML before it is believed.
+
+Results (live 2026-11-30, run 20261130-045018-round21-gap): 17 recorded and compared PASS on a fresh copy.
+They are all 16 label colours, Edit > Cut, Mark Out, Mark Selection, and Clear In and Out. LIVE-MODELLED
+rose from 17 to 34, and GAP fell to 635.
+DID-NOTHING results, each checked against the raw XML:
+- Label G: label 14 is the fixture clip's own. The case now sets Blue first.
+- Fit / Fill frame: the raw XML is identical, because the clip is already the sequence's size. Dropped.
+- Group: the raw XML gains a Node ID per grouped clip and nothing names the group. Kept as UNSEEN.
+One stall: a `save_project` hung on Premiere's "Saving project" window for over 90 s, with the main
+window still responding. Escape closed it (fixture copy, user idle 33 min). Each case then ran clean,
+alone and in the full family, so the cause is not known.

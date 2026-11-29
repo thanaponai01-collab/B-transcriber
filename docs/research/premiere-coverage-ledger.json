@@ -6,11 +6,11 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 17,
+  "LIVE-MODELLED": 34,
   "LIVE": 27,
   "DID-NOTHING": 3,
   "REFUSED-by-rule": 97,
-  "GAP": 652,
+  "GAP": 635,
   "lead-only": 991
  },
  "cutdeck_calls": {
@@ -2033,7 +2033,7 @@
   "cmd.clear.inandout": {
    "display": "Clear In and Out",
    "family": "markers",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -2079,11 +2079,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.03,
+     "route": "menu_command"
+    },
+    "golden": "markers-clear-in-and-out.json"
    },
    "proof": {
     "tier": null,
@@ -3867,6 +3880,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
+    "MENTION: Menu route, no input, round 21 batch",
     "UNPROVEN: Key `cmd.clip.group` / `ungroup` (Ctrl+G / Ctrl+Shift+G)"
    ],
    "usage": {
@@ -7728,7 +7742,7 @@
   "cmd.common.setout": {
    "display": "Mark Out",
    "family": "markers",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -7766,17 +7780,31 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Menu route, no input, round 21 batch"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.03,
+     "route": "menu_command"
+    },
+    "golden": "markers-mark-out.json"
    },
    "proof": {
     "tier": null,
@@ -8423,7 +8451,7 @@
   "cmd.edit.cut": {
    "display": "Cut",
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -8481,17 +8509,31 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Menu route, no input, round 21 batch"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "removed": 1,
+     "fields": [],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.032,
+     "route": "menu_command"
+    },
+    "golden": "edit-cut.json"
    },
    "proof": {
     "tier": null,
@@ -9110,7 +9152,7 @@
   "cmd.edit.label.10": {
    "display": "Teal",
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -9157,11 +9199,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.042,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-teal.json"
    },
    "proof": {
     "tier": null,
@@ -21299,7 +21355,7 @@
   "cmd.marker.setsequenceinoutmarkeraroundselection.out": {
    "display": "Mark Selection",
    "family": "markers",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -21338,11 +21394,22 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 2
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.029,
+     "route": "menu_command"
+    },
+    "golden": "markers-mark-selection.json"
    },
    "proof": {
     "tier": null,
@@ -53641,7 +53708,7 @@
   "menu:Edit > Label > B": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -53659,11 +53726,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.033,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-b.json"
    },
    "proof": {
     "tier": null,
@@ -53723,7 +53804,7 @@
   "menu:Edit > Label > CYAN": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -53741,11 +53822,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.045,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-cyan.json"
    },
    "proof": {
     "tier": null,
@@ -53756,7 +53851,7 @@
   "menu:Edit > Label > DEEP PURPLE": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -53774,11 +53869,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.033,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-deep-purple.json"
    },
    "proof": {
     "tier": null,
@@ -53789,7 +53898,7 @@
   "menu:Edit > Label > G": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -53807,11 +53916,26 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.035,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-g.json"
    },
    "proof": {
     "tier": null,
@@ -53822,7 +53946,7 @@
   "menu:Edit > Label > GREY": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -53840,11 +53964,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.043,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-grey.json"
    },
    "proof": {
     "tier": null,
@@ -53906,7 +54044,7 @@
   "menu:Edit > Label > LIGHT BLUE": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -53924,11 +54062,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.032,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-light-blue.json"
    },
    "proof": {
     "tier": null,
@@ -53986,7 +54138,7 @@
   "menu:Edit > Label > ORANGE": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -54004,11 +54156,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.033,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-orange.json"
    },
    "proof": {
     "tier": null,
@@ -54019,7 +54185,7 @@
   "menu:Edit > Label > PINK": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -54037,11 +54203,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.037,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-pink.json"
    },
    "proof": {
     "tier": null,
@@ -54052,7 +54232,7 @@
   "menu:Edit > Label > Purple": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -54070,11 +54250,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.033,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-purple.json"
    },
    "proof": {
     "tier": null,
@@ -54085,7 +54279,7 @@
   "menu:Edit > Label > R": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -54103,11 +54297,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.043,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-r.json"
    },
    "proof": {
     "tier": null,
@@ -54118,7 +54326,7 @@
   "menu:Edit > Label > RED": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -54136,11 +54344,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.032,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-red.json"
    },
    "proof": {
     "tier": null,
@@ -54151,7 +54373,7 @@
   "menu:Edit > Label > Yellow": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -54169,11 +54391,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.034,
+     "route": "menu_command"
+    },
+    "golden": "edit-label-yellow.json"
    },
    "proof": {
     "tier": null,
