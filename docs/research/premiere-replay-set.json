@@ -1,0 +1,160 @@
+[
+ {
+  "id": "effect-controls-add-effect-tint",
+  "family": "effect-controls",
+  "command": "cutdeck:add_effect",
+  "sequence": "fixture simple",
+  "why": "verify-cutdeck features/effects.md, proven 2026-11-22",
+  "drive": {
+   "command": "add_effect",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "effect": "AE.ADBE Tint"
+   }
+  }
+ },
+ {
+  "id": "effect-controls-set-param-tint-amount",
+  "family": "effect-controls",
+  "command": "cutdeck:set_param",
+  "sequence": "fixture simple",
+  "why": "features/effects.md: Tint param 2 is Amount to Tint, default 100",
+  "setup": [
+   {
+    "command": "add_effect",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "effect": "AE.ADBE Tint"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_param",
+   "args": {
+    "sequence": "fixture simple",
+    "clip": "V1@0",
+    "component": "AE.ADBE Tint",
+    "param": 2,
+    "value": 50
+   }
+  }
+ },
+ {
+  "id": "effect-controls-add-transition-cross-dissolve",
+  "family": "effect-controls",
+  "command": "cutdeck:add_transition",
+  "sequence": "fixture simple",
+  "why": "FACTS route proof add_transition LIVE 2026-11-29; match name from features/effects.md",
+  "drive": {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "transition": "AE.ADBE Cross Dissolve New"
+   }
+  }
+ },
+ {
+  "id": "sequence-add-edit",
+  "family": "sequence",
+  "command": "cmd.sequence.razorateditline",
+  "sequence": "fixture simple",
+  "why": "FACTS line 429 WORKS; playhead 3 s (254016000000 ticks per second); no-input: open_sequence first, then the menu item with focus null (5/5 live 2026-11-29, foreground unchanged)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Add Edit",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-green",
+  "family": "edit",
+  "command": "menu:Edit > Label > Green",
+  "unseen_by": "read_timeline (no labels); the save may hold it",
+  "sequence": "fixture simple",
+  "why": "FACTS line 423 WORKS (read_timeline has no label; the save may); no-input: open_sequence first, then the menu item with focus null (5/5 live 2026-11-29, foreground unchanged)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > Green",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "effect-controls-set-transition-duration",
+  "family": "effect-controls",
+  "command": "cutdeck:set_transition",
+  "sequence": "fixture simple",
+  "why": "in-place transition change: remove + add in one transaction (premierepro.txt:735,737)",
+  "setup": [
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.ADBE Cross Dissolve New"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "transition": "AE.ADBE Cross Dissolve New",
+    "duration_ticks": "127008000000"
+   }
+  }
+ }
+]

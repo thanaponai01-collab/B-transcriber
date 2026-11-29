@@ -26,6 +26,10 @@ skill is the live check on top.
 
 ## Hard rules
 
+- **A run belongs to the session that started it.** `start` records the session; `doctor` and a
+  refused `start` name the owner. Never `cleanup` or `start --force` a run another session started:
+  wait, or ask the user. Run state is per checkout (`output/verify-cutdeck/current.json`), so two
+  sessions in one worktree share it: use your own worktree.
 - **One Premiere, one panel, one helper.** The panel connects only to port 7891, so two
   verifications cannot run side by side. Never run two at once. Helper-only commands
   (`screenshot`, `list_menu`, `list_key_commands`) can be tried on a second helper
@@ -47,9 +51,12 @@ cdv.py launch --restart-helper    # after changing cutdeck/**/*.py: helper resta
 cdv.py launch --reload-panel      # after changing uxp/cutdeck/*: save project, reload panel, wait
 ```
 
-Ready means `launch` printed `PASS panel connected, 33 panel commands` (the count is what the
-panel registered; it equals `len(PANEL_COMMANDS)` once the panel runs this checkout, which
-doctor checks) and `doctor` exits 0. The panel reconnects on its own within 5 to 30 s
+Ready means `launch` printed `PASS panel connected, N panel commands` (N is what the panel
+registered; doctor's "panel offers every command the helper knows" line is the check that matters;
+N can exceed that count by panel-internal handlers) and `doctor` exits 0, or exits 1 only on the
+"helper is older than the cutdeck code" line when that helper serves another session (see Replay).
+A WARN "UXP Developer Tool does not point at this checkout" means a panel reload would not load this
+checkout's panel code; it blocks nothing unless you changed `uxp/cutdeck/`. The panel reconnects on its own within 5 to 30 s
 after a helper restart. If it never connects, the panel is closed: ask the user to open
 Window > UXP Plugins > CutDeck (or load it in UXP Developer Tool).
 
@@ -63,7 +70,9 @@ Read-only. Checks, in order: Premiere running, helper answering, panel connected
 panel offering every panel command (else it runs older code: `launch --reload-panel`), a
 sequence readable, the current selection (a non-empty selection is what `inspect_selection`
 reads), the helper started after the newest `cutdeck/**/*.py` change (else
-`launch --restart-helper`), and that UXP Developer Tool loads this checkout's `uxp/cutdeck`.
+`launch --restart-helper`), that UXP Developer Tool loads this checkout's `uxp/cutdeck`, and
+that Premiere's build and command-table hash on disk equal the coverage ledger's. On a mismatch
+it lists the LIVE commands to re-probe before anyone trusts a replay.
 Run it first, and again whenever anything looks off.
 
 ## Drive
@@ -93,10 +102,55 @@ cdv.py cleanup [--keep-helper]    # give Premiere back (see Cleanup)
 
 Per-feature recipes: [features/README.md](features/README.md).
 
+## Replay
+
+The coverage ledger (`docs/research/premiere-coverage-ledger.json`, built by
+`tools/premiere/catalogue.py` then `tools/premiere/ledger.py`) has one row per Premiere internal
+command. A command is LIVE-MODELLED when a golden diff for it sits in
+`docs/research/premiere-goldens/`. Two tiers, one step:
+
+```
+cdv.py replay                     # offline: Premiere closed is fine; takes nothing from the user
+cdv.py start --label replay       # FIRST: your own run (replay --live and cleanup act on the current run)
+cdv.py fixture-copy               # copy the fixture master and open the copy as the active project
+cdv.py replay --live [--family F | --all]   # offline first, stop on failure, then live on the open copy
+cdv.py replay --live --record     # write the goldens (the starting line) instead of comparing
+cdv.py cleanup --keep-helper      # end your run
+```
+
+- `fixture-copy` opens a project in Premiere. That is the one exception to "never open projects",
+  and only with the user's go for this session: ask the user before the first one (the script itself
+  asks nothing). Copies stay open (no route closes a project); tell the user which to close.
+- Families are the `family` values in `docs/research/premiere-replay-set.json` (`replay --live
+  --family nope` lists them).
+- The helper may run another checkout's code (the live helper serves every session). A doctor FAIL
+  "helper is older than the cutdeck code" matters to the replay only if your change touches code the
+  helper runs (`cutdeck/` commands); the replay's snapshot and diff code runs in `cdv.py` itself.
+  Never restart a helper another session uses: report the FAIL instead.
+- An offline CHANGED right after a change to `cutdeck/prproj_reader.py`, `cutdeck/save_diff.py` or
+  `tools/premiere/snapshot.py` means the goldens were read with the old code: if the new reading is
+  right, re-record (`replay --live --record` on a fresh copy); if not, the change broke the reader.
+  Don't change those files while a replay runs.
+
+- Offline checks that the ledger and the `features/ledger-*.md` files equal a fresh build, every golden
+  names a ledger command and a CutDeck command, every kept pair of saves (`before`, `after`,
+  `undo`, hashes in the golden) turns back into its golden diff, and the Premiere build on disk is
+  the ledger's. It prints how many pairs and commands it checked. **Zero pairs is FAIL, not a pass.**
+- Live runs each case in `docs/research/premiere-replay-set.json`. For each case it does setup, then a
+  snapshot (`tools/premiere/snapshot.py`: `read_timeline` with params, `list_project`, a save of
+  the fixture copy read by `prproj_reader`, and frames), then the drive call, a snapshot, `Edit > Undo`
+  and a snapshot. It reports PASS, CHANGED (with the diff of diffs) or DID-NOTHING, with the drive call's own time (about 0.01-0.04 s; a case takes ~8 s with its four snapshots, a full replay ~40 s).
+- Every snapshot saves, so it first checks that the active project is a fixture copy
+  (`output/verify-cutdeck/fixture/copy-*.prproj`) and stops if it is not. The fixture master
+  (`fixture.prproj`) is never saved by a replay.
+
 ## Evidence
 
 Each run writes `output/verify-cutdeck/runs/<run_id>/`: `run.json`, one `NN-<command>[-label].json`
-per `call` (args, result or error, time), the `shot-*` PNGs, and `cleanup.json`. `output/` is
+per `call` (args, result or error, time), the `shot-*` PNGs, `cleanup.json`, and for a live replay
+`replay.json` (each case's verdict, time and diff of diffs) and one folder per case (the snapshots:
+`.prproj` saves, `.json` reads, frame PNGs). A `--record` run keeps the saves and reads under
+`docs/research/premiere-goldens/pairs/<case>/` instead, beside the goldens. `output/` is
 git-ignored. Proof standards:
 
 - Drive the user path: `call` goes through the helper exactly like an agent's MCP tool. Never
@@ -115,7 +169,8 @@ git-ignored. Proof standards:
 cdv.py cleanup
 ```
 
-Reopens the user's sequence that `start` remembered, stops the helper only if this run's
+Reopens the user's sequence that `start` remembered (a fixture copy opened by `fixture-copy` stays
+open: no route closes a project, so ask the user to close it), stops the helper only if this run's
 `launch` started it (pass `--keep-helper` to leave it for the user), and closes the run. It never
 deletes evidence, never saves the project, and never deletes the scratch sequence (no API can;
 `scratch` reuses and resets it next run). It cannot undo edits: undo them yourself during the run.

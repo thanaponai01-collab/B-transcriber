@@ -209,6 +209,29 @@ test("add_transition builds the options inside the transaction and refuses audio
   await assert.rejects(run.add_transition({ clips: ["A1@0"], transition: "x" }), /video clips only/);
 });
 
+test("set_transition removes the transition at that edge and adds the new one in one transaction", async () => {
+  const { h, run } = setup();
+  const steps = [];
+  class AddTransitionOptions {
+    setApplyToStart(v) { this.start = v; return this; }
+    setDuration(t) { this.duration = t.ticks; return this; }
+    setForceSingleSided(v) { this.single = v; return this; }
+    setTransitionAlignment(v) { this.align = v; return this; }
+  }
+  h.ppro.AddTransitionOptions = AddTransitionOptions;
+  h.ppro.VideoTransition = { TRANSITIONPOSITION_START: 0, TRANSITIONPOSITION_END: 1 };
+  h.ppro.TransitionFactory = { createVideoTransition: async (m) => ({ m }) };
+  const seq = (await h.project.getSequences())[0];
+  for (const item of (await seq.getVideoTrack(0)).getTrackItems()) {
+    item.createRemoveVideoTransitionAction = (at) => fake.action(() => steps.push(["remove", at]));
+    item.createAddVideoTransitionAction = (tr, opts) => fake.action(() => steps.push(["add", tr.m, opts.duration]));
+  }
+  const before = h.undoSteps.length;
+  await run.set_transition({ clips: ["V1@0"], transition: "AE.ADBE Cross Dissolve New", duration_ticks: String(S) });
+  assert.deepEqual(steps, [["remove", 1], ["add", "AE.ADBE Cross Dissolve New", String(S)]]);
+  assert.equal(h.undoSteps.length, before + 1);
+});
+
 test("list_project lists sequences and the media in bins", async () => {
   const { run } = setup();
   await run.import_files({ paths: ["D:\\b.mp4"] });

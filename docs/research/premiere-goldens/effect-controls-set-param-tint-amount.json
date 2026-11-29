@@ -1,0 +1,135 @@
+{
+ "command": "cutdeck:set_param",
+ "family": "effect-controls",
+ "drive": {
+  "command": "set_param",
+  "args": {
+   "sequence": "fixture simple",
+   "clip": "V1@0",
+   "component": "AE.ADBE Tint",
+   "param": 2,
+   "value": 50
+  }
+ },
+ "setup": [
+  {
+   "command": "add_effect",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "effect": "AE.ADBE Tint"
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": [
+     {
+      "name": "Tint",
+      "match_name": "AE.ADBE Tint",
+      "bypass": false,
+      "params": {
+       "Map Black To": {
+        "value": 0.0
+       },
+       "Map White To": {
+        "value": 280379743338240.0
+       },
+       "Amount to Tint": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": [
+     {
+      "name": "Tint",
+      "match_name": "AE.ADBE Tint",
+      "bypass": false,
+      "params": {
+       "Map Black To": {
+        "value": 0.0
+       },
+       "Map White To": {
+        "value": 280379743338240.0
+       },
+       "Amount to Tint": {
+        "value": 50.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "fields": [
+    "effects"
+   ],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.tracks[0].clips[0].effects[2].params[2].value: 100 -> 50"
+ ],
+ "frames": {
+  "fixture simple@0": 0.999878
+ },
+ "seconds": 0.009,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-29T18:01:10",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-tint-amount\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-tint-amount\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-tint-amount\\undo.prproj",
+  "sha256": {
+   "before": "2a588b4ebde54c31c4cfedbdeb9df1cc02c381d686dc4480dd4d15bd8adab637",
+   "after": "3a86ffe95128f76b018b894fce972b7b524f63a961bcef4460c8726bd374fe24",
+   "undo": "49bb7c5b146a9cae78f709e71f43cd979c4953256f6c4ecab88723be8290b2f2"
+  },
+  "bytes": {
+   "before": 19279,
+   "after": 19282,
+   "undo": 19281
+  }
+ }
+}

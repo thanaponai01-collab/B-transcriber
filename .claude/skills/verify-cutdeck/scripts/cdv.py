@@ -2,7 +2,7 @@
 
     python .claude/skills/verify-cutdeck/scripts/cdv.py <step> [...]
 
-Steps (see ../SKILL.md): launch, doctor, start, scratch, call, shot, cleanup.
+Steps (see ../SKILL.md): launch, doctor, start, scratch, call, shot, cleanup, fixture-copy, replay.
 State of the current run: output/verify-cutdeck/current.json. Evidence of each run:
 output/verify-cutdeck/runs/<run_id>/ (never deleted by cleanup). Exit code 0 means the step
 passed; anything else prints why on stderr.
@@ -10,6 +10,7 @@ passed; anything else prints why on stderr.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -20,6 +21,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "tools" / "premiere"))
 
 from cutdeck.helper_protocol import PORT, VERSION, ask, exchange  # noqa: E402
 
@@ -53,7 +55,13 @@ def run_dir(state: dict) -> Path:
 
 
 def premiere(command: str, args: dict | None = None):
-    return ask({"type": "premiere", "command": command, "args": args or {}})["result"]
+    for attempt in range(5):  # the panel's own hks_status poll can hold it for a moment (live 2026-11-29)
+        try:
+            return ask({"type": "premiere", "command": command, "args": args or {}})["result"]
+        except ValueError as exc:
+            if "busy" not in str(exc) or attempt == 4:
+                raise
+            time.sleep(1)
 
 
 def helper_hello() -> dict | None:
@@ -190,23 +198,50 @@ def cmd_doctor(args) -> None:
     rev = subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%h %s"], capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(["git", "-C", str(REPO), "status", "--short"], capture_output=True, text=True).stdout.strip()
     print(f"INFO  checkout {rev}{' (uncommitted changes)' if dirty else ''}")
+    ok &= premiere_build_matches()
     state = load_state()
     if state.get("run_id"):
-        print(f"INFO  current run {state['run_id']}: evidence in {run_dir(state)}")
+        owner = "this session" if state.get("session") and state["session"] == os.environ.get("CLAUDE_CODE_SESSION_ID")             else f"session {state.get('session') or 'unknown'} (not yours: leave it)"
+        print(f"INFO  current run {state['run_id']}, started {state.get('started', '?')} by {owner}: evidence in {run_dir(state)}")
     raise SystemExit(0 if ok else 1)
+
+
+def premiere_build_matches() -> bool:
+    """Premiere's build and command-table hash on disk against the ledger's; on a mismatch, name
+    the commands whose live proof no longer holds until they are re-probed."""
+    import catalogue
+    ledger = json.loads((REPO / "docs/research/premiere-coverage-ledger.json").read_text(encoding="utf-8"))
+    want = ledger["build"]
+    named = {n for n in ledger["commands"] if not n.startswith(("menu:", "id:"))}
+    names = {n for n in catalogue.exe_names(catalogue.EXE) if n.startswith(catalogue.PREFIXES)}
+    have = {"version": catalogue.exe_version(catalogue.EXE),
+            "command_table_hash": hashlib.sha256("\n".join(sorted(names | named)).encode()).hexdigest()}
+    same = all(have[k] == want[k] for k in have)
+    print(("PASS  " if same else "FAIL  ") + f"Premiere build {have['version']}, command table "
+          f"{have['command_table_hash'][:16]} (ledger: {want['version']}, {want['command_table_hash'][:16]})")
+    if not same:
+        stale = sorted(n for n, r in ledger["commands"].items() if r["status"] in ("LIVE", "LIVE-MODELLED"))
+        print(f"INFO  re-probe before trusting a replay ({len(stale)}): {', '.join(stale)}")
+    return same
 
 
 def cmd_start(args) -> None:
     """Begin a run: a fresh evidence folder, and the user's active sequence remembered so
     cleanup can give it back."""
     state = load_state()
+    me = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     if state.get("run_id") and not args.force:
-        fail(f"run {state['run_id']} is still open: run `cdv.py cleanup` first (or start --force)")
+        mine = bool(me) and state.get("session") == me
+        fail(f"run {state['run_id']} is still open, started by "
+             + ("this session: run `cdv.py cleanup` first" if mine else
+                f"session {state.get('session') or 'unknown'}: it is not yours, so do not clean it up or "
+                "--force it; wait, or ask the user"))
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S") + (f"-{args.label}" if args.label else "")
     folder = ROOT / "runs" / run_id
     folder.mkdir(parents=True, exist_ok=True)
     active = premiere("read_sequence")
-    state.update({"run_id": run_id, "user_sequence": active["name"], "calls": 0})
+    state.update({"run_id": run_id, "user_sequence": active["name"], "calls": 0, "session": me,
+                  "started": datetime.now().isoformat(timespec="seconds")})
     save_state(state)
     (folder / "run.json").write_text(json.dumps({"run_id": run_id, "started": datetime.now().isoformat(),
                                                  "user_sequence": active["name"], "project": active["project_path"]},
@@ -303,11 +338,203 @@ def cmd_cleanup(args) -> None:
     files = sorted(p.name for p in folder.iterdir())
     (folder / "cleanup.json").write_text(json.dumps({"at": datetime.now().isoformat(), "notes": notes,
                                                      "evidence": files}, indent=1, ensure_ascii=False), encoding="utf-8")
-    for key in ("run_id", "user_sequence", "calls", "scratch"):
+    for key in ("run_id", "user_sequence", "calls", "scratch", "session", "started"):
         state.pop(key, None)
     save_state(state)
     print("PASS  " + "; ".join(notes or ["nothing to undo"]))
-    print(f"PASS  evidence kept: {folder} ({len(files)} files)")
+    print(f"PASS  evidence kept: {folder} ({sum(1 for f in folder.rglob('*') if f.is_file())} files)")
+    if state.get("fixture_copy"):
+        print(f"INFO  still open in Premiere (no route closes it): {state['fixture_copy']}: ask the user to close it")
+
+
+FIXTURE = ROOT / "fixture"
+FIXTURE_MASTER = FIXTURE / "master.prproj"
+
+
+def cmd_fixture_copy(args) -> None:
+    """Copy the fixture master to a fresh copy-<stamp>.prproj and open it in Premiere (the shell's
+    open verb, as a double-click does). The user's project stays open: Premiere 27 keeps several."""
+    if not FIXTURE_MASTER.exists():
+        fail(f"no fixture at {FIXTURE_MASTER}: build it with `python tools/premiere/fixture.py build`")
+    copy = FIXTURE / f"copy-{datetime.now():%Y%m%d-%H%M%S}.prproj"
+    shutil.copyfile(FIXTURE_MASTER, copy)
+    def active_path():
+        try:
+            return premiere("list_project", {}).get("path")
+        except ValueError as e:  # "Open a Premiere project first."
+            if "project" not in str(e):
+                raise
+            return None
+    before = active_path()
+    os.startfile(str(copy))
+    deadline = time.time() + 120
+    while time.time() < deadline:
+        time.sleep(1)
+        path = active_path()
+        if path and Path(path.removeprefix("\\\\?\\")).resolve() == copy.resolve():
+            state = load_state()
+            state.update(fixture_copy=str(copy), project_before_fixture=before)
+            save_state(state)
+            print(f"PASS  fixture copy open and active: {copy}")
+            return
+    fail(f"{copy.name} did not become the active project in 120 s")
+
+
+INPUT_IDLE_S = 300  # input routes run only after 5 min with no user input (user, 2026-11-29)
+
+
+def user_idle_s() -> float:
+    """Seconds since Windows last saw keyboard or mouse input (GetLastInputInfo). Whether the
+    agent's own SendInput counts is unmeasured (2026-11-29 probe inconclusive)."""
+    import ctypes
+    from ctypes import wintypes
+
+    class LASTINPUTINFO(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
+    info = LASTINPUTINFO(ctypes.sizeof(LASTINPUTINFO))
+    ctypes.windll.user32.GetLastInputInfo(ctypes.byref(info))
+    return (ctypes.windll.kernel32.GetTickCount() - info.dwTime) / 1000
+
+
+def other_sessions(window_s: float = INPUT_IDLE_S) -> list[str]:
+    """Callers other than this session in the live helper's command log over the last window_s
+    (the log is the one in the helper's own --jobs-dir: worktrees log apart). Panel polls name none."""
+    import subprocess
+    hello = helper_hello() or {}
+    line = subprocess.run(["powershell", "-NoProfile", "-Command",
+                           f"(Get-CimInstance Win32_Process -Filter 'ProcessId={hello.get('pid', 0)}').CommandLine"],
+                          capture_output=True, text=True).stdout
+    jobs = line.split("--jobs-dir", 1)[1].strip().strip('"') if "--jobs-dir" in line else None
+    log = Path(jobs) / "premiere_commands.jsonl" if jobs else None
+    if not log or not log.exists():
+        return ["unknown: no command log found for the live helper"]
+    me, since, seen = os.environ.get("CLAUDE_CODE_SESSION_ID", "no session id"), time.time() - window_s, set()
+    with log.open("rb") as f:
+        f.seek(max(0, log.stat().st_size - 400_000))
+        for raw in f.read().decode("utf-8", "replace").splitlines()[1:]:
+            try:
+                rec = json.loads(raw)
+                at = datetime.fromisoformat(rec["time"]).timestamp()
+            except (ValueError, KeyError):
+                continue
+            who = rec.get("caller") or ""
+            if rec.get("event") == "start" and at >= since and who and me not in who:
+                seen.add(who)
+    return sorted(seen)
+
+
+def cmd_replay(args) -> None:
+    """Offline tier always; with --live, then every modelled command on the open fixture copy."""
+    import replay
+    families = {c["family"] for c in json.loads((REPO / "docs/research/premiere-replay-set.json").read_text(encoding="utf-8"))}
+    if args.family and args.family not in families:
+        fail(f"no replay case in family {args.family!r}; families: {', '.join(sorted(families))}")
+    r = replay.offline(args.family, pairs=not args.record)
+    for line in r["problems"]:
+        print(f"  {line}")
+    print(f"INFO  offline: {r['pairs']} pairs, {r['commands']} commands, Premiere {r['premiere']}")
+    if r["problems"] or (not r["pairs"] and not args.record):
+        fail("offline replay: " + ("no golden pair checked, not a pass" if not r["problems"] else "see above"))
+    print("PASS  offline replay")
+    if not args.live:
+        return
+    import snapshot
+    state = load_state()
+    folder = run_dir(state)
+    cases = json.loads((REPO / "docs/research/premiere-replay-set.json").read_text(encoding="utf-8"))
+    cases = [c for c in cases if args.all or args.family in (None, c["family"])]
+    if not state.get("run_id"):
+        fail("no run of your own: run `cdv.py start --label replay` first")
+    results, baseline = [], None
+
+    def gates(case: dict, step: str) -> str | None:
+        """The user's three conditions, checked again right before every step that acts."""
+        snapshot.guard_fixture(premiere("list_project", {}).get("path"))
+        others = other_sessions()
+        if others:
+            fail(f"{case['id']} {step}: another session is driving Premiere ({', '.join(others)}): stop, retry later")
+        if case.get("input") and user_idle_s() < INPUT_IDLE_S:
+            return f"the user gave input {user_idle_s():.0f} s ago (needs {INPUT_IDLE_S} s)"
+        return None
+
+    def undo() -> None:
+        premiere("menu_command", {"path": "Edit > Undo", "focus": None})
+
+    for case in cases:
+        why = gates(case, "start")
+        if why:
+            results.append({"id": case["id"], "verdict": "SKIPPED-INPUT", "seconds": None, "changed": []})
+            print(f"SKIPPED-INPUT {case['id']}: {why}")
+            continue
+        out = (REPO / "docs/research/premiere-goldens/pairs" / case["id"]) if args.record else folder / case["id"]
+        seqs = [case["sequence"]]
+        start = snapshot.take(premiere, seqs, out, "start", frames_out=folder / case["id"])
+        if baseline is None:
+            baseline = start
+        elif not snapshot.is_empty(drift := snapshot.diff(baseline, start, ignore=snapshot.VIEW)):
+            print(json.dumps({k: v for k, v in drift.items() if v}, ensure_ascii=False)[:1500])
+            fail(f"{case['id']}: the fixture copy is not at its baseline (an earlier case left a change): "
+                 "open a fresh copy with `cdv.py fixture-copy`")
+        for step in case.get("setup", []):
+            premiere(step["command"], step.get("args", {}))
+        before = snapshot.take(premiere, seqs, out, "before", frames_out=folder / case["id"])
+        if gates(case, "drive"):
+            fail(f"{case['id']}: the user came back before the drive; setup left in place, undo it by hand")
+        t0 = time.perf_counter()
+        premiere(case["drive"]["command"], case["drive"].get("args", {}))
+        seconds = time.perf_counter() - t0
+        after = snapshot.take(premiere, seqs, out, "after", frames_out=folder / case["id"])
+        gates(case, "undo")
+        undo()
+        restored = snapshot.take(premiere, seqs, out, "undo", frames_out=folder / case["id"])
+        for step in case.get("setup", []):
+            if step.get("undo"):  # only steps that leave an undo step (an extra Undo goes too far: FACTS)
+                gates(case, "undo setup")
+                undo()
+        effect, undone = snapshot.diff(before, after), snapshot.diff(before, restored)
+        golden = REPO / "docs/research/premiere-goldens" / f"{case['id']}.json"
+        if snapshot.is_empty(effect):
+            verdict = "UNSEEN" if case.get("unseen_by") else "DID-NOTHING"
+        elif args.record and not snapshot.is_empty(undone):
+            verdict = "UNDO-INCOMPLETE"
+            print(json.dumps({k: v for k, v in undone.items() if v}, ensure_ascii=False)[:1500])
+        elif args.record:
+            verdict = "RECORDED"
+            saves = {"before": Path(before["prproj"]), "after": Path(after["prproj"]), "undo": Path(restored["prproj"])}
+            golden.write_text(json.dumps({
+                "command": case["command"], "family": case["family"], "drive": case["drive"],
+                "setup": case.get("setup", []), "effect": effect["prproj"], "undo_effect": undone["prproj"],
+                "timeline_effect": effect["timeline"], "frames": effect["frames"], "seconds": round(seconds, 3),
+                "premiere": r["premiere"], "at": datetime.now().isoformat(timespec="seconds"),
+                "pair": {**{w: str(f.relative_to(REPO)) for w, f in saves.items()},
+                         "sha256": {w: hashlib.sha256(f.read_bytes()).hexdigest() for w, f in saves.items()},
+                         "bytes": {w: f.stat().st_size for w, f in saves.items()}},
+            }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        else:
+            want = json.loads(golden.read_text(encoding="utf-8"))
+            # The save diff misses parameter values (prproj_reader reads few) and read_timeline misses
+            # transitions (FACTS), so all three must match: save, timeline, and which frames changed.
+            same = (effect["prproj"] == want["effect"] and effect["timeline"] == want["timeline_effect"]
+                    and set(effect["frames"]) == set(want["frames"]))
+            verdict = "PASS" if same and snapshot.is_empty(undone) else "CHANGED"
+        changed = []
+        if verdict == "CHANGED":
+            want = json.loads(golden.read_text(encoding="utf-8"))
+            changed = (snapshot.json_diff(want["effect"], effect["prproj"])
+                       + snapshot.json_diff(want["timeline_effect"], effect["timeline"])
+                       + snapshot.json_diff(sorted(want["frames"]), sorted(effect["frames"])))
+        results.append({"id": case["id"], "verdict": verdict, "seconds": round(seconds, 3), "changed": changed})
+        print(f"{verdict:16s}{case['id']} drive {seconds:.2f} s")
+    (folder / "replay.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), encoding="utf-8")
+    if args.record:  # the ledger marks modelled commands from the goldens: rebuild it and its feature files
+        import features
+        import ledger
+        ledger.main([])
+        features.main([])
+    bad = [x for x in results if x["verdict"] not in ("PASS", "RECORDED", "SKIPPED-INPUT")]
+    if bad:
+        fail(f"live replay: {len(bad)} of {len(results)} not PASS")
+    print(f"PASS  live replay: {len(results)} commands")
 
 
 def main() -> None:
@@ -332,6 +559,13 @@ def main() -> None:
     p.add_argument("label")
     p.add_argument("--frame", action="store_true")
     p.set_defaults(fn=cmd_shot)
+    sub.add_parser("fixture-copy").set_defaults(fn=cmd_fixture_copy)
+    p = sub.add_parser("replay")
+    p.add_argument("--live", action="store_true", help="after the offline tier, replay on the open fixture copy")
+    p.add_argument("--family")
+    p.add_argument("--all", action="store_true")
+    p.add_argument("--record", action="store_true", help="write golden diffs (the starting line) instead of comparing")
+    p.set_defaults(fn=cmd_replay)
     p = sub.add_parser("cleanup")
     p.add_argument("--keep-helper", action="store_true")
     p.set_defaults(fn=cmd_cleanup)

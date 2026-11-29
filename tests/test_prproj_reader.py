@@ -123,7 +123,7 @@ def test_a_track_lists_its_transitions(tmp_path):
     seq = read_project(path)["sequences"][0]
     assert seq["video_tracks"][0]["transitions"] == [{
         "name": "Glitch", "match_name": "AE.AE_Impact_Glitch", "start": 1.0, "end": 1.3,
-        "alignment": 0, "outgoing": False, "incoming": True}]
+        "cut_at": 0.0, "outgoing": False, "incoming": True}]
     assert "transitions" not in seq["audio_tracks"][0]  # only listed when a track has some
 
 

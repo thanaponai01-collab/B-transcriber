@@ -285,7 +285,8 @@ def _transform_params(objs: _Objects, comp: ET.Element, names: dict[int, str]) -
 
 
 def _named_params(objs: _Objects, body: ET.Element) -> dict:
-    """Params of an audio component, keyed by their saved ``Name``; only those with a value."""
+    """Params of an audio or video filter, keyed by their saved ``Name``; only those with a value.
+    A video param also saves its range (``LowerBound``/``UpperBound``, e.g. Tint Amount to Tint 0-100)."""
     out = {}
     for p in body.findall("Params/Param"):
         param = objs.ref(p)
@@ -295,6 +296,10 @@ def _named_params(objs: _Objects, body: ET.Element) -> dict:
             keys = (_text(param, "Keyframes") or "").split(";")
             if any(keys):
                 entry["keyframes"] = [_key(k) for k in keys if k]
+            try:  # numeric bounds only: a checkbox saves UpperBound "false"
+                entry["range"] = [float(_text(param, "LowerBound")), float(_text(param, "UpperBound"))]
+            except (TypeError, ValueError):
+                pass
             out[name] = entry
     return out
 
@@ -319,9 +324,10 @@ def _effects(objs: _Objects, track_item: ET.Element) -> list[dict]:
             effect["text"] = _text_of(objs, comp)
         if effect["match_name"] in _TRANSFORM_PARAMS:
             effect["params"] = _transform_params(objs, comp, _TRANSFORM_PARAMS[effect["match_name"]])
-        elif body is not None and comp.find("AudioComponent") is not None and _named_params(objs, body):
-            # Audio params carry their own <Name> (Volume: Mute, Level). Level is a linear gain:
-            # dB = 20·log10(value) + 15 (the 22 BGM pieces of 20261120 read -33 / -24 / -12).
+        elif body is not None and _named_params(objs, body):
+            # Filter params carry their own <Name> (Volume: Mute, Level; Tint: Amount to Tint, saved
+            # 100 -> 50 by set_param, golden effect-controls-set-param-tint-amount). Volume Level is
+            # a linear gain: dB = 20·log10(value) + 15 (the 22 BGM pieces of 20261120 read -33 / -24 / -12).
             effect["params"] = _named_params(objs, body)
         out.append(effect)
     return out
@@ -402,20 +408,33 @@ def _fader_muted(objs: _Objects, track: ET.Element) -> bool:
     return False
 
 
-def _transition(item: ET.Element) -> dict:
+def _transition(objs: _Objects, item: ET.Element) -> dict:
     """A transition on a track (e.g. the Film Impact Glitch on a radio caption's head). Start/End are
-    timeline seconds; incoming/outgoing say which side of the edit it touches (head only: incoming)."""
+    timeline seconds; incoming/outgoing say which side of the edit it touches (head only: incoming).
+    ``cut_at`` is the saved ``Alignment``: seconds from the transition's start to the edit (1.0 for a
+    1 s transition ending at the clip's out, 0.0 at its head; two saves, 2026-11-29). ``params`` are
+    the transition's own settings, as Effect Controls shows them for a selected transition."""
     tr = item.find("TransitionTrackItem")
     ti = tr.find("TrackItem")
-    return {
+    out = {
         "name": _text(tr, "DisplayName"),
         "match_name": _text(tr, "MatchName"),
         "start": _seconds(_text(ti, "Start") or 0),
         "end": _seconds(_text(ti, "End")),
-        "alignment": int(_text(tr, "Alignment") or 0),
+        "cut_at": _seconds(_text(tr, "Alignment") or 0),
         "outgoing": _bool(_text(tr, "HasOutgoingClip")),
         "incoming": _bool(_text(tr, "HasIncomingClip")),
     }
+    # Classic transitions save their own settings as plain elements on the item (Band Slide:
+    # <Direction>10</Direction>, live 2026-11-29); newer ones point at a filter component's params.
+    settings = {el.tag: el.text for el in item if len(el) == 0 and el.text and el.text.strip()}
+    if settings:
+        out["settings"] = settings
+    filt = objs.ref(item.find("VideoFilterComponent"))
+    body = filt.find("Component") if filt is not None else None
+    if body is not None and _named_params(objs, body):
+        out["params"] = _named_params(objs, body)
+    return out
 
 
 def _track(objs: _Objects, track: ET.Element) -> dict:
@@ -428,7 +447,7 @@ def _track(objs: _Objects, track: ET.Element) -> dict:
         "clips": [_track_item(objs, i) for i in items if i is not None],
     }
     transitions = [objs.ref(r) for r in track.findall("ClipTrack/TransitionItems/TrackItems/TrackItem")]
-    transitions = [_transition(i) for i in transitions if i is not None and i.find("TransitionTrackItem") is not None]
+    transitions = [_transition(objs, i) for i in transitions if i is not None and i.find("TransitionTrackItem") is not None]
     if transitions:
         out["transitions"] = transitions
     return out
