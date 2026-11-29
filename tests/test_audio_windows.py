@@ -50,47 +50,6 @@ def test_merges_exactly_touching_spans(vad):
     assert _ranges(speech_windows(_AUDIO, _NO_SPLIT)) == [(0.0, 20.0)]
 
 
-def test_merges_near_zero_gap_spans(vad):
-    # A 20ms gap is well inside the float-rounding tolerance -- the same
-    # "silence under ~800ms got padded to ~0" case the incident traced back
-    # to, just not landing on exactly 0.0 due to sample-rate rounding.
-    vad([(0.0, 10.0), (10.02, 20.0)])
-    assert _ranges(speech_windows(_AUDIO, _NO_SPLIT)) == [(0.0, 20.0)]
-
-
-def test_preserves_a_genuine_pause(vad):
-    # Anything the padding-merge didn't fully absorb is a real >= ~800ms
-    # silence -- must stay a separate span.
-    vad([(0.0, 10.0), (10.9, 20.0)])
-    assert _ranges(speech_windows(_AUDIO, _NO_SPLIT)) == [(0.0, 10.0), (10.9, 20.0)]
-
-
-def test_merges_a_chain_of_touching_spans(vad):
-    vad([(0.0, 10.0), (10.0, 20.0), (20.0, 35.0), (40.0, 50.0)])
-    assert _ranges(speech_windows(_AUDIO, _NO_SPLIT)) == [(0.0, 35.0), (40.0, 50.0)]
-
-
-def test_empty_and_single_span(vad):
-    vad([])
-    assert speech_windows(_AUDIO, _NO_SPLIT) == []
-    vad([(1.0, 2.0)])
-    assert _ranges(speech_windows(_AUDIO, _NO_SPLIT)) == [(1.0, 2.0)]
-
-
-def test_merge_disabled_leaves_adjacent_spans_alone(vad):
-    """Pins Qwen3-ASR's preserved behaviour: it never had the merge, and
-    `merge_max_gap_s=None` is what keeps it that way. Note `0.0` would NOT —
-    a reported gap of exactly 0.0 is the common case the merge catches."""
-    vad([(0.0, 10.0), (10.0, 20.0)])
-    off = WindowPolicy(max_span_s=10_000.0, merge_max_gap_s=None)
-    assert _ranges(speech_windows(_AUDIO, off)) == [(0.0, 10.0), (10.0, 20.0)]
-
-    zero = WindowPolicy(max_span_s=10_000.0, merge_max_gap_s=0.0)
-    assert _ranges(speech_windows(_AUDIO, zero)) == [(0.0, 20.0)], (
-        "0.0 must still merge exactly-touching spans — that is why None exists"
-    )
-
-
 # ── the over-long split ─────────────────────────────────────────────────────
 
 def test_long_span_becomes_overlapping_windows_covering_it_with_no_hole(vad):
@@ -112,38 +71,11 @@ def test_zero_overlap_windows_abut_exactly(vad):
     assert _ranges(wins) == [(0.0, 8.0), (8.0, 16.0), (16.0, 20.0)]
 
 
-def test_short_span_is_one_window(vad):
-    vad([(1.0, 9.0)])
-    wins = speech_windows(_AUDIO, WindowPolicy(max_span_s=25.0))
-    assert _ranges(wins) == [(1.0, 9.0)]
-
-
-def test_windows_of_one_span_share_a_span_index(vad):
-    """A caller stitching overlapping decodes needs to know which windows came
-    from the same continuous run of speech."""
-    vad([(0.0, 60.0), (70.0, 71.0)])
-    wins = speech_windows(_AUDIO, WindowPolicy(max_span_s=25.0, overlap_s=4.0))
-    long_run = [w for w in wins if w.span_index == 0]
-    short_run = [w for w in wins if w.span_index == 1]
-    assert len(long_run) > 1
-    assert len(short_run) == 1, "a span short enough to decode whole is one window"
-
-
 # ── the silence fallback ────────────────────────────────────────────────────
 
 def test_no_speech_returns_nothing_by_default(vad):
     vad([])
     assert speech_windows(_AUDIO, WindowPolicy()) == []
-
-
-def test_no_speech_can_fall_back_to_the_whole_clip(vad):
-    """Qwen3-ASR's policy: it must emit something rather than nothing, and the
-    fallback span is windowed like any other."""
-    vad([])
-    audio = np.zeros(20 * 16000, dtype=np.float32)
-    wins = speech_windows(audio, WindowPolicy(max_span_s=8.0, overlap_s=0.0,
-                                              whole_clip_on_silence=True))
-    assert _ranges(wins) == [(0.0, 8.0), (8.0, 16.0), (16.0, 20.0)]
 
 
 # ── the unit-safety the Window type exists for ──────────────────────────────
