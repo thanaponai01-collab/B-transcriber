@@ -29,6 +29,7 @@ import numpy as np
 from PIL import Image, ImageGrab
 
 from cutdeck import keys, menu, screenshot
+from cutdeck.win_input import _class, _thread_info  # noqa: F401  (also used by keys.focus_settled)
 
 SPEED_TITLE, PASTE_TITLE = "Clip speed / duration", "Paste Attributes"
 SPEED_SIZE = (488, 437)  # the dialog the offsets below were measured on (96 DPI)
@@ -107,12 +108,6 @@ def _rect(hwnd: int) -> tuple[int, int, int, int]:
     return r.left, r.top, r.right, r.bottom
 
 
-def _class(hwnd: int) -> str:
-    buf = ctypes.create_unicode_buffer(256)
-    _user32().GetClassNameW(hwnd, buf, 256)
-    return buf.value
-
-
 def _pid(hwnd: int) -> int:
     pid = wintypes.DWORD()
     _user32().GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
@@ -170,18 +165,6 @@ def ring_at(image: Image.Image, x: int, y: int, r: int = 13) -> int:
 
 def ticked(image: Image.Image, x: int, y: int) -> bool:
     return float(np.asarray(image.convert("L")).astype(int)[y - 4:y + 5, x - 4:x + 5].mean()) > TICKED_MEAN
-
-
-class _GUITHREADINFO(ctypes.Structure):
-    _fields_ = [("cbSize", wintypes.DWORD), ("flags", wintypes.DWORD), ("hwndActive", wintypes.HWND),
-                ("hwndFocus", wintypes.HWND), ("hwndCapture", wintypes.HWND), ("hwndMenuOwner", wintypes.HWND),
-                ("hwndMoveSize", wintypes.HWND), ("hwndCaret", wintypes.HWND), ("rcCaret", wintypes.RECT)]
-
-
-def _thread_info(hwnd: int) -> _GUITHREADINFO | None:
-    info = _GUITHREADINFO(cbSize=ctypes.sizeof(_GUITHREADINFO))
-    thread = _user32().GetWindowThreadProcessId(hwnd, None)
-    return info if _user32().GetGUIThreadInfo(thread, ctypes.byref(info)) else None
 
 
 def _in_menu_mode(hwnd: int) -> bool:
