@@ -66,9 +66,13 @@ Done. Don't redo these.
 - GAP batch 5 (round 25, PR #250): the rest of graphics Align (Video Frame, as Group, to Selection)
   and Distribute, 20 items. Selecting every layer is Edit > Select All with focus `program`.
   LIVE-MODELLED 62 -> 82.
+- View state (round 26, PR #251): Playback and Paused Resolution (8 items) modelled live with a
+  `restore` step in place of Undo. The reader reads the resolutions, and `menu.items` reads check marks.
+  View toggles kept in Prefs, Workspaces, Window > Mode > Export / Import and Window > Projects are now
+  REFUSED-by-rule (read-only rule). LIVE-MODELLED 82 -> 90, GAP 600 -> 551.
 
 Open, in order.
-1. The GAP queue: 600 commands, and 14 LIVE commands still without a model (most are view-only:
+1. The GAP queue: 551 commands, and 14 LIVE commands still without a model (most are view-only:
    Match Frame, Select All, next-edit navigation; or need a source clip: Overwrite). Take the next batch from the no-dialog Clip / Sequence / Edit /
    Markers menu items on the no-input menu route; record each in a replay family with its fake rule.
    A DID-NOTHING result is checked against the raw saved XML before it is believed (round 20:
@@ -76,7 +80,10 @@ Open, in order.
    Open from batches 2-3: Clip > Group did not reproduce (Node IDs in round 21, no change in round 22):
    find what Group needs; Fit / Fill frame need media of another size. Arrange needs the reader to tell
    shapes apart (UNSEEN today).
-   View and Window items change only the view: they need a view check (screenshot), not a save diff.
+   Display Mode and the Window > <panel> items are not saved in the project. Display Mode can be read
+   from its check mark; a snapshot part for menu check marks would measure it. Opening or closing a
+   panel changes the user's workspace layout: that is the user's call. Window > <sequence> items are
+   dynamic: fold them into one ledger row each.
 2. The user's choice, still open: whether to install the Control Surface plugin.
 
 ## Goal

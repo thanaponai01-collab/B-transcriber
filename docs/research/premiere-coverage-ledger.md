@@ -6,11 +6,11 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 
 | Status | Commands |
 | --- | --- |
-| LIVE-MODELLED | 82 |
+| LIVE-MODELLED | 90 |
 | LIVE | 14 |
 | DID-NOTHING | 3 |
-| REFUSED-by-rule | 97 |
-| GAP | 600 |
+| REFUSED-by-rule | 138 |
+| GAP | 551 |
 | lead-only | 991 |
 | total | 1787 |
 
@@ -42,12 +42,12 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | `cmd.file.capture` |  | GAP | 0 | 0 | code 0xb |
 | `cmd.file.save` | Save | GAP | 0 | 1 |  |
 | `cmd.marker.add.1` |  | GAP | 0 | 0 | code 0xc0000032 |
-| `cmd.monitor.output.zoom.fit` | Fit | GAP | 0 | 0 | Ctrl+Shift+Alt+F |
 | `cmd.sequence.previewyellow` | Render Entire Work Area | GAP | 0 | 0 | Ctrl+Alt+Enter |
 | `cmd.sequence.selectionfollowsplayhead` | Selection Follows Playhead | GAP | 0 | 0 | Ctrl+Alt+3 |
 | `cmd.timeline.togglelockaudiotracks` |  | GAP | 0 | 0 | Ctrl+Alt+Y |
 | `cmd.timeline.togglelockvideotracks` |  | GAP | 0 | 0 | Ctrl+Alt+T |
 | `cmd.titler.menu.templates` |  | GAP | 0 | 0 | Ctrl+J |
+| `cmd.tlnav.reveal.nested.sequence` |  | GAP | 0 | 0 | Ctrl+Shift+F |
 
 ## Panel-value commands with goldens (not in the totals)
 

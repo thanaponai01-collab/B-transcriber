@@ -422,3 +422,18 @@ same as plain Align. They were re-recorded with every layer selected (run 202611
 and both layers now move together. Left and Top use a mirrored setup, because the box already touched
 those edges.
 The menu fake models layer positions, the selected layers and the panel focus.
+
+## Round 26 (coverage): View state, sorted by reading files first
+
+Written 2026-11-30 before running. Each View item is classed by reading before anything is toggled: is
+its state a key in the Prefs file (read-only rule), saved in the project, or neither? Probe only what
+is in the project or unknown, and restore it to the value read before.
+
+Results (live 2026-11-30, runs round26): Playback Resolution and Paused Resolution are saved on the
+sequence. 8 items were recorded and compared PASS, with a `restore` step in place of Undo. LIVE-MODELLED
+is now 90.
+- Display Mode is not saved in the project (UNSEEN), but its menu check mark shows it. `menu.items` now
+  reads check marks.
+- Rulers, Guides, Snap, Dynamic Waveforms and Magnification are Prefs keys, so they are REFUSED. So are
+  Workspaces, Window > Mode > Export / Import and Window > Projects (another project). GAP is now 551.
+- The menu fake models the resolutions and runs `restore`.

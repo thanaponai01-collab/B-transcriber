@@ -1,0 +1,60 @@
+{
+ "command": "cmd.monitor.paused.resolution.half",
+ "family": "view-batch1-paused",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "View > Paused Resolution > 1/2",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "sequence",
+   "sequence": "fixture simple",
+   "track": null,
+   "start": null,
+   "end": null,
+   "fields": [
+    "paused_resolution"
+   ],
+   "before": {
+    "paused_resolution": 1
+   },
+   "after": {
+    "paused_resolution": 2
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "seconds": 0.029,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T06:47:37",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\view-paused-resolution-1-2\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\view-paused-resolution-1-2\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\view-paused-resolution-1-2\\undo.prproj",
+  "sha256": {
+   "before": "d560b106b7c982d94444f5d06e2995fca6ae410de15aa2ad18e06a3d2c2f07a6",
+   "after": "3e9dcab6d9cdd1113823804039c527928944bbad78daa5402f50b9de2fb4abcb",
+   "undo": "626c5d06116ddcf617406853635e87ad3857d32712813431ce4f4a0e4da8ead9"
+  },
+  "bytes": {
+   "before": 19431,
+   "after": 19429,
+   "undo": 19431
+  }
+ }
+}
