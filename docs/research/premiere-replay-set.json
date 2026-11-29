@@ -1296,5 +1296,70 @@
     }
    }
   }
+ },
+ {
+  "id": "dialog-add-tracks-placement",
+  "family": "dialogs",
+  "command": "cmd.sequence.addtracks",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 16 (2026-11-30): premiere_dialog sets a popup (Placement) in Sequence > Add Tracks...",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "dialog",
+   "args": {
+    "path": "Sequence > Add Tracks...",
+    "fields": {
+     "Add video tracks > Amount": 1,
+     "Add video tracks > Placement": "Before First Track",
+     "Add audio tracks > Amount": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "dialog-clip-speed",
+  "family": "dialogs",
+  "command": "cmd.clip.speed",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 16 (2026-11-30): premiere_dialog sets a number and checkboxes in Clip > Speed/Duration... (Ripple stays off, as the user left it)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "dialog",
+   "args": {
+    "path": "Clip > Speed/Duration...",
+    "sequence": "fixture simple",
+    "fields": {
+     "Speed": 50,
+     "Reverse speed": true,
+     "Ripple edit (shift trailing clips)": false
+    }
+   }
+  }
  }
 ]

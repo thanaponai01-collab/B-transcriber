@@ -260,3 +260,17 @@ Three failed tries on the way, each recorded in the run:
 2. Tab after typing moved focus to a popup, and the next click could not take it back. Fixed by dropping Tab.
 3. A click 20 px right of the label missed a field that had no focus. Fixed by clicking on the field's blue digits.
 Only number fields so far; checkbox and popup fields refuse with Escape until each is proven live.
+
+## Round 16 (method 5): premiere_dialog popups and checkboxes
+
+Written 2026-11-30 before running. Pass: Add Tracks with Placement Before First Track puts the new
+track first, so V1's clip moves to V2. Speed/Duration with Speed 50 and Reverse ticked doubles the
+clips and sets `reversed`. One Undo empties each. Wrong if the popup or checkbox state read back
+differs from what was asked.
+
+Results (live 2026-11-30, run 20261130-034108-round16-dialog-fields): PASS on both. Compare run 3/3
+PASS: Add Tracks 4.6 s, Placement 9.1 s, Speed 6.3 s.
+On the way:
+- The first Placement try, After Video 1, applied, but the save diff could not tell where the track went in. The case now uses Before First Track.
+- Speed's Ripple label was found twice, once by each OCR pass. Fixed: one label counts once.
+- Ripple was left ticked by an earlier probe. Premiere remembers it, so the replay case sets it back off.

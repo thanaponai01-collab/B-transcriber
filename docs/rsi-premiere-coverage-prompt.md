@@ -39,11 +39,12 @@ Done. Don't redo these.
 
 - `premiere_dialog` fills number fields of any dialog in `docs/research/premiere-dialogs.json` (round 15, PR #240).
 
+- `premiere_dialog` popup and checkbox fields (round 16, PR #241).
+
 Open, in order.
-1. `premiere_dialog` checkbox and popup fields (each proven live before it is enabled).
-2. The helper-side fake for the menu, key and UI routes. Until it exists, the offline tier covers
+1. The helper-side fake for the menu, key and UI routes. Until it exists, the offline tier covers
    UXP routes only.
-3. The user's choice, still open: whether to install the Control Surface plugin.
+2. The user's choice, still open: whether to install the Control Surface plugin.
 
 ## Goal
 

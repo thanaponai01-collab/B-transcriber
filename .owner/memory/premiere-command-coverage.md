@@ -60,4 +60,5 @@ updated: 2026-11-30
 - 2026-11-30 (round 13): set_param proven on checkboxes and dropdown indexes (no input). Colours read back None: next.
 - 2026-11-30 (round 14): colours read as [r,g,b,a] and written as new ppro.Color. A UDT-loaded panel floats over Effect Controls: guard clicks (_click_main) and move it.
 - 2026-11-30 (round 15): premiere_dialog fills number fields of any .eve-described dialog. An unfocused number field is blue text: click the digits, not beside them; don't Tab between fields; read back with WM_GETTEXT.
-- Next: premiere_dialog checkbox and popup fields; helper-side fake.
+- 2026-11-30 (round 16): premiere_dialog popups (OS_PopupWindow list, OCR + click) and checkboxes (15 px left of label, pixels). Dialogs remember checkbox state: set it back.
+- Next: helper-side fake for menu/key/UI routes.
