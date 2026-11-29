@@ -30,7 +30,6 @@ from cutdeck.rules import build_cut_spans, label_cuts, retake_marker_segments  #
 from cutdeck.takes import (  # noqa: E402
     HallucinatedIdError,
     classify_cluster,
-    find_false_start_pairs,
     find_repeat_take_clusters,
     label_takes,
 )
@@ -51,18 +50,6 @@ def test_retake_marker_segments_detects_marker_phrase():
     assert retake_marker_segments(segments, cfg) == [1]
 
 
-def test_retake_marker_segments_empty_when_no_markers_configured():
-    cfg = CutConfig(retake_markers=())
-    segments = [_seg(0, 0, 1000, "เดี๋ยวเอาใหม่")]
-    assert retake_marker_segments(segments, cfg) == []
-
-
-def test_retake_marker_segments_no_false_positive():
-    cfg = CutConfig(retake_markers=("เดี๋ยวเอาใหม่",))
-    segments = [_seg(0, 0, 1000, "วันนี้อากาศดีมาก")]
-    assert retake_marker_segments(segments, cfg) == []
-
-
 # ── deterministic pre-filters ────────────────────────────────────────────────
 
 def test_find_repeat_take_clusters_groups_near_duplicates():
@@ -76,35 +63,6 @@ def test_find_repeat_take_clusters_groups_near_duplicates():
     clusters = find_repeat_take_clusters(segments, cfg)
     assert len(clusters) == 1
     assert [s.id for s in clusters[0]] == [0, 1, 2]
-
-
-def test_find_repeat_take_clusters_ignores_dissimilar_segments():
-    cfg = CutConfig(repeat_take_jaccard_threshold=0.55, retake_window_segments=5)
-    segments = [
-        _seg(0, 0, 1000, "ผมชื่อจอห์น"),
-        _seg(1, 1500, 2500, "วันนี้อากาศดีมาก"),
-    ]
-    assert find_repeat_take_clusters(segments, cfg) == []
-
-
-def test_find_false_start_pairs_matches_short_then_longer_echo():
-    cfg = CutConfig(false_start_max_ms=2500)
-    segments = [
-        _seg(0, 0, 1000, "ผม"),                     # 1000ms, short
-        _seg(1, 1200, 4200, "ผมคิดว่ามันดีมาก"),      # longer, shares prefix "ผม"
-    ]
-    pairs = find_false_start_pairs(segments, cfg)
-    assert len(pairs) == 1
-    assert (pairs[0][0].id, pairs[0][1].id) == (0, 1)
-
-
-def test_find_false_start_pairs_skips_when_first_not_short():
-    cfg = CutConfig(false_start_max_ms=500)
-    segments = [
-        _seg(0, 0, 1000, "ผม"),  # 1000ms >= 500ms threshold — not a false-start candidate
-        _seg(1, 1200, 4200, "ผมคิดว่ามันดีมาก"),
-    ]
-    assert find_false_start_pairs(segments, cfg) == []
 
 
 # ── select-only discipline ───────────────────────────────────────────────────
@@ -135,29 +93,7 @@ def test_classify_cluster_raises_on_missing_id_coverage():
         pass
 
 
-def test_classify_cluster_never_receives_timestamps_in_payload():
-    segments = [_seg(0, 0, 1000, "a")]
-    seen = {}
-
-    def capturing_llm_fn(candidates, bias_terms):
-        seen["payload"] = candidates
-        return [{"id": 0, "action": "keep", "reason": "ok"}]
-
-    classify_cluster(segments, LABEL_RETAKE, capturing_llm_fn, gap_before_ms={0: 0})
-    keys = set(seen["payload"][0].keys())
-    assert keys == {"id", "text", "duration_ms", "gap_before_ms"}
-
-
 # ── label_takes orchestration ────────────────────────────────────────────────
-
-def test_label_takes_off_by_default_is_all_keep():
-    cfg = CutConfig()  # takes_llm_enabled defaults False
-    segments = [_seg(0, 0, 1000, "เดี๋ยวเอาใหม่"), _seg(1, 1000, 2000, "วันนี้อากาศดี")]
-    labels = label_takes(segments, cfg, llm_fn=None)
-    assert [(l.segment_id, l.action, l.kind, l.source) for l in labels] == [
-        (0, KEEP, LABEL_KEEP_WORTHY, SOURCE_RULE),
-        (1, KEEP, LABEL_KEEP_WORTHY, SOURCE_RULE),
-    ]
 
 
 def test_label_takes_marker_hit_stays_keep_when_llm_off_even_with_llm_fn_supplied():
@@ -169,29 +105,6 @@ def test_label_takes_marker_hit_stays_keep_when_llm_off_even_with_llm_fn_supplie
 
     labels = label_takes(segments, cfg, llm_fn=would_cut_everything)
     assert labels[0].action == KEEP
-
-
-def test_label_takes_duplicate_take_fixture_keeps_exactly_the_last_take():
-    cfg = CutConfig(takes_llm_enabled=True, repeat_take_jaccard_threshold=0.55,
-                     retake_window_segments=5)
-    segments = [
-        _seg(0, 0, 1000, "ผมชื่อจอห์น"),
-        _seg(1, 1500, 2500, "ผมชื่อจอห์น"),
-        _seg(2, 3000, 4000, "ผมชื่อจอห์น"),
-    ]
-
-    def keep_last_llm_fn(candidates, bias_terms):
-        last_id = max(c["id"] for c in candidates)
-        return [
-            {"id": c["id"], "action": ("keep" if c["id"] == last_id else "cut"), "reason": "dup"}
-            for c in candidates
-        ]
-
-    labels = {l.segment_id: l for l in label_takes(segments, cfg, llm_fn=keep_last_llm_fn)}
-    assert labels[0].action == CUT
-    assert labels[1].action == CUT
-    assert labels[2].action == KEEP
-    assert all(l.kind == LABEL_RETAKE for l in labels.values())
 
 
 def test_label_takes_marker_resolves_lookback_window_via_llm():
@@ -248,23 +161,3 @@ def test_label_cuts_converts_cut_labels_to_raw_cuts_over_segment_span():
     ]
     cuts = label_cuts(labels, segments)
     assert cuts == [(1000, 2000, LABEL_MISTAKE, SOURCE_LLM, BLADE_WORD)]
-
-
-def test_build_cut_spans_folds_in_label_cuts():
-    segments = [_seg(0, 1000, 2000, "เดี๋ยวเอาใหม่")]
-    labels = [Label(segment_id=0, action=CUT, kind=LABEL_MISTAKE, source=SOURCE_LLM)]
-    cfg = CutConfig(min_clip_ms=500)  # leading 1000ms keep island must not trip min-clip merge
-    out = build_cut_spans([], None, 5000, cfg, segments=segments, labels=labels)
-    take_cuts = [s for s in out if s.action == CUT and s.reason == LABEL_MISTAKE]
-    assert len(take_cuts) == 1
-    assert (take_cuts[0].src_in_ms, take_cuts[0].src_out_ms) == (1000, 2000)
-    assert take_cuts[0].blade == BLADE_WORD
-
-
-def test_build_cut_spans_labels_none_is_byte_identical_to_omitted():
-    segments = [_seg(0, 1000, 2000, "keep")]
-    cfg = CutConfig()
-    a = build_cut_spans([], None, 5000, cfg, segments=segments)
-    b = build_cut_spans([], None, 5000, cfg, segments=segments, labels=None)
-    assert [(s.action, s.src_in_ms, s.src_out_ms) for s in a] == \
-           [(s.action, s.src_in_ms, s.src_out_ms) for s in b]

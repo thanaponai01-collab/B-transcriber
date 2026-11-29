@@ -13,7 +13,7 @@ _LOOP_RE_SHORT = re.compile(r"(.{1,2})\1{4,}")
 _DIGITS_ONLY_RE = re.compile(r"^[\d\W_]+$")
 
 
-def refine(hypotheses, *, config: dict, bias_terms, silence_spans, audio,
+def refine(hypotheses, *, config: dict, silence_spans, audio,
            sample_rate, aligner, on_reconciled=None) -> list[PipelineToken]:
     """Turn two hypothesis token streams into the final PipelineToken list.
 
@@ -29,12 +29,7 @@ def refine(hypotheses, *, config: dict, bias_terms, silence_spans, audio,
     slots = align_hyp.align(hypotheses.tokens_a, hypotheses.tokens_b)
     logger.info("Alignment: %d slots", len(slots))
 
-    reconciler_cfg = config.get("reconciler", {}) or {}
-    llm_fn = None
-    if reconciler_cfg.get("llm_enabled", False):
-        from transcribe.pipeline.llm_reconcile import make_llm_fn
-        llm_fn = make_llm_fn(reconciler_cfg.get("ollama", {}))
-    reconciled = reconcile.reconcile(slots, bias_terms=bias_terms, llm_fn=llm_fn)
+    reconciled = reconcile.reconcile(slots)
     logger.info("Reconciled: %d tokens", len(reconciled))
     if on_reconciled is not None:
         on_reconciled()

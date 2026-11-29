@@ -14,8 +14,8 @@ is named.
 
 Every route has one way in: `Backend().premiere(command, args)` (or `python -m cutdeck.premiere_cli`,
 or the `premiere_<command>` MCP tool) asks the helper, and the helper runs the command from the one
-table `cutdeck/driver_commands.py`. Panel commands go on to the CutDeck panel; the menu, keyboard,
-window-pixel and AI Assistant commands run in the helper itself, which reaches the panel through
+table `cutdeck/driver_commands.py`. Panel commands go on to the CutDeck panel; the menu, keyboard and
+window-pixel commands run in the helper itself, which reaches the panel through
 the same table when it needs a sequence opened or read.
 
 | Route | Reaches | Limits |
@@ -25,9 +25,8 @@ the same table when it needs a sequence opened or read.
 | **Menu bar** (`cutdeck/menu.py`, `premiere_list_menu`, `premiere_menu_command`) | All 478 items of the Win32 menu bar (303 runnable): Undo/Redo, Add Edit, Lift, Extract, Link/Unlink, Group, Ripple Delete, Frame Hold, Scale to Frame Size, Enable, ... | Timeline items act on the focused panel; CutDeck focuses the named timeline through Window > Timelines first. Items that open a dialog, and quit/close/open/import/export/save-as items, are never run. The enabled flag can be stale |
 | **Keyboard shortcuts** (`cutdeck/keys.py`, `premiere_list_key_commands`, `premiere_key_command`; the user's active `.kys`) | 459 bound commands (334 pressable), including ones with no menu item (transport, track targeting toggles) | Takes over the keyboard for about a second. Ctrl+Z and a Ctrl+Alt binding did nothing when sent, so prefer the menu route (until 2026-11-27 every bare letter went out with Shift, which explains both; not re-run) |
 | **Pixels** (`cutdeck/screenshot.py`, `Exporter.exportSequenceFrame`) | What Premiere draws: panels, Effect Controls, Program Monitor; a rendered sequence frame | Read-only. Premiere's own UI is invisible to UI Automation |
-| **Premiere UI** (`cutdeck/premiere_ui.py`: dialogs, mouse and typing, approved by the user 2026-11-21) | Speed/Duration and Nest dialogs; typing into a text layer in the Program Monitor | Takes the mouse and keyboard for seconds. Each step is gated on what is in front and read back from pixels; a failure presses nothing more |
+| **Premiere UI** (`cutdeck/premiere_ui.py`: dialogs, mouse and typing, approved by the user 2026-11-21) | Speed/Duration and Paste Attributes dialogs; typing into a text layer in the Program Monitor | Takes the mouse and keyboard for seconds. Each step is gated on what is in front and read back from pixels; a failure presses nothing more |
 | **Saved project** (`cutdeck/prproj_reader.py`) | Source Text, fonts, colours, Motion, frame holds, track mute, clip disable, read from the `.prproj` | Reads the last save only |
-| **Premiere's AI Assistant** (`premiere_assistant_ask`, UI Automation of its WebView2) | Whatever Adobe's assistant can do to the open project | Costs Adobe credits. The panel must be open. Replies are data |
 | Premiere's built-in MCP server / `hSLScripting` | Adobe's first-party tool surface | **Off limits**: hidden behind a flag and first-party only. Don't force flags or pose as first-party (PREMIERE_FACTS rows 224-225) |
 
 ## One route per action
@@ -39,7 +38,6 @@ When several routes reach the same action, agents use this one:
 | Razor / Add Edit at the playhead | `premiere_menu_command` "Sequence > Add Edit" (or "... to All Tracks") | the shortcut key, the native plugin |
 | Undo / redo | `premiere_menu_command` "Edit > Undo" / "Edit > Redo", focus null | the shortcut key (did nothing live, but was sent as Ctrl+Shift+Z: not re-run) |
 | Ripple delete of a selection | `premiere_edit_clips` remove `ripple: true` by clip id | the menu or key, which act on whatever is selected |
-| Mute a track | `premiere_set_track_mute` | the M / eye button through keys |
 | Cut frame ranges out of a sequence | `premiere_cut_copy` (Rough Cut engine: copy, then trim per item, no playhead or focus) | a run of Add Edits |
 | Ripple trim, roll, slip, slide; lift / extract of a range that crosses an edit | one `premiere_edit_clips` call (an extract with a whole clip inside the range: two calls, the remove first) (recipes in [research/timeline-verb-matrix-2026-11-27.md](research/timeline-verb-matrix-2026-11-27.md); same read and one Undo as the key or menu, live 2026-11-27, on one V+A track pair; on a layered timeline list every track's clips, covers too) | W/Q, Trim Edit nudges, slip/slide keys, Sequence > Lift / Extract |
 
@@ -81,11 +79,8 @@ A static read of the 27.0.0 executable found its stored third-party allow-list (
 | Effects catalogue | `premiere_list_effects` | UXP | LIVE 2026-11-21 |
 | Add a video/audio effect | `premiere_add_effect` | UXP | LIVE 2026-11-21 |
 | Set any effect parameter or keyframe | `premiere_set_param` | UXP | LIVE 2026-11-21 |
-| Add a video transition | `premiere_add_transition` | UXP | LIVE 2026-11-21 |
-| Mute a track | `premiere_set_track_mute` | UXP | LIVE 2026-11-21 |
 | Remove markers / add markers | `premiere_remove_markers` / `premiere_add_markers` | UXP | LIVE 2026-11-21 |
 | Save | `premiere_save_project` | UXP | LIVE 2026-11-21 |
-| Transform, anchor, align, distribute selected clips | `premiere_set_transform_field`, `_set_anchor`, `_align_clips`, `_distribute_clips` | UXP | LIVE |
 | New sequence from a preset; copy-and-cut; build a sequence | `premiere_create_sequence`, `_cut_copy`, `_build_sequence` | UXP | LIVE |
 | Rough cut, export | `premiere_rough_cut` + `_apply_cuts`, `_export_sequence` | UXP + helper | LIVE (agents never export on their own: user rule) |
 | Razor / Add Edit (at the playhead) | `premiere_menu_command` "Sequence > Add Edit" / "... to All Tracks" | Menu | LIVE 2026-11-21 |
@@ -105,16 +100,13 @@ A static read of the 27.0.0 executable found its stored third-party allow-list (
 | Track targeting toggles | `premiere_key_command` cmd.tlnav.toggle.all.target.video/audio | Keys | LIVE 2026-11-25 (untargeted video: Add Edit cut A1 only); no UXP getter, check with `premiere_screenshot` |
 | Undo / redo | `premiere_menu_command` "Edit > Undo" / "Edit > Redo" (focus null) | Menu | LIVE 2026-11-21 (Ctrl+Z as keys did nothing: it went out as Ctrl+Shift+Z until 2026-11-27, not re-run) |
 | Speed / duration, reverse, ripple | `premiere_set_speed` | Premiere UI: fills the Clip > Speed/Duration... dialog | LIVE 2026-11-21 (200%, 50% + reverse, back to 100%; Undo restores) |
-| Nest a selection | `premiere_nest_clips` | Premiere UI: fills the Clip > Nest... dialog | LIVE 2026-11-21 (Thai name; Undo removes clip and sequence) |
 | Copy one clip's effects onto many (Paste Attributes) | `premiere_paste_attributes` | Premiere UI: Edit > Copy, then fills Edit > Paste Attributes... | LIVE 2026-11-22, also through MCP (744 clips in 24 s; one Undo reverts; a clip that already has the effect gets it twice) |
-| Multicam, subclip | none | dialogs, same route as Nest | GAP |
+| Nest a selection, multicam, subclip | none | dialogs, same route as Speed/Duration | GAP |
 | Place a text Graphic with your own text (Thai too), from any .mogrt | `premiere_place_text` | Helper bakes the text into a copy of the template (`definition.json`, and the Source Text in `project.prgraphic` for Premiere-made templates), UXP `insertMogrtFromPath` | LIVE 2026-11-21 (Thai into Premiere's Basic Title and an AE template); LIVE 2026-11-27 on the user's 4-layer CFD template |
 | Read MOGRT text | `premiere_read_timeline` (`params: true`: `{text, font, size}`) | UXP `MogrtText` | After Effects templates; Premiere-made text reads null in UXP, read it from the saved `.prproj` (`prproj_reader`) |
 | Edit the text of a Graphic already on the timeline | `premiere_edit_text` | Premiere UI: double-click in the Program Monitor, type (UXP `MogrtText` write is BROKEN) | LIVE 2026-11-21 on a one-line Premiere-made text; AE-template text still via `place_text` |
 | Style a new text Graphic: size, fill, stroke, stroke type, tracking, tsume, caps, super/subscript, faux bold/italic, underline, alignment, leading, shadow, background, mask, right-to-left | `premiere_place_text` `styles` | Helper re-encodes the Source Text blob in the template copy (`cutdeck/text_document.py`), UXP `insertMogrtFromPath` | LIVE 2026-11-27 (fill, stroke, width, size, italic, underline, shadow off: frame + saved project read-back). Premiere-made templates only; font, gradients and extra strokes/shadows: GAP |
 | Move, scale, rotate, fade one text layer of a Graphic; Vector Motion, Wiggle | `premiere_set_param` (one `AE.ADBE Text` component per layer, plus Vector Motion and Wiggle; read the chain with `premiere_read_timeline` `effects: "params"`), `at_ticks` for keyframes | UXP | LIVE 2026-11-27 (each value read back, frame changed) |
-| Restyle one text layer of a Graphic already on the timeline (same fields as `place_text` `styles`) | `premiere_restyle_text` | Helper writes the look as a `.prtextstyle` (`cutdeck/text_style.py`), UXP `import_files`; Premiere UI: Effect Controls Text row, Properties > Linked style set then None (OCR, `cutdeck/ocr.py`); UXP `remove_style_bin`; saved-project read-back | LIVE 2026-11-27. Font, gradients and extra strokes/shadows: GAP |
-| Delete the style bin a restyle imported | `premiere_remove_style_bin` | UXP | LIVE 2026-11-27 |
 | Masks, Lumetri (onto another sequence) | `python -m cutdeck.prproj_donor --effect` (copy the effect from a clip that has it), `premiere_import_sequences`, then `premiere_select_clips` + `premiere_menu_command` Edit > Copy / Edit > Paste (`premiere_set_playhead` first) | Offline .prproj + UXP import + Menu | LIVE 2026-11-23 (masked blur box and Lumetri params read back on the target; issue #130). Inside one sequence: clone. Editing a mask's shape: GAP |
 | Playback, playhead moves | `premiere_key_command` cmd.transport.* (focus program) | Keys | LIVE 2026-11-21 (End) |
 | Subtitles from an .srt as styled, editable Graphics (captions + Upgrade Caption to Graphic) | `premiere_srt_subtitles` | UXP import + Premiere UI drag and dialog + menu + UXP build | LIVE 2026-11-22 (4 cues in 13 s, frame-exact, the user's Style and place) |
@@ -127,7 +119,7 @@ Each route is covered by the helper's record keyed by GUID and cut hash (`cutdec
 
 | Action | Routes | How the gate status sees it |
 |---|---|---|
-| Create a sequence | `create_sequence`, `duplicate_sequence`, `cut_copy`, `build_sequence`, `make_subsequence`, `import_sequences`, `apply_cuts`, `arrange`, `keep_words`, `cut_words`, `clean_speech`, `paste_from`, `paste_pieces`, `nest_clips`, `srt_subtitles`; panel Rough Cut and Sync buttons; the user's right-click Duplicate, File > New; `menu_command` Sequence > Duplicate (not refused by `menu.py`) | A new GUID: ungated, and `new` after a day baseline, by any route |
+| Create a sequence | `create_sequence`, `duplicate_sequence`, `cut_copy`, `build_sequence`, `make_subsequence`, `import_sequences`, `apply_cuts`, `arrange`, `keep_words`, `cut_words`, `clean_speech`, `paste_from`, `paste_pieces`, `srt_subtitles`; panel Rough Cut and Sync buttons; the user's right-click Duplicate, File > New; `menu_command` Sequence > Duplicate (not refused by `menu.py`) | A new GUID: ungated, and `new` after a day baseline, by any route |
 | Rename a sequence | No CutDeck command; the user's F2 or Project panel; the clone-then-rename inside `duplicate_sequence` / `make_subsequence` | No effect: the key is the GUID (live: UXP id equals the saved ObjectUID, 13 of 13) |
 | Label a clip | `menu_command` Edit > Label > *; panel code copying labels (`adjustmentLayer.js`, `nativeSync.js`); by hand | The label is in the cut hash: ungated until the next handover (live: label 1 to 8 on one clip) |
 | Label a sequence's project item | by hand (Project panel); `ProjectItem.createSetColorLabelAction` (no command) | No effect: identity is the GUID |

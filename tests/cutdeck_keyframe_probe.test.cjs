@@ -6,30 +6,11 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const capability = require("../uxp/cutdeck/capabilityProbe.js");
-const { classifyKeyframeReference, probeKeyframeTiming, formatKeyframeReport } = capability;
+const { probeKeyframeTiming, formatKeyframeReport } = capability;
 
 const TPF = 10160640000n; // 25 fps
 const f = (n) => BigInt(n) * TPF;
 const tick = (n) => ({ ticks: f(n).toString() });
-
-test("classifier names each reading when the clip separates all three", () => {
-  const base = { playheadTicks: f(120), startTicks: f(100), inPointTicks: f(50) };
-  assert.equal(classifyKeyframeReference({ ...base, keyframeTicks: [f(120)] }).verdict, "sequence");
-  assert.equal(classifyKeyframeReference({ ...base, keyframeTicks: [f(20)] }).verdict, "clip");
-  assert.equal(classifyKeyframeReference({ ...base, keyframeTicks: [f(70)] }).verdict, "media");
-  const none = classifyKeyframeReference({ ...base, keyframeTicks: [f(3)] });
-  assert.deepEqual(none.matches, []);
-  assert.equal(none.verdict, null);
-});
-
-test("classifier refuses a verdict when readings coincide (clip at 0:00, or untrimmed head)", () => {
-  const atZero = classifyKeyframeReference({ keyframeTicks: [f(20)], playheadTicks: f(20), startTicks: 0n, inPointTicks: f(50) });
-  assert.equal(atZero.ambiguous, true);
-  assert.equal(atZero.verdict, null);
-  const untrimmed = classifyKeyframeReference({ keyframeTicks: [f(20)], playheadTicks: f(120), startTicks: f(100), inPointTicks: 0n });
-  assert.equal(untrimmed.ambiguous, true);
-  assert.equal(untrimmed.verdict, null);
-});
 
 // --- fake host: one clip at 100f on the timeline, trimmed 50f into its media, playhead at 120f.
 function fakeHost({ keyframeFrames, selected = 1, listThrows = false }) {

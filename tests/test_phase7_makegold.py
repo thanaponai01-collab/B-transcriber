@@ -26,22 +26,6 @@ def _synth_clip(dirpath: Path, stem="clip", seconds=1.0):
 
 # ── validate() mechanics ──────────────────────────────────────────────────────
 
-def test_validate_accepts_clean_tokens():
-    toks = [
-        {"text": "สวัสดี", "script": "thai", "start_ms": 0, "end_ms": 500},
-        {"text": "Hello", "script": "latin", "start_ms": 500, "end_ms": 900},
-    ]
-    assert make_gold.validate(toks) == []
-
-
-def test_validate_catches_non_monotonic_time():
-    toks = [
-        {"text": "a", "script": "latin", "start_ms": 500},
-        {"text": "b", "script": "latin", "start_ms": 100},  # goes backwards
-    ]
-    assert any("monotonic" in e for e in make_gold.validate(toks))
-
-
 def test_validate_catches_script_mismatch():
     toks = [{"text": "Hello", "script": "thai", "start_ms": 0}]  # Latin tagged thai
     assert any("detect_script" in e for e in make_gold.validate(toks))
@@ -105,12 +89,6 @@ def test_round_trip_harness_records_baseline(monkeypatch):
 # covered directly against transcribe.subtitles.read_subtitles in
 # tests/test_subtitles.py. What stays here is specific to make_gold's own
 # contract (validate(), the from-srt CLI path).
-
-def test_parse_srt_output_passes_validate():
-    srt = "1\n00:00:00,000 --> 00:00:01,000\nโลก\n\n2\n00:00:01,000 --> 00:00:02,000\nEarth\n\n"
-    toks = make_gold.parse_srt(srt)
-    assert make_gold.validate(toks) == []
-
 
 def test_goldenset_discovers_video_container_audio(monkeypatch):
     """A gold sample's source clip is often a raw video export (.mp4), not

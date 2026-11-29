@@ -1,23 +1,8 @@
 """Unit tests for cutdeck.sync — audio waveform cross-correlation and alignment."""
 
 import numpy as np
-import pytest
 
-from cutdeck.contracts import Timebase
-from cutdeck.sync import (
-    correlate_gcc_phat,
-    sync_clip_to_reference,
-)
-
-
-@pytest.fixture
-def timebase_30():
-    return Timebase(fps_num=30, fps_den=1, sample_rate=48000, duration_ms=60000)
-
-
-@pytest.fixture
-def timebase_2997():
-    return Timebase(fps_num=30000, fps_den=1001, sample_rate=48000, duration_ms=60000)
+from cutdeck.sync import correlate_gcc_phat
 
 
 def generate_synthetic_speech_like(duration_s: float, sr: int = 16000, seed: int = 42) -> np.ndarray:
@@ -73,58 +58,6 @@ def test_correlate_negative_offset():
 
     assert abs(detected_offset - true_offset) < 0.001
     assert psr > 20.0
-
-
-def test_sync_clip_exact_frames(timebase_30):
-    sr = 16000
-    ref_audio = generate_synthetic_speech_like(20.0, sr=sr, seed=3)
-
-    # Offset = 3.100s -> at 30fps: 3.100 * 30 = 93 frames
-    offset_s = 3.1
-    clip_audio = ref_audio[int(offset_s * sr) : int((offset_s + 5.0) * sr)]
-
-    res = sync_clip_to_reference(ref_audio, clip_audio, timebase_30, sample_rate=sr)
-
-    assert res.is_synced is True
-    assert res.offset_frames == 93
-    assert res.reason == "matched"
-    assert res.confidence > 15.0
-
-
-def test_sync_silent_clip(timebase_30):
-    sr = 16000
-    ref_audio = generate_synthetic_speech_like(10.0, sr=sr, seed=4)
-    silent_clip = np.zeros(int(3.0 * sr), dtype=np.float32)
-
-    res = sync_clip_to_reference(ref_audio, silent_clip, timebase_30, sample_rate=sr)
-
-    assert res.is_synced is False
-    assert res.reason == "silent"
-
-
-def test_sync_too_short_clip(timebase_30):
-    sr = 16000
-    ref_audio = generate_synthetic_speech_like(10.0, sr=sr, seed=5)
-    short_clip = ref_audio[: int(0.2 * sr)]  # 0.2s < default 0.5s
-
-    res = sync_clip_to_reference(ref_audio, short_clip, timebase_30, sample_rate=sr)
-
-    assert res.is_synced is False
-    assert res.reason == "too_short"
-
-
-def test_sync_unrelated_audio_low_confidence(timebase_30):
-    sr = 16000
-    ref_audio = generate_synthetic_speech_like(15.0, sr=sr, seed=6)
-    # Unrelated white noise clip
-    np.random.seed(999)
-    unrelated_clip = np.random.randn(int(5.0 * sr)).astype(np.float32) * 0.1
-
-    res = sync_clip_to_reference(ref_audio, unrelated_clip, timebase_30, sample_rate=sr)
-
-    assert res.is_synced is False
-    assert res.reason == "low_confidence"
-    assert res.confidence < 10.0
 
 
 def test_correlate_clip_starting_past_half_the_fft_buffer():

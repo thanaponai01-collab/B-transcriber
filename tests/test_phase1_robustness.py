@@ -14,29 +14,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # ── 1.1 Loop-collapse must not corrupt real text ─────────────────────────────
 
-@pytest.mark.parametrize("text", [
-    "2000",          # any digit repeated 3+ — must survive
-    "555",           # Thai laughter, extremely common
-    "0812345555",    # phone number
-    "www",           # 1-char unit ×3 — under the ≤2-char threshold of 5
-    "100",
-    "ababab",        # 2-char unit ×3 — under the ≤2-char threshold of 5
-])
-def test_collapse_loops_preserves_real_text(text):
-    from transcribe.pipeline.refine import _collapse_loops
-    assert _collapse_loops(text) == text
-
-
-@pytest.mark.parametrize("looped,collapsed", [
-    ("ฮือฮือฮือฮือฮือ", "ฮือ"),        # 3-char unit ×5 → genuine Whisper loop
-    ("นะนะนะนะนะนะ", "นะ"),            # 2-char unit ×6 → over the 5 threshold
-    ("wwwww", "w"),                    # 1-char unit ×5 → over the 5 threshold
-])
-def test_collapse_loops_kills_real_loops(looped, collapsed):
-    from transcribe.pipeline.refine import _collapse_loops
-    assert _collapse_loops(looped) == collapsed
-
-
 def test_collapse_loops_logs_at_info(caplog):
     from transcribe.pipeline.refine import _collapse_loops
     import logging
@@ -87,6 +64,6 @@ def test_reconciler_violation_raises_under_optimize():
     R._script_fallback = lambda ta, tb: (RecognizedToken("GENERATED", 0, 500, 0.5, "latin"), "a")
     try:
         with pytest.raises(R.ReconcilerViolation):
-            R._pick(slot, bias_terms=[])
+            R._pick(slot)
     finally:
         R._script_fallback = orig

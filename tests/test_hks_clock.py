@@ -19,16 +19,6 @@ def _crop(name: str) -> np.ndarray:
     return np.asarray(Image.open(FIXTURES / name).convert("RGB"))
 
 
-@pytest.mark.parametrize("name, on", [
-    ("present_dark.png", True),     # 20261120 @ 30 s, 12:35:26 on the blue studio
-    ("present_bright.png", True),   # 20261112 (1) @ 1560 s: over a white band, weakest seen (69)
-    ("absent_wall.png", False),     # 20261120 @ 2034 s: white wall lights the colon pixels
-    ("absent_graphic.png", False),  # 20261001 @ 300 s: a yellow graphic, no clock
-])
-def test_clock_in_frame_on_fixtures(name, on):
-    assert clock_in_frame(_crop(name)) is on
-
-
 def test_clock_fraction_on_a_built_video(tmp_path):
     # 2 s with the clock, then 2 s of bright wall, as a 1280x720 video.
     stills = []

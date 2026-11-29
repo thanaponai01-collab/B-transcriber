@@ -47,3 +47,14 @@ def test_every_code_gate_has_a_registry_line():
     reg = hks_gates.registry()["gates"]
     for gid in ("same_frame_share", "near_miss_covers", "source_repeats", "draft_labels", "day_setup"):
         assert {"kind", "direction", "line", "status"} <= reg[gid].keys()
+
+
+def test_label_and_repeat_gates_count_only_enabled_body_pieces():
+    # Body is 10-30 s. Outside it or disabled: an unlabelled hook, a muted repeat, an unlabelled tail.
+    hook = clip(0, 10, 0, label=hks_gates.DEFAULT_LABEL)
+    body = [clip(10, 20, 100), clip(20, 30, 200, label=hks_gates.DEFAULT_LABEL)]
+    muted_repeat = {**clip(20, 30, 105), "disabled": True}  # would replay 105-110 after 100-110
+    tail = clip(30, 40, 300, label=hks_gates.DEFAULT_LABEL)
+    got = hks_gates.run({}, seq([tail, muted_repeat, body[1], hook, body[0]], [[]]), {}, body_from=10, show_end=30)
+    assert got["draft_labels"]["value"] == 0.5 and got["draft_labels"]["items"] == [20]
+    assert got["source_repeats"]["value"] == 0

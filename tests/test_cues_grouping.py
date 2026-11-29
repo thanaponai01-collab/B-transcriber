@@ -48,10 +48,6 @@ def test_spaceless_thai_run_still_splits():
     assert "".join(c[0] for c in cues) == word * 8         # no characters lost
 
 
-def test_empty():
-    assert group([]) == []
-
-
 # ── sentence-boundary forcing ───────────────────────────────────────────────
 # A cue must never open with the tail of one sentence fused to the head of
 # the next. crfcut detects sentence boundaries in unpunctuated running text

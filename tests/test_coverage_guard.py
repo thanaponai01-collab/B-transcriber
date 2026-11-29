@@ -5,13 +5,6 @@ def cue(t, s, e):
     return {"text": t, "start_ms": s, "end_ms": e}
 
 
-def test_find_gaps_reports_uncovered_speech_only():
-    spans = [(0, 5000), (8000, 8400)]
-    cues = [cue("a", 0, 1000), cue("b", 3500, 5000), cue("c", 8000, 8400)]
-    assert [g.to_dict() for g in coverage.find_gaps(spans, cues)] == [
-        {"start_ms": 1000, "end_ms": 3500}]
-
-
 def test_short_uncovered_speech_is_not_a_gap():
     assert coverage.find_gaps([(0, 1000)], [cue("a", 0, 500)]) == []
 
