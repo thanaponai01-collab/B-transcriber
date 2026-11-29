@@ -33,6 +33,7 @@ def main():
     rid = con.execute("SELECT max(id) FROM eval_run").fetchone()[0]
     clips = {k: json.loads(m) for k, m in con.execute(
         "SELECT clip_key, metrics_json FROM eval_clip WHERE eval_run_id=? ORDER BY clip_key", (rid,))}
+    con.close()
     a.out.write_text(json.dumps({"exit": run.returncode, "clips": clips}, indent=1, sort_keys=True,
                                 ensure_ascii=False), encoding="utf-8")
     db.unlink()
