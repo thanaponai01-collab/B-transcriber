@@ -15,3 +15,5 @@
 ## [2026-11-29] update | cutdeck-command-speed | round 6: focus check replaces the 0.4 s menu sleep
 
 ## [2026-11-29] update | cutdeck-command-speed | poll logged only on change
+
+## [2026-11-29] update | cutdeck-command-speed | paste_pieces saves kept (user's choice)

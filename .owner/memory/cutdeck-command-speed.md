@@ -15,6 +15,7 @@ updated: 2026-11-29
 - Since round 4 `select_clips` resolves its ids with one concurrent start-time read per track (`findClips`): 20 ids 0.44 -> 0.11 s. `edit_clips` and the other `findClip` callers still scan clip by clip.
 - Since round 6 `menu_command` (and `key_command`) with timeline focus wait for the focus to land (`keys.focus_settled`, cap 0.4 s) instead of a fixed 0.4 s: 0.52 -> 0.17 s. The first menu call after a helper start takes 4-5 s either way.
 - The panel's hks_status poll (40% of logged calls, 34% of the log) is logged only when its answer changes, or on failure (user's choice 2026-11-29), so `helper_log.py --who poll` now counts changes, not polls.
+- paste_pieces keeps its saves (about 1.1 per run, ~2.5 s of its 9.2 s): the user chose this 2026-11-29. Do not cut them for speed.
 - A Premiere up 6 h read 38% slower (4.06 s) than a fresh one (2.95 s); compare variants only within one session, alternated.
 - Late-session `reload_panel` hung Premiere (2026-11-29); restart Premiere rather than reload late on.
 - From the log: `read_timeline` reads over 1 MB are 107 of 555 reads but 494 of 609 s; `paste_from` is 58% reads.
