@@ -10,8 +10,7 @@
    ],
    "transition": "AE.AE_Impact_Dissolve",
    "at_start": true,
-   "single_sided": true,
-   "alignment": 0
+   "single_sided": true
   }
  },
  "setup": [
@@ -185,22 +184,22 @@
   ".fixture simple.tracks[0].transitions: null -> 1"
  ],
  "frames": {},
- "seconds": 0.007,
+ "seconds": 0.008,
  "premiere": "27.0.0.88",
- "at": "2026-11-30T01:15:48",
+ "at": "2026-11-30T01:34:29",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\transitions-single-sided-head\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\transitions-single-sided-head\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\transitions-single-sided-head\\undo.prproj",
   "sha256": {
-   "before": "024f0b8a171b684b1b3276a705562a04265d82d7ab2e9584f2292f32884d7f3c",
-   "after": "92eda39d66f0ff3f2f9c95953bcb1e16023baeeb91b2c7584475564f7c0870dc",
-   "undo": "12031aec57e8ec3a7e6590d19003b032dbfe22c557d695fb3c1072c82200d2cc"
+   "before": "60f6844f62ac8dc57ac29433accf7750d5a8c2086b5d037551b2a1106e6098da",
+   "after": "bbb6a37c2d7d11c66f09321774c61a0c488845624db8ef30b3ba7634c1babba2",
+   "undo": "e98d4602d305742a4507725e7ab7dd44ecc6d9192226bcee2dc227a38710c58b"
   },
   "bytes": {
-   "before": 19694,
-   "after": 20710,
-   "undo": 19700
+   "before": 19696,
+   "after": 20709,
+   "undo": 19696
   }
  }
 }

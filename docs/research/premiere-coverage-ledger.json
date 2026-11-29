@@ -109,10 +109,64 @@
    },
    "undo": "restores all",
    "cost": {
-    "seconds": 0.007,
+    "seconds": 0.008,
     "route": "add_transition"
    },
    "golden": "transitions-single-sided-both.json",
+   "command": "cutdeck:add_transition",
+   "family": "transitions-single-sided"
+  },
+  "transitions-single-sided-chain-heads-first.json": {
+   "preconditions": [
+    "open_sequence",
+    "select_clips",
+    "set_playhead",
+    "menu_command",
+    "set_playhead",
+    "menu_command",
+    "add_transition"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 1
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.009,
+    "route": "add_transition"
+   },
+   "golden": "transitions-single-sided-chain-heads-first.json",
+   "command": "cutdeck:add_transition",
+   "family": "transitions-single-sided"
+  },
+  "transitions-single-sided-chain-tails-first.json": {
+   "preconditions": [
+    "open_sequence",
+    "select_clips",
+    "set_playhead",
+    "menu_command",
+    "set_playhead",
+    "menu_command",
+    "add_transition"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 1
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.011,
+    "route": "add_transition"
+   },
+   "golden": "transitions-single-sided-chain-tails-first.json",
    "command": "cutdeck:add_transition",
    "family": "transitions-single-sided"
   },
@@ -133,7 +187,7 @@
    },
    "undo": "restores all",
    "cost": {
-    "seconds": 0.007,
+    "seconds": 0.008,
     "route": "add_transition"
    },
    "golden": "transitions-single-sided-head.json",
@@ -157,7 +211,7 @@
    },
    "undo": "restores all",
    "cost": {
-    "seconds": 0.04,
+    "seconds": 0.009,
     "route": "add_transition"
    },
    "golden": "transitions-single-sided-tail.json",

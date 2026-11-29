@@ -376,18 +376,18 @@
    "markers": [],
    "timings": {
     "clips": 4,
-    "sequence": 0,
-    "header": 0.001,
-    "track_items": 0.001,
+    "sequence": 0.001,
+    "header": 0,
+    "track_items": 0,
     "range": 0,
     "read_clips": 0.002,
     "transitions": 0,
-    "total": 0.004
+    "total": 0.005
    }
   }
  },
  "project": {
-  "name": "copy-20261130-011112.prproj",
+  "name": "copy-20261130-013346.prproj",
   "sequences": [
    {
     "name": "fixture layered",

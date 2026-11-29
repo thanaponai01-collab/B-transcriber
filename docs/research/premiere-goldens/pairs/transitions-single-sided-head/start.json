@@ -221,18 +221,18 @@
    "markers": [],
    "timings": {
     "clips": 2,
-    "sequence": 0,
+    "sequence": 0.001,
     "header": 0.001,
     "track_items": 0.002,
     "range": 0,
-    "read_clips": 0.002,
+    "read_clips": 0.003,
     "transitions": 0,
-    "total": 0.005
+    "total": 0.007
    }
   }
  },
  "project": {
-  "name": "copy-20261130-011112.prproj",
+  "name": "copy-20261130-013346.prproj",
   "sequences": [
    {
     "name": "fixture layered",

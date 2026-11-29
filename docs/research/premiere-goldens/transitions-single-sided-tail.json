@@ -183,20 +183,20 @@
   ".fixture simple.tracks[0].transitions: null -> 1"
  ],
  "frames": {},
- "seconds": 0.04,
+ "seconds": 0.009,
  "premiere": "27.0.0.88",
- "at": "2026-11-30T01:15:44",
+ "at": "2026-11-30T01:34:24",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\transitions-single-sided-tail\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\transitions-single-sided-tail\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\transitions-single-sided-tail\\undo.prproj",
   "sha256": {
-   "before": "afa141d6b0f8565e5f999e235dd75370da02c7778d14e72c0f3fa5823e358051",
-   "after": "0545b0b548e9f03d61a4e827e5ebadc640c933657ec988c24ba7692934e198f4",
-   "undo": "a05c30d455a9e0c6b37a3ffca287e043b668900290704750dd87013f6b00cb1b"
+   "before": "9386580072f0f73c8c959ae8cd8d9e444a8d1c732b09089aa41278edfd4ec284",
+   "after": "0bd563655df46a1c8cb94b261693bf6e4a0c4a17ceea645d5d1b75471581bde0",
+   "undo": "5e3800e05f15de815d7c26766583c667f9c5cced1fe272d12a6dfb83420a49c9"
   },
   "bytes": {
-   "before": 19521,
+   "before": 19523,
    "after": 20533,
    "undo": 19523
   }

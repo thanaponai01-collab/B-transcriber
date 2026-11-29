@@ -377,17 +377,17 @@
    "timings": {
     "clips": 4,
     "sequence": 0.001,
-    "header": 0,
+    "header": 0.001,
     "track_items": 0.001,
     "range": 0,
-    "read_clips": 0.004,
+    "read_clips": 0.003,
     "transitions": 0,
     "total": 0.006
    }
   }
  },
  "project": {
-  "name": "copy-20261130-011112.prproj",
+  "name": "copy-20261130-013346.prproj",
   "sequences": [
    {
     "name": "fixture layered",
