@@ -155,14 +155,26 @@ function createTimelineHost({ path = "", media = [], sequences = [], place = () 
     }
     return items.get(raw);
   };
-  const track = (list) => ({ name: "", getTrackItems: () => list.map(trackItem) });
+  // A transition (`transitions`: [[{ start, end, name, matchName, chain }]] per video track) comes
+  // back only for TrackItemType.TRANSITION; every other type lists the clips.
+  const transitionItems = new WeakMap();
+  const transitionItem = (raw) => {
+    if (!transitionItems.has(raw)) {
+      transitionItems.set(raw, { getStartTime: async () => tickTime(raw.start), getEndTime: async () => tickTime(raw.end),
+        getName: async () => raw.name, getMatchName: async () => raw.matchName, getComponentChain: async () => raw.chain || null });
+    }
+    return transitionItems.get(raw);
+  };
+  const track = (list, transitions = []) => ({ name: "",
+    getTrackItems: (type) => (type === Constants.TrackItemType.TRANSITION ? transitions.map(transitionItem) : list.map(trackItem)) });
 
   let guids = 0;
   const raws = [];
   const addSequence = (seq) => { raws.push(seq); return seq; };
   for (const seq of sequences) {
     const tracks = (list) => list.map((t) => t.map((c) => ({ ...c, media: media.find((m) => m.path === c.media) })));
-    addSequence({ name: seq.name, guid: `seq${guids++}`, video: tracks(seq.video), audio: tracks(seq.audio), frame: seq.frame || null });
+    addSequence({ name: seq.name, guid: `seq${guids++}`, video: tracks(seq.video), audio: tracks(seq.audio), frame: seq.frame || null,
+      transitions: seq.transitions || [] });
   }
   const wrappers = new WeakMap(); // raw sequence -> Sequence
   const rawSeq = new WeakMap(); // Sequence -> raw sequence
@@ -177,7 +189,7 @@ function createTimelineHost({ path = "", media = [], sequences = [], place = () 
         guid: { toString: () => s.guid },
         getVideoTrackCount: async () => s.video.length,
         getAudioTrackCount: async () => s.audio.length,
-        getVideoTrack: async (i) => track(s.video[i]),
+        getVideoTrack: async (i) => track(s.video[i], (s.transitions || [])[i]),
         getAudioTrack: async (i) => track(s.audio[i]),
         getProjectItem: async () => item,
         createCloneAction: () => action(() => addSequence({ name: `${s.name} Copy`, guid: `seq${guids++}`, video: copy(s.video), audio: copy(s.audio), marks: { ...(s.marks || {}) } })),

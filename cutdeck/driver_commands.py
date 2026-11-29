@@ -388,6 +388,7 @@ COMMANDS: dict[str, Command] = {
 # Times are tick strings; a clip is "V<n>@<start_ticks>" / "A<n>@<start_ticks>" as read_timeline
 # prints it; a track is "V<n>" / "A<n>" (1-based, as Premiere shows them).
 _CLIP_ID = re.compile(r"[VA][1-9]\d*@\d+")
+_TRANSITION_ID = re.compile(r"[VA][1-9]\d*~\d+")  # a transition read_timeline lists: track ~ start ticks
 _TRACK_ID = re.compile(r"[VA][1-9]\d*")
 EDIT_OPS = {"move": "dt_ticks", "trim_in": "in_ticks", "trim_out": "out_ticks", "rename": "name",
             "enable": None, "disable": None, "remove": None}
@@ -577,7 +578,8 @@ def _set_param_arguments(args: dict, jobs) -> dict:
         raise ValueError("component must be a chain index (0 Opacity, 1 Motion) or a match name")
     if type(args.get("param")) is not int or args["param"] < 0:
         raise ValueError("param must be a 0-based parameter index")
-    _clip_ids([args.get("clip")], "clip")
+    if not (isinstance(args.get("clip"), str) and _TRANSITION_ID.fullmatch(args["clip"])):
+        _clip_ids([args.get("clip")], "clip")
     result = {**_sequence(args), "clip": args["clip"], "component": component, "param": args["param"],
               "value": _param_value(args.get("value"))}
     if args.get("at_ticks") is not None:
@@ -644,9 +646,10 @@ CONTROL_COMMANDS: dict[str, Command] = {
         300, _read_timeline_arguments, "read",
         """
         Read a sequence the way the timeline shows it: every V/A track (name, muted) and clip
-        (id, name, start/end/in/out ticks, disabled, selected, speed, media file), plus size,
-        In/Out, end, playhead and markers. effects "names" adds each clip's effect chain,
-        "params" every parameter's value too. On long sequences read a piece at a time: tracks
+        (id, name, start/end/in/out ticks, disabled, selected, speed, media file), each track's
+        transitions (id "V1~<start_ticks>", start/end ticks, name, match name), plus size,
+        In/Out, end, playhead and markers. effects "names" adds each clip's and transition's
+        effect chain, "params" every parameter's value too. On long sequences read a piece at a time: tracks
         (["V1", "A2"]), kind ("video" or "audio" tracks only) and from_ticks / to_ticks (clips
         overlapping that span). Needs the CutDeck panel open.
         """,
@@ -793,7 +796,9 @@ CONTROL_COMMANDS: dict[str, Command] = {
     "set_param": Command(
         60, _set_param_arguments, "write",
         """
-        Set any effect parameter on one clip, as in Effect Controls. component: chain index
+        Set any effect parameter on one clip, as in Effect Controls. clip may also be a
+        transition id ("V1~<start_ticks>", from read_timeline) to set the transition's own
+        settings in place. component: chain index
         (video 0 Opacity, 1 Motion; added effects follow) or a match name; param: index (read
         both with read_timeline effects="params"). value: number, boolean, string or [x, y]
         (Position is a fraction of the sequence frame). at_ticks (MEDIA time, like in_ticks):
