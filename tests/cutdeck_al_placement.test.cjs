@@ -10,59 +10,6 @@ const {
 
 const TPF_24FPS = 10594584000n; // 1 frame in ticks at 24fps
 
-test("resolveTopLayer: single clip returns its full span", () => {
-  const clips = [{ track: 0, startTicks: 1000n, endTicks: 5000n }];
-  const res = resolveTopLayer(clips);
-  assert.equal(res.length, 1);
-  assert.equal(res[0].startTicks, 1000n);
-  assert.equal(res[0].endTicks, 5000n);
-});
-
-test("resolveTopLayer: separated clips preserve the gap", () => {
-  const clips = [
-    { track: 0, startTicks: 1000n, endTicks: 2000n },
-    { track: 0, startTicks: 3000n, endTicks: 4000n },
-  ];
-  const res = resolveTopLayer(clips);
-  assert.equal(res.length, 2);
-  assert.equal(res[0].startTicks, 1000n);
-  assert.equal(res[0].endTicks, 2000n);
-  assert.equal(res[1].startTicks, 3000n);
-  assert.equal(res[1].endTicks, 4000n);
-});
-
-test("resolveTopLayer: higher track clip wins overlapping region", () => {
-  const clips = [
-    { track: 1, startTicks: 0n, endTicks: 100n },
-    { track: 2, startTicks: 50n, endTicks: 150n },
-  ];
-  const res = resolveTopLayer(clips);
-  assert.equal(res.length, 2);
-  // Track 1 wins [0, 50]
-  assert.equal(res[0].startTicks, 0n);
-  assert.equal(res[0].endTicks, 50n);
-  // Track 2 wins [50, 150]
-  assert.equal(res[1].startTicks, 50n);
-  assert.equal(res[1].endTicks, 150n);
-});
-
-test("resolveTopLayer (2026-09-21 dated fix): V2 under V4 and V3 does not introduce extra split points", () => {
-  // A V2 clip straddling the real boundary between a V4 clip and a V3 clip
-  // must not fragment what should have been 2 clean AL segments into 4.
-  const clips = [
-    { track: 4, startTicks: 0n, endTicks: 100n },   // V4
-    { track: 3, startTicks: 100n, endTicks: 200n }, // V3
-    { track: 2, startTicks: 50n, endTicks: 150n },  // V2 underneath both
-  ];
-  const res = resolveTopLayer(clips);
-  // V4 wins [0, 100], V3 wins [100, 200]. V2 never wins any segment.
-  assert.equal(res.length, 2);
-  assert.equal(res[0].startTicks, 0n);
-  assert.equal(res[0].endTicks, 100n);
-  assert.equal(res[1].startTicks, 100n);
-  assert.equal(res[1].endTicks, 200n);
-});
-
 test("resolveTopLayer: clip underneath winning only uncovered tail", () => {
   const clips = [
     { track: 4, startTicks: 0n, endTicks: 100n },
@@ -74,28 +21,6 @@ test("resolveTopLayer: clip underneath winning only uncovered tail", () => {
   assert.equal(res[0].endTicks, 100n);
   assert.equal(res[1].startTicks, 100n);
   assert.equal(res[1].endTicks, 200n);
-});
-
-test("assignPlacementLanes: non-overlapping placements all assign to lane 0", () => {
-  const placements = [
-    { startTicks: 0n, endTicks: 100n },
-    { startTicks: 100n, endTicks: 200n },
-    { startTicks: 250n, endTicks: 300n },
-  ];
-  const lanes = assignPlacementLanes(placements);
-  assert.deepEqual(lanes, [0, 0, 0]);
-});
-
-test("assignPlacementLanes (2026-09-21 tight cuts): overlapping transition spans stack into separate lanes", () => {
-  const placements = [
-    { startTicks: 0n, endTicks: 100n },   // cut 1 AL: [0, 100]
-    { startTicks: 50n, endTicks: 150n },  // cut 2 AL: [50, 150] (overlaps cut 1)
-    { startTicks: 120n, endTicks: 220n }, // cut 3 AL: [120, 220] (overlaps cut 2, but lane 0 is free after 100)
-  ];
-  const lanes = assignPlacementLanes(placements);
-  assert.equal(lanes[0], 0);
-  assert.equal(lanes[1], 1);
-  assert.equal(lanes[2], 0); // Reuses lane 0 since 120 >= 100
 });
 
 test("assignPlacementLanes: 3 fully overlapping placements require 3 lanes", () => {

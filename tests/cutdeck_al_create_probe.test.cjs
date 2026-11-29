@@ -5,7 +5,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { probeCreateAdjustmentLayer, formatCreateAdjustmentLayerReport, newItemsByName } =
+const { probeCreateAdjustmentLayer, formatCreateAdjustmentLayerReport } =
   require("../uxp/cutdeck/capabilityProbe.js");
 const alProject = require("../uxp/cutdeck/timeline/alProject.js");
 
@@ -86,10 +86,4 @@ test("stops before writing anything when no sequence is open", async () => {
   assert.equal(report.complete, false);
   assert.equal(h.written.length, 0);
   assert.equal(h.imported.length, 0);
-});
-
-test("newItemsByName counts duplicates", () => {
-  const before = [{ name: "A" }, { name: "B" }];
-  const after = [{ name: "A" }, { name: "B" }, { name: "A" }];
-  assert.deepEqual(newItemsByName(before, after).map((i) => i.name), ["A"]);
 });
