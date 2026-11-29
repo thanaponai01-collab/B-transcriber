@@ -112,3 +112,16 @@ checkbox as a trailing "O", "..." as "—" or ".", a chevron as "v" (labels and 
 
 Next round faster: the replay stops on a command's error instead of giving that case a verdict and
 going on (a tool round); and the idle gate dominates wall time (each try waited for a 5-min window).
+
+## Round 8 (command): audio transitions in Effect Controls, read and set in place
+
+Written 2026-11-29 before running. Fixture `fixture simple`: Add Edit at 3 s (nothing selected), then
+`Sequence > Apply Audio Transition` (menu route, golden `transitions-apply-audio-at-edit`): a Constant
+Power on A1, saved 2.967-3.033 s, `cut_at` 0.033, with no own settings (only `AudioChannelLayout`).
+UXP adds no audio transition and hands back none (FACTS), so in place means Effect Controls.
+
+| Probe | Expect | Pass line | Wrong if |
+| --- | --- | --- | --- |
+| A0 read: `read_timeline` A1; select the transition (set_transition_setting's own selection) and screenshot Effect Controls | A1 counts 1 transition; Effect Controls shows Duration (timecode) and Alignment, no own settings | the Alignment row shows (the command's check that a transition is selected) | read_timeline counts none on A1 (the command refuses), or the 2-frame transition is too narrow to click at the fitted zoom |
+| A1 Duration: `set_transition_setting` A1 3 s "Duration" -> `00:00:00:10` | the save's A1 transition grows to 10 frames (start/end change, centred or per its alignment), nothing else; Undo empty | one transition's start/end change | a clip changes length, or the value lands elsewhere |
+| A2 Alignment: `set_transition_setting` A1 3 s "Alignment" -> "Start at Cut" | the transition moves to start at 3.0 s (`cut_at` 0); Undo empty | start = 3.0 | greyed (no handles past the cut), or nothing changes (DID-NOTHING) |
