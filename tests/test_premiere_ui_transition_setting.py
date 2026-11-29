@@ -104,20 +104,18 @@ def test_ocr_glyphs_after_a_label_or_option_are_ignored():
     assert ui.shows("Natural Di. v", "Natural Dissolve")  # OCR read "..." as "."
 
 
-AUDIO = [_line("Duration 00:00:00:02", (461, 186, 566, 198)), _line("Alignment: Center at.. v", (451, 207, 592, 219)),
-         _line("Fade Shape", (318, 257, 375, 269)), _line("Cosine v", (554, 255, 615, 267)),
-         _line("Fade Value", (318, 279, 372, 291)), _line("19", (545, 279, 557, 289))]
+# A Constant Power's rows as Windows OCR read them (live 2026-11-30): the timecode after Duration is
+# never read, Alignment comes with or without its colon on the value's line.
+AUDIO = [_line("Duration", (462, 188, 504, 196)), _line("Alignment: Center at— v", (451, 208, 590, 220)),
+         _line("Fade Shape", (318, 258, 375, 270)), _line("Cosine", (554, 256, 587, 266)),
+         _line("Fade Value", (318, 280, 373, 290)), _line("19", (546, 280, 557, 288))]
 
 
 def test_a_label_joined_with_its_value_reads_the_rest_of_the_line():
-    """A Constant Power's rows as Effect Controls drew them (live 2026-11-30): OCR joins label and value."""
-    assert ui.timecode_row(AUDIO, "Duration")["value"] == "00:00:00:02"
-    row = ui.dropdown_row(AUDIO, "Alignment")
-    assert ui.shows(row["value"], "Center at Cut") and not ui.shows(row["value"], "Start at Cut")
-    assert ui.dropdown_row(AUDIO, "Fade Shape")["value"] == "Cosine v"
+    for alignment in AUDIO[1], _line("Alignment Center at— v", (450, 208, 590, 220)):
+        row = ui.dropdown_row([alignment], "Alignment")
+        assert ui.shows(row["value"], "Center at Cut") and not ui.shows(row["value"], "Start at Cut")
+    assert ui.dropdown_row(AUDIO, "Fade Shape")["value"] == "Cosine"
     assert ui.setting_row(AUDIO, "Fade Value")["value"] == 19.0
-
-
-def test_a_row_without_a_timecode_refuses():
-    with pytest.raises(RuntimeError, match="no timecode"):
-        ui.timecode_row(AUDIO, "Fade Value")
+    with pytest.raises(RuntimeError, match="no number right of 'Duration'"):
+        ui.setting_row(AUDIO, "Duration")
