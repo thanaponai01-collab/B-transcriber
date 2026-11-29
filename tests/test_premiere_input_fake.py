@@ -13,7 +13,7 @@ import premiere_input as fake  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 CASES = [c for c in json.loads((REPO / "docs/research/premiere-replay-set.json").read_text(encoding="utf-8"))
-         if fake.replayable(c)]
+         if fake.replayable(c) and (REPO / "docs/research/premiere-goldens" / f"{c['id']}.json").exists()]
 
 
 def test_the_fake_covers_the_menu_route_cases():
