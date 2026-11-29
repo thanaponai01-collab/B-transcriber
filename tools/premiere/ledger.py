@@ -151,8 +151,10 @@ def build() -> dict:
                                  "did_nothing": n in subject and bool(NOTHING.search(fr["text"]))})
 
     frozen = json.loads(USAGE.read_text(encoding="utf-8"))
-    goldens = {json.loads(f.read_text(encoding="utf-8"))["command"]: f.name
-               for f in sorted((REPO / "docs" / "research" / "premiere-goldens").glob("*.json"))}
+    goldens = {}
+    for f in sorted((REPO / "docs" / "research" / "premiere-goldens").glob("*.json")):
+        g = json.loads(f.read_text(encoding="utf-8"))
+        goldens.setdefault(g["command"], []).append((f.name, g))
     calls = frozen["internal"]
     mentions = frozen["notes"]
     rows = {}
@@ -176,7 +178,8 @@ def build() -> dict:
         prior = old.get(name, {})
         model = prior.get("model") or {"preconditions": None, "effect": None, "undo": None, "cost": None,
                                        "golden": None}
-        model = {**model, "golden": goldens.get(name, model.get("golden"))}
+        if name in goldens:
+            model = golden_model(*goldens[name][0])
         rows_facts = facts.get(name, [])
         works = [f for f in rows_facts if f["status"].upper().startswith("WORKS")]
         if refused:
@@ -202,8 +205,28 @@ def build() -> dict:
             "proof": prior.get("proof") or {"tier": None, "at": None, "premiere": None},
         }
     totals = collections.Counter(r["status"] for r in rows.values())
+    # CutDeck commands that set panel values (Effect Controls) reach no single internal command:
+    # their goldens are listed apart, never counted in the internal-command totals.
+    values = {f: golden_model(f, g) | {"command": c, "family": g["family"]}
+              for c, gs in goldens.items() if c.startswith("cutdeck:") for f, g in gs}
     return {"build": cat["build"], "totals": {s: totals.get(s, 0) for s in STATUSES},
-            "cutdeck_calls": frozen["cutdeck"], "commands": dict(sorted(rows.items()))}
+            "cutdeck_calls": frozen["cutdeck"], "value_goldens": values, "commands": dict(sorted(rows.items()))}
+
+
+def golden_model(file: str, g: dict) -> dict:
+    """A command's model, read from its golden: the setup it needs, what it changed, what one Undo left."""
+    route = g["drive"]["command"]
+    pre = [s["command"] for s in g.get("setup", [])]
+    if "focus" in g["drive"].get("args", {}):
+        pre.append(f"focus={g['drive']['args']['focus']}")
+    kinds = collections.Counter(e["kind"] for e in g["effect"])
+    return {"preconditions": pre,
+            "effect": {"changes": len(g["effect"]), **dict(sorted(kinds.items())),
+                       "fields": sorted({f for e in g["effect"] for f in e.get("fields", [])}),
+                       "timeline": len(g.get("timeline_effect", []))},
+            "undo": "restores all" if not g["undo_effect"] else f"{len(g['undo_effect'])} changes left",
+            "cost": {"seconds": g["seconds"], "route": route},
+            "golden": file}
 
 
 def ranked(ledger: dict, n: int = 40) -> list[tuple[str, dict]]:
@@ -230,6 +253,10 @@ def summary(ledger: dict) -> str:
               "| Command | Display | Status | Calls | Notes | Rebound |", "| --- | --- | --- | --- | --- | --- |"]
     lines += [f"| `{k}` | {r['display'] or ''} | {r['status']} | {r['usage']['calls']} | {r['usage']['notes']} "
               f"| {', '.join(r['rebound'])} |" for k, r in ranked(ledger, 30)]
+    lines += ["", "## Panel-value commands with goldens (not in the totals)", "",
+              "| Golden | Command | Preconditions | Changes | Undo |", "| --- | --- | --- | --- | --- |"]
+    lines += [f"| `{f}` | `{m['command']}` | {', '.join(m['preconditions']) or '-'} | {m['effect']['changes']} "
+              f"| {m['undo']} |" for f, m in ledger["value_goldens"].items()]
     lines += ["", "## CutDeck commands by agent calls", "", "| Command | Calls |", "| --- | --- |"]
     lines += [f"| `{k}` | {n} |" for k, n in list(ledger["cutdeck_calls"].items())[:20]]
     return "\n".join(lines) + "\n"

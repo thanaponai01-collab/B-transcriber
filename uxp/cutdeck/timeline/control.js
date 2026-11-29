@@ -76,6 +76,13 @@ async function findClip(ppro, seq, id) {
   throw new Error(`${id}: no clip starts at ${ref.start} ticks on that track, in ${CLIP_READS} reads.`);
 }
 
+/* How many transitions a track holds: getTrackItems(TrackItemType.TRANSITION) (premierepro.txt:780,
+   :85). Live 27.0.0.88 every entry is null (PREMIERE_FACTS "getTrackItems(TRANSITION) entries"), so
+   UXP gives their number, never their times or settings: the save (prproj_reader) holds those. */
+async function transitionCount(ppro, tr) {
+  try { return ((await tr.getTrackItems(ppro.Constants.TrackItemType.TRANSITION, false)) || []).length; } catch (_) { return 0; }
+}
+
 // Several clip ids at once: one concurrent start-time read per track; an id not found there
 // falls back to findClip and its re-reads. Same clips as findClip one by one (speed loop round 4:
 // 20 ids on a 7,859-clip sequence 0.44 s -> 0.11 s).
@@ -244,7 +251,12 @@ async function readTimeline(ppro, { sequence: name = null, effects = false, trac
       let muted = null;
       try { muted = await tr.isMuted(); } catch (_) {}
       lap(clock, "track_items", t0);
-      out.tracks.push({ id: `${kind === "video" ? "V" : "A"}${t + 1}`, kind, name: tr.name, muted, clips });
+      const entry = { id: `${kind === "video" ? "V" : "A"}${t + 1}`, kind, name: tr.name, muted, clips };
+      t0 = Date.now();
+      const transitions = await transitionCount(ppro, tr);
+      lap(clock, "transitions", t0);
+      if (transitions) entry.transitions = transitions;
+      out.tracks.push(entry);
     }
   }
   clock.total = Date.now() - started;

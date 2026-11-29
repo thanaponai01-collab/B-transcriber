@@ -29,7 +29,12 @@ skill is the live check on top.
 - **A run belongs to the session that started it.** `start` records the session; `doctor` and a
   refused `start` name the owner. Never `cleanup` or `start --force` a run another session started:
   wait, or ask the user. Run state is per checkout (`output/verify-cutdeck/current.json`), so two
-  sessions in one worktree share it: use your own worktree.
+  sessions in one worktree share it: use your own worktree. A subagent shares its parent's session
+  id, so `doctor` calls the parent's open run "this session": a subagent never `cleanup`s a run it
+  did not `start` itself. It reports the open run and stops, unless its kickoff says the parent is done
+  with that run; then `cleanup --keep-helper` once and `start` its own.
+- **The user's go to open the fixture covers the session that asked and the subagents it starts**
+  for that task. A session that never asked has no go.
 - **One Premiere, one panel, one helper.** The panel connects only to port 7891, so two
   verifications cannot run side by side. Never run two at once. Helper-only commands
   (`screenshot`, `list_menu`, `list_key_commands`) can be tried on a second helper
@@ -55,6 +60,8 @@ Ready means `launch` printed `PASS panel connected, N panel commands` (N is what
 registered; doctor's "panel offers every command the helper knows" line is the check that matters;
 N can exceed that count by panel-internal handlers) and `doctor` exits 0, or exits 1 only on the
 "helper is older than the cutdeck code" line when that helper serves another session (see Replay).
+When the helper serves only you (no other caller in its command log), run `launch --restart-helper`
+and check again.
 A WARN "UXP Developer Tool does not point at this checkout" means a panel reload would not load this
 checkout's panel code; it blocks nothing unless you changed `uxp/cutdeck/`. The panel reconnects on its own within 5 to 30 s
 after a helper restart. If it never connects, the panel is closed: ask the user to open
@@ -110,14 +117,22 @@ command. A command is LIVE-MODELLED when a golden diff for it sits in
 `docs/research/premiere-goldens/`. Two tiers, one step:
 
 ```
-cdv.py replay                     # offline: Premiere closed is fine; takes nothing from the user
-cdv.py start --label replay       # FIRST: your own run (replay --live and cleanup act on the current run)
-cdv.py fixture-copy               # copy the fixture master and open the copy as the active project
-cdv.py replay --live [--family F | --all]   # offline first, stop on failure, then live on the open copy
+cdv.py replay                     # offline, every pair; needs no run and no Premiere
+cdv.py start --label replay       # before anything live: your own run (replay --live and cleanup act on it)
+cdv.py fixture-copy               # copy the fixture master, open it, then close every other fixture copy
+cdv.py close-fixture-copies       # close open fixture copies but the active one (refuses if any other project is open)
+cdv.py replay --live [--family F | --all]   # offline on that family's pairs only, stop on failure, then live on the open copy
 cdv.py replay --live --record     # write the goldens (the starting line) instead of comparing
-cdv.py cleanup --keep-helper      # end your run
+cdv.py cleanup --keep-helper      # end your run (--keep-helper when the helper was already running before you)
 ```
 
+- Cases marked `input: true` (the Premiere UI route, e.g. `set_transition_setting`) run only while
+  the user has given no input for 5 min; the agent's own clicks and keys do not count
+  (`cutdeck.win_input.user_idle_s`). Otherwise the replay reports SKIPPED-INPUT.
+- Keep one fixture copy open: every copy holds `fixture simple`, and Window > Timelines picks any
+  open project's sequence of that name (PREMIERE_FACTS). `fixture-copy` closes the others itself.
+- One fixture copy stays open after `cleanup` (no agent route closes a project the user might own; the
+  next `fixture-copy` closes it). Tell the user its name.
 - `fixture-copy` opens a project in Premiere. That is the one exception to "never open projects",
   and only with the user's go for this session: ask the user before the first one (the script itself
   asks nothing). Copies stay open (no route closes a project); tell the user which to close.
@@ -139,7 +154,7 @@ cdv.py cleanup --keep-helper      # end your run
 - Live runs each case in `docs/research/premiere-replay-set.json`. For each case it does setup, then a
   snapshot (`tools/premiere/snapshot.py`: `read_timeline` with params, `list_project`, a save of
   the fixture copy read by `prproj_reader`, and frames), then the drive call, a snapshot, `Edit > Undo`
-  and a snapshot. It reports PASS, CHANGED (with the diff of diffs) or DID-NOTHING, with the drive call's own time (about 0.01-0.04 s; a case takes ~8 s with its four snapshots, a full replay ~40 s).
+  and a snapshot. It reports PASS, CHANGED (with the diff of diffs) or DID-NOTHING, with the drive call's own time (about 0.01-0.04 s for UXP and menu cases, ~4.5 s for the Premiere UI case; a case takes ~6 s with its four snapshots; `--all` took 62 s for 10 cases, 2026-11-29).
 - Every snapshot saves, so it first checks that the active project is a fixture copy
   (`output/verify-cutdeck/fixture/copy-*.prproj`) and stops if it is not. The fixture master
   (`fixture.prproj`) is never saved by a replay.
@@ -161,7 +176,8 @@ git-ignored. Proof standards:
   sequence renders (an empty frame renders transparent, which looks white).
 - A command's own reply is not proof for menu and key commands: they only post a click or a
   key press. Read the result back.
-- `doctor` output belongs in the report: it names the checkout commit the run proved.
+- `doctor` output belongs in the report: it names the checkout commit the run proved. "(uncommitted
+  changes)" means the proof covers the working tree, not that commit: commit before a proof you cite.
 
 ## Cleanup
 

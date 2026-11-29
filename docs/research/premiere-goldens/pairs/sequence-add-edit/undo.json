@@ -222,16 +222,17 @@
    "timings": {
     "clips": 2,
     "sequence": 0,
-    "header": 0.001,
-    "track_items": 0.002,
+    "header": 0.002,
+    "track_items": 0.001,
     "range": 0,
-    "read_clips": 0.002,
+    "read_clips": 0.001,
+    "transitions": 0.001,
     "total": 0.005
    }
   }
  },
  "project": {
-  "name": "copy-20261129-172957.prproj",
+  "name": "copy-20261129-205609.prproj",
   "sequences": [
    {
     "name": "fixture layered",
@@ -267,8 +268,8 @@
    }
   ]
  },
- "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\docs\\research\\premiere-goldens\\pairs\\sequence-add-edit\\undo.prproj",
+ "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r2\\docs\\research\\premiere-goldens\\pairs\\sequence-add-edit\\undo.prproj",
  "frames": {
-  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\output\\verify-cutdeck\\runs\\20261129-172957-rerecord-reader\\sequence-add-edit\\undo-0.png"
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r2\\output\\verify-cutdeck\\runs\\20261129-203123-round6-transition-setting\\sequence-add-edit\\undo-0.png"
  }
 }

@@ -46,14 +46,17 @@ def render_family(family: str, rows: list[tuple[str, dict]]) -> str:
             "- Baseline from the index, on a fresh fixture copy (`C replay --live` opens one).", ""]
     for name, r in rows:
         step = drive(name, r)
-        effect = r["model"].get("effect") or "not modelled yet: read back with `C call read_timeline` and a save diff"
+        e = r["model"].get("effect")
+        effect = (f"{e['changes']} save changes ({', '.join(e['fields']) or 'items added or removed'}), "
+                  f"{e['timeline']} timeline changes, golden `{r['model']['golden']}`; one Undo {r['model']['undo']}"
+                  if e else "not modelled yet: read back with `C call read_timeline` and a save diff")
         out.append(f"- **{r['display'] or name}.** Run `{step}`. Expect: {effect}." if step
                    else f"- **{r['display'] or name}.** No agent route.")
     out += ["", "## Gotchas", ""]
     for name, r in rows:
         notes = []
         if r["model"].get("preconditions"):
-            notes.append(f"needs {r['model']['preconditions']}")
+            notes.append(f"needs {', '.join(r['model']['preconditions'])} first")
         if r["status"] == "DID-NOTHING":
             notes.append("returned and changed nothing in the runs FACTS records")
         if r["guards"]:

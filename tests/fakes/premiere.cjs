@@ -155,14 +155,19 @@ function createTimelineHost({ path = "", media = [], sequences = [], place = () 
     }
     return items.get(raw);
   };
-  const track = (list) => ({ name: "", getTrackItems: () => list.map(trackItem) });
+  // `transitions`: [[n]], how many each video track holds. TrackItemType.TRANSITION lists one null
+  // per transition (live 27.0.0.88, PREMIERE_FACTS "getTrackItems(TRANSITION) entries"); every
+  // other type lists the clips.
+  const track = (list, transitions = 0) => ({ name: "",
+    getTrackItems: (type) => (type === Constants.TrackItemType.TRANSITION ? Array(transitions).fill(null) : list.map(trackItem)) });
 
   let guids = 0;
   const raws = [];
   const addSequence = (seq) => { raws.push(seq); return seq; };
   for (const seq of sequences) {
     const tracks = (list) => list.map((t) => t.map((c) => ({ ...c, media: media.find((m) => m.path === c.media) })));
-    addSequence({ name: seq.name, guid: `seq${guids++}`, video: tracks(seq.video), audio: tracks(seq.audio), frame: seq.frame || null });
+    addSequence({ name: seq.name, guid: `seq${guids++}`, video: tracks(seq.video), audio: tracks(seq.audio), frame: seq.frame || null,
+      transitions: seq.transitions || [] });
   }
   const wrappers = new WeakMap(); // raw sequence -> Sequence
   const rawSeq = new WeakMap(); // Sequence -> raw sequence
@@ -177,7 +182,7 @@ function createTimelineHost({ path = "", media = [], sequences = [], place = () 
         guid: { toString: () => s.guid },
         getVideoTrackCount: async () => s.video.length,
         getAudioTrackCount: async () => s.audio.length,
-        getVideoTrack: async (i) => track(s.video[i]),
+        getVideoTrack: async (i) => track(s.video[i], (s.transitions || [])[i] || 0),
         getAudioTrack: async (i) => track(s.audio[i]),
         getProjectItem: async () => item,
         createCloneAction: () => action(() => addSequence({ name: `${s.name} Copy`, guid: `seq${guids++}`, video: copy(s.video), audio: copy(s.audio), marks: { ...(s.marks || {}) } })),

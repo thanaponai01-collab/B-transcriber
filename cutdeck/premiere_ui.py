@@ -29,7 +29,7 @@ import numpy as np
 from PIL import Image, ImageGrab
 
 from cutdeck import keys, menu, screenshot
-from cutdeck.win_input import _class, _thread_info  # noqa: F401  (also used by keys.focus_settled)
+from cutdeck.win_input import _class, _thread_info, send_input  # noqa: F401  (also used by keys.focus_settled)
 
 SPEED_TITLE, PASTE_TITLE = "Clip speed / duration", "Paste Attributes"
 SPEED_SIZE = (488, 437)  # the dialog the offsets below were measured on (96 DPI)
@@ -60,9 +60,7 @@ class _INPUT(ctypes.Structure):
 
 
 def _send(events: list[_INPUT]) -> None:
-    array = (_INPUT * len(events))(*events)
-    if _user32().SendInput(len(events), array, ctypes.sizeof(_INPUT)) != len(events):
-        raise RuntimeError("SendInput was blocked")
+    send_input((_INPUT * len(events))(*events), len(events), ctypes.sizeof(_INPUT))
 
 
 def type_text(text: str) -> None:
@@ -492,3 +490,138 @@ async def edit_text(premiere, args: dict) -> dict:
     return {"sequence": seq, "clip": clip_id, "text": text, "at_ticks": at, "monitor_scale": round(where["scale"], 4),
             "changed_px_near_text": int(changed[inside].sum()), "changed_px_elsewhere": int(changed[~inside].sum()),
             **typed, "note": "History: Disable, Enable, then the text edit. One Edit > Undo reverts the text."}
+
+
+# --- A selected transition's own settings in Effect Controls -------------------------------------
+# UXP has no handle to a transition (PREMIERE_FACTS "getTrackItems(TRANSITION) entries"), so its own
+# settings are set as a person does: select it on the timeline, click the value in Effect Controls,
+# type, Enter (PREMIERE_FACTS "Effect Controls, transition selected, own setting"). The transition is
+# found from pixels: the playhead parked inside it gives its column, the clip under it, selected by
+# UXP, gives its track row. Effect Controls rows are found by their labels with Windows OCR.
+
+PLAYHEAD_RGB = (64, 150, 243)  # the timeline playhead line (also a focused panel's border: hence the diff)
+
+
+def _blue(image: Image.Image) -> np.ndarray:
+    a = np.asarray(image.convert("RGB")).astype(int)
+    return (np.abs(a - np.array(PLAYHEAD_RGB)).max(axis=2) <= 3)
+
+
+def playhead_column(away: Image.Image, inside: Image.Image) -> tuple[int, int, int]:
+    """The timeline playhead's x and its line's top and bottom y, from two window images taken with
+    the playhead elsewhere and then inside the transition: the column that gained the most blue."""
+    gained = _blue(inside) & ~_blue(away)
+    counts = gained.sum(axis=0)
+    x = int(counts.argmax())
+    if counts[x] < 100:
+        raise RuntimeError("could not see the timeline playhead move (is the timeline panel in view?); nothing was clicked")
+    rows = np.flatnonzero(gained[:, x])
+    return x, int(rows.min()), int(rows.max())
+
+
+def track_band(before: Image.Image, selected: Image.Image, x: int, top: int, bottom: int) -> tuple[int, int]:
+    """The y span of the clip that turned selected: the rows between the playhead line's top and
+    bottom that changed most across the window (the transition drawn over the clip near the
+    playhead does not change when the clip is selected, so its own columns tell nothing)."""
+    a = np.asarray(before.convert("RGB")).astype(int)[top:bottom]
+    b = np.asarray(selected.convert("RGB")).astype(int)[top:bottom]
+    changed = (np.abs(a - b).max(axis=2) > 24)
+    changed[:, max(0, x - 2):x + 3] = False  # the playhead line itself
+    rows = np.flatnonzero(changed.sum(axis=1) >= 20)
+    if not len(rows):
+        raise RuntimeError("selecting the clip under the transition changed nothing in the timeline; nothing was clicked")
+    runs = np.split(rows, np.flatnonzero(np.diff(rows) > 2) + 1)
+    run = max(runs, key=len)
+    return top + int(run.min()), top + int(run.max())
+
+
+def _number(text: str) -> float | None:
+    try:
+        return float(text.replace(",", "").rstrip("%").strip())
+    except ValueError:
+        return None
+
+
+def setting_row(lines: list[dict], label: str) -> dict:
+    """The Effect Controls row whose label is `label`: its label box and the number shown right of it."""
+    want = label.casefold()
+    hits = [l for l in lines if " ".join(w["text"] for w in l["words"]).casefold().endswith(want)]
+    if len(hits) != 1:
+        raise RuntimeError(f"Effect Controls shows {len(hits)} rows labelled {label!r} (open its group and scroll it "
+                           "into view); nothing was typed")
+    row = hits[0]
+    cy = (row["box"][1] + row["box"][3]) / 2
+    values = [l for l in lines if l["box"][0] > row["box"][2] and abs((l["box"][1] + l["box"][3]) / 2 - cy) <= 5
+              and _number(l["text"]) is not None]
+    if not values:
+        raise RuntimeError(f"no number right of {label!r} in Effect Controls (a dropdown or checkbox is not supported); nothing was typed")
+    value = min(values, key=lambda l: l["box"][0])
+    return {"label": row["box"], "value": _number(value["text"]), "value_box": value["box"]}
+
+
+def _centre(box) -> tuple[int, int]:
+    return (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+
+
+def _ocr_window() -> tuple[list[dict], tuple[int, int]]:
+    from cutdeck import ocr
+    left, top, _, _ = _rect(screenshot.premiere_window())
+    return ocr.read(window_image()), (left, top)
+
+
+async def set_transition_setting(premiere, args: dict) -> dict:
+    """Select the transition on `track` that covers `at_ticks`, then set its Effect Controls row
+    `setting` to `value` (a number), and read the row back."""
+    seq, track, at, label, value = args.get("sequence"), args["track"], args["at_ticks"], args["setting"], args["value"]
+    tl = await premiere("read_timeline", {"sequence": seq, "tracks": [track]})
+    seq = tl["name"]
+    row = next(t for t in tl["tracks"] if t["id"] == track)
+    if not row.get("transitions"):
+        raise ValueError(f"{track} has no transition (read_timeline counts them; the saved .prproj has their times)")
+    clip = next((c for c in row["clips"] if int(c["start_ticks"]) <= int(at) <= int(c["end_ticks"])), None)
+    if clip is None:
+        raise ValueError(f"no clip on {track} at {at} ticks: a transition sits on a clip's edge")
+    away = "0" if int(at) > int(tl["end_ticks"]) // 2 else tl["end_ticks"]
+
+    def fit() -> dict:
+        press(0xDC)  # \ : zoom the timeline to the whole sequence
+        time.sleep(0.4)
+        return {}
+    await premiere("select_clips", {"sequence": seq, "clips": []})
+    await keys.run_focused(premiere, "timeline", seq, fit)
+    await premiere("set_playhead", {"sequence": seq, "ticks": away})
+    img_away = await asyncio.to_thread(window_when, _steady)
+    await premiere("set_playhead", {"sequence": seq, "ticks": at})
+    img_at = await asyncio.to_thread(window_when, _steady)
+    x, top, bottom = playhead_column(img_away, img_at)
+    await premiere("select_clips", {"sequence": seq, "clips": [clip["id"]]})
+    img_sel = await asyncio.to_thread(window_when, _steady)
+    try:
+        y0, y1 = track_band(img_at, img_sel, x, top, bottom)
+    except RuntimeError:
+        import tempfile
+        for tag, im in (("away", img_away), ("at", img_at), ("selected", img_sel)):
+            im.save(Path(tempfile.gettempdir()) / f"cutdeck-transition-{tag}.png")
+        raise
+    left, top_w, _, _ = _rect(screenshot.premiere_window())
+    point = (left + x + 3, top_w + y0 + round(0.7 * (y1 - y0)))
+
+    def select_and_type() -> dict:
+        click(*point)
+        lines, (wl, wt) = _ocr_window()
+        if not any(l["text"].startswith("Alignment") for l in lines):
+            raise RuntimeError("the click did not select a transition (Effect Controls shows no Alignment row); nothing was typed")
+        before = setting_row(lines, label)
+        click(wl + _centre(before["value_box"])[0], wt + _centre(before["value_box"])[1])
+        press(VK_CONTROL, VK_A)
+        type_text(f"{value:g}")
+        press(VK_RETURN)
+        time.sleep(0.4)
+        after = setting_row(_ocr_window()[0], label)
+        return {"before": before["value"], "after": after["value"]}
+    result = await keys.run_focused(premiere, None, seq, select_and_type)
+    if result["after"] is None or abs(result["after"] - value) > 0.05:
+        raise RuntimeError(f"{label} reads {result['after']} after typing {value:g}; check Effect Controls")
+    return {"sequence": seq, "track": track, "at_ticks": at, "setting": label, "before": result["before"],
+            "after": result["after"], "clicked": point,
+            "note": "Effect Controls shows one decimal; the saved .prproj holds the value. One Edit > Undo reverts it."}

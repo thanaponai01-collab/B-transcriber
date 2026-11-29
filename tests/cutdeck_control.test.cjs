@@ -232,6 +232,17 @@ test("set_transition removes the transition at that edge and adds the new one in
   assert.equal(h.undoSteps.length, before + 1);
 });
 
+test("read_timeline counts each track's transitions, the one thing UXP gives of them", async () => {
+  const h = fake.createTimelineHost({
+    media: [{ path: "D:\a.mp4", video: true, audio: true, duration: 60n * S }],
+    sequences: [{ name: "Edit", video: [[{ media: "D:\a.mp4", start: 0n, end: 10n * S, in: 0n }]], audio: [[]], transitions: [2] }],
+  });
+  const t = await controlHandlers(h.ppro).read_timeline({});
+  assert.deepEqual(t.tracks[0].clips.map((c) => c.id), ["V1@0"]);
+  assert.equal(t.tracks[0].transitions, 2);
+  assert.equal(t.tracks[1].transitions, undefined);
+});
+
 test("list_project lists sequences and the media in bins", async () => {
   const { run } = setup();
   await run.import_files({ paths: ["D:\\b.mp4"] });

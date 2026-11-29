@@ -89,7 +89,7 @@ def _marker_arguments(args: dict, jobs) -> dict:
 
 def _run_probe_arguments(args: dict, jobs) -> dict:
     probe = args.get("probe")
-    valid = {"timing", "motion", "effect", "transform", "keyframe", "alcreate", "nativecut", "mutestate", "textcanvas", "captiontiming",
+    valid = {"timing", "motion", "effect", "transform", "keyframe", "alcreate", "nativecut", "mutestate", "textcanvas", "captiontiming", "transitionitems",
              "hks1a", "hks1b", "hks1c", "hks1d", "hks1e"}  # HKS build plan Phase 1 spike (hksSpikeProbe.js)
     if not isinstance(probe, str) or probe not in valid:
         raise ValueError(f"probe must be one of: {', '.join(sorted(valid))}")
@@ -644,9 +644,10 @@ CONTROL_COMMANDS: dict[str, Command] = {
         300, _read_timeline_arguments, "read",
         """
         Read a sequence the way the timeline shows it: every V/A track (name, muted) and clip
-        (id, name, start/end/in/out ticks, disabled, selected, speed, media file), plus size,
-        In/Out, end, playhead and markers. effects "names" adds each clip's effect chain,
-        "params" every parameter's value too. On long sequences read a piece at a time: tracks
+        (id, name, start/end/in/out ticks, disabled, selected, speed, media file), how many
+        transitions a track holds (UXP gives no more: their times and settings are in the
+        saved .prproj, cutdeck/prproj_reader.py), plus size, In/Out, end, playhead and markers.
+        effects "names" adds each clip's effect chain, "params" every parameter's value too. On long sequences read a piece at a time: tracks
         (["V1", "A2"]), kind ("video" or "audio" tracks only) and from_ticks / to_ticks (clips
         overlapping that span). Needs the CutDeck panel open.
         """,
@@ -892,6 +893,18 @@ def _menu_command_arguments(args: dict, jobs) -> dict:
     if not isinstance(args.get("path"), str) or not args["path"].strip():
         raise ValueError('path must be a menu path like "Edit > Undo" (premiere_list_menu)')
     return {"path": args["path"], **_focus_arguments(args)}
+
+
+def _set_transition_setting_arguments(args: dict, jobs) -> dict:
+    if not (isinstance(args.get("track"), str) and re.fullmatch(r"[VA][1-9]\d*", args["track"])):
+        raise ValueError('track must be a track id like "V1" or "A1"')
+    if not isinstance(args.get("setting"), str) or not args["setting"].strip():
+        raise ValueError("setting must be the row's label as Effect Controls shows it (e.g. \"Ease In\")")
+    value = args.get("value")
+    if type(value) not in (int, float):
+        raise ValueError("value must be a number (dropdowns and checkboxes are not supported)")
+    return {**_sequence(args), "track": args["track"], "at_ticks": _ticks(args.get("at_ticks"), "at_ticks"),
+            "setting": args["setting"].strip(), "value": float(value)}
 
 
 def _set_speed_arguments(args: dict, jobs) -> dict:
@@ -1384,6 +1397,18 @@ HELPER_COMMANDS: dict[str, Command] = {
         """,
         (("clips", list[str]), ("speed", float), ("reverse", bool, False), ("ripple", bool, False), ("sequence", str | None, None)),
         run=lambda args, premiere: premiere_ui.set_speed(premiere, args), routes=("premiere_ui", "menu", "uxp")),
+    "set_transition_setting": Command(
+        90, _set_transition_setting_arguments, "destructive",
+        """
+        Set one of a transition's own settings (a number row in Effect Controls, e.g. "Ease In"
+        on a Cross Dissolve), in place, as a person does (Premiere UI route): selects the
+        transition on `track` that covers `at_ticks` (sequence time; the saved .prproj has
+        transition times), clicks the row's value, types, Enter, and reads it back. The row must
+        be visible in Effect Controls. One Edit > Undo reverts it. Takes over the mouse and
+        keyboard for a few seconds.
+        """,
+        (("track", str), ("at_ticks", str), ("setting", str), ("value", float), ("sequence", str | None, None)),
+        run=lambda args, premiere: premiere_ui.set_transition_setting(premiere, args), routes=("premiere_ui", "uxp")),
     "paste_attributes": Command(
         300, _paste_attributes_arguments, "destructive",
         """

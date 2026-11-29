@@ -14,7 +14,7 @@ updated: 2026-11-29
 - The live Win32 menu (462 items) joins the `.eve` by path for 70% of items (308 of 440 kept); the rest are added at runtime (File > New > Project..., Team Project, labels renamed by the user). They keep their Win32 id as `menu:<path>` rows. `list_menu` caps its reply at 400 items; `cutdeck.menu.items()` does not.
 - Live menu items hold private data (recent file paths, sequence names under Window > Timelines, the account email under Help > Sign Out): `catalogue.PRIVATE` drops them. Never commit a raw live menu read.
 - The command log is a weak use signal for internal commands (16 Undo calls is the top): it records CutDeck calls, not hand edits. Agent use by CutDeck command: hks_status, list_project, then set_param (762).
-- The idle-clock probe (`GetLastInputInfo` vs an injected F24) was INCONCLUSIVE on 2026-11-29: the control (no key) also read under 1 s of idle, because someone was giving input.
+- `GetLastInputInfo` counts the agent's own keys (2026-11-29, user idle 325 s: 5/5 F24 presses reset it to 0.05 s, control grew 2 s). Fixed 2026-11-29: `cutdeck.win_input.send_input` records each send; `user_idle_s` skips it (live: idle kept growing through 5 F24 sends). Every SendInput must go through `send_input`, or the gate breaks again.
 - The 1,417-command Control Surface read of 2026-10-16 is gone; the `harness-temp/commands-*.json` files are the synthetic harness's own output (`test.command.N`), not that read.
 
 - Live 2026-11-29: the menu route takes no input once UXP `open_sequence` ran: `Sequence > Add Edit` as WM_COMMAND with `focus: null` worked 5/5 with Premiere in the background (foreground unchanged); without `open_sequence` on a freshly opened copy it did nothing 5/5.
@@ -24,13 +24,29 @@ updated: 2026-11-29
 - Value inventory by UXP, no input: 118/118 transitions (2,381 saved values) and 115/115 effects (1,758) read from saves in ~50 s each; one Undo restored every one.
 - Shell heredocs through the Bash tool collapse `\` (the `\?\` long-path prefix broke three times): write such code with the Write tool.
 
+- UXP cannot hand back a transition: `getTrackItems(TRANSITION)` gives one null per transition (count only). Own transition settings in place need the Effect Controls UI (input queue); the donor route makes a copy.
+- The three Apply Transition menu commands work on the no-input menu route after `open_sequence`: nearest edit to the playhead with nothing selected, every edge of the selection otherwise; Default to Selection needs a selection.
+
+- Transition own settings in place: the Effect Controls UI works (Ease In 34 -> 50, exact one-value diff, Undo clean, repeatable); now a command: `premiere_set_transition_setting` (Premiere UI route, OCR row by label), replayed as an input case.
+- The user's shortcuts for the three Apply Transition commands give diffs equal to the menu route.
+
+- Add Edit cuts only selected clips when a selection exists, and a selection survives Undo: clear it before Add Edit.
+- Keep one fixture copy open (alike-named sequences send Window > Timelines to another project); `cdv.py close-fixture-copies`.
+
 ## Tried
 
 - 2026-11-29: catalogue + ledger + snapshot/diff + offline replay built, no Premiere used except one read-only `menu.items()`. Ledger baseline: LIVE 30, DID-NOTHING 3, REFUSED-by-rule 82, GAP 665, lead-only 1,001, LIVE-MODELLED 0. Tools: `file:tools/premiere/catalogue.py`, `file:tools/premiere/ledger.py`, `file:tools/premiere/replay.py`.
 
 - 2026-11-29 (live): fixture built (resumable), 5 goldens (3 Effect Controls on UXP, Add Edit and Label on the no-input menu route); full live replay PASS twice unchanged (~40 s); planted breaks (set_param 60, transition at start, a save_diff change) all caught.
 
+- 2026-11-29 (round 2b tool, round 3 command, branch coverage/round2-transitions): ledger model fields from goldens; read_timeline counts transitions; 3 Apply Transition commands LIVE-MODELLED (LIVE-MODELLED 2 -> 5); UXP transition handle tried and failed (null items: `file:uxp/cutdeck/transitionProbe.js`).
+
+- 2026-11-29 (round 4 tool, round 5 command): idle gate fixed; Effect Controls UI sets a transition's own setting; gold a-d all PASS.
+
+- 2026-11-29 (round 6): set_transition_setting LIVE-MODELLED; full live replay 10/10 twice (62 s).
+
 ## When to retry
 
 - Re-run `tools/premiere/catalogue.py` and `ledger.py` on every Premiere update (27.1 Beta); `cdv.py doctor` flags a changed build or command table.
-- Re-run the idle probe when the user is away (idle > 5 min before it starts).
+- Re-run `transitionitems` on every Premiere update: if entries stop being null, a UXP read/set of transition settings becomes possible.
+- Next: dropdown and checkbox rows (Type, Invert Focus) in set_transition_setting; audio transition settings; rows hidden in collapsed groups.

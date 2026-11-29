@@ -6,6 +6,7 @@ const capability = () => require("../capabilityProbe.js");
 const roughCutProbe = () => require("../roughCutProbe.js");
 const layoutProbe = () => require("../layoutProbe.js");
 const hksSpike = () => require("../hksSpikeProbe.js");
+const transitionProbe = () => require("../transitionProbe.js");
 
 // HKS build plan Phase 1 (hksSpikeProbe.js): run only through the driver, on the spike copy.
 const HKS_SPIKE = [
@@ -98,6 +99,13 @@ const PROBES = [
     run: (ppro) => layoutProbe().probeCaptionTiming(ppro),
     format: (report) => layoutProbe().formatCaptionTimingReport(report),
     logLabel: "CutDeck caption timing probe",
+  },
+  {
+    id: "transitionitems",
+    startText: "Reading what each track gives back for transitions…",
+    run: (ppro) => transitionProbe().probeTransitionItems(ppro),
+    format: (report) => transitionProbe().formatTransitionItemsReport(report),
+    logLabel: "CutDeck transition items probe",
   },
   ...HKS_SPIKE,
 ];

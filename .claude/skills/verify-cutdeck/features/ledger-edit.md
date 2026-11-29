@@ -37,7 +37,7 @@ Preconditions:
 - **Ripple Delete.** Run `C call menu_command '{"path": "Edit > Ripple Delete"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
 - **Select All.** Run `C call menu_command '{"path": "Edit > Select All"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
 - **Undo.** Run `C call menu_command '{"path": "Edit > Undo"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
-- **menu:Edit > Label > Green.** Run `C call menu_command '{"path": "Edit > Label > Green"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
+- **menu:Edit > Label > Green.** Run `C call menu_command '{"path": "Edit > Label > Green"}'`. Expect: 1 save changes (label), 0 timeline changes, golden `edit-label-green.json`; one Undo restores all.
 
 ## Gotchas
 
@@ -48,4 +48,4 @@ Preconditions:
 - `cmd.edit.rippledelete`: FACTS: WORKS, MATCH: Ripple delete: key `cmd.edit.rippledelete` (Shift+Delete) vs `edit_clips` remove `ripple: ; CATCH: Ripple delete: menu Edit > Ripple Delete, B selected.
 - `cmd.edit.selectall`: FACTS: WORKS: Edit > Select All, then Graphics and Titles > Upgrade Caption to Graphic (menu); MENTION: 50 fps sequence, cue end not on the 30 fps grid; CATCH: Edit > Select All + Upgrade Caption to Graphic to clear captions.
 - `cmd.edit.undo`: FACTS: MENTION: `Sequence.createSetInPointAction` / `createSetOutPointAction` + `Sequence.createSubsequenc; MENTION: ExtendScript Source Text on a Premiere Graphic (`cep/textprobe`, removed 2026-11-21, in gi; MENTION: Reset of a text layer's Anchor Point (`createSetValueAction` on Text [8], value [0,0]); MENTION: `set_transform_field position-y` on a text Graphic (Motion Position 0.102, scale 200).
-- `menu:Edit > Label > Green`: FACTS: MENTION: `Sequence.guid` (as `list_project` `sequence_id`) vs the saved `.prproj`; WORKS: `Edit > Label > GREEN`, clip selected; WORKS: Menu `Edit > Label > Green` as WM_COMMAND, `focus: null`, after `open_sequence` + `select_.
+- `menu:Edit > Label > Green`: needs open_sequence, select_clips, focus=None first; FACTS: MENTION: `Sequence.guid` (as `list_project` `sequence_id`) vs the saved `.prproj`; WORKS: `Edit > Label > GREEN`, clip selected; WORKS: Menu `Edit > Label > Green` as WM_COMMAND, `focus: null`, after `open_sequence` + `select_.

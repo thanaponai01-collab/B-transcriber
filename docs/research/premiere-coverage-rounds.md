@@ -1,0 +1,85 @@
+# Premiere coverage rounds: what each live probe should show, written before it ran
+
+## Round 2b (tool): ledger model from goldens
+
+Offline only. The two LIVE-MODELLED rows had null preconditions, effect, undo and cost although their
+goldens hold them; the four Effect Controls goldens (`cutdeck:*`) were in no table.
+Pass: `ledger.py --check`, the features drift test and the offline replay all pass after regeneration.
+
+## Round 3 (command): transitions in Effect Controls, read and set in place
+
+Written 2026-11-29 before the live run, on a fresh fixture copy, `fixture simple` (V1 0-6 s, A1 0-6 s).
+
+| Probe | Expect | Pass line | Wrong if |
+| --- | --- | --- | --- |
+| P1 read: `add_transition` Cross Dissolve (`AE.AE_Impact_Dissolve`) on V1@0 end, then `read_timeline effects=params` | V1 lists one transition `V1~<5 s>`, 5.0-6.0 s, with a name and match name; its effects show the 19 params the save holds (Ease In 34) | id and times equal the save's transition start/end | no transition listed, or times differ from the save |
+| P2 set own setting: `set_param` on `V1~<start>`, component `AE.AE_Impact_Dissolve`, Ease In -> 50 | the save's transition Ease In 34 -> 50, nothing else; one Undo returns the save to the state before | save diff = one changed transition param; Undo diff empty | getComponentChain is null or throws on a transition item; or the save does not change (DID-NOTHING) |
+| P3 audio transition: `menu_command` `Sequence > Apply Audio Transition` (`cmd.sequence.applydefaultaudiotransition`), `focus: null`, after `open_sequence`; grid: playhead on an A1 edit (after Add Edit at 3 s) or not, A1 targeted or not | an audio transition at the A1 edit in the save | save diff adds an A1 transition; Undo diff empty | empty save diff in every cell (DID-NOTHING), or a change off A1 |
+
+### Round 3 results (live 2026-11-29, 27.0.0.88, run 20261129-193026-round3-transitions)
+
+| Probe | Result | Evidence |
+| --- | --- | --- |
+| P1 read | Wrong premise. `getTrackItems(TRANSITION)` gives one `null` per transition: UXP knows how many, nothing else. `read_timeline` now reports that count per track; times, kind and own settings come from the save only. | probe `transitionitems`; FACTS "getTrackItems(TRANSITION) entries" |
+| P2 own setting in place | Not reachable without input: UXP has no handle to the transition. Routes left: patched donor + `import_sequences` (a copy, LIVE), the Effect Controls UI (input queue). | same |
+| P3 Apply Transition grid | 3 commands LIVE-MODELLED on the no-input menu route. Audio/Video: the edit nearest the playhead with nothing selected, every edge of the selected clips otherwise. Default to Selection: needs a selection (empty diff without one). One Undo restores in all 12 cells. | `output/coverage/apply-transition-grid/report.json`; goldens `transitions-*` |
+| Idle clock (Round 1 experiment) | `GetLastInputInfo` counts the agent's own keys (5/5 reset to 0.05 s; control grew 2.0 s). The input-queue gate must subtract the agent's own sends before any key or click route runs from the queue. | `output/coverage/idle-clock.json` |
+
+Checks: live replay `transitions` PASS 3/3 on a fresh copy; `effect-controls` 4/4 after re-recording only
+`add_transition` (its timeline effect now shows the count); planted breaks caught live (audio drive
+swapped to video: CHANGED) and offline (`prproj_reader` start +0.5 s: the offline replay FAILED, every pair with a clip or transition start CHANGED).
+
+Next round faster: sample a frame inside each golden's transition (the snapshot renders only 0 s, so
+the video-at-edit golden records no frame change), and fix the idle gate before any input-route round.
+
+## Round 4 (tool): the idle gate subtracts the agent's own input
+
+`win_input.send_input` is the one SendInput call and records each send's tick window;
+`win_input.user_idle_s` attributes input in that window to the agent. Pass line: five F24 sends
+leave the user's idle growing. Live: 68.8 -> 73.1 s while the raw clock read 1.06 s. PASS.
+
+## Round 5 (command): a transition's own settings through Effect Controls (input queue), and gold actions
+
+Written 2026-11-29 before running. Runs only while the queue may (user idle 5 min, no other session,
+a fixture copy active), one gated step at a time (`tools/premiere/ui_step.py`).
+
+| Probe | Expect | Pass line | Wrong if |
+| --- | --- | --- | --- |
+| E1 Ease In: Cross Dissolve (`AE.AE_Impact_Dissolve`) on V1 5-6 s; click it on the timeline, Effect Controls, Ease In 34 -> 50 by click, type, Enter | the save's transition Ease In 50, nothing else changes; one Undo restores | save diff = that one param | the row is not shown, the typed value lands elsewhere, or the save does not change |
+| Gold a/b: Add Edit at 3 s, nothing selected, playhead 3 s, timeline focused, key Ctrl+Shift+D (audio) / Ctrl+D (video) | save diff equal to golden `transitions-apply-audio-at-edit` / `-video-at-edit` (menu route) | identical effect | a different placement (the key acts on another target) |
+| Gold c: all four halves selected, key Shift+D | equal to golden `transitions-apply-default-to-selection` | identical effect | different |
+| Gold d = E1 | equal to what E1 recorded on a second fresh copy | identical effect | different |
+
+### Round 5 results (live 2026-11-29, run 20261129-195213-round5-ec-ui, all from the input queue)
+
+| Probe | Result |
+| --- | --- |
+| E1 Ease In via Effect Controls | PASS. Save diff exactly `Ease In` 34.0 -> 50.0; one Undo: empty diff. The panel shows the same setting names the save holds. |
+| Gold a / b / c (Ctrl+Shift+D, Ctrl+D, Ctrl+A + Shift+D) | PASS, each equal to its menu-route golden; each Undo restored the base. |
+| Gold d (E1 on a second fresh copy) | PASS, identical diff to E1. |
+
+The idle gate held: every step re-checked user idle >= 300 s, and the agent's own clicks and keys did
+not reset it. Not done: a CutDeck command for transition settings (it would locate the transition and
+the row by pixels; `cutdeck/ocr.py` is not in this checkout), so these are probes, not replayable goldens.
+Next round faster: build `premiere_set_transition_setting` on the Premiere UI route with the row found
+by label, and give the replay an `input` case for it.
+
+## Round 6 (command): `set_transition_setting`, a CutDeck command for a transition's own settings
+
+Written before running: on a fresh copy with a Cross Dissolve on V1 5-6 s, `set_transition_setting`
+V1 / 5.5 s / "Ease In" / 50 must give a save diff of exactly Ease In 34 -> 50, Undo empty, and replay
+as an input case. Wrong if the click lands on anything but the transition, or the value lands elsewhere.
+
+Results (live 2026-11-29, run 20261129-203123-round6-transition-setting):
+- First tries stopped before typing, as designed: twice "selecting the clip changed nothing" (the
+  transition hides the clip next to the playhead: the row is now read across the timeline's width),
+  once "the click did not select a transition": Window > Timelines had focused another open copy's
+  `fixture simple`. Fix: `cdv.py close-fixture-copies`, run by every `fixture-copy` (13 copies closed).
+- Then PASS: Ease In 34 -> 50 in 4.4-4.6 s, one-value save diff, Undo empty; golden recorded.
+- Full live replay `--all`: first 8/10 (Add Edit cut only the still-selected V1 clip; bisected to the
+  Label Green case's leftover selection), then, with the selection cleared before Add Edit, 10/10 PASS
+  twice, 62-63 s each. View state (playhead, selection) is ignored in the replay's effect and Undo diffs.
+- Planted break (value 60): CHANGED, `Ease In.value: 50.0 -> 60.0`.
+
+Quick set after a change to a live route: that command's family (3-30 s; the UI case needs the idle
+window). Full set after a Premiere update: `replay --live --all`, about 1 min for 10 commands.
