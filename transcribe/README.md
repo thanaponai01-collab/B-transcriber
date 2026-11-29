@@ -60,8 +60,6 @@ transcribe/
     metrics.py         WER + code-switch boundary error rate
     goldenset/         Frozen audio + ground-truth transcripts
     README.md          Golden set format + boundary labeling rules
-  flywheel/
-    diff.py            Raw ASR vs corrected → correction pairs
 ```
 
 ## Engine bootstrapping

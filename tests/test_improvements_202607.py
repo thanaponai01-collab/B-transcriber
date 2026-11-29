@@ -3,7 +3,6 @@
 Each test pins one fixed defect so it cannot regress silently:
   1. eval harness mirrors the live bias index into its scratch DB
   2. corrections upsert per (job, token) — repeated saves never stack duplicates
-  3. reverting a token deletes its stale correction (store-level primitive)
   5. mai yamok collapses space-separated repeats in one pass
   6. get_last_passing_eval filters by kind and tie-breaks on id
 
@@ -98,19 +97,6 @@ def test_refined_save_keeps_only_latest_text():
     rows = store.get_corrections(conn, job_id)
     assert len(rows) == 1
     assert rows[0].corrected_text == "ราคาปลีก"
-    conn.close()
-
-
-def test_delete_correction_removes_reverted_edit():
-    db = _tmp_db()
-    conn = store.connect(db)
-    media_id = store.create_media(conn, __file__, 1000)
-    job_id = store.create_job(conn, media_id, "faster_whisper", "passthrough", "1.0")
-
-    store.create_correction(conn, job_id=job_id, token_idx=2,
-                            raw_text="a", corrected_text="b", source_engine="a")
-    store.delete_correction(conn, job_id, 2)
-    assert store.get_corrections(conn, job_id) == []
     conn.close()
 
 

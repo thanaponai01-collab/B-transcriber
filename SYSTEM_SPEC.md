@@ -29,14 +29,13 @@ B-transcriber/
 ├── cutdeck/                   # Part B: rough-cut planning + FCP7 XML export
 └── transcribe/                # the package
     ├── service.py             # unified transcription entry point (shared DB, sha256 cache)
-    ├── review.py              # targeted acoustic review & suspicion reasons
+    ├── review.py              # suspicion reasons (review flags)
     ├── contracts.py           # engine contracts & token data structures
     ├── audio/                 # decode, VAD windowing, and span stitching
     ├── cues/                  # cue splitting and layout policies
     ├── db/                    # SQLite persistence (schema.sql + store.py)
     ├── engines/               # ASR adapters (faster_whisper, passthrough, mock)
     ├── eval/                  # metrics (v4), paired regression gate, evaluation harness
-    ├── flywheel/              # diff.py: SubtitleDesk edits → correction rows
     ├── pipeline/              # orchestration (run.py), plan, refine, coverage guard (coverage.py)
     ├── subtitles/             # subtitle formatting and layout
     └── thai/                  # Thai language atoms and lint rules
@@ -62,7 +61,7 @@ Rule: `confidence=None` if the engine gives none — **never faked**.
 ### 2.1 Service & Review — `transcribe/service.py` and `transcribe/review.py`
 
 - **`service.py`** — The single transcription entry point for all frontends (CLI, Rough Cut, helper daemon, MCP). Wraps `pipeline.run.run_file_job`, anchors all callers to the shared database path (`store.resolve_db_path`), provides sha256 transcript caching, passes job glossaries into `EngineInput.bias_terms`, attaches `job_id`, and surfaces `coverage_gaps` and `review_flags` on the returned `Transcript`.
-- **`review.py`** — Targeted acoustic review (`suspicion_reasons(cue) -> list[str]`). Evaluates cues for acoustic and lexical anomalies: short duration (<500 ms), high character density (>25 chars/sec), low recognition confidence (<0.8), unfamiliar Thai fragments outside PyThaiNLP corpus and colloquial atoms, and high compression ratio segments. Produces ranked `review_flags` prioritizing human inspection or targeted re-decode without generating text or inventing word timings.
+- **`review.py`** — Review flags (`suspicion_reasons(cue) -> list[str]`). Evaluates cues for acoustic and lexical anomalies: short duration (<500 ms), high character density (>25 chars/sec), low recognition confidence (<0.8), unfamiliar Thai fragments outside PyThaiNLP corpus and colloquial atoms, and high compression ratio segments. Produces ranked `review_flags` prioritizing human inspection or targeted re-decode without generating text or inventing word timings.
 
 ---
 

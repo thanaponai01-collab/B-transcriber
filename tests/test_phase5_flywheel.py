@@ -66,28 +66,6 @@ def test_two_passing_runs_do_not_compare_against_self(monkeypatch):
     assert r2.passed and r2.baseline is not None   # second run reads run1, not itself
 
 
-# ── 5.3 sub-cue correction diffing ────────────────────────────────────────────
-
-def test_diff_extracts_minimal_span_not_whole_cue():
-    from transcribe.flywheel.diff import diff_corrections
-
-    orig = [{"idx": 0, "text": "วันนี้เราจะพูดถึง ChatGBT กันครับ", "source_engine": "a"}]
-    corr = [{"idx": 0, "text": "วันนี้เราจะพูดถึง ChatGPT กันครับ"}]
-    pairs = diff_corrections(orig, corr)
-    assert len(pairs) == 1
-    assert pairs[0].corrected_span == "ChatGPT"          # the word, not the sentence
-    assert pairs[0].corrected_text.startswith("วันนี้")  # full cue kept for audit
-
-
-def test_short_correction_keeps_full_text_as_span():
-    from transcribe.flywheel.diff import diff_corrections
-    pairs = diff_corrections(
-        [{"idx": 0, "text": "ครับ", "source_engine": "a"}],
-        [{"idx": 0, "text": "คะ"}],
-    )
-    assert pairs[0].corrected_span == "คะ"
-
-
 # ── 5.1 weighted budgeted bias injection ──────────────────────────────────────
 
 def test_build_prompt_ranks_by_weight():
