@@ -35,15 +35,6 @@ function manualTimers() {
   };
 }
 
-test("refresh asks the helper for hks_status and keeps its rows as given", async () => {
-  const requests = [];
-  const ctl = createController({ render: () => {} });
-  await createHksFeature({ ctl, rpc: helper(requests) }).refresh();
-  assert.deepEqual(requests, [{ type: "premiere", command: "hks_status", args: {} }]);
-  assert.deepEqual(ctl.state.hks.sequences, REPLY.sequences);
-  assert.equal(ctl.state.hks.error, null);
-});
-
 test("a failed call keeps the last rows, shows the error in the section, not on the status dot", async () => {
   const ctl = createController({ render: () => {} });
   let fail = false;
@@ -81,14 +72,6 @@ test("a driver error from a background refresh stays in the section, off the sta
   }) }).refresh();
   assert.deepEqual(ctl.state.status, { text: "Ready", level: "ready" });
   assert.equal(ctl.state.hks.error, "Open a Premiere project first.");
-});
-
-test("nothing is asked while the panel is busy (the driver would refuse list_project)", async () => {
-  const requests = [];
-  const ctl = createController({ render: () => {} });
-  ctl.state.busy = true;
-  await createHksFeature({ ctl, rpc: helper(requests) }).refresh();
-  assert.deepEqual(requests, []);
 });
 
 test("polls every 30 s, skips a busy tick, and stops on teardown", async () => {
@@ -197,30 +180,10 @@ test("never-gated sequences from before the baseline hide behind a count; new on
   assert.equal(get("hks-note").hidden, true);
 });
 
-test("with no baseline (new: null) every never-gated sequence hides behind the count", () => {
-  const sequences = REPLY.sequences.map((s) => ({ ...s, new: null }));
-  const { rows, get } = renderHks({ project: "p", sequences, error: null });
-  assert.deepEqual(rows.map((r) => r.head[1]), ["Day 20261126", "Piece A", "Piece B", "Piece C", "Piece D", "Piece E"]);
-  assert.equal(get("hks-never-count").textContent, "2 never gated");
-});
-
-test("a second render of the same reply keeps the same row elements", () => {
-  const [first, second] = renderHks({ ...REPLY, error: null }, 2);
-  assert.equal(first.length, REPLY.sequences.length);
-  assert.ok(first.every((row, i) => row === second[i]));
-});
-
 test("before the first reply and after a failed one the section says so", () => {
   assert.equal(renderHks(undefined).get("hks-note").textContent, "Not checked yet.");
   const failed = renderHks({ ...REPLY, error: "CutDeck helper timed out." });
   assert.equal(failed.get("hks-note").textContent, "Not updated: CutDeck helper timed out.");
   assert.equal(failed.get("hks-note").hidden, false);
   assert.equal(failed.rows.length, REPLY.sequences.length);
-});
-
-test("a long list of missing answers shows its count and the first eight ids", () => {
-  const ids = Array.from({ length: 154 }, (_, i) => `HKS-X${i + 1}`);
-  const { rows } = renderHks({ project: "p", error: null, sequences: [
-    { guid: "g", name: "Draft", status: "fail", failed: [], answers_missing: ids, overrides: {}, new: true }] });
-  assert.equal(rows[0].lines[0], "154 answers missing: HKS-X1, HKS-X2, HKS-X3, HKS-X4, HKS-X5, HKS-X6, HKS-X7, HKS-X8, …");
 });

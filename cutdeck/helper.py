@@ -463,8 +463,8 @@ class Jobs:
             client.push({"event": "job", "job": dict(job)})
 
     async def premiere(self, command, args=None) -> object:
-        """Run one fixed Premiere command: the helper's own (menu, keys, window pixels, Adobe's AI
-        Assistant) here, any other through the panel. The one way in for every client, so every
+        """Run one fixed Premiere command: the helper's own (menu, keys, window pixels) here,
+        any other through the panel. The one way in for every client, so every
         command is logged here (COMMAND_LOG): a save diff minus the log is the user's own edit."""
         args = {} if args is None else args
         spec = COMMANDS.get(command)

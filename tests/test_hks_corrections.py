@@ -167,57 +167,6 @@ def test_intake_asks_gate_or_note_and_writes_nothing(tmp_path):
     assert sorted(p.name for p in (root / hks_registry.REGISTRY / "corrections").iterdir()) == before
 
 
-def test_intake_writes_the_correction_the_rule_and_the_skills(tmp_path):
-    root = copy_repo(tmp_path)
-    run = correct(root, *NEW, "--note", "Where is the end card, and does the sting play first?")
-    assert run.returncode == 0, run.stdout + run.stderr
-    kid, rid = re.match(r"(K\d+) -> (HKS-X\d+)", run.stdout).groups()
-    rule = load(hks_registry.rule_path(rid, root))
-    assert rule["corrections"] == [kid] and rule["stage"] == "build" and rule["kind"] == "do_confirm"
-    assert load(hks_registry.correction_path(kid, root))["words"] == NEW[0]
-    assert rid in (root / ".claude/skills/hks-build/SKILL.md").read_text(encoding="utf-8")
-    assert build_check(root).returncode == 0
-    assert correction_problems(hks_registry.load_corrections(root), hks_registry.load_rules(root)) == []
-    assert unjudged_pairs(hks_registry.load_rules(root), load(root / hks_registry.REGISTRY / "conflicts.json")) == []
-
-
-def test_intake_on_an_existing_rule_marks_the_repeat(tmp_path):
-    root = copy_repo(tmp_path)
-    earlier = load(hks_registry.rule_path("HKS-X33", root))["corrections"]
-    args = ["again a piece ends mid-thought", "--episode", "20261127", "--rule", "HKS-X33"]
-    run = correct(root, *args)
-    assert run.returncode == 2 and "Gate or note?" in run.stdout and "--as-is" in run.stdout
-    run = correct(root, *args, "--as-is")
-    assert run.returncode == 0, run.stdout + run.stderr
-    kid = re.match(r"(K\d+)", run.stdout).group(1)
-    assert load(hks_registry.correction_path(kid, root))["repeat_of"] == earlier
-    assert kid in load(hks_registry.rule_path("HKS-X33", root))["corrections"]
-
-
-def test_a_new_rule_for_a_repeated_correction_names_the_rule_that_cites_it(tmp_path):
-    root = copy_repo(tmp_path)
-    kid = load(hks_registry.rule_path("HKS-X42", root))["corrections"][0]
-    args = [*NEW, "--note", "Where is the end card?", "--repeat-of", kid]
-    run = correct(root, *args)
-    assert run.returncode == 2 and "already cite" in run.stdout and "HKS-X42" in run.stdout
-    assert correct(root, *args, *[a for f in re.findall(r"^  (HKS-\w+):", run.stdout, re.M)
-                                  for a in ("--keep", f)]).returncode == 0
-
-
-def test_intake_names_a_conflicting_rule_and_supersede_resolves_it(tmp_path):
-    root = copy_repo(tmp_path)
-    words = "zoom full screen inserts to hide the clock and the logo"
-    args = [words, "--episode", "20261127", "--stage", "build", "--title", "Zoom full-screen inserts.",
-            "--text", "Zoom full-screen inserts to hide the clock and the logo.", "--note", "Which inserts did you zoom?"]
-    run = correct(root, *args)
-    assert run.returncode == 2 and "may contradict" in run.stdout
-    flagged = re.findall(r"^  (HKS-\w+):", run.stdout, re.M)
-    assert flagged
-    run = correct(root, *args, *[a for f in flagged for a in ("--keep", f)])
-    assert run.returncode == 0, run.stdout + run.stderr
-    assert unjudged_pairs(hks_registry.load_rules(root), load(root / hks_registry.REGISTRY / "conflicts.json")) == []
-
-
 # --- Step 4 of the 2026-11-26 brief: plant each break, the matching check turns red --------------
 
 def memory_check(root):

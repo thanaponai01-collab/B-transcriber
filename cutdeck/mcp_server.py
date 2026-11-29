@@ -44,7 +44,7 @@ def create_server(backend: Backend) -> FastMCP:
         "premiere_apply_cuts(job_id) applies it in live Premiere to a copy of the sequence "
         "(no need to read the cut list first). Every "
         "premiere_* tool goes through the CutDeck helper. Most need the CutDeck panel open "
-        "(check premiere_status); the menu, key, screenshot and assistant tools work "
+        "(check premiere_status); the menu, key and screenshot tools work "
         "without it. "
         "To know what a sequence says and where (a rough cut, a copy, a Short), call "
         "premiere_timeline_transcript, not transcribe on a render: it maps each source file's "

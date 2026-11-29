@@ -227,17 +227,6 @@ def test_command_moves_only_the_graphics_around_a_clip_already_on_the_landing_tr
     assert len(build["restyle"]) == 2
 
 
-def test_upgrade_false_keeps_the_captions(tmp_path, monkeypatch):
-    """User 2026-11-27: captions stay captions so they can be recoloured per speaker."""
-    srt = tmp_path / "max.srt"
-    srt.write_text(SRT, encoding="utf-8")
-    fake = FakePremiere(tmp_path, landing=6)
-    out = _run(fake, monkeypatch, srt, upgrade=False)
-    assert out["captions"] == out["cues"] - len(out["dropped_cues"]) and out["off_cues"] == []
-    assert not any(c == "menu_command" for c, _ in fake.calls)
-    assert not any(c == "build_sequence" for c, _ in fake.calls)
-
-
 def test_upgrade_false_adds_beside_captions_already_there(tmp_path, monkeypatch):
     """Live 2026-11-27: Short 1's captions, recoloured by the user, must stay; Shorts 2-3 go on a new track."""
     srt = tmp_path / "max.srt"

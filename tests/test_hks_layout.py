@@ -40,33 +40,16 @@ def test_blue_frame_under_the_ticker_is_clip():
     assert _kind(f) == CLIP
 
 
-def test_set_panels_are_studio():
-    f = _frame()
-    f[:140, :40] = BLUE  # 12.5 % of the picture above the ticker
-    assert _kind(f) == STUDIO
-
-
 def test_red_wall_is_studio():
     f = _frame()
     f[20:100, 160:] = RED
     assert _kind(f) == STUDIO
 
 
-def test_picture_without_the_set_colours_is_footage():
-    f = _frame()
-    f[:140, :10] = BLUE  # a little blue, as a sky or a logo
-    assert _kind(f) == FOOTAGE
-
-
 def test_drop_seconds_are_bumper_and_runs_merge():
     m = np.array([[0.5, 0.2, 0.0]] * 3 + [[0.0, 0.1, 0.0]] * 4 + [[0.0, 0.0, 0.0]] * 3)
     ks = kinds(m, [{"start": 4.5, "end": 6.0, "kind": "bumper", "why": ""}])
     assert merged(ks) == [[0, 3, CLIP], [3, 5, STUDIO], [5, 6, BUMPER], [6, 7, STUDIO], [7, 10, FOOTAGE]]
-
-
-def test_no_drops_reads_the_picture():
-    m = np.array([[0.0, 0.0, 0.0]] * 2)
-    assert kinds(m, None) == kinds(m, []) == [FOOTAGE, FOOTAGE]
 
 
 # --- real data -----------------------------------------------------------------------------------

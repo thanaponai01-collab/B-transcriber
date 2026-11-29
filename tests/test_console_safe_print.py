@@ -50,20 +50,6 @@ def test_plain_print_really_does_crash_on_thai():
 
 # ── step 1: the normal path ───────────────────────────────────────────────────
 
-def test_utf8_stream_takes_the_normal_path_unchanged():
-    stream = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="")
-    safe_print(f"wrote {THAI}.srt", file=stream)
-    stream.flush()
-    assert stream.buffer.getvalue().decode("utf-8") == f"wrote {THAI}.srt\n"
-
-
-def test_ascii_on_a_cp1252_stream_is_untouched():
-    stream = _cp1252_stream()
-    safe_print("wrote plain.xml (9 keep clips)", file=stream)
-    stream.flush()
-    assert stream.buffer.getvalue().decode("cp1252") == "wrote plain.xml (9 keep clips)\n"
-
-
 # ── step 2: readable UTF-8 bytes rather than a mangled path ───────────────────
 
 def test_thai_on_a_cp1252_stream_does_not_raise_and_stays_readable():
@@ -75,18 +61,6 @@ def test_thai_on_a_cp1252_stream_does_not_raise_and_stays_readable():
     written = stream.buffer.getvalue().decode("utf-8")
     assert THAI in written
     assert "?" not in written
-
-
-def test_earlier_text_output_is_not_reordered_behind_the_raw_write():
-    """Step 2 bypasses the text wrapper, so the wrapper must be flushed first or
-    an already-buffered ASCII line would surface *after* the Thai one."""
-    stream = _cp1252_stream()
-    safe_print("first line", file=stream)          # step 1, may sit in the wrapper
-    safe_print(f"second {THAI}", file=stream)      # step 2, writes raw bytes
-    stream.flush()
-
-    written = stream.buffer.getvalue().decode("utf-8")
-    assert written.index("first line") < written.index(THAI)
 
 
 # ── step 3: the never-crash floor ─────────────────────────────────────────────

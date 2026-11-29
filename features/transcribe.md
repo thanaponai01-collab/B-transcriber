@@ -13,22 +13,15 @@
 - trace: `transcribe` @ transcribe/service.py > `run_file_job` @ transcribe/pipeline/run.py
 - verify: Reconcile and pipeline; proven by tests/test_service.py
 
-## Transcribe and review
-- what: Transcribe a file and open the web editor on the result.
-- cli: `python transcribe_file.py <audio> [--no-editor] [--review-passages] [--layout-profile]`
-- trace: `transcribe.pipeline.run` @ transcribe_file.py; starts editor on 127.0.0.1:8000
+## Transcribe and export
+- what: Transcribe a file and export its subtitles.
+- cli: `python transcribe_file.py <audio> [--layout-profile]`
+- trace: `transcribe.pipeline.run` > `scripts/export_job.py` @ transcribe_file.py
 - verify: Audio ingest; proven by --help
-
-## Web editor
-- what: Load finished job in browser, play audio, edit token text, save corrections, export SRT/VTT.
-- routes: `/`, `/jobs`, `/jobs/{job_id}`, `/audio`, `/save`, `/export/srt`, `/export/vtt` @ transcribe/editor/server.py
-- ui: `#btn-load`, `#btn-save`, `#btn-srt`, `#btn-vtt` @ transcribe/editor/static/index.html
-- trace: `saveCorrections` > `/save` > `create_correction` @ transcribe/db/store.py
-- verify: Correction flywheel and finetune; TestClient GET / and /jobs return 200
 
 ## Export a job to SRT/VTT
 - what: Write a job's tokens (with corrections applied) to SRT or VTT next to the media.
-- cli: `python scripts/export_job.py <job_id> --fps N [--vtt]` @ scripts/export_job.py (`--fps` required: cues snap to that sequence's frames; the editor's SRT button needs its fps field too)
+- cli: `python scripts/export_job.py <job_id> --fps N [--vtt]` @ scripts/export_job.py (`--fps` required: cues snap to that sequence's frames)
 - trace: `main` > `write_subtitles` @ transcribe/subtitles/__init__.py
 - verify: Reconcile and pipeline; covered by tests/test_export_job_layout.py
 
@@ -38,25 +31,10 @@
 - trace: `run_harness` @ transcribe/eval/harness.py > `gate` @ transcribe/eval/gate.py
 - verify: Eval harness and gate; writes eval_run rows
 
-## Review report
-- what: Render self-contained HTML review of a pipeline report with export button.
-- click: `#export` @ transcribe/review_report.py
-- trace: `render_review` @ transcribe/review_report.py; verify: Eval harness and gate
-
-## Compare and recheck subtitles
-- what: Score exported SRT vs hand-corrected reference, or re-transcribe chosen windows.
-- cli: `python -m tools.compare_subtitles <ref> <cand>`, `python -m tools.recheck_subtitles`
-- verify: Cue segmentation and subtitles; proven by --help
-
-## Engine benchmarks and probes
-- what: Time engine A, probe engine B candidates, survey dependencies.
-- cli: `tools.bench_transcribe`, `tools.probe_engine_b`, `tools.engine_sharpener`
-- verify: Engines; proven by --help
-
-## Build gold & fine-tune sets
-- what: Freeze hand-corrected evaluation data or collect audio slices for fine-tuning.
-- cli: `tools.make_gold` (draft, from-srt, freeze); `tools.make_finetune_set` (from-srt, from-corrections, stats)
-- verify: Eval harness and gate / Correction flywheel; proven by --help
+## Build the gold set
+- what: Freeze hand-corrected evaluation data.
+- cli: `tools.make_gold` (draft, from-srt, freeze)
+- verify: Eval harness and gate; proven by --help
 
 ## SRT round trip in Premiere
 - what: Write frame-rate stress SRTs, then read the placed captions back from Premiere and compare frame by frame.
