@@ -1,6 +1,3 @@
-import importlib.util
-from pathlib import Path
-
 import numpy as np
 
 from transcribe.audio import levels as lv
@@ -58,18 +55,6 @@ def test_a_gain_changes_no_decision_inside_the_clamp():
 def test_quiet_runs():
     assert lv.quiet_runs(_envelope(), 300, HYST) == [(0.33, 2.0)]
     assert lv.quiet_runs(_envelope(), 200, HYST) == [(0.0, 0.2), (0.33, 2.0)]
-
-
-def test_sweep_scores_planted_points():
-    spec = importlib.util.spec_from_file_location("sweep", Path(__file__).parent.parent / "tools" / "sweep_level_rule.py")
-    sweep = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(sweep)
-    # edges at 0.19 s (quiet 10 ms before the word) and 0.25 s (mid-word); mid-words at 0.25 s and 0.65 s (room tone)
-    c = sweep.counts(_envelope(), [0.19, 0.25], [0.25, 0.65], HYST, 40)
-    assert c[:4] == (1, 2, 1, 2)
-    assert sweep.j_score(c) == 0.0
-    # every window within 20 ms: 0.19 s touches the word, so only the room-tone mid-word is quiet
-    assert sweep.counts(_envelope(), [0.19, 0.25], [0.25, 0.65], HYST, 20, "all")[:4] == (0, 2, 1, 2)
 
 
 def test_quiet_runs_finds_long_quiet_stretches_only():

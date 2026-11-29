@@ -65,9 +65,6 @@ python -c "from transcribe.db.store import init_db; init_db()"
 # Run the pipeline on a file
 python -m transcribe.pipeline.run path/to/audio.wav --config transcribe/config.yaml
 
-# Start the web editor
-uvicorn transcribe.editor.server:app --host 127.0.0.1 --port 8000
-
 # Run the eval harness (piped Windows stdout is cp1252; Thai file names crash it without utf-8)
 PYTHONIOENCODING=utf-8 python -m transcribe.eval.harness --config transcribe/config.yaml
 
@@ -92,7 +89,6 @@ audio → ingest.py        denoise + VAD → chunks
       → normalize.py     script-boundary spacing + Thai cleanup
       → align_force.py   final timestamps → token table + SRT/VTT
       → word_align.py    Thai CTC re-times word + cue starts, and ends before a pause (Engine A unloaded first)
-      → editor/          human corrections → diff.py → correction table → biasindex.py
 ```
 
 Boundaries that must hold:
@@ -106,8 +102,8 @@ Boundaries that must hold:
   torch or CTranslate2. If a new adapter needs something another adapter has, lift it
   into one of these.
 - **The reconciler selects, never generates.** Every output token's text must exist in
-  its slot's candidate set (an assertion enforces it). Agreeing tokens never reach the
-  LLM tiebreak, which is off anyway (see Current engines).
+  its slot's candidate set (an assertion enforces it). Disagreements go to
+  `_script_fallback`.
 - **VRAM (RTX 3070, 8 GB):** load → run → `unload()` → `del` →
   `torch.cuda.empty_cache()`, one engine at a time. Never load two models at once.
 
@@ -120,8 +116,6 @@ Boundaries that must hold:
   harness. Per-engine settings live under `config["engines"][<name>]`, so a model or
   compute change is a YAML edit.
 - `token.speaker_id` is nullable and reserved for v2 diarization. Don't remove it.
-- Corrections carry `source_engine` so the flywheel can down-weight ones from
-  swapped-out engines (`stale_engine_weight: 0.2`).
 - The normalization exception lexicon (brands, mixed-script names, COVID-19…) is
   `normalization.exception_lexicon` in `config.yaml`.
 - Jobs are resumable: `job.job_phase` (`ingested → engine_a_done → engine_b_done →
@@ -139,17 +133,16 @@ There is no `.venv`. Every run uses PATH **Python 3.13.4** (torch 2.6.0+cu124, C
 |---|---|
 | `faster_whisper` (Engine A) | **Active.** `biodatlab/whisper-th-medium-combined` as CTranslate2 (`models/whisper-th-medium-ct2`, convert per `requirements.txt`), whole-file, batched. `typhoon-whisper-turbo` tried and reverted (worse `cer_thai`). |
 | `passthrough` (Engine B) | **Active**: single-engine setup, so no agreement signal. |
-| `whisper_thai` | Fallback: same checkpoint via HF `transformers`; slow. |
-| `whisper_multi` | Candidate (`whisper-large-v3`), Thai-capable; not activated. |
-| `qwen3_asr` | Built, **not activated**: transliterates English loanwords into Thai script (model quality, not a reconciler bug). |
+| `whisper_thai` | **Removed**: same checkpoint via HF `transformers`, slower than `faster_whisper`. Code removed (git history keeps it). |
+| `whisper_multi` | **Removed**: `whisper-large-v3` regressed `cer_thai`. Code removed (git history keeps it). |
+| `qwen3_asr` | **Removed**: transliterates English loanwords into Thai script. Code removed (git history keeps it). |
 | `typhoon_rt` | **Rejected**: worse `cer_thai` and `wer_latin`. Code removed (git history keeps it). Don't retry without new evidence. |
 | `funasr` | **Retired**: SenseVoiceSmall has no Thai. Code removed (git history keeps it). Don't re-probe without a different model. |
 | `mock` | Canned tokens, no GPU; used by all pipeline tests. |
 
-**LLM reconciler tiebreak** (`transcribe/pipeline/llm_reconcile.py`, local Ollama
-`qwen2.5:3b-instruct`): wired, bias-fixed and tested, but **off**
-(`reconciler.llm_enabled: false`) because it made `cer_thai` worse. Don't revisit its
-wiring or prompt framing. Still open: a larger model or a richer prompt.
+**LLM reconciler tiebreak** (local Ollama `qwen2.5:3b-instruct`): **removed**, it made
+`cer_thai` worse. Code removed (git history keeps it). Still open: a larger model or a
+richer prompt.
 
 ## Eval and the regression gate
 
@@ -178,7 +171,6 @@ Full rules: `transcribe/eval/README.md` and `STYLE_GUIDE.md`.
 - **Offline project reads**: `cutdeck/prproj_reader.py` reads a saved `.prproj`.
 - **HKS pipeline**: the `cutdeck/hks_*.py` modules build โหนกระแส episodes. The plan and
   its steps are in `projects/hks/build-plan.md`.
-- **SubtitleDesk** (`subtitle_desk/`): quote editor on the shared helper; see its README.
 
 ## Agent workflow
 

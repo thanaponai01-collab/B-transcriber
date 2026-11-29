@@ -4,7 +4,6 @@ Each test pins one fixed defect so it cannot regress silently:
   1. eval harness mirrors the live bias index into its scratch DB
   2. corrections upsert per (job, token) — repeated saves never stack duplicates
   3. reverting a token deletes its stale correction (store-level primitive)
-  4. empty corrected text is never promoted as a bias term
   5. mai yamok collapses space-separated repeats in one pass
   6. get_last_passing_eval filters by kind and tie-breaks on id
 
@@ -82,11 +81,6 @@ def test_repeated_saves_do_not_stack_duplicate_corrections():
 
     rows = store.get_corrections(conn, job_id)
     assert len(rows) == 1, "re-saving must replace, not stack"
-
-    counts = store.get_correction_counts(conn)
-    assert counts == [("ChatGPT", "a", 1)], (
-        "flywheel occurrence count must not be inflated by re-saves"
-    )
     conn.close()
 
 
@@ -117,31 +111,6 @@ def test_delete_correction_removes_reverted_edit():
                             raw_text="a", corrected_text="b", source_engine="a")
     store.delete_correction(conn, job_id, 2)
     assert store.get_corrections(conn, job_id) == []
-    conn.close()
-
-
-# ── 4. empty terms never promoted ─────────────────────────────────────────────
-
-def test_empty_correction_text_is_not_promoted_to_bias_term():
-    from transcribe.flywheel import biasindex
-
-    db = _tmp_db()
-    conn = store.connect(db)
-    media_id = store.create_media(conn, __file__, 1000)
-    # Deleting a hallucinated cue on three different jobs → corrected_text "".
-    for i in range(3):
-        job_id = store.create_job(conn, media_id, "faster_whisper", "passthrough", "1.0")
-        store.create_correction(
-            conn, job_id=job_id, token_idx=0,
-            raw_text="ขอบคุณครับ ขอบคุณครับ", corrected_text="",
-            source_engine="a", corrected_span="",
-        )
-
-    terms = biasindex.update_bias_index(
-        conn, active_engines=["faster_whisper"], run_regression_gate=False,
-    )
-    assert "" not in terms
-    assert all(t.strip() for t in terms)
     conn.close()
 
 
