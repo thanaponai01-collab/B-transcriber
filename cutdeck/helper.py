@@ -45,6 +45,10 @@ CALLER = contextvars.ContextVar("caller", default=None)
 # The call id of the helper command running, so each call it makes is logged with its `parent`
 # (tools/helper_log.py splits a composite's time into its children by this).
 PARENT = contextvars.ContextVar("parent", default=None)
+# The panel polls hks_status every 30 s (no caller, args {}): 40% of the log's calls, nearly all
+# answering the same. A poll's lines (its panel calls too) are held here and written only when its
+# answer differs from the last poll's, or it failed (user's choice, 2026-11-29).
+POLL_LINES = contextvars.ContextVar("poll_lines", default=None)
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_MESSAGE = 1 << 24  # 16 MiB: the MCP client's limit too; a JSON sequence read can pass 64 KB
@@ -213,6 +217,7 @@ class Jobs:
         self.stop = asyncio.Event()  # set once a `restart` reply has been sent
         self.watchers: dict[str, set[Client]] = {}
         self.driver: Client | None = None
+        self._last_poll: str | None = None  # the last logged hks_status poll answer, as JSON
         self.driver_commands: list[str] = []
         self.driver_lost_at: str | None = None  # local time the last panel disconnected
         self.calls: dict[str, tuple[Client, asyncio.Future]] = {}
@@ -469,6 +474,9 @@ class Jobs:
         args = {} if args is None else args
         spec = COMMANDS.get(command)
         call = uuid.uuid4().hex
+        poll = (command == "hks_status" and CALLER.get() is None and PARENT.get() is None
+                and isinstance(args, dict) and not args.get("mark_baseline"))
+        held = POLL_LINES.set([]) if poll else None
         self._log_command({"call": call, "event": "start", "command": command, "caller": CALLER.get(),
                            "parent": PARENT.get(), "hint": spec.hint if spec else None, "args": args})
         try:
@@ -487,19 +495,42 @@ class Jobs:
                     PARENT.reset(token)
         except BaseException as e:
             self._log_command_end({"call": call, "event": "end", "ok": False, "error": f"{type(e).__name__}: {e}"})
+            if held is not None:
+                self._last_poll = None
+                self._write_held(held)
             raise
         # A read changes nothing, so its result can't explain a diff; only its size is kept.
         outcome = ({"result_bytes": len(json.dumps(result, default=str))} if spec.hint == "read"
                    else {"result": result})
         self._log_command_end({"call": call, "event": "end", "ok": True, **outcome})
+        if held is not None:
+            answer = json.dumps(result, sort_keys=True, default=str)
+            changed, self._last_poll = answer != self._last_poll, answer
+            self._write_held(held, changed)
         return result
+
+    def _write_held(self, held: contextvars.Token, write: bool = True) -> None:
+        lines = POLL_LINES.get()
+        POLL_LINES.reset(held)
+        for line, start in lines if write else ():
+            try:
+                self._write_line(line, start)
+            except OSError as e:
+                print(f"command log: {e}", flush=True)
 
     def _log_command(self, record: dict) -> None:
         line = json.dumps({"time": datetime.now().astimezone().isoformat(timespec="milliseconds"), **record},
                           ensure_ascii=False, default=str)
+        start = record.get("event") == "start"
+        if (held := POLL_LINES.get()) is not None:
+            held.append((line, start))
+        else:
+            self._write_line(line, start)
+
+    def _write_line(self, line: str, start: bool) -> None:
         log = self.directory / COMMAND_LOG
         try:  # rotate before a start, never between a call's start and end
-            if record.get("event") == "start" and log.stat().st_size > COMMAND_LOG_MAX:  # save_diff may read .1
+            if start and log.stat().st_size > COMMAND_LOG_MAX:  # save_diff may read .1
                 os.replace(log, log.with_name(log.name + ".1"))
         except OSError:
             pass  # no log yet, or a reader holds it: rotate on a later line
