@@ -123,18 +123,18 @@ test("ATTACK [probes]: concurrent burst of 5 probe calls drops secondary calls w
   }
 });
 
-test("ATTACK [probes]: syncmoves probe logReplacer correctly handles BigInt without throwing", async () => {
+test("ATTACK [probes]: nativecut probe logReplacer correctly handles BigInt without throwing", async () => {
   const ctl = createController({ render: () => {} });
-  const syncmovesEntry = PROBES.find((p) => p.id === "syncmoves");
-  const origRun = syncmovesEntry.run;
-  const origFormat = syncmovesEntry.format;
+  const nativecutEntry = PROBES.find((p) => p.id === "nativecut");
+  const origRun = nativecutEntry.run;
+  const origFormat = nativecutEntry.format;
 
-  syncmovesEntry.run = async () => ({
+  nativecutEntry.run = async () => ({
     startTicks: 254016000000n,
     duration: 1234567890123456789n,
     nested: { mark: 100n },
   });
-  syncmovesEntry.format = () => "SyncMoves OK";
+  nativecutEntry.format = () => "NativeCut OK";
 
   const loggedMessages = [];
   const origLog = console.log;
@@ -142,19 +142,19 @@ test("ATTACK [probes]: syncmoves probe logReplacer correctly handles BigInt with
 
   try {
     const probes = createProbesFeature({ ppro: {}, ctl });
-    await probes.onProbe("syncmoves");
+    await probes.onProbe("nativecut");
 
     assert.equal(ctl.state.status.level, "ready");
-    assert.equal(ctl.state.status.text, "SyncMoves OK");
+    assert.equal(ctl.state.status.text, "NativeCut OK");
 
-    const jsonLog = loggedMessages.find((m) => m[0] === "CutDeck sync moves probe");
-    assert.ok(jsonLog, "expected sync moves json log");
+    const jsonLog = loggedMessages.find((m) => m[0] === "CutDeck native cut probe");
+    assert.ok(jsonLog, "expected native cut json log");
     assert.match(jsonLog[1], /"startTicks": "254016000000"/);
     assert.match(jsonLog[1], /"duration": "1234567890123456789"/);
   } finally {
     console.log = origLog;
-    syncmovesEntry.run = origRun;
-    syncmovesEntry.format = origFormat;
+    nativecutEntry.run = origRun;
+    nativecutEntry.format = origFormat;
   }
 });
 
