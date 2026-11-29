@@ -1,0 +1,98 @@
+{
+ "command": "cutdeck:set_transition",
+ "family": "effect-controls",
+ "drive": {
+  "command": "set_transition",
+  "args": {
+   "sequence": "fixture simple",
+   "clips": [
+    "V1@0"
+   ],
+   "transition": "AE.ADBE Cross Dissolve New",
+   "duration_ticks": "127008000000"
+  }
+ },
+ "setup": [
+  {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "transition": "AE.ADBE Cross Dissolve New"
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "track",
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": null,
+   "end": null,
+   "fields": [
+    "transitions"
+   ],
+   "before": {
+    "transitions": [
+     {
+      "name": "Cross Dissolve (Legacy)",
+      "match_name": "AE.ADBE Cross Dissolve New",
+      "start": 5.0,
+      "end": 6.0,
+      "cut_at": 1.0,
+      "outgoing": true,
+      "incoming": false,
+      "params": {
+       "Input": {
+        "value": 4294967293.0
+       }
+      }
+     }
+    ]
+   },
+   "after": {
+    "transitions": [
+     {
+      "name": "Cross Dissolve (Legacy)",
+      "match_name": "AE.ADBE Cross Dissolve New",
+      "start": 5.5,
+      "end": 6.0,
+      "cut_at": 0.5,
+      "outgoing": true,
+      "incoming": false,
+      "params": {
+       "Input": {
+        "value": 4294967293.0
+       }
+      }
+     }
+    ]
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "seconds": 0.009,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-29T18:01:16",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-transition-duration\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-transition-duration\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-transition-duration\\undo.prproj",
+  "sha256": {
+   "before": "1b8acc0ec4d78f04955aa1025cfdccf3e19a9711536d00952f2ad354d151a320",
+   "after": "7d72d248fe04a79bdbf8c5f91c12a54b0c6085ef60045ff07bb1cb96ce52bf85",
+   "undo": "6c25754eaaf7bd9b1faf67be2382fa93583b206c5aa0346c8a3ad5de65c30b53"
+  },
+  "bytes": {
+   "before": 19656,
+   "after": 19655,
+   "undo": 19656
+  }
+ }
+}

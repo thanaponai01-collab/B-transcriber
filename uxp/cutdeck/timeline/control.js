@@ -641,8 +641,11 @@ async function setParam(ppro, { sequence: name = null, clip, component, param: p
 
 /* add_transition: a video transition (match name from list_effects) on each clip's start or end.
    single_sided: AddTransitionOptions.setForceSingleSided (reference/adobe/api/premierepro.txt) keeps it
-   on this clip when another clip touches that edge. */
-async function addTransition(ppro, { sequence: name = null, clips, transition, duration_ticks: duration = null, at_start: atStart = false, single_sided: singleSided = false, alignment = null }) {
+   on this clip when another clip touches that edge.
+   set_transition (replace): the transition already at that edge is removed first, in the same
+   transaction, by VideoClipTrackItem.createRemoveVideoTransitionAction (premierepro.txt:737) with
+   VideoTransition.TRANSITIONPOSITION_START / _END (premierepro.txt:785-786). */
+async function addTransition(ppro, { sequence: name = null, clips, transition, duration_ticks: duration = null, at_start: atStart = false, single_sided: singleSided = false, alignment = null }, replace = false) {
   const { project, sequence } = await projectAndSequenceNamed(ppro, name);
   const staged = [];
   for (const id of clips) {
@@ -650,8 +653,12 @@ async function addTransition(ppro, { sequence: name = null, clips, transition, d
     if (f.kind !== "video") throw new Error(`${id}: transitions go on video clips only.`);
     staged.push({ f, transition: await ppro.TransitionFactory.createVideoTransition(transition) });
   }
-  runTransaction(project, `CutDeck: add ${transition}`, (compound) => {
+  runTransaction(project, `CutDeck: ${replace ? "set" : "add"} ${transition}`, (compound) => {
     for (const s of staged) {
+      if (replace) {
+        const at = atStart ? ppro.VideoTransition.TRANSITIONPOSITION_START : ppro.VideoTransition.TRANSITIONPOSITION_END;
+        if (!compound.addAction(s.f.item.createRemoveVideoTransitionAction(at))) throw new Error(`addAction(remove transition on ${s.f.id}) returned false`);
+      }
       const options = new ppro.AddTransitionOptions();
       options.setApplyToStart(!!atStart);
       if (singleSided) options.setForceSingleSided(true);
@@ -758,6 +765,7 @@ function controlHandlers(ppro) {
     list_effects: () => listEffects(ppro),
     add_effect: (args) => addEffect(ppro, args),
     add_transition: (args) => addTransition(ppro, args),
+    set_transition: (args) => addTransition(ppro, args, true),
     set_param: (args) => setParam(ppro, args),
     remove_markers: (args) => removeMarkers(ppro, args),
     import_files: (args) => importFiles(ppro, args),

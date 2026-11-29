@@ -802,6 +802,16 @@ CONTROL_COMMANDS: dict[str, Command] = {
         transition alignment number (setTransitionAlignment).
         """,
         (("clips", list[str]), ("transition", str), ("duration_ticks", str | None, None), ("at_start", bool, False), ("single_sided", bool, False), ("alignment", int | None, None), ("sequence", str | None, None))),
+    "set_transition": Command(
+        120, _add_transition_arguments, "write",
+        """
+        Change the video transition already at the end (default) or start of video clips, as
+        Effect Controls does: it is replaced in one undo step by the transition you name with the
+        duration_ticks, single_sided and alignment you give (the same options as
+        premiere_add_transition). The transition's own settings go back to their defaults. Read
+        what is there first from a saved project (prproj_reader transitions: start, end, cut_at).
+        """,
+        (("clips", list[str]), ("transition", str), ("duration_ticks", str | None, None), ("at_start", bool, False), ("single_sided", bool, False), ("alignment", int | None, None), ("sequence", str | None, None))),
     "remove_markers": Command(
         60, _remove_markers_arguments, "write",
         """

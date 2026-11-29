@@ -125,5 +125,36 @@
     "focus": null
    }
   }
+ },
+ {
+  "id": "effect-controls-set-transition-duration",
+  "family": "effect-controls",
+  "command": "cutdeck:set_transition",
+  "sequence": "fixture simple",
+  "why": "in-place transition change: remove + add in one transaction (premierepro.txt:735,737)",
+  "setup": [
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.ADBE Cross Dissolve New"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "transition": "AE.ADBE Cross Dissolve New",
+    "duration_ticks": "127008000000"
+   }
+  }
  }
 ]
