@@ -24,8 +24,8 @@ B-transcriber/
 ├── transcriber.db             # SQLite store (schema in transcribe/db/schema.sql)
 ├── models/whisper-th-medium-ct2/   # CT2-converted Engine A checkpoint (local, untracked)
 ├── tests/                     # 184 tests, MockEngine-based (no GPU needed)
-├── tools/                     # make_gold.py, bench_transcribe.py, dev utilities
-├── scripts/                   # learn_from_srt.py, export_job.py, preflight.py
+├── tools/                     # make_gold.py, HKS registry tools, Adobe API checks
+├── scripts/                   # export_job.py, start_cutdeck_mcp.py, timeline_listen/
 ├── cutdeck/                   # Part B: rough-cut planning + FCP7 XML export
 └── transcribe/                # the package
     ├── service.py             # unified transcription entry point (shared DB, sha256 cache)
@@ -233,7 +233,7 @@ CLI: `python -m transcribe.eval.harness --config transcribe/config.yaml --db tra
 ```
 web-editor edits ─[diff.py]────────→ CorrectionPair[] (idx-matched; corrected_span =
                                      minimal changed word/phrase, not the whole cue)
-final NLE .srt  ─[align_srt.py]───→ (scripts/learn_from_srt.py CLI) connected-components
+final NLE .srt  ─[align_srt.py]───→ connected-components
                                      time-overlap grouping — survives Premiere re-cut/
                                      re-time/merge/split — → correction rows
                         → correction table

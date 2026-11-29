@@ -43,20 +43,15 @@
 - click: `#export` @ transcribe/review_report.py
 - trace: `render_review` @ transcribe/review_report.py; verify: Eval harness and gate
 
-## Compare and recheck subtitles
-- what: Score exported SRT vs hand-corrected reference, or re-transcribe chosen windows.
-- cli: `python -m tools.compare_subtitles <ref> <cand>`, `python -m tools.recheck_subtitles`
+## Recheck subtitles
+- what: Re-transcribe chosen windows of a saved job and render a review report.
+- cli: `python -m tools.recheck_subtitles`
 - verify: Cue segmentation and subtitles; proven by --help
 
-## Engine benchmarks and probes
-- what: Time engine A, probe engine B candidates, survey dependencies.
-- cli: `tools.bench_transcribe`, `tools.probe_engine_b`, `tools.engine_sharpener`
-- verify: Engines; proven by --help
-
-## Build gold & fine-tune sets
-- what: Freeze hand-corrected evaluation data or collect audio slices for fine-tuning.
-- cli: `tools.make_gold` (draft, from-srt, freeze); `tools.make_finetune_set` (from-srt, from-corrections, stats)
-- verify: Eval harness and gate / Correction flywheel; proven by --help
+## Build the gold set
+- what: Freeze hand-corrected evaluation data.
+- cli: `tools.make_gold` (draft, from-srt, freeze)
+- verify: Eval harness and gate; proven by --help
 
 ## SRT round trip in Premiere
 - what: Write frame-rate stress SRTs, then read the placed captions back from Premiere and compare frame by frame.
