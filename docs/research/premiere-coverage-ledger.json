@@ -429,6 +429,28 @@
    "command": "cutdeck:set_transition_setting",
    "family": "effect-controls-ui"
   },
+  "effect-controls-ui-transition-start.json": {
+   "preconditions": [
+    "open_sequence",
+    "add_transition"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 0
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 7.115,
+    "route": "set_transition_setting"
+   },
+   "golden": "effect-controls-ui-transition-start.json",
+   "command": "cutdeck:set_transition_setting",
+   "family": "effect-controls-ui-groups"
+  },
   "effect-controls-ui-transition-type.json": {
    "preconditions": [
     "open_sequence",

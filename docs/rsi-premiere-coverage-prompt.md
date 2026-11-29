@@ -31,12 +31,13 @@ Done. Don't redo these.
 
 - The replay gives an erroring case the verdict ERROR, undoes it and goes on (round 11, PR #236).
 
+- Rows in closed Effect Controls groups (round 12, PR #237): the command opens the group.
+
 Open, in order.
-1. Rows hidden in collapsed Effect Controls groups.
-2. Effects whose values `set_param` cannot reach (inventory in `premiere-values-effects.json`).
-3. `premiere_dialog`, and the helper-side fake for the menu, key and UI routes. Until that fake
+1. Effects whose values `set_param` cannot reach (inventory in `premiere-values-effects.json`).
+2. `premiere_dialog`, and the helper-side fake for the menu, key and UI routes. Until that fake
    exists, the offline tier covers UXP routes only.
-4. The user's choice, still open: whether to install the Control Surface plugin.
+3. The user's choice, still open: whether to install the Control Surface plugin.
 
 ## Goal
 

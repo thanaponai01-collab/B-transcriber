@@ -56,4 +56,5 @@ updated: 2026-11-30
 - 2026-11-30 (round 8): audio transition Alignment, Fade Shape, Fade Value set in place (goldens). Duration: no read-back (Windows OCR drops dd:dd:dd:dd timecodes; Ctrl+C in the field copies nothing).
 - 2026-11-30 (round 9, user ask): single-sided add_transition gives each touching clip its own transitions, both ends, either order.
 - 2026-11-30 (round 10): Duration read back from Premiere's own timecode glyphs (templates from add_transition durations, 7/7 held-out); set in place for video and audio transitions. Retry the template build after a Premiere update or display scale change.
-- Next: replay verdicts on command errors; rows hidden in collapsed groups.
+- 2026-11-30 (rounds 11-12): the replay gives errors a verdict and goes on; closed Effect Controls groups open by their `>` twirl (view state). Number read-back needs two agreeing strip reads at x2/x3/x4, because Windows OCR misreads single scales.
+- Next: effect values set_param cannot reach.

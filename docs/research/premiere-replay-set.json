@@ -1054,5 +1054,42 @@
     "value": "00:00:00:10"
    }
   }
+ },
+ {
+  "id": "effect-controls-ui-transition-start",
+  "family": "effect-controls-ui-groups",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 12 (2026-11-30): Start sits in the closed 'Transition Timing' group; the command opens it (view state, the save does not change)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.AE_Impact_Dissolve"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "V1",
+    "at_ticks": "1397088000000",
+    "setting": "Start",
+    "value": 20
+   }
+  }
  }
 ]
