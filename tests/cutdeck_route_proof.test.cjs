@@ -55,7 +55,7 @@ test("a proof row that is not LIVE, has no Premiere version, or names other rout
     const facts = path.join(dir, "facts.md");
     const text = fs.readFileSync(path.join(root, "docs", "PREMIERE_FACTS.md"), "utf8")
       .replace(/^\| `set_speed` \| [^|]+\| LIVE \|/m, "| `set_speed` | premiere_ui, menu, uxp | OPEN |")
-      .replace(/^(\| `nest_clips` \| [^|]+\| LIVE \|) 27\.0\.0 \|/m, "$1 unknown |")
+      .replace(/^(\| `edit_text` \| [^|]+\| LIVE \|) 27\.0\.0 \|/m, "$1 unknown |")
       .replace(/^\| `menu_command` \| menu, keys, uxp \|/m, "| `menu_command` | menu |")
       .replace(/^(\| `paste_from` \|) uxp, menu \|/m, "$1 menu, uxp |") // order alone is not a difference
       .replace(/^(\| `screenshot` \|.*)$/m, "$1\n$1");
@@ -64,7 +64,7 @@ test("a proof row that is not LIVE, has no Premiere version, or names other rout
     assert.deepEqual(r.problems, [
       "screenshot: more than one row",
       "set_speed: status 'OPEN', not LIVE",
-      "nest_clips: no Premiere version ('unknown')",
+      "edit_text: no Premiere version ('unknown')",
       "menu_command: row says routes menu, command declares menu, keys, uxp",
     ]);
   } finally {

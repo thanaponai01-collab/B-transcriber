@@ -63,8 +63,8 @@ cdv.py doctor
 
 Read-only. Checks, in order: Premiere running, helper answering, panel connected as the driver,
 panel offering every panel command (else it runs older code: `launch --reload-panel`), a
-sequence readable, the current selection (a non-empty selection means transform commands WILL
-edit those clips), the helper started after the newest `cutdeck/**/*.py` change (else
+sequence readable, the current selection (a non-empty selection is what `inspect_selection`
+reads), the helper started after the newest `cutdeck/**/*.py` change (else
 `launch --restart-helper`), and that UXP Developer Tool loads this checkout's `uxp/cutdeck`.
 Run it first, and again whenever anything looks off.
 

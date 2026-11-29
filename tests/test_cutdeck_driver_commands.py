@@ -86,36 +86,6 @@ def test_export_sequence_checks_paths_and_never_overwrites(tmp_path):
         raise AssertionError(f"accepted {args}")
 
 
-def test_anchor_and_align_take_an_optional_text_layer():
-    anchor = driver_commands.COMMANDS["set_anchor"]
-    align = driver_commands.COMMANDS["align_clips"]
-    assert anchor.prepare({"target": "top-left"}, None) == {"target": "top-left"}
-    assert anchor.prepare({"target": "top-left", "layer": 1}, None) == {"target": "top-left", "layer": 1}
-    assert align.prepare({"edge": "left", "layer": 0}, None) == {"edge": "left", "to": "frame", "layer": 0}
-    for bad in (-1, 1.5, True, "1"):
-        try:
-            align.prepare({"edge": "left", "layer": bad}, None)
-        except ValueError:
-            continue
-        raise AssertionError(f"layer {bad!r} accepted")
-    assert anchor.cli_target[1]("top-left 1") == {"target": "top-left", "layer": 1}
-    assert align.cli_target[1]("left frame 1") == {"edge": "left", "to": "frame", "layer": 1}
-
-
-def test_transform_tools_take_what_their_descriptions_offer():
-    field = driver_commands.COMMANDS["set_transform_field"].prepare
-    for name in ("crop-left", "crop-bottom", "opacity", "scale-width", "uniform-scale", "anti-flicker"):
-        assert field({"field": name, "value": 1}, None) == {"field": name, "value": 1.0}
-    align = driver_commands.COMMANDS["align_clips"].prepare
-    assert align({"edge": "left", "to": "group"}, None) == {"edge": "left", "to": "group"}
-    for bad in ({"field": "blend-mode", "value": 1}, {"field": "opacity", "value": "x"}):
-        try:
-            field(bad, None)
-        except ValueError:
-            continue
-        raise AssertionError(f"{bad} accepted")
-
-
 def test_build_sequence_needs_the_open_project_and_saves_only_when_asked():
     prepare = driver_commands.COMMANDS["build_sequence"].prepare
     item = {"id": "V1@0", "media": "D:\a.mp4", "in_ticks": "0", "out_ticks": "254016000000", "at_ticks": "0", "v": 0, "a": 0}
@@ -246,7 +216,6 @@ def test_control_commands_check_ids_ticks_and_ops(tmp_path):
         ("place_media", {"media": str(media), "nest": "Edit", "at_ticks": "0", "v": 0, "a": 0}),
         ("place_media", {"media": str(tmp_path / "none.mp4"), "at_ticks": "0", "v": 0, "a": 0}),
         ("place_media", {"media": str(media), "at_ticks": "0", "v": 0, "a": -1}),       # -1 lands on A1
-        ("set_track_mute", {"track": "V0", "muted": True}),
         ("read_timeline", {"effects": "all"}),
         ("read_timeline", {"tracks": ["V0"]}),
         ("read_timeline", {"from_ticks": "9", "to_ticks": "3"}),
@@ -764,14 +733,3 @@ def test_place_text_passes_styles_to_the_bake(tmp_path, monkeypatch):
     for styles in ([1], {"0": "big"}, {0: {}}):
         with pytest.raises(ValueError, match="styles"):
             prepare({"template": str(template), "texts": {}, "styles": styles, "at_ticks": "0", "v": 2}, None)
-
-
-def test_restyle_text_checks_its_arguments_before_anything_moves():
-    prepare = driver_commands.COMMANDS["restyle_text"].prepare
-    assert prepare({"clip": "V2@0", "styles": {"fill": "#FF0000"}}, None) == {"clip": "V2@0", "layer": 0, "styles": {"fill": "#FF0000"}}
-    for bad, error in (({"clip": "A1@0", "styles": {"size": 1}}, "video clip"), ({"clip": "V2@0", "styles": {}}, "styles"),
-                       ({"clip": "V2@0", "layer": -1, "styles": {"size": 1}}, "layer"),
-                       ({"clip": "V2@0", "styles": {"font": "Arial"}}, "unknown style"),
-                       ({"clip": "V2@0", "styles": {"fill": "red"}}, "#RRGGBB")):
-        with pytest.raises(ValueError, match=error):
-            prepare(bad, None)

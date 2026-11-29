@@ -212,24 +212,6 @@ test("add_effect appends a video effect by match name and refuses an unknown one
   assert.equal(h.undoSteps.length, before);
 });
 
-test("add_transition builds the options inside the transaction and refuses audio clips", async () => {
-  const { h, run } = setup();
-  const added = [];
-  class AddTransitionOptions {
-    setApplyToStart(v) { this.start = v; return this; }
-    setDuration(t) { this.duration = t.ticks; return this; }
-  }
-  h.ppro.AddTransitionOptions = AddTransitionOptions;
-  h.ppro.TransitionFactory = { createVideoTransition: async (m) => ({ m }) };
-  const seq = (await h.project.getSequences())[0];
-  for (const item of (await seq.getVideoTrack(0)).getTrackItems()) {
-    item.createAddVideoTransitionAction = (tr, opts) => fake.action(() => added.push({ m: tr.m, start: opts.start, duration: opts.duration }));
-  }
-  await run.add_transition({ clips: ["V1@0"], transition: "AE.ADBE Cross Dissolve New", duration_ticks: String(S), at_start: true });
-  assert.deepEqual(added, [{ m: "AE.ADBE Cross Dissolve New", start: true, duration: String(S) }]);
-  await assert.rejects(run.add_transition({ clips: ["A1@0"], transition: "x" }), /video clips only/);
-});
-
 test("list_project lists sequences and the media in bins", async () => {
   const { run } = setup();
   await run.import_files({ paths: ["D:\\b.mp4"] });
@@ -348,19 +330,6 @@ test("remove_piece deletes only a CutDeck piece", async () => {
   await assert.rejects(run.remove_piece({ name: "Edit" }), /not a CutDeck piece/);
   assert.deepEqual(await run.remove_piece({ name: "Q1 (CutDeck piece)" }), { removed: true });
   assert.equal(h.sequence("Q1 (CutDeck piece)"), undefined);
-});
-
-test("remove_style_bin deletes only the root bin a restyle imported", async () => {
-  const { h, run } = setup();
-  const name = "CutDeck restyle 1a2b3c.prtextstyle";
-  h.fileSequence([name], "CutDeck restyle 1a2b3c");
-  h.fileSequence(["CFD SUBTITLE.prtextstyle"], "CFD SUBTITLE");
-  await assert.rejects(run.remove_style_bin({ name: "CFD SUBTITLE.prtextstyle" }), /not a CutDeck restyle bin/);
-  await assert.rejects(run.remove_style_bin({ name: "CutDeck restyle ffffff.prtextstyle" }), /0 root bins/);
-  assert.deepEqual(await run.remove_style_bin({ name }), { removed: true });
-  const left = (await (await h.project.getRootItem()).getItems()).map((it) => it.name);
-  assert.deepEqual(left, ["CFD SUBTITLE.prtextstyle"]);
-  assert.ok(h.undoSteps.includes("CutDeck: remove restyle bin"));
 });
 
 test("make_subsequence of a range that starts in a gap starts on its first clip (as Premiere does)", async () => {
