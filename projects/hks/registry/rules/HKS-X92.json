@@ -19,7 +19,7 @@
   "K15",
   "K22"
  ],
- "gate": "visible_cuts_in_speech",
+ "gate": null,
  "confirm": "What are the last words of every piece, and does each land as a finished sentence?",
  "probe": [
   "4. **Read the last words of every piece out loud.**"

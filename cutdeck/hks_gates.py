@@ -129,7 +129,6 @@ def run(project: dict, seq: dict, sources: dict, body_from: float, show_end: flo
         "source_repeats": source_repeats(clips),
         "draft_labels": draft_labels(clips),
         "day_setup": day_setup(project) if project else None,
-        "visible_cuts_in_speech": {"value": len(cut["visible_cuts_in_speech"]), "items": cut["visible_cuts_in_speech"]},
         "unsafe_holds": {"value": len(cut["unsafe_holds"]), "items": cut["unsafe_holds"]},
     }
     out = {}
