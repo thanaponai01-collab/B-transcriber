@@ -200,6 +200,14 @@ def normalise(answer, names=()):
     return answer
 
 
+def pixels_sha256(png: Path) -> str:
+    """A PNG's decoded pixels, hashed. Premiere writes fresh XMP ids and times into every frame it
+    exports, so the same frame's file bytes differ run to run (live 2026-11-29); its pixels do not."""
+    from PIL import Image
+    with Image.open(png) as image:
+        return hashlib.sha256(image.convert("RGBA").tobytes()).hexdigest()
+
+
 def fingerprint(answer, names=()) -> str:
     return hashlib.sha256(json.dumps(normalise(answer, names), sort_keys=True, default=str).encode()).hexdigest()[:16]
 
@@ -297,7 +305,8 @@ def run_replay(a) -> int:
                     result, seconds, error = None, None, str(exc)
                 if case.get("frame") and error is None:  # the frame's pixels stand in for its path
                     png = Path(result.pop("path"))
-                    result["png_sha256"] = hashlib.sha256(png.read_bytes()).hexdigest()
+                    result["pixels_sha256"] = pixels_sha256(png)
+                    result.pop("bytes", None)  # the file size moves with Premiere's XMP metadata
                     png.unlink()
                 for command, cleanup in case.get("cleanup", []):
                     call(command, cleanup)

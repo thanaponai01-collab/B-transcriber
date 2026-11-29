@@ -35,4 +35,4 @@ updated: 2026-11-29
 
 ## Retry when
 
-- export_frame batching: only if a batch could export several frames in one Adobe call (none known), or the per-call overhead grows well past 0.006 s. The same tick's PNG hashes differed run to run, so a frame-equality check must decode pixels; not done yet.
+- export_frame batching: only if a batch could export several frames in one Adobe call (none known), or the per-call overhead grows well past 0.006 s. Frame equality: decoded pixels were identical across exports; only the PNG's XMP metadata changes, so the replay hashes pixels (`pixels_sha256`).
