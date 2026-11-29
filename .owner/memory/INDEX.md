@@ -8,4 +8,4 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 ## CutDeck speed
 
-- [open] [Where a command's wait goes](cutdeck-command-speed.md) — ruler + replay baseline; reads are clip fields 40%, media 22%; cut_copy is 87% save
+- [open] [Where a command's wait goes](cutdeck-command-speed.md) — reads concurrent per track (-43%); cut_copy is 87% save

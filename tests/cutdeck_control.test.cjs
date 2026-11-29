@@ -37,7 +37,7 @@ test("read_timeline lists every track and clip with ids the edits accept", async
   assert.equal(t.tracks[0].clips[0].disabled, false);
   // each phase of the read, in seconds, so a slow read shows where its time went
   assert.equal(t.timings.clips, t.tracks.reduce((n, x) => n + x.clips.length, 0));
-  for (const k of ["sequence", "header", "track_items", "clip_times", "clip_fields", "media", "total"]) assert.equal(typeof t.timings[k], "number", k);
+  for (const k of ["sequence", "header", "track_items", "range", "read_clips", "total"]) assert.equal(typeof t.timings[k], "number", k);
 });
 
 test("edit_clips moves, trims, disables and removes in ONE undo step", async () => {
