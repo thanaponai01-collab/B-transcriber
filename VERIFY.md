@@ -3,17 +3,6 @@ include: .drive/preset-selection/VERIFY.md
 
 include: verification/rough-cut.md
 
-Foundation scope (2026-10-11): selected SubtitleDesk backend checks run from the Git
-root E:/Me/5.Claude/Transcriber_v2 using `python` (observed Python 3.13.4).
-The TestClient recipe owns temporary directories; no live launch/readiness/cleanup
-is required. Helper and extractor are fakes; real extraction/ASR remain blind spots.
-Use installed verify-loop/scripts/verify.py with this repo argument and
-`--only "SubtitleDesk quote workspace" --strict` for the selected recipe.
-A filtered strict pass does not update whole-repository status. Selected proof is
-retained in `.verify-evidence/subtitle_desk-foundation/.verify-state.json`; see
-[foundation evidence](verification/foundation.md) for its isolation and limits. Historical baseline
-and rejection descriptions below are retained, not current proof.
-
 Each feature lists the commands that prove it. A check passes when its command exits 0.
 Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-09-28): 1036 pytest passed / 8 skipped, 558 node passed.
 
@@ -217,15 +206,7 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - fail-signal: AssertionError
 - live: `cdv.py call hks_handover '{"sequence":"<guid>","body_from":<s>}'` then `cdv.py call hks_status '{}'` on a copied day project (run 20261126-163421-hks-gates)
 
-## SubtitleDesk quote workspace
-- path: subtitle_desk/
-- oracle: subtitle_desk/README.md, tests/conftest.py
-- test: `python -m pytest tests/test_subtitle_desk.py -q -p no:cacheprovider`
-- fail-signal: AssertionError
-- fail-proof: dropped the range offset from cue times in subtitle_desk/server.py, test_session_reaches_ready_with_cues_shifted_by_range_offset went red, reverted
-
 ## Blind spots
-- SubtitleDesk: the browser page (subtitle_desk/static/app.js) has no automated check, and nothing here transcribes a real range or imports the SRT into live Premiere; the backend runs against a fake helper and extractor.
 - SRT placement in live Premiere is manual: `python -m tools.srt_roundtrip make DIR --fps N`, drag the file onto a test sequence (Subtitle, Source timecode), then `python -m tools.srt_roundtrip check FILE.srt` reads the captions back through the panel's Caption Timing probe.
 - No real run of the pipeline: nothing here transcribes real audio on GPU. `transcribe.pipeline.run` on a real file and `transcribe.eval.harness` on the gold set are manual.
 - CutDeck panel checks run against `tests/fakes/premiere.cjs`, not live Premiere; real-host behaviour is only in docs/PREMIERE_FACTS.md.
