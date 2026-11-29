@@ -55,6 +55,9 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | --- | --- | --- | --- | --- |
 | `effect-controls-add-effect-tint.json` | `cutdeck:add_effect` | - | 1 | restores all |
 | `effect-controls-add-transition-cross-dissolve.json` | `cutdeck:add_transition` | - | 1 | restores all |
+| `transitions-single-sided-both.json` | `cutdeck:add_transition` | open_sequence, select_clips, set_playhead, menu_command, add_transition | 1 | restores all |
+| `transitions-single-sided-head.json` | `cutdeck:add_transition` | open_sequence, select_clips, set_playhead, menu_command | 1 | restores all |
+| `transitions-single-sided-tail.json` | `cutdeck:add_transition` | open_sequence, select_clips, set_playhead, menu_command | 1 | restores all |
 | `effect-controls-set-param-tint-amount.json` | `cutdeck:set_param` | add_effect | 1 | restores all |
 | `effect-controls-set-transition-duration.json` | `cutdeck:set_transition` | add_transition | 1 | restores all |
 | `effect-controls-ui-transition-ease-in.json` | `cutdeck:set_transition_setting` | open_sequence, add_transition | 1 | restores all |

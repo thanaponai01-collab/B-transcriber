@@ -1,0 +1,206 @@
+{
+ "command": "cutdeck:add_transition",
+ "family": "transitions-single-sided",
+ "drive": {
+  "command": "add_transition",
+  "args": {
+   "sequence": "fixture simple",
+   "clips": [
+    "V1@762048000000"
+   ],
+   "transition": "AE.AE_Impact_Dissolve",
+   "at_start": true,
+   "single_sided": true,
+   "alignment": 0
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "762048000000"
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Add Edit",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "track",
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": null,
+   "end": null,
+   "fields": [
+    "transitions"
+   ],
+   "before": {
+    "transitions": null
+   },
+   "after": {
+    "transitions": [
+     {
+      "name": "Cross Dissolve",
+      "match_name": "AE.AE_Impact_Dissolve",
+      "start": 3.0,
+      "end": 4.0,
+      "cut_at": 0.0,
+      "outgoing": false,
+      "incoming": true,
+      "params": {
+       "Error occurred": {
+        "value": false
+       },
+       "Transition Timing": {
+        "value": false
+       },
+       "Start": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "End": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Visual Curve Editor": {
+        "value": false
+       },
+       "Ease In": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Ease Out": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Type": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         3.0
+        ]
+       },
+       "Focus Amount": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Focus Position": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "Invert Focus": {
+        "value": false
+       },
+       "_ Overlay Mode": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         2.0
+        ]
+       },
+       "_ Overlay Info": {
+        "value": false
+       },
+       "_ Applied Version": {
+        "value": 270002.0,
+        "range": [
+         0.0,
+         999999.0
+        ]
+       },
+       "_ Source B Layer": {
+        "value": 4294967293.0
+       },
+       "_ Overlay Enabled": {
+        "value": false
+       },
+       "_ Sequence Width": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Height": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Pixel Ratio": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.tracks[0].transitions: null -> 1"
+ ],
+ "frames": {},
+ "seconds": 0.007,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T01:15:48",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\transitions-single-sided-head\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\transitions-single-sided-head\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\transitions-single-sided-head\\undo.prproj",
+  "sha256": {
+   "before": "024f0b8a171b684b1b3276a705562a04265d82d7ab2e9584f2292f32884d7f3c",
+   "after": "92eda39d66f0ff3f2f9c95953bcb1e16023baeeb91b2c7584475564f7c0870dc",
+   "undo": "12031aec57e8ec3a7e6590d19003b032dbfe22c557d695fb3c1072c82200d2cc"
+  },
+  "bytes": {
+   "before": 19694,
+   "after": 20710,
+   "undo": 19700
+  }
+ }
+}
