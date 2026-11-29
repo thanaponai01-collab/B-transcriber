@@ -378,6 +378,7 @@ async function applyNativeCut(ppro, project, source, cutsJson, resultName) {
     done();
     return out;
   };
+  const callStarted = Date.now();
   const cuts = cutsToTicks(cutsJson, await source.getTimebase());
   const before = await timed("read source", () => readItems(ppro, source, cuts));
   const refusal = planCutApply(before.transitions, cuts).refusal || planCutApply(before.items, cuts).refusal;
@@ -392,24 +393,24 @@ async function applyNativeCut(ppro, project, source, cutsJson, resultName) {
     console.log(`CutDeck rough cut: the project could not be saved first (${e.message})`);
   }
 
-  const created = await cloneSequence(project, source, "CutDeck: copy sequence");
+  const created = await timed("copy sequence", () => cloneSequence(project, source, "CutDeck: copy sequence"));
   if (!created.length) throw new Error("Copying the sequence gave no new sequence; nothing was cut");
   // From here a copy exists, so every failure goes through the catch below.
   const copy = created[0];
   try {
     if (created.length !== 1) throw new Error(`Copying the sequence gave ${created.length} new sequences; nothing was cut`);
     const copyItem = await copy.getProjectItem();
-    runTransaction(project, "CutDeck: name copy", (compound) => {
+    timed("name copy", () => runTransaction(project, "CutDeck: name copy", (compound) => {
       if (!compound.addAction(copyItem.createSetNameAction(resultName))) throw new Error("addAction(rename) returned false");
-    });
+    }));
     // File it under CutDeck > Rough Cuts (FolderItem.createMoveItemAction d.ts:1271, called on the
     // item's current parent as alLibrary does; ProjectItem.getParentBin d.ts:2515). It is opened
     // only once cut (or failed), so Premiere does not redraw it for every edit.
-    const bin = asBinLike(await getOrCreateBin(project, [CUTDECK_BIN_NAME, ROUGH_CUTS_BIN_NAME]));
-    runTransaction(project, "CutDeck: file rough cut", (compound) => {
+    const bin = asBinLike(await timed("file in bin", () => getOrCreateBin(project, [CUTDECK_BIN_NAME, ROUGH_CUTS_BIN_NAME])));
+    timed("file in bin", () => runTransaction(project, "CutDeck: file rough cut", (compound) => {
       const parent = asBinLike(copyItem.getParentBin());
       if (!compound.addAction(parent.createMoveItemAction(copyItem, bin))) throw new Error("addAction(move to bin) returned false");
-    });
+    }));
     const started = Date.now();
     // The copy is a clone of the source, so the source read stands in for it; applyPlan finds
     // each item on the copy by position and throws if one is not there.
@@ -445,6 +446,7 @@ async function applyNativeCut(ppro, project, source, cutsJson, resultName) {
         + "It is left open for inspection; your original sequence is untouched.");
     }
     const splits = plan.edits.filter((e) => e.op === "split").length;
+    timings.total = (Date.now() - callStarted) / 1000; // the rest of total is untimed steps
     console.log(`CutDeck rough cut timings (s): ${JSON.stringify(timings)}`);
     return { cuts: cuts.length, removedTicks: plan.removedTicks, splits, steps, name: resultName, elapsedSeconds, timings, saved };
   } catch (error) {

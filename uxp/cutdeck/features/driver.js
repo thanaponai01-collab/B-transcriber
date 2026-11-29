@@ -94,7 +94,7 @@ function createDriver({ ppro, ctl, queueWaitMs = 30000, teardown = null }) {
     ctl.setStatus("Cutting a copy of your sequence for an outside request…", "busy");
     const r = await applyNativeCut(ppro, project, sequence, cuts, resultName);
     return { cuts: r.cuts, removed_seconds: seconds(r.removedTicks), splits: r.splits, undo_steps: r.steps,
-      name: r.name, elapsed_seconds: r.elapsedSeconds };
+      name: r.name, elapsed_seconds: r.elapsedSeconds, timings: r.timings };
   }
 
   /* cut_copy: copy the sequence named `sequence_name` and cut `cuts` ({ticks_per_frame,
@@ -109,7 +109,7 @@ function createDriver({ ppro, ctl, queueWaitMs = 30000, teardown = null }) {
     ctl.setStatus(`Cutting a copy of "${sequenceName}" for an outside request…`, "busy");
     const r = await applyNativeCut(ppro, project, matches[0], cuts, resultName);
     return { cuts: r.cuts, removed_seconds: seconds(r.removedTicks), splits: r.splits, undo_steps: r.steps,
-      name: r.name, elapsed_seconds: r.elapsedSeconds };
+      name: r.name, elapsed_seconds: r.elapsedSeconds, timings: r.timings };
   }
 
   /* create_sequence: a new empty sequence `name` from the .sqpreset `preset_path` (e.g. a 9:16
