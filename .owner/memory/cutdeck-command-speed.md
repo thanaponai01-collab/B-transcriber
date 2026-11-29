@@ -25,6 +25,7 @@ updated: 2026-11-29
 
 | Date | Tried | Result | Verdict | Evidence |
 |---|---|---|---|---|
+| 2026-11-29 | Round 7 ruler: would one call for many export_frames save time? replay `--frames` (5 frames on the small sequence) vs set_playhead on the same sequence | export_frame 0.18-0.25 s per frame (median ~0.19); set_playhead (same round trip and lookup) 0.006 s: batching saves at most ~3% | failed (not worth building) | `output/perf-bench/r7-frames.jsonl`; rerun with the pixel check `r7-frames-pixels.jsonl`: every frame equal across 5 runs, export_frame 0.16-0.19 s median, set_playhead 0.006 s; `branch:perf/r7-frame-bench` |
 | 2026-11-29 | Round 6: replace the fixed 0.4 s sleep after Window > Timelines with a check that focus left the main window and sat on a panel window 30 ms (cap 0.4 s) | menu_small 0.522 (0.51-0.54 without the first call) -> 0.167 (0.15-0.18) s, 7 runs alternated; right timeline deselected 6/6 | worked | `output/perf-bench/r6-settle.jsonl`, `r6-final.jsonl`; `branch:perf/r6-menu-focus-check` |
 | 2026-11-29 | Round 5 ruler: replay `--menu` case (Edit > Deselect All, timeline focus, small sequence) | menu_small 0.53 s median (0.52-1.18); 0.4 s of it is a fixed sleep after Window > Timelines in `keys.run_focused` | worked | `output/perf-bench/r5-menu.jsonl`; `branch:perf/r5-menu-case` |
 | 2026-11-29 | Round 4: clip-id lookup for select_clips. A: one id at a time, whole track's start times at once; B: ids grouped per track, one concurrent read per track | serial 0.435 (0.41-0.45), A 0.391, B 0.110 (0.10-0.12) s, 5 runs alternated; same 20 clips selected, same refusal for a missing id. Pass line written after the prototype run (process slip) | worked (B kept) | `output/perf-bench/r4-finders.jsonl`, `r4-final.jsonl`; `branch:perf/r4-find-clip` |
@@ -34,4 +35,4 @@ updated: 2026-11-29
 
 ## Retry when
 
-- (no failures yet)
+- export_frame batching: only if a batch could export several frames in one Adobe call (none known), or the per-call overhead grows well past 0.006 s. Frame equality: decoded pixels were identical across exports; only the PNG's XMP metadata changes, so the replay hashes pixels (`pixels_sha256`).
