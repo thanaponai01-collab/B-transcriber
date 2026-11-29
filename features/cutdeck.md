@@ -66,11 +66,10 @@
 - click: `#transformprobe` @ uxp/cutdeck/index.html
 - click: `#keyframeprobe` @ uxp/cutdeck/index.html
 - click: `#alcreateprobe` @ uxp/cutdeck/index.html
-- click: `#syncmovesprobe` @ uxp/cutdeck/index.html
 - click: `#nativecutprobe` @ uxp/cutdeck/index.html
 - click: `#captiontimingprobe` @ uxp/cutdeck/index.html (also `python -m cutdeck.premiere_cli run_probe captiontiming`; read by tools/srt_roundtrip.py)
 - trace: `bindTabs` @ uxp/cutdeck/core/panel.js > `onTab` @ uxp/cutdeck/main.js
-- note: `alcreate`, `syncmoves` and `nativecut` probes edit the project (they say so in their tooltips); the others are read-only
+- note: `alcreate` and `nativecut` probes edit the project (they say so in their tooltips); the others are read-only
 - verify: CutDeck panel (UXP)
 - status: tested: tab switching, per-tab views, busy dot, remembered tab and the Probes fold are covered by tests/cutdeck_one_panel.test.cjs (2026-10-26); not yet run in Premiere
 
@@ -136,7 +135,7 @@
 - status: live-proven 2026-11-22: a reordered 3-piece Short built from its items read back with 0 cuts in sound
 
 ## General Premiere control (MCP)
-- what: Hand-level control of Premiere for agents. `premiere_read_timeline`, `premiere_list_project`, `premiere_open_sequence`, `premiere_set_playhead`, `premiere_set_in_out`, `premiere_select_clips`, `premiere_edit_clips` (move, trim, enable/disable, rename, remove, in one undo step), `premiere_place_media` (overwrite, insert, nest), `premiere_list_effects`, `premiere_add_effect`, `premiere_set_param` (any effect parameter or keyframe), `premiere_add_transition`, `premiere_set_track_mute`, `premiere_remove_markers`, `premiere_import_files`, `premiere_save_project` and `premiere_export_frame` (a PNG of a frame). Plus `premiere_screenshot`, a PNG of the whole Premiere window (no panel needed). Clips are addressed by id `V<n>@<start_ticks>`. Every route, and what UXP cannot reach (razor, link, targeting, undo): docs/PREMIERE_CONTROL_MAP.md.
+- what: Hand-level control of Premiere for agents. `premiere_read_timeline`, `premiere_list_project`, `premiere_open_sequence`, `premiere_set_playhead`, `premiere_set_in_out`, `premiere_select_clips`, `premiere_edit_clips` (move, trim, enable/disable, rename, remove, in one undo step), `premiere_place_media` (overwrite, insert, nest), `premiere_list_effects`, `premiere_add_effect`, `premiere_set_param` (any effect parameter or keyframe), `premiere_remove_markers`, `premiere_import_files`, `premiere_save_project` and `premiere_export_frame` (a PNG of a frame). Plus `premiere_screenshot`, a PNG of the whole Premiere window (no panel needed). Clips are addressed by id `V<n>@<start_ticks>`. Every route, and what UXP cannot reach (razor, link, targeting, undo): docs/PREMIERE_CONTROL_MAP.md.
 - trace: `premiere_edit_clips` (built from cutdeck/driver_commands.py) @ cutdeck/mcp_server.py > `premiere` @ cutdeck/ai_backend.py > `premiere` @ cutdeck/helper.py > `handle` @ uxp/cutdeck/features/driver.js > `editClips` @ uxp/cutdeck/timeline/control.js
 - trace: `premiere_screenshot` @ cutdeck/mcp_server.py > `premiere` @ cutdeck/helper.py > `capture` @ cutdeck/screenshot.py
 - needs: helper running and the CutDeck panel open (reloaded, so it has timeline/control.js); `premiere_screenshot` needs the helper and Premiere not minimised, not the panel
@@ -151,15 +150,8 @@
 - verify: CutDeck helper
 - status: live-proven 2026-11-21 on 27.0.0 through the MCP tools: razor via menu and via keys, Undo/Redo via menu, Link/Unlink, ripple delete via Shift+Delete, End via the Program Monitor, File > Exit refused. Ctrl+Z and a Ctrl+Alt binding did nothing as keys (use the menu). Re-run 2026-11-21 after moving into the helper: menu_command (Window > Timelines, Edit > Undo) and key_command (End via the Program Monitor) worked from the helper process.
 
-## Ask Premiere's AI Assistant (MCP)
-- what: `premiere_assistant_ask(prompt, timeout_s)` types a prompt into Adobe's own AI Assistant (beta) chat panel through Windows UI Automation, waits for the reply and returns `{done, text, credits, buttons}`. Windows only. Each prompt spends the user's Adobe credits.
-- trace: `premiere_assistant_ask` @ cutdeck/mcp_server.py > `premiere` @ cutdeck/helper.py > `ask` @ cutdeck/assistant.py > `_panel` @ cutdeck/assistant.py
-- needs: Premiere running with the AI Assistant panel already open (its toolbar button can't be reached), and the helper running. Not the CutDeck panel.
-- verify: CutDeck helper
-- status: run live 2026-11-17 on Premiere 27.0.0.88 through the MCP tool: two read-only questions answered in 10-18 s. Moved into the helper 2026-11-21 and not re-run there (each prompt costs credits). Not tried: a prompt that edits, the Permission mode approval flow, Thai text, Premiere Beta.
-
 ## Live Premiere CLI
-- what: Send one live command (status, read_sequence, apply_cuts, add_markers, run_probe, inspect_selection, transform/anchor/align/distribute) to the panel through the helper.
+- what: Send one live command (status, read_sequence, apply_cuts, add_markers, run_probe, inspect_selection) to the panel through the helper.
 - cli: `python -m cutdeck.premiere_cli <command>` @ cutdeck/premiere_cli.py :: --port
 - cli: `python -m cutdeck.live_check` @ cutdeck/live_check.py :: main
 - trace: `main` @ cutdeck/premiere_cli.py > `premiere` @ cutdeck/ai_backend.py > `_ask` @ cutdeck/ai_backend.py

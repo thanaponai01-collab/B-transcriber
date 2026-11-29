@@ -99,9 +99,8 @@ async function findUncuttable(ppro, seq, inTicks, outTicks) {
      3. clone the filler onto every cut edge that falls inside a clip — an overwrite splits the
         clip under it, so the kept pieces are the original clip, effects and all,
      4. remove everything now lying inside a cut (the fillers too),
-     5. move every survivor left by what was removed before it.
-   `ripple: true` (the ripple probe only, unproven live) removes with ripple instead and skips 5. */
-async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) => fn(), { ripple = false } = {}) {
+     5. move every survivor left by what was removed before it. */
+async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) => fn()) {
   const tick = (n) => ppro.TickTime.createWithTicks(n.toString());
   const editor = () => ppro.SequenceEditor.getEditor(copy);
   // Actions must be CREATED inside the transaction callback — built outside it, Premiere throws
@@ -274,13 +273,12 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
       for (const kind of ["video", "audio"]) {
         const these = doomed.filter((c) => c.kind === kind);
         if (!these.length) continue;
-        if (!addRemoveItemsAction(ppro, compound, ed, these.map((c) => c.item), ripple, kind === "video" ? MT.VIDEO : MT.AUDIO)) throw new Error(`addAction(remove ${kind}) returned false`);
+        if (!addRemoveItemsAction(ppro, compound, ed, these.map((c) => c.item), false, kind === "video" ? MT.VIDEO : MT.AUDIO)) throw new Error(`addAction(remove ${kind}) returned false`);
       }
     }));
     doomed.length = 0;
     doomed = null;
   }
-  if (ripple) return steps;
 
   // 5. close the gaps, left to right so nothing lands on a piece not yet moved away.
   seq = await read({ end: false, inPoint: false });
@@ -464,4 +462,4 @@ async function applyNativeCut(ppro, project, source, cutsJson, resultName) {
   }
 }
 
-module.exports = { applyNativeCut, applyPlan, readItems, findUncuttable };
+module.exports = { applyNativeCut, findUncuttable };

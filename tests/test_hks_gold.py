@@ -76,57 +76,12 @@ def test_a_frame_hold_still_over_a_cut_covers_it():
     assert yt.covers == [SourceRange("CutDeck_Hold_3.png", 0, 10, 15, 25)]
 
 
-def test_a_held_frame_of_the_footage_is_a_still_and_covers_its_cut():
-    # Premiere's Frame Hold on a footage clip: one frozen frame, even at the audio's own sync.
-    a1 = [clip(0, 20, 100), clip(20, 40, 150), clip(40, 60, 200)]
-    v2 = [{**clip(15, 40, 145), "frame_hold": 145.0}]
-    yt = gold(*outputs(show([list(a1), v2], a1))).yt
-    assert yt.cuts == [Cut(20, 30, True), Cut(40, 30, True)]
-    assert yt.covers == [SourceRange(FOOT, 145, 145, 15, 40)]
-
-
-def test_a_full_hd_file_at_default_scale_frames_like_a_720p_file_at_150():
-    # 20261112: file (1) is 1280x720 at 150 %, the others 1920x1080 with Motion left out.
-    a1 = [clip(0, 20, 100), clip(20, 40, 0, "Show (2).mp4")]
-    v1 = [clip(0, 20, 100), clip(20, 40, 0, "Show (2).mp4", scale=None, width=1920)]
-    yt = gold(*outputs(show([v1], a1)), footage=[FOOT, "Show (2).mp4"]).yt
-    assert yt.cuts == [Cut(20, None, False)]
-
-
-def test_continuous_source_and_a_muted_censor_are_not_cuts():
-    a1 = [clip(0, 20, 100), clip(20, 30, 120),                  # split, source continues
-          clip(30, 30.24, 130, disabled=True), clip(30.24, 50, 130.24)]  # bleep, same sync
-    v1 = [clip(0, 50, 100)]
-    yt = gold(*outputs(show([v1], a1))).yt
-    assert yt.cuts == []
-    assert sum(k.tl_end - k.tl_start for k in yt.keeps) == pytest.approx(49.76)
-
-
 def test_min_jump_frames_ignores_short_jumps():
     a1 = [clip(0, 20, 100), clip(20, 40, 120.12), clip(40, 60, 200)]
     v1 = [clip(0, 20, 100), clip(20, 40, 120.12), clip(40, 60, 200)]
     sequences = outputs(show([v1], a1))
     assert [c.tl for c in gold(*sequences).yt.cuts] == [20, 40]
     assert [c.tl for c in gold(*sequences, min_jump_frames=4).yt.cuts] == [40]
-
-
-def test_jump_across_media_has_no_size_and_slow_motion_tail_is_a_cover():
-    # A day split into several footage files (20261112), then a slowed-down last shot.
-    a1 = [clip(0, 20, 100), clip(20, 40, 0, "Show (2).mp4")]
-    v1 = [clip(0, 20, 100), clip(20, 40, 0, "Show (2).mp4"), clip(40, 42.84, 500, src_out=500.36)]
-    yt = gold(*outputs(show([v1], a1, end=50)), footage=[FOOT, "show (2).MP4"]).yt
-    assert [c.jump for c in yt.cuts] == [None]
-    assert [k.media for k in yt.keeps] == [FOOT, "Show (2).mp4"]
-    assert yt.covers == [SourceRange(FOOT, 500, 500.36, 40, 42.84)]
-
-
-def test_body_starts_after_the_hook():
-    a1 = [clip(0, 5, 900), clip(5, 10, 950), clip(10, 30, 100), clip(30, 50, 300)]
-    yt = gold(*outputs(show([a1], a1))).yt
-    keeps, cuts = body(yt)
-    assert [k.tl_start for k in keeps] == [10, 30]
-    assert [c.tl for c in cuts] == [30]
-    assert [c.tl for c in yt.cuts] == [5, 10, 30]
 
 
 def test_missing_hook_missing_and_conflicting_sequences_are_problems():

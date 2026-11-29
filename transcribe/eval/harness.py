@@ -149,6 +149,7 @@ def run_harness(
     experiment: bool = False,
     establish_baseline: bool = False,
     robustness: bool = False,
+    dump_dir: Path | None = None,
 ) -> HarnessResult | None:
     """
     Run the golden set through the pipeline and compute aggregate metrics.
@@ -254,6 +255,12 @@ def run_harness(
                     total_audio_s += _audio_duration_s(audio_path)
             else:
                 total_audio_s += _audio_duration_s(audio_path)
+            if dump_dir is not None:
+                dump_dir.mkdir(parents=True, exist_ok=True)
+                (dump_dir / f"{audio_path.stem}.json").write_text(
+                    json.dumps({"tokens": [{k: t.get(k) for k in ("text", "start_ms", "end_ms", "script")}
+                                           for t in hyp_tokens]}, ensure_ascii=False, indent=1),
+                    encoding="utf-8")
             m = compute_metrics(ref_tokens, hyp_tokens, config=config, boundary_tol_ms=tol)
             if _cue_excluded(gold_path, config):
                 m = dataclasses.replace(m, ref_cues=0, hyp_cues=0, matched_cues=0, cue_boundary_error_rate=0.0)
@@ -425,6 +432,9 @@ if __name__ == "__main__":
     parser.add_argument("--config", default="config.yaml")
     parser.add_argument("--db", default=None,
                         help="Eval database; default is store.path from config.yaml")
+    parser.add_argument("--dump-hyp", default=None, metavar="DIR",
+                        help="Write each clip's output cues to DIR/<clip>.json "
+                             "(for `python -m transcribe.eval.errors`)")
     parser.add_argument("--engine-b", help="Override engine_b for a one-command A/B "
                         "comparison, e.g. --engine-b faster_whisper (4.2)")
     parser.add_argument("--self-ensemble", action="store_true",
@@ -486,7 +496,8 @@ if __name__ == "__main__":
         print("[harness] experiment run - result will not become the regression baseline")
     import sys
     result = run_harness(cfg, Path(args.db) if args.db else store.resolve_db_path(cfg), experiment=experiment,
-                         establish_baseline=args.establish_baseline, robustness=args.robustness)
+                         establish_baseline=args.establish_baseline, robustness=args.robustness,
+                         dump_dir=Path(args.dump_hyp) if args.dump_hyp else None)
     if result is not None and result.status == "unresolved":
         sys.exit(2)
     if result is None or not result.passed:

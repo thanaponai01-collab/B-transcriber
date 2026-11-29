@@ -41,22 +41,6 @@ def test_the_measured_seam_duplicates_are_all_below_the_iou_gate():
         assert _coincident(a, b), f"{a.text!r} not caught by _coincident either"
 
 
-def test_zero_length_pieces_are_deduped_across_a_seam():
-    """IoU is mathematically 0.0 for start == end pieces. This is the case that
-    can never be fixed by tuning iou_threshold."""
-    win2 = ChunkTokens(start_ms=21000, end_ms=46000, tokens=[_t("ก", 43600, 43600)])
-    win3 = ChunkTokens(start_ms=42000, end_ms=46600, tokens=[_t("ก", 43620, 43620)])
-    merged = stitch([win2, win3], seam_window_ms=4000)
-    assert len(merged) == 1, "zero-length seam duplicate survived"
-
-
-def test_short_subword_seam_duplicate_is_deduped():
-    win2 = ChunkTokens(start_ms=21000, end_ms=46000, tokens=[_t("จ", 45880, 45960)])
-    win3 = ChunkTokens(start_ms=42000, end_ms=46600, tokens=[_t("จ", 45920, 46000)])
-    merged = stitch([win2, win3], seam_window_ms=4000)
-    assert [t.text for t in merged] == ["จ"]
-
-
 def test_genuine_repeated_thai_consonant_is_not_collapsed():
     """Thai repeats consonants constantly ('แบบ' = แ+บ+บ, 'รักกับ' = ...ก+ก).
     Real spans from the same clip, at a position covered by two windows — these
@@ -72,17 +56,3 @@ def test_genuine_repeated_thai_consonant_is_not_collapsed():
     b = ChunkTokens(start_ms=21000, end_ms=46000, tokens=[_t("บ", 6800, 6920)])
     assert len([t for t in stitch([a, b], seam_window_ms=4000) if t.text == "บ"]) == 2
 
-
-def test_coincidence_scales_with_token_duration():
-    # Two copies of one long word land far apart in absolute ms but are the same word.
-    assert _coincident(_t("สวัสดี", 1000, 1600), _t("สวัสดี", 1200, 1800))
-    # Two real utterances of a short word, back to back, are not.
-    assert not _coincident(_t("นะ", 1000, 1200), _t("นะ", 1200, 1400))
-
-
-def test_different_text_is_never_merged():
-    """The loosened temporal test must not let unrelated characters collapse."""
-    win2 = ChunkTokens(start_ms=21000, end_ms=46000, tokens=[_t("ก", 43600, 43600)])
-    win3 = ChunkTokens(start_ms=42000, end_ms=46600, tokens=[_t("จ", 43610, 43610)])
-    merged = stitch([win2, win3], seam_window_ms=4000)
-    assert sorted(t.text for t in merged) == ["ก", "จ"]

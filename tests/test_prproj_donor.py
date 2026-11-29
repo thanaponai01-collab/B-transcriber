@@ -35,13 +35,6 @@ def test_donor_changes_one_scale_the_name_and_the_guid_only(tmp_path):
     assert OLD_ID not in text and text.count(out["sequence_id"]) == src_text.count(OLD_ID)
 
 
-def test_donor_without_a_param_only_renames(tmp_path):
-    dst = tmp_path / "plain.prproj"
-    write_donor(SRC, dst, sequence="Sequence 04", name="plain")
-    original = _seq(SRC, "Sequence 04")
-    assert {**_seq(dst, "plain"), "name": "Sequence 04", "guid": original["guid"]} == original
-
-
 @pytest.mark.parametrize("kwargs", [
     {"sequence": "nope", "name": "x"},
     {"sequence": "Sequence 04", "name": "x", "track": 2, "clip": 1, "param": "position", "value": 1},

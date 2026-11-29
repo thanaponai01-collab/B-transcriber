@@ -19,6 +19,12 @@ def test_colloquial_particles_do_not_trigger_unfamiliar_thai_fragments():
     assert not unfamiliar, f"Expected no unfamiliar fragments, got: {unfamiliar}"
 
 
+def test_high_confidence_garbled_thai_is_flagged_unfamiliar():
+    cue = {"text": "เราเอาลยูกยัดกลับใส่ท้องไม่ได้ไงคะ", "start_ms": 0, "end_ms": 2500,
+           "confidence": 0.99}
+    assert any("unfamiliar Thai fragments" in r for r in review.suspicion_reasons(cue))
+
+
 def test_multicue_high_compression_segment_does_not_blanket_flag_nonrepetitive_cues():
     """2. A multi-cue segment whose compression_ratio > 2.4 does not blanket-flag
     non-repetitive sibling cues as 'repetitive text'."""

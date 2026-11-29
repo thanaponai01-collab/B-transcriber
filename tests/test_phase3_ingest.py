@@ -83,31 +83,6 @@ def test_rms_gate_leaves_continuously_loud_segment_untouched():
     assert gated == segments
 
 
-def test_estimate_speech_floor_scales_with_recording_loudness():
-    """A fixed dB threshold miscalibrates across recordings with different gain
-    staging. The estimate must track each file's own loudness instead of
-    returning the same number regardless of input level."""
-    sr = 16000
-    rng = np.random.default_rng(0)
-
-    def make(loud_amp, quiet_amp, n_windows=40, window_ms=50):
-        win = int(window_ms * sr / 1000)
-        parts = []
-        for i in range(n_windows):
-            amp = loud_amp if i % 2 == 0 else quiet_amp
-            parts.append((amp * rng.standard_normal(win)).astype(np.float32))
-        return np.concatenate(parts)
-
-    quiet_recording = make(0.02, 0.002)   # e.g. a hot preamp, low overall level
-    loud_recording = make(0.5, 0.05)      # e.g. a close mic, high overall level
-    segments_q = [(0, len(quiet_recording))]
-    segments_l = [(0, len(loud_recording))]
-
-    floor_q = ingest._estimate_speech_floor_db(quiet_recording, sr, segments_q)
-    floor_l = ingest._estimate_speech_floor_db(loud_recording, sr, segments_l)
-    assert floor_q < floor_l, "quieter recording must get a lower (stricter) floor"
-
-
 def test_estimate_speech_floor_falls_back_when_too_little_speech():
     sr = 16000
     audio = np.zeros(100, dtype=np.float32)
@@ -158,28 +133,6 @@ def test_pipeline_decodes_audio_once(monkeypatch):
 
 
 # ── mp4/AV container start-time alignment (sync drift fix) ────────────────────
-
-def test_stream_start_offset_sec_positive_when_audio_starts_after_container():
-    from fractions import Fraction
-    # first frame pts=20992 @ 1/44100 tb ≈ 0.476s, container t=0 → audio starts late.
-    off = ingest._stream_start_offset_sec(20992, Fraction(1, 44100), container_start_us=0)
-    assert abs(off - 0.4760) < 1e-3
-
-
-def test_stream_start_offset_sec_zero_when_aligned():
-    from fractions import Fraction
-    off = ingest._stream_start_offset_sec(0, Fraction(1, 44100), container_start_us=0)
-    assert off == 0.0
-
-
-def test_align_audio_start_pads_leading_silence_for_positive_offset():
-    sr = 16000
-    audio = np.ones(sr, dtype=np.float32)  # 1s of signal
-    aligned = ingest._align_audio_start(audio, sr, offset_sec=0.5)
-    assert len(aligned) == sr + sr // 2
-    assert np.all(aligned[: sr // 2] == 0.0)
-    assert np.all(aligned[sr // 2 :] == 1.0)
-
 
 def test_align_audio_start_trims_for_negative_offset():
     sr = 16000

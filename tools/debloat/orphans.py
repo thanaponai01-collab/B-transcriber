@@ -9,7 +9,7 @@ qualified name left in it. Lines that only ran on import never count. Python tes
 per test function, node tests per test file. A candidate, not a verdict: read each before
 deleting it.
 """
-import ast, collections, json, re, sys
+import ast, collections, json, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path.cwd()
@@ -31,7 +31,20 @@ def py_qualnames(path):
     return names
 
 
+def renames(baseline):
+    """Files git sees as moved since the baseline head: old path -> new path."""
+    head = (baseline / "HEAD").read_text().strip()
+    out = subprocess.run(["git", "diff", "--name-status", "-M", head, "HEAD"], capture_output=True,
+                         text=True, cwd=ROOT).stdout
+    return {old: new for kind, old, new in (l.split("\t") for l in out.splitlines()
+                                            if l.startswith("R"))}
+
+
+RENAMED = {}
+
+
 def alive_py(file, qual, cache={}):
+    file = RENAMED.get(file, file)
     if file not in cache:
         cache[file] = py_qualnames(ROOT / file) if (ROOT / file).exists() else None
     names = cache[file]
@@ -89,6 +102,7 @@ def node(baseline):
 
 def main():
     baseline = Path(sys.argv[1])
+    RENAMED.update(renames(baseline))
     json.dump({"python_tests": python(baseline), "node_test_files": node(baseline)}, sys.stdout, indent=1)
 
 

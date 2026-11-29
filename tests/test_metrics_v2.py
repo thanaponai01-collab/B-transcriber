@@ -31,16 +31,6 @@ def _tmp_db():
 
 # ── intra-cue switch detection ────────────────────────────────────────────────
 
-def test_mixed_cue_yields_switch_points():
-    # One mixed phrase cue containing an embedded English phrase → two switches
-    # (thai→latin, latin→thai), previously invisible at cue granularity.
-    ref = [{"text": "ผมอยากจะ share screen ให้ดู", "script": "mixed",
-            "start_ms": 0, "end_ms": 2600}]
-    m = compute_metrics(ref, ref)
-    assert m.ref_switches == 2
-    assert m.boundary_error_rate == 0.0   # ref vs itself: perfect
-
-
 def test_digits_are_neutral_not_switches():
     # "ก 2 ก" — a digit between Thai words is not a Thai↔Latin switch
     # (STYLE_GUIDE §4: scripts are about pronunciation, digits carry none).
@@ -66,32 +56,7 @@ def test_intra_cue_switch_timestamp_is_interpolated():
     assert compute_metrics(ref, hyp_bad, boundary_tol_ms=300.0).boundary_error_rate > 0.0
 
 
-def test_cross_token_switch_unchanged_from_v1():
-    # Pure-script token streams must behave exactly as before: the switch sits
-    # at the first Latin character of the Latin token, i.e. its start_ms.
-    ref = [
-        {"text": "สวัสดี", "script": "thai", "start_ms": 0, "end_ms": 900},
-        {"text": "Hello", "script": "latin", "start_ms": 1000, "end_ms": 1400},
-    ]
-    m = compute_metrics(ref, ref)
-    assert m.ref_switches == 1
-    assert m.boundary_error_rate == 0.0
-
-
 # ── false-positive switches are penalized (micro-F1) ─────────────────────────
-
-def test_hallucinated_switch_counts_against_hypothesis():
-    # Reference is monolingual Thai (zero switches). A hypothesis that invents
-    # a Latin word creates a hyp switch with nothing to match → BER must be 1,
-    # and the counts must expose it for corpus-level micro aggregation.
-    ref = [{"text": "สวัสดีครับผม", "script": "thai", "start_ms": 0, "end_ms": 1000}]
-    hyp = [{"text": "สวัสดี okay ครับ", "script": "mixed", "start_ms": 0, "end_ms": 1000}]
-    m = compute_metrics(ref, hyp)
-    assert m.ref_switches == 0
-    assert m.hyp_switches == 2
-    assert m.matched_switches == 0
-    assert m.boundary_error_rate == 1.0
-
 
 def test_harness_micro_aggregation_penalizes_fp_on_clean_sample(monkeypatch):
     # Two samples: one with a real (matched) switch, one monolingual where the

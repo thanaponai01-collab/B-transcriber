@@ -36,29 +36,6 @@ def test_decode_fn_called_once_per_window_in_order():
     assert calls == [10, 20, 30]
 
 
-def test_offsets_local_timestamps_to_global():
-    """decode_fn's tokens come back window-LOCAL; decode_windows must offset
-    them by each window's own start_ms before the caller ever sees them."""
-    windows = [
-        AudioWindow(np.zeros(1, dtype=np.float32), 0, 1000),
-        AudioWindow(np.zeros(1, dtype=np.float32), 5000, 6000),
-    ]
-    results = iter([
-        [_tok("hello", 0, 400), _tok("there", 400, 800)],
-        [_tok("world", 100, 500)],
-    ])
-
-    def decode_fn(win_audio):
-        return next(results)
-
-    out = decode_windows(windows, decode_fn, seam_window_ms=200)
-    assert [(t.text, t.start_ms, t.end_ms) for t in out] == [
-        ("hello", 0, 400),
-        ("there", 400, 800),
-        ("world", 5100, 5500),
-    ]
-
-
 def test_overlap_produces_a_seam_duplicate_that_gets_deduped():
     """A policy with overlap_s > 0 routed through decode_windows must dedupe
     — the property that motivated this ticket, now assertable directly
@@ -103,12 +80,3 @@ def test_no_overlap_no_dedupe_needed_both_words_survive():
     out = decode_windows(windows, decode_fn, seam_window_ms=0)
     assert [t.start_ms for t in out] == [800, 1800]
 
-
-def test_single_window_is_a_no_op_pass_through():
-    windows = [AudioWindow(np.zeros(1, dtype=np.float32), 500, 1500)]
-
-    def decode_fn(win_audio):
-        return [_tok("hi", 0, 200)]
-
-    out = decode_windows(windows, decode_fn, seam_window_ms=4000)
-    assert [(t.text, t.start_ms, t.end_ms) for t in out] == [("hi", 500, 700)]

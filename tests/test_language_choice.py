@@ -6,11 +6,6 @@ def _config(**extra):
     return {"engine_a": "mock", "engine_b": "passthrough", **extra}
 
 
-def test_the_plan_decodes_thai_unless_told_otherwise():
-    assert planning.make_plan(_config(), None).language == "th"
-    assert planning.make_plan(_config(language="en"), None).language == "en"
-
-
 def test_a_language_choice_changes_the_cache_identity_and_the_default_does_not():
     base = planning.resume_fingerprint(_config(), [], {})
     assert planning.resume_fingerprint(_config(language="en"), [], {}) != base

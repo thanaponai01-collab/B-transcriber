@@ -13,7 +13,7 @@ Every Premiere command has one way in, the helper, reached three ways: the MCP t
 - `backend` is the Python call scripts use; `cdv.py call` is built on it.
 - `helper-run` commands run in the helper, not the panel. screenshot, list_menu and
   list_key_commands work without the panel; menu_command/key_command with focus timeline,
-  set_speed, nest_clips and edit_text also call panel commands, so they need it.
+  set_speed and edit_text also call panel commands, so they need it.
 
 ## How to get to it (user POV)
 

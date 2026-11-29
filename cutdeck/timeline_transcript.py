@@ -123,7 +123,7 @@ def source_word_list(words: Iterable, cues: Iterable) -> list[SourceWord]:
 
 
 def apply_corrections(words: list[SourceWord], corrected: dict[int, str]) -> list[SourceWord]:
-    """A person's corrected text for a cue (``{cue idx: text}``, web editor)
+    """A person's corrected text for a cue (``{cue idx: text}``, the stored corrections)
     replaces the engine's words of that cue. The corrected text is split into words
     (pythainlp); with as many words as the engine had, each keeps its engine times, else they
     share the cue's span by character count. A cue the engine gave no words is left alone."""

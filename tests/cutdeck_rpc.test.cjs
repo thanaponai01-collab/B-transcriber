@@ -65,14 +65,6 @@ test("a cold-start permission denial is retried, not surfaced", async () => {
   assert.deepEqual(h.retries, [[2, 5], [3, 5]]);
 });
 
-test("a helper that is not listening yet is retried", async () => {
-  const h = harness(["error", "close", "open"]);
-  const pending = h.rpc({ type: "hello" });
-  (await ready(h, 3)).reply({ ok: true });
-  assert.deepEqual(await pending, { ok: true });
-  assert.equal(h.attempts.length, 3);
-});
-
 test("the last failure is reported once the attempts run out", async () => {
   const h = harness(["throw"]);
   await assert.rejects(h.rpc({ type: "hello" }), new RegExp("Permission denied"));
@@ -86,21 +78,6 @@ test("a sent request is never sent twice", async () => {
   await assert.rejects(pending, /Resume last job/);
   assert.equal(h.attempts.length, 1);
   assert.equal(h.attempts[0].sent.length, 1);
-});
-
-test("a helper error reply resolves as a failure without reconnecting", async () => {
-  const h = harness(["open"]);
-  const pending = h.rpc({ type: "start", job_id: "x" });
-  (await ready(h, 1)).reply({ ok: false, message: "CutDeck is already processing a sequence" });
-  await assert.rejects(pending, /already processing/);
-  assert.equal(h.attempts.length, 1);
-});
-
-test("a helper error reply keeps its machine-readable code", async () => {
-  const h = harness(["open"]);
-  const pending = h.rpc({ type: "hello", version: "cutdeck-xml-9" });
-  (await ready(h, 1)).reply({ ok: false, code: "version_mismatch", message: "Panel/helper version mismatch" });
-  await assert.rejects(pending, (error) => error.code === "version_mismatch");
 });
 
 /* Waits until `socket` has sent `n` requests. */
@@ -123,34 +100,6 @@ test("requests reuse one open connection", async () => {
   }
   assert.equal(h.attempts.length, 1);
   assert.equal(socket.closed, false);
-});
-
-test("a connection the helper closes while idle is reopened on the next call", async () => {
-  const h = harness(["open"]);
-  const first = h.rpc({ type: "restart" });
-  const s1 = await ready(h, 1);
-  s1.reply({ ok: true, restarting: true });
-  await first;
-  s1.onclose({});                            // helper exits after the restart reply
-  const second = h.rpc({ type: "hello" });
-  (await ready(h, 2)).reply({ ok: true });
-  assert.deepEqual(await second, { ok: true });
-  assert.equal(h.attempts.length, 2);
-});
-
-test("overlapping calls go out together on one socket and replies find them by id", async () => {
-  const h = harness(["open"]);
-  const a = h.rpc({ type: "frame_bounds" });
-  const b = h.rpc({ type: "status" });
-  const socket = await ready(h, 1);
-  await sentCount(socket, 2);                // b did not wait for a's reply
-  const [idA, idB] = socket.sent.map((raw) => JSON.parse(raw).id);
-  assert.notEqual(idA, idB);
-  socket.push({ ok: true, for: "status", id: idB });   // answered out of order
-  socket.push({ ok: true, for: "frame_bounds", id: idA });
-  assert.deepEqual(await a, { ok: true, for: "frame_bounds" });
-  assert.deepEqual(await b, { ok: true, for: "status" });
-  assert.equal(h.attempts.length, 1);
 });
 
 test("an old helper's reply without an id still answers the oldest call", async () => {
@@ -181,25 +130,6 @@ test("watch follows pushed job events to the finished job", async () => {
   assert.equal(socket.sent.length, 1);        // no status polling
 });
 
-test("watching a job that already finished resolves from the reply", async () => {
-  const h = harness(["open"]);
-  const done = h.rpc.watch("job1");
-  const socket = await ready(h, 1);
-  await sentCount(socket, 1);
-  socket.reply({ ok: true, job_id: "job1", state: "failed", message: "no audio" });
-  assert.equal((await done).message, "no audio");
-});
-
-test("a dropped connection fails a watch instead of hanging", async () => {
-  const h = harness(["open"]);
-  const done = h.rpc.watch("job1");
-  const socket = await ready(h, 1);
-  await sentCount(socket, 1);
-  socket.reply({ ok: true, job_id: "job1", state: "running" });
-  socket.onclose({});
-  await assert.rejects(done, /Resume last job/);
-});
-
 test("a Premiere command from the helper is run by onCall and answered", async () => {
   const socket = fakeSocket();
   const closes = [];
@@ -223,49 +153,6 @@ test("a Premiere command from the helper is run by onCall and answered", async (
   assert.deepEqual(replies.find((r) => r.call === "c2"), { type: "driver_reply", call: "c2", ok: false, message: "CutDeck panel is busy" });
   socket.onclose({});
   assert.deepEqual(closes, [1]);             // the driver hears the drop, to reconnect
-});
-
-test("a connection that runs no commands refuses a call rather than ignoring it", async () => {
-  const h = harness(["open"]);
-  const hello = h.rpc({ type: "hello" });
-  const socket = await ready(h, 1);
-  socket.reply({ ok: true });
-  await hello;
-  socket.push({ call: "c1", command: "read_sequence", args: {} });
-  await sentCount(socket, 2);
-  assert.equal(JSON.parse(socket.sent[1]).ok, false);
-});
-
-test("a failed call still lets the next call through", async () => {
-  const h = harness(["open"]);
-  const a = h.rpc({ type: "prepare" });
-  (await ready(h, 1)).onclose({});
-  await assert.rejects(a, /Resume last job/);
-  const b = h.rpc({ type: "hello" });
-  (await ready(h, 2)).reply({ ok: true });
-  assert.deepEqual(await b, { ok: true });
-});
-
-test("rpc default URL is ws://localhost:7891 and is passed to createSocket", async () => {
-  assert.equal(URL, "ws://localhost:7891");
-
-  let connectedUrl = null;
-  const rpc = createRpc({
-    createSocket: (url) => {
-      connectedUrl = url;
-      const s = fakeSocket();
-      s.send = (raw) => {
-        setTimeout(() => s.onmessage && s.onmessage({ data: JSON.stringify({ ok: true, id: JSON.parse(raw).id }) }), 0);
-      };
-      setTimeout(() => { if (s.onopen) s.onopen({}); }, 0);
-      return s;
-    },
-    attempts: 1,
-  });
-
-  const res = await rpc({ type: "ping" });
-  assert.deepEqual(res, { ok: true });
-  assert.equal(connectedUrl, "ws://localhost:7891");
 });
 
 test("createRpc allows custom url override", async () => {
@@ -320,15 +207,6 @@ test("retired socket probe files and registrations do not exist", () => {
   assert.doesNotMatch(html, /data-probe=["']socket["']/, "index.html must not contain data-probe='socket'");
 });
 
-
-test("close() rejects calls still waiting for a reply instead of leaving them hanging", async () => {
-  const h = harness(["open"]);
-  const pending = h.rpc({ type: "hello" });
-  await ready(h, 1);
-  const outcome = pending.then(() => "resolved", (error) => error.message);
-  h.rpc.close();
-  assert.match(await Promise.race([outcome, new Promise((r) => setTimeout(() => r("hung"), 200))]), /closed/i);
-});
 
 test("close() fails a job watch instead of leaving it hanging", async () => {
   const h = harness(["open"]);

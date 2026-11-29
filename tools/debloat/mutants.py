@@ -9,8 +9,9 @@ records the failing tests as that mutant's killers. Run it in a scratch worktree
 the source files while it runs and restores them after.
 
 `cover` is a greedy set of tests that together kill every killed mutant. A test in
-`not_in_cover` may go only if every source file it covers was mutated here: a test also guards
-the files it covers outside this run.
+`not_in_cover` may go only if every source file it covers was mutated here (it also guards
+what it covers outside this run), and the mutants it killed are rerun after the deletion.
+`kill_nothing` tests stay: these operators miss what they check (strings, errors, order).
 """
 import ast, copy, json, re, subprocess, sys
 from collections import defaultdict
@@ -64,25 +65,29 @@ class Replace(ast.NodeTransformer):
         return mutate(node) if getattr(node, "_mutant", False) else node
 
 
+def node_id(ctx):
+    """tests.test_mod.Class.test_x -> tests/test_mod.py::Class::test_x"""
+    _, mod, *rest = ctx.split(".")
+    return f"tests/{mod}.py::" + "::".join(rest)
+
+
 def run_tests(tests):
-    ids = sorted({re.sub(r"^tests\.(.+)\.(\w+)$", lambda m: f"tests/{m[1].replace('.', '/')}.py::{m[2]}", t)
-                  for t in tests})
+    ids = {node_id(t): t for t in tests}
     try:
         p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rf",
-                            "--no-header", *ids], capture_output=True, text=True, timeout=300,
+                            "--no-header", *sorted(ids)], capture_output=True, text=True, timeout=300,
                            encoding="utf-8", errors="ignore")
     except subprocess.TimeoutExpired:
         return set(tests)  # a hang fails every test that ran it
-    failed = set(re.findall(r"^FAILED (\S+?)(?: - |$)", p.stdout, re.M))
+    failed = {re.sub(r"\[.*$", "", f) for f in re.findall(r"^FAILED (\S+?(?:\[[^\]]*\])?)(?: - |$)", p.stdout, re.M)}  # ids may hold spaces
     if p.returncode not in (0, 1) and not failed:
-        return set(tests)  # collection broke: every test sees it
-    return {t for t in tests if any(f.endswith("::" + t.rsplit(".", 1)[1]) and
-                                    f.startswith("tests/" + t.split(".")[1]) for f in failed)}
+        return None  # the mutant broke collection: it says nothing about any one test
+    return {ids[f] for f in failed if f in ids}
 
 
 def main():
     ctx = json.load(open(sys.argv[1], encoding="utf-8"))["files"]
-    kills, mutants = defaultdict(set), []
+    kills, mutants, all_tests, broke = defaultdict(set), [], set(), []
     for src in sys.argv[2:]:
         rec = ctx.get(src) or ctx.get(src.replace("/", "\\"))
         if not rec:
@@ -92,30 +97,38 @@ def main():
             for line in fn.get("executed_lines", []):
                 covered[qual] |= {c for c in rec["contexts"].get(str(line), []) if c}
         path = Path(src)
-        original = path.read_text(encoding="utf-8")
+        original = path.read_bytes().decode("utf-8")  # bytes: keep CRLF so offsets match V8
+        every = set().union(*covered.values())
+        if run_tests(every) != set():  # null control: unmutated code must fail nothing
+            sys.exit(f"null control failed for {src}: tests fail on unmutated code")
+        all_tests.update(every)
         tree = ast.parse(original)
         try:
             for i, (node, qual) in enumerate(sites(tree, {q for q, t in covered.items() if t})):
                 mutant_tree = copy.deepcopy(tree)
                 target = sites(mutant_tree, {qual})[[n for n, q in sites(tree, {qual})].index(node)][0]
                 target._mutant = True
-                path.write_text(ast.unparse(Replace(target).visit(mutant_tree)), encoding="utf-8")
+                path.write_bytes(ast.unparse(Replace(target).visit(mutant_tree)).encode("utf-8"))
                 killers = run_tests(covered[qual])
                 mid = f"{src}:{node.lineno}:{type(node).__name__}:{i}"
+                if killers is None:
+                    broke.append(mid)
+                    continue
                 mutants.append({"id": mid, "killed_by": sorted(killers)})
                 for t in killers:
                     kills[t].add(mid)
                 print(f"{mid} killed by {len(killers)}", file=sys.stderr)
         finally:
-            path.write_text(original, encoding="utf-8")
+            path.write_bytes(original.encode("utf-8"))
     # Greedy cover: keep the test that kills the most still-unkilled mutants until all are killed.
     left, keep = {m["id"] for m in mutants if m["killed_by"]}, []
     while left:
         best = max(sorted(kills), key=lambda t: len(kills[t] & left))
         keep.append(best)
         left -= kills[best]
-    json.dump({"mutants": mutants, "survived": [m["id"] for m in mutants if not m["killed_by"]],
-               "cover": keep, "not_in_cover": sorted(set(kills) - set(keep))}, sys.stdout, indent=1)
+    json.dump({"mutants": mutants, "broke_collection": broke, "survived": [m["id"] for m in mutants if not m["killed_by"]],
+               "cover": keep, "not_in_cover": sorted(set(kills) - set(keep)),
+               "kill_nothing": sorted(all_tests - set(kills))}, sys.stdout, indent=1)
 
 
 if __name__ == "__main__":

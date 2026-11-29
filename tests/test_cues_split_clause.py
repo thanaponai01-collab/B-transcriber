@@ -9,7 +9,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from transcribe.cues import CUE_SPLIT_ALGORITHM, CuePolicy, split_cues
-from transcribe.cues.split import _clause_evidence
 
 
 def _pieces(text: str, ms_per_char: int = 70, start: int = 0):
@@ -66,10 +65,3 @@ def test_long_cue_without_a_clause_boundary_stays_whole():
     words = _pieces("ทะเบียนสมรสไม่ได้ช่วยทำให้เป็นคนดีขึ้น")
     assert _texts(words, "clause") == _texts(words, "greedy")
 
-
-def test_evidence_prefers_clause_ends():
-    tok = lambda text, start: (text, start, start + 200, 0.9, 0)
-    after_particle = _clause_evidence(tok("รักเขาค่ะ", 0), tok("แต่", 200), False)
-    plain = _clause_evidence(tok("บ้าน", 0), tok("สวย", 200), False)
-    dangling = _clause_evidence(tok("เพราะว่า", 0), tok("ให้", 200), False)
-    assert after_particle > plain > dangling
