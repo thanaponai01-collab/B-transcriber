@@ -121,7 +121,7 @@ def read_subtitles(text: str, fmt: Format = "srt", *, preserve_line_breaks: bool
     """Parse SRT or WebVTT text into gold/correction tokens.
 
     Each cue becomes one phrase-cue token (5.4 granularity) with an
-    auto-detected script tag — matches what harness/make_gold/flywheel
+    auto-detected script tag — matches what harness/make_gold
     consume. The comma-or-dot timestamp regex already accepts both SRT and
     VTT timestamp punctuation and the "first line containing a timestamp
     starts the cue" scan already skips any cue-number or WEBVTT header line

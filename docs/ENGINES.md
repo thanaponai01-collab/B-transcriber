@@ -143,12 +143,12 @@ List size does not save it (prompt channel, same window):
 | 10 | −32% | 0.58 | แฮมิลตัน ×17, เลอแคลร์ ×13 |
 | 21 | −28% | 0.60 | lists in place of speech |
 
-**The flywheel's learned bias terms use the same prompt channel** (`bias_prompt_budget`), so this
-risk grows as corrections accumulate; re-check it on the harness once the bias index has terms.
+**The `bias_term` table uses the same prompt channel** (`bias_prompt_budget`), so this risk grows
+with the terms in it; re-check it on the harness when terms are added.
 
 The real lines lost under the glossary include "แม็กทีหนึ่งครับ ราเซลที่สอง คิมมิ ที่สามนอนดี".
-Don't feed name lists to the decoder. Fix names after decoding, with a reviewed substitution list or
-corrections through the flywheel, and measure on the gold set. Scripts and outputs are in
+Don't feed name lists to the decoder. Fix names after decoding, with a reviewed substitution list,
+and measure on the gold set. Scripts and outputs are in
 `output/timeline_listen/glossary/`.
 
 **English audio needs `language: en` (2026-11-22).** The pipeline hard-coded Thai as the decode
@@ -264,7 +264,7 @@ Claims the pass could not check today are marked *unverified*.
 **Decoding.**
 - Whisper's `initial_prompt` is capped at about 224 tokens, and Thai is token-expensive, so an
   unbounded bias list would be truncated. `build_prompt` packs the highest-weight terms into a
-  200-token budget (`inject._BUDGET_TOKENS`), counted with the engine's own tokenizer, so the cap
+  200-token budget (`bias_prompt._BUDGET_TOKENS`), counted with the engine's own tokenizer, so the cap
   is not hit.
 - transformers' `compression_ratio_threshold` works only in long-form (non-chunked) generation, so
   `no_repeat_ngram_size=3` is the repetition guard on `_hf_whisper`'s chunked path. Older
@@ -291,11 +291,9 @@ Claims the pass could not check today are marked *unverified*.
 - *Possible bug, open:* `_frame_start_ms` is right only if Premiere does not round frame times down.
   PREMIERE_FACTS says it does, tested at 30 fps only, so at 29.97 fps a cue may land one frame early.
 
-**Flywheel, reconcile and eval.**
+**Corrections, reconcile and eval.**
 - `flywheel/diff.py` diffs Thai by words: a character-level SequenceMatcher smears across a cue
   when a short syllable recurs nearby.
-- `align_srt.py`: `_MATCH_PROX_MS` stops two far-apart copies of a word from matching, and
-  `_MAX_UNMATCHED_MASS_FRAC` tolerates a title card or outro with no cue.
 - `llm_reconcile` labels candidates "Candidate 0/1", never "Engine A/B", because a model can read
   "A" as the primary.
 - `reconcile._script_fallback` breaks ties by confidence first: the script rule alone can't separate

@@ -21,7 +21,7 @@ built again each time.
 | Map of the layers | **No** | `SYSTEM_SPEC.md` goes folder by folder and gives all of `cutdeck/` (60+ modules) one section; `FEATURES.md` lists features. Neither says which layer a module belongs to or which layer may call which, and nothing stops a new module from rolling its own. |
 
 **Not checked:** the UXP panel JS (`uxp/cutdeck/`), `subtitle_desk/`, the subtitle writers
-(`cutdeck/srt_subtitles.py`, `transcribe/subtitles/`) and the web editor. They may hold more
+(`cutdeck/srt_subtitles.py`, `transcribe/subtitles/`). They may hold more
 copies of the same rules.
 
 So your feeling is right about the middle and mostly wrong about the ends. You don't need a new top

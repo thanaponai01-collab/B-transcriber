@@ -58,9 +58,7 @@ def build_prompt_ids(processor, device: str, bias_terms: list[str],
     """Build Whisper prompt_ids from bias terms within the token budget (GAP-5).
 
     Shared by both Whisper engine adapters — each just supplies its own
-    processor/device. ``budget_tokens`` comes from config.flywheel.bias_prompt_budget
-    when the engine threads it through; defaults to _BUDGET_TOKENS otherwise.
-    Non-fatal: a prompt failure must never block ASR.
+    processor/device. Non-fatal: a prompt failure must never block ASR.
     """
     if not bias_terms:
         return None

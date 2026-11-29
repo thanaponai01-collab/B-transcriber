@@ -8,7 +8,7 @@ from transcribe.audio import WindowPolicy, speech_windows
 from transcribe.contracts import EngineInput, EngineResult, RecognizedToken, detect_script
 from transcribe.engines.base import Engine
 from transcribe.engines.registry import register
-from transcribe.flywheel.inject import BiasTerm, build_prompt
+from transcribe.engines.bias_prompt import BiasTerm, build_prompt
 
 logger = logging.getLogger(__name__)
 

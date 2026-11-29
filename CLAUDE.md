@@ -65,9 +65,6 @@ python -c "from transcribe.db.store import init_db; init_db()"
 # Run the pipeline on a file
 python -m transcribe.pipeline.run path/to/audio.wav --config transcribe/config.yaml
 
-# Start the web editor
-uvicorn transcribe.editor.server:app --host 127.0.0.1 --port 8000
-
 # Run the eval harness (piped Windows stdout is cp1252; Thai file names crash it without utf-8)
 PYTHONIOENCODING=utf-8 python -m transcribe.eval.harness --config transcribe/config.yaml
 
@@ -92,7 +89,6 @@ audio → ingest.py        denoise + VAD → chunks
       → normalize.py     script-boundary spacing + Thai cleanup
       → align_force.py   final timestamps → token table + SRT/VTT
       → word_align.py    Thai CTC re-times word + cue starts, and ends before a pause (Engine A unloaded first)
-      → editor/          human corrections → diff.py → correction table → biasindex.py
 ```
 
 Boundaries that must hold:
@@ -120,8 +116,6 @@ Boundaries that must hold:
   harness. Per-engine settings live under `config["engines"][<name>]`, so a model or
   compute change is a YAML edit.
 - `token.speaker_id` is nullable and reserved for v2 diarization. Don't remove it.
-- Corrections carry `source_engine` so the flywheel can down-weight ones from
-  swapped-out engines (`stale_engine_weight: 0.2`).
 - The normalization exception lexicon (brands, mixed-script names, COVID-19…) is
   `normalization.exception_lexicon` in `config.yaml`.
 - Jobs are resumable: `job.job_phase` (`ingested → engine_a_done → engine_b_done →

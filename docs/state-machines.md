@@ -37,7 +37,7 @@ stateDiagram-v2
 | phase → `reconciled` | `transcribe/pipeline/run.py:264` via `transcribe/pipeline/refine.py:67-68` |
 | phase → `written`, then `done` | `transcribe/pipeline/run.py:297-298` |
 | → `failed` | `transcribe/pipeline/run.py:303` |
-| Checks | `store.py:443` resume picks `failed`/`running`; `store.py:466` reuse needs `done` + `written`; `run.py:150` → `plan.py:130-133` skip flags; `transcribe/editor/server.py:55,81` display only |
+| Checks | `store.py:443` resume picks `failed`/`running`; `store.py:466` reuse needs `done` + `written`; `run.py:150` → `plan.py:130-133` skip flags |
 
 Final: `done`. `pending` lasts only between `create_job` and `run.py:157`. Phases only move
 forward: a resumed job skips the engine passes, so `engine_*_done` is never rewritten after a
