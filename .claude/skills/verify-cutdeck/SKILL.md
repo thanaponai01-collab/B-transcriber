@@ -31,7 +31,8 @@ skill is the live check on top.
   wait, or ask the user. Run state is per checkout (`output/verify-cutdeck/current.json`), so two
   sessions in one worktree share it: use your own worktree. A subagent shares its parent's session
   id, so `doctor` calls the parent's open run "this session": a subagent never `cleanup`s a run it
-  did not `start` itself. It reports the open run and stops.
+  did not `start` itself. It reports the open run and stops, unless its kickoff says the parent is done
+  with that run; then `cleanup --keep-helper` once and `start` its own.
 - **The user's go to open the fixture covers the session that asked and the subagents it starts**
   for that task. A session that never asked has no go.
 - **One Premiere, one panel, one helper.** The panel connects only to port 7891, so two
@@ -130,6 +131,8 @@ cdv.py cleanup --keep-helper      # end your run (--keep-helper when the helper 
   (`cutdeck.win_input.user_idle_s`). Otherwise the replay reports SKIPPED-INPUT.
 - Keep one fixture copy open: every copy holds `fixture simple`, and Window > Timelines picks any
   open project's sequence of that name (PREMIERE_FACTS). `fixture-copy` closes the others itself.
+- One fixture copy stays open after `cleanup` (no agent route closes a project the user might own; the
+  next `fixture-copy` closes it). Tell the user its name.
 - `fixture-copy` opens a project in Premiere. That is the one exception to "never open projects",
   and only with the user's go for this session: ask the user before the first one (the script itself
   asks nothing). Copies stay open (no route closes a project); tell the user which to close.
@@ -151,7 +154,7 @@ cdv.py cleanup --keep-helper      # end your run (--keep-helper when the helper 
 - Live runs each case in `docs/research/premiere-replay-set.json`. For each case it does setup, then a
   snapshot (`tools/premiere/snapshot.py`: `read_timeline` with params, `list_project`, a save of
   the fixture copy read by `prproj_reader`, and frames), then the drive call, a snapshot, `Edit > Undo`
-  and a snapshot. It reports PASS, CHANGED (with the diff of diffs) or DID-NOTHING, with the drive call's own time (about 0.01-0.04 s; a case takes ~8 s with its four snapshots, a full replay ~40 s).
+  and a snapshot. It reports PASS, CHANGED (with the diff of diffs) or DID-NOTHING, with the drive call's own time (about 0.01-0.04 s for UXP and menu cases, ~4.5 s for the Premiere UI case; a case takes ~6 s with its four snapshots; `--all` took 62 s for 10 cases, 2026-11-29).
 - Every snapshot saves, so it first checks that the active project is a fixture copy
   (`output/verify-cutdeck/fixture/copy-*.prproj`) and stops if it is not. The fixture master
   (`fixture.prproj`) is never saved by a replay.
