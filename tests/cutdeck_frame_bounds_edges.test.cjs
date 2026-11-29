@@ -81,20 +81,14 @@ test("a frame whose size is still growing is not finished: the helper is asked o
   assert.ok(h.rpcAtPolls[0] >= 4, `asked the helper after ${h.rpcAtPolls[0]} polls, before the size settled`);
 });
 
-test("a frame that never stops growing is an error, not a result", async () => {
-  const h = harness({ sizeFor: (n) => n * 10 });
-  await assert.rejects(h.run(), /did not finish saving/);
-  assert.deepEqual(h.rpcAtPolls, [], "the helper was never asked");
-});
-
-test("a frame that never appears is an error, not a result", async () => {
-  const h = harness({ sizeFor: () => null });
-  await assert.rejects(h.run(), /did not finish saving/);
-  assert.deepEqual(h.rpcAtPolls, []);
-});
-
-test("a zero-byte frame that stays zero-byte is an error, not a result", async () => {
-  const h = harness({ sizeFor: () => 0 });
-  await assert.rejects(h.run(), /did not finish saving/);
-  assert.deepEqual(h.rpcAtPolls, []);
-});
+for (const [name, sizeFor] of [
+  ["a frame that never stops growing is an error, not a result", (n) => n * 10],
+  ["a frame that never appears is an error, not a result", () => null],
+  ["a zero-byte frame that stays zero-byte is an error, not a result", () => 0],
+]) {
+  test(name, async () => {
+    const h = harness({ sizeFor });
+    await assert.rejects(h.run(), /did not finish saving/);
+    assert.deepEqual(h.rpcAtPolls, [], "the helper was never asked");
+  });
+}
