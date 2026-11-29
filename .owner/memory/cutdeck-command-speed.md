@@ -22,6 +22,7 @@ updated: 2026-11-29
 
 | Date | Tried | Result | Verdict | Evidence |
 |---|---|---|---|---|
+| 2026-11-29 | Round 5 ruler: replay `--menu` case (Edit > Deselect All, timeline focus, small sequence) | menu_small 0.53 s median (0.52-1.18); 0.4 s of it is a fixed sleep after Window > Timelines in `keys.run_focused` | worked | `output/perf-bench/r5-menu.jsonl`; `branch:perf/r5-menu-case` |
 | 2026-11-29 | Round 4: clip-id lookup for select_clips. A: one id at a time, whole track's start times at once; B: ids grouped per track, one concurrent read per track | serial 0.435 (0.41-0.45), A 0.391, B 0.110 (0.10-0.12) s, 5 runs alternated; same 20 clips selected, same refusal for a missing id. Pass line written after the prototype run (process slip) | worked (B kept) | `output/perf-bench/r4-finders.jsonl`, `r4-final.jsonl`; `branch:perf/r4-find-clip` |
 | 2026-11-29 | Round 3: transcript-family reads skip video tracks (`read_timeline` `kind`) | transcript_large 1.70 (1.68-1.73) -> 1.10 (1.07-1.10) s, 5 runs alternated; answers equal | worked | `output/perf-bench/r3-audio.jsonl`, `r3-final.jsonl`; `branch:perf/r3-transcript-audio-read` |
 | 2026-11-29 | Round 2: `read_timeline` getters concurrent, per clip (`clip`) vs whole track at once (`track`), 5 runs alternated with `serial` | full read serial 2.95 (2.91-2.97), clip 2.04, track 1.69 (1.68-1.87) s; answers equal | worked (track kept) | `output/perf-bench/r2-readers.jsonl`, `r2-final.jsonl`; `branch:perf/r2-read-concurrent` |

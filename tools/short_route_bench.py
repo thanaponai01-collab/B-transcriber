@@ -5,7 +5,7 @@ Every Premiere call goes through the helper exactly as an agent's MCP tool does 
 and each run records Premiere's process counters (private bytes, working set, handles, GDI, USER).
 
   replay  the fixed replay for the speed loop (docs/rsi-cutdeck-speed-prompt.md): read, ranged
-     read, audio-only read, transcript, select and (with --cut) cut_copy cases on one large and
+     read, audio-only read, transcript, select, (with --menu) menu_command and (with --cut) cut_copy cases on one large and
      one small sequence of a COPIED project, --runs times each, every variant in turn within a
      run (order flipped each run). A variant adds arguments to commands, so an experiment keeps
      its old and new path in one panel:
@@ -73,7 +73,7 @@ def fingerprint(answer, names=()) -> str:
     return hashlib.sha256(json.dumps(normalise(answer, names), sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
-def replay_cases(large: dict, small: dict, with_cut: bool) -> list[dict]:
+def replay_cases(large: dict, small: dict, with_cut: bool, with_menu: bool = False) -> list[dict]:
     """The set list. Each case: a name, the command, its arguments; a cut case also a cleanup.
     Built from one read of each sequence, so every run asks exactly the same thing."""
     mid, minute = int(large["end_ticks"]) // 2, 60 * 254016000000
@@ -91,6 +91,9 @@ def replay_cases(large: dict, small: dict, with_cut: bool) -> list[dict]:
         {"case": "select_large", "command": "select_clips", "args": {"sequence": large["name"], "clips": ids},
          "cleanup": [("select_clips", {"sequence": large["name"], "clips": []})]},
     ]
+    if with_menu:  # the menu route with timeline focus; brings Premiere to the front, changes only the selection
+        cases.append({"case": "menu_small", "command": "menu_command",
+                      "args": {"path": "Edit > Deselect All", "sequence": small["name"]}})
     if with_cut:  # two one-second cuts in the small sequence's first half; the copy is removed after
         tpf, end = int(small["ticks_per_frame"]), int(small["end_ticks"])
         fps = round(254016000000 / tpf)
@@ -127,7 +130,7 @@ def run_replay(a) -> int:
 
     large, _ = call("read_timeline", {"sequence": a.large})
     small, _ = call("read_timeline", {"sequence": a.small})
-    cases = [c for c in replay_cases(large, small, a.cut) if not a.cases or c["case"] in a.cases]
+    cases = [c for c in replay_cases(large, small, a.cut, a.menu) if not a.cases or c["case"] in a.cases]
     row({"event": "setup", "large": a.large, "small": a.small, "variants": variants, "cases": [c["case"] for c in cases],
          "large_clips": sum(len(t["clips"]) for t in large["tracks"]),
          "small_clips": sum(len(t["clips"]) for t in small["tracks"]), "commit_free_gb": _commit_free_gb(),
@@ -206,6 +209,7 @@ def main(argv=None) -> int:
     ap.add_argument("--base-variant", help="replay: extra args for the base variant, as JSON")
     ap.add_argument("--cases", nargs="*", help="replay: only these cases")
     ap.add_argument("--cut", action="store_true", help="replay: add the cut_copy case (saves the project)")
+    ap.add_argument("--menu", action="store_true", help="replay: add a menu_command case (Edit > Deselect All, timeline focus; takes the foreground)")
     a = ap.parse_args(argv)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     if not (a.large and a.small):
