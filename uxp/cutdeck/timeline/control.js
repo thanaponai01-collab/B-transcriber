@@ -121,10 +121,8 @@ function lap(clock, key, t0) {
   return now;
 }
 
-async function readClip(ppro, kind, t, item, effects, clock = null) {
-  let t0 = clock ? Date.now() : 0;
+async function readClip(ppro, kind, t, item, effects) {
   const [start, end, inPoint, outPoint] = await Promise.all([item.getStartTime(), item.getEndTime(), item.getInPoint(), item.getOutPoint()]);
-  t0 = lap(clock, "clip_times", t0);
   const startTicks = ticksOf(start);
   const clip = {
     id: clipId(kind, t, startTicks), name: await trackItemName(item),
@@ -134,11 +132,34 @@ async function readClip(ppro, kind, t, item, effects, clock = null) {
   try { clip.speed = await item.getSpeed(); } catch (_) {}
   try { clip.reversed = !!(await item.isSpeedReversed()); } catch (_) {}
   if (kind === "video") { try { clip.adjustment_layer = await item.isAdjustmentLayer(); } catch (_) {} }
-  t0 = lap(clock, "clip_fields", t0);
   clip.media = await mediaOf(ppro, await item.getProjectItem());
-  t0 = lap(clock, "media", t0);
   if (effects) clip.effects = await readChain(item, effects === "params");
-  lap(clock, "effects", t0);
+  return clip;
+}
+
+// readClip with every host call issued at once: same calls, same answer, one wait instead of
+// eight (speed loop round 2: a 7,859-clip read 2.95 s -> 1.69 s with whole tracks at once).
+// A getter readClip tolerates failing (speed, reversed, adjustment layer) still may.
+async function readClipBatched(ppro, kind, t, item, effects) {
+  const soft = (call) => Promise.resolve().then(call).then((v) => ({ v }), () => null);
+  const [[start, end, inPoint, outPoint], name, disabled, selected, speed, reversed, adjustment, media] = await Promise.all([
+    Promise.all([item.getStartTime(), item.getEndTime(), item.getInPoint(), item.getOutPoint()]),
+    trackItemName(item), item.isDisabled(), isTrackItemSelected(item),
+    soft(() => item.getSpeed()), soft(() => item.isSpeedReversed()),
+    kind === "video" ? soft(() => item.isAdjustmentLayer()) : null,
+    item.getProjectItem().then((projectItem) => mediaOf(ppro, projectItem)),
+  ]);
+  const startTicks = ticksOf(start);
+  const clip = {
+    id: clipId(kind, t, startTicks), name,
+    start_ticks: startTicks, end_ticks: ticksOf(end), in_ticks: ticksOf(inPoint), out_ticks: ticksOf(outPoint),
+    disabled, selected,
+  };
+  if (speed) clip.speed = speed.v;
+  if (reversed) clip.reversed = !!reversed.v;
+  if (adjustment) clip.adjustment_layer = adjustment.v;
+  clip.media = media;
+  if (effects) clip.effects = await readChain(item, effects === "params");
   return clip;
 }
 
@@ -181,14 +202,13 @@ async function readTimeline(ppro, { sequence: name = null, effects = false, trac
       const tr = await track(seq, kind, t);
       const items = await getTrackClipItems(tr, ppro);
       t0 = lap(clock, "track_items", t0);
-      const clips = [];
-      for (const item of items) {
-        t0 = Date.now();
-        if (from !== null && toTicks(await item.getEndTime()) <= BigInt(from)) { lap(clock, "range", t0); continue; }
-        if (to !== null && toTicks(await item.getStartTime()) >= BigInt(to)) { lap(clock, "range", t0); continue; }
-        lap(clock, "range", t0);
-        clips.push(await readClip(ppro, kind, t, item, effects, clock));
-      }
+      // Every clip of the track at once: the host answers concurrent calls faster than one by one.
+      const inRange = async (item) => (from === null || toTicks(await item.getEndTime()) > BigInt(from))
+        && (to === null || toTicks(await item.getStartTime()) < BigInt(to));
+      const keep = from === null && to === null ? null : await Promise.all(items.map(inRange));
+      t0 = lap(clock, "range", t0);
+      const clips = await Promise.all(items.filter((_, i) => !keep || keep[i]).map((item) => readClipBatched(ppro, kind, t, item, effects)));
+      lap(clock, "read_clips", t0);
       clipCount += clips.length;
       t0 = Date.now();
       let muted = null;

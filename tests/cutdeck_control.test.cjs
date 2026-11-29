@@ -37,7 +37,7 @@ test("read_timeline lists every track and clip with ids the edits accept", async
   assert.equal(t.tracks[0].clips[0].disabled, false);
   // each phase of the read, in seconds, so a slow read shows where its time went
   assert.equal(t.timings.clips, t.tracks.reduce((n, x) => n + x.clips.length, 0));
-  for (const k of ["sequence", "header", "track_items", "clip_times", "clip_fields", "media", "total"]) assert.equal(typeof t.timings[k], "number", k);
+  for (const k of ["sequence", "header", "track_items", "range", "read_clips", "total"]) assert.equal(typeof t.timings[k], "number", k);
 });
 
 test("edit_clips takes several ops on one clip, in order, in ONE undo step (slip, PREMIERE_FACTS Timeline verbs)", async () => {
@@ -130,6 +130,22 @@ async function withChains(h) {
   }
   return chainOf;
 }
+
+// read_timeline reads every clip of a track at once (speed loop round 2): the effect chains it
+// returns must not depend on the other clips being read at the same time.
+test("read_timeline effects read with the whole track equal each clip read alone", async () => {
+  const { h, run } = setup();
+  await withChains(h);
+  for (const effects of ["names", "params"]) {
+    const whole = await run.read_timeline({ effects });
+    const clips = whole.tracks.flatMap((t) => t.clips);
+    assert.ok(clips.some((c) => c.effects.length), "the fake has chains");
+    for (const c of clips) {
+      const alone = await run.read_timeline({ effects, tracks: [c.id.split("@")[0]], from_ticks: c.start_ticks, to_ticks: c.end_ticks });
+      assert.deepEqual(alone.tracks[0].clips.find((x) => x.id === c.id).effects, c.effects, `${effects} ${c.id}`);
+    }
+  }
+});
 
 test("set_param writes a value, and a point as a PointF, in one undo step each", async () => {
   const { h, run } = setup();
