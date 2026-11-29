@@ -12,7 +12,7 @@ The ruler is `file:scripts/timeline_listen/edge_ruler.py` over `file:scripts/tim
 10 of the user's hand cuts (projects with no CutDeck rough cut), 864 edges, halves split by recording
 day (tune 4 days, heldout 3). Reference rank 1. Pass lines and results are in
 `file:scripts/timeline_listen/EDGE_RULER.md`. With 30 ms of pause before the In and 60 ms after the
-Out (`branch:loop/rsi-20261129`, not merged; proved live 2026-11-29), 58.6% of heldout edges sit
+Out (`commit:002516e`, merged in #199; proved live 2026-11-29), 58.6% of heldout edges sit
 within one 30 fps frame of the user's. Out edges are centred but spread (median 0, about half within
 a frame), and about 10% of edges miss by more than 200 ms, mostly where the user cut inside a word.
 
@@ -21,7 +21,7 @@ a frame), and about 10% of edges miss by more than 200 ms, mostly where the user
 | Date | Tried | Result | Verdict | Evidence |
 |---|---|---|---|---|
 | 2026-11-29 | Grow the edge ruler from 2 cuts (150 edges) to 10 cuts: transcribe 8 pre-CutDeck hand-cut sources into a worktree copy of the store | 864 edges; pad 60 vs 120 resolves on heldout +29.0 pts [+12.5, +38.5], 122 better / 4 worse | worked | `edge_ruler.py run --pads 60,120`, then `compare 120/0 60/0 --split heldout` |
-| 2026-11-29 | Pause before the In apart from the Out: In picked on tune from {0, 20, 30, 40, 50}, Out kept at 60 | Tune best 30 (In hits 121 → 152 of 222). Heldout scored once: 42.6% → 58.6% within a frame, +16.0 pts [+10.6, +20.0], 65 better / 0 worse. Out unchanged, planned In edges in sound 42 → 42 | worked | `edge_ruler.py run --pads 60:60,30:60 ...`, `compare 60/60/0 30/60/0`; `branch:loop/rsi-20261129` |
+| 2026-11-29 | Pause before the In apart from the Out: In picked on tune from {0, 20, 30, 40, 50}, Out kept at 60 | Tune best 30 (In hits 121 → 152 of 222). Heldout scored once: 42.6% → 58.6% within a frame, +16.0 pts [+10.6, +20.0], 65 better / 0 worse. Out unchanged, planned In edges in sound 42 → 42 | worked | `edge_ruler.py run --pads 60:60,30:60 ...`, `compare 60/60/0 30/60/0`; `commit:002516e` |
 | 2026-11-29 | Out pause search {40, 50, 80, 100} against 60, In at 30 | Tune best 40, +0.9 pts (114 vs 110 of 222 Out hits); under the 2-point bar set first, so heldout not scored | failed | `edge_ruler.py run --pads 30:60,30:40,30:50,30:80,30:100` |
 | 2026-11-29 | Live Premiere proof of `pad_in_ms` (plan_pieces through the helper, copy of the 20260713 project, 6 of the user's pieces) | Live planned Ins equal the offline ruler's on all 12 edges (30 and 60); within a frame of the user's 4/6 at 30 vs 2/6 at 60; built sequence read back equal (0 mismatches) | worked | `cdv.py call plan_pieces ... pad_in_ms`, run `20261129-093046-pad-in-30` (output/, not committed) |
 
