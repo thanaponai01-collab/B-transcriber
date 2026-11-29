@@ -96,3 +96,19 @@ and `Invert Focus` as a checkbox (saved False); round 5's screenshot `e1-s3.png`
 | D1 dropdown: `set_transition_setting` Type -> the 2nd option's label | save diff exactly `Type` 0.0 -> 1.0; one Undo empty | one-value diff | another row changes, or the save does not change (DID-NOTHING) |
 | C1 checkbox: `set_transition_setting` Invert Focus -> true | save diff exactly `Invert Focus` False -> True; one Undo empty | one-value diff | the click toggles nothing, or the box reads the same after |
 | R replay: both as input cases, twice | PASS, PASS | diffs equal the goldens | CHANGED or DID-NOTHING |
+
+### Round 7 results (live 2026-11-29, run 20261129-215958-round7-ec-dropdowns, input queue)
+
+| Probe | Result |
+| --- | --- |
+| D0 options | PASS. The Type list is its own foreground window; a screen grab OCR'd 4 options: Cross Dissolve, Film Dissolve (read "film"), Natural Dissolve, Shadow Dissolve. Escape: no change. |
+| D1 Type -> Film Dissolve | PASS. Save diff exactly `Type` 0.0 -> 1.0 (the saved value is the option's index); Undo empty; 6.9-7.4 s. |
+| C1 Invert Focus -> true | PASS. Save diff exactly `Invert Focus` False -> True; Undo empty; 5.5-7.3 s. |
+| R replay `effect-controls-ui` | PASS 3/3 twice (56 s, 60 s wall). Planted break (the option after the asked one): the command's read-back refused ("Type reads 'Natural Di. v'"), so the replay failed. |
+
+Failures on the way, each fixed at its cause: `\` toggles the timeline zoom (the second command in a row
+saw the sequence zoomed out: now the playhead's move is checked and `\` pressed again); OCR reads a
+checkbox as a trailing "O", "..." as "—" or ".", a chevron as "v" (labels and options now ignore them).
+
+Next round faster: the replay stops on a command's error instead of giving that case a verdict and
+going on (a tool round); and the idle gate dominates wall time (each try waited for a 5-min window).

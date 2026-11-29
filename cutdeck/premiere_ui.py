@@ -596,7 +596,7 @@ def shows(shown: str, option: str) -> bool:
     option = option.strip().casefold()
     for text in {shown, " ".join(_strip_glyphs(shown.split()))}:
         text = text.strip().casefold()
-        head = re.sub(r"\s*(\.\.\.|…|—|–)$", "", text)
+        head = re.sub(r"\s*(\.{1,3}|…|—|–)$", "", text)
         if (option == text) if head == text else (bool(head) and option.startswith(head)):
             return True
     return False

@@ -101,3 +101,4 @@ def test_ocr_glyphs_after_a_label_or_option_are_ignored():
     assert ui._label_line(lines, "Invert Focus")["box"] == (272, 684, 332, 696)
     assert ui.dropdown_row(lines, "Type")["value"] == "Cross Dis— v"
     assert ui.shows("Cross Dis— v", "Cross Dissolve") and not ui.shows("Cross Dis— v", "Film Dissolve")
+    assert ui.shows("Natural Di. v", "Natural Dissolve")  # OCR read "..." as "."
