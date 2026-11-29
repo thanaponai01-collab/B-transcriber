@@ -9,3 +9,5 @@
 ## [2026-11-29] update | cutdeck-command-speed | round 3: transcript reads audio-only kept
 
 ## [2026-11-29] update | cutdeck-command-speed | round 4: grouped clip lookup for select_clips kept
+
+## [2026-11-29] update | cutdeck-command-speed | round 5: menu_command replay case
