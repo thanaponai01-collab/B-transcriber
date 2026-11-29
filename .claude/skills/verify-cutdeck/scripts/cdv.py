@@ -342,7 +342,9 @@ def cmd_cleanup(args) -> None:
         state.pop(key, None)
     save_state(state)
     print("PASS  " + "; ".join(notes or ["nothing to undo"]))
-    print(f"PASS  evidence kept: {folder} ({len(files)} files)")
+    print(f"PASS  evidence kept: {folder} ({sum(1 for f in folder.rglob('*') if f.is_file())} files)")
+    if state.get("fixture_copy"):
+        print(f"INFO  still open in Premiere (no route closes it): {state['fixture_copy']}: ask the user to close it")
 
 
 FIXTURE = ROOT / "fixture"
@@ -515,7 +517,7 @@ def cmd_replay(args) -> None:
                        + snapshot.json_diff(want["timeline_effect"], effect["timeline"])
                        + snapshot.json_diff(sorted(want["frames"]), sorted(effect["frames"])))
         results.append({"id": case["id"], "verdict": verdict, "seconds": round(seconds, 3), "changed": changed})
-        print(f"{verdict:16s}{case['id']} {seconds:.2f} s")
+        print(f"{verdict:16s}{case['id']} drive {seconds:.2f} s")
     (folder / "replay.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), encoding="utf-8")
     if args.record:  # the ledger marks modelled commands from the goldens: rebuild it and its feature files
         import features
