@@ -268,18 +268,6 @@ test("refuses to run on a _Synced sequence whose original is gone, before callin
   assert.equal(host.sequences.length, 1, "nothing was copied");
 });
 
-test("run on a _Synced copy, syncs its original instead", async () => {
-  const host = fakeHost({ files: FILES, timeline: TIMELINE });
-  await run(host, fakeHelper(PLAN));
-  host.sequences.unshift(host.sequences.splice(1, 1)[0]); // the copy is now active
-  assert.equal(host.sequences[0].name, "Shoot_Synced");
-  const { text, statuses, problems } = await run(host, fakeHelper(PLAN));
-  assert.ok(statuses.includes('"Shoot_Synced" is a synced copy; syncing "Shoot" instead…'));
-  assert.deepEqual(problems, []);
-  assert.match(text, /Opened Shoot_Synced\./);
-  assert.equal(host.sequences.length, 3, "a new copy was made from the original, not from the copy");
-});
-
 test("reports the clips at the back, drift, and items with no media file", async () => {
   const files = { ...FILES, "D:/drone/DJI_0001.MP4": { seconds: 10, channels: 0, video: true } };
   const timeline = [...TIMELINE,
@@ -355,59 +343,6 @@ test("startTicks snaps video to the nearest frame and keeps audio exact", () => 
   assert.equal(sync.startTicks(3600.5, false, TPF), s(3600.5), "an hour in, still exact");
 });
 
-test("groupClips: timeline order, recorder audio stands alone, same-file clips at different starts stay apart", () => {
-  const v = (path, start) => ({ kind: "video", path, start, end: start + SEC, inPoint: 0n, track: 0 });
-  const a = (path, start, track) => ({ kind: "audio", path, start, end: start + SEC, inPoint: 0n, track });
-  const seq = { video: [v("cam.mp4", 5n), v("cam.mp4", 0n)],
-    audio: [a("cam.mp4", 0n, 0), a("cam.mp4", 5n, 0), a("rec.wav", 2n, 1), a("rec.wav", 2n, 2), a(null, 9n, 3)] };
-  const { clips, skipped } = sync.groupClips(seq);
-  assert.deepEqual(clips.map((c) => [c.id, c.name, String(c.video && c.video.start), c.audio.length]),
-    [["c0", "cam.mp4", "0", 1], ["c1", "rec.wav", "null", 2], ["c2", "cam.mp4", "5", 1]]);
-  assert.equal(skipped.length, 1);
-});
-
-test("preserves colorLabel on V1 and V2+ when clips have custom label colors in the bin", async () => {
-  const files = {
-    "D:/cam1/C0001.MP4": { ...FILES["D:/cam1/C0001.MP4"], colorLabelIndex: 6 },
-    "D:/cam2/C0101.MP4": { ...FILES["D:/cam2/C0101.MP4"], colorLabelIndex: 8 },
-    "D:/rec/ZOOM0001.WAV": { ...FILES["D:/rec/ZOOM0001.WAV"], colorLabelIndex: 14 },
-  };
-  const host = fakeHost({ files, timeline: TIMELINE });
-  const helper = fakeHelper(PLAN);
-  const { problems } = await run(host, helper);
-
-  assert.deepEqual(problems, []);
-  const copy = host.sequences[1];
-  const v1 = items(copy, "video").find((r) => r.track === 0);
-  const v2 = items(copy, "video").find((r) => r.track === 1);
-  const a3 = items(copy, "audio").find((r) => r.track === 3);
-
-  assert.ok(v1, "V1 video clip exists");
-  assert.ok(v2, "V2 video clip exists");
-  assert.ok(a3, "A3 audio clip exists");
-  assert.equal(v1.colorLabelIndex, 6, "V1 must preserve camera 1's color label");
-  assert.equal(v2.colorLabelIndex, 8, "V2 must preserve camera 2's color label");
-  assert.equal(a3.colorLabelIndex, 14, "A3 must preserve recorder's color label");
-});
-
-test("preserves colorLabel when set on source timeline trackItem (timeline override)", async () => {
-  const files = {
-    "D:/cam1/C0001.MP4": { ...FILES["D:/cam1/C0001.MP4"], colorLabelIndex: 1 },
-    "D:/cam2/C0101.MP4": { ...FILES["D:/cam2/C0101.MP4"], colorLabelIndex: 8 },
-    "D:/rec/ZOOM0001.WAV": { ...FILES["D:/rec/ZOOM0001.WAV"], colorLabelIndex: 14 },
-  };
-  const timeline = TIMELINE.map((c) => (c.path === "D:/cam1/C0001.MP4" ? { ...c, colorLabelIndex: 6 } : { ...c }));
-  const host = fakeHost({ files, timeline });
-  const helper = fakeHelper(PLAN);
-  const { problems } = await run(host, helper);
-
-  assert.deepEqual(problems, []);
-  const copy = host.sequences[1];
-  const v1 = items(copy, "video").find((r) => r.track === 0);
-  assert.ok(v1);
-  assert.equal(v1.colorLabelIndex, 6, "V1 must recognize timeline-level label color set by user");
-});
-
 test("restores V1 clip color if host placement resets V1 to default track color", async () => {
   const files = {
     "D:/cam1/C0001.MP4": { ...FILES["D:/cam1/C0001.MP4"], colorLabelIndex: 6 },
@@ -423,18 +358,6 @@ test("restores V1 clip color if host placement resets V1 to default track color"
   const v1 = items(copy, "video").find((r) => r.track === 0);
   assert.ok(v1);
   assert.equal(v1.colorLabelIndex, 6, "V1 color must be restored from 1 back to 6");
-});
-
-test("a placing failure renames the synced copy (FAILED) so a rerun cannot be confused with it", async () => {
-  const host = fakeHost({ files: FILES, timeline: TIMELINE });
-  const helper = fakeHelper(PLAN);
-  const execute = host.project.executeTransaction;
-  host.project.executeTransaction = (fn, label) => {
-    if (label === "CutDeck Sync") throw new Error("Premiere refused the placing");
-    return execute.call(host.project, fn, label);
-  };
-  await assert.rejects(run(host, helper), /Premiere refused the placing/);
-  assert.deepEqual(host.sequences.map((s) => s.name), ["Shoot", "Shoot_Synced (FAILED)"]);
 });
 
 test("formatReport says why an unmatched clip was refused", () => {

@@ -457,8 +457,8 @@ CLAUDE.md rule 2: a command in `cutdeck/driver_commands.py` may take a route onl
 run proved it. One row per command, with the routes it declares (`Command.routes`, names in
 `ROUTES`) and the Premiere version, date and record of the live run that proves it: the first
 successful call in the helper command log or `output/verify-cutdeck/runs` where one exists, else
-the recorded run named in the row (`read_audio_range`, `apply_cuts`, `distribute_clips`,
-`create_sequence`, `paste_attributes`, `srt_subtitles`, `assistant_ask`). `tests/cutdeck_route_proof.test.cjs` fails on a command with no LIVE row, on a row
+the recorded run named in the row (`read_audio_range`, `apply_cuts`, `create_sequence`,
+`paste_attributes`, `srt_subtitles`). `tests/cutdeck_route_proof.test.cjs` fails on a command with no LIVE row, on a row
 whose routes differ from the command's, and on any off-limits route (first-party MCP,
 `hSLScripting`). A new command adds its row after its first live run (verify-cutdeck), not before.
 Rows on 26.5 were not re-run on 27.0.
@@ -468,8 +468,7 @@ Fallback order when several routes reach an action, by measured success (helper 
 errors left out; measured 2026-11-26): **UXP** 10,493 of 10,532 calls ok (99.6%) · **menu** 919
 of 919 posted, but a posted item can do nothing (Close Gap, this file) · **keys** 16 of 16 sent,
 yet Ctrl+Z and a Ctrl+Alt binding did nothing live (*Menu and keyboard routes*) · **Premiere UI**
-53 of 58 (91%; the 5 are `edit_text` not finding or opening the text) · **AI Assistant** no
-logged command run. "ok" means the call returned; only a read-back proves the edit.
+53 of 58 (91%; the 5 are `edit_text` not finding or opening the text). "ok" means the call returned; only a read-back proves the edit.
 
 | Command | Routes | Status | Premiere | Date | Proof |
 |---|---|---|---|---|---|
@@ -479,10 +478,6 @@ logged command run. "ok" means the call returned; only a read-back proves the ed
 | `add_markers` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
 | `run_probe` | uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-230511-mogrttext` |
 | `inspect_selection` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
-| `set_transform_field` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
-| `set_anchor` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
-| `align_clips` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
-| `distribute_clips` | uxp | LIVE | 26.5 | 2026-09-26 | this file, *Effects*: panel align + distribute, `test_projects/p6_*.prproj` |
 | `build_sequence` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-004515-timeline-listen` |
 | `reload_panel` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-213003-edit-max-interview` |
 | `cut_copy` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
@@ -502,13 +497,9 @@ logged command run. "ok" means the call returned; only a read-back proves the ed
 | `edit_clips` | uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-224619-prove` |
 | `place_media` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-013033-timeline-listen-final` |
 | `place_text` | uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-230511-mogrttext` |
-| `restyle_text` | premiere_ui, uxp | LIVE | 27.0.0 | 2026-11-27 | `output/verify-cutdeck/runs/20261127-121925-text-restyle-probe` |
-| `remove_style_bin` | uxp | LIVE | 27.0.0 | 2026-11-27 | `output/verify-cutdeck/runs/20261127-121925-text-restyle-probe` |
 | `list_effects` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
 | `add_effect` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
 | `set_param` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
-| `add_transition` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
-| `set_track_mute` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
 | `remove_markers` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
 | `import_files` | uxp | LIVE | 27.0.0 | 2026-11-25 | `output/premiere/premiere_commands.jsonl` call `6bf5b3c7` |
 | `import_sequences` | uxp | LIVE | 27.0.0 | 2026-11-23 | `output/verify-cutdeck/runs/20261123-221826-issue130-import-sequences` |
@@ -529,12 +520,10 @@ logged command run. "ok" means the call returned; only a read-back proves the ed
 | `key_command` | keys, menu, uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-232401-place-text-busy` |
 | `list_menu` | menu | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-224649-launch-path` |
 | `set_speed` | premiere_ui, menu, uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-233204-close-gaps` |
-| `nest_clips` | premiere_ui, menu, uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-233204-close-gaps` |
 | `paste_attributes` | premiere_ui, menu, uxp | LIVE | 27.0.0 | 2026-11-22 | this file, *Premiere 27*: Paste Attributes rows, through MCP (b5966a3) |
 | `edit_text` | premiere_ui, uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-233204-close-gaps` |
 | `srt_subtitles` | premiere_ui, menu, uxp | LIVE | 27.0.0 | 2026-11-22 | this file, *SRT to subtitle Graphics*, commit e84559a (its run folder is no longer on disk) |
 | `menu_command` | menu, keys, uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-224619-prove` |
-| `assistant_ask` | assistant | LIVE | 27.0.0 | 2026-11-17 | commit fee0e3d: three read-only prompts answered, live on 27.0.0.88 (row *Driving the AI Assistant*); no editing prompt yet |
 
 ## Not UXP: ExtendScript / QE DOM
 

@@ -116,11 +116,6 @@ dropped by the min-clip merge.
 - Panel bug fixed: the Transform tab polled every 150 ms even when idle (40 reads in 6 s); now 1 s.
   Check: `node --test tests/cutdeck_align_poll_rate.test.cjs`. Whether Premiere's own load is the
   rest of the post-cut lag is unmeasured.
-- Ripple instead of moves: `applyPlan(..., { ripple: true })` is used only by *Test Ripple Delete*.
-  On the fake host, per-track ripple misses the golden plan on 21 of 66 rows: a ripple closes only
-  the removed piece, so a clip after empty space under a cut (a late camera) stays short of its
-  plan. The probe aims a cut there. Production stays on moves until the probe reads `exact` live
-  on a synced multicam sequence. Check: `node --test tests/cutdeck_ripple_probe.test.cjs`.
 - Native razor (27.1) remains the route that removes the clones; installed Premiere is 26.5.2.
 
 ## Speech protection from the sources' own transcripts (2026-11-22)

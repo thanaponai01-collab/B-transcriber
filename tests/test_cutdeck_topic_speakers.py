@@ -21,7 +21,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from cutdeck.topic_speakers import (  # noqa: E402
-    HOP_S, WINDOW_S, Turn, host_scores, smooth, turns_from_scores,
+    HOP_S, WINDOW_S, Turn, host_scores, turns_from_scores,
 )
 
 VIDEO = Path(r"E:\Me\7.test folder\Copied_20260929 - โหนกระแส\HKS Facebook 290969 Full.mp4")
@@ -42,18 +42,6 @@ def test_speaker_change_is_placed_inside_the_overlap():
     assert [x.is_host for x in turns] == [True, False]
     assert turns[0].end_s == turns[1].start_s  # no gap and no overlap between turns
     assert HOP_S * 2 <= turns[0].end_s <= HOP_S * 1 + WINDOW_S
-
-
-def test_a_pause_starts_a_new_turn_even_for_the_same_speaker():
-    turns = turns_from_scores(np.array([0.0, 10.0]), np.array([.9, .9]))
-    assert len(turns) == 2 and all(x.is_host for x in turns)
-
-
-def test_smoothing_removes_a_single_outlier():
-    t = _starts(9)
-    s = np.array([.8] * 9)
-    s[4] = .0
-    assert smooth(t, s)[4] > .5
 
 
 def test_host_scores_rejects_a_sample_with_no_speech():

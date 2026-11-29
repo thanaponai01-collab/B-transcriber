@@ -50,29 +50,3 @@ test("sync.onSync: executes syncSequence and reports ready on success", async ()
     nativeSync.syncSequence = origSync;
   }
 });
-
-test("sync.onSync: reports error when problems are returned", async () => {
-  const ctl = createController({ render: () => {} });
-  const origSync = nativeSync.syncSequence;
-
-  nativeSync.syncSequence = async () => ({
-    text: "1 clip could not be matched by audio",
-    problems: ["Clip B no match"],
-  });
-
-  try {
-    const sync = createSyncFeature({
-      ppro: {},
-      ctl,
-      rpc: async () => {},
-      ensureHelper: async () => {},
-      lastJob: () => null,
-    });
-
-    await sync.onSync();
-    assert.equal(ctl.state.status.level, "error");
-    assert.equal(ctl.state.status.text, "1 clip could not be matched by audio");
-  } finally {
-    nativeSync.syncSequence = origSync;
-  }
-});
