@@ -35,11 +35,12 @@ Done. Don't redo these.
 
 - `set_param` on checkboxes and dropdown indexes (round 13, PR #238).
 
+- Colour params read as [r, g, b, a] and set by `set_param` (round 14, PR #239).
+
 Open, in order.
-1. Colour params (e.g. Tint Map Black To): `read_timeline` reads `None`, and `set_param` cannot write
-   one. This needs a panel change: UXP Developer Tool must load this checkout, then reload the panel.
-2. `premiere_dialog`, and the helper-side fake for the menu, key and UI routes. Until that fake
-   exists, the offline tier covers UXP routes only.
+1. `premiere_dialog`: one command that fills any dialog the ledger describes (method 5).
+2. The helper-side fake for the menu, key and UI routes. Until it exists, the offline tier covers
+   UXP routes only.
 3. The user's choice, still open: whether to install the Control Surface plugin.
 
 ## Goal

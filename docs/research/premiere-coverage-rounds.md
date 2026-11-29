@@ -232,3 +232,16 @@ Results (live 2026-11-30, run 20261130-024952-round13-effect-values, no input): 
 recorded then compared (3/3). The blur frames changed 5% and 14%. Colour params read back `None`:
 the next gap, which needs a panel change (read Color as [r, g, b, a], write `new ppro.Color`) and a
 panel reload, so a UXP Developer Tool load of this checkout first.
+
+## Round 14 (command): colour params read and set
+
+Written 2026-11-30 before running: Tint Map Black To and Map White To read `None`. Change the panel
+to read a `Color` as [r, g, b, a] and write four numbers as `new ppro.Color`. Pass: the frame turns
+and the save changes; Undo empty. Wrong if the read stays `None` or the write throws.
+
+Results (live 2026-11-30, run 20261130-030216-round14-colour, UDT loaded this checkout): PASS on
+both; every pixel of the frame changed; replay `effect-controls-colour` recorded. The colour read
+changed `effect-controls-add-effect-tint`'s timeline read (`null` -> the colours), so that family was
+re-recorded (diff checked: only those two values) and compared PASS 4/4.
+Found on the way: the UDT-loaded panel floats over Effect Controls and took the UI route's clicks
+(5 UI cases ERROR, the replay went on). Fixed with a click guard plus a window move; 9/9 UI PASS.

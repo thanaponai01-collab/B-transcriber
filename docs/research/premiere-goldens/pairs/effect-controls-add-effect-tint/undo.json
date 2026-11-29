@@ -222,16 +222,17 @@
    "timings": {
     "clips": 2,
     "sequence": 0.001,
-    "header": 0.001,
-    "track_items": 0.003,
+    "header": 0.014,
+    "track_items": 0.002,
     "range": 0,
-    "read_clips": 0.001,
-    "total": 0.006
+    "read_clips": 0.004,
+    "transitions": 0,
+    "total": 0.021
    }
   }
  },
  "project": {
-  "name": "copy-20261129-180038.prproj",
+  "name": "copy-20261130-031448.prproj",
   "sequences": [
    {
     "name": "fixture layered",
@@ -267,8 +268,8 @@
    }
   ]
  },
- "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\docs\\research\\premiere-goldens\\pairs\\effect-controls-add-effect-tint\\undo.prproj",
+ "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\docs\\research\\premiere-goldens\\pairs\\effect-controls-add-effect-tint\\undo.prproj",
  "frames": {
-  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\output\\verify-cutdeck\\runs\\20261129-175059-transition-write\\effect-controls-add-effect-tint\\undo-0.png"
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-030216-round14-colour\\effect-controls-add-effect-tint\\undo-0.png"
  }
 }

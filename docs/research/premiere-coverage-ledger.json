@@ -65,7 +65,7 @@
    },
    "undo": "restores all",
    "cost": {
-    "seconds": 0.01,
+    "seconds": 0.009,
     "route": "add_effect"
    },
    "golden": "effect-controls-add-effect-tint.json",
@@ -276,12 +276,56 @@
    },
    "undo": "restores all",
    "cost": {
-    "seconds": 0.009,
+    "seconds": 0.01,
     "route": "set_param"
    },
    "golden": "effect-controls-set-param-tint-amount.json",
    "command": "cutdeck:set_param",
    "family": "effect-controls"
+  },
+  "effect-controls-set-param-tint-map-black-to.json": {
+   "preconditions": [
+    "open_sequence",
+    "add_effect"
+   ],
+   "effect": {
+    "changes": 1,
+    "changed": 1,
+    "fields": [
+     "effects"
+    ],
+    "timeline": 2
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.013,
+    "route": "set_param"
+   },
+   "golden": "effect-controls-set-param-tint-map-black-to.json",
+   "command": "cutdeck:set_param",
+   "family": "effect-controls-colour"
+  },
+  "effect-controls-set-param-tint-map-white-to.json": {
+   "preconditions": [
+    "open_sequence",
+    "add_effect"
+   ],
+   "effect": {
+    "changes": 1,
+    "changed": 1,
+    "fields": [
+     "effects"
+    ],
+    "timeline": 3
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.01,
+    "route": "set_param"
+   },
+   "golden": "effect-controls-set-param-tint-map-white-to.json",
+   "command": "cutdeck:set_param",
+   "family": "effect-controls-colour"
   },
   "effect-controls-set-param-uniform-scale.json": {
    "preconditions": [
@@ -318,7 +362,7 @@
    },
    "undo": "restores all",
    "cost": {
-    "seconds": 0.009,
+    "seconds": 0.019,
     "route": "set_transition"
    },
    "golden": "effect-controls-set-transition-duration.json",
