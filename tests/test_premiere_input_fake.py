@@ -58,7 +58,7 @@ def test_add_edit_with_one_clip_selected_cuts_only_that_clip():
 def test_a_menu_item_with_no_measured_rule_is_refused_not_guessed():
     p = fake.FakePremiere()
     with p.installed(), pytest.raises(NotImplementedError, match="no measured rule"):
-        asyncio.run(p.premiere("menu_command", {"path": "Sequence > Lift", "focus": None}))
+        asyncio.run(p.premiere("menu_command", {"path": "Sequence > Snap in Timeline", "focus": None}))
 
 
 def test_blocked_and_dialog_items_are_still_refused_by_the_real_menu_code():

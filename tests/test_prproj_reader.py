@@ -68,6 +68,7 @@ def test_reads_tracks_clips_effects_and_markers(tmp_path):
         "name": "shot.mp4", "start": 0.0, "end": 3.0, "source_in": 1.0, "source_out": 4.0,
         "disabled": False, "media_path": "C:\\shot.mp4",
         "effects": [{"name": "Tint", "match_name": "AE.ADBE Tint", "bypass": True}],
+        "unlinked": True,  # this sequence has no LinkContainer: the clip is in no link
     }]
 
     (at,) = seq["audio_tracks"]
