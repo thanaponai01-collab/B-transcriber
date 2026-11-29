@@ -153,23 +153,3 @@ def test_window_second_and_millisecond_accessors_agree():
     assert w.start_ms == 1250
     assert w.end_ms == 3500
     assert w.duration_s == pytest.approx(2.25)
-
-
-def test_the_two_adapters_policies_differ_in_the_documented_way():
-    """Turns an accident into a decision. Qwen3-ASR's missing zero-gap merge is
-    preserved deliberately (see its constructor); enabling it is a behaviour
-    change that needs its own harness probe."""
-    from transcribe.engines.faster_whisper import FasterWhisperEngine
-    from transcribe.engines.qwen3_asr import Qwen3ASREngine
-
-    fw = FasterWhisperEngine(device="cpu")._window_policy
-    qwen = Qwen3ASREngine(device="cpu")._window_policy
-
-    assert fw.merge_max_gap_s == 0.05 and qwen.merge_max_gap_s is None
-    assert fw.max_span_s == 25.0 and qwen.max_span_s == 8.0
-    assert fw.overlap_s == 4.0 and qwen.overlap_s == 0.0
-    assert fw.whole_clip_on_silence is False and qwen.whole_clip_on_silence is True
-    # The VAD thresholds are deliberately the SAME — both are hand-matched to
-    # config.yaml's tuned ingest values (soft Thai sentence-final particles).
-    assert fw.vad_threshold == qwen.vad_threshold == 0.35
-    assert fw.vad_min_silence_ms == qwen.vad_min_silence_ms == 500

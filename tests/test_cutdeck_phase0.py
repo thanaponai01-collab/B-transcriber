@@ -252,7 +252,7 @@ def test_stitch_dedupes_seam_and_keeps_interior_copy():
 # ── GAP-5: bias prompt budget ─────────────────────────────────────────────────
 
 def test_build_prompt_respects_budget_and_keeps_top_weight():
-    from transcribe.flywheel.inject import BiasTerm, build_prompt
+    from transcribe.engines.bias_prompt import BiasTerm, build_prompt
 
     # One token per term under this counter.
     count = lambda s: len(s.split())
@@ -269,7 +269,7 @@ def test_build_prompt_respects_budget_and_keeps_top_weight():
 
 
 def test_build_prompt_thai_is_token_dense_under_default_counter():
-    from transcribe.flywheel.inject import BiasTerm, _approx_tokens
+    from transcribe.engines.bias_prompt import BiasTerm, _approx_tokens
     # Thai chars each count as a token; Latin words as one each.
     assert _approx_tokens("สวัสดี") == 6
     assert _approx_tokens("hello world") == 2

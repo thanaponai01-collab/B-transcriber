@@ -35,22 +35,9 @@ def test_vad_config_reaches_silero(monkeypatch):
 
 # ── 2.2 Flywheel constants threaded through signatures ────────────────────────
 
-def test_build_prompt_ids_accepts_budget():
-    import inspect
-    from transcribe.flywheel.inject import build_prompt_ids
-    assert "budget_tokens" in inspect.signature(build_prompt_ids).parameters
-
-
-def test_update_bias_index_reads_config_thresholds():
-    import inspect
-    from transcribe.flywheel.biasindex import update_bias_index
-    params = inspect.signature(update_bias_index).parameters
-    assert "min_occurrences" in params
-    assert "stale_engine_weight" in params
-
 
 def test_build_prompt_respects_budget():
-    from transcribe.flywheel.inject import build_prompt, BiasTerm
+    from transcribe.engines.bias_prompt import build_prompt, BiasTerm
     terms = [BiasTerm("alpha", 5.0), BiasTerm("beta", 1.0), BiasTerm("gamma", 0.1)]
     # budget 1 token → only the highest-weight term fits (each ~1 token here).
     out = build_prompt(terms, budget_tokens=1)
