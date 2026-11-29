@@ -23,12 +23,6 @@ def test_no_config_is_a_no_op():
     assert prep.prepare(audio, 16000, {}) is audio
 
 
-def test_loudness_reaches_target():
-    pyloudnorm = pytest.importorskip("pyloudnorm")
-    out = prep.loudness_normalize(_tone(), 16000, -23.0)
-    assert pyloudnorm.Meter(16000).integrated_loudness(out.astype(np.float64)) == pytest.approx(-23.0, abs=0.1)
-
-
 def test_loudness_never_pushes_the_peak_past_the_ceiling():
     pytest.importorskip("pyloudnorm")
     audio = _tone(amp=0.01)

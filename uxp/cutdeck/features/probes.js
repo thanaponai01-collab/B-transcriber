@@ -3,11 +3,8 @@
 
 // Probe modules (~100 KB together) load on first click, not at panel start.
 const capability = () => require("../capabilityProbe.js");
-const syncProbe = () => require("../syncProbe.js");
 const roughCutProbe = () => require("../roughCutProbe.js");
 const layoutProbe = () => require("../layoutProbe.js");
-const rippleProbe = () => require("../rippleProbe.js");
-const mcpToolsProbe = () => require("../mcpToolsProbe.js");
 const hksSpike = () => require("../hksSpikeProbe.js");
 
 // HKS build plan Phase 1 (hksSpikeProbe.js): run only through the driver, on the spike copy.
@@ -74,27 +71,12 @@ const PROBES = [
     logLabel: "CutDeck AL creation probe",
   },
   {
-    id: "syncmoves",
-    startText: "Copying this sequence, then testing clip moves on the copy…",
-    run: (ppro) => syncProbe().probeSyncMoves(ppro),
-    format: (report) => syncProbe().formatSyncMovesReport(report),
-    logReplacer: (k, v) => (typeof v === "bigint" ? v.toString() : v),
-    logLabel: "CutDeck sync moves probe",
-  },
-  {
     id: "nativecut",
     startText: "Copying this sequence, then testing native cut edits (P1-P5) on the copy…",
     run: (ppro) => roughCutProbe().probeNativeCut(ppro),
     format: (report) => roughCutProbe().formatNativeCutReport(report),
     logReplacer: (k, v) => (typeof v === "bigint" ? v.toString() : v),
     logLabel: "CutDeck native cut probe",
-  },
-  {
-    id: "ripple",
-    startText: "Copying this sequence, then testing ripple delete with two short cuts on the copy…",
-    run: (ppro) => rippleProbe().probeRippleDelete(ppro),
-    format: (report) => rippleProbe().formatRippleReport(report),
-    logLabel: "CutDeck ripple delete probe",
   },
   {
     id: "mutestate",
@@ -116,13 +98,6 @@ const PROBES = [
     run: (ppro) => layoutProbe().probeCaptionTiming(ppro),
     format: (report) => layoutProbe().formatCaptionTimingReport(report),
     logLabel: "CutDeck caption timing probe",
-  },
-  {
-    id: "mcptools",
-    startText: "Listing the tools Premiere's built-in MCP servers expose…",
-    run: (ppro) => mcpToolsProbe().probeMcpTools(ppro),
-    format: (report) => mcpToolsProbe().formatMcpToolsReport(report),
-    logLabel: "CutDeck MCP tools probe",
   },
   ...HKS_SPIKE,
 ];

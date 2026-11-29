@@ -20,8 +20,8 @@ built again each time.
 | "Plan cuts on a timeline" | **No: three stacks** | Rough Cut v1 (`rough_cut` → `sequence_mixdown` / `plan` → `rules` → `segment`, on a mixdown it ingests itself), word cuts v2 (`timeline_transcript` → `word_cut` / `speech_clean`), and HKS (24 `hks_*` modules; only `hks_cut_check` uses the v2 core, `hks_judge` / `hks_draft` use `hks_tighten.silences`). Rough Cut already prefers the v2 mapped transcript and falls back to its own ASR. |
 | Map of the layers | **No** | `SYSTEM_SPEC.md` goes folder by folder and gives all of `cutdeck/` (60+ modules) one section; `FEATURES.md` lists features. Neither says which layer a module belongs to or which layer may call which, and nothing stops a new module from rolling its own. |
 
-**Not checked:** the UXP panel JS (`uxp/cutdeck/`), `subtitle_desk/`, the subtitle writers
-(`cutdeck/srt_subtitles.py`, `transcribe/subtitles/`) and the web editor. They may hold more
+**Not checked:** the UXP panel JS (`uxp/cutdeck/`), the subtitle writers
+(`cutdeck/srt_subtitles.py`, `transcribe/subtitles/`). They may hold more
 copies of the same rules.
 
 So your feeling is right about the middle and mostly wrong about the ends. You don't need a new top
@@ -31,7 +31,7 @@ and making the rule checkable.
 
 ## Measured: do the duplicates disagree? (2026-11-25)
 
-`python tools/measure_middle_layer.py --json output/middle_layer_measure.json`, read-only, on the
+A read-only measure (`output/middle_layer_measure.json`) on the
 8 HKS tuning days (no holdout). Points: the 2,268 sound edges of the user's finished YouTube
 bodies (a good rule calls them quiet) and 2,268 mid-points of words the user kept (a good rule
 calls them not quiet). "Quiet" = the rule finds quiet within ±40 ms (one frame) of the point.

@@ -259,6 +259,9 @@ Installed Premiere: **27.0.0** since 2026-11-11; every live run below was on **2
 | WebSocket message size | — | The helper's limit, not UXP's: was `max_size` 65536 (~200 clips with long paths ≈ 54 KB); 16 MiB since helper v2 (`cutdeck-xml-5`), for Rough Cut's JSON read of the audio tracks. | HANDOFF_CUTDECK_NATIVE_SYNC; docs/archive/arch-design-helper-v2.md |
 | `navigator.clipboard.writeText` / `setContent({"text/plain": …})` | WORKS (docs) | The documented clipboard. `uxp.clipboard.copyText` is **not** an API (see `tools/adobe/api-allowlist.json`). Needs `clipboard` permission. | `reference/adobe/docs/resources/recipes/clipboard/` |
 | `require("uxp").storage.localFileSystem` | WORKS | Missing from the UXP typings, but documented and used. | `helperStart.js`, docs |
+| Cost of track-item getters in `read_timeline` | — | Measured by the panel's `timings` on a 7,859-clip sequence (10 tracks), 5 runs: about 0.5 ms per clip in all, 4.06 s median per full read on a Premiere up 6 h (12 GB working set); the same read took 2.95 s right after a Premiere restart. Per clip: the 4 time getters issued together (`Promise.all`) 0.10 ms; name, `isDisabled`, selected, `getSpeed`, `isSpeedReversed`, `isAdjustmentLayer` one after another 0.21 ms; `getProjectItem` then `getMediaFilePath` 0.11 ms; `getTrackItems` per track ~14 ms. A ranged read that skips most clips still pays `getEndTime`/`getStartTime` on every clip (0.54 s of a 0.77 s one-minute read). | `tools/short_route_bench.py --route replay`, `output/perf-bench/r1-baseline.jsonl` (main checkout; `output/` is not in git), live 2026-11-29, 27.0.0 |
+| Cost of `Exporter.exportSequenceFrame` (`export_frame`) | — | 1080x1920 PNG of a 50-clip sequence, 5 times at each of 5 times: 0.18–0.25 s per call through the helper (median ~0.19 s), against 0.006 s for `set_playhead` on the same sequence (same round trip and lookup), so nearly all of it is the export. The same tick's PNG differs in bytes every export, but only in its `iTXt` XMP packet (`xmpMM:InstanceID`, `DocumentID`, `OriginalDocumentID`, `xmp:CreateDate`/`ModifyDate`/`MetadataDate`, history `stEvt`); IDAT and the decoded pixels were identical (5 times x 3 exports, live 2026-11-29). Compare frames by decoded pixels, never by file hash or size. | speed loop round 7, `output/perf-bench/r7-frames.jsonl` (main checkout; `output/` is not in git), live 2026-11-29, 27.0.0 |
+| Track-item getters issued concurrently (`Promise.all` over every clip of a track, 12 calls each) | WORKS | On the 7,859-clip sequence (873-clip tracks, about 10,000 calls pending at once) the answers equalled the one-at-a-time read in every case (fingerprints, 5 runs each, full / ranged / audio / 50-clip reads) and a full read took 1.69 s instead of 2.95 s. A track of many thousands of clips was not tried. The same for `getStartTime` over a track in `select_clips` (round 4). Reads with `effects` were not run live this way. | speed loop rounds 2 and 4, `output/perf-bench/r2-*.jsonl`, `r4-*.jsonl` (main checkout; `output/` is not in git), live 2026-11-29, 27.0.0 |
 | Plugin temp folder (UDT load) | — | `%TEMP%\Adobe\UXP\PluginsStorage\PPRO\26\Developer\com.cutdeck.xml\PluginData` | HANDOFF_CUTDECK_AL_FX_NEXT |
 | Runtime errors | — | `%APPDATA%\Adobe\Premiere Pro\Logs\UXPLogs_*.log`, and UDT's DevTools console. | HANDOFF_CUTDECK_AL_FX_NEXT |
 | A syntax error in `main.js` | CATCH | The panel draws half and can't be clicked. `tests/cutdeck_syntax.test.cjs` runs `node --check` on every file. | 09-23 |
@@ -344,6 +347,7 @@ Every `premiere_*` control tool (`uxp/cutdeck/timeline/control.js`) was run thro
 | `AddTransitionOptions.setForceSingleSided(true)` + `setTransitionAlignment(0)` with `setApplyToStart(true)`, on a clip whose head **touches** another clip | WORKS (CATCH without the alignment) | Live 2026-11-29, `mine short` (Qatar Short), V5 callouts butting at 24.97 s and 31.57 s, Film Impact Glitch (`AE.AE_Impact_Glitch`) 10 frames. **No options** (`at_start` only): Premiere made one transition shared by both clips (frames before the cut changed). **`setForceSingleSided(true)` alone**: the transition went on the **previous** clip's end (saved `HasOutgoingClip` true, `Alignment` 84672000000). **Plus `setTransitionAlignment(0)`**: on the clip's head only (saved Start = the cut, `HasIncomingClip` true, `HasOutgoingClip` false, `Alignment` 0), and frames 24.90-25.33 / 31.50-31.93 pixel-identical (max diff 0) to the user's hand-placed glitches. An edit point already holding a transition takes no second one (the add commits and nothing lands): remove the clip carrying it first. Transition **settings** (e.g. Travel Motion Type / Bounces / Angle) have no write route; they are readable only from the saved .prproj. Premiere crashed once during these remove/re-place cycles (build_sequence after ~10 quick writes); it reopened the last save. | `add_transition` `single_sided` + `alignment`, live 2026-11-29, 27.0.0 |
 | `AudioFilterFactory.createComponentByDisplayName("Parametric Equalizer", item)` + append | WORKS | Third component on the audio clip. 56 audio effects, 115 video effects, 118 transitions listed. | `add_effect`, `list_effects` |
 | `reload_panel` after many hours and hundreds of calls | CATCH | 2026-11-24, 27.0.0: the panel went blank and never reconnected (60 s waits, a helper restart via `cdv.py launch --restart-helper`). Without the panel, `menu_command` File > Save refused because it was sent with the default `focus` "timeline", which reads the active sequence through the panel; with `focus` null the menu route never touches the panel (`tests/test_cutdeck_helper_v2.py`), though File > Save posted that way is not yet run live. `key_command` `cmd.file.save` is listed not pressable. Only `screenshot`, `list_menu` and `list_key_commands` still answer. Recovery needs the user (Window > UXP Plugins > CutDeck, or UXP Developer Tool). Premiere's auto-save keeps the unsaved edits: read it offline with `prproj_reader`. | `EP168 agent v7 (dressed)`, live 2026-11-24 |
+| `reload_panel` after a long session, again | CATCH | 2026-11-29, 27.0.0: Premiere up 6 h (12.4 GB working set), a UXP Developer Tool load and a 40-read replay of a 7,859-clip sequence earlier; `cdv.py launch --reload-panel` saved, the panel reloaded ("Reloading UXP Runtime") and never reconnected. Premiere then stopped responding at 100% of one core for 8+ min; a UDT Unload + Load timed out (ERR3_LOADFAIL, "host busy or modal"). Recovered only by killing Premiere and reopening the copied project; a UDT-loaded CutDeck is then absent from Window > UXP Plugins until UDT loads it again. Late in a session, restart Premiere instead of reloading the panel. | speed loop round 2, worktree perf/cutdeck-loop, live 2026-11-29 |
 | Window > UXP Plugins > CutDeck posted as WM_COMMAND (`cutdeck.menu.invoke`, no panel needed) | WORKS (open panel); UNTESTED (closed panel) | 2026-11-24, 27.0.0: the item is listed runnable (id 32310) and reads MF_CHECKED (0x8) while the panel is open. Posting it with the panel open only focused the panel: it stayed docked and connected, so the menu cannot cycle a dead panel that is still listed open. Opening a closed panel this way is not yet proven. `output/hks_study/premiere_recover.py` posts it, then falls back to kill + relaunch Premiere on the project (user's standing OK after a crash; relaunch route not yet run). | live 2026-11-24, `20261123 - โหนกระแส.prproj` |
 | `add_effect` "Hard Limiter" on an audio clip; `set_param` on its params | WORKS, scale PROVEN 2026-11-24 | **Scale (read off Effect Controls after `set_param`, live 2026-11-24): Maximum Amplitude dB = −100·(1−v) (0.9 → −10, 0.99 → −1, 0.999 → −0.1, 0 → −100); Input Boost dB = 150·v − 100 (0 → −100, 0.6667 → 0, 0.8 → +20, 1 → +50); defaults read Look-Ahead 7.00 ms, Release 100.00 ms (their scales not probed).** Becomes component 1 after Volume. Params: 0 Bypass, 1 Maximum Amplitude, 2 Input Boost, 3 Look-Ahead Time, 4 Release Time, 5 Link Channels, 6 Decay to Ceiling, 7 Limit True Peak. Values are 0–1, not dB/ms (defaults 0.999 / 0.6667 / 0.1333 / 0.375); the saved .prproj stores the same 0–1 value with `UnitsString` dB/ms, so the dB scale is not readable offline. Effect Controls hides them under a collapsed "Individual Parameters" row. Not used: setting a ceiling needs the scale, read from the UI first. | `EP168 agent draft (dressed v5 limiter)` clip A1@0 (left bypassed), live 2026-11-24, 27.0.0 |
 | `createSetTimeVaryingAction(true)` then `createAddKeyframeAction` (Opacity) | WORKS | Keyframe at the asked media time; two History steps. | `set_param at_ticks` |
@@ -362,6 +366,7 @@ How an agent runs commands the UXP panel cannot (razor, link, ripple delete, und
 | Menu: Edit > Undo / Redo | WORKS | Undid and redid a razor exactly, with no focus step. Ctrl+Z sent with SendInput did **nothing** in 4 tries, so undo goes through the menu. **2026-11-27:** CutDeck sent every bare letter with Shift until then (*Timeline verbs*, "Keys sent letters with Shift"), so the Ctrl+Z press went out as Ctrl+Shift+Z (Redo); the menu Undo result stands. | live |
 | Menu: timeline commands follow panel focus | CATCH | Sequence > Add Edit to All Tracks did nothing with the Project panel focused and cut at the playhead with the timeline focused. This is the same rule as the native Control Surface route. | live |
 | Menu: Window > Timelines > *sequence name* | WORKS | Focuses exactly that sequence's timeline with no key press. The next Add Edit cut that sequence. This is how CutDeck focuses the timeline. | live |
+| ↳ when the focus lands | WORKS | After the posted WM_COMMAND (with Premiere brought to the front), the GUI thread's keyboard focus (`GetGUIThreadInfo` `hwndFocus`) goes to the main window, then within 0.08–0.13 s to that timeline's own `DroverLord - Window Class` window (one hwnd per open timeline), and stays there. `keys.focus_settled` waits for that instead of a fixed 0.4 s. Edit > Deselect All posted right after it cleared the named sequence's selection and left the other timeline's, 6 of 6. | speed loop round 6, `output/perf-bench/r6-*.jsonl` (main checkout; `output/` is not in git), live 2026-11-29, 27.0.0 |
 | Menu: enabled flag | CATCH | Read without opening the menu, even after `WM_INITMENUPOPUP`, it can be stale: Redo read disabled and then ran. A hint only. | live |
 | Menu: Clip > Link / Unlink | WORKS | The item is labelled "Unlink" while a linked clip is selected, and "Link" after running it. The label is the read-back: Unlink → Link → Unlink over two runs. | live |
 | Keys: the Timelines shortcut (Shift+3) cycles | CATCH | Pressed while a timeline already has focus, it switches to the **next** open sequence: TT max vs everyone v4 → ALL → CutDeck control test. Never press it blind. | live |
@@ -457,8 +462,8 @@ CLAUDE.md rule 2: a command in `cutdeck/driver_commands.py` may take a route onl
 run proved it. One row per command, with the routes it declares (`Command.routes`, names in
 `ROUTES`) and the Premiere version, date and record of the live run that proves it: the first
 successful call in the helper command log or `output/verify-cutdeck/runs` where one exists, else
-the recorded run named in the row (`read_audio_range`, `apply_cuts`, `distribute_clips`,
-`create_sequence`, `paste_attributes`, `srt_subtitles`, `assistant_ask`). `tests/cutdeck_route_proof.test.cjs` fails on a command with no LIVE row, on a row
+the recorded run named in the row (`read_audio_range`, `apply_cuts`, `create_sequence`,
+`paste_attributes`, `srt_subtitles`). `tests/cutdeck_route_proof.test.cjs` fails on a command with no LIVE row, on a row
 whose routes differ from the command's, and on any off-limits route (first-party MCP,
 `hSLScripting`). A new command adds its row after its first live run (verify-cutdeck), not before.
 Rows on 26.5 were not re-run on 27.0.
@@ -468,8 +473,7 @@ Fallback order when several routes reach an action, by measured success (helper 
 errors left out; measured 2026-11-26): **UXP** 10,493 of 10,532 calls ok (99.6%) · **menu** 919
 of 919 posted, but a posted item can do nothing (Close Gap, this file) · **keys** 16 of 16 sent,
 yet Ctrl+Z and a Ctrl+Alt binding did nothing live (*Menu and keyboard routes*) · **Premiere UI**
-53 of 58 (91%; the 5 are `edit_text` not finding or opening the text) · **AI Assistant** no
-logged command run. "ok" means the call returned; only a read-back proves the edit.
+53 of 58 (91%; the 5 are `edit_text` not finding or opening the text). "ok" means the call returned; only a read-back proves the edit.
 
 | Command | Routes | Status | Premiere | Date | Proof |
 |---|---|---|---|---|---|
@@ -479,10 +483,6 @@ logged command run. "ok" means the call returned; only a read-back proves the ed
 | `add_markers` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
 | `run_probe` | uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-230511-mogrttext` |
 | `inspect_selection` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
-| `set_transform_field` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
-| `set_anchor` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
-| `align_clips` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
-| `distribute_clips` | uxp | LIVE | 26.5 | 2026-09-26 | this file, *Effects*: panel align + distribute, `test_projects/p6_*.prproj` |
 | `build_sequence` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-004515-timeline-listen` |
 | `reload_panel` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-213003-edit-max-interview` |
 | `cut_copy` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
@@ -502,13 +502,10 @@ logged command run. "ok" means the call returned; only a read-back proves the ed
 | `edit_clips` | uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-224619-prove` |
 | `place_media` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-013033-timeline-listen-final` |
 | `place_text` | uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-230511-mogrttext` |
-| `restyle_text` | premiere_ui, uxp | LIVE | 27.0.0 | 2026-11-27 | `output/verify-cutdeck/runs/20261127-121925-text-restyle-probe` |
-| `remove_style_bin` | uxp | LIVE | 27.0.0 | 2026-11-27 | `output/verify-cutdeck/runs/20261127-121925-text-restyle-probe` |
 | `list_effects` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
 | `add_effect` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
+| `add_transition` | uxp | LIVE | 27.0.0 | 2026-11-29 | live on `mine short` (Qatar Short), see the setForceSingleSided row; first proof `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
 | `set_param` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
-| `add_transition` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
-| `set_track_mute` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
 | `remove_markers` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
 | `import_files` | uxp | LIVE | 27.0.0 | 2026-11-25 | `output/premiere/premiere_commands.jsonl` call `6bf5b3c7` |
 | `import_sequences` | uxp | LIVE | 27.0.0 | 2026-11-23 | `output/verify-cutdeck/runs/20261123-221826-issue130-import-sequences` |
@@ -517,7 +514,7 @@ logged command run. "ok" means the call returned; only a read-back proves the ed
 | `timeline_transcript` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-004515-timeline-listen` |
 | `cut_words` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-004515-timeline-listen` |
 | `clean_speech` | uxp | LIVE | 27.0.0 | 2026-11-26 | `output/premiere/premiere_commands.jsonl` call `a83d8c86` |
-| `plan_pieces` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-015758-short-placed` |
+| `plan_pieces` | uxp | LIVE | 27.0.0 | 2026-11-29 | `output/verify-cutdeck/runs/20261129-093046-pad-in-30` (pad_in_ms 30 vs 60 on a copy of 20260713; earlier `20261122-015758-short-placed`) |
 | `paste_from` | uxp, menu | LIVE | 27.0.0 | 2026-11-24 | `output/verify-cutdeck/runs/20261124-130315-paste-from` |
 | `paste_pieces` | uxp, menu | LIVE | 27.0.0 | 2026-11-26 | `output/premiere/premiere_commands.jsonl` call `c0b32b04`; this file, *Track items*: paste_pieces soak |
 | `hks_handover` | uxp | LIVE | 27.0.0 | 2026-11-26 | `output/verify-cutdeck/runs/20261126-163421-hks-gates` (`08-hks_handover-handover-1125v1`: 1125 v1 fail, same_frame_share 0.705; the save and the offline read give the same cut hash) |
@@ -529,12 +526,10 @@ logged command run. "ok" means the call returned; only a read-back proves the ed
 | `key_command` | keys, menu, uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-232401-place-text-busy` |
 | `list_menu` | menu | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-224649-launch-path` |
 | `set_speed` | premiere_ui, menu, uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-233204-close-gaps` |
-| `nest_clips` | premiere_ui, menu, uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-233204-close-gaps` |
 | `paste_attributes` | premiere_ui, menu, uxp | LIVE | 27.0.0 | 2026-11-22 | this file, *Premiere 27*: Paste Attributes rows, through MCP (b5966a3) |
 | `edit_text` | premiere_ui, uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-233204-close-gaps` |
 | `srt_subtitles` | premiere_ui, menu, uxp | LIVE | 27.0.0 | 2026-11-22 | this file, *SRT to subtitle Graphics*, commit e84559a (its run folder is no longer on disk) |
 | `menu_command` | menu, keys, uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-224619-prove` |
-| `assistant_ask` | assistant | LIVE | 27.0.0 | 2026-11-17 | commit fee0e3d: three read-only prompts answered, live on 27.0.0.88 (row *Driving the AI Assistant*); no editing prompt yet |
 
 ## Not UXP: ExtendScript / QE DOM
 

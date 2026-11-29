@@ -138,7 +138,8 @@ What remains is sound beyond the 400 ms reach.
 ### `premiere_plan_pieces` (helper command `plan_pieces`, `word_cut.plan_pieces`): placing a Short's edges
 - `keep`: the phrases to play, in order, found on any timeline (usually the rough cut).
 - Each piece's In/Out is placed in the **source file's** pauses around its words, using the
-  source's full word list and levels: 60 ms of pause (`pad_ms`), then the nearest quiet frame.
+  source's full word list and levels: 30 ms of pause before (`pad_in_ms`) and 60 ms after (`pad_ms`),
+  then the nearest quiet frame (30 ms In: scripts/timeline_listen/EDGE_RULER.md round 2).
   `wordless_ms` (off by default) also takes along a laugh or breath that touches the phrase. A
   rough cut has removed most pauses; the source still has them.
 - Returns `items` for `premiere_build_sequence` (back to back on V1/A1) and `pieces`, with
@@ -369,16 +370,15 @@ note, and all are fixed with tests:
 - **A name glossary is not the fix for names.** Tried tonight on your F1 audio, through both the
   decoder prompt and hotwords. Names came out right ("รัสเซล" 1 → 14), but the model invented
   name lists in place of real speech and dropped 28-30% of the text. Even a 3-name list invented
-  "แม็คลาเรน" 17 times and dropped 14% (details in docs/ENGINES.md). The flywheel's learned bias
-  terms go through the same channel, so the same risk grows as corrections accumulate.
-  Fix names after decoding instead (a reviewed substitution list, or SubtitleDesk corrections
-  through the flywheel).
+  "แม็คลาเรน" 17 times and dropped 14% (details in docs/ENGINES.md). The `bias_term` table goes
+  through the same channel, so the same risk grows with the terms in it.
+  Fix names after decoding instead (a reviewed substitution list).
 - **Thai text accuracy is unchanged.** This work fixes *where* words are and which language they
   are decoded in, not how well Thai is recognized. `biodatlab whisper-th-medium` still mishears
   casual speech and F1 names. Any engine
   change needs the gold set (still the #1 blocker).
-- **Corrections are applied, but approximately.** A cue corrected in SubtitleDesk or the web
-  editor replaces that cue's words, and its lines say `corrected: true`. When the corrected text
+- **Corrections are applied, but approximately.** A cue with a stored correction
+  replaces that cue's words, and its lines say `corrected: true`. When the corrected text
   has a different word count, its word times are shared by characters, so word positions inside
   that cue are estimates. No corrections exist in the store yet, so this is unit-tested only.
 - **"Any finished transcript" is accepted.** The one `transcribe` last returned for the file's

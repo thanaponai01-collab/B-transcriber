@@ -1,3 +1,29 @@
 # Memory log
 
 ## [2026-11-28] record | second-opinion-from-one-engine | new topic: pooling same-session recordings and a shifted-decode vote, both failed
+
+## [2026-11-29] record | cutdeck-command-speed | new topic: round 1 ruler and live replay baseline
+
+## [2026-11-29] update | cutdeck-command-speed | round 2: concurrent read_timeline kept
+
+## [2026-11-29] update | cutdeck-command-speed | round 3: transcript reads audio-only kept
+
+## [2026-11-29] update | cutdeck-command-speed | round 4: grouped clip lookup for select_clips kept
+
+## [2026-11-29] update | cutdeck-command-speed | round 5: menu_command replay case
+
+## [2026-11-29] update | cutdeck-command-speed | round 6: focus check replaces the 0.4 s menu sleep
+
+## [2026-11-29] update | cutdeck-command-speed | poll logged only on change
+
+## [2026-11-29] update | cutdeck-command-speed | paste_pieces saves kept (user's choice)
+
+## [2026-11-29] update | cutdeck-command-speed | round 7: export_frame batching measured, not worth it
+
+## [2026-11-29] update | cutdeck-command-speed | frame pixels identical; only XMP differs
+
+## [2026-11-29] update | cutdeck-command-speed | frame bench rerun with pixel check: all equal
+## [2026-11-29] record | window-token-cap | new topic: 224-token window cap found and lifted; four re-decode variants failed
+## [2026-11-29] record | piece-edge-placement | new topic: 10-cut edge ruler, In pad 30 ms kept, Out pad search no gain
+## [2026-11-29] update | piece-edge-placement | In pad 30 proved live in Premiere (run 20261129-093046-pad-in-30)
+## [2026-11-29] update | piece-edge-placement | branch pointers → merge commit 002516e (#199 merged)

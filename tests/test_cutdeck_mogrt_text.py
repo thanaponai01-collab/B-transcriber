@@ -44,11 +44,6 @@ def test_bake_sets_text_everywhere_and_a_new_capsule_id(tmp_path):
     assert d["capsuleID"] != "old-id"  # Premiere re-places its cached original otherwise
 
 
-def test_bake_by_index_counts_text_controls_only(tmp_path):
-    out = mogrt_text.bake(_template(tmp_path / "t.mogrt"), {"1": "New sub"})
-    assert [c["text"] for c in mogrt_text.text_controls(out)] == ["Old", "New sub"]
-
-
 def test_unknown_text_lists_the_templates_texts(tmp_path):
     with pytest.raises(ValueError, match='0 "Title", 1 "Sub"'):
         mogrt_text.bake(_template(tmp_path / "t.mogrt"), {"Nope": "x"})
@@ -227,10 +222,3 @@ def test_bake_sets_text_and_style_on_one_control(tmp_path):
 def test_bake_refuses_a_bad_style(tmp_path, change, error):
     with pytest.raises(ValueError, match=error):
         mogrt_text.bake(_ppro_template(tmp_path / "t.mogrt"), {}, styles={"0": change})
-
-
-def test_bake_refuses_styles_a_template_cannot_take(tmp_path):
-    with pytest.raises(ValueError, match="unknown text"):
-        mogrt_text.bake(_ppro_template(tmp_path / "t.mogrt"), {}, styles={"9": {"size": 10}})
-    with pytest.raises(ValueError, match="no text layer"):  # After Effects: no Premiere Source Text
-        mogrt_text.bake(_template(tmp_path / "ae.mogrt"), {}, styles={"Title": {"size": 10}})

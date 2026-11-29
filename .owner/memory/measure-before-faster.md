@@ -1,0 +1,32 @@
+---
+name: measure-before-faster
+status: open
+updated: 2026-11-29
+---
+
+# Is each HKS gate a valid stand-in for the user's post-edit distance?
+
+## What we know
+
+The primary outcome is `file:cutdeck/edit_distance.py`: edits per final body minute from an agent
+build to the user's final save, matched in source time. Its A/A is exactly 0.0 on 3 1RaceClub days with edits then stable
+saves (the final against every save after the last edit), and 0.0 on 3 more where nobody edited. Saves taken mid-edit read 6.7 to 153.
+`file:tools/ruler_audit.py` runs the challenge set (faults at the drafts' dose, every gate and the
+outcome on every mutant), the per-draft outcome, and the A/A and MDE table. Round 1's pass lines
+are locked in `file:projects/hks/gates/prereg/round-01.json`. Full write-up: `file:docs/MEASUREMENT.md`.
+
+Every number that needs a draft and a final waits on G:, which was not mounted.
+
+## Tried
+
+| Date | Tried | Result | Verdict | Evidence |
+|---|---|---|---|---|
+| 2026-11-29 | Gate table from the backtest (14 finals, 10 drafts) | `same_frame_share` between-day SD 0.118, two-group MDE 0.125 at 14 days, draft-day mean 0.26 above finals, about 5 days per group (planning); `near_miss_covers` a rare-event detector (6852 days as a mean); `source_repeats` 0 on every final. A first version fed a median gap to a one-sample formula and said 62 days: wrong | measured | `python tools/ruler_audit.py table` |
+| 2026-11-29 | `visible_cuts_in_speech` as a gate | Circular (same `lv.QUIET` as the agent's cut finder) and does not separate (drafts 5-27, finals 4-27) | retired | `file:projects/hks/gates/registry.json` |
+| 2026-11-29 | Onset ruler in `transcribe/eval/timing.py` | Scored the snap against onsets from the same RMS rule; tune and heldout shared sources | removed, `_run` kept for the judge | `file:docs/MEASUREMENT.md` |
+| 2026-11-29 | Fault sizing in `tools/hks_gates_mutate.py` (`need()`) | Sized each fault to cross its own gate's line, so kills there were certain | replaced by draft doses in `ruler_audit` | `file:tools/ruler_audit.py` |
+
+## Retry when
+
+- G: is mounted: run `ruler_audit challenge --root G:\Me\Works` and `outcomes`, then `table --outcomes`.
+- 6 source days have a draft and a final (round 1's minimum for the prediction question).

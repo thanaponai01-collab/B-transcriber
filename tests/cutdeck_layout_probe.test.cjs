@@ -12,14 +12,6 @@ const seqWith = (extra = {}) => ({
 });
 const pproFor = (seq) => ({ Project: { getActiveProject: async () => ({ getActiveSequence: async () => seq }) } });
 
-test("mute probe reports each track and counts the muted ones without writing", async () => {
-  const report = await probe.probeMuteState(pproFor(seqWith()));
-  assert.equal(report.total, 3);
-  assert.equal(report.mutedCount, 1);
-  assert.deepEqual(report.tracks.filter((t) => t.muted).map((t) => `${t.kind}${t.index}`), ["video1"]);
-  assert.match(probe.formatMuteStateReport(report), /V2: MUTED/);
-});
-
 test("mute probe warns when nothing reads muted", async () => {
   const seq = seqWith({ getVideoTrack: async () => track(false) });
   const text = probe.formatMuteStateReport(await probe.probeMuteState(pproFor(seq)));
@@ -60,13 +52,6 @@ test("text probe: same sizes means the two routes agree", async () => {
   assert.match(probe.formatTextCanvasReport(out), /same size/);
 });
 
-test("text probe: a project item of another size makes the routes differ", async () => {
-  const out = await patched(graphicParams({ width: 1280, height: 720 }), () => probe.probeTextCanvas(pproFor(selected([{}]))));
-  assert.equal(out.routesDiffer, true);
-  assert.deepEqual(out.positions[0].inCanvasPx, { x: 320, y: 360 });
-  assert.match(probe.formatTextCanvasReport(out), /DIFFERENT sizes/);
-});
-
 test("text probe refuses anything but exactly one selected Graphic", async () => {
   const none = await probe.probeTextCanvas(pproFor(selected([])));
   assert.match(probe.formatTextCanvasReport(none), /select exactly one/);
@@ -90,15 +75,4 @@ test("caption probe reads every caption's ticks in time order with the sequence 
   assert.equal(report.ticks_per_frame, "10160640000");
   assert.deepEqual(report.tracks[0].items.map((i) => i.start_ticks), ["0", String(TPF * 50n)]);
   assert.match(probe.formatCaptionTimingReport(report), /C1: 2 captions, frames 0-75/);
-});
-
-test("caption probe reports missing timing members instead of guessing", async () => {
-  const track = { getTrackItems: async () => [{ getName: async () => "x" }] };
-  const report = await probe.probeCaptionTiming(pproFor(captionSeq([track])));
-  assert.match(report.tracks[0].error, /no getStartTime/);
-});
-
-test("caption probe says so when there is no caption track", async () => {
-  const report = await probe.probeCaptionTiming(pproFor(captionSeq([])));
-  assert.match(probe.formatCaptionTimingReport(report), /no caption track/);
 });

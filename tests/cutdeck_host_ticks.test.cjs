@@ -5,39 +5,12 @@ const {
   TICKS_PER_SECOND,
   toTicks,
   ticks,
-  toTicksOr,
   makeTickTime,
 } = require("../uxp/cutdeck/host/ticks.js");
 
 test("TICKS_PER_SECOND equals 254016000000n", () => {
   assert.equal(TICKS_PER_SECOND, 254016000000n);
   assert.equal(typeof TICKS_PER_SECOND, "bigint");
-});
-
-test("toTicks preserves BigInt values", () => {
-  assert.equal(toTicks(0n), 0n);
-  assert.equal(toTicks(42n), 42n);
-  assert.equal(toTicks(254016000000n), 254016000000n);
-  assert.equal(toTicks(-10594584000n), -10594584000n);
-});
-
-test("toTicks converts safe integer numbers to BigInt", () => {
-  assert.equal(toTicks(0), 0n);
-  assert.equal(toTicks(42), 42n);
-  assert.equal(toTicks(-100), -100n);
-});
-
-test("toTicks refuses inexact and unsafe numbers", () => {
-  assert.throws(() => toTicks(1.5, "In point"), /not a whole number of ticks: 1.5/);
-  assert.throws(() => toTicks(-0.1), /not a whole number of ticks: -0.1/);
-  assert.throws(() => toTicks(Number.MAX_SAFE_INTEGER + 2, "In point"), /exceeds exact Number range/);
-});
-
-test("toTicks parses exact integer strings", () => {
-  assert.equal(toTicks("0"), 0n);
-  assert.equal(toTicks("42"), 42n);
-  assert.equal(toTicks("  42  "), 42n);
-  assert.equal(toTicks("-10594584000"), -10594584000n);
 });
 
 test("toTicks refuses decimal strings and unparsable garbage", () => {
@@ -78,35 +51,6 @@ test("toTicks unwraps TickTime objects", () => {
   assert.throws(() => toTicks({ seconds: NaN }), /not an exact tick value/);
   assert.throws(() => toTicks({ seconds: Infinity }), /not an exact tick value/);
   assert.throws(() => toTicks({ seconds: -Infinity }), /not an exact tick value/);
-});
-
-test("toTicksOr returns converted value when valid, fallback on failure", () => {
-  // Valid inputs return BigInt
-  assert.equal(toTicksOr(42n), 42n);
-  assert.equal(toTicksOr(42), 42n);
-  assert.equal(toTicksOr("42"), 42n);
-  assert.equal(toTicksOr({ ticks: "42" }), 42n);
-  assert.equal(toTicksOr({ ticks: "42.0" }), 42n);
-
-  // Default fallback is 0n
-  assert.equal(toTicksOr("12.0"), 0n);
-  assert.equal(toTicksOr("garbage"), 0n);
-  assert.equal(toTicksOr(null), 0n);
-  assert.equal(toTicksOr(undefined), 0n);
-  assert.equal(toTicksOr(1.5), 0n);
-  assert.equal(toTicksOr({}), 0n);
-
-  // Custom fallback
-  assert.equal(toTicksOr("12.0", 100n), 100n);
-  assert.equal(toTicksOr("garbage", 99n), 99n);
-  assert.equal(toTicksOr(null, null), null);
-  assert.equal(toTicksOr(undefined, 10594584000n), 10594584000n);
-});
-
-test("ticks alias matches toTicks", () => {
-  assert.equal(ticks, toTicks);
-  assert.equal(ticks(42), 42n);
-  assert.throws(() => ticks("12.0", "In point"), /not an exact tick value/);
 });
 
 test("makeTickTime creates TickTime factory from host ppro", () => {

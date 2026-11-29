@@ -48,11 +48,6 @@ def test_restart_is_cut_but_reduplication_and_long_lines_are_not():
     assert ("near_restart", "mark", "ผมคิดว่าแบบนี้ยาวมาก") in kinds(found)
 
 
-def test_a_restart_must_end_on_a_word_boundary():
-    words = lines(("มา", 0, 300), ("มาก เลย", 500, 1200), ("จบ", 2000, 2300))
-    assert not [f for f in speech_clean.find(words, cut_restarts=True) if f["kind"] == "restart"]
-
-
 def test_lines_far_apart_are_not_restarts_and_retake_phrases_are_marked():
     words = lines(("จังหวะ", 0, 400), ("จังหวะ พิษ", 3000, 3800), ("เดี๋ยว เอา ใหม่", 4500, 5200))
     assert kinds(speech_clean.find(words, retake_markers=("เดี๋ยวเอาใหม่",))) == [

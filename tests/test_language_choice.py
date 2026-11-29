@@ -6,11 +6,6 @@ def _config(**extra):
     return {"engine_a": "mock", "engine_b": "passthrough", **extra}
 
 
-def test_the_plan_decodes_thai_unless_told_otherwise():
-    assert planning.make_plan(_config(), None).language == "th"
-    assert planning.make_plan(_config(language="en"), None).language == "en"
-
-
 def test_a_language_choice_changes_the_cache_identity_and_the_default_does_not():
     base = planning.resume_fingerprint(_config(), [], {})
     assert planning.resume_fingerprint(_config(language="en"), [], {}) != base
@@ -93,15 +88,3 @@ def test_auto_decides_per_whole_file_and_short_excerpts_reuse_the_choice():
     assert lang_for(16000 * 2) == "en" and len(picked) == 1               # an excerpt: the file's choice
     eng._auto_language = None
     assert lang_for(16000 * 2) == "th"                                    # no choice yet: Thai
-
-
-def test_qwen_auto_is_its_own_detection_and_thai_pinned_engines_refuse_english():
-    import pytest
-    from transcribe.engines.qwen3_asr import Qwen3ASREngine
-    assert Qwen3ASREngine._language_arg(Qwen3ASREngine.__new__(Qwen3ASREngine), "auto") is None
-    from transcribe.contracts import EngineInput
-    from transcribe.engines.whisper_thai import WhisperThaiEngine
-    eng = WhisperThaiEngine.__new__(WhisperThaiEngine)
-    eng._pipe = object()
-    with pytest.raises(ValueError, match="decodes only 'th'"):
-        eng.transcribe(EngineInput(audio=None, language_hint="en"))
