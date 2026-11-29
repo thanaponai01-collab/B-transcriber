@@ -9,7 +9,6 @@ Every active rule of a stage, with its do-confirm question, is in that stage's s
 ## Code gates (the handover runs these)
 - **HKS-X8** Never a jump cut, not even one frame (`near_miss_covers`)
 - **HKS-X37** The held picture must be safe (`unsafe_holds`)
-- **HKS-X38** Check visible studio edges in speech (`visible_cuts_in_speech`)
 - **HKS-X75** Every draft is labelled (`draft_labels`)
 - **HKS-X93** No source played twice (`source_repeats`)
 - **HKS-X94** Same-frame sound and picture cuts: few (`same_frame_share`)

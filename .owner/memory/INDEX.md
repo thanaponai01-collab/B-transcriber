@@ -10,3 +10,7 @@ What was tried on this system and what came of it. Read before starting a task; 
 ## Timeline (CutDeck)
 
 - [mixed] [Piece edge placement](piece-edge-placement.md) — 10-cut ruler; In pad 30 ms +16 pts heldout; Out pad search no gain
+
+## Measurement
+
+- [open] [Measure before faster](measure-before-faster.md) — post-edit distance is the outcome; gates are surrogates; numbers wait on G:

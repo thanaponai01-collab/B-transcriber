@@ -9,7 +9,7 @@ status from those records only: pass, fail (gate id and value) or ungated.
 The body range (``body_from``, ``show_end``) is what the agent gives that changes gate values, so
 the record keeps it and the status shows it. ``body_range`` fails a body that starts after
 ``MAX_BODY_FROM`` s or runs under ``MIN_BODY_S`` s (the user's 14 finals: start 18.6-32.0 s, body
-984 s or more; measured 2026-11-26).
+984 s or more; output of tools/hks_gates_mutate.py, 2026-11-26).
 A share of the sequence was tried first and never fired inside the show, because the YT
 sequence holds the reels' pool after the show end (mutation test, 2026-11-26).
 """
