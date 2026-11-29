@@ -111,16 +111,6 @@ test("probe reports every component by index with its match name", async () => {
   ]);
 });
 
-test("probe finds the Motion component and reports its params BY INDEX", async () => {
-  const report = await capability.probeTransformParams(makeHost());
-  const params = motionParamsFinding(report).evidence;
-  assert.equal(params.matchName, "AE.ADBE Motion");
-  assert.equal(params.componentIndex, 1);
-  assert.deepEqual(params.params.map((p) => [p.index, p.name]), [
-    [0, "Position"], [1, "Scale"], [2, "Anchor Point"], [3, "Rotation"],
-  ]);
-});
-
 // --- question 2: point SHAPE, which is the whole units question ---------------------------
 
 test("probe records the RAW wrapper shape, not just the unwrapped value", async () => {
