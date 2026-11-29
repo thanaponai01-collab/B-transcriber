@@ -71,10 +71,10 @@ def test_panel_not_connected_stops_there(stack):
 
 
 def test_an_older_panel_missing_a_command_is_named(stack):
-    stack.status = {"connected": True, "commands": [c for c in PANEL_COMMANDS if c != "align_clips"]}
+    stack.status = {"connected": True, "commands": [c for c in PANEL_COMMANDS if c != "inspect_selection"]}
     steps, _ = live_check.check()
     assert [s.ok for s in steps] == [True, True, True, False]
-    assert "align_clips" in steps[3].detail
+    assert "inspect_selection" in steps[3].detail
 
 
 def test_unreadable_sequence_carries_the_panels_reason(stack):
