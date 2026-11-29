@@ -17,3 +17,5 @@
 ## [2026-11-29] update | cutdeck-command-speed | poll logged only on change
 
 ## [2026-11-29] update | cutdeck-command-speed | paste_pieces saves kept (user's choice)
+
+## [2026-11-29] update | cutdeck-command-speed | round 7: export_frame batching measured, not worth it
