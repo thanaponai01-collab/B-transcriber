@@ -186,3 +186,16 @@ N = 10-29 (every digit in the units slot); the held-out set N = 1, 5, 31, 47, 58
 
 Next round faster: the replay still stops on a command error (the next open item), and each UI
 family waits for its own idle window; one window could carry all three families.
+
+## Round 11 (tool): the replay gives an erroring case a verdict and goes on
+
+Written before running: a failed setup or drive call gives the case ERROR with its message. The
+replay then undoes the drive if the drive changed anything, undoes the setup steps that ran, and
+goes on. Pass line: add edit, then a planted error (`add_transition` with an unknown match name after
+Add Edit), then label green, run on one copy, gives PASS, ERROR, PASS. The third case's baseline check
+proves the copy was restored. Wrong if the run stops at the error or the third case reports drift.
+
+Result (live 2026-11-30, run 20261130-022145-round11-replay-errors): PASS, ERROR
+(`AE.no_such_transition`), PASS; the run ends FAIL (1 of 3 not PASS), as it should. Not yet exercised:
+a drive that changes the project and then fails. It is undone when the error snapshot differs from
+`before`.

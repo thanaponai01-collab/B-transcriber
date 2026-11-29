@@ -154,7 +154,8 @@ cdv.py cleanup --keep-helper      # end your run (--keep-helper when the helper 
 - Live runs each case in `docs/research/premiere-replay-set.json`. For each case it does setup, then a
   snapshot (`tools/premiere/snapshot.py`: `read_timeline` with params, `list_project`, a save of
   the fixture copy read by `prproj_reader`, and frames), then the drive call, a snapshot, `Edit > Undo`
-  and a snapshot. It reports PASS, CHANGED (with the diff of diffs) or DID-NOTHING, with the drive call's own time (about 0.01-0.04 s for UXP and menu cases, ~4.5 s for the Premiere UI case; a case takes ~6 s with its four snapshots; `--all` took 62 s for 10 cases, 2026-11-29).
+  and a snapshot. It reports PASS, CHANGED (with the diff of diffs), DID-NOTHING or ERROR (a setup or drive
+  call failed: the replay undoes what that case changed and goes on; the run then FAILs), with the drive call's own time (about 0.01-0.04 s for UXP and menu cases, ~4.5 s for the Premiere UI case; a case takes ~6 s with its four snapshots; `--all` took 62 s for 10 cases, 2026-11-29).
 - Every snapshot saves, so it first checks that the active project is a fixture copy
   (`output/verify-cutdeck/fixture/copy-*.prproj`) and stops if it is not. The fixture master
   (`fixture.prproj`) is never saved by a replay.

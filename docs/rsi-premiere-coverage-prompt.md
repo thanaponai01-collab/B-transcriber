@@ -29,14 +29,14 @@ Done. Don't redo these.
 
 - Duration read-back (round 10, PR #235): Premiere's timecode digits read from pixels; Duration set in place.
 
+- The replay gives an erroring case the verdict ERROR, undoes it and goes on (round 11, PR #236).
+
 Open, in order.
-1. Tool round: the replay should give a verdict to a case whose command errors, undo its setup,
-   and go on to the next case.
-2. Rows hidden in collapsed Effect Controls groups.
-3. Effects whose values `set_param` cannot reach (inventory in `premiere-values-effects.json`).
-4. `premiere_dialog`, and the helper-side fake for the menu, key and UI routes. Until that fake
+1. Rows hidden in collapsed Effect Controls groups.
+2. Effects whose values `set_param` cannot reach (inventory in `premiere-values-effects.json`).
+3. `premiere_dialog`, and the helper-side fake for the menu, key and UI routes. Until that fake
    exists, the offline tier covers UXP routes only.
-5. The user's choice, still open: whether to install the Control Surface plugin.
+4. The user's choice, still open: whether to install the Control Surface plugin.
 
 ## Goal
 
