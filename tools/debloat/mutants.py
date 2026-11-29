@@ -79,7 +79,7 @@ def run_tests(tests):
                            encoding="utf-8", errors="ignore")
     except subprocess.TimeoutExpired:
         return set(tests)  # a hang fails every test that ran it
-    failed = {re.sub(r"\[.*$", "", f) for f in re.findall(r"^FAILED (\S+?)(?: - |$)", p.stdout, re.M)}
+    failed = {re.sub(r"\[.*$", "", f) for f in re.findall(r"^FAILED (\S+?(?:\[[^\]]*\])?)(?: - |$)", p.stdout, re.M)}  # ids may hold spaces
     if p.returncode not in (0, 1) and not failed:
         return None  # the mutant broke collection: it says nothing about any one test
     return {ids[f] for f in failed if f in ids}
