@@ -56,31 +56,18 @@ def test_premiere_not_running_stops_at_the_first_step(stack, monkeypatch):
     assert "start Premiere" in steps[0].detail
 
 
-def test_helper_down_stops_after_premiere_and_says_how_to_start_it(stack):
-    stack.status_error = ValueError("CutDeck helper is not running on 127.0.0.1:7891")
+@pytest.mark.parametrize("attr, value, oks, detail", [
+    ("status_error", ValueError("CutDeck helper is not running on 127.0.0.1:7891"), [True, False], "not running"),
+    ("status", {"connected": False, "commands": []}, [True, True, False], "open the CutDeck panel"),
+    ("status", {"connected": True, "commands": [c for c in PANEL_COMMANDS if c != "inspect_selection"]},
+     [True, True, True, False], "inspect_selection"),
+    ("sequence_error", ValueError("Set In and Out marks first"), [True] * 4 + [False], "Set In and Out marks first"),
+], ids=["helper_down", "panel_closed", "older_panel", "unreadable_sequence"])
+def test_a_missing_piece_stops_the_check_and_says_why(stack, attr, value, oks, detail):
+    setattr(stack, attr, value)
     steps, selection = live_check.check()
-    assert [s.ok for s in steps] == [True, False] and selection is None
-    assert "not running" in steps[1].detail
-
-
-def test_panel_not_connected_stops_there(stack):
-    stack.status = {"connected": False, "commands": []}
-    steps, _ = live_check.check()
-    assert [s.ok for s in steps] == [True, True, False]
-    assert "open the CutDeck panel" in steps[2].detail
-
-
-def test_an_older_panel_missing_a_command_is_named(stack):
-    stack.status = {"connected": True, "commands": [c for c in PANEL_COMMANDS if c != "inspect_selection"]}
-    steps, _ = live_check.check()
-    assert [s.ok for s in steps] == [True, True, True, False]
-    assert "inspect_selection" in steps[3].detail
-
-
-def test_unreadable_sequence_carries_the_panels_reason(stack):
-    stack.sequence_error = ValueError("Set In and Out marks first")
-    steps, _ = live_check.check()
-    assert steps[-1].ok is False and "Set In and Out marks first" in steps[-1].detail
+    assert [s.ok for s in steps] == oks and selection is None
+    assert detail in steps[-1].detail
 
 
 def test_a_selection_is_flagged_as_editable(stack):
