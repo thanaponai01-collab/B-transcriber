@@ -63,3 +63,23 @@ not reset it. Not done: a CutDeck command for transition settings (it would loca
 the row by pixels; `cutdeck/ocr.py` is not in this checkout), so these are probes, not replayable goldens.
 Next round faster: build `premiere_set_transition_setting` on the Premiere UI route with the row found
 by label, and give the replay an `input` case for it.
+
+## Round 6 (command): `set_transition_setting`, a CutDeck command for a transition's own settings
+
+Written before running: on a fresh copy with a Cross Dissolve on V1 5-6 s, `set_transition_setting`
+V1 / 5.5 s / "Ease In" / 50 must give a save diff of exactly Ease In 34 -> 50, Undo empty, and replay
+as an input case. Wrong if the click lands on anything but the transition, or the value lands elsewhere.
+
+Results (live 2026-11-29, run 20261129-203123-round6-transition-setting):
+- First tries stopped before typing, as designed: twice "selecting the clip changed nothing" (the
+  transition hides the clip next to the playhead: the row is now read across the timeline's width),
+  once "the click did not select a transition": Window > Timelines had focused another open copy's
+  `fixture simple`. Fix: `cdv.py close-fixture-copies`, run by every `fixture-copy` (13 copies closed).
+- Then PASS: Ease In 34 -> 50 in 4.4-4.6 s, one-value save diff, Undo empty; golden recorded.
+- Full live replay `--all`: first 8/10 (Add Edit cut only the still-selected V1 clip; bisected to the
+  Label Green case's leftover selection), then, with the selection cleared before Add Edit, 10/10 PASS
+  twice, 62-63 s each. View state (playhead, selection) is ignored in the replay's effect and Undo diffs.
+- Planted break (value 60): CHANGED, `Ease In.value: 50.0 -> 60.0`.
+
+Quick set after a change to a live route: that command's family (3-30 s; the UI case needs the idle
+window). Full set after a Premiere update: `replay --live --all`, about 1 min for 10 commands.

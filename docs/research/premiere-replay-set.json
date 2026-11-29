@@ -68,12 +68,19 @@
   "family": "sequence",
   "command": "cmd.sequence.razorateditline",
   "sequence": "fixture simple",
-  "why": "FACTS line 429 WORKS; playhead 3 s (254016000000 ticks per second); no-input: open_sequence first, then the menu item with focus null (5/5 live 2026-11-29, foreground unchanged)",
+  "why": "FACTS line 429 WORKS; playhead 3 s (254016000000 ticks per second); no-input: open_sequence first, then the menu item with focus null (5/5 live 2026-11-29, foreground unchanged); selection cleared before Add Edit (it cuts selected clips only, when any)",
   "setup": [
    {
     "command": "open_sequence",
     "args": {
      "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
     }
    },
    {
@@ -162,12 +169,19 @@
   "family": "transitions",
   "command": "cmd.sequence.applydefaultaudiotransition",
   "sequence": "fixture simple",
-  "why": "grid 2026-11-29 (output/coverage/apply-transition-grid/report.json): no-input menu route after open_sequence; nothing selected: one default audio transition at the edit nearest the playhead (3 s)",
+  "why": "grid 2026-11-29 (output/coverage/apply-transition-grid/report.json): no-input menu route after open_sequence; nothing selected: one default audio transition at the edit nearest the playhead (3 s); selection cleared before Add Edit (it cuts selected clips only, when any)",
   "setup": [
    {
     "command": "open_sequence",
     "args": {
      "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
     }
    },
    {
@@ -185,13 +199,6 @@
      "focus": null
     },
     "undo": true
-   },
-   {
-    "command": "select_clips",
-    "args": {
-     "sequence": "fixture simple",
-     "clips": []
-    }
    }
   ],
   "drive": {
@@ -208,12 +215,19 @@
   "family": "transitions",
   "command": "cmd.sequence.applydefaultvideotransition",
   "sequence": "fixture simple",
-  "why": "grid 2026-11-29 (output/coverage/apply-transition-grid/report.json): no-input menu route after open_sequence; nothing selected: one default video transition at the edit nearest the playhead (3 s)",
+  "why": "grid 2026-11-29 (output/coverage/apply-transition-grid/report.json): no-input menu route after open_sequence; nothing selected: one default video transition at the edit nearest the playhead (3 s); selection cleared before Add Edit (it cuts selected clips only, when any)",
   "setup": [
    {
     "command": "open_sequence",
     "args": {
      "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
     }
    },
    {
@@ -231,13 +245,6 @@
      "focus": null
     },
     "undo": true
-   },
-   {
-    "command": "select_clips",
-    "args": {
-     "sequence": "fixture simple",
-     "clips": []
-    }
    }
   ],
   "drive": {
@@ -254,12 +261,19 @@
   "family": "transitions",
   "command": "cmd.sequence.applydefaulttransitions",
   "sequence": "fixture simple",
-  "why": "grid 2026-11-29 (output/coverage/apply-transition-grid/report.json): no-input menu route after open_sequence; all four halves selected: default video and audio transitions on every edge of the selection; nothing selected does nothing",
+  "why": "grid 2026-11-29 (output/coverage/apply-transition-grid/report.json): no-input menu route after open_sequence; all four halves selected: default video and audio transitions on every edge of the selection; nothing selected does nothing; selection cleared before Add Edit (it cuts selected clips only, when any)",
   "setup": [
    {
     "command": "open_sequence",
     "args": {
      "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
     }
    },
    {
@@ -297,6 +311,43 @@
     "path": "Sequence > Apply Default Transitions to Selection",
     "sequence": "fixture simple",
     "focus": null
+   }
+  }
+ },
+ {
+  "id": "effect-controls-ui-transition-ease-in",
+  "family": "effect-controls-ui",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "FACTS 'Effect Controls, transition selected, own setting' WORKS 2026-11-29: Ease In 34 -> 50, one-value save diff; UXP has no transition handle, so this is the only in-place route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.AE_Impact_Dissolve"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "V1",
+    "at_ticks": "1397088000000",
+    "setting": "Ease In",
+    "value": 50
    }
   }
  }

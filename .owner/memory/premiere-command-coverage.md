@@ -27,8 +27,11 @@ updated: 2026-11-29
 - UXP cannot hand back a transition: `getTrackItems(TRANSITION)` gives one null per transition (count only). Own transition settings in place need the Effect Controls UI (input queue); the donor route makes a copy.
 - The three Apply Transition menu commands work on the no-input menu route after `open_sequence`: nearest edit to the playhead with nothing selected, every edge of the selection otherwise; Default to Selection needs a selection.
 
-- Transition own settings in place: the Effect Controls UI works (Ease In 34 -> 50, exact one-value diff, Undo clean, repeatable); run it from the input queue with `tools/premiere/ui_step.py`. No CutDeck command yet.
+- Transition own settings in place: the Effect Controls UI works (Ease In 34 -> 50, exact one-value diff, Undo clean, repeatable); now a command: `premiere_set_transition_setting` (Premiere UI route, OCR row by label), replayed as an input case.
 - The user's shortcuts for the three Apply Transition commands give diffs equal to the menu route.
+
+- Add Edit cuts only selected clips when a selection exists, and a selection survives Undo: clear it before Add Edit.
+- Keep one fixture copy open (alike-named sequences send Window > Timelines to another project); `cdv.py close-fixture-copies`.
 
 ## Tried
 
@@ -40,8 +43,10 @@ updated: 2026-11-29
 
 - 2026-11-29 (round 4 tool, round 5 command): idle gate fixed; Effect Controls UI sets a transition's own setting; gold a-d all PASS.
 
+- 2026-11-29 (round 6): set_transition_setting LIVE-MODELLED; full live replay 10/10 twice (62 s).
+
 ## When to retry
 
 - Re-run `tools/premiere/catalogue.py` and `ledger.py` on every Premiere update (27.1 Beta); `cdv.py doctor` flags a changed build or command table.
 - Re-run `transitionitems` on every Premiere update: if entries stop being null, a UXP read/set of transition settings becomes possible.
-- Next: a `premiere_set_transition_setting` command on the Premiere UI route (find the row by label), with an input replay case.
+- Next: dropdown and checkbox rows (Type, Invert Focus) in set_transition_setting; audio transition settings; rows hidden in collapsed groups.

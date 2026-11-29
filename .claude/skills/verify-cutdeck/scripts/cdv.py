@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -314,6 +315,54 @@ def cmd_shot(args) -> None:
         print(f"PASS  frame {out}")
 
 
+FIXTURE_COPY_NAME = re.compile(r"copy-\d{8}-\d{6}\.prproj")
+
+
+def cmd_close_fixture_copies(args) -> None:
+    """Close every open fixture copy but the active one, one at a time: make it active (its
+    Window > Projects item), check through UXP that the active project is that fixture copy, save
+    it, post File > Close Project, check it left Window > Projects. Refuses before closing anything
+    when any open project is not a fixture copy (the user's projects are never closed). Sequences
+    named alike in several open copies send Window > Timelines to the wrong one (PREMIERE_FACTS)."""
+    import ctypes
+    import snapshot
+    from cutdeck import menu, screenshot
+
+    def open_projects() -> dict[str, int]:
+        return {it["path"].split(" > ", 2)[2]: it["id"] for it in menu.items() if it["path"].startswith("Window > Projects > ")}
+
+    def post(item_id: int) -> None:  # menu.invoke refuses File > Close for agents; this path is guarded above
+        if not ctypes.windll.user32.PostMessageW(screenshot.premiere_window(), 0x0111, item_id, 0):
+            fail("PostMessage to Premiere failed")
+
+    projects = open_projects()
+    strangers = [n for n in projects if not FIXTURE_COPY_NAME.fullmatch(n)]
+    if strangers:
+        fail(f"not only fixture copies are open ({', '.join(strangers)}): close nothing")
+    keep = Path(premiere("list_project", {})["path"]).name
+    close_id = next(it["id"] for it in menu.items() if it["path"] == "File > Close Project")
+    for name, item_id in projects.items():
+        if name == keep:
+            continue
+        post(item_id)
+        deadline = time.time() + 10
+        while Path(premiere("list_project", {})["path"]).name != name:
+            if time.time() > deadline:
+                fail(f"{name} did not become the active project; stopped")
+            time.sleep(0.3)
+        snapshot.guard_fixture(premiere("list_project", {})["path"])
+        snapshot.guard_fixture(premiere("save_project", {})["path"])
+        post(close_id)
+        deadline = time.time() + 15
+        while name in open_projects():
+            if time.time() > deadline:
+                fail(f"{name} is still open after File > Close Project (a dialog?); stopped")
+            time.sleep(0.5)
+        print(f"PASS  closed {name}")
+    post(open_projects()[keep])
+    print(f"PASS  open now: {', '.join(open_projects())}")
+
+
 def cmd_cleanup(args) -> None:
     """Give Premiere back: reopen the user's sequence, stop only a helper this run started, close
     the run. Never deletes evidence, never saves the project, never deletes the scratch sequence
@@ -376,6 +425,7 @@ def cmd_fixture_copy(args) -> None:
             state.update(fixture_copy=str(copy), project_before_fixture=before)
             save_state(state)
             print(f"PASS  fixture copy open and active: {copy}")
+            cmd_close_fixture_copies(args)  # one open copy: alike-named sequences confuse timeline focus
             return
     fail(f"{copy.name} did not become the active project in 120 s")
 
@@ -484,7 +534,8 @@ def cmd_replay(args) -> None:
             if step.get("undo"):  # only steps that leave an undo step (an extra Undo goes too far: FACTS)
                 gates(case, "undo setup")
                 undo()
-        effect, undone = snapshot.diff(before, after), snapshot.diff(before, restored)
+        # View state (playhead, selection) is no edit: Undo never restores it, so neither diff counts it.
+        effect, undone = snapshot.diff(before, after, ignore=snapshot.VIEW), snapshot.diff(before, restored, ignore=snapshot.VIEW)
         golden = REPO / "docs/research/premiere-goldens" / f"{case['id']}.json"
         if snapshot.is_empty(effect):
             verdict = "UNSEEN" if case.get("unseen_by") else "DID-NOTHING"
@@ -553,6 +604,7 @@ def main() -> None:
     p.add_argument("--frame", action="store_true")
     p.set_defaults(fn=cmd_shot)
     sub.add_parser("fixture-copy").set_defaults(fn=cmd_fixture_copy)
+    sub.add_parser("close-fixture-copies").set_defaults(fn=cmd_close_fixture_copies)
     p = sub.add_parser("replay")
     p.add_argument("--live", action="store_true", help="after the offline tier, replay on the open fixture copy")
     p.add_argument("--family")

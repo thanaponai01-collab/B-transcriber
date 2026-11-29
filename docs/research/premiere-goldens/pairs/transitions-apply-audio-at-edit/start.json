@@ -222,17 +222,17 @@
    "timings": {
     "clips": 2,
     "sequence": 0,
-    "header": 0.001,
+    "header": 0.003,
     "track_items": 0,
     "range": 0,
-    "read_clips": 0.004,
-    "transitions": 0,
-    "total": 0.006
+    "read_clips": 0.001,
+    "transitions": 0.001,
+    "total": 0.007
    }
   }
  },
  "project": {
-  "name": "copy-20261129-193026.prproj",
+  "name": "copy-20261129-205705.prproj",
   "sequences": [
    {
     "name": "fixture layered",
@@ -270,6 +270,6 @@
  },
  "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r2\\docs\\research\\premiere-goldens\\pairs\\transitions-apply-audio-at-edit\\start.prproj",
  "frames": {
-  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r2\\output\\verify-cutdeck\\runs\\20261129-193026-round3-transitions\\transitions-apply-audio-at-edit\\start-0.png"
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r2\\output\\verify-cutdeck\\runs\\20261129-203123-round6-transition-setting\\transitions-apply-audio-at-edit\\start-0.png"
  }
 }

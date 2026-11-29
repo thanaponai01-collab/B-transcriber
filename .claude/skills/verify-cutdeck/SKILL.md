@@ -118,12 +118,18 @@ command. A command is LIVE-MODELLED when a golden diff for it sits in
 ```
 cdv.py replay                     # offline, every pair; needs no run and no Premiere
 cdv.py start --label replay       # before anything live: your own run (replay --live and cleanup act on it)
-cdv.py fixture-copy               # copy the fixture master and open the copy as the active project
+cdv.py fixture-copy               # copy the fixture master, open it, then close every other fixture copy
+cdv.py close-fixture-copies       # close open fixture copies but the active one (refuses if any other project is open)
 cdv.py replay --live [--family F | --all]   # offline on that family's pairs only, stop on failure, then live on the open copy
 cdv.py replay --live --record     # write the goldens (the starting line) instead of comparing
 cdv.py cleanup --keep-helper      # end your run (--keep-helper when the helper was already running before you)
 ```
 
+- Cases marked `input: true` (the Premiere UI route, e.g. `set_transition_setting`) run only while
+  the user has given no input for 5 min; the agent's own clicks and keys do not count
+  (`cutdeck.win_input.user_idle_s`). Otherwise the replay reports SKIPPED-INPUT.
+- Keep one fixture copy open: every copy holds `fixture simple`, and Window > Timelines picks any
+  open project's sequence of that name (PREMIERE_FACTS). `fixture-copy` closes the others itself.
 - `fixture-copy` opens a project in Premiere. That is the one exception to "never open projects",
   and only with the user's go for this session: ask the user before the first one (the script itself
   asks nothing). Copies stay open (no route closes a project); tell the user which to close.

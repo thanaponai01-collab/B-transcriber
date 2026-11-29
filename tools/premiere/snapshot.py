@@ -21,7 +21,7 @@ from cutdeck import prproj_reader, save_diff
 
 # Fields that change on every save without any edit (measured noise goes here, nothing else).
 NOISE: tuple[str, ...] = ("path", "guid", "timings", "media", "media_path")  # timings: read latency (measured 2026-11-29); media paths: where the checkout sits
-# View state a case's setup sets and Undo does not restore: ignored only when checking a baseline.
+# View state (a setup's or a drive's) that Undo does not restore: ignored by the replay's diffs.
 VIEW: tuple[str, ...] = ("active", "playhead_ticks", "selected")
 FIXTURE_DIR = Path(__file__).resolve().parents[2] / "output" / "verify-cutdeck" / "fixture"
 

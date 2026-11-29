@@ -375,18 +375,18 @@
    "markers": [],
    "timings": {
     "clips": 4,
-    "sequence": 0.001,
-    "header": 0,
-    "track_items": 0,
+    "sequence": 0,
+    "header": 0.003,
+    "track_items": 0.003,
     "range": 0,
-    "read_clips": 0.003,
+    "read_clips": 0.002,
     "transitions": 0,
-    "total": 0.005
+    "total": 0.008
    }
   }
  },
  "project": {
-  "name": "copy-20261129-193026.prproj",
+  "name": "copy-20261129-205705.prproj",
   "sequences": [
    {
     "name": "fixture layered",
@@ -424,6 +424,6 @@
  },
  "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r2\\docs\\research\\premiere-goldens\\pairs\\transitions-apply-default-to-selection\\before.prproj",
  "frames": {
-  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r2\\output\\verify-cutdeck\\runs\\20261129-193026-round3-transitions\\transitions-apply-default-to-selection\\before-0.png"
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r2\\output\\verify-cutdeck\\runs\\20261129-203123-round6-transition-setting\\transitions-apply-default-to-selection\\before-0.png"
  }
 }

@@ -520,13 +520,16 @@ def playhead_column(away: Image.Image, inside: Image.Image) -> tuple[int, int, i
 
 
 def track_band(before: Image.Image, selected: Image.Image, x: int, top: int, bottom: int) -> tuple[int, int]:
-    """The y span of the clip that turned selected, read in the columns just right of the playhead
-    (inside the timeline, between the playhead line's top and bottom)."""
-    a = np.asarray(before.convert("RGB")).astype(int)[top:bottom, x + 3:x + 9]
-    b = np.asarray(selected.convert("RGB")).astype(int)[top:bottom, x + 3:x + 9]
-    rows = np.flatnonzero((np.abs(a - b).max(axis=2) > 24).any(axis=1))
+    """The y span of the clip that turned selected: the rows between the playhead line's top and
+    bottom that changed most across the window (the transition drawn over the clip near the
+    playhead does not change when the clip is selected, so its own columns tell nothing)."""
+    a = np.asarray(before.convert("RGB")).astype(int)[top:bottom]
+    b = np.asarray(selected.convert("RGB")).astype(int)[top:bottom]
+    changed = (np.abs(a - b).max(axis=2) > 24)
+    changed[:, max(0, x - 2):x + 3] = False  # the playhead line itself
+    rows = np.flatnonzero(changed.sum(axis=1) >= 20)
     if not len(rows):
-        raise RuntimeError("selecting the clip under the transition changed nothing on screen at the playhead; nothing was clicked")
+        raise RuntimeError("selecting the clip under the transition changed nothing in the timeline; nothing was clicked")
     runs = np.split(rows, np.flatnonzero(np.diff(rows) > 2) + 1)
     run = max(runs, key=len)
     return top + int(run.min()), top + int(run.max())
@@ -593,7 +596,13 @@ async def set_transition_setting(premiere, args: dict) -> dict:
     x, top, bottom = playhead_column(img_away, img_at)
     await premiere("select_clips", {"sequence": seq, "clips": [clip["id"]]})
     img_sel = await asyncio.to_thread(window_when, _steady)
-    y0, y1 = track_band(img_at, img_sel, x, top, bottom)
+    try:
+        y0, y1 = track_band(img_at, img_sel, x, top, bottom)
+    except RuntimeError:
+        import tempfile
+        for tag, im in (("away", img_away), ("at", img_at), ("selected", img_sel)):
+            im.save(Path(tempfile.gettempdir()) / f"cutdeck-transition-{tag}.png")
+        raise
     left, top_w, _, _ = _rect(screenshot.premiere_window())
     point = (left + x + 3, top_w + y0 + round(0.7 * (y1 - y0)))
 

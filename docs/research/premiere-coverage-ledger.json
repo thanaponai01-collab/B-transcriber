@@ -132,6 +132,28 @@
    "golden": "effect-controls-set-transition-duration.json",
    "command": "cutdeck:set_transition",
    "family": "effect-controls"
+  },
+  "effect-controls-ui-transition-ease-in.json": {
+   "preconditions": [
+    "open_sequence",
+    "add_transition"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 0
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 4.493,
+    "route": "set_transition_setting"
+   },
+   "golden": "effect-controls-ui-transition-ease-in.json",
+   "command": "cutdeck:set_transition_setting",
+   "family": "effect-controls-ui"
   }
  },
  "commands": {
@@ -13001,7 +13023,9 @@
    ],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "WORKS: Close an open fixture copy: `Window > Projects > <copy>.prproj` (WM_COMMAND), check the ac"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -13135,7 +13159,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    "REFUSED (by design): `File > Close` through `menu_command`"
+    "REFUSED (by design): `File > Close` through `menu_command`",
+    "MENTION: Close an open fixture copy: `Window > Projects > <copy>.prproj` (WM_COMMAND), check the ac"
    ],
    "usage": {
     "calls": 0,
@@ -34844,9 +34869,9 @@
    "model": {
     "preconditions": [
      "open_sequence",
+     "select_clips",
      "set_playhead",
      "menu_command",
-     "select_clips",
      "focus=None"
     ],
     "effect": {
@@ -34859,7 +34884,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.027,
+     "seconds": 0.024,
      "route": "menu_command"
     },
     "golden": "transitions-apply-audio-at-edit.json"
@@ -34906,6 +34931,7 @@
    "model": {
     "preconditions": [
      "open_sequence",
+     "select_clips",
      "set_playhead",
      "menu_command",
      "select_clips",
@@ -34921,7 +34947,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.029,
+     "seconds": 0.025,
      "route": "menu_command"
     },
     "golden": "transitions-apply-default-to-selection.json"
@@ -34967,9 +34993,9 @@
    "model": {
     "preconditions": [
      "open_sequence",
+     "select_clips",
      "set_playhead",
      "menu_command",
-     "select_clips",
      "focus=None"
     ],
     "effect": {
@@ -36968,7 +36994,8 @@
     "MENTION: Control Surface command catalog (native C++ plugin, 26.5.2)",
     "WORKS: Key `cmd.tlnav.toggle.all.target.video` (Ctrl+0) then `Sequence > Add Edit` at 20.0",
     "DID-NOTHING: Menu `Sequence > Add Edit` as WM_COMMAND, `focus: null`, Premiere in the background, no `o",
-    "WORKS: Menu `Sequence > Add Edit` as WM_COMMAND, `focus: null`, after UXP `open_sequence`, Premie"
+    "WORKS: Menu `Sequence > Add Edit` as WM_COMMAND, `focus: null`, after UXP `open_sequence`, Premie",
+    "CATCH: Menu `Sequence > Add Edit` with a clip still selected"
    ],
    "usage": {
     "calls": 0,
@@ -36977,6 +37004,7 @@
    "model": {
     "preconditions": [
      "open_sequence",
+     "select_clips",
      "set_playhead",
      "focus=None"
     ],
@@ -36992,7 +37020,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.038,
+     "seconds": 0.024,
      "route": "menu_command"
     },
     "golden": "sequence-add-edit.json"
