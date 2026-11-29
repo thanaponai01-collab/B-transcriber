@@ -9,6 +9,16 @@ were false kills in the loaded baseline run: run alone at `e6ae80a` no test kill
 count as survivors before and after. Five more first came back unkilled from the 12-way parallel
 head rerun and are killed when run alone at the head (`lost_recheck`).
 
+Survivor recheck (`survivor_recheck`): the 674 baseline survivors in functions a deleted test
+covered, rerun 6-way at `e6ae80a`. 16 are killed there (the loaded baseline missed them, or the
+killer had a space in its id). Every one has a kept in-scope killer, and all 16 are killed at the
+head. With them the baseline killed set is 3250, and the head kills every one of the 1405 baseline
+kills it reran. The remaining 502 baseline survivors are in functions no deleted test covered.
+
+| Count | Before (`e6ae80a`) | After (head) |
+| --- | --- | --- |
+| Mutants killed | 3250 | 3250: 1405 rerun and killed, 1845 whose killers were all kept and unchanged |
+
 The baseline ran sharded across scratch copies (`shard.py`: the same operators, site numbering
 and test selection as `tools/debloat/mutants.py`, one slice of a file's sites per copy). The head
 rerun (`pick.py`) mutates the same sites, numbered from the baseline coverage, and runs the tests
