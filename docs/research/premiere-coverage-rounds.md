@@ -83,3 +83,16 @@ Results (live 2026-11-29, run 20261129-203123-round6-transition-setting):
 
 Quick set after a change to a live route: that command's family (3-30 s; the UI case needs the idle
 window). Full set after a Premiere update: `replay --live --all`, about 1 min for 10 commands.
+
+## Round 7 (command): dropdown and checkbox rows in `set_transition_setting`
+
+Written 2026-11-29 before running, on fresh fixture copies with a Cross Dissolve (`AE.AE_Impact_Dissolve`)
+on V1 5-6 s. Effect Controls shows `Type` as a dropdown (saved range 0-3, value 0 "Cross Dissolve")
+and `Invert Focus` as a checkbox (saved False); round 5's screenshot `e1-s3.png` shows both rows.
+
+| Probe | Expect | Pass line | Wrong if |
+| --- | --- | --- | --- |
+| D0 read the options: click the Type box, screenshot, Escape | a popup lists 4 options, the first "Cross Dissolve" | 4 labels OCR'd; Escape leaves the save unchanged | fewer or more than 4, or the popup is not OCR-readable |
+| D1 dropdown: `set_transition_setting` Type -> the 2nd option's label | save diff exactly `Type` 0.0 -> 1.0; one Undo empty | one-value diff | another row changes, or the save does not change (DID-NOTHING) |
+| C1 checkbox: `set_transition_setting` Invert Focus -> true | save diff exactly `Invert Focus` False -> True; one Undo empty | one-value diff | the click toggles nothing, or the box reads the same after |
+| R replay: both as input cases, twice | PASS, PASS | diffs equal the goldens | CHANGED or DID-NOTHING |

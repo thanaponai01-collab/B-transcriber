@@ -154,6 +154,50 @@
    "golden": "effect-controls-ui-transition-ease-in.json",
    "command": "cutdeck:set_transition_setting",
    "family": "effect-controls-ui"
+  },
+  "effect-controls-ui-transition-invert-focus.json": {
+   "preconditions": [
+    "open_sequence",
+    "add_transition"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 0
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 5.528,
+    "route": "set_transition_setting"
+   },
+   "golden": "effect-controls-ui-transition-invert-focus.json",
+   "command": "cutdeck:set_transition_setting",
+   "family": "effect-controls-ui"
+  },
+  "effect-controls-ui-transition-type.json": {
+   "preconditions": [
+    "open_sequence",
+    "add_transition"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 0
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 6.932,
+    "route": "set_transition_setting"
+   },
+   "golden": "effect-controls-ui-transition-type.json",
+   "command": "cutdeck:set_transition_setting",
+   "family": "effect-controls-ui"
   }
  },
  "commands": {
@@ -13024,6 +13068,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
+    "CLOSES THE ONE IN FRONT: File > Close Project (WM_COMMAND) with two projects open",
     "WORKS: Close an open fixture copy: `Window > Projects > <copy>.prproj` (WM_COMMAND), check the ac"
    ],
    "usage": {

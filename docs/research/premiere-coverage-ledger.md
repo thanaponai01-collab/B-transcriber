@@ -58,6 +58,8 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | `effect-controls-set-param-tint-amount.json` | `cutdeck:set_param` | add_effect | 1 | restores all |
 | `effect-controls-set-transition-duration.json` | `cutdeck:set_transition` | add_transition | 1 | restores all |
 | `effect-controls-ui-transition-ease-in.json` | `cutdeck:set_transition_setting` | open_sequence, add_transition | 1 | restores all |
+| `effect-controls-ui-transition-invert-focus.json` | `cutdeck:set_transition_setting` | open_sequence, add_transition | 1 | restores all |
+| `effect-controls-ui-transition-type.json` | `cutdeck:set_transition_setting` | open_sequence, add_transition | 1 | restores all |
 
 ## CutDeck commands by agent calls
 

@@ -901,10 +901,12 @@ def _set_transition_setting_arguments(args: dict, jobs) -> dict:
     if not isinstance(args.get("setting"), str) or not args["setting"].strip():
         raise ValueError("setting must be the row's label as Effect Controls shows it (e.g. \"Ease In\")")
     value = args.get("value")
-    if type(value) not in (int, float):
-        raise ValueError("value must be a number (dropdowns and checkboxes are not supported)")
+    if type(value) in (int, float):
+        value = float(value)
+    elif not (type(value) is bool or isinstance(value, str) and value.strip()):
+        raise ValueError("value must be a number, a dropdown option's name as Effect Controls lists it, or true/false for a checkbox")
     return {**_sequence(args), "track": args["track"], "at_ticks": _ticks(args.get("at_ticks"), "at_ticks"),
-            "setting": args["setting"].strip(), "value": float(value)}
+            "setting": args["setting"].strip(), "value": value}
 
 
 def _set_speed_arguments(args: dict, jobs) -> dict:
@@ -1400,14 +1402,15 @@ HELPER_COMMANDS: dict[str, Command] = {
     "set_transition_setting": Command(
         90, _set_transition_setting_arguments, "destructive",
         """
-        Set one of a transition's own settings (a number row in Effect Controls, e.g. "Ease In"
-        on a Cross Dissolve), in place, as a person does (Premiere UI route): selects the
-        transition on `track` that covers `at_ticks` (sequence time; the saved .prproj has
-        transition times), clicks the row's value, types, Enter, and reads it back. The row must
-        be visible in Effect Controls. One Edit > Undo reverts it. Takes over the mouse and
-        keyboard for a few seconds.
+        Set one of a transition's own settings in Effect Controls, in place, as a person does
+        (Premiere UI route), e.g. on a Cross Dissolve "Ease In" 50, "Type" by an option name or
+        "Invert Focus" true: selects the transition on `track` that covers `at_ticks` (sequence
+        time; the saved .prproj has transition times), then types a number, picks a dropdown
+        option by its name, or ticks/unticks a checkbox, and reads the row back. The row must be
+        visible in Effect Controls. One Edit > Undo reverts it. Takes over the mouse and keyboard
+        for a few seconds.
         """,
-        (("track", str), ("at_ticks", str), ("setting", str), ("value", float), ("sequence", str | None, None)),
+        (("track", str), ("at_ticks", str), ("setting", str), ("value", float | bool | str), ("sequence", str | None, None)),
         run=lambda args, premiere: premiere_ui.set_transition_setting(premiere, args), routes=("premiere_ui", "uxp")),
     "paste_attributes": Command(
         300, _paste_attributes_arguments, "destructive",

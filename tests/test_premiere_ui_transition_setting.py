@@ -53,3 +53,51 @@ def test_setting_row_refuses_a_missing_label_or_a_row_without_a_number():
         ui.setting_row(LINES, "Blur Amount")
     with pytest.raises(RuntimeError, match="no number"):
         ui.setting_row(LINES + [_line("Invert Focus", (272, 686, 332, 694))], "Invert Focus")
+
+
+DROPDOWN = LINES + [_line("Type", (272, 622, 297, 634)), _line("Cross Dis...", (355, 622, 406, 634))]
+
+
+def test_dropdown_row_reads_the_text_beside_its_label():
+    row = ui.dropdown_row(DROPDOWN, "Type")
+    assert row["value"] == "Cross Dis..." and row["value_box"] == (355, 622, 406, 634)
+
+
+def test_a_cut_short_dropdown_shows_only_options_that_start_with_it():
+    assert ui.shows("Cross Dis...", "Cross Dissolve")
+    assert not ui.shows("Cross Dis...", "Dip to Black")
+    assert ui.shows("Normal", "normal") and not ui.shows("Normal", "Normal Plus")
+    assert not ui.shows("...", "Anything")
+
+
+def _checkbox_image(ticked: bool) -> Image.Image:
+    """The Invert Focus box as the round 5 screenshot draws it: a 12x12 light outline at x 346-357."""
+    a = np.full((720, 420, 3), 35, dtype=np.uint8)
+    a[684:696, 346] = a[684:696, 357] = a[684, 346:358] = a[695, 346:358] = 200
+    if ticked:
+        a[686:694, 348:356] = 190
+    return Image.fromarray(a)
+
+
+def test_checkbox_is_found_right_of_its_label_and_read_from_inside():
+    label = (272, 686, 332, 694)
+    centre = ui.checkbox_at(_checkbox_image(False), label)
+    assert centre == (352, 690)
+    assert not ui.box_ticked(_checkbox_image(False), centre)
+    assert ui.box_ticked(_checkbox_image(True), centre)
+
+
+def test_no_checkbox_beside_a_label_refuses():
+    with pytest.raises(RuntimeError, match="no checkbox"):
+        ui.checkbox_at(_image(lambda a: None).resize((420, 720)), (272, 686, 332, 694))
+
+
+def test_ocr_glyphs_after_a_label_or_option_are_ignored():
+    """What Windows OCR read live on 2026-11-29 (round 7): the box as "O", "..." as "—", the chevron as "v"."""
+    words = [{"text": "Invert", "box": (272, 684, 302, 696)}, {"text": "Focus", "box": (305, 684, 332, 696)},
+             {"text": "O", "box": (346, 684, 358, 696)}]
+    lines = [{"text": "Invert Focus O", "box": (272, 684, 358, 696), "words": words}, _line("Type", (272, 622, 296, 634)),
+             _line("Cross Dis— v", (355, 624, 429, 632))]
+    assert ui._label_line(lines, "Invert Focus")["box"] == (272, 684, 332, 696)
+    assert ui.dropdown_row(lines, "Type")["value"] == "Cross Dis— v"
+    assert ui.shows("Cross Dis— v", "Cross Dissolve") and not ui.shows("Cross Dis— v", "Film Dissolve")
