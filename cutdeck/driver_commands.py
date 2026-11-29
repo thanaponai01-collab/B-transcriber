@@ -717,8 +717,15 @@ def _add_transition_arguments(args: dict, jobs) -> dict:
         raise ValueError("transition must be a video transition match name (premiere_list_effects)")
     if not isinstance(args.get("at_start", False), bool):
         raise ValueError("at_start must be true or false")
+    if not isinstance(args.get("single_sided", False), bool):
+        raise ValueError("single_sided must be true or false")
+    alignment = args.get("alignment")
+    if alignment is not None and (type(alignment) is not int or alignment < 0):
+        raise ValueError("alignment must be a whole number (AddTransitionOptions.setTransitionAlignment)")
     result = {**_sequence(args), "clips": _clip_ids(args.get("clips")), "transition": args["transition"],
-              "at_start": args.get("at_start", False)}
+              "at_start": args.get("at_start", False), "single_sided": args.get("single_sided", False)}
+    if alignment is not None:
+        result["alignment"] = alignment
     if args.get("duration_ticks") is not None:
         result["duration_ticks"] = _ticks(args["duration_ticks"], "duration_ticks")
     return result
@@ -933,9 +940,11 @@ CONTROL_COMMANDS: dict[str, Command] = {
         120, _add_transition_arguments, "write",
         """
         Add a video transition (match name, premiere_list_effects) to the end (default) or
-        start of video clips.
+        start of video clips. single_sided: keep it on this clip only when another clip touches
+        that edge (else Premiere makes one transition shared by both clips). alignment: Premiere's
+        transition alignment number (setTransitionAlignment).
         """,
-        (("clips", list[str]), ("transition", str), ("duration_ticks", str | None, None), ("at_start", bool, False), ("sequence", str | None, None))),
+        (("clips", list[str]), ("transition", str), ("duration_ticks", str | None, None), ("at_start", bool, False), ("single_sided", bool, False), ("alignment", int | None, None), ("sequence", str | None, None))),
     "set_track_mute": Command(
         30, _set_track_mute_arguments, "write",
         """

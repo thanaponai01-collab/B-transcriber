@@ -8,3 +8,5 @@ One line per memory file: `- [Title](file.md) — hook`. Format and upkeep: [pro
 - [Dialogue cleanup of exports](dialogue-cleanup-of-exports.md) — defaults for cutting spoken mistakes from an export, and the join technique
 - [Frame holds](frame-holds.md) — CutDeck_Hold PNGs beside the .prproj: how to make one, place it above the feed, crop a callout
 - [LV GP 2026 sync](lv-gp-2026-sync.md) — race feed = voice − 1237.13; Editing = voice − 1759.367; logo and tower positions
+- [Qatar Short user fixes](qatar-short-user-fixes.md) — no moving video; one visual per topic; tower for P-fights; cut the second story (2026-11-29)
+- [Callout transitions](callout-transitions.md) — Pull Motion = a time, Travel Motion = the tower, Glitch = radio; head-only, never merged

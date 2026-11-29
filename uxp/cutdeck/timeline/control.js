@@ -582,8 +582,10 @@ async function setParam(ppro, { sequence: name = null, clip, component, param: p
   return { clip, param: fresh.displayName, value: await paramValue(fresh), keyframes_ticks: keyframes };
 }
 
-/* add_transition: a video transition (match name from list_effects) on each clip's start or end. */
-async function addTransition(ppro, { sequence: name = null, clips, transition, duration_ticks: duration = null, at_start: atStart = false }) {
+/* add_transition: a video transition (match name from list_effects) on each clip's start or end.
+   single_sided: AddTransitionOptions.setForceSingleSided (reference/adobe/api/premierepro.txt) keeps it
+   on this clip when another clip touches that edge. */
+async function addTransition(ppro, { sequence: name = null, clips, transition, duration_ticks: duration = null, at_start: atStart = false, single_sided: singleSided = false, alignment = null }) {
   const { project, sequence } = await projectAndSequenceNamed(ppro, name);
   const staged = [];
   for (const id of clips) {
@@ -595,6 +597,8 @@ async function addTransition(ppro, { sequence: name = null, clips, transition, d
     for (const s of staged) {
       const options = new ppro.AddTransitionOptions();
       options.setApplyToStart(!!atStart);
+      if (singleSided) options.setForceSingleSided(true);
+      if (alignment !== null) options.setTransitionAlignment(alignment);
       if (duration !== null) options.setDuration(tick(ppro, duration));
       if (!compound.addAction(s.f.item.createAddVideoTransitionAction(s.transition, options))) throw new Error(`addAction(transition on ${s.f.id}) returned false`);
     }
