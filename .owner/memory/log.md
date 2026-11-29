@@ -5,3 +5,6 @@
 ## [2026-11-29] record | cutdeck-command-speed | new topic: round 1 ruler and live replay baseline
 
 ## [2026-11-29] update | cutdeck-command-speed | round 2: concurrent read_timeline kept
+## [2026-11-29] record | piece-edge-placement | new topic: 10-cut edge ruler, In pad 30 ms kept, Out pad search no gain
+## [2026-11-29] update | piece-edge-placement | In pad 30 proved live in Premiere (run 20261129-093046-pad-in-30)
+## [2026-11-29] update | piece-edge-placement | branch pointers → merge commit 002516e (#199 merged)
