@@ -12,6 +12,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 from cutdeck.hks_rule_conflicts import lexical, llm, snapshot, split_rules
 
 
@@ -24,28 +26,17 @@ def test_opposite_instructions_on_one_topic_are_flagged():
     assert [(f["a"], f["b"]) for f in flags] == [("r0", "r1")]
 
 
-def test_same_instruction_twice_is_not_flagged():
-    assert lexical(rules("Cut the host's warm-up questions.", "Drop the host's warm-up questions.")) == []
-
-
-def test_opposite_instructions_on_different_topics_are_not_flagged():
-    assert lexical(rules("Cut sponsor reads from the show.", "Keep the guest's first story sentence.")) == []
-
-
-def test_a_negator_flips_the_instruction():
-    flags = lexical(rules("Zoom full-frame film inserts to hide the clock.",
-                          "Don't zoom full-frame film inserts."))
-    assert len(flags) == 1
-
-
-def test_cut_as_a_noun_is_not_an_instruction():
-    assert lexical(rules("A jump cut in the studio picture shows.", "Keep the studio picture whole.")) == []
-
-
-def test_numbers_in_a_rule_do_not_split_its_clause():
-    flags = lexical(rules("Full-frame film: zoom 152, (0.5, 0.599) to drop the clock.",
-                          "Never zoom full-frame film."))
-    assert len(flags) == 1
+@pytest.mark.parametrize("a, b, flagged", [
+    ("Cut the host's warm-up questions.", "Drop the host's warm-up questions.", 0),
+    ("Cut sponsor reads from the show.", "Keep the guest's first story sentence.", 0),
+    ("Zoom full-frame film inserts to hide the clock.", "Don't zoom full-frame film inserts.", 1),
+    ("A jump cut in the studio picture shows.", "Keep the studio picture whole.", 0),
+    ("Full-frame film: zoom 152, (0.5, 0.599) to drop the clock.", "Never zoom full-frame film.", 1),
+], ids=["same_instruction_twice_is_not_flagged", "opposite_instructions_on_different_topics_are_not_flagged",
+        "a_negator_flips_the_instruction", "cut_as_a_noun_is_not_an_instruction",
+        "numbers_in_a_rule_do_not_split_its_clause"])
+def test_lexical_pair(a, b, flagged):
+    assert len(lexical(rules(a, b))) == flagged
 
 
 def test_only_returns_pairs_with_the_given_rule():

@@ -12,6 +12,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 
@@ -104,18 +106,14 @@ def test_no_decimal_ntsc_fps_literal_in_codebase():
     assert not offenders, "Decimal fps literal found:\n" + "\n".join(offenders)
 
 
-def test_timebase_from_decimal_fps_whole_numbers():
+@pytest.mark.parametrize("rates", [
+    [(25.0, 25, 1), (30.0, 30, 1), (24.0, 24, 1)],
+    [(29.97, 30000, 1001), (23.976, 24000, 1001), (59.94, 60000, 1001)],
+], ids=["whole_numbers", "known_ntsc_rates"])
+def test_timebase_from_decimal_fps(rates):
     from transcribe.timebase import Timebase
-    assert Timebase.from_decimal_fps(25.0) == Timebase(fps_num=25, fps_den=1)
-    assert Timebase.from_decimal_fps(30.0) == Timebase(fps_num=30, fps_den=1)
-    assert Timebase.from_decimal_fps(24.0) == Timebase(fps_num=24, fps_den=1)
-
-
-def test_timebase_from_decimal_fps_known_ntsc_rates():
-    from transcribe.timebase import Timebase
-    assert Timebase.from_decimal_fps(29.97) == Timebase(fps_num=30000, fps_den=1001)
-    assert Timebase.from_decimal_fps(23.976) == Timebase(fps_num=24000, fps_den=1001)
-    assert Timebase.from_decimal_fps(59.94) == Timebase(fps_num=60000, fps_den=1001)
+    for fps, num, den in rates:
+        assert Timebase.from_decimal_fps(fps) == Timebase(fps_num=num, fps_den=den)
 
 
 def test_timebase_from_decimal_fps_rejects_unrecognized_rate():

@@ -42,19 +42,15 @@ def test_selection_tool_missing_is_refused():
         ui.find_selection_tool(_img("frame_on"))
 
 
-def test_text_is_located_in_the_monitor_from_the_frames():
-    where = ui.locate_in_window(_img("frame_on"), _img("frame_off"), _img("monitor_on"), _img("monitor_off"))
+# "OLD TEXT" in the monitor (live click point 1610, 313); "RUS ชนกำแพง" (live 2026-11-22), whose word
+# gap splits the monitor change into two blobs, is located as one line.
+@pytest.mark.parametrize("prefix, point, scale", [("", (320, 223), 0.408), ("split_", (211, 206), 0.542)],
+                         ids=["from_the_frames", "split_by_a_word_gap_as_one_line"])
+def test_text_is_located_in_the_monitor(prefix, point, scale):
+    where = ui.locate_in_window(*(_img(prefix + n) for n in ("frame_on", "frame_off", "monitor_on", "monitor_off")))
     x, y = where["point"]
-    assert abs(x - 320) <= 6 and abs(y - 223) <= 4  # "OLD TEXT" in the monitor (live click point 1610, 313)
-    assert abs(where["scale"] - 0.408) < 0.03
-
-
-def test_text_split_by_a_word_gap_is_located_as_one_line():
-    # "RUS ชนกำแพง" (live 2026-11-22): the gap splits the monitor change into two blobs.
-    where = ui.locate_in_window(_img("split_frame_on"), _img("split_frame_off"), _img("split_monitor_on"), _img("split_monitor_off"))
-    x, y = where["point"]
-    assert abs(x - 211) <= 6 and abs(y - 206) <= 4
-    assert abs(where["scale"] - 0.542) < 0.03
+    assert abs(x - point[0]) <= 6 and abs(y - point[1]) <= 4
+    assert abs(where["scale"] - scale) < 0.03
 
 
 def test_frames_without_a_change_are_refused():

@@ -52,12 +52,10 @@ def plan():
         CutSpan(idx=2, src_in_ms=5000, src_out_ms=10000, action=KEEP)])
 
 
-def test_scope_clips_the_plan_to_the_marked_range():
-    assert scoped_cuts(plan(), Timebase(30, 1), 300, (60, 120)) == [(60, 120)]
-
-
-def test_scope_without_cuts_returns_an_empty_plan():
-    assert scoped_cuts(plan(), Timebase(30, 1), 300, (200, 250)) == []
+@pytest.mark.parametrize("bounds, cuts", [((60, 120), [(60, 120)]), ((200, 250), [])],
+                         ids=["clips_the_plan_to_the_marked_range", "without_cuts_returns_an_empty_plan"])
+def test_scope(bounds, cuts):
+    assert scoped_cuts(plan(), Timebase(30, 1), 300, bounds) == cuts
 
 
 @pytest.mark.parametrize("bounds", [(-1, 50), (40, 40), (50, 40), (0, 301)])

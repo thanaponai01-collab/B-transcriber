@@ -10,6 +10,8 @@ is tested separately from the LLM step it feeds.
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from cutdeck.contracts import (  # noqa: E402
@@ -51,16 +53,11 @@ def test_retake_marker_segments_detects_marker_phrase():
     assert retake_marker_segments(segments, cfg) == [1]
 
 
-def test_retake_marker_segments_empty_when_no_markers_configured():
-    cfg = CutConfig(retake_markers=())
-    segments = [_seg(0, 0, 1000, "เดี๋ยวเอาใหม่")]
-    assert retake_marker_segments(segments, cfg) == []
-
-
-def test_retake_marker_segments_no_false_positive():
-    cfg = CutConfig(retake_markers=("เดี๋ยวเอาใหม่",))
-    segments = [_seg(0, 0, 1000, "วันนี้อากาศดีมาก")]
-    assert retake_marker_segments(segments, cfg) == []
+@pytest.mark.parametrize("markers, text", [((), "เดี๋ยวเอาใหม่"), (("เดี๋ยวเอาใหม่",), "วันนี้อากาศดีมาก")],
+                         ids=["empty_when_no_markers_configured", "no_false_positive"])
+def test_retake_marker_segments_finds_nothing(markers, text):
+    cfg = CutConfig(retake_markers=markers)
+    assert retake_marker_segments([_seg(0, 0, 1000, text)], cfg) == []
 
 
 # ── deterministic pre-filters ────────────────────────────────────────────────

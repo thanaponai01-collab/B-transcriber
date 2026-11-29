@@ -115,27 +115,19 @@ def test_cameras_start_part_way_through():
     assert by_id(plan)["rec"].start_s == pytest.approx(0.0)
 
 
-# 3. The recorder split into two files that do not overlap each other; a camera spans the split.
-#    The old XML Sync took only the first file as the reference and lost the rest.
-def test_recorder_split_into_files():
-    s, ev = Shoot(), event(120, seed=3)
-    s.clip("rec1", ev, "ev", 0, 60)
-    s.clip("rec2", ev, "ev", 60, 120)
-    s.clip("cam1", ev, "ev", 40, 100)
-    s.clip("cam2", ev, "ev", 90, 115)
-    plan = s.plan()
-    assert_session_true(plan, s, ["rec1", "rec2", "cam1", "cam2"])
-
-
-# 4. No single recording covers everything: each clip only overlaps its neighbour.
-def test_chain_with_no_covering_clip():
-    s, ev = Shoot(), event(100, seed=4)
-    s.clip("a", ev, "ev", 0, 40)
-    s.clip("b", ev, "ev", 30, 70)
-    s.clip("c", ev, "ev", 60, 100)
-    s.clip("d", ev, "ev", 5, 38)  # shorter than every link, overlaps only a
-    plan = s.plan()
-    assert_session_true(plan, s, ["a", "b", "c", "d"])
+# 3. recorder_split_into_files: two recorder files that do not overlap each other; a camera spans
+#    the split. The old XML Sync took only the first file as the reference and lost the rest.
+# 4. chain_with_no_covering_clip: each clip only overlaps its neighbour; d is shorter than every
+#    link and overlaps only a.
+@pytest.mark.parametrize("duration, seed, clips", [
+    (120, 3, [("rec1", 0, 60), ("rec2", 60, 120), ("cam1", 40, 100), ("cam2", 90, 115)]),
+    (100, 4, [("a", 0, 40), ("b", 30, 70), ("c", 60, 100), ("d", 5, 38)]),
+], ids=["recorder_split_into_files", "chain_with_no_covering_clip"])
+def test_session_without_one_reference(duration, seed, clips):
+    s, ev = Shoot(), event(duration, seed=seed)
+    for cid, start, end in clips:
+        s.clip(cid, ev, "ev", start, end)
+    assert_session_true(s.plan(), s, [cid for cid, _, _ in clips])
 
 
 # 5. Two separate sessions (morning / afternoon) that never overlap. Each syncs on its own and
