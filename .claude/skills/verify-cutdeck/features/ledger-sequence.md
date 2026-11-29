@@ -32,7 +32,7 @@ Preconditions:
 - **Extract.** Run `C call menu_command '{"path": "Sequence > Extract"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
 - **Lift.** Run `C call menu_command '{"path": "Sequence > Lift"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
 - **Match Frame.** Run `C call menu_command '{"path": "Sequence > Match Frame"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
-- **Add Edit.** Run `C call menu_command '{"path": "Sequence > Add Edit"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
+- **Add Edit.** Run `C call menu_command '{"path": "Sequence > Add Edit"}'`. Expect: 4 save changes (end, source_out), 2 timeline changes, golden `sequence-add-edit.json`; one Undo restores all.
 - **Add Edit to All Tracks.** Run `C call menu_command '{"path": "Sequence > Add Edit to All Tracks"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
 - **menu:Sequence > Captions > Add Caption at Playhead.** Run `C call menu_command '{"path": "Sequence > Captions > Add Caption at Playhead"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
 
@@ -42,6 +42,6 @@ Preconditions:
 - `cmd.sequence.extract`: FACTS: MENTION: Control Surface command catalog (native C++ plugin, 26.5.2); WORKS, MATCH: Extract: same range, menu Sequence > Extract vs `edit_clips` trims + B, C `move` −2 s.
 - `cmd.sequence.lift`: FACTS: MENTION: Control Surface command catalog (native C++ plugin, 26.5.2); WORKS, MATCH: Lift: In/Out 3-5 s, menu Sequence > Lift vs `edit_clips` A `trim_out` 3 s + B `trim_in` 2 .
 - `cmd.sequence.matchframe`: FACTS: WORKS: `Sequence > Match Frame` (V2 clip selected, playhead 19.0).
-- `cmd.sequence.razorateditline`: FACTS: MENTION: Control Surface command catalog (native C++ plugin, 26.5.2); WORKS: Key `cmd.tlnav.toggle.all.target.video` (Ctrl+0) then `Sequence > Add Edit` at 20.0; DID-NOTHING: Menu `Sequence > Add Edit` as WM_COMMAND, `focus: null`, Premiere in the background, no `o; WORKS: Menu `Sequence > Add Edit` as WM_COMMAND, `focus: null`, after UXP `open_sequence`, Premie.
+- `cmd.sequence.razorateditline`: needs open_sequence, set_playhead, focus=None first; FACTS: MENTION: Control Surface command catalog (native C++ plugin, 26.5.2); WORKS: Key `cmd.tlnav.toggle.all.target.video` (Ctrl+0) then `Sequence > Add Edit` at 20.0; DID-NOTHING: Menu `Sequence > Add Edit` as WM_COMMAND, `focus: null`, Premiere in the background, no `o; WORKS: Menu `Sequence > Add Edit` as WM_COMMAND, `focus: null`, after UXP `open_sequence`, Premie.
 - `cmd.sequence.razorateditline.all`: FACTS: WORKS (one live run): Native Add Edit to All Tracks via Control Surface `ExecuteCommand("global", "cmd.sequence.; MENTION: Premiere's menu bar is a real Win32 menu; MENTION: Menu: timeline commands follow panel focus; CATCH: not a razor: Razor: menu Sequence > Add Edit to All Tracks at 10.0 vs `place_media` of the same file at.
 - `menu:Sequence > Captions > Add Caption at Playhead`: returned and changed nothing in the runs FACTS records; FACTS: NO-OP: `Sequence > Captions > Add Caption at Playhead` on a sequence with no caption track; MENTION: Premiere UI route: typing into a text layer in the Program Monitor.

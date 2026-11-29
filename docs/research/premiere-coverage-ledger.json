@@ -52,6 +52,88 @@
   "paste_from": 1,
   "edit_text": 1
  },
+ "value_goldens": {
+  "effect-controls-add-effect-tint.json": {
+   "preconditions": [],
+   "effect": {
+    "changes": 1,
+    "changed": 1,
+    "fields": [
+     "effects"
+    ],
+    "timeline": 1
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.01,
+    "route": "add_effect"
+   },
+   "golden": "effect-controls-add-effect-tint.json",
+   "command": "cutdeck:add_effect",
+   "family": "effect-controls"
+  },
+  "effect-controls-add-transition-cross-dissolve.json": {
+   "preconditions": [],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 0
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.009,
+    "route": "add_transition"
+   },
+   "golden": "effect-controls-add-transition-cross-dissolve.json",
+   "command": "cutdeck:add_transition",
+   "family": "effect-controls"
+  },
+  "effect-controls-set-param-tint-amount.json": {
+   "preconditions": [
+    "add_effect"
+   ],
+   "effect": {
+    "changes": 1,
+    "changed": 1,
+    "fields": [
+     "effects"
+    ],
+    "timeline": 1
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.009,
+    "route": "set_param"
+   },
+   "golden": "effect-controls-set-param-tint-amount.json",
+   "command": "cutdeck:set_param",
+   "family": "effect-controls"
+  },
+  "effect-controls-set-transition-duration.json": {
+   "preconditions": [
+    "add_transition"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 0
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.009,
+    "route": "set_transition"
+   },
+   "golden": "effect-controls-set-transition-duration.json",
+   "command": "cutdeck:set_transition",
+   "family": "effect-controls"
+  }
+ },
  "commands": {
   "clip.replaceclip.frombin": {
    "display": null,
@@ -36839,10 +36921,26 @@
     "notes": 1
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
+    "preconditions": [
+     "open_sequence",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 4,
+     "added": 2,
+     "changed": 2,
+     "fields": [
+      "end",
+      "source_out"
+     ],
+     "timeline": 2
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.038,
+     "route": "menu_command"
+    },
     "golden": "sequence-add-edit.json"
    },
    "proof": {
@@ -53101,10 +53199,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "label"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.038,
+     "route": "menu_command"
+    },
     "golden": "edit-label-green.json"
    },
    "proof": {

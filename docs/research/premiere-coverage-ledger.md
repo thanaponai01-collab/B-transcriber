@@ -49,6 +49,15 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | `cmd.file.batchcapture` |  | GAP | 0 | 0 | code 0xc |
 | `cmd.file.capture` |  | GAP | 0 | 0 | code 0xb |
 
+## Panel-value commands with goldens (not in the totals)
+
+| Golden | Command | Preconditions | Changes | Undo |
+| --- | --- | --- | --- | --- |
+| `effect-controls-add-effect-tint.json` | `cutdeck:add_effect` | - | 1 | restores all |
+| `effect-controls-add-transition-cross-dissolve.json` | `cutdeck:add_transition` | - | 1 | restores all |
+| `effect-controls-set-param-tint-amount.json` | `cutdeck:set_param` | add_effect | 1 | restores all |
+| `effect-controls-set-transition-duration.json` | `cutdeck:set_transition` | add_transition | 1 | restores all |
+
 ## CutDeck commands by agent calls
 
 | Command | Calls |
