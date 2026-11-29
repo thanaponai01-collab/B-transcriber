@@ -33,7 +33,6 @@ test("an unproven command, an off-limits route and first-party scripting in a co
       "import dataclasses",
       "from cutdeck import driver_commands as base",
       "ROUTES = base.ROUTES",
-      "_run_probe_arguments = base._run_probe_arguments",
       "COMMANDS = dict(base.COMMANDS)",
       'COMMANDS["fake_unproven"] = dataclasses.replace(base.COMMANDS["read_sequence"])',
       'COMMANDS["fake_off_limits"] = dataclasses.replace(base.COMMANDS["read_sequence"], routes=("first_party_mcp",))',

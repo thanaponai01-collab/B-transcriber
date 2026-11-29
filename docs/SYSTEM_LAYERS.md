@@ -31,7 +31,7 @@ and making the rule checkable.
 
 ## Measured: do the duplicates disagree? (2026-11-25)
 
-`python tools/measure_middle_layer.py --json output/middle_layer_measure.json`, read-only, on the
+A read-only measure (`output/middle_layer_measure.json`) on the
 8 HKS tuning days (no holdout). Points: the 2,268 sound edges of the user's finished YouTube
 bodies (a good rule calls them quiet) and 2,268 mid-points of words the user kept (a good rule
 calls them not quiet). "Quiet" = the rule finds quiet within ±40 ms (one frame) of the point.

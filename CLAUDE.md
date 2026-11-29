@@ -34,8 +34,8 @@ and the `premiere_*` command for each task. A command may use only routes with a
 on any other. When several routes reach an action, prefer UXP, then the menu, then keys, then
 the Premiere UI (PREMIERE_FACTS records menu items and key presses that returned yet did
 nothing), and read the result back. Keys and the Premiere UI take the user's mouse and keyboard:
-approved standing (user, 2026-11-26), no need to ask each time. Never use the AI Assistant
-(`premiere_assistant_ask`): it spends the user's Adobe credits, and they have not allowed that.
+approved standing (user, 2026-11-26), no need to ask each time. Never use Premiere's AI Assistant,
+by any route: it spends the user's Adobe credits, and they have not allowed that.
 Don't fake or approximate a feature; if a CutDeck guard blocks a task, name the guard, not
 "Premiere can't". A new route or command is built in the helper (`cutdeck/driver_commands.py`, the
 table; family code in `cutdeck/commands/`), proved live (verify-cutdeck) and recorded before
@@ -165,7 +165,7 @@ Full rules: `transcribe/eval/README.md` and `STYLE_GUIDE.md`.
 ## CutDeck (Premiere)
 
 - **Helper** `python -m cutdeck.helper` on `ws://127.0.0.1:7891` runs ASR jobs and
-  the routes outside UXP (menu, keys, Premiere UI, AI Assistant). Agents reach Premiere through the MCP server
+  the routes outside UXP (menu, keys, Premiere UI). Agents reach Premiere through the MCP server
   `cutdeck/mcp_server.py`; every route in is listed in `docs/PREMIERE_CONTROL_MAP.md`.
 - **Panel** `uxp/cutdeck/` (UXP) calls the helper through `core/rpc.js`. Rule 2 applies to every route.
 - **Offline project reads**: `cutdeck/prproj_reader.py` reads a saved `.prproj`.

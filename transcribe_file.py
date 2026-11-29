@@ -23,7 +23,6 @@ def main() -> None:
 
     parser = argparse.ArgumentParser()
     parser.add_argument("audio")
-    parser.add_argument("--review-passages", action="store_true", help="Recheck suspicious passages and create a local audio review")
     parser.add_argument("--layout-profile", type=Path, help="Personal subtitle display profile")
     args = parser.parse_args()
 
@@ -48,11 +47,6 @@ def main() -> None:
         if args.layout_profile:
             export_args += ["--layout-profile", str(args.layout_profile.resolve())]
         subprocess.run(export_args, cwd=ROOT, check=True)
-        if args.review_passages:
-            subprocess.run([sys.executable, "-m", "tools.recheck_subtitles", job_id,
-                            "--db", str(DB), "--config", str(CONFIG),
-                            "--output", str(ROOT / "output" / f"review-{job_id}")],
-                           cwd=ROOT, check=True)
 
 
 if __name__ == "__main__":

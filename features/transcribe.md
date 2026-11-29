@@ -15,7 +15,7 @@
 
 ## Transcribe and export
 - what: Transcribe a file and export its subtitles.
-- cli: `python transcribe_file.py <audio> [--review-passages] [--layout-profile]`
+- cli: `python transcribe_file.py <audio> [--layout-profile]`
 - trace: `transcribe.pipeline.run` > `scripts/export_job.py` @ transcribe_file.py
 - verify: Audio ingest; proven by --help
 
@@ -30,16 +30,6 @@
 - cli: `python -m transcribe.eval.harness --config transcribe/config.yaml [--experiment]`
 - trace: `run_harness` @ transcribe/eval/harness.py > `gate` @ transcribe/eval/gate.py
 - verify: Eval harness and gate; writes eval_run rows
-
-## Review report
-- what: Render self-contained HTML review of a pipeline report with export button.
-- click: `#export` @ transcribe/review_report.py
-- trace: `render_review` @ transcribe/review_report.py; verify: Eval harness and gate
-
-## Recheck subtitles
-- what: Re-transcribe chosen windows of a saved job and render a review report.
-- cli: `python -m tools.recheck_subtitles`
-- verify: Cue segmentation and subtitles; proven by --help
 
 ## Build the gold set
 - what: Freeze hand-corrected evaluation data.

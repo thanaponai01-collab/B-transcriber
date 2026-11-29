@@ -540,23 +540,10 @@ def create_correction(
     return cur.lastrowid
 
 
-def delete_correction(conn: sqlite3.Connection, job_id: int, token_idx: int) -> None:
-    conn.execute(
-        "DELETE FROM correction WHERE job_id = ? AND token_idx = ?",
-        (job_id, token_idx),
-    )
-    conn.commit()
-
-
 def get_corrections(conn: sqlite3.Connection, job_id: int) -> list[CorrectionRow]:
     rows = conn.execute(
         "SELECT * FROM correction WHERE job_id = ? ORDER BY token_idx", (job_id,)
     ).fetchall()
-    return [CorrectionRow(**dict(r)) for r in rows]
-
-
-def get_all_corrections(conn: sqlite3.Connection) -> list[CorrectionRow]:
-    rows = conn.execute("SELECT * FROM correction ORDER BY created_at").fetchall()
     return [CorrectionRow(**dict(r)) for r in rows]
 
 
@@ -578,14 +565,6 @@ def get_speech_spans(conn: sqlite3.Connection, job_id: int) -> list[SpeechSpanRo
 
 def delete_speech_spans(conn: sqlite3.Connection, job_id: int) -> None:
     conn.execute("DELETE FROM speech_span WHERE job_id = ?", (job_id,))
-    conn.commit()
-
-
-def purge_job_transcript_data(conn: sqlite3.Connection, job_id: int) -> None:
-    """Drop a job's per-run bulk rows (tokens, speech spans, engine results) but
-    keep the media/job rows, so cut_plan rows referencing the job stay valid."""
-    for table in ("token", "speech_span", "engine_result"):
-        conn.execute(f"DELETE FROM {table} WHERE job_id = ?", (job_id,))
     conn.commit()
 
 

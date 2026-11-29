@@ -236,8 +236,6 @@ Claims the pass could not check today are marked *unverified*.
   PREMIERE_FACTS says it does, tested at 30 fps only, so at 29.97 fps a cue may land one frame early.
 
 **Corrections, reconcile and eval.**
-- `flywheel/diff.py` diffs Thai by words: a character-level SequenceMatcher smears across a cue
-  when a short syllable recurs nearby.
 - `reconcile._script_fallback` breaks ties by confidence first: the script rule alone can't separate
   two Thai candidates.
 - The regression gate must not re-read `get_last_passing_eval` after the harness writes its row, or

@@ -9,9 +9,6 @@ Pure mathematical/signal processing — no GUI or Premiere dependencies.
 
 from __future__ import annotations
 
-import logging
-from dataclasses import dataclass
-from fractions import Fraction
 from pathlib import Path
 import shutil
 import subprocess
@@ -19,34 +16,9 @@ from typing import Optional
 
 import numpy as np
 
-from cutdeck.contracts import Timebase
-
-logger = logging.getLogger(__name__)
-
 # Default audio sampling rate for alignment. 16kHz captures speech formants up to 8kHz,
 # providing ~0.0625ms temporal resolution (over 500x finer than a 30fps video frame).
 DEFAULT_SAMPLE_RATE = 16000
-
-# Minimum Peak-to-Sidelobe Ratio (PSR) to consider a correlation peak trustworthy.
-# Synthetic and empirical tests show true speech matches exhibit PSR > 15-50+,
-# while random noise / unrelated audio stays below 6-8.
-DEFAULT_MIN_PSR = 10.0
-
-# Minimum root-mean-square amplitude for a clip to be considered non-silent.
-DEFAULT_MIN_RMS = 1e-4
-
-# Minimum clip duration in seconds to attempt alignment.
-DEFAULT_MIN_DURATION_S = 0.5
-
-
-@dataclass(frozen=True)
-class SyncResult:
-    """Result of aligning a target audio clip against a reference timeline."""
-    is_synced: bool
-    offset_ms: float
-    offset_frames: int
-    confidence: float
-    reason: str  # 'matched' | 'silent' | 'too_short' | 'low_confidence' | 'error'
 
 
 def extract_mono_audio(
@@ -200,72 +172,3 @@ def correlate_gcc_phat_detail(
         runner_up = 1.0
 
     return offset_s, max(0.0, psr), max(0.0, runner_up)
-
-
-def sync_clip_to_reference(
-    ref_audio: np.ndarray,
-    clip_audio: np.ndarray,
-    tb: Timebase,
-    *,
-    sample_rate: int = DEFAULT_SAMPLE_RATE,
-    min_psr: float = DEFAULT_MIN_PSR,
-    min_rms: float = DEFAULT_MIN_RMS,
-    min_duration_s: float = DEFAULT_MIN_DURATION_S,
-) -> SyncResult:
-    """Align a single audio clip against a reference audio stream.
-
-    Determines whether the clip matches with sufficient confidence, computing
-    frame-exact offsets using the provided sequence Timebase.
-    """
-    duration_s = len(clip_audio) / sample_rate
-    if duration_s < min_duration_s:
-        return SyncResult(
-            is_synced=False,
-            offset_ms=0.0,
-            offset_frames=0,
-            confidence=0.0,
-            reason="too_short",
-        )
-
-    rms = float(np.sqrt(np.mean(clip_audio ** 2)))
-    if rms < min_rms:
-        return SyncResult(
-            is_synced=False,
-            offset_ms=0.0,
-            offset_frames=0,
-            confidence=0.0,
-            reason="silent",
-        )
-
-    try:
-        offset_s, psr = correlate_gcc_phat(ref_audio, clip_audio, sample_rate)
-    except Exception as exc:
-        logger.warning(f"Correlation error: {exc}")
-        return SyncResult(
-            is_synced=False,
-            offset_ms=0.0,
-            offset_frames=0,
-            confidence=0.0,
-            reason=f"error: {exc}",
-        )
-
-    # Convert offset to exact frames using sequence rational timebase
-    offset_frames = round(offset_s * tb.fps_num / tb.fps_den)
-    offset_ms = float(Fraction(offset_frames * tb.fps_den * 1000, tb.fps_num))
-
-    if psr < min_psr:
-        return SyncResult(
-            is_synced=False,
-            offset_ms=offset_ms,
-            offset_frames=offset_frames,
-            confidence=psr,
-            reason="low_confidence",
-        )
-
-    return SyncResult(
-        is_synced=True,
-        offset_ms=offset_ms,
-        offset_frames=offset_frames,
-        confidence=psr,
-        reason="matched",
-    )

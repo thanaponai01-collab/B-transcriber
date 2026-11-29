@@ -1,6 +1,6 @@
 """GAP-6 — gold-set authoring: draft → hand-correct → freeze round-trip.
 
-    # draft from a corrected editor job (preferred: corrections also feed the flywheel)
+    # draft from a saved job
     python -m tools.make_gold draft path/to/clip.wav --db transcriber.db --job-id 12
     # or draft by running the pipeline fresh
     python -m tools.make_gold draft path/to/clip.wav --run --config transcribe/config.yaml
