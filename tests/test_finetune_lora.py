@@ -5,7 +5,7 @@ loader, the LoRA layer-freeze regex, the data collator's padding contract, and
 the data-floor guard. The actual model/LoRA/Trainer wiring is proven by a
 manual `--dry-run` invocation (documented in TODO_LEDGER.md), matching this
 repo's convention of never loading heavy ASR checkpoints inside pytest
-(faster_whisper/qwen3_asr adapters are tested the same way, against pure
+(the faster_whisper adapter is tested the same way, against pure
 helper functions, not real weights)."""
 
 import json

@@ -36,7 +36,6 @@ def _run(tokens_a, tokens_b=None, *, timestamps_final=True, config=None, silence
                    timestamps_final_a=timestamps_final,
                    tokens_b=tokens_b if tokens_b is not None else []),
         config=config if config is not None else {"drop_tokens_over_silence": False},
-        bias_terms=[],
         silence_spans=list(silence_spans),
         audio=_AUDIO,
         sample_rate=_SR,

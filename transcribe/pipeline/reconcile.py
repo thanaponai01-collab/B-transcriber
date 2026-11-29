@@ -16,11 +16,7 @@ def _candidates_text(slot: AlignSlot) -> set[str]:
     return {t.text for t in slot.candidates_a + slot.candidates_b}
 
 
-def _pick(
-    slot: AlignSlot,
-    bias_terms: list[str],
-    llm_fn=None,
-) -> tuple[RecognizedToken, str]:
+def _pick(slot: AlignSlot) -> tuple[RecognizedToken, str]:
     a_tokens = slot.candidates_a
     b_tokens = slot.candidates_b
 
@@ -48,18 +44,7 @@ def _pick(
             )
             source = "both"
         else:
-            if llm_fn is not None:
-                try:
-                    idx = llm_fn(ta, tb, bias_terms)
-                    if idx == 0:
-                        chosen, source = ta, "a"
-                    else:
-                        chosen, source = tb, "b"
-                except Exception as e:
-                    logger.warning("LLM reconciler failed (%s), using script fallback", e)
-                    chosen, source = _script_fallback(ta, tb)
-            else:
-                chosen, source = _script_fallback(ta, tb)
+            chosen, source = _script_fallback(ta, tb)
 
     allowed = _candidates_text(slot)
     if chosen.text not in allowed:
@@ -88,35 +73,27 @@ def _script_fallback(
     return tb, "b"
 
 
-def reconcile(
-    slots: list[AlignSlot],
-    bias_terms: list[str] | None = None,
-    llm_fn=None,
-) -> list[tuple[RecognizedToken, str]]:
+def reconcile(slots: list[AlignSlot]) -> list[tuple[RecognizedToken, str]]:
     """
     Reconcile all slots.
 
     Args:
         slots: output of align_hyp.align()
-        bias_terms: list of known terms to pass to the LLM
-        llm_fn: callable(ta, tb, bias_terms) -> int (0=pick A, 1=pick B)
-                Called only on disagreement. Must return an index — never text.
     Returns:
         list of (RecognizedToken, source_engine) in slot order
     """
-    bias_terms = bias_terms or []
     results = []
-    llm_calls = 0
+    disagreements = 0
 
     for slot in slots:
         if not slot.candidates_a and not slot.candidates_b:
             continue
-        token, source = _pick(slot, bias_terms, llm_fn)
+        token, source = _pick(slot)
         results.append((token, source))
         if source in ("a", "b") and slot.candidates_a and slot.candidates_b:
-            llm_calls += 1
+            disagreements += 1
 
     logger.debug(
-        "Reconciled %d slots; %d disagreements routed to fallback/LLM", len(slots), llm_calls
+        "Reconciled %d slots; %d disagreements routed to fallback", len(slots), disagreements
     )
     return results

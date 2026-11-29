@@ -87,6 +87,6 @@ def test_reconciler_violation_raises_under_optimize():
     R._script_fallback = lambda ta, tb: (RecognizedToken("GENERATED", 0, 500, 0.5, "latin"), "a")
     try:
         with pytest.raises(R.ReconcilerViolation):
-            R._pick(slot, bias_terms=[])
+            R._pick(slot)
     finally:
         R._script_fallback = orig
