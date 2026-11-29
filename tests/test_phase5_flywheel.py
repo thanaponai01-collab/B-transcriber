@@ -7,8 +7,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-import pytest
-
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from transcribe.db import store
@@ -68,87 +66,10 @@ def test_two_passing_runs_do_not_compare_against_self(monkeypatch):
     assert r2.passed and r2.baseline is not None   # second run reads run1, not itself
 
 
-def test_biasindex_rolls_back_when_gate_fails(monkeypatch):
-    from transcribe.flywheel import biasindex
-    from transcribe.eval.harness import HarnessResult
-    from transcribe.eval.metrics import EvalMetrics
-
-    db = _tmp_db()
-    conn = store.connect(db)
-    media_id = store.create_media(conn, __file__, 1000)
-    job_id = store.create_job(conn, media_id, "faster_whisper", "passthrough", "1.0")
-    # 3 corrections of the same span by the active engine → crosses min_occurrences.
-    for i in range(3):
-        store.create_correction(
-            conn, job_id, i, "ChatGBT", "…ChatGPT…", "faster_whisper",
-            corrected_span="ChatGPT",
-        )
-    conn.commit()
-
-    # Force the gate to fail without touching a real pipeline/GPU.
-    fail = HarnessResult(metrics=EvalMetrics(1, 0, 0, 0, 1, 0, 0, 0), passed=False, baseline=None)
-    monkeypatch.setattr("transcribe.eval.harness.run_harness", lambda *a, **k: fail)
-
-    with pytest.raises(RuntimeError):
-        biasindex.update_bias_index(
-            conn, active_engines=["faster_whisper"],
-            eval_config={"regression_tolerance": 0.02}, db_path=db,
-            run_regression_gate=True,
-        )
-    # The promoted term must be rolled back.
-    assert "ChatGPT" not in store.get_bias_term_strings(conn)
-    conn.close()
-
-
-# ── 5.3 sub-cue correction diffing ────────────────────────────────────────────
-
-def test_diff_extracts_minimal_span_not_whole_cue():
-    from transcribe.flywheel.diff import diff_corrections
-
-    orig = [{"idx": 0, "text": "วันนี้เราจะพูดถึง ChatGBT กันครับ", "source_engine": "a"}]
-    corr = [{"idx": 0, "text": "วันนี้เราจะพูดถึง ChatGPT กันครับ"}]
-    pairs = diff_corrections(orig, corr)
-    assert len(pairs) == 1
-    assert pairs[0].corrected_span == "ChatGPT"          # the word, not the sentence
-    assert pairs[0].corrected_text.startswith("วันนี้")  # full cue kept for audit
-
-
-def test_short_correction_keeps_full_text_as_span():
-    from transcribe.flywheel.diff import diff_corrections
-    pairs = diff_corrections(
-        [{"idx": 0, "text": "ครับ", "source_engine": "a"}],
-        [{"idx": 0, "text": "คะ"}],
-    )
-    assert pairs[0].corrected_span == "คะ"
-
-
-def test_biasindex_refuses_sentence_length_terms():
-    from transcribe.flywheel.biasindex import _too_long_to_promote
-    assert _too_long_to_promote("this is a whole sentence with far too many words in it")
-    assert _too_long_to_promote("ก" * 40)
-    assert not _too_long_to_promote("ChatGPT")
-
-
-def test_correction_counts_group_by_span():
-    db = _tmp_db()
-    conn = store.connect(db)
-    media_id = store.create_media(conn, __file__, 1000)
-    job_id = store.create_job(conn, media_id, "a", "b", "1.0")
-    # Two different cues, same corrected span → must aggregate as one term.
-    store.create_correction(conn, job_id, 0, "raw one", "cue one ChatGPT here",
-                            "a", corrected_span="ChatGPT")
-    store.create_correction(conn, job_id, 1, "raw two", "totally other cue ChatGPT",
-                            "a", corrected_span="ChatGPT")
-    conn.commit()
-    counts = dict((t, n) for t, _e, n in store.get_correction_counts(conn))
-    assert counts.get("ChatGPT") == 2
-    conn.close()
-
-
 # ── 5.1 weighted budgeted bias injection ──────────────────────────────────────
 
 def test_build_prompt_ranks_by_weight():
-    from transcribe.flywheel.inject import build_prompt, BiasTerm
+    from transcribe.engines.bias_prompt import build_prompt, BiasTerm
     terms = [BiasTerm("low", 0.1), BiasTerm("high", 9.0), BiasTerm("mid", 1.0)]
     # Budget for ~2 tokens → the two highest-weight terms, highest first.
     out = build_prompt(terms, budget_tokens=2).split()

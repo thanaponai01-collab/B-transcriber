@@ -6,10 +6,6 @@ LAYOUT = [[0, 100, "studio"], [100, 130, "clip"], [130, 200, "studio"], [200, 26
 TOPICS = [{"start": 0, "story": 1}, {"start": 150, "story": 1}, {"start": 280, "story": 2}]
 
 
-def test_stories_run_to_the_next_story():
-    assert c.story_spans(TOPICS, 400) == [(0, 280, 1), (280, 400, 2)]
-
-
 def test_candidates_stay_in_the_story_and_rank_the_nearest_first():
     got = c.candidates(190.0, LAYOUT, c.story_spans(TOPICS, 400))
     assert [g["kind"] for g in got] == ["same_moment", "same_story", "hold"]

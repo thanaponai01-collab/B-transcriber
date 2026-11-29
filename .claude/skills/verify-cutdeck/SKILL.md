@@ -21,9 +21,7 @@ python .claude/skills/verify-cutdeck/scripts/cdv.py <step>
 Set `PYTHONIOENCODING=utf-8` first (Thai sequence names break the Windows console otherwise).
 Run from the repo root. Every step exits 0 on PASS and prints `FAIL <why>` otherwise.
 
-Not covered here: the transcript web editor (`uvicorn transcribe.editor.server:app`, port 8000)
-and SubtitleDesk (`python -m subtitle_desk.server --port 8010`), see `.claude/launch.json`;
-and the GPU transcription pipeline. `VERIFY.md` maps features to their automated tests; this
+Not covered here: the GPU transcription pipeline. `VERIFY.md` maps features to their automated tests; this
 skill is the live check on top.
 
 ## Hard rules
@@ -63,8 +61,8 @@ cdv.py doctor
 
 Read-only. Checks, in order: Premiere running, helper answering, panel connected as the driver,
 panel offering every panel command (else it runs older code: `launch --reload-panel`), a
-sequence readable, the current selection (a non-empty selection means transform commands WILL
-edit those clips), the helper started after the newest `cutdeck/**/*.py` change (else
+sequence readable, the current selection (a non-empty selection is what `inspect_selection`
+reads), the helper started after the newest `cutdeck/**/*.py` change (else
 `launch --restart-helper`), and that UXP Developer Tool loads this checkout's `uxp/cutdeck`.
 Run it first, and again whenever anything looks off.
 

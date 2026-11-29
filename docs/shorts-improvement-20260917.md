@@ -57,12 +57,6 @@ No English or code-switch benefit can be inferred from this all-Thai clip.
 
 ## Reproduction and artifacts
 
-- `python -m tools.compare_subtitles REFERENCE.srt CANDIDATE.srt --output report.json`
-  separates recognition/cue metrics from multiline and short-caption counts.
-- `python -m tools.probe_engine_b --audio AUDIO --reference REFERENCE.srt
-  --engine-a-json CACHE.json --output OUTPUT_DIR --max-span-s 8`
-  probes the existing adapter without changing production config or database.
-  The cache is an object with a `tokens` list of RecognizedToken dictionaries.
 - Local measurements are in `output/shorts-investigation/`: original-report.json,
   replay-report.json, qwen-probe.json, and qwen-25s/report.json.
 - `shorts.improved.srt` and improved-report.json contain the new splitter's

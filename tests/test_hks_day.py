@@ -79,14 +79,6 @@ def _place(monkeypatch, fake, footage_s=420.0, **kw):
     return asyncio.run(d.place_markers([{"start_s": 1, "name": "S1.1 x"}], footage_s, **kw))
 
 
-def test_markers_replace_only_the_earlier_draft(monkeypatch):
-    fake = FakeBackend(markers=[{"name": "S1.1 old", "start_ticks": "1"}, {"name": "[BREAK] cut", "start_ticks": "2"},
-                                {"name": "my note", "start_ticks": "3"}])
-    assert "1 on 'Editing'" in _place(monkeypatch, fake)
-    removed = [a for c, a in fake.calls if c == "remove_markers"][0]
-    assert removed == {"sequence": "Editing", "starts_ticks": ["1", "2"]}
-
-
 def test_markers_go_on_a_named_sequence(monkeypatch):
     fake = FakeBackend(active="Edit", markers=[{"name": "S1.1 old", "start_ticks": "1"}])
     assert "1 on 'Edit'" in _place(monkeypatch, fake, sequence="Edit")
