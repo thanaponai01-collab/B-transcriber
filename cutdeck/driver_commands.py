@@ -545,6 +545,11 @@ def _read_timeline_arguments(args: dict, jobs) -> dict:
         if not isinstance(tracks, list) or not tracks or not all(isinstance(t, str) and _TRACK_ID.fullmatch(t) for t in tracks):
             raise ValueError('tracks must be a list like ["V1", "A2"]')
         result["tracks"] = tracks
+    kind = args.get("kind")
+    if kind is not None:
+        if kind not in ("video", "audio"):
+            raise ValueError('kind must be "video" or "audio"')
+        result["kind"] = kind
     for key in ("from_ticks", "to_ticks"):
         if args.get(key) is not None:
             result[key] = _ticks(args[key], key)
@@ -775,10 +780,10 @@ CONTROL_COMMANDS: dict[str, Command] = {
         (id, name, start/end/in/out ticks, disabled, selected, speed, media file), plus size,
         In/Out, end, playhead and markers. effects "names" adds each clip's effect chain,
         "params" every parameter's value too. On long sequences read a piece at a time: tracks
-        (["V1", "A2"]) and from_ticks / to_ticks (clips overlapping that span). Needs the CutDeck
-        panel open.
+        (["V1", "A2"]), kind ("video" or "audio" tracks only) and from_ticks / to_ticks (clips
+        overlapping that span). Needs the CutDeck panel open.
         """,
-        (("sequence", str | None, None), ("effects", bool | str, False), ("tracks", list[str] | None, None), ("from_ticks", str | None, None), ("to_ticks", str | None, None))),
+        (("sequence", str | None, None), ("effects", bool | str, False), ("tracks", list[str] | None, None), ("from_ticks", str | None, None), ("to_ticks", str | None, None), ("kind", str | None, None))),
     "list_project": Command(
         120, _list_project_arguments, "read",
         """
@@ -1126,8 +1131,14 @@ def _timeline_transcript_arguments(args: dict, jobs) -> dict:
 _TRANSCRIPTS_DIR = Path(__file__).resolve().parent.parent / "output" / "timeline_transcripts"
 
 
+# A transcript is built from audio tracks only, so the commands that build one read no video
+# track (speed loop round 3: a 7,859-clip sequence's transcript 1.70 s -> 1.10 s).
+def _audio_read(sequence: str | None) -> dict:
+    return {"kind": "audio", **({"sequence": sequence} if sequence is not None else {})}
+
+
 async def _timeline_transcript(args: dict, premiere: Premiere) -> dict:
-    read = {"sequence": args["sequence"]} if "sequence" in args else {}
+    read = _audio_read(args.get("sequence"))
     if "track" in args:
         # The lower audio tracks too: a later stream of a file is told by its copy below.
         read["tracks"] = [f"A{i}" for i in range(1, int(args["track"][1:]) + 1)]
@@ -1181,8 +1192,7 @@ def _join_text(words, at: int, n: int = 6) -> str:
 
 
 async def _cut_words(args: dict, premiere: Premiere) -> dict:
-    read = {"sequence": args["sequence"]} if "sequence" in args else {}
-    source = await premiere("read_timeline", read)
+    source = await premiere("read_timeline", _audio_read(args.get("sequence")))
     if source["name"] == args["result_name"]:
         raise ValueError("result_name must differ from the source sequence (it is never edited)")
     build = lambda tl, track: timeline_transcript.build(  # noqa: E731
@@ -1195,7 +1205,7 @@ async def _cut_words(args: dict, premiere: Premiere) -> dict:
                             level_at=before["level_at"])
     copy = await premiere("cut_copy", {"sequence_name": source["name"], "result_name": args["result_name"],
                                        "cuts": {"ticks_per_frame": str(tpf), "cuts_frames": planned["cuts_frames"]}})
-    result_tl = await premiere("read_timeline", {"sequence": args["result_name"]})
+    result_tl = await premiere("read_timeline", _audio_read(args["result_name"]))
     after = await asyncio.to_thread(build, result_tl, before["track"])
     removed, joins = 0, []
     for a, b in planned["cuts_frames"]:
@@ -1247,8 +1257,7 @@ def _context(words, segs: list, at: int) -> str:
 
 
 async def _clean_speech(args: dict, premiere: Premiere) -> dict:
-    read = {"sequence": args["sequence"]} if "sequence" in args else {}
-    source = await premiere("read_timeline", read)
+    source = await premiere("read_timeline", _audio_read(args.get("sequence")))
     if args.get("result_name") == source["name"]:
         raise ValueError("result_name must differ from the source sequence (it is never edited)")
     build = lambda tl, track: timeline_transcript.build(  # noqa: E731
@@ -1279,7 +1288,7 @@ async def _clean_speech(args: dict, premiere: Premiere) -> dict:
     marks = speech_clean.markers(planned["marked"], planned["cuts_frames"], tpf)
     if marks:
         await premiere("add_markers", {"markers": marks})
-    after = await asyncio.to_thread(build, await premiere("read_timeline", {"sequence": args["result_name"]}),
+    after = await asyncio.to_thread(build, await premiere("read_timeline", _audio_read(args["result_name"])),
                                     before["track"])
     old_edges = {(e["edge_src_s"], e["word"]) for e in before["cuts_in_sound"]}
     return {"sequence": args["result_name"], "cut_copy": copy, "cuts_frames": planned["cuts_frames"], **report,
@@ -1307,8 +1316,7 @@ def _plan_pieces_arguments(args: dict, jobs) -> dict:
 
 
 async def _plan_pieces(args: dict, premiere: Premiere) -> dict:
-    read = {"sequence": args["sequence"]} if "sequence" in args else {}
-    source = await premiere("read_timeline", read)
+    source = await premiere("read_timeline", _audio_read(args.get("sequence")))
     built = await asyncio.to_thread(lambda: timeline_transcript.build(
         source, track=args.get("track"), limit=1, out_dir=_TRANSCRIPTS_DIR, keep_words=True))
     if built["missing"]:
@@ -1334,8 +1342,7 @@ def _keep_words_arguments(args: dict, jobs) -> dict:
 
 
 async def _keep_words(args: dict, premiere: Premiere) -> dict:
-    read = {"sequence": args["sequence"]} if "sequence" in args else {}
-    source = await premiere("read_timeline", read)
+    source = await premiere("read_timeline", _audio_read(args.get("sequence")))
     if source["name"] == args["result_name"]:
         raise ValueError("result_name must differ from the source sequence (it is never edited)")
     build = lambda tl, track: timeline_transcript.build(  # noqa: E731
@@ -1351,7 +1358,7 @@ async def _keep_words(args: dict, premiere: Premiere) -> dict:
         raise ValueError("the phrases cover the whole sequence; nothing to cut")
     copy = await premiere("cut_copy", {"sequence_name": source["name"], "result_name": args["result_name"],
                                        "cuts": {"ticks_per_frame": str(tpf), "cuts_frames": planned["cuts_frames"]}})
-    after = await asyncio.to_thread(build, await premiere("read_timeline", {"sequence": args["result_name"]}),
+    after = await asyncio.to_thread(build, await premiere("read_timeline", _audio_read(args["result_name"])),
                                     before["track"])
     cuts = after["cuts_in_sound"]
     return {"sequence": args["result_name"], "cut_copy": copy, "kept": planned["kept"],

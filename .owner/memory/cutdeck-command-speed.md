@@ -11,6 +11,7 @@ updated: 2026-11-29
 - Ruler: `file:tools/helper_log.py` (nesting, caller split, read size), panel `timings` from `read_timeline` and `cut_copy`, and the fixed replay `python tools/short_route_bench.py --route replay --large yt --small "TT russell wall v5 (Claude)" --runs 5 --cut` on a COPY of `output/short-bench/short-bench.prproj`.
 - Baseline 2026-11-29 (27.0.0, 5 runs, medians): full read of 7,859 clips 4.06 s; one-minute ranged read 0.80 s; audio-only read 2.21 s; 50-clip read 0.05 s; transcript of yt 3.34 s; select 20 clips 0.56 s; cut_copy of 2 cuts 2.39 s. Answers equal across all runs.
 - Inside a full read (serial reader): clip fields one after another 40%, media lookup 22%, the 4 clip times 19%. Since round 2 `read_timeline` issues every getter of every clip of a track at once: full read 2.95 -> 1.69 s, ranged 0.67 -> 0.39 s, audio 1.91 -> 1.13 s, same answers (fresh Premiere). Inside cut_copy: the save first is 87% (2.08 of 2.39 s); the cut itself ~0.1 s.
+- Since round 3 the transcript-family commands (timeline_transcript, cut_words, clean_speech, plan_pieces, keep_words) read with `kind: "audio"`: transcript of yt 1.70 -> 1.10 s, same answers.
 - A Premiere up 6 h read 38% slower (4.06 s) than a fresh one (2.95 s); compare variants only within one session, alternated.
 - Late-session `reload_panel` hung Premiere (2026-11-29); restart Premiere rather than reload late on.
 - From the log: `read_timeline` reads over 1 MB are 107 of 555 reads but 494 of 609 s; `paste_from` is 58% reads.
@@ -20,6 +21,7 @@ updated: 2026-11-29
 
 | Date | Tried | Result | Verdict | Evidence |
 |---|---|---|---|---|
+| 2026-11-29 | Round 3: transcript-family reads skip video tracks (`read_timeline` `kind`) | transcript_large 1.70 (1.68-1.73) -> 1.10 (1.07-1.10) s, 5 runs alternated; answers equal | worked | `output/perf-bench/r3-audio.jsonl`, `r3-final.jsonl`; `branch:perf/r3-transcript-audio-read` |
 | 2026-11-29 | Round 2: `read_timeline` getters concurrent, per clip (`clip`) vs whole track at once (`track`), 5 runs alternated with `serial` | full read serial 2.95 (2.91-2.97), clip 2.04, track 1.69 (1.68-1.87) s; answers equal | worked (track kept) | `output/perf-bench/r2-readers.jsonl`, `r2-final.jsonl`; `branch:perf/r2-read-concurrent` |
 | 2026-11-29 | Round 1 ruler: log parent ids, panel phase timings, fixed replay; baseline run | numbers above; replay spread 1-24% except cut_small (first run 7.1 s, then 2.35-2.53) | worked | `output/perf-bench/r1-baseline.jsonl` (worktree, not committed), `branch:perf/cutdeck-loop` |
 
