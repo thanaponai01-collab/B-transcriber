@@ -1091,5 +1091,102 @@
     "value": 20
    }
   }
+ },
+ {
+  "id": "effect-controls-set-param-uniform-scale",
+  "family": "effect-controls-types",
+  "command": "cutdeck:set_param",
+  "sequence": "fixture simple",
+  "why": "round 13 (2026-11-30): set_param on a value type FACTS had OPEN: checkbox (Motion Uniform Scale, row 225)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "set_param",
+   "args": {
+    "sequence": "fixture simple",
+    "clip": "V1@0",
+    "component": "AE.ADBE Motion",
+    "param": 3,
+    "value": false
+   }
+  }
+ },
+ {
+  "id": "effect-controls-set-param-repeat-edge-pixels",
+  "family": "effect-controls-types",
+  "command": "cutdeck:set_param",
+  "sequence": "fixture simple",
+  "why": "round 13 (2026-11-30): set_param on a value type FACTS had OPEN: checkbox (Gaussian Blur Repeat Edge Pixels)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_effect",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "effect": "AE.ADBE Gaussian Blur 2"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_param",
+   "args": {
+    "sequence": "fixture simple",
+    "clip": "V1@0",
+    "component": "AE.ADBE Gaussian Blur 2",
+    "param": 2,
+    "value": false
+   }
+  }
+ },
+ {
+  "id": "effect-controls-set-param-blur-dimensions",
+  "family": "effect-controls-types",
+  "command": "cutdeck:set_param",
+  "sequence": "fixture simple",
+  "why": "round 13 (2026-11-30): set_param on a value type FACTS had OPEN: dropdown index (Gaussian Blur Blur Dimensions 0 -> 1, row 228)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_effect",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "effect": "AE.ADBE Gaussian Blur 2"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_param",
+   "args": {
+    "sequence": "fixture simple",
+    "clip": "V1@0",
+    "component": "AE.ADBE Gaussian Blur 2",
+    "param": 1,
+    "value": 1
+   }
+  }
  }
 ]

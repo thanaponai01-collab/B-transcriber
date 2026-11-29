@@ -219,3 +219,16 @@ Results (live 2026-11-30, run 20261130-022846-round12-collapsed-groups):
 Cost: number rows read three times, about +1.5 s per command.
 Next round faster: effects (not transitions) open in the same panel; check whether their rows need
 the same route, or whether set_param (UXP) already covers each value.
+
+## Round 13 (command): effect value types set_param had not proven
+
+Written 2026-11-30 before running. The value inventory marks all 1,758 effect values as settable by
+`set_param`, but FACTS had proven only numbers and points. Checkboxes (397 values) and dropdowns
+(index floats) were OPEN (rows 225, 228). Probes: Motion Uniform Scale true -> false, Gaussian Blur
+Repeat Edge Pixels true -> false, Blur Dimensions 0 -> 1. Pass: save and timeline change; Undo empty.
+Wrong if the value reads back but nothing renders (as Blend Mode did, row 401), or the save does not change.
+
+Results (live 2026-11-30, run 20261130-024952-round13-effect-values, no input): all three PASS,
+recorded then compared (3/3). The blur frames changed 5% and 14%. Colour params read back `None`:
+the next gap, which needs a panel change (read Color as [r, g, b, a], write `new ppro.Color`) and a
+panel reload, so a UXP Developer Tool load of this checkout first.

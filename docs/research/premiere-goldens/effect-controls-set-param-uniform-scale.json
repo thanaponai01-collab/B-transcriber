@@ -1,0 +1,130 @@
+{
+ "command": "cutdeck:set_param",
+ "family": "effect-controls-types",
+ "drive": {
+  "command": "set_param",
+  "args": {
+   "sequence": "fixture simple",
+   "clip": "V1@0",
+   "component": "AE.ADBE Motion",
+   "param": 3,
+   "value": false
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": [
+     {
+      "name": "Motion",
+      "match_name": "AE.ADBE Motion",
+      "bypass": false,
+      "params": {
+       "position": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "scale": {
+        "value": 100.0
+       },
+       "scale_width": {
+        "value": 100.0
+       },
+       "uniform": {
+        "value": false
+       },
+       "rotation": {
+        "value": 0.0
+       },
+       "anchor": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "crop_left": {
+        "value": 0.0
+       },
+       "crop_top": {
+        "value": 0.0
+       },
+       "crop_right": {
+        "value": 0.0
+       },
+       "crop_bottom": {
+        "value": 0.0
+       }
+      }
+     }
+    ]
+   },
+   "fields": [
+    "effects"
+   ],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.tracks[0].clips[0].effects[1].params[3].value: true -> false"
+ ],
+ "frames": {},
+ "seconds": 0.01,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T02:50:44",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-uniform-scale\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-uniform-scale\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-uniform-scale\\undo.prproj",
+  "sha256": {
+   "before": "3b31673007bcb56d53c7e85bfaae49ed652f66de6182b95b4ffa18b8be539889",
+   "after": "dbbf3fa11ad3a2bb2c87dce8c918fa58f7031795df9a8c75b3949d3a0fef5bb9",
+   "undo": "07eef6e3e175c517e3cc832330b0b62c036028972628d6104fbb6b5fd209e3f3"
+  },
+  "bytes": {
+   "before": 19243,
+   "after": 19510,
+   "undo": 19245
+  }
+ }
+}

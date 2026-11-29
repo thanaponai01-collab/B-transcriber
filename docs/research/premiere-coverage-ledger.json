@@ -218,6 +218,50 @@
    "command": "cutdeck:add_transition",
    "family": "transitions-single-sided"
   },
+  "effect-controls-set-param-blur-dimensions.json": {
+   "preconditions": [
+    "open_sequence",
+    "add_effect"
+   ],
+   "effect": {
+    "changes": 1,
+    "changed": 1,
+    "fields": [
+     "effects"
+    ],
+    "timeline": 1
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.01,
+    "route": "set_param"
+   },
+   "golden": "effect-controls-set-param-blur-dimensions.json",
+   "command": "cutdeck:set_param",
+   "family": "effect-controls-types"
+  },
+  "effect-controls-set-param-repeat-edge-pixels.json": {
+   "preconditions": [
+    "open_sequence",
+    "add_effect"
+   ],
+   "effect": {
+    "changes": 1,
+    "changed": 1,
+    "fields": [
+     "effects"
+    ],
+    "timeline": 1
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.009,
+    "route": "set_param"
+   },
+   "golden": "effect-controls-set-param-repeat-edge-pixels.json",
+   "command": "cutdeck:set_param",
+   "family": "effect-controls-types"
+  },
   "effect-controls-set-param-tint-amount.json": {
    "preconditions": [
     "add_effect"
@@ -238,6 +282,27 @@
    "golden": "effect-controls-set-param-tint-amount.json",
    "command": "cutdeck:set_param",
    "family": "effect-controls"
+  },
+  "effect-controls-set-param-uniform-scale.json": {
+   "preconditions": [
+    "open_sequence"
+   ],
+   "effect": {
+    "changes": 1,
+    "changed": 1,
+    "fields": [
+     "effects"
+    ],
+    "timeline": 1
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.01,
+    "route": "set_param"
+   },
+   "golden": "effect-controls-set-param-uniform-scale.json",
+   "command": "cutdeck:set_param",
+   "family": "effect-controls-types"
   },
   "effect-controls-set-transition-duration.json": {
    "preconditions": [
