@@ -420,3 +420,18 @@ def test_the_offline_cli_prints_the_warnings(monkeypatch, capsys):
         "lines": [], "warnings": [note]})
     assert tt.main(["--prproj", "x.prproj", "--sequence", "S"]) == 0
     assert note in capsys.readouterr().out
+
+
+def test_video_tracks_do_not_change_the_transcript(tmp_path):
+    # The transcript commands read with kind "audio" (speed loop round 3): leaving the video tracks
+    # out of the read must give the same transcript, the later-stream warning included.
+    (tmp_path / "a.mp4").write_bytes(b"")
+    media = str(tmp_path / "a.mp4")
+    a1 = [clip("A1@0", 0, 900, 2100, media), clip("A1@1200", 1200, 5800, 6600, media)]
+    a2 = {"id": "A2", "kind": "audio", "clips": [clip("A2@0", 0, 900, 2100, media)]}
+    video = {"id": "V2", "kind": "video", "clips": [clip("V2@0", 0, 2900, 4100, media), clip("V2@900", 900, 0, 900, media)]}
+    full = timeline(*a1, extra_tracks=(video, a2))
+    full["tracks"][0]["clips"] = [clip("V1@0", 0, 900, 2100, media)]
+    audio = {**full, "tracks": [t for t in full["tracks"] if t["kind"] == "audio"]}
+    for track in (None, "A1", "A2"):
+        assert run(full, track=track) == run(audio, track=track), track

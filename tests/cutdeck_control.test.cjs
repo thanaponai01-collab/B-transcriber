@@ -26,6 +26,14 @@ test("clip ids are V/A, 1-based track, @ start ticks", () => {
   for (const bad of ["V0@1", "X1@0", "V1@-5", "V1", ""]) assert.throws(() => parseClipId(bad));
 });
 
+test("read_timeline kind reads only that kind of track", async () => {
+  const { run } = setup();
+  const all = await run.read_timeline({});
+  const audio = await run.read_timeline({ kind: "audio" });
+  assert.deepEqual(audio.tracks, all.tracks.filter((t) => t.kind === "audio"));
+  assert.deepEqual(audio.tracks.map((t) => t.id), ["A1"]);
+});
+
 test("read_timeline lists every track and clip with ids the edits accept", async () => {
   const { run } = setup();
   const t = await run.read_timeline({});

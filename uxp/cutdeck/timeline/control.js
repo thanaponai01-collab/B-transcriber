@@ -173,10 +173,10 @@ async function readMarkers(ppro, seq) {
 
 /* read_timeline: the tracks and clips of a sequence, its marks, playhead and markers.
    effects: false | "names" (component chain) | "params" (every parameter's start value).
-   tracks: only these ("V1", "A2"); from_ticks / to_ticks: only clips overlapping that span, so a
+   tracks: only these ("V1", "A2"); kind: only "video" or only "audio" tracks; from_ticks / to_ticks: only clips overlapping that span, so a
    4,700-clip sequence can be read a piece at a time. */
 async function readTimeline(ppro, { sequence: name = null, effects = false, tracks: only = null,
-  from_ticks: from = null, to_ticks: to = null } = {}) {
+  from_ticks: from = null, to_ticks: to = null, kind: onlyKind = null } = {}) {
   // Milliseconds per phase, returned as `timings` (seconds) so a slow read shows where it went.
   const clock = {};
   const started = Date.now();
@@ -195,6 +195,7 @@ async function readTimeline(ppro, { sequence: name = null, effects = false, trac
   lap(clock, "header", t0);
   let clipCount = 0;
   for (const kind of ["video", "audio"]) {
+    if (onlyKind && kind !== onlyKind) continue;
     const count = await trackCount(seq, kind);
     for (let t = 0; t < count; t++) {
       if (only && !only.includes(`${kind === "video" ? "V" : "A"}${t + 1}`)) continue;
