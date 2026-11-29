@@ -511,7 +511,7 @@ def cmd_replay(args) -> None:
             continue
         out = (REPO / "docs/research/premiere-goldens/pairs" / case["id"]) if args.record else folder / case["id"]
         seqs = [case["sequence"]]
-        start = snapshot.take(premiere, seqs, out, "start", frames_out=folder / case["id"])
+        start = snapshot.take(premiere, seqs, out, "start", tuple(case.get("frame_ticks", ["0"])), frames_out=folder / case["id"])
         if baseline is None:
             baseline = start
         elif not snapshot.is_empty(drift := snapshot.diff(baseline, start, ignore=snapshot.VIEW)):
@@ -520,16 +520,16 @@ def cmd_replay(args) -> None:
                  "open a fresh copy with `cdv.py fixture-copy`")
         for step in case.get("setup", []):
             premiere(step["command"], step.get("args", {}))
-        before = snapshot.take(premiere, seqs, out, "before", frames_out=folder / case["id"])
+        before = snapshot.take(premiere, seqs, out, "before", tuple(case.get("frame_ticks", ["0"])), frames_out=folder / case["id"])
         if gates(case, "drive"):
             fail(f"{case['id']}: the user came back before the drive; setup left in place, undo it by hand")
         t0 = time.perf_counter()
         premiere(case["drive"]["command"], case["drive"].get("args", {}))
         seconds = time.perf_counter() - t0
-        after = snapshot.take(premiere, seqs, out, "after", frames_out=folder / case["id"])
+        after = snapshot.take(premiere, seqs, out, "after", tuple(case.get("frame_ticks", ["0"])), frames_out=folder / case["id"])
         gates(case, "undo")
         undo()
-        restored = snapshot.take(premiere, seqs, out, "undo", frames_out=folder / case["id"])
+        restored = snapshot.take(premiere, seqs, out, "undo", tuple(case.get("frame_ticks", ["0"])), frames_out=folder / case["id"])
         for step in case.get("setup", []):
             if step.get("undo"):  # only steps that leave an undo step (an extra Undo goes too far: FACTS)
                 gates(case, "undo setup")
