@@ -143,7 +143,7 @@ def _focus_sequence(monkeypatch, focuses):
     """focus_settled reads Premiere's keyboard focus from these hwnds in turn (the last one repeats).
     1 is the main window; 7 and 8 are panel windows."""
     from types import SimpleNamespace
-    from cutdeck import premiere_ui, screenshot
+    from cutdeck import screenshot
     seq = iter(focuses)
     last = [None]
 
@@ -151,8 +151,8 @@ def _focus_sequence(monkeypatch, focuses):
         last[0] = next(seq, last[0])
         return SimpleNamespace(hwndFocus=last[0])
     monkeypatch.setattr(screenshot, "premiere_window", lambda: 1)
-    monkeypatch.setattr(premiere_ui, "_thread_info", info)
-    monkeypatch.setattr(premiere_ui, "_class", lambda h: "Premiere Pro" if h == 1 else "DroverLord - Window Class")
+    monkeypatch.setattr(keys, "_thread_info", info)
+    monkeypatch.setattr(keys, "_class", lambda h: "Premiere Pro" if h == 1 else "DroverLord - Window Class")
 
 
 def test_focus_settles_once_focus_left_the_main_window_and_stays_on_a_panel(monkeypatch):

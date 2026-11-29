@@ -1,5 +1,6 @@
-"""Win32 keyboard input and bringing Premiere to the front: the pieces the key route (keys.py)
-and the menu route (menu.py) share, kept below both so neither imports the other."""
+"""Win32 keyboard input, bringing Premiere to the front and reading its keyboard focus: the
+pieces the key route (keys.py), the menu route (menu.py) and premiere_ui.py share, kept below
+them so none imports another."""
 from __future__ import annotations
 
 import ctypes
@@ -32,6 +33,25 @@ def _send(vks_down: list[int]) -> None:
     array = (_INPUT * len(events))(*events)
     if user32.SendInput(len(events), array, ctypes.sizeof(_INPUT)) != len(events):
         raise RuntimeError("SendInput was blocked")
+
+
+def _class(hwnd: int) -> str:
+    buf = ctypes.create_unicode_buffer(256)
+    ctypes.windll.user32.GetClassNameW(hwnd, buf, 256)
+    return buf.value
+
+
+class _GUITHREADINFO(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.DWORD), ("flags", wintypes.DWORD), ("hwndActive", wintypes.HWND),
+                ("hwndFocus", wintypes.HWND), ("hwndCapture", wintypes.HWND), ("hwndMenuOwner", wintypes.HWND),
+                ("hwndMoveSize", wintypes.HWND), ("hwndCaret", wintypes.HWND), ("rcCaret", wintypes.RECT)]
+
+
+def _thread_info(hwnd: int) -> _GUITHREADINFO | None:
+    info = _GUITHREADINFO(cbSize=ctypes.sizeof(_GUITHREADINFO))
+    user32 = ctypes.windll.user32
+    thread = user32.GetWindowThreadProcessId(hwnd, None)
+    return info if user32.GetGUIThreadInfo(thread, ctypes.byref(info)) else None
 
 
 def _bring_to_front(hwnd: int) -> bool:

@@ -33,7 +33,7 @@ import time
 import xml.etree.ElementTree as ET
 
 from cutdeck import menu, screenshot
-from cutdeck.win_input import _KEYBDINPUT, _bring_to_front, _send  # noqa: F401  (_KEYBDINPUT: premiere_ui)
+from cutdeck.win_input import _KEYBDINPUT, _bring_to_front, _class, _send, _thread_info  # noqa: F401  (_KEYBDINPUT: premiere_ui)
 
 DEFAULTS = Path(r"C:\Program Files\Adobe\Adobe Premiere Pro 2027\Keyboard Shortcuts\en\Adobe Premiere Pro Defaults.kys")
 # Documents may live under OneDrive (it does on the user's PC, 2026-11-27): look in both.
@@ -210,16 +210,15 @@ def focus_settled(timeout_s: float = FOCUS_SETTLE_S) -> float:
     window and sat on one panel window for FOCUS_STEADY_S; at most timeout_s. Live 2026-11-29
     (27.0.0, 9 posts): focus went main window -> the timeline's own window within 0.08-0.13 s and
     stayed there. Returns the seconds waited."""
-    from cutdeck import premiere_ui  # premiere_ui imports this module
     hwnd = screenshot.premiere_window()
 
     def on_main(focus) -> bool:
-        return focus == hwnd or (bool(focus) and premiere_ui._class(focus) == "Premiere Pro")
+        return focus == hwnd or (bool(focus) and _class(focus) == "Premiere Pro")
 
     t0 = time.perf_counter()
     left_main, last, since = False, None, t0
     while (now := time.perf_counter()) - t0 < timeout_s:
-        info = premiere_ui._thread_info(hwnd)
+        info = _thread_info(hwnd)
         focus = info.hwndFocus if info else None
         left_main = left_main or on_main(focus)
         if focus != last:
