@@ -578,7 +578,10 @@ def cmd_replay(args) -> None:
     bad = [x for x in results if x["verdict"] not in ("PASS", "RECORDED", "SKIPPED-INPUT")]
     if bad:
         fail(f"live replay: {len(bad)} of {len(results)} not PASS")
-    print(f"PASS  live replay: {len(results)} commands")
+    skipped = sum(x["verdict"] == "SKIPPED-INPUT" for x in results)
+    if skipped == len(results):
+        fail(f"live replay: all {skipped} cases SKIPPED-INPUT (the user was not idle 5 min); nothing was checked")
+    print(f"PASS  live replay: {len(results) - skipped} commands" + (f", {skipped} SKIPPED-INPUT" if skipped else ""))
 
 
 def main() -> None:
