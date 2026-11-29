@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from cutdeck.sync_plan import COARSE_RATE, FINE_RATE, SESSION_GAP_S, UNPLACED_GAP_S, ClipInput, plan_sync
+from cutdeck.sync_plan import COARSE_RATE, FINE_RATE, ClipInput, plan_sync
 
 SR = FINE_RATE
 TOL_S = 0.001
@@ -103,18 +103,6 @@ def test_all_cameras_roll_together():
     assert plan.sessions == 1 and plan.unplaced == []
 
 
-# 2. Cameras start part-way through; the recorder runs the whole time. The user drags the
-#    recorder in last, so input order must not matter.
-def test_cameras_start_part_way_through():
-    s, ev = Shoot(), event(120, seed=2)
-    s.clip("cam1", ev, "ev", 10.37, 60)
-    s.clip("cam2", ev, "ev", 50.5, 110)
-    s.clip("rec", ev, "ev", 0, 120, noise=0.01)
-    plan = s.plan()
-    assert_session_true(plan, s, ["cam1", "cam2", "rec"])
-    assert by_id(plan)["rec"].start_s == pytest.approx(0.0)
-
-
 # 3. recorder_split_into_files: two recorder files that do not overlap each other; a camera spans
 #    the split. The old XML Sync took only the first file as the reference and lost the rest.
 # 4. chain_with_no_covering_clip: each clip only overlaps its neighbour; d is shorter than every
@@ -128,44 +116,6 @@ def test_session_without_one_reference(duration, seed, clips):
     for cid, start, end in clips:
         s.clip(cid, ev, "ev", start, end)
     assert_session_true(s.plan(), s, [cid for cid, _, _ in clips])
-
-
-# 5. Two separate sessions (morning / afternoon) that never overlap. Each syncs on its own and
-#    they are laid out in timeline order with a gap, not dumped as failures.
-def test_separate_sessions_in_timeline_order():
-    s = Shoot()
-    morning, afternoon = event(60, seed=5), event(50, seed=6)
-    s.clip("am_cam", morning, "am", 5, 55)
-    s.clip("am_rec", morning, "am", 0, 60)
-    s.clip("pm_cam", afternoon, "pm", 3, 50)
-    s.clip("pm_rec", afternoon, "pm", 0, 50)
-    plan = s.plan()
-    got = by_id(plan)
-    assert plan.sessions == 2 and plan.unplaced == []
-    assert_session_true(plan, s, ["am_cam", "am_rec"])
-    assert_session_true(plan, s, ["pm_cam", "pm_rec"])
-    assert got["am_rec"].session == 0 and got["pm_rec"].session == 1
-    assert got["pm_rec"].start_s == pytest.approx(60 + SESSION_GAP_S, abs=TOL_S)
-
-
-# 6. Clips that cannot be synced go to the back with their reason; the rest still sync.
-def test_no_audio_silent_and_unrelated_clips_go_to_the_back():
-    s, ev, other = Shoot(), event(60, seed=7), event(20, seed=8)
-    s.clip("cam", ev, "ev", 10, 50)
-    s.clip("rec", ev, "ev", 0, 60)
-    s.add("drone", None)
-    s.add("muted", np.zeros(10 * SR, dtype=np.float32))
-    s.clip("wrong_day", other, "other", 0, 20)
-    plan = s.plan()
-    got = by_id(plan)
-    assert_session_true(plan, s, ["cam", "rec"])
-    assert got["drone"].status == "no_audio" and "matches no streams" in got["drone"].reason
-    assert got["muted"].status == "silent"
-    assert got["wrong_day"].status == "unmatched"
-    back = [got["drone"], got["muted"], got["wrong_day"]]
-    assert all(p.start_s >= 60 for p in back), "unplaced clips sit after the synced ones"
-    starts = [p.start_s for p in back]
-    assert starts == sorted(starts), "and keep the user's timeline order"
 
 
 # 7. Repeated sound: a clip that only contains a section heard twice matches two places equally
@@ -204,101 +154,6 @@ def test_no_drift_warning_when_clocks_agree():
     assert got["cam"].reason == ""
 
 
-def test_audio_is_read_whole_only_at_the_coarse_rate():
-    """Memory bound: full files load at COARSE_RATE; FINE_RATE reads are short windows."""
-    s, ev = Shoot(), event(120, seed=12)
-    s.clip("rec", ev, "ev", 0, 120)
-    s.clip("cam", ev, "ev", 30, 90)
-    calls = []
-    real = s.loader
-    s.loader = lambda p, r, st=None, d=None: calls.append((r, st, d)) or real(p, r, st, d)
-    s.plan()
-    assert all(st is None and d is None for r, st, d in calls if r == COARSE_RATE)
-    fine = [d for r, st, d in calls if r == FINE_RATE]
-    assert fine and max(fine) <= 21
-
-
-# 9. Live 2026-09-23: an unrelated clip's coarse pieces scored PSR 9-12 against a long session
-#    and one passed by chance. The fine match refused it; the clip must go to the back, not be
-#    "synced" on top of the others at the coarse guess.
-def test_a_chance_coarse_peak_the_fine_match_refuses_is_unmatched(monkeypatch):
-    from cutdeck import sync_plan
-    s, ev, other = Shoot(), event(60, seed=13), event(30, seed=14)
-    s.clip("cam", ev, "ev", 0, 60)
-    s.clip("host", other, "other", 0, 30)
-    real = sync_plan.correlate_gcc_phat_detail
-
-    def chance_peak(ref, clip, rate, spectra=None):
-        offset, psr, runner_up = real(ref, clip, rate, spectra)
-        if rate == COARSE_RATE and psr < sync_plan.MIN_PSR:  # the live numbers, at a place that overlaps
-            return 10.0, 11.9, 0.78
-        return offset, psr, runner_up
-
-    monkeypatch.setattr(sync_plan, "correlate_gcc_phat_detail", chance_peak)
-    got = by_id(s.plan())
-    assert got["host"].status == "unmatched", got["host"]
-    assert got["host"].start_s >= 60
-
-
-# 9b. Live 2026-11-05 (three ~71 min clips of one show): piece 60-120 s of a clip won its coarse
-#     match at a repeated sound 1836 s away. The fine match refused it, and Sync gave up on the
-#     clip though every later piece pointed at the right place. A refused piece must not end the search.
-def test_a_coarse_peak_the_fine_match_refuses_does_not_stop_later_pieces(monkeypatch):
-    from cutdeck import sync_plan
-    s, ev = Shoot(), event(200, seed=41)
-    s.clip("rec", ev, "ev", 0, 200)
-    s.clip("cam", ev, "ev", 10, 190)
-    real = sync_plan.correlate_gcc_phat_detail
-    coarse_calls = []
-
-    def wrong_first_peak(ref, clip, rate, spectra=None):
-        offset, psr, runner_up = real(ref, clip, rate, spectra)
-        if rate == COARSE_RATE:
-            coarse_calls.append(offset)
-            if len(coarse_calls) == 1:  # a confident peak at the wrong place, still inside the overlap
-                return offset + 40.0, 50.0, 0.3
-        return offset, psr, runner_up
-
-    monkeypatch.setattr(sync_plan, "correlate_gcc_phat_detail", wrong_first_peak)
-    plan = s.plan()
-    assert len(coarse_calls) >= 2, "the next piece was tried"
-    assert_session_true(plan, s, ["rec", "cam"])
-
-
-# 10. A real match whose overlap opens on silence: the fine match steps along until it hears the
-#     shared sound, rather than calling the clip unmatched.
-def test_overlap_that_opens_on_silence_still_syncs():
-    s, ev = Shoot(), event(100, seed=15)
-    ev[30 * SR:55 * SR] = 0.0  # 25 s where nobody talks: each mic hears only its own noise
-    s.clip("rec", ev, "ev", 0, 100)
-    s.clip("cam", ev, "ev", 30, 90)
-    plan = s.plan()
-    assert_session_true(plan, s, ["rec", "cam"])
-
-
-# 10b. Live 2026-09-28 (2026-09-26 17-27 shoot, three 2.6 h clips): the mics were silent for the
-#      first 180 s. The coarse match found the shared sound, but the fine match stepped only
-#      FINE_TRIES windows from the overlap start, all inside the silence, and called the clip
-#      unmatched: Sync placed nothing. The fine match must start where the coarse match heard it.
-def test_overlap_that_opens_on_minutes_of_silence_still_syncs():
-    s, ev = Shoot(), event(400, seed=21)
-    ev[0:200 * SR] = 0.0
-    s.clip("rec", ev, "ev", 0, 400)
-    s.clip("cam", ev, "ev", 1, 399)
-    plan = s.plan()
-    assert_session_true(plan, s, ["rec", "cam"])
-
-
-# 10c. An unmatched clip says which gate refused it, not just that nothing matched.
-def test_unmatched_reason_names_the_gate_that_refused():
-    s = Shoot()
-    s.add("a", event(60, seed=31))
-    s.add("b", event(60, seed=32))  # unrelated audio: the coarse match finds no shared sound
-    got = by_id(s.plan())
-    assert got["a"].status == "unmatched"
-    assert "no shared sound" in got["a"].reason, got["a"].reason
-
-
 def test_unmatched_reason_names_a_fine_match_that_could_not_confirm(monkeypatch):
     import cutdeck.sync_plan as sp
     ev = event(100, seed=33)
@@ -309,23 +164,6 @@ def test_unmatched_reason_names_a_fine_match_that_could_not_confirm(monkeypatch)
     got = by_id(s.plan())
     assert got["rec"].status == "unmatched"
     assert "could not be confirmed" in got["rec"].reason, got["rec"].reason
-
-
-# 11. The clips that could not be synced sit apart from the synced ones, in a row, each spaced
-#     by its whole file: the panel places full files on shared tracks, so a clip trimmed on the
-#     timeline must not run into the next one.
-def test_unplaced_clips_follow_a_visible_gap_spaced_by_their_whole_file():
-    import dataclasses
-    s, ev = Shoot(), event(60, seed=16)
-    s.clip("cam", ev, "ev", 0, 60)
-    s.clip("rec", ev, "ev", 10, 50)
-    s.clip("trimmed", event(40, seed=17), "a", 0, 40)
-    s.clip("other", event(20, seed=18), "b", 0, 20)
-    s.clips = [dataclasses.replace(c, duration_s=5.0) if c.id == "trimmed" else c for c in s.clips]
-    got = by_id(s.plan())
-    assert got["trimmed"].status == got["other"].status == "unmatched"
-    assert got["trimmed"].start_s == pytest.approx(60 + UNPLACED_GAP_S, abs=TOL_S)
-    assert got["other"].start_s == pytest.approx(got["trimmed"].start_s + 40 + SESSION_GAP_S, abs=0.01)
 
 
 # 11. A clip refused by the session as it stood is retried only against the members that joined

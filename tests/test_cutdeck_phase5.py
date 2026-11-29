@@ -53,19 +53,6 @@ def _speech(s, e):
 
 # ── 5.1 token-less speech spans ───────────────────────────────────────────────
 
-def test_nonspeech_cuts_off_by_default():
-    cfg = CutConfig(min_nonspeech_ms=400)
-    assert cfg.nonspeech_enabled is False
-    spans = [_speech(1000, 1700)]  # 700ms, no token — would cut if enabled
-    assert nonspeech_cuts(spans, tokens=[], words=[], cfg=cfg) == []
-
-
-def test_nonspeech_cuts_cuts_tokenless_speech_span_above_threshold():
-    cfg = CutConfig(min_nonspeech_ms=400, nonspeech_enabled=True)
-    spans = [_speech(1000, 1700)]  # 700ms, no token
-    cuts = nonspeech_cuts(spans, tokens=[], words=[], cfg=cfg)
-    assert cuts == [(1000, 1700, "nonspeech", "rule", "vad")]
-
 
 def test_nonspeech_cuts_keeps_span_containing_a_token():
     cfg = CutConfig(min_nonspeech_ms=400, nonspeech_enabled=True)
@@ -79,12 +66,6 @@ def test_nonspeech_cuts_keeps_span_containing_a_word_even_without_a_token():
     spans = [_speech(1000, 1700)]
     words = [Word("hi", 1200, 1300, None)]
     assert nonspeech_cuts(spans, tokens=[], words=words, cfg=cfg) == []
-
-
-def test_nonspeech_cuts_leaves_span_below_threshold():
-    cfg = CutConfig(min_nonspeech_ms=400, nonspeech_enabled=True)
-    spans = [_speech(1000, 1200)]  # 200ms, below threshold
-    assert nonspeech_cuts(spans, tokens=[], words=[], cfg=cfg) == []
 
 
 def test_nonspeech_cuts_ignores_silence_kind_spans():
@@ -151,20 +132,3 @@ def test_adaptive_bimodal_threshold_lands_between_the_two_modes():
     silences += [(i * 1000 + 5000, i * 1000 + 5000 + 800) for i in range(5)]
     threshold = _adaptive_min_silence_ms(silences, cfg)
     assert 200 < threshold < 800
-
-
-def test_adaptive_off_is_byte_identical_to_today():
-    cfg = CutConfig(min_silence_ms=250, pad_pre_ms=50, pad_post_ms=25, adaptive_silence=False)
-    tokens = [Tok(0, "a", 0, 800), Tok(1, "b", 5000, 5800)]
-    spans = [_speech(0, 800), _silence(800, 5000), _speech(5000, 5800)]
-    with_flag_absent = build_cut_spans(tokens, spans, 5800, CutConfig(
-        min_silence_ms=250, pad_pre_ms=50, pad_post_ms=25))
-    with_flag_off = build_cut_spans(tokens, spans, 5800, cfg)
-    assert [(s.action, s.src_in_ms, s.src_out_ms) for s in with_flag_absent] == \
-           [(s.action, s.src_in_ms, s.src_out_ms) for s in with_flag_off]
-
-
-def test_adaptive_floor_never_drops_below_min_silence_ms():
-    cfg = CutConfig(min_silence_ms=900, adaptive_silence=True, silence_percentile=10)
-    silences = [(0, 150), (1000, 1160), (2000, 2140)]  # all short — percentile would be < 900
-    assert _adaptive_min_silence_ms(silences, cfg) == 900

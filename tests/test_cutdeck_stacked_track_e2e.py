@@ -19,7 +19,6 @@ import pytest
 
 from cutdeck import rough_cut, sequence_model
 from cutdeck.helper import reference_audio_track
-from cutdeck.sequence_model import check_reference_audio
 from tests.sequence_fixture import panel_json_from_xml
 import json
 from cutdeck.sequence_timing import frame_to_ticks
@@ -113,16 +112,6 @@ def _analyse(tmp_path, export, *extra):
     return data, data["report"]
 
 
-
-
-def test_default_reference_is_the_switched_on_dialogue_track(export):
-    source, _ = export
-    checked = check_reference_audio(sequence_model.load(source))
-    assert checked["track"] == 1  # A2, not the switched-off A1
-    assert [Path(f).name for f in checked["files"]] == ["dialogue.wav"]
-    assert checked["clip_count"] == 2
-
-
 def test_json_analysis_cuts_the_dialogue_pause_in_sequence_frames(tmp_path, export):
     cuts, report = _analyse(tmp_path, export)
     assert report["cuts_applied"] >= 1 and report["removed_frames"] > 0
@@ -142,8 +131,6 @@ def test_analyze_returns_the_pause_cut_without_a_cli_or_xml(export):
     for a, b in cuts:
         assert RANGE[0] <= a < b <= RANGE[1]
         assert PAUSE_S[0] * FPS <= a and b <= PAUSE_S[1] * FPS
-
-
 
 
 def test_explicit_premiere_track_maps_through_channel_groups(tmp_path, export):

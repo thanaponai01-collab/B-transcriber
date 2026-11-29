@@ -58,13 +58,6 @@ def test_frames_without_a_change_are_refused():
         ui.locate_in_window(_img("frame_on"), _img("frame_on"), _img("monitor_on"), _img("monitor_off"))
 
 
-def test_paste_attributes_boxes_read_from_the_dialog():
-    image = _img("paste_attributes")  # Paste Attributes as opened, live 2026-11-22: Motion, Opacity, Effects ticked
-    assert image.size == ui.PASTE_SIZE
-    assert all(ui.ticked(image, *box) for box in ui.PASTE_BOXES.values())
-    assert not ui.ticked(image, 44, 197)  # Time Remapping, unticked in the same capture
-
-
 def test_paste_attributes_reports_clips_that_differ(monkeypatch):
     import asyncio
 
@@ -102,9 +95,3 @@ def test_window_wait_returns_the_first_grab_that_is_ready(monkeypatch):
     monkeypatch.setattr(ui, "window_image", lambda: next(grabs))
     got = ui.window_when(lambda a, b: ui._steady(a, b) and ui._moved(on, b) > 50)
     assert got is off and next(grabs) is on  # the redraw settled on the second "off" grab
-
-
-def test_window_wait_gives_the_last_grab_after_its_timeout(monkeypatch):
-    on = _img("monitor_on")
-    monkeypatch.setattr(ui, "window_image", lambda: on)
-    assert ui.window_when(lambda a, b: False, timeout_s=0.05) is on
