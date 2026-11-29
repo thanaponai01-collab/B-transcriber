@@ -426,70 +426,12 @@
   }
  },
  {
-  "id": "effect-controls-ui-audio-transition-duration",
-  "family": "effect-controls-ui-audio",
-  "command": "cutdeck:set_transition_setting",
-  "sequence": "fixture simple",
-  "input": true,
-  "why": "round 8 (2026-11-30): a Constant Power on A1 at the 3 s edit (golden transitions-apply-audio-at-edit); Effect Controls shows Duration, Alignment, Fade Shape, Fade Value",
-  "setup": [
-   {
-    "command": "open_sequence",
-    "args": {
-     "sequence": "fixture simple"
-    }
-   },
-   {
-    "command": "select_clips",
-    "args": {
-     "sequence": "fixture simple",
-     "clips": []
-    }
-   },
-   {
-    "command": "set_playhead",
-    "args": {
-     "sequence": "fixture simple",
-     "ticks": "762048000000"
-    }
-   },
-   {
-    "command": "menu_command",
-    "args": {
-     "path": "Sequence > Add Edit",
-     "sequence": "fixture simple",
-     "focus": null
-    },
-    "undo": true
-   },
-   {
-    "command": "menu_command",
-    "args": {
-     "path": "Sequence > Apply Audio Transition",
-     "sequence": "fixture simple",
-     "focus": null
-    },
-    "undo": true
-   }
-  ],
-  "drive": {
-   "command": "set_transition_setting",
-   "args": {
-    "sequence": "fixture simple",
-    "track": "A1",
-    "at_ticks": "762048000000",
-    "setting": "Duration",
-    "value": "00:00:00:10"
-   }
-  }
- },
- {
   "id": "effect-controls-ui-audio-transition-alignment",
   "family": "effect-controls-ui-audio",
   "command": "cutdeck:set_transition_setting",
   "sequence": "fixture simple",
   "input": true,
-  "why": "round 8 (2026-11-30): a Constant Power on A1 at the 3 s edit (golden transitions-apply-audio-at-edit); Effect Controls shows Duration, Alignment, Fade Shape, Fade Value",
+  "why": "round 8 (2026-11-30): a Constant Power on A1 at the 3 s edit (golden transitions-apply-audio-at-edit); Effect Controls lists Alignment (Center at Cut, Start at Cut, End at Cut, Custom Start), Fade Shape (Linear, Cosine), Fade Value",
   "setup": [
    {
     "command": "open_sequence",
@@ -547,7 +489,7 @@
   "command": "cutdeck:set_transition_setting",
   "sequence": "fixture simple",
   "input": true,
-  "why": "round 8 (2026-11-30): a Constant Power on A1 at the 3 s edit (golden transitions-apply-audio-at-edit); Effect Controls shows Duration, Alignment, Fade Shape, Fade Value",
+  "why": "round 8 (2026-11-30): a Constant Power on A1 at the 3 s edit (golden transitions-apply-audio-at-edit); Effect Controls lists Alignment (Center at Cut, Start at Cut, End at Cut, Custom Start), Fade Shape (Linear, Cosine), Fade Value",
   "setup": [
    {
     "command": "open_sequence",
@@ -605,7 +547,7 @@
   "command": "cutdeck:set_transition_setting",
   "sequence": "fixture simple",
   "input": true,
-  "why": "round 8 (2026-11-30): a Constant Power on A1 at the 3 s edit (golden transitions-apply-audio-at-edit); Effect Controls shows Duration, Alignment, Fade Shape, Fade Value",
+  "why": "round 8 (2026-11-30): a Constant Power on A1 at the 3 s edit (golden transitions-apply-audio-at-edit); Effect Controls lists Alignment (Center at Cut, Start at Cut, End at Cut, Custom Start), Fade Shape (Linear, Cosine), Fade Value",
   "setup": [
    {
     "command": "open_sequence",
@@ -653,7 +595,7 @@
     "track": "A1",
     "at_ticks": "762048000000",
     "setting": "Fade Shape",
-    "value": "Sine"
+    "value": "Linear"
    }
   }
  },

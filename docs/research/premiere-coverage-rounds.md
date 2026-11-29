@@ -125,3 +125,39 @@ UXP adds no audio transition and hands back none (FACTS), so in place means Effe
 | A0 read: `read_timeline` A1; select the transition (set_transition_setting's own selection) and screenshot Effect Controls | A1 counts 1 transition; Effect Controls shows Duration (timecode) and Alignment, no own settings | the Alignment row shows (the command's check that a transition is selected) | read_timeline counts none on A1 (the command refuses), or the 2-frame transition is too narrow to click at the fitted zoom |
 | A1 Duration: `set_transition_setting` A1 3 s "Duration" -> `00:00:00:10` | the save's A1 transition grows to 10 frames (start/end change, centred or per its alignment), nothing else; Undo empty | one transition's start/end change | a clip changes length, or the value lands elsewhere |
 | A2 Alignment: `set_transition_setting` A1 3 s "Alignment" -> "Start at Cut" | the transition moves to start at 3.0 s (`cut_at` 0); Undo empty | start = 3.0 | greyed (no handles past the cut), or nothing changes (DID-NOTHING) |
+
+### Round 8 results (live 2026-11-30, run 20261130-010529-round8-audio-transitions, input queue)
+
+The premise was wrong: a Constant Power has its own settings. Effect Controls shows Fade Shape
+(Linear, Cosine) and Fade Value (19). The save stores them only once changed (`FadeShapeType`,
+`FadeShapeValue`), and Premiere then renames the transition Custom Fade.
+
+| Probe | Result |
+| --- | --- |
+| A0 read | PASS. `read_timeline` counts 1 on A1; the click on the 2-frame transition selects it. Alignment lists Center at Cut, Start at Cut, End at Cut, Custom Start. |
+| A1 Duration | NO READ-BACK, not modelled. Windows OCR drops every `dd:dd:dd:dd` string (white or blue, any crop or scale) and Ctrl+C in the field copies nothing. Duration stays a GAP. Set it when adding: `add_transition` `duration_ticks`. |
+| A2 Alignment -> Start at Cut | PASS. Saved 3.0-3.067 s, `cut_at` 0; Undo empty; 6.0-6.1 s. |
+| Fade Value -> 50 | PASS after two fixes: the read-back polls (the panel redraws on the rename) and reads a crop of the panel (whole-window OCR missed "50"). |
+| Fade Shape -> Linear | PASS. `FadeShapeType` 0. |
+| Replay `effect-controls-ui-audio` | PASS 3/3 (record, then a compare run). `effect-controls-ui` PASS 3/3 after the row-lookup change. |
+
+Failures on the way: the replay stops on a command's error, leaving a dirty copy (still open, tool
+round); a replay whose every case was SKIPPED-INPUT printed PASS (fixed: it fails now).
+
+Next round faster: a digit reader for Premiere's timecode font (templates from known values) would
+give Duration a read-back. The replay should give an erroring case a verdict and undo its setup.
+
+## Round 9 (command, user's request 2026-11-30): a transition on each of touching clips
+
+The user: many text clips back to back; a transition put between two joins them, so each one cannot
+have its own. Written before running: on clips cut at 3 s, the first's end single-sided and the
+second's head single-sided must both land (pass), not one shared transition or one refused (wrong).
+
+| Probe | Result |
+| --- | --- |
+| Tail single-sided (no alignment) | PASS. 2.0-3.0 s, outgoing only. |
+| Head single-sided | PASS with alignment 0, which the parser now fills in (without it Premiere moves it to the previous clip's end, FACTS). |
+| Both at one cut | PASS. Two transitions, 2-3 s outgoing and 3-4 s incoming. |
+| Three clips cut at 2 s and 4 s, 0.5 s each end, tails first and heads first | PASS both orders. Four transitions each on its own clip; frames inside the new ones change; one Undo clean. |
+
+Replay `transitions-single-sided` PASS 3/3 relying on the default, then 5 cases recorded.

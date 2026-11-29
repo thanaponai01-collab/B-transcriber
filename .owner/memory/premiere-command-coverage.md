@@ -1,7 +1,7 @@
 ---
 name: premiere-command-coverage
 status: open
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Mapping Premiere's internal command layer (coverage ledger, Round 1)
@@ -53,4 +53,6 @@ updated: 2026-11-29
 
 - Re-run `tools/premiere/catalogue.py` and `ledger.py` on every Premiere update (27.1 Beta); `cdv.py doctor` flags a changed build or command table.
 - Re-run `transitionitems` on every Premiere update: if entries stop being null, a UXP read/set of transition settings becomes possible.
-- Next: audio transitions (Duration timecode row, Alignment on the "Alignment:" line); rows hidden in collapsed groups; replay verdicts on command errors.
+- 2026-11-30 (round 8): audio transition Alignment, Fade Shape, Fade Value set in place (goldens). Duration: no read-back (Windows OCR drops dd:dd:dd:dd timecodes; Ctrl+C in the field copies nothing).
+- 2026-11-30 (round 9, user ask): single-sided add_transition gives each touching clip its own transitions, both ends, either order.
+- Next: a digit reader for the timecode font (Duration read-back); rows hidden in collapsed groups; replay verdicts on command errors.

@@ -24,13 +24,14 @@ Done. Don't redo these.
   PR #233).
 - verify-cutdeck: replay, version-aware `doctor`, `features/ledger-*.md` generated from the ledger,
   and three cold runs by subagents.
+- Audio transitions (round 8, PR #234): Alignment, Fade Shape and Fade Value set in place.
+- Touching clips each keep their own transitions (round 9, user ask, PR #234): `add_transition` `single_sided`.
 
 Open, in order.
-1. Round 8, audio transitions: Duration and Alignment of an A1 Constant Power through
-   `set_transition_setting`. This is pre-registered in the rounds file and needs Premiere running.
+1. Duration read-back: Windows OCR drops timecodes, so build a digit reader for Premiere's timecode font.
 2. Rows hidden in collapsed Effect Controls groups.
-3. Tool round: the replay should give a verdict to a case whose command errors and then go on to
-   the next case.
+3. Tool round: the replay should give a verdict to a case whose command errors, undo its setup,
+   and go on to the next case.
 4. `premiere_dialog`, and the helper-side fake for the menu, key and UI routes. Until that fake
    exists, the offline tier covers UXP routes only.
 5. The user's choice, still open: whether to install the Control Surface plugin.
