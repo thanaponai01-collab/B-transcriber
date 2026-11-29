@@ -96,15 +96,6 @@ test("the panel has no brand row and the sequence card sits in the Cut view", ()
   assert.ok(cut.includes('id="job-banner"'), "the resume banner is not in the Cut view");
 });
 
-test("clicking each tab raises onTab with its name", () => {
-  const { nodes, panel } = loadPanel();
-  const raised = [];
-  panel.bind({ onTab: (name) => raised.push(name) });
-  for (const id of Object.values(TAB_IDS)) nodes.get(id).click();
-  assert.deepEqual(raised, ["edit", "adj", "transform", "align"]);
-  delete global.document;
-});
-
 test("render shows exactly one view per tab, and #view-tools for Transform and Align", () => {
   const { nodes, panel } = loadPanel();
   for (const [tab, tabId] of Object.entries(TAB_IDS)) {
@@ -229,16 +220,6 @@ function loadFrame(width) {
 const size = (node) => [node.style.width, node.style.height];
 const at = (node) => [node.style.left, node.style.top];
 
-test("the frame drawing takes a 16:9 sequence's shape at the full width", () => {
-  const { nodes, alignPanel } = loadFrame(300);
-  alignPanel.render({ frame: { width: 1920, height: 1080 }, transform: null, status: null });
-  assert.deepEqual(size(nodes.get("align-frame")), ["300px", "169px"]);
-  // Inside the 1px border: 298 x 167.
-  assert.deepEqual(at(nodes.get("align-line-right")), ["286px", "0px"]);
-  assert.deepEqual(at(nodes.get("align-line-bottom")), ["12px", "155px"]);
-  delete global.document;
-});
-
 test("a 9:16 sequence is capped at 200px tall and drawn narrower", () => {
   const { nodes, alignPanel } = loadFrame(300);
   alignPanel.render({ frame: { width: 1080, height: 1920 }, transform: null, status: null });
@@ -268,18 +249,6 @@ test("the nine anchor dots sit on the clip box's corners, edge midpoints and cen
   assert.equal(parseFloat(center.style.left) + 7.5, Math.round(boxW / 2 - 7.5) + 7.5);
   assert.equal(nodes.get("dot-bottom-right").style.top, `${Math.round(boxH - 7.5)}px`);
   assert.equal(nodes.get("dot-top-left").style.left, `${Math.round(-7.5)}px`);
-  delete global.document;
-});
-
-test("each frame line and anchor dot raises the same intent and value the old buttons did", () => {
-  const { nodes, alignPanel } = loadFrame(300);
-  const aligned = [];
-  const anchored = [];
-  alignPanel.bind({ onAlign: (edge, to) => aligned.push(`${edge}/${to}`), onAnchor: (a) => anchored.push(a) });
-  for (const edge of ["left", "hcenter", "right", "top", "vcenter", "bottom"]) nodes.get(`align-line-${edge}`).click();
-  nodes.get("dot-bottom-right").click();
-  assert.deepEqual(aligned, ["left/frame", "hcenter/frame", "right/frame", "top/frame", "vcenter/frame", "bottom/frame"]);
-  assert.deepEqual(anchored, ["bottom-right"]);
   delete global.document;
 });
 

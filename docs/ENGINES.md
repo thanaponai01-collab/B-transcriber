@@ -17,11 +17,11 @@ candidates below are eval-gated, not environment-blocked.
   `typhoon-whisper-turbo` was tried as a replacement (2026-07) and **reverted**
   — it regressed `cer_thai` to 0.1336 vs 0.1069 on the gold set despite its
   published benchmark; see docs/archive/IMPLEMENT_IMPROVEMENTS.md Phase 1.
-- **Engine A alt** (`whisper_thai`): same checkpoint via HF `transformers` — kept
-  as a fallback; per-chunk, word-level, much slower on 8 GB VRAM.
+- **`whisper_thai`**: same checkpoint via HF `transformers`, per-chunk and much slower on
+  8 GB VRAM. Adapter code removed 2026-11-29 (git history keeps it).
 - **Engine B active config: `passthrough`** (null) — single-engine fallback,
-  Engine A only, no agreement signal. Decorrelated candidates below are wired
-  and eval-tested but not yet proven to earn their 2× runtime. **The old
+  Engine A only, no agreement signal. Every decorrelated candidate below was
+  rejected or not activated, and its code removed. **The old
   "switches=0 so nothing can be measured" blocker is gone (2026-07-16):**
   metrics v2 derives switch points character-by-character inside mixed cues,
   and the 5-clip gold set now scores `switches=104` with a live baseline of
@@ -37,11 +37,9 @@ candidates below are eval-gated, not environment-blocked.
   harness number for this engine — including the "byte-identical to
   passthrough" result below and the 2026-07-15/16 WER_latin/BER probes — was
   measuring that garbage, not a real Thai accuracy tradeoff. Do not re-probe without a different model.
-- **`whisper_multi`**: `openai/whisper-large-v3` — multilingual generalist /
-  code-switch slot, genuinely Thai-capable (~100 languages incl. Thai) so this
-  is the architecturally correct decorrelated candidate, unlike funasr. A real
-  second hypothesis so cross-engine agreement would be a live confidence
-  signal if activated. Probed 2026-07-16 — see TODO_LEDGER for the result.
+- **`whisper_multi`**: `openai/whisper-large-v3`, Thai-capable. Adapter code removed
+  2026-11-29 (git history keeps it). **REJECTED (2026-07-16):** CER_thai 0.2323 vs
+  0.1451; see TODO_LEDGER.
 - **`typhoon_rt`**: SCB10X Typhoon ASR Real-time (FastConformer-Transducer,
   ~115M) via NeMo — decorrelated Engine B candidate. Adapter code removed 2026-11-28 (git history keeps it); NeMo
   had installed clean on this 3.11.9 venv (`nemo_toolkit==2.7.3`) —
@@ -49,69 +47,20 @@ candidates below are eval-gated, not environment-blocked.
   REJECTED (2026-07-16):** regresses CER_thai and WER_latin vs baseline with
   only a marginal BER edge — worse than every other candidate on accuracy.
   Don't re-try without new evidence.
-- **`qwen3_asr`**: `Qwen/Qwen3-ASR-1.7B` — LLM-decoder ASR, the code-switch
-  priority candidate (decoder *is* a language model, so code-switching is a
-  semantic prediction, not acoustic-only). Adapter built; does its own
-  internal VAD segmentation (mirrors `faster_whisper`'s contract for
-  `prefers_whole_file=True` engines), capped at `max_span_s: 8.0` (config-
-  wired) so its candidates stay comparable in scale to Engine A's phrase
-  cues — an initial whole-clip placeholder timestamp made it a silent no-op
-  in `align_hyp.py` (fixed 2026-08-05), and an uncapped 25s span made every
-  disagreement a short-A-cue-vs-giant-multi-sentence-B-blob mismatch (fixed
-  2026-08-05, same day, second pass). Probed with real disagreement
-  instrumentation: CER_thai unchanged (no dilution), BER improved, WER_latin
-  flat. **Root cause is NOT a fixable reconciler bias** — a null-confidence
-  tiebreak favoring B on A's low-confidence cues was tested for real and
-  regressed CER_thai (0.1415→0.1614) for a marginal WER_latin/BER gain,
-  because Qwen3-ASR was observed **transliterating** code-switched English
-  loanwords into Thai script rather than preserving them. **NOT activated —
-  this is now a model-quality finding, not an open reconciler question.**
-  See TODO_LEDGER for the numbers and the instrumented disagreement log.
+- **`qwen3_asr`**: `Qwen/Qwen3-ASR-1.7B`, LLM-decoder ASR. Adapter code removed
+  2026-11-29 (git history keeps it). **NOT activated:** CER_thai unchanged, BER
+  improved, WER_latin flat, and it **transliterated** code-switched English loanwords
+  into Thai script, a model-quality finding. As Engine A it regressed cue_BER. See
+  TODO_LEDGER for the numbers.
 - **MockEngine** (`mock`): canned tokens, no GPU required — used for all pipeline tests
 
-**LLM reconciler tiebreak (`transcribe/pipeline/llm_reconcile.py`):** on an
-Engine A/B disagreement, `reconcile._pick()` can call an `llm_fn(ta, tb,
-bias_terms) -> 0|1` hook instead of falling straight to `_script_fallback`.
-`make_llm_fn()` wires this to a **local Ollama** instance (`qwen2.5:3b-instruct`
-over stdlib `urllib`, no external API) — an unreachable/unpulled model falls
-through to `_script_fallback` automatically. Gated off by default
-(`reconciler.llm_enabled: false` in config.yaml). `_script_fallback` no longer
-trusts Engine A's own script classification of its own output on every Thai
-disagreement — when both engines report a confidence, confidence decides
-first and script is only the final tiebreak.
-
-**PROBED and FIXED 2026-07-16 (two rounds) — bias eliminated, but the model
-still isn't good enough to activate.** Round 1: with `engine_b:
-whisper_multi` (the first candidate producing real disagreements — funasr
-never does, see above), `llm_fn` was instrumented directly and picked Engine
-A on **11 of 11** real disagreements — including cases where Engine B's text
-was visibly longer and more complete. Not credible as judgment; positional
-bias. Two causes: (1) `_PROMPT_TEMPLATE` said "disagree on **one word**"
-though tokens have been phrase cues since 5.4 — the model was shown two full
-sentences while told to expect one word; (2) `whisper_multi` correctly
-reports `confidence=None` (never faked), so `_script_fallback`'s
-confidence-tiebreak never fires against it either, degrading it to
-same-script routing that also always favored A. Harness output was
-byte-identical with/without `--llm-enabled`.
-
-**Fixed:** `_PROMPT_TEMPLATE` now describes segment/phrase-level candidates;
-`make_llm_fn` randomizes per call which of (ta, tb) lands in prompt slot 0 vs
-1 and remaps the answer back (`tests/test_phase3_llm_reconcile.py`, +2,
-suite 189 green). Round 2 (re-instrumented, same clip): the lock-in is gone
-— 7/11 picked A, 4/11 picked B, no longer deterministic. **But the harness
-result got WORSE, not better: `CER_thai 0.3505`** (vs round 1's 0.2323, vs
-0.1451 baseline). This is the fix correctly exposing a **model-quality**
-problem: Engine A (faster_whisper) is empirically the strongest engine on
-this gold set, and round 1's degenerate "always A" was *accidentally* a good
-heuristic — once `qwen2.5:3b-instruct` can genuinely pick Engine B and does
-so ~36% of the time, its judgment isn't reliable enough to beat that
-heuristic. `llm_enabled` stays `false`. Do not revisit the wiring, prompt
-framing, or bias fix — they're done and tested. What's still open: try a
-larger local model (`qwen2.5:7b-instruct`?) or a richer prompt (few-shot
-examples, surrounding-token context) before concluding the LLM-tiebreak
-*approach* doesn't work — this result only rules out this specific small
-model + minimal-context prompt. See TODO_LEDGER.md for full before/after
-numbers.
+**LLM reconciler tiebreak:** code removed 2026-11-29 (git history keeps it). It sent
+Engine A/B disagreements to a local Ollama `qwen2.5:3b-instruct`. With position
+randomization and a phrase-cue prompt the positional bias was gone (7/11 A, 4/11 B),
+but CER_thai got worse (0.3505 vs 0.1451 baseline): the small model's judgment does not
+beat always trusting Engine A. Still open: a larger model or a richer prompt. See
+TODO_LEDGER.md. `reconcile._script_fallback` decides every disagreement: when both
+engines report a confidence, confidence decides first and script is the final tiebreak.
 
 **Token granularity (5.4):** tokens persisted to the DB are **phrase cues** (not
 words). `EngineResult.timestamps_final` (formerly `word_level_timestamps`) signals
@@ -143,12 +92,12 @@ List size does not save it (prompt channel, same window):
 | 10 | −32% | 0.58 | แฮมิลตัน ×17, เลอแคลร์ ×13 |
 | 21 | −28% | 0.60 | lists in place of speech |
 
-**The flywheel's learned bias terms use the same prompt channel** (`bias_prompt_budget`), so this
-risk grows as corrections accumulate; re-check it on the harness once the bias index has terms.
+**The `bias_term` table uses the same prompt channel** (`bias_prompt_budget`), so this risk grows
+with the terms in it; re-check it on the harness when terms are added.
 
 The real lines lost under the glossary include "แม็กทีหนึ่งครับ ราเซลที่สอง คิมมิ ที่สามนอนดี".
-Don't feed name lists to the decoder. Fix names after decoding, with a reviewed substitution list or
-corrections through the flywheel, and measure on the gold set. Scripts and outputs are in
+Don't feed name lists to the decoder. Fix names after decoding, with a reviewed substitution list,
+and measure on the gold set. Scripts and outputs are in
 `output/timeline_listen/glossary/`.
 
 **English audio needs `language: en` (2026-11-22).** The pipeline hard-coded Thai as the decode
@@ -284,16 +233,11 @@ Claims the pass could not check today are marked *unverified*.
 **Decoding.**
 - Whisper's `initial_prompt` is capped at about 224 tokens, and Thai is token-expensive, so an
   unbounded bias list would be truncated. `build_prompt` packs the highest-weight terms into a
-  200-token budget (`inject._BUDGET_TOKENS`), counted with the engine's own tokenizer, so the cap
-  is not hit.
-- transformers' `compression_ratio_threshold` works only in long-form (non-chunked) generation, so
-  `no_repeat_ngram_size=3` is the repetition guard on `_hf_whisper`'s chunked path. Older
-  checkpoints fall back from `return_timestamps="word"` to segment-level chunks.
+  200-token budget (`build_prompt`'s `budget_tokens`), counted with the engine's own tokenizer, so
+  the cap is not hit.
 - Hugging Face pads each batch to its longest item. `whisper-large-v3` needs about 3 GB in fp16.
 - Transducers (`typhoon_rt`) give no usable per-token confidence. FunASR's Paraformer returns
   `sentence_info`; SenseVoiceSmall has none, only per-word text with `[start, end]`.
-- `qwen3_asr` uses `overlap_s=0.0` because it has no seam-dedup pass; turning on `merge_max_gap_s`
-  needs its own harness probe.
 - The review thresholds in `service.py` (avg logprob -0.8, no-speech 0.4, compression 2.2) sit just
   inside the adapter's decode thresholds (-1.0 / 0.6 / 2.4). *Unverified:* that those segments are
   retried at decode time.
@@ -311,13 +255,7 @@ Claims the pass could not check today are marked *unverified*.
 - *Possible bug, open:* `_frame_start_ms` is right only if Premiere does not round frame times down.
   PREMIERE_FACTS says it does, tested at 30 fps only, so at 29.97 fps a cue may land one frame early.
 
-**Flywheel, reconcile and eval.**
-- `flywheel/diff.py` diffs Thai by words: a character-level SequenceMatcher smears across a cue
-  when a short syllable recurs nearby.
-- `align_srt.py`: `_MATCH_PROX_MS` stops two far-apart copies of a word from matching, and
-  `_MAX_UNMATCHED_MASS_FRAC` tolerates a title card or outro with no cue.
-- `llm_reconcile` labels candidates "Candidate 0/1", never "Engine A/B", because a model can read
-  "A" as the primary.
+**Corrections, reconcile and eval.**
 - `reconcile._script_fallback` breaks ties by confidence first: the script rule alone can't separate
   two Thai candidates.
 - The regression gate must not re-read `get_last_passing_eval` after the harness writes its row, or

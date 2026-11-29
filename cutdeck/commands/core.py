@@ -25,7 +25,7 @@ class Command:
     # None: takes no CLI argument. Else (usage word, text from the CLI -> args for the command)
     cli_target: tuple[str, Callable[[str], dict]] | None = None
     # None: the CutDeck panel runs it. Else the helper runs it (Win32 routes: menu, keys, window
-    # pixels, Adobe's AI Assistant), with `premiere` for any panel command it needs on the way.
+    # pixels), with `premiere` for any panel command it needs on the way.
     run: Callable[[dict, Premiere], Awaitable] | None = None
     # The ROUTES this command takes, its own and those of the commands it runs on the way.
     routes: tuple[str, ...] = ("uxp",)

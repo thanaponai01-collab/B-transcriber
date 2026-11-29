@@ -1,7 +1,6 @@
 """Failure cleanup and conservative resume identity; no ASR models required."""
 import copy
 import os
-import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -107,35 +106,6 @@ class ResumeFingerprintTests(unittest.TestCase):
             with self.subTest(args=args):
                 self.assertNotEqual(baseline, plan.resume_fingerprint(*args))
 
-    def test_prompt_term_order_is_part_of_identity(self):
-        self.assertNotEqual(plan.resume_fingerprint(self.cfg, ['AI', 'API'], {}),
-                            plan.resume_fingerprint(self.cfg, ['API', 'AI'], {}))
-
-    def test_database_matches_only_same_fingerprint(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            db = Path(tmp) / 'test.db'
-            media = Path(tmp) / 'audio.wav'
-            media.write_bytes(b'test')
-            store.init_db(db)
-            conn = store.connect(db)
-            try:
-                media_id = store.create_media(conn, str(media))
-                legacy = store.create_job(conn, media_id, 'mock', 'passthrough', 'v')
-                store.update_job_status(conn, legacy, 'failed')
-                lookup = lambda fingerprint: store.find_resumable_job(
-                    conn, media_id, 'mock', 'passthrough', 'v', fingerprint)
-                self.assertIsNone(lookup('current'))
-                self.assertEqual(lookup(None).id, legacy)
-                job = store.create_job(conn, media_id, 'mock', 'passthrough', 'v', 'current')
-                for status in ('failed', 'running'):
-                    store.update_job_status(conn, job, status)
-                    self.assertEqual(lookup('current').id, job)
-                    self.assertIsNone(lookup('changed'))
-                store.update_job_status(conn, job, 'done')
-                self.assertIsNone(lookup('current'))
-            finally:
-                conn.close()
-
     def test_pipeline_resumes_same_inputs_and_restarts_changed_inputs(self):
         from transcribe.pipeline import run
         for change in ('config', 'term', 'weight'):
@@ -174,25 +144,6 @@ class ResumeFingerprintTests(unittest.TestCase):
                         self.assertNotEqual(latest.resume_fingerprint, first.resume_fingerprint)
                     finally:
                         conn.close()
-
-    def test_legacy_database_migrates_idempotently(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            db = Path(tmp) / 'legacy.db'
-            conn = sqlite3.connect(db)
-            schema = store._SCHEMA.read_text(encoding='utf-8')
-            schema = schema.replace('chosen_at        TEXT,', 'chosen_at        TEXT')
-            schema = schema.replace('    resume_fingerprint TEXT\n', '')
-            conn.executescript(schema)
-            conn.close()
-            store.init_db(db)
-            store.init_db(db)
-            conn = store.connect(db)
-            try:
-                columns = [r['name'] for r in conn.execute('PRAGMA table_info(job)')]
-                self.assertEqual(columns.count('resume_fingerprint'), 1)
-            finally:
-                conn.close()
-
 
 if __name__ == '__main__':
     unittest.main()

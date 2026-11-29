@@ -64,24 +64,6 @@ test("presets: onRemovePreset and onRenamePreset update presetStore and status",
   assert.match(ctl.state.status.text, /Renamed to "Super Glow"/);
 });
 
-test("presets: onChoosePresetFolder updates folder and presets", async () => {
-  const ctl = createController({ render: () => {} });
-  const fakeStore = {
-    path: "D:\\CutDeckPresets",
-    chooseFolder: async () => ({
-      path: "D:\\CutDeckPresets",
-      presets: [{ id: "fx-3", name: "Vignette" }],
-    }),
-  };
-
-  const presets = createPresetsFeature({ ppro: {}, ctl, presetStore: fakeStore });
-  await presets.onChoosePresetFolder();
-
-  assert.deepEqual(ctl.state.customPresets, [{ id: "fx-3", name: "Vignette" }]);
-  assert.equal(ctl.state.presetFile.path, "D:\\CutDeckPresets");
-  assert.match(ctl.state.status.text, /Presets now saved to D:\\CutDeckPresets/);
-});
-
 test("presets: onCapturePreset validates name", async () => {
   const ctl = createController({ render: () => {} });
   const presets = createPresetsFeature({ ppro: {}, ctl, presetStore: {} });

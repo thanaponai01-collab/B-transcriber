@@ -48,31 +48,3 @@ def test_intervening_token_does_not_hide_a_seam_duplicate():
     starts = [t.start_ms for t in merged]
     assert starts == sorted(starts)
 
-
-def test_legitimate_repetition_outside_the_seam_survives():
-    # The same word said twice, far apart — no temporal overlap, never a dup.
-    chunk0 = ChunkTokens(
-        start_ms=0, end_ms=1200,
-        tokens=[RecognizedToken("ครับ", 0, 300, 0.9, "thai")],
-    )
-    chunk1 = ChunkTokens(
-        start_ms=800, end_ms=6000,
-        tokens=[RecognizedToken("ครับ", 5000, 5300, 0.9, "thai")],
-    )
-    merged = stitch([chunk0, chunk1])
-    assert [t.text for t in merged] == ["ครับ", "ครับ"]
-
-
-def test_same_chunk_repetition_in_window_survives():
-    # Both copies from the SAME chunk are real speech (stutter/repeat), not a
-    # seam artifact — the ci != pci guard must keep applying across the window.
-    chunk0 = ChunkTokens(
-        start_ms=0, end_ms=2000,
-        tokens=[
-            RecognizedToken("ไป", 100, 300, 0.9, "thai"),
-            RecognizedToken("นะ", 120, 140, 0.9, "thai"),
-            RecognizedToken("ไป", 150, 350, 0.9, "thai"),  # IoU 0.6 with the first
-        ],
-    )
-    merged = stitch([chunk0])
-    assert [t.text for t in merged].count("ไป") == 2

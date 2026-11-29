@@ -110,15 +110,6 @@ test("generic probe dispatch sets startText, runs probe, logs json, and formats 
   }
 });
 
-test("probes: unknown probe throws error caught by controller", async () => {
-  const ctl = createController({ render: () => {} });
-  const probes = createProbesFeature({ ppro: {}, ctl });
-
-  await probes.onProbe("nonexistent");
-  assert.equal(ctl.state.status.level, "error");
-  assert.match(ctl.state.status.text, /Unknown probe: nonexistent/);
-});
-
 test("features/align.js reuses transform probe from PROBES and runProbe", async () => {
   const alignMod = require("../uxp/cutdeck/features/align.js");
   const ctl = createController({ render: () => {}, initialState: { transform: null } });

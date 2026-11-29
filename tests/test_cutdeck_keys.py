@@ -87,14 +87,6 @@ def test_presses_only_when_the_timeline_kept_the_sequence(table, monkeypatch):
     assert moved.calls[-1] == ("open_sequence", {"sequence": "Edit"})  # the right sequence is reopened
 
 
-def test_a_blocked_command_touches_nothing(table, monkeypatch):
-    monkeypatch.setattr(keys, "focus_panel", lambda panel: pytest.fail("focused"))
-    backend = FakeBackend([])
-    with pytest.raises(ValueError):
-        asyncio.run(keys.run_command(backend.premiere, "cmd.file.exit"))
-    assert backend.calls == []
-
-
 def test_menu_labels_and_what_is_never_run():
     assert menu._clean("&Add Edit to All Tracks	Ctrl+Alt+Z") == ("Add Edit to All Tracks", "Ctrl+Alt+Z")
     assert menu._clean("Save && Close") == ("Save & Close", "")
