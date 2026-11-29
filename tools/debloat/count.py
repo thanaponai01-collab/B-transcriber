@@ -5,7 +5,7 @@
 import collections, subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path.cwd()  # the checkout being measured; run from its root
 CODE = (".py", ".js", ".cjs", ".mjs", ".css", ".html")
 
 
