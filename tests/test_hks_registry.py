@@ -2,6 +2,7 @@
 
 The --check test is the hand-edit guard: this repo has no CI workflow, so pytest runs it.
 """
+import copy
 import json
 import shutil
 import subprocess
@@ -58,6 +59,38 @@ def test_each_rule_file_is_named_by_its_id():
     files = sorted((REGISTRY / "rules").glob("*.json"))
     assert files
     assert [p.stem for p in files if load(p)["id"] != p.stem] == []
+
+
+def first(reg, **match):
+    return next(r for r in reg["rules"] if all(r[k] == v for k, v in match.items()))
+
+
+def no_confirm(reg):
+    first(reg, kind="do_confirm", status="active")["confirm"] = None
+
+
+def no_replacement(reg):
+    first(reg, status="superseded")["superseded_by"] = None
+
+
+def unknown_replacement(reg):
+    first(reg, status="superseded")["superseded_by"] = "HKS-X999"
+
+
+def unknown_gate(reg):
+    first(reg, kind="code_gate")["gate"] = "no_such_gate"
+
+
+def duplicate_id(reg):
+    reg["rules"].append(copy.deepcopy(reg["rules"][0]))
+
+
+@pytest.mark.parametrize("break_it", [no_confirm, no_replacement, unknown_replacement, unknown_gate,
+                                      duplicate_id])
+def test_a_broken_entry_fails(break_it):
+    reg = copy.deepcopy(hks_registry.load())
+    break_it(reg)
+    assert problems(reg)
 
 
 def test_generated_files_match_the_registry():

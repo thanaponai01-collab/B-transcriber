@@ -30,6 +30,12 @@ The full matrices are in `p3-python-nz-hks.json`: `killed_before`, `survived_bef
 killers at the head), and `deleted` (each deleted test -> each mutant it killed -> the kept tests that
 also kill it).
 
+Kept after review: `tests/test_hks_registry.py::test_a_broken_entry_fails` (5 cases) is the
+negative control for the test-local `problems()` validator, which no mutation run reaches, so the
+rule that every function a deleted test covers was mutated did not hold for it. With `problems()`
+weakened to `return []`, its 5 cases fail and `test_registry_is_valid` still passes. It is restored
+exactly as at `e6ae80a`, with its helpers.
+
 | Deleted test | Lines | Mutants it killed | Kept tests that kill them (top two) |
 | --- | --- | --- | --- |
 | `test_cutdeck_phase0.test_correction_reason_optional` | 24 | 18 | `test_plan_store_roundtrip_preserves_is_vfr`, `test_propose_for_job_end_to_end` |
@@ -180,7 +186,6 @@ also kill it).
 | `test_hks_layout.test_set_panels_are_studio` | 4 | 15 | `test_blue_frame_under_the_ticker_is_clip`, `test_red_wall_is_studio` |
 | `test_hks_piece_ends.test_an_end_in_a_pause_is_not_flagged` | 3 | 22 | `test_every_end_needs_a_verdict`, `test_flags_an_end_in_running_speech_on_a_connective` |
 | `test_hks_piece_ends.test_ends_before_the_body_are_left_out` | 2 | 12 | `test_every_end_needs_a_verdict`, `test_finished_on_a_flagged_end_needs_a_reason` |
-| `test_hks_registry.test_a_broken_entry_fails` | 6 | 3 | `test_registry_is_valid`, `test_a_planted_break_turns_its_check_red` |
 | `test_hks_rule_conflicts.test_a_negator_flips_the_instruction` | 4 | 18 | `test_only_returns_pairs_with_the_given_rule`, `test_no_unjudged_rule_conflict` |
 | `test_hks_rule_conflicts.test_cut_as_a_noun_is_not_an_instruction` | 2 | 7 | `test_no_unjudged_rule_conflict`, `test_a_planted_break_turns_its_check_red` |
 | `test_hks_rule_conflicts.test_numbers_in_a_rule_do_not_split_its_clause` | 4 | 18 | `test_only_returns_pairs_with_the_given_rule`, `test_no_unjudged_rule_conflict` |
