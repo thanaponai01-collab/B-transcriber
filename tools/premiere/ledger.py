@@ -1,0 +1,256 @@
+"""The Premiere coverage ledger: one row per internal command, every route to it, and what is proven.
+
+    python tools/premiere/ledger.py [--log PATH] [--check]
+
+Reads the catalogue (tools/premiere/catalogue.py), docs/PREMIERE_FACTS.md, the usage frozen from the
+helper's command log (--refresh-usage) and the projects' workflow logs. Writes
+docs/research/premiere-coverage-ledger.json and its summary .md. A re-run keeps each row's
+measured `model` and `proof` (written by probes and the live replay), so it converges.
+
+Statuses, decided in this order:
+- REFUSED-by-rule: CutDeck never runs it (quit/close/open/export/save-as, Help, the AI Assistant,
+  the MCP server, anything that spends Adobe credits).
+- LIVE-MODELLED: a golden diff is recorded (`model.golden`) and the replay can run it.
+- LIVE: a FACTS row says WORKS for it through a CutDeck route.
+- DID-NOTHING: FACTS rows record it returning and doing nothing, and none says WORKS.
+- GAP: a route reaches it (menu bar id, or a pressable shortcut) but nothing is proven.
+- lead-only: no route an agent can take today (a context menu, an unbound name, a string in the exe).
+`--check` exits 1 when the files on disk differ from a fresh build (the offline replay runs it).
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO))
+
+from cutdeck import keys, menu  # noqa: E402
+
+CATALOGUE = REPO / "docs" / "research" / "premiere-catalogue.json"
+LEDGER = REPO / "docs" / "research" / "premiere-coverage-ledger.json"
+SUMMARY = REPO / "docs" / "research" / "premiere-coverage-ledger.md"
+USAGE = REPO / "docs" / "research" / "premiere-usage.json"  # frozen from the log by --refresh-usage
+FACTS = REPO / "docs" / "PREMIERE_FACTS.md"
+LOG = Path(r"E:\Me\5.Claude\Transcriber_v2\output\premiere\premiere_commands.jsonl")
+STATUSES = ("LIVE-MODELLED", "LIVE", "DID-NOTHING", "REFUSED-by-rule", "GAP", "lead-only")
+
+# The user's rules: never run for an agent, whatever the route (CLAUDE.md rule 2; user 2026-11-26,
+# 2026-11-29): the AI Assistant, the MCP server, anything that spends Adobe credits; quit, close,
+# open, import, export and save-as dialogs on projects.
+AI_RULE = re.compile(r"assistant|agents|mcp|genai|generative|credit|firefly|hslscript", re.I)
+USER_RULE_NAME = re.compile(r"\.export|export\.|exportcube|exportlook|\.exit$|\.quit|file\.close|closeall|"
+                            r"openproject|file\.open|openproduction|saveas|savecopy|saveastemplate|revert|"
+                            r"file\.import|importfrom", re.I)
+USER_RULE_PATH = re.compile(r"^File > (Exit|Quit|Close|Open|Export|Save As|Save a Copy|Revert|Import)", re.I)
+FACT_ROW = re.compile(r"^\|([^|]+)\|([^|]+)\|(.*)\|\s*$")
+NAME = re.compile(r"\b(?:cmd|uif|clip)\.[a-z0-9][a-zA-Z0-9_.]*[a-zA-Z0-9]")
+NOTHING = re.compile(r"did nothing|no-op|nothing happened|silent no-op", re.I)
+
+
+def facts_rows(text: str) -> list[dict]:
+    """Every FACTS table row: its line, subject cell, status cell and the whole row text."""
+    rows, lines = [], text.splitlines()
+    for n, line in enumerate(lines, 1):
+        m = FACT_ROW.match(line)
+        header = n < len(lines) and re.match(r"^\|[\s:-]+\|", lines[n])
+        if m and not header and not set(m.group(2).strip()) <= set("-: "):
+            rows.append({"line": n, "subject": m.group(1).strip(), "status": m.group(2).strip(), "text": line})
+    return rows
+
+
+def menu_refs(text: str, paths: list[str]) -> set[str]:
+    """Menu-bar paths named in a FACTS row, longest first so 'Add Edit to All Tracks' is not 'Add Edit'."""
+    found, rest = set(), text
+    for path in paths:
+        pattern = re.compile(r"(?<![\w>])" + re.escape(path) + r"(?!\w)", re.I)
+        if pattern.search(rest):
+            found.add(path)
+            rest = pattern.sub("\0", rest)
+    return found
+
+
+def usage(log: Path, path_to_command: dict[str, str]) -> tuple[collections.Counter, collections.Counter]:
+    """(internal command -> calls through menu_command/key_command, CutDeck command -> calls)."""
+    internal, cutdeck = collections.Counter(), collections.Counter()
+    if not log.exists():
+        return internal, cutdeck
+    for line in log.open(encoding="utf-8"):
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        if rec.get("event") != "start":
+            continue
+        name, args = rec.get("command"), rec.get("args") or {}
+        cutdeck[name] += 1
+        if name == "menu_command" and isinstance(args.get("path"), str):
+            want = " > ".join(p.strip().lower() for p in args["path"].split(">"))
+            internal[path_to_command.get(want, f"menu:{args['path']}")] += 1
+        elif name == "key_command" and isinstance(args.get("command"), str):
+            internal[args["command"]] += 1
+    return internal, cutdeck
+
+
+def workflow_mentions(paths: dict[str, str]) -> collections.Counter:
+    """Internal command -> how often the projects' notes name it (by cmd name or menu path)."""
+    out = collections.Counter()
+    for f in (REPO / "projects").rglob("*.md"):
+        text = f.read_text(encoding="utf-8", errors="replace")
+        for name in NAME.findall(text):
+            out[name] += 1
+        for path, command in paths.items():
+            if " > " in path and path in text:
+                out[command] += text.count(path)
+    return out
+
+
+def family(name: str, row: dict) -> str:
+    if row["menu_bar"]:
+        return row["menu_bar"][0]["path"].split(" > ")[0].lower().replace(" ", "-")
+    if row["keys"]:
+        return row["keys"][0]["context"].replace(".", "-") or "global"
+    return "other"
+
+
+def refresh_usage(log: Path) -> dict:
+    cat = json.loads(CATALOGUE.read_text(encoding="utf-8"))["commands"]
+    paths = {e["path"].lower(): name for name, r in cat.items() for e in r["menu_bar"]}
+    internal, cutdeck = usage(log, paths)
+    frozen = {"log_lines": sum(1 for _ in log.open(encoding="utf-8")) if log.exists() else 0,
+              "internal": dict(internal.most_common()), "cutdeck": dict(cutdeck.most_common())}
+    USAGE.write_text(json.dumps(frozen, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return frozen
+
+
+def build() -> dict:
+    cat = json.loads(CATALOGUE.read_text(encoding="utf-8"))
+    old = json.loads(LEDGER.read_text(encoding="utf-8"))["commands"] if LEDGER.exists() else {}
+    commands = cat["commands"]
+    path_to_command = {e["path"].lower(): name for name, r in commands.items() for e in r["menu_bar"]}
+    display_paths = {e["path"]: name for name, r in commands.items() for e in r["menu_bar"]}
+    ordered_paths = sorted((p for p in display_paths if " > " in p), key=len, reverse=True)
+
+    facts: dict[str, list[dict]] = collections.defaultdict(list)
+    for fr in facts_rows(FACTS.read_text(encoding="utf-8")):
+        # A row proves only what its subject cell names; a mention elsewhere in the row is a reference.
+        subject = set(NAME.findall(fr["subject"])) | {display_paths[p] for p in menu_refs(fr["subject"], ordered_paths)}
+        names = set(NAME.findall(fr["text"])) | {display_paths[p] for p in menu_refs(fr["text"], ordered_paths)}
+        for n in names:
+            if n in commands:
+                facts[n].append({"line": fr["line"], "status": fr["status"] if n in subject else "MENTION",
+                                 "did_nothing": n in subject and bool(NOTHING.search(fr["text"]))})
+
+    frozen = json.loads(USAGE.read_text(encoding="utf-8"))
+    calls = frozen["internal"]
+    mentions = workflow_mentions(display_paths)
+    rows = {}
+    for name, r in commands.items():
+        paths = [e["path"] for e in r["menu_bar"]] + [e["path"] for e in r["other_menus"]]
+        pressable = [k for k in r["keys"] if k["keys"]]
+        routes = {}
+        if any("id" in e for e in r["menu_bar"]):
+            routes["menu"] = [{"path": e["path"], "id": e["id"]} for e in r["menu_bar"] if "id" in e]
+        if pressable:
+            routes["keys"] = pressable
+        if r["other_menus"]:
+            routes["context_menu"] = [f'{e["surface"].split("/")[-1]}: {e["path"]}' for e in r["other_menus"]]
+        refused = (AI_RULE.search(name) or USER_RULE_NAME.search(name)
+                   or any(AI_RULE.search(p) or USER_RULE_PATH.search(p) for p in paths)
+                   or any("betafeature" in e and AI_RULE.search(e["betafeature"])
+                          for e in r["menu_bar"] + r["other_menus"]))
+        # CutDeck's own guards (not the user's rules): name them, never count them as Premiere limits.
+        guards = [g for g, hit in (("menu.BLOCKED", any(menu.BLOCKED.search(p) for p in paths)),
+                                   ("keys.BLOCKED", bool(keys.BLOCKED.search(name)))) if hit]
+        prior = old.get(name, {})
+        model = prior.get("model") or {"preconditions": None, "effect": None, "undo": None, "cost": None,
+                                       "golden": None}
+        rows_facts = facts.get(name, [])
+        works = [f for f in rows_facts if f["status"].upper().startswith("WORKS")]
+        if refused:
+            status = "REFUSED-by-rule"
+        elif model.get("golden"):
+            status = "LIVE-MODELLED"
+        elif works:
+            status = "LIVE"
+        elif any(f["did_nothing"] for f in rows_facts):
+            status = "DID-NOTHING"
+        elif "menu" in routes or "keys" in routes:
+            status = "GAP"
+        else:
+            status = "lead-only"
+        rows[name] = {
+            "display": r["display"], "family": family(name, r), "status": status, "routes": routes,
+            "guards": guards,
+            "in_exe": r["in_exe"], "rebound": sorted({k["keys"] for k in pressable} -
+                                                     {k["keys"] for k in r["factory_keys"]}),
+            "facts": [f["line"] for f in rows_facts],
+            "usage": {"calls": calls.get(name, 0), "notes": mentions.get(name, 0)},
+            "model": model,
+            "proof": prior.get("proof") or {"tier": None, "at": None, "premiere": None},
+        }
+    totals = collections.Counter(r["status"] for r in rows.values())
+    return {"build": cat["build"], "totals": {s: totals.get(s, 0) for s in STATUSES},
+            "cutdeck_calls": frozen["cutdeck"], "commands": dict(sorted(rows.items()))}
+
+
+def ranked(ledger: dict, n: int = 40) -> list[tuple[str, dict]]:
+    """Commands not yet modelled, most used first (calls, then notes)."""
+    todo = [(k, r) for k, r in ledger["commands"].items()
+            if r["status"] not in ("LIVE-MODELLED", "REFUSED-by-rule")]
+    return sorted(todo, key=lambda kr: (-score(kr[1]), kr[0]))[:n]
+
+
+def score(r: dict) -> int:
+    """Real use: an agent's call 3, a mention in the editing notes 2, a key the user rebound 2."""
+    return 3 * r["usage"]["calls"] + 2 * r["usage"]["notes"] + 2 * bool(r["rebound"])
+
+
+def summary(ledger: dict) -> str:
+    b, t = ledger["build"], ledger["totals"]
+    lines = ["# Premiere coverage ledger", "",
+             "Generated by `python tools/premiere/ledger.py` from `premiere-catalogue.json`, "
+             "`docs/PREMIERE_FACTS.md` and the command log. Do not edit by hand.", "",
+             f"Premiere {b['version']}, command table `{b['command_table_hash'][:16]}`.", "",
+             "| Status | Commands |", "| --- | --- |"]
+    lines += [f"| {s} | {n} |" for s, n in t.items()]
+    lines += [f"| total | {sum(t.values())} |", "", "## Most used, not yet modelled", "",
+              "| Command | Display | Status | Calls | Notes | Rebound |", "| --- | --- | --- | --- | --- | --- |"]
+    lines += [f"| `{k}` | {r['display'] or ''} | {r['status']} | {r['usage']['calls']} | {r['usage']['notes']} "
+              f"| {', '.join(r['rebound'])} |" for k, r in ranked(ledger, 30)]
+    lines += ["", "## CutDeck commands by agent calls", "", "| Command | Calls |", "| --- | --- |"]
+    lines += [f"| `{k}` | {n} |" for k, n in list(ledger["cutdeck_calls"].items())[:20]]
+    return "\n".join(lines) + "\n"
+
+
+def render(ledger: dict) -> tuple[str, str]:
+    return json.dumps(ledger, indent=1, ensure_ascii=False) + "\n", summary(ledger)
+
+
+def main(argv: list[str] | None = None) -> None:
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--log", type=Path, default=LOG)
+    p.add_argument("--refresh-usage", action="store_true", help="re-read the command log into premiere-usage.json")
+    p.add_argument("--check", action="store_true", help="exit 1 if the ledger files are out of date")
+    a = p.parse_args(argv)
+    if a.refresh_usage or not USAGE.exists():
+        refresh_usage(a.log)
+    js, md = render(build())
+    if a.check:
+        stale = [f.name for f, want in ((LEDGER, js), (SUMMARY, md))
+                 if not f.exists() or f.read_text(encoding="utf-8") != want]
+        if stale:
+            print(f"FAIL ledger out of date: {', '.join(stale)} (run tools/premiere/ledger.py)", file=sys.stderr)
+            raise SystemExit(1)
+        return
+    LEDGER.write_text(js, encoding="utf-8")
+    SUMMARY.write_text(md, encoding="utf-8")
+    print(md)
+
+
+if __name__ == "__main__":
+    main()
