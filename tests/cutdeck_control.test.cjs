@@ -187,6 +187,28 @@ test("add_effect appends a video effect by match name and refuses an unknown one
   assert.equal(h.undoSteps.length, before);
 });
 
+test("add_transition builds the options inside the transaction and refuses audio clips", async () => {
+  const { h, run } = setup();
+  const added = [];
+  class AddTransitionOptions {
+    setApplyToStart(v) { this.start = v; return this; }
+    setDuration(t) { this.duration = t.ticks; return this; }
+    setForceSingleSided(v) { this.single = v; return this; }
+    setTransitionAlignment(v) { this.align = v; return this; }
+  }
+  h.ppro.AddTransitionOptions = AddTransitionOptions;
+  h.ppro.TransitionFactory = { createVideoTransition: async (m) => ({ m }) };
+  const seq = (await h.project.getSequences())[0];
+  for (const item of (await seq.getVideoTrack(0)).getTrackItems()) {
+    item.createAddVideoTransitionAction = (tr, opts) => fake.action(() => added.push({ m: tr.m, start: opts.start, duration: opts.duration, single: opts.single, align: opts.align }));
+  }
+  await run.add_transition({ clips: ["V1@0"], transition: "AE.ADBE Cross Dissolve New", duration_ticks: String(S), at_start: true });
+  await run.add_transition({ clips: ["V1@0"], transition: "AE.AE_Impact_Glitch", at_start: true, single_sided: true, alignment: 0 });
+  assert.deepEqual(added, [{ m: "AE.ADBE Cross Dissolve New", start: true, duration: String(S), single: undefined, align: undefined },
+    { m: "AE.AE_Impact_Glitch", start: true, duration: undefined, single: true, align: 0 }]);
+  await assert.rejects(run.add_transition({ clips: ["A1@0"], transition: "x" }), /video clips only/);
+});
+
 test("list_project lists sequences and the media in bins", async () => {
   const { run } = setup();
   await run.import_files({ paths: ["D:\\b.mp4"] });

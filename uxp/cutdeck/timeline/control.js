@@ -1,7 +1,7 @@
 /* General Premiere control for agents: the small, typed operations a person does by hand
    (read the timeline, open a sequence, park the playhead, select, move, trim, remove, place,
-   add effects, set any effect parameter or keyframe, remove markers, import, save, grab a
-   frame). Each one is a handler of the panel driver
+   add effects and transitions, set any effect parameter or keyframe, remove markers, import,
+   save, grab a frame). Each one is a handler of the panel driver
    (features/driver.js); the helper validates arguments first (cutdeck/driver_commands.py).
    The full route map, including what UXP cannot do: docs/PREMIERE_CONTROL_MAP.md.
 
@@ -16,8 +16,11 @@
    isMuted/getTrackItems; {Video,Audio}ClipTrackItem.getName/getStartTime/getEndTime/
    getInPoint/getOutPoint/getSpeed/isDisabled/getIsSelected/isAdjustmentLayer/getProjectItem/
    getComponentChain/createMoveAction/createSetInPointAction/createSetOutPointAction/
-   createSetDisabledAction/createSetNameAction;
-   TransitionFactory.getVideoTransitionMatchNames; VideoFilterFactory.
+   createSetDisabledAction/createSetNameAction; VideoClipTrackItem.createAddVideoTransitionAction;
+   AddTransitionOptions constructor + setApplyToStart/setDuration/setForceSingleSided/
+   setTransitionAlignment (docs ppro-reference/classes/addtransitionoptions.md "Constructor";
+   samples premiere-api/src/transition.ts);
+   TransitionFactory.createVideoTransition/getVideoTransitionMatchNames; VideoFilterFactory.
    createComponent/getMatchNames/getDisplayNames; AudioFilterFactory.createComponentByDisplayName/
    getDisplayNames; {Video,Audio}ComponentChain.getComponentCount/getComponentAtIndex/
    createAppendComponentAction; Component.getMatchName/getDisplayName/getParamCount/getParam;
@@ -636,6 +639,30 @@ async function setParam(ppro, { sequence: name = null, clip, component, param: p
   return { clip, param: fresh.displayName, value: await paramValue(fresh), keyframes_ticks: keyframes };
 }
 
+/* add_transition: a video transition (match name from list_effects) on each clip's start or end.
+   single_sided: AddTransitionOptions.setForceSingleSided (reference/adobe/api/premierepro.txt) keeps it
+   on this clip when another clip touches that edge. */
+async function addTransition(ppro, { sequence: name = null, clips, transition, duration_ticks: duration = null, at_start: atStart = false, single_sided: singleSided = false, alignment = null }) {
+  const { project, sequence } = await projectAndSequenceNamed(ppro, name);
+  const staged = [];
+  for (const id of clips) {
+    const f = await findClip(ppro, sequence, id);
+    if (f.kind !== "video") throw new Error(`${id}: transitions go on video clips only.`);
+    staged.push({ f, transition: await ppro.TransitionFactory.createVideoTransition(transition) });
+  }
+  runTransaction(project, `CutDeck: add ${transition}`, (compound) => {
+    for (const s of staged) {
+      const options = new ppro.AddTransitionOptions();
+      options.setApplyToStart(!!atStart);
+      if (singleSided) options.setForceSingleSided(true);
+      if (alignment !== null) options.setTransitionAlignment(alignment);
+      if (duration !== null) options.setDuration(tick(ppro, duration));
+      if (!compound.addAction(s.f.item.createAddVideoTransitionAction(s.transition, options))) throw new Error(`addAction(transition on ${s.f.id}) returned false`);
+    }
+  });
+  return { name: sequence.name, transition, clips: staged.map((s) => s.f.id) };
+}
+
 /* remove_markers: remove every sequence marker that starts at one of `starts_ticks`. */
 async function removeMarkers(ppro, { sequence: name = null, starts_ticks: starts }) {
   const { project, sequence } = await projectAndSequenceNamed(ppro, name);
@@ -730,6 +757,7 @@ function controlHandlers(ppro) {
     place_text: (args) => placeText(ppro, args),
     list_effects: () => listEffects(ppro),
     add_effect: (args) => addEffect(ppro, args),
+    add_transition: (args) => addTransition(ppro, args),
     set_param: (args) => setParam(ppro, args),
     remove_markers: (args) => removeMarkers(ppro, args),
     import_files: (args) => importFiles(ppro, args),

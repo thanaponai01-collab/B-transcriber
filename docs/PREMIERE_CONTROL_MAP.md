@@ -79,6 +79,7 @@ A static read of the 27.0.0 executable found its stored third-party allow-list (
 | Effects catalogue | `premiere_list_effects` | UXP | LIVE 2026-11-21 |
 | Add a video/audio effect | `premiere_add_effect` | UXP | LIVE 2026-11-21 |
 | Set any effect parameter or keyframe | `premiere_set_param` | UXP | LIVE 2026-11-21 |
+| Add a video transition (head-only on a clip touching another: `single_sided` + `alignment` 0) | `premiere_add_transition` | UXP | LIVE 2026-11-21; single-sided 2026-11-29 |
 | Remove markers / add markers | `premiere_remove_markers` / `premiere_add_markers` | UXP | LIVE 2026-11-21 |
 | Save | `premiere_save_project` | UXP | LIVE 2026-11-21 |
 | New sequence from a preset; copy-and-cut; build a sequence | `premiere_create_sequence`, `_cut_copy`, `_build_sequence` | UXP | LIVE |
