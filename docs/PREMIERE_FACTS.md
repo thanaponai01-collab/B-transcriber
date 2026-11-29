@@ -519,7 +519,7 @@ logged command run. "ok" means the call returned; only a read-back proves the ed
 | `timeline_transcript` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-004515-timeline-listen` |
 | `cut_words` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-004515-timeline-listen` |
 | `clean_speech` | uxp | LIVE | 27.0.0 | 2026-11-26 | `output/premiere/premiere_commands.jsonl` call `a83d8c86` |
-| `plan_pieces` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-015758-short-placed` |
+| `plan_pieces` | uxp | LIVE | 27.0.0 | 2026-11-29 | `output/verify-cutdeck/runs/20261129-093046-pad-in-30` (pad_in_ms 30 vs 60 on a copy of 20260713; earlier `20261122-015758-short-placed`) |
 | `paste_from` | uxp, menu | LIVE | 27.0.0 | 2026-11-24 | `output/verify-cutdeck/runs/20261124-130315-paste-from` |
 | `paste_pieces` | uxp, menu | LIVE | 27.0.0 | 2026-11-26 | `output/premiere/premiere_commands.jsonl` call `c0b32b04`; this file, *Track items*: paste_pieces soak |
 | `hks_handover` | uxp | LIVE | 27.0.0 | 2026-11-26 | `output/verify-cutdeck/runs/20261126-163421-hks-gates` (`08-hks_handover-handover-1125v1`: 1125 v1 fail, same_frame_share 0.705; the save and the offline read give the same cut hash) |
