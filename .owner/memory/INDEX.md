@@ -9,3 +9,7 @@ What was tried on this system and what came of it. Read before starting a task; 
 ## CutDeck speed
 
 - [open] [Where a command's wait goes](cutdeck-command-speed.md) — reads -43%, transcripts -36%, select -75% (concurrent per track); cut_copy 87% save
+
+## Timeline (CutDeck)
+
+- [mixed] [Piece edge placement](piece-edge-placement.md) — 10-cut ruler; In pad 30 ms +16 pts heldout; Out pad search no gain
