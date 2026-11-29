@@ -418,51 +418,76 @@ def cmd_replay(args) -> None:
     folder = run_dir(state)
     cases = json.loads((REPO / "docs/research/premiere-replay-set.json").read_text(encoding="utf-8"))
     cases = [c for c in cases if args.all or args.family in (None, c["family"])]
-    results = []
-    for case in cases:
+    results, baseline = [], None
+
+    def gates(case: dict, step: str) -> str | None:
+        """The user's three conditions, checked again right before every step that acts."""
+        snapshot.guard_fixture(premiere("list_project", {}).get("path"))
         others = other_sessions()
         if others:
-            fail(f"another session is driving Premiere ({', '.join(others)}): stop, retry later")
+            fail(f"{case['id']} {step}: another session is driving Premiere ({', '.join(others)}): stop, retry later")
         if case.get("input") and user_idle_s() < INPUT_IDLE_S:
+            return f"the user gave input {user_idle_s():.0f} s ago (needs {INPUT_IDLE_S} s)"
+        return None
+
+    def undo() -> None:
+        premiere("menu_command", {"path": "Edit > Undo", "focus": None})
+
+    for case in cases:
+        why = gates(case, "start")
+        if why:
             results.append({"id": case["id"], "verdict": "SKIPPED-INPUT", "seconds": None, "changed": []})
-            print(f"SKIPPED-INPUT {case['id']}: the user gave input {user_idle_s():.0f} s ago (needs {INPUT_IDLE_S} s)")
+            print(f"SKIPPED-INPUT {case['id']}: {why}")
             continue
-        snapshot.guard_fixture(premiere("list_project", {}).get("path"))
+        out = (REPO / "docs/research/premiere-goldens/pairs" / case["id"]) if args.record else folder / case["id"]
+        seqs = [case["sequence"]]
+        start = snapshot.take(premiere, seqs, out, "start")
+        if baseline is None:
+            baseline = start
+        elif not snapshot.is_empty(snapshot.diff(baseline, start)):
+            fail(f"{case['id']}: the fixture copy is not at its baseline (an earlier case left a change): "
+                 "open a fresh copy with `cdv.py fixture-copy`")
         for step in case.get("setup", []):
             premiere(step["command"], step.get("args", {}))
-        seqs = [case["sequence"]]
-        before = snapshot.take(premiere, seqs, folder / case["id"], "before")
+        before = snapshot.take(premiere, seqs, out, "before")
+        if gates(case, "drive"):
+            fail(f"{case['id']}: the user came back before the drive; setup left in place, undo it by hand")
         t0 = time.perf_counter()
         premiere(case["drive"]["command"], case["drive"].get("args", {}))
         seconds = time.perf_counter() - t0
-        after = snapshot.take(premiere, seqs, folder / case["id"], "after")
-        premiere("menu_command", {"path": "Edit > Undo", "focus": None})
-        undo = snapshot.take(premiere, seqs, folder / case["id"], "undo")
-        effect, undone = snapshot.diff(before, after), snapshot.diff(before, undo)
+        after = snapshot.take(premiere, seqs, out, "after")
+        gates(case, "undo")
+        undo()
+        restored = snapshot.take(premiere, seqs, out, "undo")
+        for _ in case.get("setup", []):
+            gates(case, "undo setup")
+            undo()
+        effect, undone = snapshot.diff(before, after), snapshot.diff(before, restored)
         golden = REPO / "docs/research/premiere-goldens" / f"{case['id']}.json"
         if snapshot.is_empty(effect):
-            verdict = "DID-NOTHING"
+            verdict = "UNSEEN" if case.get("unseen_by") else "DID-NOTHING"
+        elif args.record and not snapshot.is_empty(undone):
+            verdict = "UNDO-INCOMPLETE"
         elif args.record:
             verdict = "RECORDED"
-            golden.parent.mkdir(parents=True, exist_ok=True)
-            saves = {"before": Path(before["prproj"]), "after": Path(after["prproj"]), "undo": Path(undo["prproj"])}
+            saves = {"before": Path(before["prproj"]), "after": Path(after["prproj"]), "undo": Path(restored["prproj"])}
             golden.write_text(json.dumps({
                 "command": case["command"], "family": case["family"], "drive": case["drive"],
                 "setup": case.get("setup", []), "effect": effect["prproj"], "undo_effect": undone["prproj"],
                 "timeline_effect": effect["timeline"], "frames": effect["frames"], "seconds": round(seconds, 3),
                 "premiere": r["premiere"], "at": datetime.now().isoformat(timespec="seconds"),
                 "pair": {**{w: str(f.relative_to(REPO)) for w, f in saves.items()},
-                         "sha256": {w: hashlib.sha256(f.read_bytes()).hexdigest() for w, f in saves.items()}},
+                         "sha256": {w: hashlib.sha256(f.read_bytes()).hexdigest() for w, f in saves.items()},
+                         "bytes": {w: f.stat().st_size for w, f in saves.items()}},
             }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         else:
             want = json.loads(golden.read_text(encoding="utf-8"))
-            same = effect["prproj"] == want["effect"] and snapshot.is_empty(undone)
-            verdict = "PASS" if same else "CHANGED"
-        results.append({"id": case["id"], "verdict": verdict, "seconds": round(seconds, 3),
-                        "changed": snapshot.json_diff(json.loads(golden.read_text(encoding="utf-8"))["effect"]
-                                                      if golden.exists() else [], effect["prproj"])
-                        if verdict == "CHANGED" else []})
-        print(f"{verdict:12s}{case['id']} {seconds:.2f} s")
+            verdict = "PASS" if effect["prproj"] == want["effect"] and snapshot.is_empty(undone) else "CHANGED"
+        changed = []
+        if verdict == "CHANGED":
+            changed = snapshot.json_diff(json.loads(golden.read_text(encoding="utf-8"))["effect"], effect["prproj"])
+        results.append({"id": case["id"], "verdict": verdict, "seconds": round(seconds, 3), "changed": changed})
+        print(f"{verdict:16s}{case['id']} {seconds:.2f} s")
     (folder / "replay.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), encoding="utf-8")
     bad = [x for x in results if x["verdict"] not in ("PASS", "RECORDED", "SKIPPED-INPUT")]
     if bad:

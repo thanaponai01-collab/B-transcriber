@@ -12,8 +12,8 @@
   "live_menu": "live-menu-27.0.0.88.json"
  },
  "counts": {
-  "menu_bar": 361,
-  "live_only_menu": 132,
+  "menu_bar": 355,
+  "live_only_menu": 138,
   "other_menus": 858,
   "user_kys": 1516,
   "factory_kys_bound": 410,
@@ -24,7 +24,9 @@
   "user_kys_not_in_menus": 752,
   "menu_bar_not_in_user_kys": 17,
   "live_menu_items": 440,
-  "live_menu_joined": 308,
+  "live_menu_joined": 302,
+  "live_keys_agree": 85,
+  "live_keys_mismatch_demoted": 6,
   "menu_bar_leaves": 388,
   "dialogs": 195
  },
@@ -8700,15 +8702,8 @@
    "in_exe": true
   },
   "cmd.edit.label.13": {
-   "display": "Green",
-   "menu_bar": [
-    {
-     "surface": "Menus/PremierePro_MainMenu",
-     "path": "Edit > Label > Green",
-     "id": 13132,
-     "live_keys": "Ctrl+Shift+4"
-    }
-   ],
+   "display": null,
+   "menu_bar": [],
    "other_menus": [
     {
      "surface": "Menus/HandlerProject_Bin_Menu",
@@ -8896,15 +8891,8 @@
    "in_exe": true
   },
   "cmd.edit.label.15": {
-   "display": "Yellow",
-   "menu_bar": [
-    {
-     "surface": "Menus/PremierePro_MainMenu",
-     "path": "Edit > Label > Yellow",
-     "id": 13134,
-     "live_keys": "Ctrl+Shift+5"
-    }
-   ],
+   "display": null,
+   "menu_bar": [],
    "other_menus": [
     {
      "surface": "Menus/HandlerProject_Bin_Menu",
@@ -9577,15 +9565,8 @@
    "in_exe": true
   },
   "cmd.edit.label.8": {
-   "display": "Purple",
-   "menu_bar": [
-    {
-     "surface": "Menus/PremierePro_MainMenu",
-     "path": "Edit > Label > Purple",
-     "id": 13126,
-     "live_keys": "Ctrl+Shift+2"
-    }
-   ],
+   "display": null,
+   "menu_bar": [],
    "other_menus": [
     {
      "surface": "Menus/HandlerProject_Bin_Menu",
@@ -9676,15 +9657,8 @@
    "in_exe": true
   },
   "cmd.edit.label.9": {
-   "display": "Blue",
-   "menu_bar": [
-    {
-     "surface": "Menus/PremierePro_MainMenu",
-     "path": "Edit > Label > Blue",
-     "id": 13128,
-     "live_keys": "Ctrl+Shift+3"
-    }
-   ],
+   "display": null,
+   "menu_bar": [],
    "other_menus": [
     {
      "surface": "Menus/HandlerProject_Bin_Menu",
@@ -47886,15 +47860,8 @@
    "in_exe": true
   },
   "cmd.zoom.in": {
-   "display": "Zoom In",
-   "menu_bar": [
-    {
-     "surface": "Menus/PremierePro_MainMenu",
-     "path": "Sequence > Zoom In",
-     "id": 12076,
-     "live_keys": "F3"
-    }
-   ],
+   "display": null,
+   "menu_bar": [],
    "other_menus": [
     {
      "surface": "NewMenus/PremierePro_MainMenu",
@@ -47928,15 +47895,8 @@
    "in_exe": true
   },
   "cmd.zoom.out": {
-   "display": "Zoom Out",
-   "menu_bar": [
-    {
-     "surface": "Menus/PremierePro_MainMenu",
-     "path": "Sequence > Zoom Out",
-     "id": 12077,
-     "live_keys": "F4"
-    }
-   ],
+   "display": null,
+   "menu_bar": [],
    "other_menus": [
     {
      "surface": "NewMenus/PremierePro_MainMenu",
@@ -48653,6 +48613,23 @@
    "factory_keys": [],
    "in_exe": false
   },
+  "menu:Edit > Label > Blue": {
+   "display": null,
+   "menu_bar": [
+    {
+     "surface": "live",
+     "path": "Edit > Label > Blue",
+     "id": 13128,
+     "live_keys": "Ctrl+Shift+3",
+     "join": "shortcut-mismatch",
+     "eve_command": "cmd.edit.label.9"
+    }
+   ],
+   "other_menus": [],
+   "keys": [],
+   "factory_keys": [],
+   "in_exe": false
+  },
   "menu:Edit > Label > CYAN": {
    "display": null,
    "menu_bar": [
@@ -48706,6 +48683,23 @@
      "path": "Edit > Label > GREY",
      "id": 13136,
      "live_keys": "Ctrl+Shift+9"
+    }
+   ],
+   "other_menus": [],
+   "keys": [],
+   "factory_keys": [],
+   "in_exe": false
+  },
+  "menu:Edit > Label > Green": {
+   "display": null,
+   "menu_bar": [
+    {
+     "surface": "live",
+     "path": "Edit > Label > Green",
+     "id": 13132,
+     "live_keys": "Ctrl+Shift+4",
+     "join": "shortcut-mismatch",
+     "eve_command": "cmd.edit.label.13"
     }
    ],
    "other_menus": [],
@@ -48773,6 +48767,23 @@
    "factory_keys": [],
    "in_exe": false
   },
+  "menu:Edit > Label > Purple": {
+   "display": null,
+   "menu_bar": [
+    {
+     "surface": "live",
+     "path": "Edit > Label > Purple",
+     "id": 13126,
+     "live_keys": "Ctrl+Shift+2",
+     "join": "shortcut-mismatch",
+     "eve_command": "cmd.edit.label.8"
+    }
+   ],
+   "other_menus": [],
+   "keys": [],
+   "factory_keys": [],
+   "in_exe": false
+  },
   "menu:Edit > Label > R": {
    "display": null,
    "menu_bar": [
@@ -48796,6 +48807,23 @@
      "path": "Edit > Label > RED",
      "id": 13124,
      "live_keys": "Ctrl+Shift+8"
+    }
+   ],
+   "other_menus": [],
+   "keys": [],
+   "factory_keys": [],
+   "in_exe": false
+  },
+  "menu:Edit > Label > Yellow": {
+   "display": null,
+   "menu_bar": [
+    {
+     "surface": "live",
+     "path": "Edit > Label > Yellow",
+     "id": 13134,
+     "live_keys": "Ctrl+Shift+5",
+     "join": "shortcut-mismatch",
+     "eve_command": "cmd.edit.label.15"
     }
    ],
    "other_menus": [],
@@ -49546,6 +49574,40 @@
      "path": "Sequence > Render In to Out",
      "id": 11603,
      "live_keys": "Ctrl+Alt+Enter"
+    }
+   ],
+   "other_menus": [],
+   "keys": [],
+   "factory_keys": [],
+   "in_exe": false
+  },
+  "menu:Sequence > Zoom In": {
+   "display": null,
+   "menu_bar": [
+    {
+     "surface": "live",
+     "path": "Sequence > Zoom In",
+     "id": 12076,
+     "live_keys": "F3",
+     "join": "shortcut-mismatch",
+     "eve_command": "cmd.zoom.in"
+    }
+   ],
+   "other_menus": [],
+   "keys": [],
+   "factory_keys": [],
+   "in_exe": false
+  },
+  "menu:Sequence > Zoom Out": {
+   "display": null,
+   "menu_bar": [
+    {
+     "surface": "live",
+     "path": "Sequence > Zoom Out",
+     "id": 12077,
+     "live_keys": "F4",
+     "join": "shortcut-mismatch",
+     "eve_command": "cmd.zoom.out"
     }
    ],
    "other_menus": [],

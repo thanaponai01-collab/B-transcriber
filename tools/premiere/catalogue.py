@@ -218,6 +218,25 @@ def build(live_menu: Path | None) -> dict:
             row(f"menu:{it['path']}")["menu_bar"].append(entry)
     for name, binds in user.items():
         row(name)["keys"] = binds
+    # A joined live item whose shortcut text disagrees with that command's .kys keys was joined to
+    # the wrong command (labels renamed in prefs, items added at runtime): give it its own row.
+    def keyset(text: str) -> frozenset:
+        return frozenset(text.split("+"))
+    owners: dict[frozenset, set[str]] = {}
+    for n, r in commands.items():
+        for k in r["keys"]:
+            if k["keys"]:
+                owners.setdefault(keyset(k["keys"]), set()).add(n)
+    for name in [n for n in commands if not n.startswith("menu:")]:
+        r, bound = commands[name], {keyset(k["keys"]) for k in commands[name]["keys"] if k["keys"]}
+        for e in list(r["menu_bar"]):
+            live_owner = owners.get(keyset(e["live_keys"]), set()) if e.get("live_keys") else set()
+            if e.get("live_keys") and ((bound and keyset(e["live_keys"]) not in bound)
+                                       or (not bound and live_owner - {name})):
+                r["menu_bar"].remove(e)
+                row(f"menu:{e['path']}")["menu_bar"].append({**e, "surface": "live", "join": "shortcut-mismatch",
+                                                             "eve_command": name})
+                r["display"] = r["menu_bar"][0]["path"].rsplit(" > ", 1)[-1] if r["menu_bar"] else None
     for name, binds in factory.items():
         row(name)["factory_keys"] = [b for b in binds if b["keys"]]
 
@@ -246,6 +265,10 @@ def build(live_menu: Path | None) -> dict:
             "menu_bar_not_in_user_kys": len(sets["menu_bar"] - sets["user_kys"]),
             "live_menu_items": len(live),
             "live_menu_joined": len(live) - len(sets["live_only_menu"]),
+            "live_keys_agree": sum(1 for n, r in commands.items() if not n.startswith("menu:")
+                                   for e in r["menu_bar"] if e.get("live_keys") and r["keys"]),
+            "live_keys_mismatch_demoted": sum(1 for r in commands.values() for e in r["menu_bar"]
+                                              if e.get("join") == "shortcut-mismatch"),
             "menu_bar_leaves": len(bar_paths),
             "dialogs": len(dialogs),
         },

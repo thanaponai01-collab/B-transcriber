@@ -38,10 +38,10 @@ Preconditions:
 
 ## Gotchas
 
-- `cmd.sequence.close.gaps`: returned and changed nothing in the runs FACTS records; blocked by CutDeck guard keys.BLOCKED; FACTS lines 411.
-- `cmd.sequence.extract`: FACTS lines 103, 452.
-- `cmd.sequence.lift`: FACTS lines 103, 451.
-- `cmd.sequence.matchframe`: FACTS lines 433.
-- `cmd.sequence.razorateditline`: FACTS lines 103, 429.
-- `cmd.sequence.razorateditline.all`: FACTS lines 104, 365, 367, 453.
-- `menu:Sequence > Captions > Add Caption at Playhead`: returned and changed nothing in the runs FACTS records; FACTS lines 432, 565.
+- `cmd.sequence.close.gaps`: returned and changed nothing in the runs FACTS records; blocked by CutDeck guard keys.BLOCKED; FACTS: CATCH: Menu `Sequence > Close Gap`, playhead in a gap on V2+A1.
+- `cmd.sequence.extract`: FACTS: MENTION: Control Surface command catalog (native C++ plugin, 26.5.2); WORKS, MATCH: Extract: same range, menu Sequence > Extract vs `edit_clips` trims + B, C `move` −2 s.
+- `cmd.sequence.lift`: FACTS: MENTION: Control Surface command catalog (native C++ plugin, 26.5.2); WORKS, MATCH: Lift: In/Out 3-5 s, menu Sequence > Lift vs `edit_clips` A `trim_out` 3 s + B `trim_in` 2 .
+- `cmd.sequence.matchframe`: FACTS: WORKS: `Sequence > Match Frame` (V2 clip selected, playhead 19.0).
+- `cmd.sequence.razorateditline`: FACTS: MENTION: Control Surface command catalog (native C++ plugin, 26.5.2); WORKS: Key `cmd.tlnav.toggle.all.target.video` (Ctrl+0) then `Sequence > Add Edit` at 20.0.
+- `cmd.sequence.razorateditline.all`: FACTS: WORKS (one live run): Native Add Edit to All Tracks via Control Surface `ExecuteCommand("global", "cmd.sequence.; MENTION: Premiere's menu bar is a real Win32 menu; MENTION: Menu: timeline commands follow panel focus; CATCH: not a razor: Razor: menu Sequence > Add Edit to All Tracks at 10.0 vs `place_media` of the same file at.
+- `menu:Sequence > Captions > Add Caption at Playhead`: returned and changed nothing in the runs FACTS records; FACTS: NO-OP: `Sequence > Captions > Add Caption at Playhead` on a sequence with no caption track; MENTION: Premiere UI route: typing into a text layer in the Program Monitor.

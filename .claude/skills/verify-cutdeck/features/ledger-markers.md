@@ -23,5 +23,5 @@ Preconditions:
 
 ## Gotchas
 
-- `cmd.marker.setsequenceinoutmarkeraroundtargetclip`: FACTS lines 430.
-- `cmd.set.rangedmarker.inandout`: FACTS lines 431.
+- `cmd.marker.setsequenceinoutmarkeraroundtargetclip`: FACTS: WORKS: `Markers > Mark Clip` (menu) at 19.0.
+- `cmd.set.rangedmarker.inandout`: FACTS: WORKS: `set_in_out` then `Markers > Add Range Marker to In and Out`.

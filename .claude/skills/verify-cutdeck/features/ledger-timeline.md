@@ -23,5 +23,5 @@ Preconditions:
 
 ## Gotchas
 
-- `cmd.timeline.slide.right.one`: FACTS lines 418, 450.
-- `cmd.timeline.slip.right.one`: FACTS lines 417, 449.
+- `cmd.timeline.slide.right.one`: FACTS: WORKS: Keys `cmd.timeline.slide.right.one` / `.left.one` (Alt+. / Alt+,), V+A clip selected; WORKS, MATCH: Slide: key `cmd.timeline.slide.right.one` (B selected) vs `edit_clips` C `trim_in` +1 fram.
+- `cmd.timeline.slip.right.one`: FACTS: WORKS: Keys `cmd.timeline.slip.right.one` / `.left.one` (Ctrl+Alt+→/←; `.several` with Shift), V+; WORKS, MATCH: Slip: key `cmd.timeline.slip.right.one` (B selected) vs `edit_clips` B `trim_out` −1 frame.

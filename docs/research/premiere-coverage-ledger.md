@@ -9,10 +9,10 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | LIVE-MODELLED | 0 |
 | LIVE | 30 |
 | DID-NOTHING | 3 |
-| REFUSED-by-rule | 82 |
-| GAP | 665 |
-| lead-only | 1001 |
-| total | 1781 |
+| REFUSED-by-rule | 97 |
+| GAP | 666 |
+| lead-only | 991 |
+| total | 1787 |
 
 ## Most used, not yet modelled
 
@@ -43,8 +43,8 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | `cmd.edit.label.12` | Tan | GAP | 0 | 0 | Ctrl+Shift+9 |
 | `cmd.edit.label.2` | Caribbean | GAP | 0 | 0 | Ctrl+Shift+2 |
 | `cmd.edit.label.4` | Cerulean | GAP | 0 | 0 | Ctrl+Shift+3 |
-| `cmd.edit.label.8` | Purple | GAP | 0 | 0 | Ctrl+Shift+4 |
-| `cmd.edit.label.9` | Blue | GAP | 0 | 0 | Ctrl+Shift+6 |
+| `cmd.edit.label.8` |  | GAP | 0 | 0 | Ctrl+Shift+4 |
+| `cmd.edit.label.9` |  | GAP | 0 | 0 | Ctrl+Shift+6 |
 | `cmd.edit.rippledelete` | Ripple Delete | LIVE | 0 | 0 | Ctrl+Alt+F |
 | `cmd.edit.selectall` | Select All | LIVE | 0 | 1 |  |
 | `cmd.file.batchcapture` |  | GAP | 0 | 0 | code 0xc |
@@ -53,13 +53,13 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 
 | Command | Calls |
 | --- | --- |
-| `hks_status` | 3852 |
-| `list_project` | 3673 |
+| `hks_status` | 3853 |
+| `list_project` | 3676 |
 | `set_param` | 762 |
 | `export_frame` | 498 |
 | `read_timeline` | 232 |
-| `read_sequence` | 81 |
-| `save_project` | 38 |
+| `read_sequence` | 83 |
+| `save_project` | 39 |
 | `open_sequence` | 37 |
 | `menu_command` | 31 |
 | `edit_clips` | 30 |
@@ -67,7 +67,7 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | `timeline_transcript` | 28 |
 | `remove_piece` | 19 |
 | `set_playhead` | 15 |
-| `inspect_selection` | 14 |
+| `inspect_selection` | 15 |
 | `cut_copy` | 13 |
 | `add_transition` | 13 |
 | `export_sequence` | 8 |

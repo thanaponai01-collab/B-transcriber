@@ -59,7 +59,7 @@ def render_family(family: str, rows: list[tuple[str, dict]]) -> str:
         if r["guards"]:
             notes.append(f"blocked by CutDeck guard {', '.join(r['guards'])}")
         if r["facts"]:
-            notes.append("FACTS lines " + ", ".join(map(str, r["facts"])))
+            notes.append("FACTS: " + "; ".join(r["facts"][:4]))
         out.append(f"- `{name}`: {'; '.join(notes) or 'preconditions not measured yet'}.")
     return "\n".join(out) + "\n"
 

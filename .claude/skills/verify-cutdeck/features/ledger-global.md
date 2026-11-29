@@ -35,9 +35,9 @@ Preconditions:
 
 ## Gotchas
 
-- `cmd.sequence.increaseclipvolume`: FACTS lines 421.
-- `cmd.sequence.rippletrimnextedittoplayhead`: FACTS lines 447.
-- `cmd.sequence.toggletrimtype`: FACTS lines 419.
-- `cmd.sequence.trimforward`: FACTS lines 410, 448.
-- `cmd.tlnav.next.edit.any.track`: FACTS lines 422.
-- `cmd.tlnav.toggle.all.target.video`: FACTS lines 429.
+- `cmd.sequence.increaseclipvolume`: FACTS: WORKS: Keys `cmd.sequence.increaseclipvolume` (]) / decrease ([), A clip selected.
+- `cmd.sequence.rippletrimnextedittoplayhead`: FACTS: WORKS, MATCH: Ripple trim: key `cmd.sequence.rippletrimnextedittoplayhead` (W) at 3.0 vs `edit_clips` A .
+- `cmd.sequence.toggletrimtype`: FACTS: WORKS: `Sequence > Trim Edit` + `cmd.sequence.toggletrimtype` (Ctrl+Shift+T) + trimforward ×3.
+- `cmd.sequence.trimforward`: FACTS: WORKS: Menu `Sequence > Trim Edit` + key `cmd.sequence.trimforward` (Ctrl+Right) ×5, playhead on ; WORKS, MATCH: Roll: menu Sequence > Trim Edit + key `cmd.sequence.trimforward` ×1 at 4.0 vs `edit_clips`.
+- `cmd.tlnav.next.edit.any.track`: FACTS: WORKS: Keys `cmd.tlnav.next.edit.any.track` / `prev` (Shift+↓/↑).
+- `cmd.tlnav.toggle.all.target.video`: FACTS: WORKS: Key `cmd.tlnav.toggle.all.target.video` (Ctrl+0) then `Sequence > Add Edit` at 20.0.

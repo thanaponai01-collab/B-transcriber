@@ -35,9 +35,9 @@ Preconditions:
 
 ## Gotchas
 
-- `cmd.clip.linkaudioandvideo`: FACTS lines 371.
-- `cmd.clip.nestify`: FACTS lines 560.
-- `cmd.clip.overlay`: FACTS lines 434.
-- `cmd.clip.scaletoframesize`: returned and changed nothing in the runs FACTS records; FACTS lines 424.
-- `cmd.clip.speed`: FACTS lines 560.
-- `cmd.clip.videooptions.addframehold`: FACTS lines 407.
+- `cmd.clip.linkaudioandvideo`: FACTS: WORKS: Menu: Clip > Link / Unlink.
+- `cmd.clip.nestify`: FACTS: WORKS: Premiere UI route: Clip > Speed/Duration... and Clip > Nest... dialogs.
+- `cmd.clip.overlay`: FACTS: WORKS: Three-point overwrite: key `cmd.clip.overlay` (.) with the timeline focused, playhead 5.0,.
+- `cmd.clip.scaletoframesize`: returned and changed nothing in the runs FACTS records; FACTS: NO-OP here: `Clip > Video Options > Scale to Frame Size` / `Fill frame` / `Fit to frame` on a 1280×720.
+- `cmd.clip.speed`: FACTS: WORKS: Premiere UI route: Clip > Speed/Duration... and Clip > Nest... dialogs.
+- `cmd.clip.videooptions.addframehold`: FACTS: WORKS: Menu `Clip > Video Options > Add Frame Hold` (Ctrl+Alt+H), clip selected, playhead inside.

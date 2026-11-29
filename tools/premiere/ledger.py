@@ -42,7 +42,10 @@ STATUSES = ("LIVE-MODELLED", "LIVE", "DID-NOTHING", "REFUSED-by-rule", "GAP", "l
 # The user's rules: never run for an agent, whatever the route (CLAUDE.md rule 2; user 2026-11-26,
 # 2026-11-29): the AI Assistant, the MCP server, anything that spends Adobe credits; quit, close,
 # open, import, export and save-as dialogs on projects.
-AI_RULE = re.compile(r"assistant|agents|mcp|genai|generative|credit|firefly|hslscript", re.I)
+# Credit features named by Premiere's own files: EnhanceAudioCreditDialog.adam.eve (Enhance
+# Speech/Audio), Generative Extend and Variations, the caption-translation dialogs.
+AI_RULE = re.compile(r"assistant|agents|mcp|genai|generative|genextend|genvariations|enhancespeech|"
+                     r"enhanceaudio|translat|credit|firefly|hslscript", re.I)
 USER_RULE_NAME = re.compile(r"\.export|export\.|exportcube|exportlook|\.exit$|\.quit|file\.close|closeall|"
                             r"openproject|file\.open|openproduction|saveas|savecopy|saveastemplate|revert|"
                             r"file\.import|importfrom", re.I)
@@ -122,7 +125,9 @@ def refresh_usage(log: Path) -> dict:
     paths = {e["path"].lower(): name for name, r in cat.items() for e in r["menu_bar"]}
     internal, cutdeck = usage(log, paths)
     frozen = {"log_lines": sum(1 for _ in log.open(encoding="utf-8")) if log.exists() else 0,
-              "internal": dict(internal.most_common()), "cutdeck": dict(cutdeck.most_common())}
+              "internal": dict(internal.most_common()), "cutdeck": dict(cutdeck.most_common()),
+              "notes": dict(workflow_mentions({e["path"]: name for name, r in cat.items()
+                                               for e in r["menu_bar"]}).most_common())}
     USAGE.write_text(json.dumps(frozen, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return frozen
 
@@ -142,12 +147,12 @@ def build() -> dict:
         names = set(NAME.findall(fr["text"])) | {display_paths[p] for p in menu_refs(fr["text"], ordered_paths)}
         for n in names:
             if n in commands:
-                facts[n].append({"line": fr["line"], "status": fr["status"] if n in subject else "MENTION",
+                facts[n].append({"subject": fr["subject"][:90], "status": fr["status"] if n in subject else "MENTION",
                                  "did_nothing": n in subject and bool(NOTHING.search(fr["text"]))})
 
     frozen = json.loads(USAGE.read_text(encoding="utf-8"))
     calls = frozen["internal"]
-    mentions = workflow_mentions(display_paths)
+    mentions = frozen["notes"]
     rows = {}
     for name, r in commands.items():
         paths = [e["path"] for e in r["menu_bar"]] + [e["path"] for e in r["other_menus"]]
@@ -188,7 +193,7 @@ def build() -> dict:
             "guards": guards,
             "in_exe": r["in_exe"], "rebound": sorted({k["keys"] for k in pressable} -
                                                      {k["keys"] for k in r["factory_keys"]}),
-            "facts": [f["line"] for f in rows_facts],
+            "facts": [f"{f['status']}: {f['subject']}" for f in rows_facts],
             "usage": {"calls": calls.get(name, 0), "notes": mentions.get(name, 0)},
             "model": model,
             "proof": prior.get("proof") or {"tier": None, "at": None, "premiere": None},

@@ -9,18 +9,18 @@
   "LIVE-MODELLED": 0,
   "LIVE": 30,
   "DID-NOTHING": 3,
-  "REFUSED-by-rule": 82,
-  "GAP": 665,
-  "lead-only": 1001
+  "REFUSED-by-rule": 97,
+  "GAP": 666,
+  "lead-only": 991
  },
  "cutdeck_calls": {
-  "hks_status": 3852,
-  "list_project": 3673,
+  "hks_status": 3853,
+  "list_project": 3676,
   "set_param": 762,
   "export_frame": 498,
   "read_timeline": 232,
-  "read_sequence": 81,
-  "save_project": 38,
+  "read_sequence": 83,
+  "save_project": 39,
   "open_sequence": 37,
   "menu_command": 31,
   "edit_clips": 30,
@@ -28,7 +28,7 @@
   "timeline_transcript": 28,
   "remove_piece": 19,
   "set_playhead": 15,
-  "inspect_selection": 14,
+  "inspect_selection": 15,
   "cut_copy": 13,
   "add_transition": 13,
   "export_sequence": 8,
@@ -41,9 +41,10 @@
   "make_subsequence": 4,
   "clean_speech": 4,
   "list_menu": 3,
+  "reload_panel": 3,
   "paste_pieces": 2,
   "set_in_out": 2,
-  "reload_panel": 2,
+  "remove_sequences": 2,
   "key_command": 1,
   "list_key_commands": 1,
   "import_files": 1,
@@ -1844,7 +1845,7 @@
   "cmd.clip.audiooptions.enhancespeech": {
    "display": null,
    "family": "global",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [],
    "in_exe": false,
@@ -2564,7 +2565,7 @@
   "cmd.clip.enableenhanceaudio": {
    "display": "Enable Enhance Audio",
    "family": "clip",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -2604,7 +2605,7 @@
   "cmd.clip.enableenhancespeech": {
    "display": "Enable Enhance Speech",
    "family": "clip",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -2644,7 +2645,7 @@
   "cmd.clip.enhanceaudiosplitintoclips": {
    "display": "Split into Clips...",
    "family": "clip",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -2925,7 +2926,7 @@
   "cmd.clip.genextend.providefeedback.badresult": {
    "display": null,
    "family": "global",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [],
    "in_exe": false,
@@ -2951,7 +2952,7 @@
   "cmd.clip.genextend.providefeedback.goodresult": {
    "display": null,
    "family": "global",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [],
    "in_exe": false,
@@ -2977,7 +2978,7 @@
   "cmd.clip.genextend.providefeedback.reportresult": {
    "display": null,
    "family": "global",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [],
    "in_exe": false,
@@ -3003,7 +3004,7 @@
   "cmd.clip.genextend.regeneratebeginning": {
    "display": null,
    "family": "global",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [],
    "in_exe": false,
@@ -3029,7 +3030,7 @@
   "cmd.clip.genextend.regenerateend": {
    "display": null,
    "family": "global",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [],
    "in_exe": false,
@@ -3055,7 +3056,7 @@
   "cmd.clip.genvariations.copyvariabletoothertrackitems": {
    "display": null,
    "family": "other",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {
     "context_menu": [
      "HandlerTimeline_VariableLayerMenu: Sync Track Items",
@@ -3086,7 +3087,7 @@
   "cmd.clip.genvariations.enabled": {
    "display": null,
    "family": "other",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {
     "context_menu": [
      "HandlerTimeline_VariableLayerMenu: Enabled",
@@ -3288,7 +3289,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    425
+    "UNPROVEN: Key `cmd.clip.group` / `ungroup` (Ctrl+G / Ctrl+Shift+G)"
    ],
    "usage": {
     "calls": 0,
@@ -3838,7 +3839,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    371
+    "WORKS: Menu: Clip > Link / Unlink"
    ],
    "usage": {
     "calls": 0,
@@ -4069,7 +4070,7 @@
     "Ctrl+Alt+2"
    ],
    "facts": [
-    560
+    "WORKS: Premiere UI route: Clip > Speed/Duration... and Clip > Nest... dialogs"
    ],
    "usage": {
     "calls": 0,
@@ -4194,7 +4195,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    434
+    "WORKS: Three-point overwrite: key `cmd.clip.overlay` (.) with the timeline focused, playhead 5.0,"
    ],
    "usage": {
     "calls": 0,
@@ -4599,7 +4600,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    424
+    "NO-OP here: `Clip > Video Options > Scale to Frame Size` / `Fill frame` / `Fit to frame` on a 1280×720"
    ],
    "usage": {
     "calls": 0,
@@ -4762,7 +4763,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    560
+    "WORKS: Premiere UI route: Clip > Speed/Duration... and Clip > Nest... dialogs"
    ],
    "usage": {
     "calls": 0,
@@ -4982,7 +4983,7 @@
     "Ctrl+Alt+H"
    ],
    "facts": [
-    407
+    "WORKS: Menu `Clip > Video Options > Add Frame Hold` (Ctrl+Alt+H), clip selected, playhead inside"
    ],
    "usage": {
     "calls": 0,
@@ -5104,7 +5105,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    408
+    "CATCH: Menu `Clip > Video Options > Insert Frame Hold Segment`"
    ],
    "usage": {
     "calls": 0,
@@ -7087,7 +7088,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    434
+    "MENTION: Three-point overwrite: key `cmd.clip.overlay` (.) with the timeline focused, playhead 5.0,"
    ],
    "usage": {
     "calls": 0,
@@ -7596,7 +7597,7 @@
     "Ctrl+Alt+X"
    ],
    "facts": [
-    427
+    "CATCH: `Edit > Clear` with only the video half selected (`select_clips`)"
    ],
    "usage": {
     "calls": 0,
@@ -7734,12 +7735,12 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    48,
-    235,
-    236,
-    397,
-    426,
-    564
+    "WORKS: `paste_from` (helper): Make Subsequence of a range → `select_clips` + Edit > Copy → `set_p",
+    "WORKS: Edit > Copy in one sequence, Edit > Paste in another (menu route)",
+    "WORKS: Edit > Copy in an imported donor sequence, Edit > Paste in another, for a clip with a **ma",
+    "WORKS: Edit > Copy of a template Invert adjustment-layer pair, Edit > Paste past the end, `build_",
+    "WORKS: `Edit > Copy` then `Edit > Paste Insert` with the playhead at 5.0 (V2+A1 clip selected)",
+    "WORKS: Premiere UI route: Edit > Copy then Edit > Paste Attributes..."
    ],
    "usage": {
     "calls": 3,
@@ -7898,8 +7899,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    310,
-    369
+    "MENTION: 50 fps sequence, cue end not on the 30 fps grid",
+    "MENTION: ↳ when the focus lands"
    ],
    "usage": {
     "calls": 0,
@@ -8650,16 +8651,10 @@
    }
   },
   "cmd.edit.label.13": {
-   "display": "Green",
-   "family": "edit",
-   "status": "LIVE",
+   "display": null,
+   "family": "global",
+   "status": "lead-only",
    "routes": {
-    "menu": [
-     {
-      "path": "Edit > Label > Green",
-      "id": 13132
-     }
-    ],
     "context_menu": [
      "HandlerProject_Bin_Menu: Label > Green",
      "HandlerProject_Clip_Menu: Label > Green",
@@ -8684,10 +8679,7 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [
-    172,
-    423
-   ],
+   "facts": [],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -8753,16 +8745,10 @@
    }
   },
   "cmd.edit.label.15": {
-   "display": "Yellow",
-   "family": "edit",
-   "status": "GAP",
+   "display": null,
+   "family": "global",
+   "status": "lead-only",
    "routes": {
-    "menu": [
-     {
-      "path": "Edit > Label > Yellow",
-      "id": 13134
-     }
-    ],
     "context_menu": [
      "HandlerProject_Bin_Menu: Label > Yellow",
      "HandlerProject_Clip_Menu: Label > Yellow",
@@ -9106,16 +9092,10 @@
    }
   },
   "cmd.edit.label.8": {
-   "display": "Purple",
-   "family": "edit",
+   "display": null,
+   "family": "global",
    "status": "GAP",
    "routes": {
-    "menu": [
-     {
-      "path": "Edit > Label > Purple",
-      "id": 13126
-     }
-    ],
     "keys": [
      {
       "mode": "Edit",
@@ -9168,16 +9148,10 @@
    }
   },
   "cmd.edit.label.9": {
-   "display": "Blue",
-   "family": "edit",
+   "display": null,
+   "family": "global",
    "status": "GAP",
    "routes": {
-    "menu": [
-     {
-      "path": "Edit > Label > Blue",
-      "id": 13128
-     }
-    ],
     "keys": [
      {
       "mode": "Edit",
@@ -9372,11 +9346,11 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    48,
-    235,
-    236,
-    397,
-    404
+    "WORKS: `paste_from` (helper): Make Subsequence of a range → `select_clips` + Edit > Copy → `set_p",
+    "WORKS: Edit > Copy in one sequence, Edit > Paste in another (menu route)",
+    "WORKS: Edit > Copy in an imported donor sequence, Edit > Paste in another, for a clip with a **ma",
+    "WORKS: Edit > Copy of a template Invert adjustment-layer pair, Edit > Paste past the end, `build_",
+    "CATCH: Edit > Paste at a parking spot that is not past the sequence end"
    ],
    "usage": {
     "calls": 3,
@@ -9432,7 +9406,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    564
+    "WORKS: Premiere UI route: Edit > Copy then Edit > Paste Attributes..."
    ],
    "usage": {
     "calls": 0,
@@ -9477,7 +9451,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    426
+    "WORKS: `Edit > Copy` then `Edit > Paste Insert` with the playhead at 5.0 (V2+A1 clip selected)"
    ],
    "usage": {
     "calls": 0,
@@ -10507,7 +10481,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    313
+    "MENTION: Edit > Select All + Upgrade Caption to Graphic to clear captions"
    ],
    "usage": {
     "calls": 0,
@@ -10676,8 +10650,8 @@
     "Ctrl+Alt+F"
    ],
    "facts": [
-    445,
-    446
+    "WORKS, MATCH: Ripple delete: key `cmd.edit.rippledelete` (Shift+Delete) vs `edit_clips` remove `ripple: ",
+    "CATCH: Ripple delete: menu Edit > Ripple Delete, B selected"
    ],
    "usage": {
     "calls": 0,
@@ -10736,9 +10710,9 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    302,
-    310,
-    313
+    "WORKS: Edit > Select All, then Graphics and Titles > Upgrade Caption to Graphic (menu)",
+    "MENTION: 50 fps sequence, cue end not on the 30 fps grid",
+    "CATCH: Edit > Select All + Upgrade Caption to Graphic to clear captions"
    ],
    "usage": {
     "calls": 0,
@@ -10855,20 +10829,20 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    47,
-    139,
-    212,
-    234,
-    313,
-    365,
-    366,
-    376,
-    389,
-    553,
-    557,
-    560,
-    564,
-    565
+    "MENTION: `Sequence.createSetInPointAction` / `createSetOutPointAction` + `Sequence.createSubsequenc",
+    "MENTION: ExtendScript Source Text on a Premiere Graphic (`cep/textprobe`, removed 2026-11-21, in gi",
+    "MENTION: Reset of a text layer's Anchor Point (`createSetValueAction` on Text [8], value [0,0])",
+    "MENTION: `set_transform_field position-y` on a text Graphic (Motion Position 0.102, scale 200)",
+    "MENTION: Edit > Select All + Upgrade Caption to Graphic to clear captions",
+    "MENTION: Premiere's menu bar is a real Win32 menu",
+    "WORKS: Menu: Edit > Undo / Redo",
+    "MENTION: Menu, keys and window capture from the CutDeck **helper** process (hidden, started by Star",
+    "WORKS: ↳ Edit > Undo (`menu_command`) right after the import",
+    "MENTION: Graphics and Titles menu on a selected Graphic (`premiere_menu_command`, focus timeline)",
+    "MENTION: Text style (`.prtextstyle`) dragged onto a Graphic clip in the timeline",
+    "MENTION: Premiere UI route: Clip > Speed/Duration... and Clip > Nest... dialogs",
+    "MENTION: Premiere UI route: Edit > Copy then Edit > Paste Attributes...",
+    "MENTION: Premiere UI route: typing into a text layer in the Program Monitor"
    ],
    "usage": {
     "calls": 16,
@@ -13077,7 +13051,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    124
+    "REFUSED (by design): `File > Close` through `menu_command`"
    ],
    "usage": {
     "calls": 0,
@@ -15316,7 +15290,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    349
+    "MENTION: `reload_panel` after many hours and hundreds of calls"
    ],
    "usage": {
     "calls": 0,
@@ -16283,7 +16257,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    565
+    "MENTION: Premiere UI route: typing into a text layer in the Program Monitor"
    ],
    "usage": {
     "calls": 0,
@@ -20753,7 +20727,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    430
+    "WORKS: `Markers > Mark Clip` (menu) at 19.0"
    ],
    "usage": {
     "calls": 0,
@@ -34775,7 +34749,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    412
+    "UNPROVEN: Menu `Sequence > Apply Audio Transition`, playhead on an A1 edit"
    ],
    "usage": {
     "calls": 0,
@@ -34952,7 +34926,7 @@
   "cmd.sequence.caption.translatecaptions": {
    "display": null,
    "family": "global",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {
     "context_menu": [
      "HandlerTimeline_Caption_Track_Header_Menu: Translate captions..."
@@ -35030,7 +35004,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    411
+    "CATCH: Menu `Sequence > Close Gap`, playhead in a gap on V2+A1"
    ],
    "usage": {
     "calls": 0,
@@ -35924,7 +35898,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    420
+    "CATCH: Key `cmd.sequence.extendselectededittoplayhead` (E) after Trim Edit"
    ],
    "usage": {
     "calls": 0,
@@ -35971,8 +35945,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    103,
-    452
+    "MENTION: Control Surface command catalog (native C++ plugin, 26.5.2)",
+    "WORKS, MATCH: Extract: same range, menu Sequence > Extract vs `edit_clips` trims + B, C `move` −2 s"
    ],
    "usage": {
     "calls": 0,
@@ -36192,7 +36166,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    421
+    "WORKS: Keys `cmd.sequence.increaseclipvolume` (]) / decrease ([), A clip selected"
    ],
    "usage": {
     "calls": 0,
@@ -36329,8 +36303,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    103,
-    451
+    "MENTION: Control Surface command catalog (native C++ plugin, 26.5.2)",
+    "WORKS, MATCH: Lift: In/Out 3-5 s, menu Sequence > Lift vs `edit_clips` A `trim_out` 3 s + B `trim_in` 2 "
    ],
    "usage": {
     "calls": 0,
@@ -36368,7 +36342,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    427
+    "MENTION: `Edit > Clear` with only the video half selected (`select_clips`)"
    ],
    "usage": {
     "calls": 0,
@@ -36488,7 +36462,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    433
+    "WORKS: `Sequence > Match Frame` (V2 clip selected, playhead 19.0)"
    ],
    "usage": {
     "calls": 0,
@@ -36853,8 +36827,8 @@
     "Ctrl+Alt+D"
    ],
    "facts": [
-    103,
-    429
+    "MENTION: Control Surface command catalog (native C++ plugin, 26.5.2)",
+    "WORKS: Key `cmd.tlnav.toggle.all.target.video` (Ctrl+0) then `Sequence > Add Edit` at 20.0"
    ],
    "usage": {
     "calls": 0,
@@ -36906,10 +36880,10 @@
     "Ctrl+Alt+Z"
    ],
    "facts": [
-    104,
-    365,
-    367,
-    453
+    "WORKS (one live run): Native Add Edit to All Tracks via Control Surface `ExecuteCommand(\"global\", \"cmd.sequence.",
+    "MENTION: Premiere's menu bar is a real Win32 menu",
+    "MENTION: Menu: timeline commands follow panel focus",
+    "CATCH: not a razor: Razor: menu Sequence > Add Edit to All Tracks at 10.0 vs `place_media` of the same file at"
    ],
    "usage": {
     "calls": 0,
@@ -37045,7 +37019,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    447
+    "WORKS, MATCH: Ripple trim: key `cmd.sequence.rippletrimnextedittoplayhead` (W) at 3.0 vs `edit_clips` A "
    ],
    "usage": {
     "calls": 0,
@@ -37512,7 +37486,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    419
+    "WORKS: `Sequence > Trim Edit` + `cmd.sequence.toggletrimtype` (Ctrl+Shift+T) + trimforward ×3"
    ],
    "usage": {
     "calls": 0,
@@ -37702,8 +37676,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    410,
-    448
+    "WORKS: Menu `Sequence > Trim Edit` + key `cmd.sequence.trimforward` (Ctrl+Right) ×5, playhead on ",
+    "WORKS, MATCH: Roll: menu Sequence > Trim Edit + key `cmd.sequence.trimforward` ×1 at 4.0 vs `edit_clips`"
    ],
    "usage": {
     "calls": 0,
@@ -38109,7 +38083,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    431
+    "WORKS: `set_in_out` then `Markers > Add Range Marker to In and Out`"
    ],
    "usage": {
     "calls": 0,
@@ -39206,7 +39180,7 @@
   "cmd.text.translate.captions": {
    "display": null,
    "family": "com-adobe-dva-text",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [],
    "in_exe": false,
@@ -42793,8 +42767,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    418,
-    450
+    "WORKS: Keys `cmd.timeline.slide.right.one` / `.left.one` (Alt+. / Alt+,), V+A clip selected",
+    "WORKS, MATCH: Slide: key `cmd.timeline.slide.right.one` (B selected) vs `edit_clips` C `trim_in` +1 fram"
    ],
    "usage": {
     "calls": 0,
@@ -42932,8 +42906,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    417,
-    449
+    "WORKS: Keys `cmd.timeline.slip.right.one` / `.left.one` (Ctrl+Alt+→/←; `.several` with Shift), V+",
+    "WORKS, MATCH: Slip: key `cmd.timeline.slip.right.one` (B selected) vs `edit_clips` B `trim_out` −1 frame"
    ],
    "usage": {
     "calls": 0,
@@ -43301,7 +43275,7 @@
     "Ctrl+Alt+T"
    ],
    "facts": [
-    428
+    "CATCH: Key `cmd.timeline.togglelockvideotracks` (Ctrl+Alt+T)"
    ],
    "usage": {
     "calls": 0,
@@ -45878,7 +45852,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    422
+    "WORKS: Keys `cmd.tlnav.next.edit.any.track` / `prev` (Shift+↓/↑)"
    ],
    "usage": {
     "calls": 0,
@@ -46537,7 +46511,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    429
+    "WORKS: Key `cmd.tlnav.toggle.all.target.video` (Ctrl+0) then `Sequence > Add Edit` at 20.0"
    ],
    "usage": {
     "calls": 0,
@@ -47483,7 +47457,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    565
+    "MENTION: Premiere UI route: typing into a text layer in the Program Monitor"
    ],
    "usage": {
     "calls": 0,
@@ -48152,7 +48126,7 @@
   "cmd.tools.22genextend": {
    "display": null,
    "family": "global",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [],
    "in_exe": false,
@@ -48256,7 +48230,7 @@
   "cmd.tools.24genextend": {
    "display": null,
    "family": "global",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [],
    "in_exe": true,
@@ -49455,7 +49429,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    376
+    "MENTION: Menu, keys and window capture from the CutDeck **helper** process (hidden, started by Star"
    ],
    "usage": {
     "calls": 1,
@@ -51678,16 +51652,10 @@
    }
   },
   "cmd.zoom.in": {
-   "display": "Zoom In",
-   "family": "sequence",
+   "display": null,
+   "family": "global",
    "status": "GAP",
    "routes": {
-    "menu": [
-     {
-      "path": "Sequence > Zoom In",
-      "id": 12076
-     }
-    ],
     "keys": [
      {
       "mode": "Edit",
@@ -51728,16 +51696,10 @@
    }
   },
   "cmd.zoom.out": {
-   "display": "Zoom Out",
-   "family": "sequence",
+   "display": null,
+   "family": "global",
    "status": "GAP",
    "routes": {
-    "menu": [
-     {
-      "path": "Sequence > Zoom Out",
-      "id": 12077
-     }
-    ],
     "keys": [
      {
       "mode": "Edit",
@@ -52945,6 +52907,39 @@
     "premiere": null
    }
   },
+  "menu:Edit > Label > Blue": {
+   "display": null,
+   "family": "edit",
+   "status": "GAP",
+   "routes": {
+    "menu": [
+     {
+      "path": "Edit > Label > Blue",
+      "id": 13128
+     }
+    ]
+   },
+   "guards": [],
+   "in_exe": false,
+   "rebound": [],
+   "facts": [],
+   "usage": {
+    "calls": 0,
+    "notes": 0
+   },
+   "model": {
+    "preconditions": null,
+    "effect": null,
+    "undo": null,
+    "cost": null,
+    "golden": null
+   },
+   "proof": {
+    "tier": null,
+    "at": null,
+    "premiere": null
+   }
+  },
   "menu:Edit > Label > CYAN": {
    "display": null,
    "family": "edit",
@@ -53060,6 +53055,42 @@
    "in_exe": false,
    "rebound": [],
    "facts": [],
+   "usage": {
+    "calls": 0,
+    "notes": 0
+   },
+   "model": {
+    "preconditions": null,
+    "effect": null,
+    "undo": null,
+    "cost": null,
+    "golden": null
+   },
+   "proof": {
+    "tier": null,
+    "at": null,
+    "premiere": null
+   }
+  },
+  "menu:Edit > Label > Green": {
+   "display": null,
+   "family": "edit",
+   "status": "LIVE",
+   "routes": {
+    "menu": [
+     {
+      "path": "Edit > Label > Green",
+      "id": 13132
+     }
+    ]
+   },
+   "guards": [],
+   "in_exe": false,
+   "rebound": [],
+   "facts": [
+    "MENTION: `Sequence.guid` (as `list_project` `sequence_id`) vs the saved `.prproj`",
+    "WORKS: `Edit > Label > GREEN`, clip selected"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -53209,6 +53240,39 @@
     "premiere": null
    }
   },
+  "menu:Edit > Label > Purple": {
+   "display": null,
+   "family": "edit",
+   "status": "GAP",
+   "routes": {
+    "menu": [
+     {
+      "path": "Edit > Label > Purple",
+      "id": 13126
+     }
+    ]
+   },
+   "guards": [],
+   "in_exe": false,
+   "rebound": [],
+   "facts": [],
+   "usage": {
+    "calls": 0,
+    "notes": 0
+   },
+   "model": {
+    "preconditions": null,
+    "effect": null,
+    "undo": null,
+    "cost": null,
+    "golden": null
+   },
+   "proof": {
+    "tier": null,
+    "at": null,
+    "premiere": null
+   }
+  },
   "menu:Edit > Label > R": {
    "display": null,
    "family": "edit",
@@ -53251,6 +53315,39 @@
      {
       "path": "Edit > Label > RED",
       "id": 13124
+     }
+    ]
+   },
+   "guards": [],
+   "in_exe": false,
+   "rebound": [],
+   "facts": [],
+   "usage": {
+    "calls": 0,
+    "notes": 0
+   },
+   "model": {
+    "preconditions": null,
+    "effect": null,
+    "undo": null,
+    "cost": null,
+    "golden": null
+   },
+   "proof": {
+    "tier": null,
+    "at": null,
+    "premiere": null
+   }
+  },
+  "menu:Edit > Label > Yellow": {
+   "display": null,
+   "family": "edit",
+   "status": "GAP",
+   "routes": {
+    "menu": [
+     {
+      "path": "Edit > Label > Yellow",
+      "id": 13134
      }
     ]
    },
@@ -54417,8 +54514,8 @@
    "in_exe": false,
    "rebound": [],
    "facts": [
-    302,
-    310
+    "WORKS: Edit > Select All, then Graphics and Titles > Upgrade Caption to Graphic (menu)",
+    "MENTION: 50 fps sequence, cue end not on the 30 fps grid"
    ],
    "usage": {
     "calls": 0,
@@ -54622,8 +54719,8 @@
    "in_exe": false,
    "rebound": [],
    "facts": [
-    432,
-    565
+    "NO-OP: `Sequence > Captions > Add Caption at Playhead` on a sequence with no caption track",
+    "MENTION: Premiere UI route: typing into a text layer in the Program Monitor"
    ],
    "usage": {
     "calls": 0,
@@ -54948,6 +55045,72 @@
      {
       "path": "Sequence > Render In to Out",
       "id": 11603
+     }
+    ]
+   },
+   "guards": [],
+   "in_exe": false,
+   "rebound": [],
+   "facts": [],
+   "usage": {
+    "calls": 0,
+    "notes": 0
+   },
+   "model": {
+    "preconditions": null,
+    "effect": null,
+    "undo": null,
+    "cost": null,
+    "golden": null
+   },
+   "proof": {
+    "tier": null,
+    "at": null,
+    "premiere": null
+   }
+  },
+  "menu:Sequence > Zoom In": {
+   "display": null,
+   "family": "sequence",
+   "status": "GAP",
+   "routes": {
+    "menu": [
+     {
+      "path": "Sequence > Zoom In",
+      "id": 12076
+     }
+    ]
+   },
+   "guards": [],
+   "in_exe": false,
+   "rebound": [],
+   "facts": [],
+   "usage": {
+    "calls": 0,
+    "notes": 0
+   },
+   "model": {
+    "preconditions": null,
+    "effect": null,
+    "undo": null,
+    "cost": null,
+    "golden": null
+   },
+   "proof": {
+    "tier": null,
+    "at": null,
+    "premiere": null
+   }
+  },
+  "menu:Sequence > Zoom Out": {
+   "display": null,
+   "family": "sequence",
+   "status": "GAP",
+   "routes": {
+    "menu": [
+     {
+      "path": "Sequence > Zoom Out",
+      "id": 12077
      }
     ]
    },
@@ -56508,8 +56671,8 @@
    "in_exe": false,
    "rebound": [],
    "facts": [
-    349,
-    351
+    "MENTION: `reload_panel` after many hours and hundreds of calls",
+    "WORKS (open panel); UNTESTED (closed panel): Window > UXP Plugins > CutDeck posted as WM_COMMAND (`cutdeck.menu.invoke`, no panel neede"
    ],
    "usage": {
     "calls": 2,

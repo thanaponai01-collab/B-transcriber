@@ -72,6 +72,7 @@ def take(premiere, sequences: list[str], out: Path, tag: str, frame_ticks: tuple
     project = premiere("list_project", {})
     guard_fixture(project.get("path"))
     saved = premiere("save_project", {})
+    guard_fixture(saved.get("path"))  # the project actually saved, not only the one asked about
     prproj = out / f"{tag}.prproj"
     shutil.copyfile(saved["path"], prproj)
     frames = {}

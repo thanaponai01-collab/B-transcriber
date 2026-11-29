@@ -20,4 +20,4 @@ Preconditions:
 
 ## Gotchas
 
-- `menu:Graphics and Titles > Upgrade Caption to Graphic`: FACTS lines 302, 310.
+- `menu:Graphics and Titles > Upgrade Caption to Graphic`: FACTS: WORKS: Edit > Select All, then Graphics and Titles > Upgrade Caption to Graphic (menu); MENTION: 50 fps sequence, cue end not on the 30 fps grid.

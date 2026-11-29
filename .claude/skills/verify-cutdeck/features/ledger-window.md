@@ -20,4 +20,4 @@ Preconditions:
 
 ## Gotchas
 
-- `menu:Window > UXP Plugins > CutDeck`: FACTS lines 349, 351.
+- `menu:Window > UXP Plugins > CutDeck`: FACTS: MENTION: `reload_panel` after many hours and hundreds of calls; WORKS (open panel); UNTESTED (closed panel): Window > UXP Plugins > CutDeck posted as WM_COMMAND (`cutdeck.menu.invoke`, no panel neede.
