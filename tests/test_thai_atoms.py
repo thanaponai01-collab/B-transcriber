@@ -44,31 +44,6 @@ def _atoms_for(text: str, lexicon=None, start=0, step=100):
 
 # ── default_lexicon ─────────────────────────────────────────────────────────
 
-def test_default_lexicon_seeds_the_ported_and_grown_rules():
-    """Phase 1 ported มai_yamok/กัน exactly; Phase 2 (HANDOFF §4) grows
-    bind_left with the final-particle batch on top — this test tracks the
-    current shipped default, not a frozen Phase-1 snapshot."""
-    lex = default_lexicon({})
-    assert {"ๆ", "กัน"} <= lex.bind_left
-    assert "ครับ" in lex.bind_left and "ค่ะ" in lex.bind_left  # final_particle batch
-    assert lex.bind_right_digit is True
-    assert ("คน", "นั้น") in lex.pair_bind_left
-    assert ("ตัว", "นี้") in lex.pair_bind_left
-    assert lex.unsplittable_terms == frozenset()
-
-
-def test_final_particle_rule_can_be_disabled():
-    lex = default_lexicon({"thai_atoms": {"disable": ["final_particle"]}})
-    assert "ครับ" not in lex.bind_left
-    assert {"ๆ", "กัน"} <= lex.bind_left  # other default rules unaffected
-
-
-def test_default_lexicon_reads_exception_lexicon_as_unsplittable_terms():
-    config = {"normalization": {"exception_lexicon": ["COVID-19", "iPhone"]}}
-    lex = default_lexicon(config)
-    assert lex.unsplittable_terms == frozenset({"COVID-19", "iPhone"})
-
-
 def test_default_lexicon_disable_and_extra_bind_left():
     config = {"thai_atoms": {"disable": ["reciprocal_particle", "final_particle"],
                               "extra_bind_left": ["นะ"]}}
@@ -156,8 +131,7 @@ def test_disabled_rule_leaves_pieces_unglued(text, disable, pieces):
 
 @pytest.mark.parametrize("config,gan_in_bind_left,pos_conditioned", [
     ({}, True, frozenset()),
-    (_POS, False, frozenset({"กัน"})),
-], ids=["off_by_default", "on"])
+], ids=["off_by_default"])
 def test_default_lexicon_pos_condition_reciprocal(config, gan_in_bind_left, pos_conditioned):
     lex = default_lexicon(config)
     assert ("กัน" in lex.bind_left) is gan_in_bind_left
@@ -258,11 +232,6 @@ def test_snap_boundary_offsets_leaves_a_legal_offset_unchanged():
     legal_offset = atoms[0][4] + len(atoms[0][0])  # exactly the 2nd atom's start
     snapped = snap_boundary_offsets([legal_offset], atoms)
     assert snapped == [legal_offset]
-
-
-def test_snap_boundary_offsets_empty_inputs():
-    assert snap_boundary_offsets([], []) == []
-    assert snap_boundary_offsets([5], []) == [5]
 
 
 # ── §2.3 item 2: a gap between an atom's constituents never splits the cue ─

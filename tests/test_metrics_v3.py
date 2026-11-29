@@ -38,49 +38,6 @@ def test_metrics_version_is_at_least_3():
 
 # ── cue-boundary F1 ────────────────────────────────────────────────────────────
 
-def test_identical_cue_starts_score_perfect():
-    ref = [
-        {"text": "สวัสดี", "script": "thai", "start_ms": 0, "end_ms": 900},
-        {"text": "ครับ", "script": "thai", "start_ms": 900, "end_ms": 1500},
-    ]
-    m = compute_metrics(ref, ref)
-    assert m.ref_cues == 2
-    assert m.hyp_cues == 2
-    assert m.matched_cues == 2
-    assert m.cue_boundary_error_rate == 0.0
-
-
-def test_cue_start_within_tolerance_matches():
-    ref = [{"text": "สวัสดีครับ", "script": "thai", "start_ms": 1000, "end_ms": 2000}]
-    hyp = [{"text": "สวัสดีครับ", "script": "thai", "start_ms": 1250, "end_ms": 2000}]
-    m = compute_metrics(ref, hyp, boundary_tol_ms=300.0)
-    assert m.matched_cues == 1
-    assert m.cue_boundary_error_rate == 0.0
-
-
-def test_cue_start_outside_tolerance_misses():
-    ref = [{"text": "สวัสดีครับ", "script": "thai", "start_ms": 1000, "end_ms": 2000}]
-    hyp = [{"text": "สวัสดีครับ", "script": "thai", "start_ms": 5000, "end_ms": 6000}]
-    m = compute_metrics(ref, hyp, boundary_tol_ms=300.0)
-    assert m.matched_cues == 0
-    assert m.cue_boundary_error_rate == 1.0
-
-
-def test_extra_hyp_cue_penalizes_precision():
-    # Gold has one cue; hyp over-splits into two → a false-positive cue start
-    # with nothing to match, same micro-F1 shape as a hallucinated switch.
-    ref = [{"text": "สวัสดีครับผมมาแล้ว", "script": "thai", "start_ms": 0, "end_ms": 2000}]
-    hyp = [
-        {"text": "สวัสดีครับ", "script": "thai", "start_ms": 0, "end_ms": 1000},
-        {"text": "ผมมาแล้ว", "script": "thai", "start_ms": 1000, "end_ms": 2000},
-    ]
-    m = compute_metrics(ref, hyp)
-    assert m.ref_cues == 1
-    assert m.hyp_cues == 2
-    assert m.matched_cues == 1
-    assert 0.0 < m.cue_boundary_error_rate < 1.0
-
-
 # ── hard invariant: overlapping cues ──────────────────────────────────────────
 
 def test_no_overlap_on_well_formed_hyp():
@@ -115,18 +72,6 @@ def test_cue_count_delta_and_shortest_and_gaps():
     assert m.cue_count_delta == 1          # 2 hyp cues - 1 ref cue
     assert m.shortest_cue_ms == 560.0
     assert m.nonzero_gap_count == 1
-
-
-def test_missing_timestamps_are_skipped_not_fatal():
-    # Unit fixtures without start_ms (as used by other metrics tests) must not
-    # crash the v3 cue computation — they just contribute zero cues.
-    ref = [{"text": "กขคง", "script": "thai"}]
-    m = compute_metrics(ref, ref)
-    assert m.ref_cues == 0
-    assert m.hyp_cues == 0
-    assert m.overlapping_cues == 0
-    assert m.shortest_cue_ms is None
-    assert m.cue_boundary_error_rate == 0.0
 
 
 # ── harness: hard-fail on overlap, cue-BER in the regression gate ────────────

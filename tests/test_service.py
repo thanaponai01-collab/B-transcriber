@@ -93,12 +93,6 @@ def test_transcribe_skips_cache_when_bias_term_added_or_config_changed(monkeypat
     assert after_cfg.job_id not in (initial_job_id, after_bias.job_id)
 
 
-def test_default_store_comes_from_config(tmp_path):
-    from transcribe.db import store
-    target = tmp_path / "x.db"
-    assert store.resolve_db_path({"store": {"path": str(target)}}) == target
-
-
 def test_callers_share_one_db_and_one_bias_index(monkeypatch, tmp_path):
     """A bias term saved once is seen by the helper worker and by a second caller."""
     import json

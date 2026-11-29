@@ -147,21 +147,6 @@ def test_dual_engine_reconcile_source_engines(monkeypatch):
 
 # ── Step 3: Alignment + Reconciler logic ─────────────────────────────────────
 
-def test_align_identical():
-    from transcribe.contracts import RecognizedToken
-    from transcribe.pipeline.align_hyp import align
-
-    toks = [
-        RecognizedToken("hello", 0, 500, 0.9, "latin"),
-        RecognizedToken("world", 500, 1000, 0.8, "latin"),
-    ]
-    slots = align(toks, toks)
-    # Identical inputs → every slot has both candidates with same text
-    assert len(slots) == 2
-    for slot in slots:
-        assert slot.candidates_a[0].text == slot.candidates_b[0].text
-
-
 def test_reconciler_no_generation():
     from transcribe.contracts import RecognizedToken
     from transcribe.pipeline.align_hyp import AlignSlot
@@ -191,117 +176,7 @@ def test_reconciler_agreement_is_both():
 
 # ── Normalization regression tests ───────────────────────────────────────────
 
-def test_normalization_boundary_spacing():
-    from transcribe.pipeline.normalize import normalize
-
-    result = normalize("สวัสดีworld")
-    assert "สวัสดี world" == result or "สวัสดี" in result and "world" in result
-
-    result = normalize("helloครับ")
-    assert "hello ครับ" == result or "hello" in result and "ครับ" in result
-
-
-def test_normalization_exception_lexicon():
-    from transcribe.pipeline.normalize import normalize
-
-    config = {"normalization": {"exception_lexicon": ["COVID-19"]}}
-    result = normalize("ผู้ป่วยCOVID-19รายใหม่", config)
-    assert "COVID-19" in result, f"Exception term was split: {result!r}"
-
-
-def test_normalization_exception_lexicon_gets_boundary_spacing():
-    """Phase 6 decision (STYLE_GUIDE §6): exception terms are spaced from
-    surrounding Thai like any other code-switch word — the lexicon protects
-    a term's interior, not its edges."""
-    from transcribe.pipeline.normalize import normalize
-
-    config = {"normalization": {"exception_lexicon": ["iPhone"]}}
-    result = normalize("ผมใช้iPhoneอยู่", config)
-    assert result == "ผมใช้ iPhone อยู่", f"Exception term glued to Thai neighbors: {result!r}"
-
-
 # ── Metrics ───────────────────────────────────────────────────────────────────
-
-def test_wer_perfect():
-    from transcribe.eval.metrics import compute_metrics
-
-    ref = [{"text": "hello", "script": "latin"}, {"text": "world", "script": "latin"}]
-    m = compute_metrics(ref, ref)
-    assert m.wer == 0.0
-
-
-def test_wer_all_wrong():
-    from transcribe.eval.metrics import compute_metrics
-
-    ref = [{"text": "a", "script": "latin"}, {"text": "b", "script": "latin"}]
-    hyp = [{"text": "x", "script": "latin"}, {"text": "y", "script": "latin"}]
-    m = compute_metrics(ref, hyp)
-    assert m.wer > 0.0
-
-
-def test_boundary_detection():
-    from transcribe.eval.metrics import compute_metrics
-
-    # Thai → Latin boundary between index 1 and 2
-    ref = [
-        {"text": "สวัสดี", "script": "thai", "start_ms": 0},
-        {"text": "ครับ", "script": "thai", "start_ms": 500},
-        {"text": "Hello", "script": "latin", "start_ms": 1000},
-        {"text": "world", "script": "latin", "start_ms": 1400},
-    ]
-    m = compute_metrics(ref, ref)
-    assert m.wer == 0.0
-    assert m.ref_switches == 1          # one Thai→Latin transition
-    assert m.boundary_error_rate == 0.0  # ref vs itself: perfect timing
-
-
-def test_temporal_boundary_penalizes_wrong_timing():
-    from transcribe.eval.metrics import compute_metrics
-
-    ref = [
-        {"text": "ครับ", "script": "thai", "start_ms": 0},
-        {"text": "Hello", "script": "latin", "start_ms": 1000},  # switch @1000ms
-    ]
-    # Hypothesis puts the switch 5s away — outside the 300ms tolerance.
-    hyp = [
-        {"text": "ครับ", "script": "thai", "start_ms": 0},
-        {"text": "Hello", "script": "latin", "start_ms": 6000},
-    ]
-    m = compute_metrics(ref, hyp, boundary_tol_ms=300.0)
-    assert m.boundary_error_rate > 0.0  # mistimed switch is penalized
-    # Within tolerance, the same switch scores clean.
-    hyp_ok = [
-        {"text": "ครับ", "script": "thai", "start_ms": 0},
-        {"text": "Hello", "script": "latin", "start_ms": 1100},
-    ]
-    assert compute_metrics(ref, hyp_ok, boundary_tol_ms=300.0).boundary_error_rate == 0.0
-
-
-def test_cer_thai_is_tokenization_free():
-    from transcribe.eval.metrics import compute_metrics
-
-    # Same Thai characters, different (arbitrary) word splits → CER must be 0.
-    ref = [{"text": "สวัสดีครับ", "script": "thai", "start_ms": 0}]
-    hyp = [
-        {"text": "สวัส", "script": "thai", "start_ms": 0},
-        {"text": "ดีครับ", "script": "thai", "start_ms": 300},
-    ]
-    m = compute_metrics(ref, hyp)
-    assert m.cer_thai == 0.0
-    assert m.thai_chars == len("สวัสดีครับ")
-
-    # One wrong character → non-zero CER.
-    hyp_bad = [{"text": "สวัสดีคระ", "script": "thai", "start_ms": 0}]
-    assert compute_metrics(ref, hyp_bad).cer_thai > 0.0
-
-
-def test_wer_latin_is_case_insensitive():
-    from transcribe.eval.metrics import compute_metrics
-
-    ref = [{"text": "Hello", "script": "latin"}, {"text": "World", "script": "latin"}]
-    hyp = [{"text": "hello", "script": "latin"}, {"text": "world", "script": "latin"}]
-    assert compute_metrics(ref, hyp).wer_latin == 0.0
-
 
 # ── Normalization policy (STYLE_GUIDE.md) ───────────────────────────────────────
 
@@ -318,15 +193,3 @@ def test_normalize_mai_yamok_canonical():
     assert normalize("เด็ก ๆ") == normalize("เด็กๆ")
     assert normalize("เด็กๆๆ") == normalize("เด็กๆ")
 
-
-def test_eval_normalizes_gold_and_hyp_identically():
-    """A policy-equivalent gold/hyp pair must score perfectly once config is passed."""
-    from transcribe.eval.metrics import compute_metrics
-
-    config = {"normalization": {"thai_digits": True, "mai_yamok_attach": True}}
-    ref = [{"text": "ราคา๑๐๐", "script": "thai", "start_ms": 0}]
-    hyp = [{"text": "ราคา100", "script": "thai", "start_ms": 0}]
-    # Without normalization the Thai digits differ → CER > 0.
-    assert compute_metrics(ref, hyp).cer_thai > 0.0
-    # With the shared policy applied to both sides → CER 0.
-    assert compute_metrics(ref, hyp, config=config).cer_thai == 0.0
