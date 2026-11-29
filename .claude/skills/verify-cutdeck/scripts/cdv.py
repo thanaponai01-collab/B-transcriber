@@ -475,7 +475,7 @@ def cmd_replay(args) -> None:
     r = replay.offline(args.family, pairs=not args.record)
     for line in r["problems"]:
         print(f"  {line}")
-    print(f"INFO  offline: {r['pairs']} pairs, {r['commands']} commands, {r['faked']} menu and dialog cases on the helper-side fakes, Premiere {r['premiere']}")
+    print(f"INFO  offline: {r['pairs']} pairs, {r['commands']} commands, {r['faked']} menu, dialog and Effect Controls cases on the helper-side fakes, Premiere {r['premiere']}")
     if r["problems"] or (not r["pairs"] and not args.record):
         fail("offline replay: " + ("no golden pair checked, not a pass" if not r["problems"] else "see above"))
     print("PASS  offline replay")

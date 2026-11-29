@@ -726,7 +726,10 @@ def collapsed_groups(lines: list[dict]) -> list[dict]:
     """Effect Controls groups below the transition's Alignment row that are closed: OCR reads the
     twirl as ">" ("> Transition Timing"; "v ..." once open). A ">" before a stopwatch ("> t) Ease In")
     opens a value graph, not a group (live 2026-11-30)."""
-    anchor = next(l for l in lines if l["text"].startswith("Alignment"))["box"]
+    anchor = next((l for l in lines if l["text"].startswith("Alignment")), None)
+    if anchor is None:  # was a bare StopIteration, which asyncio turns into an unrelated error (helper fake, 2026-11-30)
+        raise RuntimeError("Effect Controls no longer shows the transition (no Alignment row); nothing was typed")
+    anchor = anchor["box"]
     return [l for l in lines if l["words"][0]["text"] == ">" and len(l["words"]) > 1 and len(l["words"][1]["text"]) > 2
             and l["box"][1] > anchor[3] and anchor[0] - 150 < l["box"][0] < anchor[2] + 150]
 
