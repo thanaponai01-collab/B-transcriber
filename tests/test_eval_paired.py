@@ -191,23 +191,6 @@ def test_baseline_establishment_still_rejects_overlapping_cues(monkeypatch, tmp_
         conn.close()
 
 
-def test_unresolved_bias_update_is_rejected_with_correct_reason(monkeypatch, tmp_path):
-    from transcribe.flywheel import biasindex
-    db = tmp_path / 'eval.db'
-    store.init_db(db)
-    conn = store.connect(db)
-    store.upsert_bias_term(conn, 'AI', 'technical', 'latin', 'flywheel')
-    conn.close()
-    unresolved = harness.HarnessResult(clip(.1), False, None, status='unresolved')
-    monkeypatch.setattr(harness, 'run_harness', lambda *a: unresolved)
-    with pytest.raises(RuntimeError, match='unresolved'):
-        biasindex._run_regression_gate(CFG, db, ['AI'])
-    conn = store.connect(db)
-    try:
-        assert store.get_bias_term_strings(conn) == []
-    finally:
-        conn.close()
-
 def test_paired_uncertainty_does_not_promote_a_production_candidate(monkeypatch, tmp_path):
     references = {'one.wav': 'ก' * 100, 'two.wav': 'ค' * 100}
     samples = [(Path(name), [{**REF[0], 'text': text}]) for name, text in references.items()]

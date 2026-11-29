@@ -560,18 +560,6 @@ def get_all_corrections(conn: sqlite3.Connection) -> list[CorrectionRow]:
     return [CorrectionRow(**dict(r)) for r in rows]
 
 
-def get_correction_counts(conn: sqlite3.Connection) -> list[tuple[str, str, int]]:
-    """Return (term, source_engine, count).
-
-    `term` is the minimal promotable span; rows without
-    a span fall back to the full corrected cue."""
-    rows = conn.execute(
-        "SELECT COALESCE(corrected_span, corrected_text) AS term, source_engine, COUNT(*) AS n "
-        "FROM correction GROUP BY term, source_engine"
-    ).fetchall()
-    return [(r["term"], r["source_engine"], r["n"]) for r in rows]
-
-
 def bulk_create_speech_spans(conn: sqlite3.Connection, job_id: int, spans: list[dict]) -> None:
     conn.executemany(
         """INSERT INTO speech_span (job_id, idx, start_ms, end_ms, kind)
@@ -713,11 +701,6 @@ def get_bias_term_strings(conn: sqlite3.Connection) -> list[str]:
 
 def get_bias_term_weights(conn: sqlite3.Connection) -> dict[str, float]:
     return {r.term: r.weight for r in get_bias_terms(conn)}
-
-
-def delete_bias_term(conn: sqlite3.Connection, term: str) -> None:
-    conn.execute("DELETE FROM bias_term WHERE term = ?", (term,))
-    conn.commit()
 
 
 _EVAL_RUN_COLUMNS = (

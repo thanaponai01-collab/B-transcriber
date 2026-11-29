@@ -23,7 +23,7 @@ from transcribe.cues import (
 )
 from transcribe.engines.base import Engine
 from transcribe.engines.registry import register
-from transcribe.flywheel.inject import BiasTerm, build_prompt
+from transcribe.engines.bias_prompt import BiasTerm, build_prompt
 
 logger = logging.getLogger(__name__)
 

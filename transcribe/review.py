@@ -131,7 +131,7 @@ def plan_windows(cues: list[dict], duration_ms: int, *, requested=(),
 
 
 def recheck_windows(audio, windows: list[ReviewWindow], *, engine_factory,
-                    engines=('faster_whisper', 'qwen3_asr'), language: str = 'th') -> list[dict]:
+                    engines=('faster_whisper',), language: str = 'th') -> list[dict]:
     """Decode the exact same 16kHz samples sequentially through each engine.
 
     Caller owns factory configuration and artifact storage. No DB writes,
