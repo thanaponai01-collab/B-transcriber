@@ -10,8 +10,8 @@ repeated cases and deleting cases whose mutants another case in the same file ki
   e6ae80a (coverage `output/debloat/after_p1/v8/`), killed ones with the cases that killed them.
 - `kills-after.json`: the same run at this branch's head, with coverage recaptured at the head
   (`output/debloat/p3_g1/v8/`).
-- `deleted.json`: every deleted case, each mutant it killed, and the kept cases in the same
-  file that also kill that mutant.
+- `deleted.json`: every deleted case, each mutant it killed, and one kept case in the same
+  file that also kills that mutant.
 
 Mutant ids are `file:line:token:function#n`. `mutants_js.py` gives two sites of one token on
 one line the same id, so `#n` numbers them in run order.
@@ -73,6 +73,12 @@ Table-drive commit (3f9b0cb): `al_create_probe` 102 mutants, 56 killed before an
 - `align_panel`, `adj_matte_hold`, `frame_bounds_edges` and `frame_bounds` after-runs: the
   machine ran out of page file mid-run (`WinError 1455`). Each was rerun; the `frame_bounds`
   rerun also dropped a crash-only `*` kill that the out-of-memory run had added.
+- Named-case check: in the after-runs two mutants were killed only by a file-level failure where
+  the baseline named cases (`host/ticks.js:23:!==:toTicks` in `adj_matte_hold`,
+  `timeline/adjustmentLayer.js:175:!==:pickPlacementTracks` in `al_track_pick`). Applied one at a
+  time at head, each still fails named kept cases (8 in `adj_matte_hold`; "footage appearing on
+  the chosen track before placing aborts" in `al_track_pick`). Every other mutant a deleted case
+  killed is killed by a named kept case in `kills-after.json`.
 
 ## Not done
 
