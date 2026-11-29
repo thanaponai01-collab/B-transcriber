@@ -74,3 +74,12 @@ def test_a_key_command_runs_through_the_real_key_route_and_needs_its_selection()
     assert asyncio.run(fake.replay(case))[0] == {("changed", "A1", 0.0, 6.0, ("effects",))}
     case["setup"] = [s for s in case["setup"] if s["command"] != "select_clips"]
     assert asyncio.run(fake.replay(case))[0] == set()
+
+
+def test_align_to_selection_needs_every_layer_selected():
+    """After New Layer only the new layer is selected, so Align to Selection does nothing until Edit > Select All
+    with the Program Monitor focused selects every layer (round 25: DID-NOTHING without it, PASS with it)."""
+    case = copy.deepcopy(next(c for c in CASES if c["id"] == "graphics-align-selection-left"))
+    assert asyncio.run(fake.replay(case))[0] == {("changed", "V2", 1.0, 6.0, ("effects",))}
+    case["setup"] = [s for s in case["setup"] if s["args"].get("path") != "Edit > Select All"]
+    assert asyncio.run(fake.replay(case))[0] == set()

@@ -20,8 +20,8 @@ so a command run without its precondition does nothing here too:
   Out, Out being the frame after Mark Out), Add Edit to All Tracks, Add Frame Hold (the right part holds the
   playhead's frame, unlinked), Insert Frame Hold Segment (a 2 s held segment, the rest pushed right), range
   markers, Clear In / Out / Selected Marker, Make Subsequence (round 22 goldens).
-- Graphics and Titles > New Layer > *: a 5 s Graphic at the playhead on the first empty video track above V1;
-  Align to Video Frame > *: the selected graphic's layer moves (round 24 goldens).
+- Graphics and Titles > New Layer, Align (to Video Frame, as Group, to Selection) and Distribute on layer
+  positions; Edit > Select All with the Program Monitor focused selects every layer (round 24-25 goldens).
 - Markers > Add Marker: a sequence marker at the playhead; Clear Markers: all of them; Mark In: the
   sequence In point, which the save diff does not read (only read_timeline does). Mark Out: the Out point
   one frame after the playhead; Mark Selection: In and Out around the selected clips; Clear In and Out.
@@ -42,6 +42,7 @@ TICKS = 254016000000  # per second
 LABELS = {"RED": 0, "PINK": 1, "Purple": 2, "DEEP PURPLE": 3, "Blue": 4, "LIGHT BLUE": 5, "CYAN": 6, "Teal": 7, "Green": 8,
           "LIGHT GREEN": 9, "Yellow": 10, "ORANGE": 11, "GREY": 12, "R": 13, "G": 14, "B": 15}  # Edit > Label > <name> -> saved index (goldens edit-label-*)
 FRAME = TICKS // 30
+FRAME_LEFT, FRAME_TOP = 0.1388888955116272, 0.052083343267440796  # a new shape's Position after Align Left / Top (round 24)
 INTERPOLATION = {"Frame Sampling": None, "Frame Blending": 1, "Optical Flow": 2}  # saved TimeInterpolationType; Sampling is the default, saved as nothing (round 20)
 WM_COMMAND = 0x0111
 
@@ -67,6 +68,8 @@ class FakePremiere:
         self.subsequences = 0
         self.next_link = 2
         self.selected: set[tuple[str, int]] = set()
+        self.layers: set[int] = set()  # the selected layers of the selected Graphic
+        self.focus: str | None = None
         self.playhead = 0
         self.history: list = []
         self.unmodelled: list[str] = []
@@ -133,7 +136,54 @@ class FakePremiere:
             {"path": f"Window > Timelines > {self.name}", "keys": None, "id": 999001, "enabled_hint": True}]
 
     def press_key(self, shortcut) -> None:
+        if shortcut.command.startswith("uif.window."):
+            self.focus = shortcut.command  # a panel-focus shortcut (keys.FOCUS)
+            return
         self.run(shortcut.command)
+
+    def _graphic(self) -> dict:
+        return next(c for _, c in self._selected_clips("V") if "fx" in c)
+
+    def _graphics(self, item: str) -> None:
+        """Graphics and Titles items on layer positions [kind, x, y] (round 24-25 goldens). A New Layer adds a 5 s
+        Graphic at the playhead on the first empty video track above V1, or a layer to the selected Graphic; only
+        the new layer is then selected. Align to Video Frame aligns each selected layer; as Group, the selected
+        layers' box; to Selection, to the selected layers' extreme; Distribute spreads the middle ones (3 or more)."""
+        group, _, leaf = item.partition(" > ")
+        axis = 1 if leaf in ("Top", "Bottom", "Center Vertically") or leaf.endswith("Vertically") else 0
+        frame = {"Left": FRAME_LEFT, "Right": 1 - FRAME_LEFT, "Top": FRAME_TOP, "Bottom": 1 - FRAME_TOP}
+        if group == "New Layer":
+            selected = [c for _, c in self._selected_clips("V") if "fx" in c]
+            if selected:
+                selected[0]["fx"].append([leaf, 0.5, 0.5])
+            else:
+                t = next(t for t in self.tracks if t[0] == "V" and t != "V1" and not self.tracks[t])
+                self.tracks[t].append({"start": self.playhead, "end": self.playhead + 5 * TICKS, "in": 0, "out": 5 * TICKS,
+                                       "label": 13, "link": None, "fx": [[leaf, 0.5, 0.5]]})
+                self.selected = {(t, self.playhead)}
+            self.layers = {len(self._graphic()["fx"]) - 1}
+            return
+        layers = [self._graphic()["fx"][i] for i in sorted(self.layers)]
+        vals = [l[1 + axis] for l in layers]
+        if group == "Align to Video Frame":
+            for l in layers:
+                l[1 + axis] = frame.get(leaf, 0.5)
+        elif group == "Align to Video Frame as Group":
+            target = frame.get(leaf, 0.5)
+            edge = min(vals) if leaf in ("Left", "Top") else max(vals) if leaf in ("Right", "Bottom") else (min(vals) + max(vals)) / 2
+            for l in layers:
+                l[1 + axis] += target - edge
+        elif group == "Align to Selection":
+            target = min(vals) if leaf in ("Left", "Top") else max(vals) if leaf in ("Right", "Bottom") else (min(vals) + max(vals)) / 2
+            for l in layers:
+                l[1 + axis] = target
+        elif group == "Distribute" and len(layers) >= 3:
+            order = sorted(layers, key=lambda l: l[1 + axis])
+            lo, hi = order[0][1 + axis], order[-1][1 + axis]
+            for k, l in enumerate(order):
+                l[1 + axis] = lo + (hi - lo) * k / (len(order) - 1)
+        elif group != "Distribute":
+            raise NotImplementedError(f"no measured rule for Graphics and Titles > {item} in the helper-side fake")
 
     def _used(self) -> list[str]:
         return [t for t, cs in self.tracks.items() if cs]
@@ -252,16 +302,13 @@ class FakePremiere:
             self.out_point = None
         elif path == "Sequence > Make Subsequence":
             self.subsequences += 1
-        elif path.startswith("Graphics and Titles > New Layer > "):
-            # A new Graphic clip, 5 s from the playhead, on the first empty video track above V1 (round 24 goldens).
-            t = next(t for t in self.tracks if t[0] == "V" and t != "V1" and not self.tracks[t])
-            self.tracks[t].append({"start": self.playhead, "end": self.playhead + 5 * TICKS, "in": 0, "out": 5 * TICKS,
-                                   "label": 13, "link": None, "fx": [path.rpartition(" > ")[2]]})
-            self.selected = {(t, self.playhead)}
-        elif path.startswith("Graphics and Titles > Align to Video Frame > "):
-            for _, c in self._selected_clips("V"):
-                if "fx" in c:
-                    c["fx"] = c["fx"] + ["align " + path.rpartition(" > ")[2]]
+        elif path.startswith("Graphics and Titles > "):
+            self._graphics(path.removeprefix("Graphics and Titles > "))
+        elif path == "Edit > Select All":
+            if self.focus == "uif.window.Program Monitors":  # every layer of the graphic under the playhead (round 25)
+                self.layers = set(range(len(self._graphic()["fx"])))
+            else:
+                self.selected = {(t, c["start"]) for t, cs in self.tracks.items() for c in cs}
         elif path == "Markers > Mark Clip":
             under = [c for cs in self.tracks.values() for c in cs if c["start"] <= self.playhead < c["end"]]
             self.in_point, self.out_point = min(c["start"] for c in under), max(c["end"] for c in under)
