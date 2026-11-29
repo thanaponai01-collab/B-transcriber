@@ -1,0 +1,414 @@
+{
+ "command": "cmd.graphics.align.horz.max.asGrp",
+ "family": "gap-batch5",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Graphics and Titles > Align to Video Frame as Group > Right",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "254016000000"
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > New Layer > Rectangle",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > New Layer > Ellipse",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "changed",
+   "before": {
+    "name": "Graphic",
+    "start": 1.0,
+    "end": 6.0,
+    "source_in": 3600.0,
+    "source_out": 3605.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "effects": [
+     {
+      "name": "Shape",
+      "match_name": "AE.ADBE Shape",
+      "bypass": false,
+      "params": {
+       "Transform": {
+        "value": false
+       },
+       "Position": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "Scale": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         4000.0
+        ]
+       },
+       "Horizontal Scale": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         4000.0
+        ]
+       },
+       " ": {
+        "value": false
+       },
+       "Rotation": {
+        "value": 0.0,
+        "range": [
+         -32768.0,
+         32767.0
+        ]
+       },
+       "Opacity": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Anchor Point": {
+        "value": [
+         0.1388888888888889,
+         0.052083333333333336
+        ]
+       },
+       "Parent Width": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         20000.0
+        ]
+       },
+       "Parent Height": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         20000.0
+        ]
+       },
+       "Parent Rotation": {
+        "value": 0.0,
+        "range": [
+         -32768.0,
+         32767.0
+        ]
+       }
+      }
+     },
+     {
+      "name": "Shape",
+      "match_name": "AE.ADBE Shape",
+      "bypass": false,
+      "params": {
+       "Transform": {
+        "value": false
+       },
+       "Position": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "Scale": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         4000.0
+        ]
+       },
+       "Horizontal Scale": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         4000.0
+        ]
+       },
+       " ": {
+        "value": false
+       },
+       "Rotation": {
+        "value": 0.0,
+        "range": [
+         -32768.0,
+         32767.0
+        ]
+       },
+       "Opacity": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Anchor Point": {
+        "value": [
+         0.1388888888888889,
+         0.052083333333333336
+        ]
+       },
+       "Parent Width": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         20000.0
+        ]
+       },
+       "Parent Height": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         20000.0
+        ]
+       },
+       "Parent Rotation": {
+        "value": 0.0,
+        "range": [
+         -32768.0,
+         32767.0
+        ]
+       }
+      }
+     }
+    ],
+    "unlinked": true
+   },
+   "after": {
+    "name": "Graphic",
+    "start": 1.0,
+    "end": 6.0,
+    "source_in": 3600.0,
+    "source_out": 3605.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "effects": [
+     {
+      "name": "Shape",
+      "match_name": "AE.ADBE Shape",
+      "bypass": false,
+      "params": {
+       "Transform": {
+        "value": false
+       },
+       "Position": {
+        "value": [
+         0.8611111044883728,
+         0.5
+        ]
+       },
+       "Scale": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         4000.0
+        ]
+       },
+       "Horizontal Scale": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         4000.0
+        ]
+       },
+       " ": {
+        "value": false
+       },
+       "Rotation": {
+        "value": 0.0,
+        "range": [
+         -32768.0,
+         32767.0
+        ]
+       },
+       "Opacity": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Anchor Point": {
+        "value": [
+         0.1388888888888889,
+         0.052083333333333336
+        ]
+       },
+       "Parent Width": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         20000.0
+        ]
+       },
+       "Parent Height": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         20000.0
+        ]
+       },
+       "Parent Rotation": {
+        "value": 0.0,
+        "range": [
+         -32768.0,
+         32767.0
+        ]
+       }
+      }
+     },
+     {
+      "name": "Shape",
+      "match_name": "AE.ADBE Shape",
+      "bypass": false,
+      "params": {
+       "Transform": {
+        "value": false
+       },
+       "Position": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "Scale": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         4000.0
+        ]
+       },
+       "Horizontal Scale": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         4000.0
+        ]
+       },
+       " ": {
+        "value": false
+       },
+       "Rotation": {
+        "value": 0.0,
+        "range": [
+         -32768.0,
+         32767.0
+        ]
+       },
+       "Opacity": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Anchor Point": {
+        "value": [
+         0.1388888888888889,
+         0.052083333333333336
+        ]
+       },
+       "Parent Width": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         20000.0
+        ]
+       },
+       "Parent Height": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         20000.0
+        ]
+       },
+       "Parent Rotation": {
+        "value": 0.0,
+        "range": [
+         -32768.0,
+         32767.0
+        ]
+       }
+      }
+     }
+    ],
+    "unlinked": true
+   },
+   "fields": [
+    "effects"
+   ],
+   "sequence": "fixture simple",
+   "track": "V2",
+   "start": 1.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.tracks[1].clips[0].effects[3].params[3].value[0]: 0.5 -> 0.8611111044883728"
+ ],
+ "frames": {},
+ "seconds": 0.032,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T06:10:53",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\graphics-align-frame-group-right\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\graphics-align-frame-group-right\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\graphics-align-frame-group-right\\undo.prproj",
+  "sha256": {
+   "before": "ee31846b78b7677b32793f0aa3c3557ff5ebf4b5d23c696e809982eb8998c8a6",
+   "after": "43e2c37b23da1f012eb03852fd544cf04538246493a51e573952d305a9bc2858",
+   "undo": "e405a3ae7cb794626a5c15b5f249924496b1692e230b4c163802d4992d3b9903"
+  },
+  "bytes": {
+   "before": 20648,
+   "after": 20675,
+   "undo": 20663
+  }
+ }
+}

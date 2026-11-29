@@ -63,16 +63,19 @@ Done. Don't redo these.
   Every route with a replay case now runs offline. LIVE-MODELLED 49 -> 55.
 - GAP batch 4 (round 24, PR #249): Graphics and Titles > New Layer (Text, Vertical Text, Rectangle,
   Ellipse, Polygon) and Align to Video Frame (Left, Top) modelled live. LIVE-MODELLED 55 -> 62.
+- GAP batch 5 (round 25, PR #250): the rest of graphics Align (Video Frame, as Group, to Selection)
+  and Distribute, 20 items. Selecting every layer is Edit > Select All with focus `program`.
+  LIVE-MODELLED 62 -> 82.
 
 Open, in order.
-1. The GAP queue: 620 commands, and 14 LIVE commands still without a model (most are view-only:
+1. The GAP queue: 600 commands, and 14 LIVE commands still without a model (most are view-only:
    Match Frame, Select All, next-edit navigation; or need a source clip: Overwrite). Take the next batch from the no-dialog Clip / Sequence / Edit /
    Markers menu items on the no-input menu route; record each in a replay family with its fake rule.
    A DID-NOTHING result is checked against the raw saved XML before it is believed (round 20:
    Frame Blending changed the save, the reader missed it).
    Open from batches 2-3: Clip > Group did not reproduce (Node IDs in round 21, no change in round 22):
-   find what Group needs; Fit / Fill frame need media of another size. Next in the queue: the other
-   Align / Distribute / Arrange items (Arrange needs the reader to tell shapes apart: UNSEEN today).
+   find what Group needs; Fit / Fill frame need media of another size. Arrange needs the reader to tell
+   shapes apart (UNSEEN today).
    View and Window items change only the view: they need a view check (screenshot), not a save diff.
 2. The user's choice, still open: whether to install the Control Surface plugin.
 

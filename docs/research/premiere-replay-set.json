@@ -3715,5 +3715,1447 @@
    }
   },
   "unseen_by": "prproj_reader: Arrange > Send to Back swaps the graphic's two Shape components (raw XML: component IDs and InstanceName Shape 01/02 swap); both read as the same Shape effect, so the order change is not seen"
+ },
+ {
+  "id": "graphics-align-frame-right",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.alignment.horizontal.right",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame > Right",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-frame-center-horizontally",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.alignment.horizontal.center",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame > Center Horizontally",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-frame-center-vertically",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.alignment.vertical.center",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame > Center Vertically",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-frame-bottom",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.alignment.vertical.bottom",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame > Bottom",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-frame-group-left",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.align.horz.min.asGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame as Group > Left",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-selection-left",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.horz.min.ofGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Selection > Left",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-frame-group-right",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.align.horz.max.asGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame as Group > Right",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-selection-right",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.horz.max.ofGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Selection > Right",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-frame-group-center-horizontally",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.align.horz.mid.asGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame as Group > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame as Group > Center Horizontally",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-selection-center-horizontally",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.horz.mid.ofGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Selection > Center Horizontally",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-frame-group-top",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.align.vert.min.asGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame as Group > Top",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-selection-top",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.vert.min.ofGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Selection > Top",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-frame-group-bottom",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.align.vert.max.asGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame as Group > Bottom",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-selection-bottom",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.vert.max.ofGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Selection > Bottom",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-frame-group-center-vertically",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.align.vert.mid.asGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame as Group > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame as Group > Center Vertically",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-selection-center-vertically",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.vert.mid.ofGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Selection > Center Vertically",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-distribute-horizontally",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.distribute.horizontal.center",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Right",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Polygon",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Distribute > Distribute Horizontally",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-distribute-vertically",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.distribute.vertical.center",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Bottom",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Polygon",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Distribute > Distribute Vertically",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-distribute-space-horizontally",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.distribute.horizontal.space",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Right",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Polygon",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Distribute > Distribute Space Horizontally",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-distribute-space-vertically",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.distribute.vertical.space",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Bottom",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Polygon",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Distribute > Distribute Space Vertically",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
  }
 ]

@@ -403,3 +403,18 @@ Results that are not a PASS, each checked against the raw XML:
 - Reset Duration on a fresh graphic changes nothing.
 - File > New > Bin is refused by CutDeck's guard, as it should be.
 The menu fake holds the New Layer and Align rules.
+
+## Round 25 (coverage): GAP batch 5, graphics align and distribute
+
+Written 2026-11-30 before running. The remaining Align to Video Frame, as Group and to Selection items
+and Distribute (20), on the no-input menu route. Pass as rounds 20-24.
+
+Results (live 2026-11-30, run 20261130-060616-round25-align): 20/20 recorded and compared PASS, with
+LIVE-MODELLED now 82. The first run gave 15 DID-NOTHING, and each was a true no-op:
+the save was byte-identical.
+- Centring an already centred shape changes nothing, so those setups move the shape off centre first.
+- After New Layer only the new layer is selected, so Align to Selection and Distribute had one layer to
+  work on. Edit > Select All with the Program Monitor focused selects every layer, and those 10 cases
+  are now input cases.
+- Reset All Parameters changed nothing after Align Left. Dropped.
+The menu fake models layer positions, the selected layers and the panel focus.
