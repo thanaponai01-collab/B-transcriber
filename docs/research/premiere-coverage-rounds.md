@@ -31,3 +31,21 @@ swapped to video: CHANGED) and offline (`prproj_reader` start +0.5 s: the offlin
 
 Next round faster: sample a frame inside each golden's transition (the snapshot renders only 0 s, so
 the video-at-edit golden records no frame change), and fix the idle gate before any input-route round.
+
+## Round 4 (tool): the idle gate subtracts the agent's own input
+
+`win_input.send_input` is the one SendInput call and records each send's tick window;
+`win_input.user_idle_s` attributes input in that window to the agent. Pass line: five F24 sends
+leave the user's idle growing. Live: 68.8 -> 73.1 s while the raw clock read 1.06 s. PASS.
+
+## Round 5 (command): a transition's own settings through Effect Controls (input queue), and gold actions
+
+Written 2026-11-29 before running. Runs only while the queue may (user idle 5 min, no other session,
+a fixture copy active), one gated step at a time (`tools/premiere/ui_step.py`).
+
+| Probe | Expect | Pass line | Wrong if |
+| --- | --- | --- | --- |
+| E1 Ease In: Cross Dissolve (`AE.AE_Impact_Dissolve`) on V1 5-6 s; click it on the timeline, Effect Controls, Ease In 34 -> 50 by click, type, Enter | the save's transition Ease In 50, nothing else changes; one Undo restores | save diff = that one param | the row is not shown, the typed value lands elsewhere, or the save does not change |
+| Gold a/b: Add Edit at 3 s, nothing selected, playhead 3 s, timeline focused, key Ctrl+Shift+D (audio) / Ctrl+D (video) | save diff equal to golden `transitions-apply-audio-at-edit` / `-video-at-edit` (menu route) | identical effect | a different placement (the key acts on another target) |
+| Gold c: all four halves selected, key Shift+D | equal to golden `transitions-apply-default-to-selection` | identical effect | different |
+| Gold d = E1 | equal to what E1 recorded on a second fresh copy | identical effect | different |
