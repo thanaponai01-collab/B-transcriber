@@ -12,7 +12,7 @@ Routes (see the PR for the numbers):
   A  make_subsequence of the span, cut_copy to the pieces, arrange into story order, one
      paste_from of the whole result into a copy of the template, temporaries removed
   replay  the fixed replay for the speed loop (docs/rsi-cutdeck-speed-prompt.md): read, ranged
-     read, audio-only read, transcript, select, (with --menu) menu_command and (with --cut) cut_copy cases on one large and
+     read, audio-only read, transcript, select, (with --frames) export_frame, (with --menu) menu_command and (with --cut) cut_copy cases on one large and
      one small sequence of a COPIED project, --runs times each, every variant in turn within a
      run (order flipped each run). A variant adds arguments to commands, so an experiment keeps
      its old and new path in one panel:
@@ -204,7 +204,8 @@ def fingerprint(answer, names=()) -> str:
     return hashlib.sha256(json.dumps(normalise(answer, names), sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
-def replay_cases(large: dict, small: dict, with_cut: bool, with_menu: bool = False) -> list[dict]:
+def replay_cases(large: dict, small: dict, with_cut: bool, with_menu: bool = False,
+                 with_frames: bool = False) -> list[dict]:
     """The set list. Each case: a name, the command, its arguments; a cut case also a cleanup.
     Built from one read of each sequence, so every run asks exactly the same thing."""
     mid, minute = int(large["end_ticks"]) // 2, 60 * 254016000000
@@ -222,6 +223,13 @@ def replay_cases(large: dict, small: dict, with_cut: bool, with_menu: bool = Fal
         {"case": "select_large", "command": "select_clips", "args": {"sequence": large["name"], "clips": ids},
          "cleanup": [("select_clips", {"sequence": large["name"], "clips": []})]},
     ]
+    if with_frames:  # export_frame at fixed times (PNG hashed, then deleted), and set_playhead on the same
+        # sequence: the round trip and sequence lookup a many-frames-in-one-call command could save
+        end = int(small["end_ticks"])
+        cases += [{"case": f"frame_small_{k}", "command": "export_frame", "frame": True,
+                   "args": {"sequence": small["name"], "ticks": str(end * (2 * k + 1) // 10)}} for k in range(5)]
+        cases.append({"case": "playhead_small", "command": "set_playhead",
+                      "args": {"sequence": small["name"], "ticks": str(end // 2)}})
     if with_menu:  # the menu route with timeline focus; brings Premiere to the front, changes only the selection
         cases.append({"case": "menu_small", "command": "menu_command",
                       "args": {"path": "Edit > Deselect All", "sequence": small["name"]}})
@@ -261,7 +269,7 @@ def run_replay(a) -> int:
 
     large, _ = call("read_timeline", {"sequence": a.large})
     small, _ = call("read_timeline", {"sequence": a.small})
-    cases = [c for c in replay_cases(large, small, a.cut, a.menu) if not a.cases or c["case"] in a.cases]
+    cases = [c for c in replay_cases(large, small, a.cut, a.menu, a.frames) if not a.cases or c["case"] in a.cases]
     row({"event": "setup", "large": a.large, "small": a.small, "variants": variants, "cases": [c["case"] for c in cases],
          "large_clips": sum(len(t["clips"]) for t in large["tracks"]),
          "small_clips": sum(len(t["clips"]) for t in small["tracks"]), "commit_free_gb": _commit_free_gb(),
@@ -287,6 +295,10 @@ def run_replay(a) -> int:
                     error = None
                 except Exception as exc:
                     result, seconds, error = None, None, str(exc)
+                if case.get("frame") and error is None:  # the frame's pixels stand in for its path
+                    png = Path(result.pop("path"))
+                    result["png_sha256"] = hashlib.sha256(png.read_bytes()).hexdigest()
+                    png.unlink()
                 for command, cleanup in case.get("cleanup", []):
                     call(command, cleanup)
                 if case.get("result") and error is None:
@@ -345,6 +357,7 @@ def main(argv=None) -> int:
     ap.add_argument("--base-variant", help="replay: extra args for the base variant, as JSON")
     ap.add_argument("--cases", nargs="*", help="replay: only these cases")
     ap.add_argument("--cut", action="store_true", help="replay: add the cut_copy case (saves the project)")
+    ap.add_argument("--frames", action="store_true", help="replay: add export_frame cases (PNGs deleted after) and a set_playhead reference")
     ap.add_argument("--menu", action="store_true", help="replay: add a menu_command case (Edit > Deselect All, timeline focus; takes the foreground)")
     a = ap.parse_args(argv)
     a.out.parent.mkdir(parents=True, exist_ok=True)
