@@ -41,10 +41,26 @@ is deleted, or it asserts only on removed behavior. A test that also covers kept
 
 ## Pass 3: reduce the remaining tests
 
-Table-drive cases that repeat one shape (`pytest.mark.parametrize`, a `for` over cases in
-node:test). Delete a test only when every mutant it kills is also killed by another kept test,
-shown by the mutation run in the PR's evidence. The test count may drop; the killed-mutant set
-may not.
+Two kinds of change, in this order, each its own commit:
+
+1. **Table-drive** cases that repeat one shape (`pytest.mark.parametrize`, a `for` over cases
+   calling `test(...)` in node:test). Every case keeps its inputs and its expected value. Pin:
+   the collected case count (`pytest --collect-only -q`, node's `ℹ tests`) is unchanged, and
+   the mutation run over the touched files kills the same mutant set before and after.
+2. **Delete mutant-redundant tests.** Run `tools/debloat/mutants.py` (Python) or
+   `tools/debloat/mutants_js.py` (node) over the source files the group's tests cover, in
+   your own worktree, using coverage captured at your head (`who_tests_what.sh`). A test may
+   go only when:
+   - it killed at least one mutant (a test in `kill_nothing` stays: these operators don't
+     reach strings, error types or order);
+   - every function it covers was mutated in that run (no `--cap`);
+   - every mutant it killed is killed by a test that stays. After deleting, rerun the run
+     and show its killed set unchanged.
+   Shared fakes and fixtures (`tests/fakes/`, `tests/fixtures/`) stay unless no remaining test
+   uses a piece of them.
+
+A deleted test is listed in the PR with the mutant ids that another test covers for it, in a
+linked evidence file, not the body.
 
 ## Checks every PR runs (report each with its numbers)
 
