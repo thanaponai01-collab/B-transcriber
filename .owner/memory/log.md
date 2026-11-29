@@ -21,3 +21,5 @@
 ## [2026-11-29] update | cutdeck-command-speed | round 7: export_frame batching measured, not worth it
 
 ## [2026-11-29] update | cutdeck-command-speed | frame pixels identical; only XMP differs
+
+## [2026-11-29] update | cutdeck-command-speed | frame bench rerun with pixel check: all equal
