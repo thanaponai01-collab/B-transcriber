@@ -6,7 +6,7 @@ Roots are the entry list (every `@ path` in features/*.md), the launchers and ho
 engine registry, and every file the 30-day usage evidence ran. Edges are Python imports and
 UXP require()/import. A file no root reaches is a deletion candidate, not a verdict.
 """
-import ast, json, re, subprocess, sys
+import ast, json, os, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -59,8 +59,7 @@ def js_edges(f, files):
     text = (ROOT / f).read_text(encoding="utf-8", errors="ignore")
     out = set()
     for spec in re.findall(r"""(?:require\(|from\s+|import\s*\(?)\s*["'](\.{1,2}/[^"']+)["']""", text):
-        p = (Path(f).parent / spec).as_posix()
-        p = str(Path(p)).replace("\\", "/")
+        p = os.path.normpath(Path(f).parent / spec).replace("\\", "/")
         for cand in (p, p + ".js", p + ".cjs", p + ".mjs", p + "/index.js"):
             if cand in files:
                 out.add(cand); break
