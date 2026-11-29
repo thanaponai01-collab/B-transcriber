@@ -71,9 +71,10 @@ def test_build_refuses_out_outside_the_fixture_folder(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("fixture_active_first", [False, True])
-def test_build_stops_when_the_active_project_is_another(monkeypatch, fixture_active_first):
+def test_build_stops_when_the_active_project_is_another(monkeypatch, tmp_path, fixture_active_first):
     """After create_project, and again before save_project (another project made active mid-build)."""
-    out = fixture.FIXTURE_DIR / "fixture.prproj"
+    monkeypatch.setattr(fixture, "FIXTURE_DIR", tmp_path)
+    out = tmp_path / "fixture.prproj"
     other = r"C:\Users\someone\their project.prproj"
     paths = iter([str(out).replace("\\", "/").upper() if fixture_active_first else other, other])
     asked = []

@@ -24,11 +24,13 @@
    "A1": [{"source": "verify-clip-1080x1920-30fps.mp4", "duration": 6.0}]
   },
   "fixture layered": {
-   "V1": [{"source": "verify-clip-1080x1920-30fps.mp4", "duration": 6.0, "effects": ["AE.ADBE Tint"]}],
+   "V1": [{"source": "verify-clip-1080x1920-30fps.mp4", "duration": 6.0}],
    "V2": [{"source": "fixture-clip-2-1080x1920-30fps.mp4", "duration": 3.0}],
    "V3": [{"duration": 4.9, "effects": ["AE.ADBE Text"], "text": "fixture text"}],
+   "V4": [{"source": "verify-clip-1080x1920-30fps.mp4", "duration": 6.0, "effects": ["AE.ADBE Tint"]}],
    "A1": [{"source": "verify-clip-1080x1920-30fps.mp4", "duration": 6.0}],
-   "A2": [{"source": "fixture-clip-2-1080x1920-30fps.mp4", "duration": 3.0}]
+   "A2": [{"source": "fixture-clip-2-1080x1920-30fps.mp4", "duration": 3.0}],
+   "A4": [{"source": "verify-clip-1080x1920-30fps.mp4", "duration": 6.0}]
   },
   "fixture nest": {
    "V1": [{"source": "fixture simple", "duration": 6.0}],
@@ -37,7 +39,6 @@
  },
  "not_built": [
   {"part": "fixture layered: captions", "reason": "the only LIVE route, srt_subtitles, is a premiere_ui route (drag from the Project panel and the New caption track dialog): needs the input queue. prproj_reader also reads no caption tracks, so check could not compare them."},
-  {"part": "fixture layered: V4", "reason": "an effect is not a layer of its own: add_effect needs a clip, so the Tint sits on the V1 clip and V4 stays empty."},
   {"part": "nest of a selection (Clip > Nest...)", "reason": "a Premiere UI dialog route with no LIVE row (PREMIERE_CONTROL_MAP: Nest a selection, GAP): needs the input queue. fixture nest nests a whole sequence with place_media nest instead."},
   {"part": "fixture multicam", "reason": "GAP: no route (PREMIERE_CONTROL_MAP: Nest a selection, multicam, subclip)."}
  ]

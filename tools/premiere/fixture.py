@@ -69,6 +69,7 @@ def build(out: Path) -> None:
     out = out.resolve()
     if out.suffix.lower() != ".prproj" or not out.is_relative_to(FIXTURE_DIR.resolve()):
         fail(f"--out must be a .prproj under {FIXTURE_DIR}")
+    out.parent.mkdir(parents=True, exist_ok=True)
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     preset = manifest["preset"]
     clip1, clip2 = (str(p) for p in ready_media(manifest["media"]))
@@ -95,13 +96,16 @@ def build(out: Path) -> None:
     new_sequence(layered)
     place(layered, 0, 0, media=clip1)
     place(layered, 1, 1, media=clip2)
-    # place_text: arguments as run 20261121-230511-mogrttext 16-place_text-ppro (Basic Title, TextLayer).
+    # place_text: template and text key as run 20261121-230511-mogrttext 16-place_text-ppro. Its `a`
+    # there named an empty existing audio track; A3 is one here (every 9x16 sequence in
+    # output/debloat/live-212-216/scratch/verify-scratch.prproj has 4 or more audio tracks).
     premiere("place_text", {"sequence": layered, "template": manifest["text_template"],
                             "texts": {"TextLayer": manifest["text"]}, "at_ticks": "0", "v": 2, "a": 2})
+    place(layered, 3, 3, media=clip1)
     # add_effect + set_param: as run 20261122-000256-maintain-timeline 86 and 88 (Tint, Amount to Tint).
     # Clip ids are V<track>@<start ticks> (uxp/cutdeck/timeline/control.js clipId).
-    premiere("add_effect", {"sequence": layered, "clips": ["V1@0"], "effect": "AE.ADBE Tint"})
-    premiere("set_param", {"sequence": layered, "clip": "V1@0", "component": "AE.ADBE Tint", "param": 2, "value": 50})
+    premiere("add_effect", {"sequence": layered, "clips": ["V4@0"], "effect": "AE.ADBE Tint"})
+    premiere("set_param", {"sequence": layered, "clip": "V4@0", "component": "AE.ADBE Tint", "param": 2, "value": 50})
 
     # A sequence nested by place_media `nest`: FACTS "a sequence's project item (nesting)" row.
     new_sequence("fixture nest")
