@@ -127,13 +127,13 @@ def test_a_dropdown_reading_ignores_where_ocr_put_spaces():
     assert ui.shows("Centerat Cut v", "Center at Cut") and not ui.shows("Centerat Cut v", "Start at Cut")
 
 
-TIMECODES = Path(__file__).parent / "data" / "timecode"
+STRIPS = Path(__file__).parent / "data" / "effect-controls"
 
 
 @pytest.mark.parametrize("name, shown", [("005", "00:00:00:05"), ("031", "00:00:01:01"), ("089", "00:00:02:29")])
 def test_duration_timecode_is_read_from_premieres_glyphs(name, shown):
     """Strips right of Duration as Effect Controls drew them (live 2026-11-30, held out of the templates)."""
-    assert ui.read_timecode(Image.open(TIMECODES / f"{name}.png")) == shown
+    assert ui.read_timecode(Image.open(STRIPS / f"{name}.png")) == shown
 
 
 def test_a_strip_without_timecode_digits_is_refused():
@@ -142,3 +142,36 @@ def test_a_strip_without_timecode_digits_is_refused():
     noise = Image.fromarray(np.random.default_rng(0).integers(0, 255, (18, 72, 3), dtype=np.uint8))
     with pytest.raises(RuntimeError, match="timecode"):
         ui.read_timecode(noise)
+
+
+def _words(text, box):
+    """An OCR line whose words split its box evenly (enough for the twirl test)."""
+    parts, (x0, y0, x1, y1) = text.split(), box
+    w = (x1 - x0) / len(parts)
+    return {"text": text, "box": box, "words": [{"text": t, "box": (round(x0 + i * w), y0, round(x0 + (i + 1) * w), y1)}
+                                                for i, t in enumerate(parts)]}
+
+
+def test_closed_groups_are_the_twirled_lines_below_alignment():
+    """Cross Dissolve's Effect Controls as Windows OCR read it (live 2026-11-30)."""
+    lines = [_words("Alignment: End at Cut", (309, 222, 426, 234)), _words("v fx Cross Dissolve", (224, 320, 327, 332)),
+             _words("> Transition Timing", (238, 342, 358, 354)), _words("v VÉual Curve Editor", (238, 383, 364, 392)),
+             _words("> t) Ease In", (252, 578, 320, 592)), _words("> Voicem...", (20, 342, 90, 354))]
+    assert [l["text"] for l in ui.collapsed_groups(lines)] == ["> Transition Timing"]
+
+
+def test_a_percent_value_is_read_from_its_strip(monkeypatch):
+    """Start 0.0 % and End 100.0 % (whole-window OCR missed one and garbled the other, live 2026-11-30)."""
+    canvas = Image.new("RGB", (800, 600), (30, 30, 30))
+    canvas.paste(Image.open(STRIPS / "start-end-280-355.png"), (280, 355))
+    monkeypatch.setattr(ui, "window_image", lambda: canvas)
+    assert ui.number_row((286, 364, 309, 372))["value"] == 0.0
+    assert ui.number_row((286, 384, 305, 394))["value"] == 100.0
+
+
+def test_an_audio_transitions_number_far_right_of_its_label_is_read(monkeypatch):
+    """Fade Value 50, ~175 px right of its label (round 8: whole-window OCR missed it)."""
+    canvas = Image.new("RGB", (800, 600), (30, 30, 30))
+    canvas.paste(Image.open(STRIPS / "fade-value-300-270.png"), (300, 270))
+    monkeypatch.setattr(ui, "window_image", lambda: canvas)
+    assert ui.number_row((318, 280, 372, 290))["value"] == 50.0
