@@ -376,6 +376,10 @@ def _track_item(objs: _Objects, item: ET.Element) -> dict:
     # always the in point. Only the value 4 occurs in the 11 HKS day projects (329 clips).
     if _text(clip, "FrameHold") not in (None, "0"):
         out["frame_hold"] = _seconds(_text(clip, "FrameHoldStart") or 0)
+    # Clip > Video Options > Time Interpolation, saved on the VideoClip only once set: Frame Blending
+    # saved 1 (live 2026-11-30, round 20). Absent means Premiere's default.
+    if _text(clip, "TimeInterpolationType") is not None:
+        out["time_interpolation"] = int(_text(clip, "TimeInterpolationType"))
     # The clip's label colour: its Properties' asl.clip.label.name = "BE.Prefs.LabelColors.<n>"
     # (read from every HKS day's cuts, projects/hks/study/labels.md). UXP cannot read it live.
     label = clip.find(".//asl.clip.label.name") if clip is not None else None
