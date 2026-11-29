@@ -52,7 +52,7 @@ a shorter pause before the In (the Out keeps 60 ms) puts more In edges within a 
   in sound (level over the quiet threshold) rises by no more than 2 points.
 - Wrong if: the heldout interval contains 0, or In edges move into sound by more than 2 points.
 
-### Result (2026-11-29): pass on the ruler; live Premiere proof pending
+### Result (2026-11-29): pass on the ruler; proved live in Premiere
 
 `edge_ruler.py run --pads 60:60,0:60,20:60,30:60,40:60,50:60 --out output/edge_ruler/r2.json`.
 
@@ -74,8 +74,10 @@ Per day (all edges, pad 60 → In 30): 0627 74 → 80%, 0712 60 → 73%, 0808 38
 low-scoring days, not only on the three high ones (0627, 0712, 0713), whose folders hold no XML/EDL
 and whose names look hand-made; that those three were cut by hand is still an assumption. `PAD_IN_MS = 30` is now the default; `pad_in_ms` is a new argument of
 `plan_pieces`, `keep_words` and their helper commands, and `pad_ms` is now the pause after the Out only.
-Not yet proved in live Premiere: Premiere was in use by another session (a project of 2026-11-29 open
-and polled) during this round.
+Live Premiere proof (2026-11-29, verify-cutdeck run `20261129-093046-pad-in-30`, helper from this
+branch, on a copy of the 20260713 project): `plan_pieces` on 6 of the user's pieces gave the same In as
+the offline ruler on all 12 edges (pad_in_ms 30 and 60); 4 of 6 Ins within a frame of the user's at 30,
+2 of 6 at 60; `build_sequence` of the 30 ms plan read back with In/Out ticks equal (0 mismatches).
 
 ## Round 3 (system round, 2026-11-29): pass line, written before any run
 
