@@ -1,5 +1,7 @@
 """premiere_ui.set_transition_setting's pixel and label reading, offline. The OCR lines are the ones
 Windows OCR read from Effect Controls with a Cross Dissolve selected (live 2026-11-29)."""
+from pathlib import Path
+
 import numpy as np
 import pytest
 from PIL import Image
@@ -119,3 +121,24 @@ def test_a_label_joined_with_its_value_reads_the_rest_of_the_line():
     assert ui.setting_row(AUDIO, "Fade Value")["value"] == 19.0
     with pytest.raises(RuntimeError, match="no number right of 'Duration'"):
         ui.setting_row(AUDIO, "Duration")
+
+
+def test_a_dropdown_reading_ignores_where_ocr_put_spaces():
+    assert ui.shows("Centerat Cut v", "Center at Cut") and not ui.shows("Centerat Cut v", "Start at Cut")
+
+
+TIMECODES = Path(__file__).parent / "data" / "timecode"
+
+
+@pytest.mark.parametrize("name, shown", [("005", "00:00:00:05"), ("031", "00:00:01:01"), ("089", "00:00:02:29")])
+def test_duration_timecode_is_read_from_premieres_glyphs(name, shown):
+    """Strips right of Duration as Effect Controls drew them (live 2026-11-30, held out of the templates)."""
+    assert ui.read_timecode(Image.open(TIMECODES / f"{name}.png")) == shown
+
+
+def test_a_strip_without_timecode_digits_is_refused():
+    with pytest.raises(RuntimeError, match="no timecode"):
+        ui.read_timecode(Image.new("RGB", (72, 18), (30, 30, 30)))
+    noise = Image.fromarray(np.random.default_rng(0).integers(0, 255, (18, 72, 3), dtype=np.uint8))
+    with pytest.raises(RuntimeError, match="timecode"):
+        ui.read_timecode(noise)

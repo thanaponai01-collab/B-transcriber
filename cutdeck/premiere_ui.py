@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import asyncio
 import ctypes
+import functools
+import json
 import re
 import time
 from collections.abc import Callable
@@ -584,6 +586,54 @@ def _right_of(lines: list[dict], row: dict) -> list[dict]:
                         key=lambda l: l["box"][0])
 
 
+GLYPHS = Path(__file__).with_name("timecode_glyphs.json")  # built by tools/premiere/timecode_glyphs.py
+TIMECODE = re.compile(r"\d{2}:\d{2}:\d{2}:\d{2}")
+GLYPH_SLOTS = (0, 6, 15, 21, 30, 36, 45, 51)  # x of each digit from the first ink column: 6 px digits, 3 px colons
+GLYPH_W = 6
+
+
+def timecode_strip(image: Image.Image, label_box) -> Image.Image:
+    """The strip right of a timecode row's label (Duration), where its blue digits are drawn."""
+    return image.crop((label_box[2], label_box[1] - 4, label_box[2] + 72, label_box[3] + 4))
+
+
+def timecode_glyphs(strip: Image.Image) -> list[np.ndarray]:
+    """The 8 digit cells of a `dd:dd:dd:dd` strip, as blue ink (blue minus red, 0-255)."""
+    a = np.asarray(strip.convert("RGB")).astype(int)[:, :72]
+    ink = np.clip(a[:, :, 2] - a[:, :, 0], 0, 255)
+    cols = np.where((ink > 40).any(axis=0))[0]
+    if not len(cols) or cols[0] + GLYPH_SLOTS[-1] + GLYPH_W > ink.shape[1]:
+        raise RuntimeError("no timecode drawn right of the label; nothing was typed")
+    return [ink[:, cols[0] + x:cols[0] + x + GLYPH_W] for x in GLYPH_SLOTS]
+
+
+@functools.cache
+def _glyphs() -> tuple[dict[str, np.ndarray], float]:
+    data = json.loads(GLYPHS.read_text(encoding="utf-8"))
+    return {d: np.array(g) for d, g in data["digits"].items()}, data["worst_in_class"]
+
+
+def read_timecode(strip: Image.Image) -> str:
+    """The timecode Effect Controls draws in `strip`, digit by digit against Premiere's own glyphs.
+    Windows OCR drops every dd:dd:dd:dd string (live 2026-11-30), so this reads pixels."""
+    means, worst = _glyphs()
+    digits = ""
+    for cell in timecode_glyphs(strip):
+        far = {d: float(((cell - m) ** 2).sum()) if cell.shape == m.shape else float("inf") for d, m in means.items()}
+        best = min(far, key=far.get)
+        if far[best] > 4 * worst:
+            raise RuntimeError("the strip right of the label does not hold Premiere's timecode digits")
+        digits += best
+    return ":".join(digits[i:i + 2] for i in range(0, 8, 2))
+
+
+def timecode_row(label_box) -> dict:
+    """A timecode row read from the window now: its value and the box to click."""
+    strip = timecode_strip(window_image(), label_box)
+    a = np.asarray(strip.convert("RGB")).astype(int)
+    x0 = label_box[2] + int(np.where((np.clip(a[:, :, 2] - a[:, :, 0], 0, 255) > 40).any(axis=0))[0][0])
+    return {"value": read_timecode(strip), "value_box": (x0, label_box[1], x0 + GLYPH_SLOTS[-1] + GLYPH_W, label_box[3])}
+
 def setting_row(lines: list[dict], label: str) -> dict:
     """The Effect Controls row whose label is `label`: its label box and the number shown right of it."""
     row = _label_line(lines, label)
@@ -606,11 +656,12 @@ def dropdown_row(lines: list[dict], label: str) -> dict:
 
 def shows(shown: str, option: str) -> bool:
     """Whether a dropdown showing `shown` holds `option`. Premiere cuts long names short ("Cross Dis...",
-    which OCR may read as "Cross Dis— v", the chevron as "v")."""
-    option = option.strip().casefold()
+    which OCR may read as "Cross Dis— v", the chevron as "v"). Spaces are ignored: OCR read "Center at
+    Cut" as "Centerat Cut" (live 2026-11-30)."""
+    option = re.sub(r"\s+", "", option).casefold()
     for text in {shown, " ".join(_strip_glyphs(shown.split()))}:
-        text = text.strip().casefold()
-        head = re.sub(r"\s*(\.{1,3}|…|—|–)$", "", text)
+        text = re.sub(r"\s+", "", text).casefold()
+        head = re.sub(r"(\.{1,3}|…|—|–)$", "", text)
         if (option == text) if head == text else (bool(head) and option.startswith(head)):
             return True
     return False
@@ -681,6 +732,18 @@ def _read_back(read, label: str, wait_s: float = 3.0):
             if time.monotonic() > end:
                 raise RuntimeError(f"{label!r} was typed but Effect Controls shows no value to read back; "
                                    "check it, and Edit > Undo if it is wrong") from None
+
+
+def _timecode(lines: list[dict], origin: tuple[int, int], label: str, value: str) -> dict:
+    box = _label_line(lines, label)["box"]
+    before = timecode_row(box)
+    cx, cy = _centre(before["value_box"])
+    click(origin[0] + cx, origin[1] + cy)
+    press(VK_CONTROL, VK_A)
+    type_text(value)
+    press(VK_RETURN)
+    after = _read_back(lambda: timecode_row(_label_line(_ocr_near(box), label)["box"])["value"], label)
+    return {"before": before["value"], "after": after, "ok": after == value}
 
 
 def _checkbox(lines: list[dict], origin: tuple[int, int], label: str, value: bool) -> dict:
@@ -765,7 +828,8 @@ async def set_transition_setting(premiere, args: dict) -> dict:
         lines, origin = _ocr_window()
         if not any(l["text"].startswith("Alignment") for l in lines):
             raise RuntimeError("the click did not select a transition (Effect Controls shows no Alignment row); nothing was typed")
-        kind = _checkbox if isinstance(value, bool) else _dropdown if isinstance(value, str) else _number_row
+        kind = (_checkbox if isinstance(value, bool) else _number_row if not isinstance(value, str)
+                else _timecode if TIMECODE.fullmatch(value) else _dropdown)
         return kind(lines, origin, label, value)
     result = await keys.run_focused(premiere, None, seq, select_and_set)
     if not result["ok"]:
