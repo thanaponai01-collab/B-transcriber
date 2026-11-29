@@ -22,6 +22,7 @@ from pathlib import Path
 from cutdeck import (keys, menu, mogrt_text, premiere_ui, screenshot, speech_clean, srt_subtitles,
                      timeline_transcript, word_cut)
 from cutdeck.commands.core import Command, PIECE_SUFFIX, Premiere, _range_arguments, _ticks
+from cutdeck.commands.dialog import COMMANDS as _DIALOG
 from cutdeck.commands.hks import COMMANDS as _HKS
 from cutdeck.commands.pieces import COMMANDS as _PIECES, CLONE_BATCH, _PASTES_INTO  # noqa: F401 (tests)
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND
@@ -1495,6 +1496,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         routes=("menu", "keys", "uxp")),
     "hks_handover": _HKS["hks_handover"],
     "hks_status": _HKS["hks_status"],
+    "dialog": _DIALOG["dialog"],
 }
 COMMANDS.update(HELPER_COMMANDS)
 PANEL_COMMANDS = [name for name, command in COMMANDS.items() if command.run is None]
