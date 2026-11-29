@@ -358,12 +358,19 @@ def cmd_fixture_copy(args) -> None:
         fail(f"no fixture at {FIXTURE_MASTER}: build it with `python tools/premiere/fixture.py build`")
     copy = FIXTURE / f"copy-{datetime.now():%Y%m%d-%H%M%S}.prproj"
     shutil.copyfile(FIXTURE_MASTER, copy)
-    before = premiere("list_project", {}).get("path")
+    def active_path():
+        try:
+            return premiere("list_project", {}).get("path")
+        except ValueError as e:  # "Open a Premiere project first."
+            if "project" not in str(e):
+                raise
+            return None
+    before = active_path()
     os.startfile(str(copy))
     deadline = time.time() + 120
     while time.time() < deadline:
         time.sleep(1)
-        path = premiere("list_project", {}).get("path")
+        path = active_path()
         if path and Path(path.removeprefix("\\\\?\\")).resolve() == copy.resolve():
             state = load_state()
             state.update(fixture_copy=str(copy), project_before_fixture=before)

@@ -798,8 +798,10 @@ CONTROL_COMMANDS: dict[str, Command] = {
         """
         Add a video transition (match name, premiere_list_effects) to the end (default) or
         start of video clips. single_sided: keep it on this clip only when another clip touches
-        that edge (else Premiere makes one transition shared by both clips). alignment: Premiere's
-        transition alignment number (setTransitionAlignment).
+        that edge (else Premiere makes one transition shared by both clips). alignment: on a cut
+        between two clips, 0 = Start at Cut, 1 = End at Cut for a 1 s transition; larger numbers
+        end it at the cut and stretch it (measured live, PREMIERE_FACTS "Start at Cut" row).
+        Omitted: Center at Cut.
         """,
         (("clips", list[str]), ("transition", str), ("duration_ticks", str | None, None), ("at_start", bool, False), ("single_sided", bool, False), ("alignment", int | None, None), ("sequence", str | None, None))),
     "set_transition": Command(
