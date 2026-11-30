@@ -28,7 +28,7 @@ import sys
 import time
 import uuid
 
-from cutdeck.driver_commands import COMMANDS, MAX_MARKERS, PANEL_COMMANDS  # noqa: F401 (MAX_MARKERS: tests)
+from cutdeck.driver_commands import COMMANDS, MAX_MARKERS, PANEL_COMMANDS, prune_frames  # noqa: F401 (MAX_MARKERS: tests)
 from cutdeck import frame_bounds, sequence_model, text_box
 from cutdeck.helper_protocol import PORT, VERSION
 from cutdeck.sequence_model import Sequence, check_reference_audio
@@ -496,6 +496,11 @@ class Jobs:
                 raise ValueError(f"Unknown Premiere command; one of: {', '.join(COMMANDS)}")
             if spec.run is None:
                 result = await self._call_driver(command, args)
+                if command == "export_frame" and isinstance(result, dict) and isinstance(result.get("path"), str):
+                    try:
+                        prune_frames(Path(result["path"]))
+                    except OSError:
+                        pass
             else:
                 token = PARENT.set(call)
                 try:
