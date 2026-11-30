@@ -154,17 +154,36 @@ and kills faults injected into them at the dose seen in agent drafts.
 5. **Keep or revert.** Keep it only if the pass line was met at rank 1 or 2 and nothing
    regressed: commit on your branch and open a pull request. Otherwise revert. `unresolved` is
    not a pass. Rank-3-only gains are candidates.
-6. **Record** with `owner-memory` in `.owner/memory/`: the hypothesis, the prereg, the numbers
+6. **Record** in `.owner/memory/` (a row in the topic file's "Tried" table, the topic listed in
+   `INDEX.md`): the hypothesis, the prereg, the numbers
    with intervals, the verdict, the evidence path, and when a retry would be worth it. Timing
    trials also go in `TRIALS.md`.
 7. **Improve the loop.** Write one sentence on what would have made this round cheaper or more
    certain. If it is cheap (a cached replay, a new public set, an A/A run, a fault type), it
    is a strong candidate for the next round.
 
-Use `owner-improve` to rank bottlenecks and `debug-protocol` when something breaks and the
-cause is unknown. Hand the mechanical work to sub-agents (downloading and normalizing public
-sets, bucketing errors, running A/A, inventories). Keep the judgment yourself: picking the
-bottleneck, the prereg, and the verdict.
+## Skills to call
+
+Call these through the `Skill` tool at the step named. Each skill picks its sub-agents'
+models from the user's pstack model rule, so don't pass a `model` yourself.
+
+| Step | Skill | What it does here |
+|---|---|---|
+| Round 0, step 3 (inventory) and the bulk of step 4 (rulers, A/A) | `pstack:swarm` | Runs the inventories, public-set downloads and normalization, error bucketing and A/A reruns as parallel workers and returns one report |
+| Round 0, step 5, and step 1 of each round (the bottleneck) | `pstack:why` | A cited reading of where the error comes from, and of past decisions and thresholds |
+| Before you trust any number (starting line, oracle gain, before/after) | `pstack:principle-explain-the-number`, then `pstack:benchmark-checklist` | Finds what limits the number and rules out that it measured something else |
+| Step 2 (preregister) | `pstack:interrogate` | Adversaries attack the hypothesis, the pass line and the "proves me wrong" result before anything runs |
+| Step 3 (prototype the options) | `pstack:arena` | Two or three competing prototypes, scored on the tune set; recommend the winner from what was observed |
+| Step 4, for `cutdeck/` or `uxp/cutdeck/` changes | `verify-cutdeck` | Proves the change in live Premiere on a scratch or copied project, with evidence |
+| Step 4, before opening a pull request | `pstack:blast-radius` | What else the change could break, proved by running code |
+| Step 5, before keeping a result | `pstack:interrogate` | Adversaries attack the verdict and its rank |
+| Something breaks and the cause is unknown | `pstack:why`, guided by `pstack:principle-fix-root-causes` | Traces the fault back to where it started |
+| Two rounds in a row fail on one shared premise | `pstack:principle-attack-the-premise` | Tests the premise directly before another fix assumes it |
+| Throughout | `pstack:show-me-your-work` | One TSV row per decision (what, why, evidence, result) |
+| Step 7 (improve the loop) | `pstack:reflect` | Turns this round's lessons into edits to the skills that would have helped |
+
+Hand mechanical work to these skills and their sub-agents. Keep the judgment yourself:
+picking the bottleneck, the prereg, and the verdict.
 
 ## Limits
 
