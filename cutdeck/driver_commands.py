@@ -1408,10 +1408,10 @@ HELPER_COMMANDS: dict[str, Command] = {
         Set one of a transition's own settings in Effect Controls, in place, as a person does
         (Premiere UI route), e.g. on a Cross Dissolve "Ease In" 50, "Type" by an option name or
         "Invert Focus" true: selects the transition on `track` that covers `at_ticks` (sequence
-        time; the saved .prproj has transition times), then types a number, picks a dropdown
-        option by its name ("Alignment" "Start at Cut"), or ticks/unticks a checkbox, and reads
-        the row back. Audio transitions too (a Constant Power's "Fade Shape", "Fade Value"). Not
-        Duration: its timecode cannot be read back (use add_transition's duration_ticks). The row must be
+        time; the saved .prproj has transition times), then types a number or a timecode
+        ("Duration" "00:00:00:20"), picks a dropdown option by its name ("Alignment" "Start at
+        Cut"), or ticks/unticks a checkbox, and reads the row back. Audio transitions too (a
+        Constant Power's "Fade Shape", "Fade Value"). The row must be
         visible in Effect Controls. One Edit > Undo reverts it. Takes over the mouse and keyboard
         for a few seconds.
         """,
