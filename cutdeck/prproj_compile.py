@@ -84,6 +84,20 @@ def _format_motion_value(param: str, value) -> str:
     return repr(float(value))
 
 
+def _volume_level_param(objs: _Objects, chain: ET.Element | None) -> ET.Element | None:
+    """The clip Volume ``Level`` param of an audio chain (golden keys-increase-clip-volume:
+    ``AudioFilterComponent`` with ``FilterMatchName`` ``Internal Volume …``, param ``Level``, linear)."""
+    for comp_ref in chain.findall("ComponentChain/Components/Component") if chain is not None else []:
+        comp = objs.ref(comp_ref)
+        if comp is None or not (comp.findtext("FilterMatchName") or "").startswith("Internal Volume"):
+            continue
+        for p in comp.findall("AudioComponent/Component/Params/Param"):
+            param = objs.ref(p)
+            if param is not None and param.findtext("Name") == "Level":
+                return param
+    return None
+
+
 def _patch_start_keyframe(param_xml: str, old_start: str, formatted: str) -> str:
     fields = old_start.split(",")
     fields[1] = formatted
@@ -235,17 +249,36 @@ class _Compiler:
             raise ValueError(f"expected one sequence named {name!r}, found {len(matches)}")
         return matches[0]
 
-    def resolve_media_prototype(self, kind: str, media: str) -> ET.Element:
+    def resolve_media_prototype(self, kind: str, media: str, *, with_level: bool = False) -> ET.Element:
         norm = _norm_path(media)
-        if (kind, norm) in self.proto_by_path:
-            return self.proto_by_path[(kind, norm)]
-        base = ntpath.basename(norm)
-        candidates = self.proto_basenames.get((kind, base), [])
-        if len(candidates) == 1:
-            return self.proto_by_path[(kind, candidates[0])]
-        if len(candidates) > 1:
-            raise ValueError(f"ambiguous {kind} media basename {media!r}: matches {candidates}")
-        raise ValueError(f"no {kind} prototype clip found in source project for media {media!r}")
+        if (kind, norm) not in self.proto_by_path:
+            base = ntpath.basename(norm)
+            candidates = self.proto_basenames.get((kind, base), [])
+            if len(candidates) > 1:
+                raise ValueError(f"ambiguous {kind} media basename {media!r}: matches {candidates}")
+            if not candidates:
+                raise ValueError(f"no {kind} prototype clip found in source project for media {media!r}")
+            norm = candidates[0]
+        proto = self.proto_by_path[(kind, norm)]
+        if not with_level or self._level_param(proto) is not None:
+            return proto
+        # A level is patched, never created: take a clip of the same media that has a Volume Level.
+        for item in self.root.findall("AudioClipTrackItem"):
+            if self._level_param(item) is not None and self._media_path(item) == norm:
+                return item
+        raise ValueError(f"no audio clip of {media!r} in the source project has a clip Volume Level to set; "
+                         "set its level once in Premiere and save")
+
+    def _media_path(self, item: ET.Element) -> str | None:
+        sub = self.objs.ref(item.find("ClipTrackItem/SubClip"))
+        clip = self.objs.ref(sub.find("Clip")) if sub is not None else None
+        src = self.objs.ref(clip.find("Clip/Source")) if clip is not None else None
+        media = self.objs.ref(src.find("MediaSource/Media")) if src is not None else None
+        raw = media is not None and (media.findtext("ActualMediaFilePath") or media.findtext("FilePath"))
+        return _norm_path(raw) if raw else None
+
+    def _level_param(self, item: ET.Element) -> ET.Element | None:
+        return _volume_level_param(self.objs, self.objs.ref(item.find("ClipTrackItem/ComponentOwner/Components")))
 
     def static_motion_template(self) -> ET.Element:
         if not self._checked_default_motion:
@@ -370,6 +403,7 @@ class _Compiler:
         motion: dict | None,
         effects: list[dict] | None,
         default_from_seq: str,
+        level: float | None = None,
     ) -> str:
         proto_sub = self.objs.ref(proto_item.find("ClipTrackItem/SubClip"))
         proto_clip = self.objs.ref(proto_sub.find("Clip")) if proto_sub is not None else None
@@ -420,6 +454,21 @@ class _Compiler:
             for r in present
             if self.objs.ref(r) is not None and (self.objs.ref(r).findtext("Component/ID") or "").isdigit()
         ]
+
+        if level is not None:
+            p_el = _volume_level_param(self.objs, proto_chain)
+            if p_el is None:
+                raise ValueError(f"prototype <{proto_item.tag} ObjectID={proto_item.get('ObjectID')}> has no Volume Level")
+            if p_el.findtext("Keyframes") or p_el.findtext("IsTimeVarying") == "true":
+                raise ValueError("Volume Level is keyframed; only a static value can be patched")
+            new_p_oid = id_map[p_el.get("ObjectID")]
+            text = cloned[new_p_oid]
+            if p_el.findtext("StartKeyframe"):
+                text = _patch_start_keyframe(text, p_el.findtext("StartKeyframe"), repr(float(level)))
+            if p_el.findtext("CurrentValue"):
+                text = _replace_once(text, f"<CurrentValue>{p_el.findtext('CurrentValue')}</CurrentValue>",
+                                     f"<CurrentValue>{float(level)!r}</CurrentValue>", "Level CurrentValue")
+            cloned[new_p_oid] = text
 
         if motion:
             next_comp_idx = self._patch_motion(
@@ -497,6 +546,13 @@ def _validate_items(spec_items: list, n_video: int, n_audio: int) -> list[dict]:
             if not isinstance(motion, dict) or not set(motion) <= _MOTION_PARAMS:
                 bad = sorted(set(motion) - _MOTION_PARAMS) if isinstance(motion, dict) else motion
                 raise ValueError(f"item {idx} unsupported motion param(s): {bad}")
+
+        level = item.get("level")
+        if level is not None:
+            if a is None:
+                raise ValueError(f"item {idx} 'level' requires an audio track 'a'")
+            if isinstance(level, bool) or not isinstance(level, (int, float)) or not math.isfinite(level) or level < 0:
+                raise ValueError(f"item {idx} 'level' must be a linear Volume Level >= 0, got {level!r}")
 
         effects = item.get("effects")
         if effects is not None:
@@ -665,6 +721,11 @@ def verify_compiled(src: str | Path, dst: str | Path, spec: dict, *, name: str) 
                                     problems.append(f"V{t_idx + 1} clip {c_idx} Motion {p_name}: {got_p} != {p_val}")
                             elif not isinstance(got_p, (int, float)) or abs(float(p_val) - float(got_p)) > _TOL:
                                 problems.append(f"V{t_idx + 1} clip {c_idx} Motion {p_name}: {got_p} != {p_val}")
+                if prefix == "A" and exp.get("level") is not None:
+                    got_level = next((e["params"]["Level"]["value"] for e in got["effects"]
+                                      if "Level" in (e.get("params") or {})), None)
+                    if got_level is None or abs(float(got_level) - float(exp["level"])) > 1e-7:  # -33 dB is 0.00398
+                        problems.append(f"A{t_idx + 1} clip {c_idx} Volume Level: {got_level} != {exp['level']}")
                 if prefix == "V" and exp.get("effects"):
                     got_names = [e["match_name"] for e in got["effects"]]
                     for eff in exp["effects"]:
@@ -736,7 +797,7 @@ def compile_sequence(
             v_placed.setdefault(item["v"], []).append((item["at_ticks"], v_oid))
 
         if item["a"] is not None:
-            proto_a = comp.resolve_media_prototype("a", item["media"])
+            proto_a = comp.resolve_media_prototype("a", item["media"], with_level=item.get("level") is not None)
             a_oid = comp.clone_track_item(
                 proto_a,
                 in_ticks=item["in_ticks"],
@@ -747,6 +808,7 @@ def compile_sequence(
                 motion=None,
                 effects=None,
                 default_from_seq=seed,
+                level=item.get("level"),
             )
             a_placed.setdefault(item["a"], []).append((item["at_ticks"], a_oid))
 

@@ -1734,7 +1734,8 @@ HELPER_COMMANDS: dict[str, Command] = {
         into the open Premiere project in one `import_sequences` call (one Edit > Undo removes it;
         never calls live build_sequence / UI steps). Each item: {media (or like {sequence?,
         track, clip}), in_ticks, out_ticks, at_ticks, v, a (0-based track index or null),
-        name?, disabled?, motion?, effects?}. Reads the saved project on disk (pass `save: true`
+        name?, disabled?, motion?, effects?, level? (linear clip Volume Level on the audio half,
+        copied from a clip of that media that already has one)}. Reads the saved project on disk (pass `save: true`
         to save first, or `src` for a separate donor template .prproj). `open: true` makes the
         imported sequence active.
         """,

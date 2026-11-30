@@ -226,6 +226,49 @@ def test_compile_refuses_invalid_specs(tmp_path, bad_spec):
         compile_sequence(SRC, tmp_path / "x.prproj", bad_spec)
 
 
+VOLUME_SRC = SRC.parent.parent / "docs" / "research" / "premiere-goldens" / "pairs" / "keys-increase-clip-volume" / "after.prproj"
+
+
+def test_compile_sets_audio_level_from_a_clip_that_has_one(tmp_path):
+    # Of the two audio clips of verify-clip, only the one in "fixture simple" has a Volume Level (0.1995).
+    dst = tmp_path / "levels.prproj"
+    spec = {"seed_sequence": "fixture layered", "name": "Levelled", "items": [
+        {"media": "verify-clip-1080x1920-30fps.mp4", "in_ticks": "0", "out_ticks": _ticks(2.0), "at_ticks": "0",
+         "v": None, "a": 0, "level": 0.00398},
+        {"media": "verify-clip-1080x1920-30fps.mp4", "in_ticks": "0", "out_ticks": _ticks(2.0), "at_ticks": _ticks(2.0),
+         "v": None, "a": 0, "level": 0.0447},
+    ]}
+    compile_sequence(VOLUME_SRC, dst, spec, verify=True)
+    a1 = _seq(dst, "Levelled")["audio_tracks"][0]["clips"]
+    assert [e["params"]["Level"]["value"] for c in a1 for e in c["effects"] if "Level" in (e.get("params") or {})] \
+        == pytest.approx([0.00398, 0.0447], abs=1e-9)
+    source = _seq(VOLUME_SRC, "fixture simple")["audio_tracks"][0]["clips"][0]["effects"][0]
+    assert _seq(dst, "fixture simple")["audio_tracks"][0]["clips"][0]["effects"][0] == source
+
+
+def test_compile_level_skips_a_first_clip_without_volume(tmp_path):
+    # Move verify-clip's unlevelled clip (121) ahead of the levelled one (117) in the file.
+    import gzip
+    import re
+    xml = gzip.decompress(VOLUME_SRC.read_bytes()).decode("utf-8")
+    item = lambda oid: re.search(rf'\t<AudioClipTrackItem ObjectID="{oid}"[\s\S]*?</AudioClipTrackItem>\n', xml).group(0)
+    first, unlevelled = item(117), item(121)
+    xml = xml.replace(unlevelled, "").replace(first, unlevelled + first)
+    src = tmp_path / "reordered.prproj"
+    src.write_bytes(gzip.compress(xml.encode("utf-8")))
+    spec = {"seed_sequence": "fixture layered", "name": "Levelled", "items": [
+        {"media": "verify-clip-1080x1920-30fps.mp4", "in_ticks": "0", "out_ticks": _ticks(2.0), "at_ticks": "0",
+         "v": None, "a": 0, "level": 0.0112}]}
+    compile_sequence(src, tmp_path / "out.prproj", spec, verify=True)
+
+
+def test_compile_refuses_a_level_when_no_clip_of_the_media_has_one(tmp_path):
+    spec = {"seed_sequence": "Sequence 01", "name": "Bad", "items": [
+        {"media": MEDIA, "in_ticks": "0", "out_ticks": _ticks(1.0), "at_ticks": "0", "v": None, "a": 0, "level": 0.1}]}
+    with pytest.raises(ValueError, match="Volume Level"):
+        compile_sequence(SRC, tmp_path / "x.prproj", spec)
+
+
 def test_compile_cli_verify_smoke(tmp_path):
     spec_path = tmp_path / "spec.json"
     dst_path = tmp_path / "cli_out.prproj"

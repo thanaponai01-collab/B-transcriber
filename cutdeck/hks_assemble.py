@@ -1,4 +1,4 @@
-"""HKS: the draft long form of one day as a ``build_sequence`` request, for a live run on a copy.
+"""HKS: the draft long form of one day as a ``compile_sequence`` request, for a live run on a copy.
 
 From ``hks_draft.draft`` (Phase 4) and ``hks_finish`` (Phase 5):
 - the body: every keep, in order, video and audio linked on V1 / A1 from timeline 0;
@@ -11,8 +11,16 @@ the clock blur (5.1, needs the template's adjustment layer as ``like``), film da
 news-window zoom on covers, and the ending (5.5, pasted from the template). The media paths are
 the ones the day's own project uses, so the request only runs in a copy of that project.
 
+``compile_sequence`` builds the whole draft offline from the saved project and imports it in one
+``importSequences`` call (one Undo), instead of one panel transaction per item. It copies clips that
+are already on a timeline: the footage and the BGM must each sit on a sequence of the saved project
+(``project_paths`` already requires it), and the bed's ``level`` goes on a copy of a BGM clip that
+has a Volume Level. The seed (``--seed``, default the day's output sequence) gives the track layout
+and settings, never its clips; it needs 2 video and 6 audio tracks.
+
 ``--check`` is the offline proof: the body runs without a gap or an overlap, every covered cut
-has a cover over it, and the bed plays from 0 to the end. ``--out`` writes the request.
+has a cover over it, and the bed plays from 0 to the end. ``--out`` writes the command's arguments
+for ``python -m cutdeck.premiere_cli compile_sequence req.json`` (or ``premiere_compile_sequence``).
 
     python -m cutdeck.hks_assemble "G:\\Me\\Works\\20261120 - โหนกระแส" --check [--out req.json]
 """
@@ -29,6 +37,8 @@ from cutdeck.hks_build import FRAME, ticks
 from cutdeck.hks_build import _secs as _s
 from cutdeck.hks_covers import COVER_S
 
+SEED = "1 YOUTUBE D1"
+COMMAND_ARGS = ("seed_sequence", "name", "items", "save")
 NOT_BUILT = ["hook (5.4)", "clock blur (5.1)", "film damage and window zoom on covers (4.3)", "ending (5.5)"]
 
 
@@ -44,7 +54,7 @@ def project_paths(project: str) -> dict[str, str]:
     return out
 
 
-def request(folder: Path, name: str | None = None) -> dict:
+def request(folder: Path, name: str | None = None, seed: str = SEED) -> dict:
     from cutdeck.hks_gold import read_day
     day = folder.name[:8]
     paths = project_paths(read_day(folder).project)
@@ -63,7 +73,8 @@ def request(folder: Path, name: str | None = None) -> dict:
                                "out_ticks": ticks(c[0]["source_in"] + COVER_S), "at_ticks": ticks(at),
                                "v": 1, "a": None, "cut": round(t, 2), "kind": c[0]["kind"]})
     bed = hks_finish.items(hks_finish.music_bed(None, t), paths[hks_finish.BGM], (4, 5))
-    return {"command": "build_sequence", "name": name or f"CutDeck draft {day} YT", "show_end": round(t, 2),
+    return {"command": "compile_sequence", "seed_sequence": seed, "name": name or f"CutDeck draft {day} YT",
+            "save": True, "show_end": round(t, 2),
             "items": items + [{k: v for k, v in c.items() if k not in ("cut", "kind")} for c in covers] + bed,
             "covers": [(c["cut"], c["kind"]) for c in covers], "not_built": NOT_BUILT}
 
@@ -100,11 +111,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("folder")
     p.add_argument("--check", action="store_true")
     p.add_argument("--out")
+    p.add_argument("--seed", default=SEED, help="sequence whose track layout and settings the draft takes")
     args = p.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
-    req = request(Path(args.folder))
+    req = request(Path(args.folder), seed=args.seed)
     if args.out:
-        Path(args.out).write_text(json.dumps(req, ensure_ascii=False, indent=1), encoding="utf-8")
+        args_only = {k: req[k] for k in COMMAND_ARGS}
+        Path(args.out).write_text(json.dumps(args_only, ensure_ascii=False, indent=1), encoding="utf-8")
     problems = check(req) if args.check else []
     print(json.dumps({"show_end": req["show_end"], "items": len(req["items"]), "covers": len(req["covers"]),
                       "problems": problems[:10], "not_built": req["not_built"]}, ensure_ascii=False))
