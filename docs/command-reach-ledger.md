@@ -154,5 +154,9 @@ Pinned by `test_a_key_the_command_does_not_take_is_refused_before_it_runs`.
 
 ## Blocked / pending
 
+- MCP removal, the user's call: PR #277 (stacked on #276) deletes the unreachable server, -191
+  production lines net (mcp_server.py 160, start script 14, Backend.capabilities); tests 1483 pass
+  (same pre-existing size failure), node 582/582. Drops transcribe/get_job/find_camera_cuts as MCP
+  tools; scripts keep them through Backend.
 - Nothing blocked. MCP: still registered nowhere; CLAUDE.md no longer claims agents use it, but the
   control map and the verify-cutdeck skill still describe it. Delete or register: the user's call.
