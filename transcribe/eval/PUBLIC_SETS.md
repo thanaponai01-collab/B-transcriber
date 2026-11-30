@@ -55,3 +55,30 @@ scratch store). Intervals are 95% bootstraps over videos.
 
 Rerun: `tools/tvspeech/` (`extract.py` the parquet into `$TVSPEECH_DIR/wav`, `run_pass.py` one decode,
 `score.py`, `aa_mde.py`, `buckets.py`), with `TVSPEECH_DIR=output/tvspeech` and `PYTHONPATH=.`.
+
+## Round 2 (system round, 2026-12-01; loop round 4): Typhoon large-v3 as Engine A, pass line before any run
+
+Why a retry: large-v3 checkpoints were rejected in October on the gold set (cue_BER a confirmed
+regression, `cer_thai` unresolved), before CTC re-timing existed and on references edited from the
+incumbent's own output. TVSpeech is new evidence (14.9% → 6.0%, 18 of 18 videos), but it carries a home
+advantage for Typhoon. The change is a YAML edit: `engines.faster_whisper.model_id` set to a
+CTranslate2 conversion of `typhoon-ai/typhoon-whisper-large-v3` (float16, 128 mel bins). Nothing is tuned.
+
+Order (stop at the first fail): kill test, adverse text, rank-1 timeline, then descriptive.
+
+1. Kill test, gold harness, production config at 1.0.3, scratch store, both engines.
+   Pass: no gated signal is a confirmed regression. A confirmed regression rejects the swap per
+   `CLAUDE.md`; if TVSpeech and the gate then disagree, the user decides. Typhoon's gold errors are
+   bucketed: convention (numerals, ๆ, spaces) or substance.
+2. Adverse text, FLEURS-th test (in the incumbent's training data, absent from Typhoon's card).
+   Same scorer as TVSpeech, bootstrap over speakers if ids allow, else utterances.
+   Pass: Typhoon's CER is lower, with the 95% interval of the difference below 0.
+3. Rank 1, the edge ruler on the 10 HKS days, both engines at 1.0.3 in separate store copies, 30:60.
+   An edge whose piece has no word under one engine counts as a miss for that engine.
+   Pass (non-inferiority): the pooled change, Typhoon minus incumbent, has a 95% day-bootstrap lower bound
+   of at least -3 points, and no more than 7 of the 10 days are worse.
+4. Descriptive, not gated: Latin term recall on the 61 owner-corrected terms (`eval/f1-term-recall`),
+   speech that VAD heard but no cue covers on the HKS sources, RTF and peak VRAM on a long file.
+
+Wrong if: 1, 2 or 3 fails. If all pass, the swap goes to the user as a decision (accuracy against
+speed and VRAM), with these numbers. No baseline is set and nothing is merged here.
