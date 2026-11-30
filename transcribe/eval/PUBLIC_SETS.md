@@ -13,7 +13,7 @@ engine's training nor any tuning here touched is a rank-2 reference.
 | GigaSpeech2 Thai test | likely clean | not on the card; gated on Hugging Face (the account must accept its terms) |
 | TVSpeech (`typhoon-ai/TVSpeech`) | clean for the incumbent | released January 2026 with arXiv 2601.13044, after the model; CC-BY YouTube media, 570 utterances, 3.75 h |
 
-## Round 5 (ruler round, 2026-12-01): pass line, written before any run
+## Round 1 (ruler round, 2026-12-01; loop round 2): pass line, written before any run
 
 Hypothesis: TVSpeech gives a text ruler whose MDE is at most a third of the gold set's, and our
 scoring reproduces a published number, so results can be compared with the outside world.

@@ -94,7 +94,7 @@ Tune, In 30: Out 60 → 59.0% of all edges (Out hits 110/222); 40 → 59.9% (114
 80 → 56.5% (99); 100 → 54.5% (90). Best gain +0.9 pts, under the 2-point bar: heldout not scored,
 `PAD_MS` stays 60.
 
-## Round 4 (ruler round, 2026-12-01): pass line, written before any run
+## Round 4 (ruler round, 2026-12-01; loop round 1): pass line, written before any run
 
 Why: the Out edge is the largest timing gap on this ruler (In 69-70% within a frame, Out 47-50%) and
 on the timing judge (ends 66% against a marker ceiling of 87-91%). At 7 days the day-clustered MDE of a
