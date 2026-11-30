@@ -177,7 +177,7 @@ CREATE TABLE IF NOT EXISTS eval_run (
     baseline_eval_id     INTEGER REFERENCES eval_run(id),
     paired_delta_ci_json TEXT,
     gate_status          TEXT CHECK (gate_status IN ('pass', 'regression', 'unresolved')),
-    -- Cue-legality lint (HANDOFF_THAI_BREAK_ATOMS.md §5): count of hypothesis
+    -- Cue-legality lint (docs/archive/HANDOFF_THAI_BREAK_ATOMS.md §5): count of hypothesis
     -- cues whose break the BreakLexicon says is illegal (particle-initial,
     -- digit-final, a split classifier+demonstrative pair, a split exception-
     -- lexicon term). Descriptive only for now (no gate, no METRICS_VERSION
@@ -185,13 +185,22 @@ CREATE TABLE IF NOT EXISTS eval_run (
     -- lexicon, per the handoff's own instruction. NULL on rows predating
     -- this column.
     cue_legality_violations INTEGER,
-    -- Coverage signals (metrics v4, docs/arch-design-transcription-engine.md #1).
+    -- Coverage signals (metrics v4, docs/archive/arch-design-transcription-engine.md #1).
     -- Gated: speech_coverage_miss = reference cue time no hypothesis cue overlaps
     -- / total reference cue time. Descriptive: orphan_cues.
     speech_coverage_miss    REAL    NOT NULL DEFAULT 0.0,
     orphan_cues             INTEGER,
     speech_coverage_miss_ci_lo REAL,
     speech_coverage_miss_ci_hi REAL,
+    -- Metrics v5. Descriptive: cer_thai split into substitution, deletion and insertion rates
+    -- (they sum to cer_thai). Robustness runs (kind = 'robustness') also gate cer_thai_spread,
+    -- the largest minus smallest corpus cer_thai across recording conditions.
+    cer_thai_sub            REAL,
+    cer_thai_del            REAL,
+    cer_thai_ins            REAL,
+    cer_thai_spread         REAL,
+    cer_thai_spread_ci_lo   REAL,
+    cer_thai_spread_ci_hi   REAL,
     ran_at              TEXT    NOT NULL DEFAULT (datetime('now')),
     passed              INTEGER NOT NULL CHECK (passed IN (0, 1))
 );

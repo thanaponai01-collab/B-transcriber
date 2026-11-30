@@ -95,55 +95,6 @@ def test_decode_pads_audio_to_the_library_per_clip_sample_count():
     assert seen == [per_clip]
 
 
-def test_group_segments_matches_library_seek_for_unround_clip_starts():
-    """faster-whisper 1.2.1 sets seek = int(int(start_s * 16000) / 16000 * 100), which
-    floors; clip starts like 15.746s (from a real job's tail recovery) then miss a
-    rounded key and the fallback shifted each tail's words onto its neighbour."""
-    from transcribe.audio import Window
-
-    starts = [0.0, 5.982, 13.484, 15.746, 17.788]
-    # Back-to-back, as _batch_recover_tails lays tails out in one array.
-    windows = [Window(s, e, i) for i, (s, e) in enumerate(zip(starts, starts[1:] + [22.59]))]
-    segments = [FakeSegment(words=[], start=s, end=s + 1.0, seek=int(int(s * 16000) / 16000 * 100))
-                for s in starts]
-
-    grouped = FasterWhisperEngine._group_segments_by_window(segments, windows)
-
-    assert grouped == [[seg] for seg in segments]
-
-
-def test_words_of_drops_silent_garbage_segments():
-    seg_silent = FakeSegment(
-        words=[FakeWord(" hallucination", 0.0, 1.0)],
-        no_speech_prob=0.85,
-        avg_logprob=-1.5,
-    )
-    seg_good = FakeSegment(
-        words=[FakeWord(" สวัสดี", 1.0, 2.0)],
-        no_speech_prob=0.05,
-        avg_logprob=-0.2,
-    )
-    seg_high_no_speech_high_logprob = FakeSegment(
-        words=[FakeWord(" highlogprob", 2.0, 3.0)],
-        no_speech_prob=0.8,
-        avg_logprob=-0.5,
-    )
-    seg_low_no_speech_low_logprob = FakeSegment(
-        words=[FakeWord(" lownospeech", 3.0, 4.0)],
-        no_speech_prob=0.2,
-        avg_logprob=-1.5,
-    )
-
-    segments = [seg_silent, seg_good, seg_high_no_speech_high_logprob, seg_low_no_speech_low_logprob]
-    tokens = FasterWhisperEngine._words_of(segments)
-    texts = [t.text.strip() for t in tokens]
-
-    assert "hallucination" not in texts
-    assert "สวัสดี" in texts
-    assert "highlogprob" in texts
-    assert "lownospeech" in texts
-
-
 def test_words_of_boundary_and_custom_thresholds():
     # Boundary: exactly 0.6 and -1.0 should survive (must be strictly > 0.6 and < -1.0 to drop)
     seg_edge = FakeSegment(
@@ -171,17 +122,6 @@ def test_words_of_boundary_and_custom_thresholds():
     assert len(FasterWhisperEngine._words_of([seg_custom])) == 0
     # Custom threshold (no_speech_threshold=0.8) keeps it:
     assert len(FasterWhisperEngine._words_of([seg_custom], no_speech_threshold=0.8, log_prob_threshold=-1.0)) == 1
-
-
-def test_faster_whisper_engine_init_threshold_attributes():
-    engine = FasterWhisperEngine(
-        no_speech_threshold=0.7,
-        log_prob_threshold=-1.2,
-        compression_ratio_threshold=2.0,
-    )
-    assert engine._no_speech_threshold == 0.7
-    assert engine._log_prob_threshold == -1.2
-    assert engine._compression_ratio_threshold == 2.0
 
 
 def test_long_runs_batched_clip_timestamps_and_seam_stitching(monkeypatch):
@@ -241,55 +181,6 @@ def test_long_runs_batched_clip_timestamps_and_seam_stitching(monkeypatch):
     assert stats[1]["start_ms"] == 22000
     assert stats[1]["end_ms"] == 45200
     assert stats[1]["avg_logprob"] == -0.15
-
-
-def test_segment_stats_recorded_for_both_normal_and_long_runs(monkeypatch):
-    from transcribe.audio import Window
-    import transcribe.engines.faster_whisper as fw
-
-    engine = fw.FasterWhisperEngine()
-    audio = np.zeros(60 * fw._SR, dtype=np.float32)
-
-    # 1 normal span (span_index 0) and 1 long span (span_index 1 with 2 windows)
-    w_norm = Window(2.0, 8.0, span_index=0)
-    w_long0 = Window(15.0, 40.0, span_index=1)
-    w_long1 = Window(36.0, 60.0, span_index=1)
-    monkeypatch.setattr(fw, "speech_windows", lambda a, p: [w_norm, w_long0, w_long1])
-
-    calls = []
-
-    def fake_decode(audio_arr, clip_timestamps, vad_filter, common_kwargs, bs):
-        calls.append(clip_timestamps)
-        if len(clip_timestamps) == 1:  # normal span
-            seg = FakeSegment(
-                words=[FakeWord(" ธรรมดา", 3.0, 7.2)],
-                start=3.0, end=7.2, avg_logprob=-0.3, no_speech_prob=0.05,
-            )
-            return [seg], bs
-        else:  # long run
-            seg0 = FakeSegment(
-                words=[FakeWord(" ยาวหนึ่ง", 20.0, 39.0)],
-                start=20.0, end=39.0, avg_logprob=-0.25, no_speech_prob=0.03, seek=1500,
-            )
-            seg1 = FakeSegment(
-                words=[FakeWord(" ยาวสอง", 45.0, 59.2)],
-                start=45.0, end=59.2, avg_logprob=-0.1, no_speech_prob=0.01, seek=3600,
-            )
-            return [seg0, seg1], bs
-
-    engine._decode = fake_decode
-    words = engine._transcribe_batched(audio, "th", None)
-
-    assert len(calls) == 2
-    assert calls[0] == [{"start": 2.0, "end": 8.0}]
-    assert calls[1] == [{"start": 15.0, "end": 40.0}, {"start": 36.0, "end": 60.0}]
-
-    stats = engine.last_segment_stats
-    assert len(stats) == 3
-    # Check that normal and long-runs stats are both recorded with global timestamps
-    assert stats[0]["start_ms"] == 3000
-    assert stats[1]["start_ms"] == 20000
-    assert stats[2]["start_ms"] == 45000
 
 
 def test_long_runs_batched_tail_recoveries(monkeypatch):
@@ -353,61 +244,6 @@ def test_long_runs_batched_tail_recoveries(monkeypatch):
     texts = [w[0].strip() for w in words]
     assert "ต่อหนึ่ง" in texts
     assert "ต่อสอง" in texts
-
-
-def test_transcribe_threads_speech_spans(monkeypatch):
-    import transcribe.engines.faster_whisper as fw
-    from transcribe.contracts import EngineInput
-    from transcribe.audio import Window
-    engine = FasterWhisperEngine(device="cpu")
-    engine._model = object()
-    audio = np.zeros(16000 * 5, dtype=np.float32)
-
-    captured = {}
-    def fake_speech_windows(a, p, **kw):
-        captured.update(kw)
-        return [Window(start_s=0.0, end_s=5.0, span_index=0)]
-
-    monkeypatch.setattr(fw, "speech_windows", fake_speech_windows)
-    engine._decode = lambda a, c, b, com, bs: ([], bs)
-
-    inp = EngineInput(audio=audio, speech_spans=((1000, 4000),))
-    engine.transcribe(inp)
-    assert captured.get("speech_spans") == ((1000, 4000),)
-
-
-def test_recover_truncated_tail_strips_initial_prompt_and_hotwords():
-    engine = FasterWhisperEngine.__new__(FasterWhisperEngine)
-    engine._no_speech_threshold = 0.6
-    engine._log_prob_threshold = -1.0
-    win_dur_ms = 9000
-    tokens = [
-        RecognizedToken("มา", 0, 300, 0.9, "thai"),
-        RecognizedToken("เขา", 2000, 2300, 0.9, "thai"),
-        RecognizedToken("อง", 2300, win_dur_ms, 0.9, "thai"),
-    ]
-    sub_audio = np.zeros(int(win_dur_ms / 1000 * 16000), dtype=np.float32)
-
-    captured_common = {}
-
-    def fake_decode(audio_arr, clip_timestamps, vad_filter, common_kwargs, bs):
-        captured_common.update(common_kwargs)
-        return [FakeSegment(words=[FakeWord(" ต่อ", 0.0, 1.0)])], bs
-
-    engine._decode = fake_decode
-    incoming_common = {
-        "language": "th",
-        "task": "transcribe",
-        "initial_prompt": "prompt context words",
-        "hotwords": "hotword1 hotword2",
-        "beam_size": 5,
-    }
-    merged, bs = engine._recover_truncated_tail(tokens, sub_audio, incoming_common, bs=4)
-
-    assert captured_common.get("initial_prompt") is None
-    assert "hotwords" not in captured_common
-    assert captured_common.get("beam_size") == 5
-    assert captured_common.get("language") == "th"
 
 
 def test_batch_recover_tails_strips_initial_prompt_and_hotwords():

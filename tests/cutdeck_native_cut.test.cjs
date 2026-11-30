@@ -180,8 +180,8 @@ test("scale: 432 cuts across a 5-track synced clip — exact result, no long clo
   // Review 2026-09-24: this was 75,950 before (7 full reads, flags and paths on each). Middle
   // reads now skip paths, flags are read only under a cut, the copy is not pre-read.
   console.log(`scale test host reads: ${h.hostReads}`);
-  assert.deepEqual(Object.keys(r.timings).sort(), ["close gaps", "make razor fillers", "move markers", "open copy", "read source",
-    "read-back", "reads", "remove cut pieces", "save project", "split at cut edges", "trim razor fillers"]);
+  assert.deepEqual(Object.keys(r.timings).sort(), ["close gaps", "copy sequence", "file in bin", "make razor fillers", "move markers", "name copy", "open copy", "read source",
+    "read-back", "reads", "remove cut pieces", "save project", "split at cut edges", "total", "trim razor fillers"]);
   // 2026-10-01: split and close-gaps run in 3,000-action batches, each from a fresh read (48,445 here).
   assert.ok(h.hostReads < 50000, `host reads ${h.hostReads}`);
 });

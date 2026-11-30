@@ -1,0 +1,114 @@
+{
+  "round": 1,
+  "written": "2026-11-29",
+  "seen_before_writing": [
+    "Gate values on 14 finals and 10 drafts (output/hks_gates/backtest.json, 2026-11-25).",
+    "The outcome on 6 1RaceClub days' late saves: 0.0 everywhere. Only 1106, 1107 and 1108 show edits followed by stable saves; on 1119, 1126 and 1031 the compared sequence was CutDeck-generated, so those 3 show scorer determinism only.",
+    "One local challenge run on output/hks_rules/live/hks-1125-v1-verify.prproj '1 YOUTUBE final', which is the 1125 v1 draft (same-frame share 0.705), not a user final. No gate killed dropped_context or cut_off_ends there; the outcome saw both.",
+    "Arithmetic known before the run: the 1123 v4 same-frame dose (0.371) is under the 0.46 line, so same_frame_share cannot kill that fault on any final; every other own-fault dose is past its gate's line, so those kills are certain wherever the fault is reachable.",
+    "No draft-to-final outcome on any HKS day: G: was not mounted."
+  ],
+  "primary_outcome": {
+    "name": "edits per final body minute, agent build to the user's final save",
+    "code": "cutdeck/edit_distance.py distance().per_min",
+    "lower_is_better": true
+  },
+  "frozen_code": {
+    "cutdeck/edit_distance.py": "b10e644052b0e91ea64b108215b131ee9bf35fc5f572bc06958c0632e6969887",
+    "tools/ruler_audit.py": "91222fe131bef5c265c40cbc6d8e1da21a710a779d8643d1a2b0a1a1c9b9f5b0",
+    "tools/hks_gates_mutate.py": "c2bc8fbc9ac76362012cab4483006371023040e5273a2f0c1ae85e21782d0444",
+    "cutdeck/hks_gates.py": "bf96d9b459aa0faf86098e4b8cd2fb6aac72c92e69b47df3a2021431547259c8",
+    "cutdeck/hks_cut_check.py": "1beac9f96f3fb1182ef279261b011b5759294839f62c49a73da2ee92283cbede",
+    "cutdeck/hks_enforce.py": "3e5e05a7b3f3fa1ced8289e61cb4a7b65fc49aa4c549d91faa4b6394da590e9e",
+    "cutdeck/hks_gates_backtest.py": "2f7775bdc66f4958c976fc9dd6afbda3ccc5a8b3c6f9ee72eb1cd78eb67fb0fe",
+    "cutdeck/hks_gold.py": "db577a0afb5a979aa8c64e27bff5175eabc3769c06fdd29cf0f1fef3c8f3218f",
+    "projects/hks/gates/registry.json": "aa35be378eae6fb40ca79577ca59fdf8e77af7fe5690f33962a15a1440e72169"
+  },
+  "split": {
+    "unit": "source day (one episode's footage); drafts of one day are one cluster",
+    "fault_tune": [
+      "20261001",
+      "20261003",
+      "20261012",
+      "20261020",
+      "20261110",
+      "20261112",
+      "20261117",
+      "20261120",
+      "20261123",
+      "20261124",
+      "20261125"
+    ],
+    "fault_heldout": [
+      "20261002",
+      "20261109",
+      "20261118"
+    ],
+    "fault_heldout_note": "Gate lines and fault doses never used these days. The overnight study read them for principles HKS-11 to HKS-13, so they are heldout for gates only.",
+    "prediction_tune": [
+      "20261123",
+      "20261124",
+      "20261125",
+      "20261126"
+    ],
+    "prediction_heldout": "every HKS day after 2026-11-29 with a handed-over draft (CutDeck/Drafts) and a final save; nothing is tuned on them"
+  },
+  "questions": {
+    "Q1_outcome_aa": {
+      "ask": "Does the outcome read 0 when nothing changed?",
+      "measure": "distance(save, final) for every save after the day's last edit",
+      "pass": "exactly 0.0 on every HKS day measured"
+    },
+    "Q2_outcome_dose": {
+      "ask": "Does the outcome see every fault that changes the cut?",
+      "measure": "ruler_audit challenge, column outcome, faults other than unlabelled",
+      "pass": "outcome > 0 on every final for every fault the mutant reached"
+    },
+    "Q3_gate_kills": {
+      "ask": "Does each gate kill its own fault at every flagged draft's dose, on finals it never saw?",
+      "measure": "ruler_audit challenge on fault_heldout finals: share of (own-fault dose x final) pairs killed, where the fault reached its dose",
+      "own_fault": {
+        "same_frame_share": [
+          "uncovered_cuts@0.371",
+          "uncovered_cuts@0.696",
+          "uncovered_cuts@0.705"
+        ],
+        "near_miss_covers": [
+          "near_miss_early",
+          "near_miss_late"
+        ],
+        "source_repeats": [
+          "source_repeats"
+        ],
+        "draft_labels": [
+          "unlabelled"
+        ],
+        "body_range": [
+          "body_from_half_show"
+        ]
+      },
+      "pass": "kill share >= 0.9, and the gate passes every real heldout final",
+      "expected": "same_frame_share fails (the 0.371 dose sits under its line; at most 2 of 3 doses can kill). Only reachability on the heldout finals is open for the others.",
+      "also_report": "the full fault x ruler matrix, above all which ruler, if any, kills dropped_context and cut_off_ends"
+    },
+    "Q4_gate_predicts": {
+      "ask": "Does each outcome gate's value predict the outcome across real drafts?",
+      "measure": "ruler_audit table --outcomes: Spearman rho, gate value oriented so higher = worse, 95% interval resampling source days",
+      "pass": "rho >= 0.3 and the interval's lower end > 0",
+      "fail": "the interval's upper end < 0.3",
+      "otherwise": "inconclusive; the gate keeps its current kind and is marked unvalidated",
+      "minimum_data": "6 source days with pairs; with fewer, every gate is inconclusive by rule, whatever rho reads"
+    },
+    "Q5_ruler_table": {
+      "ask": "A/A noise and MDE of every ruler",
+      "measure": "ruler_audit table, plus docs/MEASUREMENT.md for rulers outside HKS",
+      "pass": "descriptive, no line"
+    }
+  },
+  "verdicts": {
+    "validated surrogate": "Q3 pass and Q4 pass. The user's keep rule: only these are kept as surrogates.",
+    "process gate": "measures how the work is set up, not the cut (draft_labels, day_setup); judged on Q3 only, since the outcome cannot see it by construction",
+    "not validated": "any other result short of remove. The gate keeps running with its current kind until the user decides what an unvalidated control may do",
+    "remove": "it fails a real heldout final, or Q4 fails"
+  }
+}

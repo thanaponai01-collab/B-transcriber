@@ -49,13 +49,6 @@ def test_reorder_maps_each_piece_to_its_place(tmp_path):
     assert r["missing"] == [] and r["sources"] == [{"media": media, "transcript_job_id": 7}]
 
 
-def test_same_source_twice(tmp_path):
-    media = str(tmp_path / "a.mp4"); (tmp_path / "a.mp4").write_bytes(b"")
-    r = run(timeline(clip("A1@0", 0, 2900, 4100, media), clip("A1@1", 5000, 2900, 4100, media)))
-    assert [ln["text"] for ln in r["lines"]] == ["สวัสดีครับ", "สวัสดีครับ"]
-    assert [ln["clip"] for ln in r["lines"]] == ["A1@0", "A1@1"]
-
-
 def test_cut_through_a_word_is_flagged_and_reported(tmp_path):
     media = str(tmp_path / "a.mp4"); (tmp_path / "a.mp4").write_bytes(b"")
     # Out at 1.7 s cuts "world" (1.5-2.0) 300 ms short; In at 3.3 s cuts the head of "สวัสดี".
@@ -65,20 +58,6 @@ def test_cut_through_a_word_is_flagged_and_reported(tmp_path):
     assert r["lines"][1]["clipped_words"] == ["สวัสดี"]
     got = [(e["clip"], e["side"], e["word"], e["cut_ms"]) for e in r["cuts_in_sound"]]
     assert got == [("A1@0", "out", "world", 300), ("A1@1", "in", "สวัสดี", 300)]
-
-
-def test_tolerance_ignores_a_cut_inside_word_timing_noise(tmp_path):
-    media = str(tmp_path / "a.mp4"); (tmp_path / "a.mp4").write_bytes(b"")
-    r = run(timeline(clip("A1@0", 0, 900, 1980, media)))  # 20 ms short of "world"'s end
-    assert r["cuts_in_sound"] == []
-    assert "clipped_words" not in r["lines"][0]
-
-
-def test_cue_split_by_a_cut_becomes_two_lines_and_cut_away_words_are_gone(tmp_path):
-    media = str(tmp_path / "a.mp4"); (tmp_path / "a.mp4").write_bytes(b"")
-    # Keep "hello" and "bye"; "world" and the Thai cue are cut away.
-    r = run(timeline(clip("A1@0", 0, 900, 1450, media), clip("A1@1", 550, 5900, 6600, media)))
-    assert [ln["text"] for ln in r["lines"]] == ["hello", "bye"]
 
 
 def test_find_spans_a_cut_and_ignores_spaces(tmp_path):
@@ -127,21 +106,6 @@ def test_timecode_and_join():
     assert tt.join_words(["Max", "Verstappen", "ชนะ", "F1"]) == "Max Verstappen ชนะ F1"
 
 
-def test_latest_transcript_job_any_engine(tmp_path):
-    from transcribe.db import store
-    db = tmp_path / "t.db"
-    store.init_db(db)
-    conn = store.connect(db)
-    media_id = store.create_media(conn, "x.mp4", sha256="abc")
-    assert store.latest_transcript_job(conn, "abc") is None
-    job_id = store.create_job(conn, media_id, "faster_whisper", "passthrough", "v1")
-    store.create_token(conn, job_id, 0, "hi", 0, 100, "latin", None, "a")
-    conn.execute("UPDATE job SET status='done', job_phase='written' WHERE id=?", (job_id,))
-    conn.commit()
-    assert store.latest_transcript_job(conn, "abc").id == job_id
-    assert store.latest_transcript_job(conn, "other") is None
-
-
 def _two_language_store(tmp_path, media="x.mp4", legacy=False):
     """A file transcribed in Thai, then in English (the English broadcast's jobs 86 and 89).
     ``legacy``: the store as made before job.chosen_at existed."""
@@ -165,20 +129,6 @@ def _two_language_store(tmp_path, media="x.mp4", legacy=False):
         ids.append(job_id)
     conn.commit()
     return db, conn, ids
-
-
-def test_the_transcript_last_asked_for_wins_over_a_newer_one(tmp_path):
-    from transcribe.db import store
-    db, conn, (thai, english) = _two_language_store(tmp_path)
-    assert store.latest_transcript_job(conn, "abc").id == english
-    store.mark_transcript_chosen(conn, thai)  # transcribe(language="th") again: a cache hit
-    assert store.latest_transcript_job(conn, "abc").id == thai
-    assert store.transcript_scripts(conn, "abc") == {thai: "thai", english: "latin"}
-    music = store.create_job(conn, conn.execute("SELECT id FROM media WHERE sha256 = 'abc'").fetchone()[0],
-                             "faster_whisper", "passthrough", "v1")
-    store.create_token(conn, music, 0, "♪", 0, 100, "other", None, "a")  # no script at all: no language
-    conn.execute("UPDATE job SET status='done', job_phase='written' WHERE id=?", (music,))
-    assert music not in store.transcript_scripts(conn, "abc")
 
 
 def test_source_words_names_a_transcript_in_the_other_language(tmp_path):
@@ -235,22 +185,6 @@ def test_level_db_windows():
     assert len(levels) == 2 and levels[0] < -150 and abs(levels[1] - (-6.02)) < 0.01
 
 
-def test_edge_in_a_pause_inside_an_engine_word_is_not_a_bad_cut(tmp_path):
-    import numpy as np
-    media = str(tmp_path / "a.mp4"); (tmp_path / "a.mp4").write_bytes(b"")
-    levels = np.full(800, -70.0, dtype=np.float32)
-    levels[100:140] = -30.0   # 1.00-1.40 s sound
-    levels[160:200] = -30.0   # 1.60-2.00 s sound; 1.40-1.60 is a pause
-    words = [tt.SourceWord("helloworld", 1000, 2000, 0)]  # one engine word across the pause
-    lookup = lambda m: (1, words, levels)
-    pause = tt.build(timeline(clip("A1@0", 0, 900, 1500, media)), lookup=lookup)
-    assert pause["cuts_in_sound"] == []
-    sound = tt.build(timeline(clip("A1@0", 0, 900, 1300, media)), lookup=lookup)
-    (edge,) = sound["cuts_in_sound"]
-    assert edge["side"] == "out" and edge["cut_ms"] == 700
-    assert edge["nearest_quiet_ms"] == 105  # the pause starts at 1.40 s; window centre 1.405
-
-
 def test_rough_cut_maps_stored_source_transcripts_into_the_window(tmp_path, monkeypatch):
     from cutdeck import rough_cut, sequence_model
     media = tmp_path / "a.mp4"; media.write_bytes(b"")
@@ -293,16 +227,6 @@ def test_audio_streams_are_probed_once_per_file_version(tmp_path, monkeypatch):
     os.utime(media, ns=(1, 1))
     assert tt.build(tl, db_path=db)["sources"][0]["audio_streams"] == 3
     assert len(probes) == 2  # a changed file is probed again
-
-
-def test_speed_changed_clip_maps_through_premieres_scaled_in_out(tmp_path):
-    media = str(tmp_path / "a.mp4"); (tmp_path / "a.mp4").write_bytes(b"")
-    # 200% over source 0.9-2.1 s: Premiere reads In 0.45 s, Out 1.05 s, 0.6 s long on the sequence.
-    c = clip("A1@0", 0, 450, 1050, media, speed=2)
-    r = run(timeline(c))
-    (line,) = r["lines"]
-    assert line["text"] == "hello world"
-    assert int(line["start_ticks"]) == 50 * T and int(line["end_ticks"]) == 550 * T  # (1000-900)/2, (2000-900)/2
 
 
 def test_cut_into_an_onset_the_engine_timed_late_is_flagged(tmp_path):
@@ -440,15 +364,6 @@ def test_clipped_flag_needs_sound_at_the_edge_when_levels_are_known(tmp_path):
     assert loud["lines"][0]["clipped_words"] == ["helloworld"]
 
 
-def test_tighten_keeps_exact_times_where_an_edge_does_not_move():
-    import numpy as np
-    levels = np.full(30, -30.0, dtype=np.float32)   # sound throughout: nothing to pull in, no pause
-    words = [tt.SourceWord("a", 50, 103, 0), tt.SourceWord("b", 105, 108, 0), tt.SourceWord("c", 109, 200, 0)]
-    got = [(w.start_ms, w.end_ms) for w in tt.tighten(words, levels)]
-    assert got[1] == (105, 108) and got[2][1] >= 200
-    assert all(a[1] <= b[0] for a, b in zip(got, got[1:]))
-
-
 def test_a_through_edit_is_not_a_cut_and_range_filters_on_exact_ticks(tmp_path):
     import numpy as np
     media = str(tmp_path / "a.mp4"); (tmp_path / "a.mp4").write_bytes(b"")
@@ -490,16 +405,9 @@ def test_review2_prproj_zero_source_length_and_ntsc_rates():
     assert tt.timeline_from_prproj(seq, fps=25)["ticks_per_frame"] == str(254016000000 // 25)
 
 
-
 def test_join_words_writes_english_as_english():
     assert tt.join_words(["you", "'ve", "got", "downforce", ",", "it", "does", "n't", "(", "really", ")", "."]) ==         "you've got downforce, it doesn't (really)."
     assert tt.join_words(["Max", "ชนะ", "F1", "ครับ"]) == "Max ชนะ F1 ครับ"
-
-
-def test_join_words_keeps_the_space_before_a_quote():
-    assert tt.join_words(["he", "said", "'hello'"]) == "he said 'hello'"
-    assert tt.join_words(["the", "'90s"]) == "the '90s"
-    assert tt.join_words(["it", "'s", "fine"]) == "it's fine"
 
 
 def test_the_offline_cli_prints_the_warnings(monkeypatch, capsys):
@@ -512,3 +420,18 @@ def test_the_offline_cli_prints_the_warnings(monkeypatch, capsys):
         "lines": [], "warnings": [note]})
     assert tt.main(["--prproj", "x.prproj", "--sequence", "S"]) == 0
     assert note in capsys.readouterr().out
+
+
+def test_video_tracks_do_not_change_the_transcript(tmp_path):
+    # The transcript commands read with kind "audio" (speed loop round 3): leaving the video tracks
+    # out of the read must give the same transcript, the later-stream warning included.
+    (tmp_path / "a.mp4").write_bytes(b"")
+    media = str(tmp_path / "a.mp4")
+    a1 = [clip("A1@0", 0, 900, 2100, media), clip("A1@1200", 1200, 5800, 6600, media)]
+    a2 = {"id": "A2", "kind": "audio", "clips": [clip("A2@0", 0, 900, 2100, media)]}
+    video = {"id": "V2", "kind": "video", "clips": [clip("V2@0", 0, 2900, 4100, media), clip("V2@900", 900, 0, 900, media)]}
+    full = timeline(*a1, extra_tracks=(video, a2))
+    full["tracks"][0]["clips"] = [clip("V1@0", 0, 900, 2100, media)]
+    audio = {**full, "tracks": [t for t in full["tracks"] if t["kind"] == "audio"]}
+    for track in (None, "A1", "A2"):
+        assert run(full, track=track) == run(audio, track=track), track

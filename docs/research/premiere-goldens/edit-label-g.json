@@ -1,0 +1,100 @@
+{
+ "command": "menu:Edit > Label > G",
+ "family": "gap-batch2",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Edit > Label > G",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ]
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > Blue",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 4,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "fields": [
+    "label"
+   ],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "seconds": 0.038,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:20:57",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\edit-label-g\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\edit-label-g\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\edit-label-g\\undo.prproj",
+  "sha256": {
+   "before": "ff106d3711e0e6bf73faac66d2bb401f392fd220b4c662c8481997884f9f2958",
+   "after": "0dd584a4760d6ac1e68e251d0263e2b58e1ecdae2bafa669c70476c907bfaf45",
+   "undo": "65246d4e8d5002a85e9cfe4fbefd19f0c9cd5692d643de93a705c51685d930f8"
+  },
+  "bytes": {
+   "before": 19256,
+   "after": 19255,
+   "undo": 19260
+  }
+ }
+}

@@ -1,5 +1,5 @@
 // Owns the Transform panel display state and polling loop; the reads and edits themselves
-// live in transform/edit.js (docs/research/cutdeck-transform-panel-plan.md).
+// live in transform/edit.js (docs/archive/cutdeck-transform-panel-plan.md).
 // Must not know: the DOM, UI panels, Rough Cut or Sync job semantics.
 
 const frameBounds = require("../transform/frameBounds.js");
@@ -386,8 +386,6 @@ function createAlignFeature({ ppro, ctl, uxp = null, rpc = null, ensureHelper = 
     }),
     noteActivity,
     currentPollInterval,
-    measure,
-    textBoxes,
     refresh: refreshAlignSequence,
     // The pointer entering the panel reads fresh: an Effect Controls drag made while the idle
     // poll was backed off shows as soon as the user comes back. Not mid-playback: a full read

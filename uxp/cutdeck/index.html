@@ -101,25 +101,12 @@
             </svg>
             <span>Try Creating AL</span>
           </div>
-          <div id="syncmovesprobe" class="dropdown-item" role="button" data-act="syncmovesprobe" data-probe="syncmoves" title="Copies the active sequence, then tests moving one camera clip and its audio on the copy. Your sequence is not edited.">
-            <svg class="dropdown-icon" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 7h10M4 12h14M4 17h7"/>
-              <path d="M17 14l3 3-3 3"/>
-            </svg>
-            <span>Test Sync Moves</span>
-          </div>
           <div id="nativecutprobe" class="dropdown-item" role="button" data-act="nativecutprobe" data-probe="nativecut" title="Copies the active sequence, then tests the native rough-cut edits (place a marked span, move, remove, split, effects) on the copy. Select one camera clip first to test that one. Your sequence is not edited; it also adds one test sequence and briefly sets that clip's In/Out.">
             <svg class="dropdown-icon" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 12h6M14 12h6"/>
               <path d="M12 5v14"/>
             </svg>
             <span>Test Native Cut</span>
-          </div>
-          <div id="rippleprobe" class="dropdown-item" role="button" data-act="rippleprobe" data-probe="ripple" title="Copies the active sequence, then cuts two short spans on the copy with ripple delete and checks the result against the Rough Cut plan. Your sequence is not edited.">
-            <svg class="dropdown-icon" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 12h4M16 12h4"/><path d="M10 9l2 3-2 3M14 9l-2 3 2 3"/>
-            </svg>
-            <span>Test Ripple Delete</span>
           </div>
           <div id="mutestateprobe" class="dropdown-item" role="button" data-act="mutestateprobe" data-probe="mutestate" title="Read-only. Mute one track in Premiere first, then run this to see whether it reads muted.">
             <svg class="dropdown-icon" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -139,11 +126,8 @@
             </svg>
             <span>Check Caption Timing</span>
           </div>
-          <div id="mcptoolsprobe" class="dropdown-item" role="button" data-act="mcptoolsprobe" data-probe="mcptools" title="Read-only. Lists the tools Premiere's built-in MCP servers (used by the AI Assistant) expose and saves their full schemas to CutDeck's data folder. Runs no tool.">
-            <svg class="dropdown-icon" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
-            </svg>
-            <span>List Premiere MCP Tools</span>
+          <div id="transitionitemsprobe" class="dropdown-item" role="button" data-act="transitionitemsprobe" data-probe="transitionitems" title="Read-only. Lists what each track of the active sequence gives back for its transitions.">
+            <span>Check Transition Items</span>
           </div>
           <div id="hks1aprobe" class="dropdown-item" role="button" data-act="hks1aprobe" data-probe="hks1a" title="HKS spike 1a. Runs only on the hks_spike.prproj copy.">
             <span>HKS Spike 1a: Cover + Zoom</span>

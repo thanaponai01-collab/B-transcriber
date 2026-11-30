@@ -1,0 +1,448 @@
+{
+ "command": "cutdeck:add_transition",
+ "family": "transitions-single-sided",
+ "drive": {
+  "command": "add_transition",
+  "args": {
+   "sequence": "fixture simple",
+   "clips": [
+    "V1@762048000000"
+   ],
+   "transition": "AE.AE_Impact_Dissolve",
+   "at_start": true,
+   "single_sided": true
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "762048000000"
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Add Edit",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  },
+  {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "transition": "AE.AE_Impact_Dissolve",
+    "single_sided": true
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "track",
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": null,
+   "end": null,
+   "fields": [
+    "transitions"
+   ],
+   "before": {
+    "transitions": [
+     {
+      "name": "Cross Dissolve",
+      "match_name": "AE.AE_Impact_Dissolve",
+      "start": 2.0,
+      "end": 3.0,
+      "cut_at": 1.0,
+      "outgoing": true,
+      "incoming": false,
+      "params": {
+       "Error occurred": {
+        "value": false
+       },
+       "Transition Timing": {
+        "value": false
+       },
+       "Start": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "End": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Visual Curve Editor": {
+        "value": false
+       },
+       "Ease In": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Ease Out": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Type": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         3.0
+        ]
+       },
+       "Focus Amount": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Focus Position": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "Invert Focus": {
+        "value": false
+       },
+       "_ Overlay Mode": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         2.0
+        ]
+       },
+       "_ Overlay Info": {
+        "value": false
+       },
+       "_ Applied Version": {
+        "value": 270002.0,
+        "range": [
+         0.0,
+         999999.0
+        ]
+       },
+       "_ Source B Layer": {
+        "value": 4294967293.0
+       },
+       "_ Overlay Enabled": {
+        "value": false
+       },
+       "_ Sequence Width": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Height": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Pixel Ratio": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "after": {
+    "transitions": [
+     {
+      "name": "Cross Dissolve",
+      "match_name": "AE.AE_Impact_Dissolve",
+      "start": 2.0,
+      "end": 3.0,
+      "cut_at": 1.0,
+      "outgoing": true,
+      "incoming": false,
+      "params": {
+       "Error occurred": {
+        "value": false
+       },
+       "Transition Timing": {
+        "value": false
+       },
+       "Start": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "End": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Visual Curve Editor": {
+        "value": false
+       },
+       "Ease In": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Ease Out": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Type": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         3.0
+        ]
+       },
+       "Focus Amount": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Focus Position": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "Invert Focus": {
+        "value": false
+       },
+       "_ Overlay Mode": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         2.0
+        ]
+       },
+       "_ Overlay Info": {
+        "value": false
+       },
+       "_ Applied Version": {
+        "value": 270002.0,
+        "range": [
+         0.0,
+         999999.0
+        ]
+       },
+       "_ Source B Layer": {
+        "value": 4294967293.0
+       },
+       "_ Overlay Enabled": {
+        "value": false
+       },
+       "_ Sequence Width": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Height": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Pixel Ratio": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       }
+      }
+     },
+     {
+      "name": "Cross Dissolve",
+      "match_name": "AE.AE_Impact_Dissolve",
+      "start": 3.0,
+      "end": 4.0,
+      "cut_at": 0.0,
+      "outgoing": false,
+      "incoming": true,
+      "params": {
+       "Error occurred": {
+        "value": false
+       },
+       "Transition Timing": {
+        "value": false
+       },
+       "Start": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "End": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Visual Curve Editor": {
+        "value": false
+       },
+       "Ease In": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Ease Out": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Type": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         3.0
+        ]
+       },
+       "Focus Amount": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Focus Position": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "Invert Focus": {
+        "value": false
+       },
+       "_ Overlay Mode": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         2.0
+        ]
+       },
+       "_ Overlay Info": {
+        "value": false
+       },
+       "_ Applied Version": {
+        "value": 270002.0,
+        "range": [
+         0.0,
+         999999.0
+        ]
+       },
+       "_ Source B Layer": {
+        "value": 4294967293.0
+       },
+       "_ Overlay Enabled": {
+        "value": false
+       },
+       "_ Sequence Width": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Height": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Pixel Ratio": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.tracks[0].transitions: 1 -> 2"
+ ],
+ "frames": {},
+ "seconds": 0.008,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T01:34:33",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\transitions-single-sided-both\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\transitions-single-sided-both\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\transitions-single-sided-both\\undo.prproj",
+  "sha256": {
+   "before": "dbab74718319004645ca125813cb1d4b43efdcac5e084a9454fb8d8ca73f05d8",
+   "after": "f846637dd2f8866b8ceeabaefcb93a12c09438dd15cae708683a3305ce65da05",
+   "undo": "b0cd99c594e58ea5779451e072272f8cbb372fb6c2c44305eee4bc25e0e15616"
+  },
+  "bytes": {
+   "before": 20705,
+   "after": 21336,
+   "undo": 20710
+  }
+ }
+}

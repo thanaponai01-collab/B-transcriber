@@ -1,4 +1,4 @@
-/* The panel as the Premiere driver (docs/arch-design-helper-v2.md move 3): the fixed commands
+/* The panel as the Premiere driver (docs/archive/arch-design-helper-v2.md move 3): the fixed commands
    the helper forwards from MCP agents and scripts, run against the shared Premiere fake. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -164,28 +164,6 @@ test("export_sequence refuses an output name the preset would not write", async 
   assert.equal(exported, false);
 });
 
-test("transform driver commands reject when no clip is selected", async () => {
-  const h = host();
-  const ctl = controller();
-  const driver = createDriver({ ppro: h.ppro, ctl });
-  await assert.rejects(
-    driver.handle({ command: "set_transform_field", args: { field: "scale", value: 120 } }),
-    /Select a clip/
-  );
-  await assert.rejects(
-    driver.handle({ command: "set_anchor", args: { target: "center" } }),
-    /Select a clip/
-  );
-  await assert.rejects(
-    driver.handle({ command: "align_clips", args: { edge: "left", to: "frame" } }),
-    /Select a clip/
-  );
-  await assert.rejects(
-    driver.handle({ command: "distribute_clips", args: { kind: "h-centers", to: "frame" } }),
-    /Select a clip/
-  );
-});
-
 test("run_probe runs timing probe against fake host", async () => {
   const h = host();
   const ctl = controller();
@@ -326,14 +304,6 @@ test("inspect_selection reports no graphic layers for a plain clip", async () =>
   const out = await createDriver({ ppro: h.ppro, ctl: controller() }).handle({ command: "inspect_selection" });
   assert.equal(out.selected_count, 1);
   assert.equal(out.items[0].graphic, null);
-});
-
-test("the driver measures Graphics with the Transform panel's measure", async () => {
-  const src = require("node:fs").readFileSync(require.resolve("../uxp/cutdeck/main.js"), "utf8");
-  assert.match(src, /createDriver\(\{[^}]*measure: align\.measure/);
-  const { createAlignFeature } = require("../uxp/cutdeck/features/align.js");
-  const withHelper = createAlignFeature({ ppro: {}, ctl: { state: {}, render() {} }, uxp: {}, rpc: () => {} });
-  assert.equal(typeof withHelper.measure, "function");
 });
 
 test("reload_panel tears the panel down (Premiere listeners off) before it reloads", async () => {

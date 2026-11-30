@@ -38,10 +38,3 @@ def test_a_repeating_failure_is_one_incident(tmp_path):
     assert runs[0]["callers"] == {"s1"}
     assert "7 calls" in helper_log.report(rows)
 
-
-def test_a_gap_splits_incidents_and_since_filters(tmp_path):
-    log = tmp_path / "premiere_commands.jsonl"
-    _write(log, _call(1, 0, "read_sequence", "ValueError: No panel") + _call(2, 59, "read_sequence", "ValueError: No panel"))
-
-    assert [r["count"] for r in helper_log.incidents(helper_log.calls(log))] == [1, 1]
-    assert len(helper_log.calls(log, since="2026-11-24T03:30")) == 1

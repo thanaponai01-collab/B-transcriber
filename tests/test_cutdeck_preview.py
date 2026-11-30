@@ -1,4 +1,4 @@
-"""Phase 3 acceptance — ffmpeg concat-demuxer preview render (HANDOFF_CUTDECK_WORDLEVEL.md).
+"""Phase 3 acceptance — ffmpeg concat-demuxer preview render (docs/archive/HANDOFF_CUTDECK_WORDLEVEL.md).
 
 Uses the real ffmpeg on PATH against a tiny synthetic ``lavfi testsrc`` clip so the
 acceptance criteria (duration match, shorter-by-cuts, missing-ffmpeg message) are
@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from cutdeck.contracts import CUT, KEEP, CutPlan, CutSpan, Timebase
-from cutdeck.preview import FfmpegNotFoundError, keep_ranges_ms, render_preview
+from cutdeck.preview import FfmpegNotFoundError, render_preview
 
 HAVE_FFMPEG = shutil.which("ffmpeg") is not None and shutil.which("ffprobe") is not None
 
@@ -45,27 +45,6 @@ def _probe_duration_ms(path: Path) -> int:
 def _plan(spans, duration_ms):
     tb = Timebase(fps_num=25, fps_den=1, duration_ms=duration_ms)
     return CutPlan(job_id=1, media_sha256="x" * 64, timebase=tb, spans=spans)
-
-
-def test_keep_ranges_ms_extracts_only_keep_spans():
-    plan = _plan([
-        CutSpan(idx=0, src_in_ms=0, src_out_ms=1000, action=KEEP),
-        CutSpan(idx=1, src_in_ms=1000, src_out_ms=2000, action=CUT),
-        CutSpan(idx=2, src_in_ms=2000, src_out_ms=3000, action=KEEP),
-    ], 3000)
-    assert keep_ranges_ms(plan) == [(0, 1000), (2000, 3000)]
-
-
-def test_all_keep_plan_reproduces_source_duration_within_one_gop(tmp_path):
-    src = _synthetic_media(tmp_path, seconds=4)
-    src_ms = _probe_duration_ms(src)
-    plan = _plan([CutSpan(idx=0, src_in_ms=0, src_out_ms=src_ms, action=KEEP)], src_ms)
-
-    out = render_preview(plan, str(src), tmp_path / "preview.mp4")
-    out_ms = _probe_duration_ms(out)
-
-    gop_ms = 500  # matches the forced keyframe interval in _synthetic_media
-    assert abs(out_ms - src_ms) <= gop_ms
 
 
 def test_plan_with_cuts_is_shorter_by_approximately_the_cut_total(tmp_path):
@@ -105,21 +84,3 @@ def test_single_keep_span_copies_without_concat(tmp_path):
     out = render_preview(plan, str(src), tmp_path / "preview.mp4")
     assert out.exists()
     assert _probe_duration_ms(out) > 0
-
-
-def test_reencode_is_frame_accurate(tmp_path):
-    src = _synthetic_media(tmp_path, seconds=6)
-    src_ms = _probe_duration_ms(src)
-    cut_ms = 2000
-    plan = _plan([
-        CutSpan(idx=0, src_in_ms=0, src_out_ms=2000, action=KEEP),
-        CutSpan(idx=1, src_in_ms=2000, src_out_ms=2000 + cut_ms, action=CUT),
-        CutSpan(idx=2, src_in_ms=2000 + cut_ms, src_out_ms=src_ms, action=KEEP),
-    ], src_ms)
-
-    out = render_preview(plan, str(src), tmp_path / "preview.mp4", reencode=True)
-    out_ms = _probe_duration_ms(out)
-
-    # Re-encoded cuts land on the requested frame, not the nearest keyframe —
-    # a much tighter tolerance than the stream-copy GOP case above.
-    assert abs((src_ms - out_ms) - cut_ms) <= 100

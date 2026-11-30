@@ -1,0 +1,147 @@
+{
+ "command": "cmd.clip.speed",
+ "family": "dialogs",
+ "drive": {
+  "command": "dialog",
+  "args": {
+   "path": "Clip > Speed/Duration...",
+   "sequence": "fixture simple",
+   "fields": {
+    "Speed": 50,
+    "Reverse speed": true,
+    "Ripple edit (shift trailing clips)": false
+   }
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0",
+     "A1@0"
+    ]
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 12.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "fields": [
+    "end"
+   ],
+   "sequence": "fixture simple",
+   "track": "A1",
+   "start": 0.0,
+   "end": 12.0,
+   "sequence_name": "fixture simple"
+  },
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 12.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "fields": [
+    "end"
+   ],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 0.0,
+   "end": 12.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.end_ticks: \"1524096000000\" -> \"3048192000000\"",
+  ".fixture simple.tracks[0].clips[0].end_ticks: \"1524096000000\" -> \"3048192000000\"",
+  ".fixture simple.tracks[0].clips[0].out_ticks: \"1524096000000\" -> \"3048192000000\"",
+  ".fixture simple.tracks[0].clips[0].reversed: false -> true",
+  ".fixture simple.tracks[0].clips[0].speed: 1 -> 0.5",
+  ".fixture simple.tracks[3].clips[0].end_ticks: \"1524096000000\" -> \"3048192000000\"",
+  ".fixture simple.tracks[3].clips[0].out_ticks: \"1524096000000\" -> \"3048192000000\"",
+  ".fixture simple.tracks[3].clips[0].reversed: false -> true",
+  ".fixture simple.tracks[3].clips[0].speed: 1 -> 0.5"
+ ],
+ "frames": {
+  "fixture simple@0": 0.110844
+ },
+ "seconds": 7.098,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T03:46:54",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\dialog-clip-speed\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\dialog-clip-speed\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\dialog-clip-speed\\undo.prproj",
+  "sha256": {
+   "before": "1c8c70fdb238b6c7d3cf9d8c6214c104521e44ffd2ee02d366703fa4202bd9ee",
+   "after": "38b1e41bc120bb4d7965458b29f2585eb758197e220e7fed94ce96926fb5fcf6",
+   "undo": "243c4968610407d7e3e327a92277ec6d1a43be01dd8e03801a65682775121f93"
+  },
+  "bytes": {
+   "before": 19245,
+   "after": 19423,
+   "undo": 19363
+  }
+ }
+}

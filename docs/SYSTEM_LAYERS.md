@@ -14,14 +14,14 @@ built again each time.
 |---|---|---|
 | Transcribe a file | **Mostly** | The callers read (`cutdeck/ai_worker.py`, `cutdeck/hks_words.py`, `cutdeck/rough_cut.py`) go through `transcribe.service.transcribe`, which caches by media sha256. `cutdeck/timeline_transcript.py` maps each source's one transcript onto a cut, with no new ASR. Two exceptions: `transcribe_file.py` shells out to `transcribe.pipeline.run` directly, and Rough Cut's `--asr` fallback (`rough_cut.py:261`) transcribes a **mixdown of the timeline** when it can't map source transcripts. That fallback is the "transcribing on the timeline" second path. |
 | Command Premiere | **Yes** | One table, `COMMANDS` in `cutdeck/driver_commands.py`. The MCP server makes one `premiere_<name>` tool per row (`cutdeck/mcp_server.py:132`), and the CLI and helper use the same table. Menu, keys, pixels and UXP are routes behind it (`docs/PREMIERE_CONTROL_MAP.md`). Besides the table, `mcp_server.py` hand-writes a few job tools (transcribe, rough cut, `get_job`). |
-| Words with times | **Mostly** | `cutdeck.words.Word` → `timeline_transcript.SourceWord` → `TimelineWord` is one chain, each a view of the one before. HKS is the exception: `hks_words.pieces` writes raw engine pieces as `[start, end, text]` JSON, a separate word format. |
+| Words with times | **Mostly** | `transcribe.words.Word` → `timeline_transcript.SourceWord` → `TimelineWord` is one chain, each a view of the one before. HKS is the exception: `hks_words.pieces` writes raw engine pieces as `[start, end, text]` JSON, a separate word format. |
 | "Where is it quiet?" | **No: four definitions, disagreeing** (measured below) | `hks_tighten.silences`: ffmpeg `silencedetect` at a fixed −35 dB, ≥0.3 s (used by `hks_judge`, `hks_draft`). `rules.silence_cuts`: VAD silences from `ingest` (500 ms). `timeline_transcript.tighten` / `word_cut` / `hks_cut_check`: 10 ms envelope, whole-file noise floor + 6 dB. `word_align.snap_to_sound` (re-times words, doesn't place cuts): local floor ±500 ms + 6 dB. |
 | "What is a filler?" | **No: two lists** | `rules.filler_cuts` reads `filler_lexicon` in `transcribe/config.yaml` (เอ่อ อ่า อืม เอิ่ม um uh, off by default). `speech_clean.FILLER` is its own regex that also has ฮึ หืม ฮึ่ม ฮึบ อ้า. |
 | "Plan cuts on a timeline" | **No: three stacks** | Rough Cut v1 (`rough_cut` → `sequence_mixdown` / `plan` → `rules` → `segment`, on a mixdown it ingests itself), word cuts v2 (`timeline_transcript` → `word_cut` / `speech_clean`), and HKS (24 `hks_*` modules; only `hks_cut_check` uses the v2 core, `hks_judge` / `hks_draft` use `hks_tighten.silences`). Rough Cut already prefers the v2 mapped transcript and falls back to its own ASR. |
 | Map of the layers | **No** | `SYSTEM_SPEC.md` goes folder by folder and gives all of `cutdeck/` (60+ modules) one section; `FEATURES.md` lists features. Neither says which layer a module belongs to or which layer may call which, and nothing stops a new module from rolling its own. |
 
-**Not checked:** the UXP panel JS (`uxp/cutdeck/`), `subtitle_desk/`, the subtitle writers
-(`cutdeck/srt_subtitles.py`, `transcribe/subtitles/`) and the web editor. They may hold more
+**Not checked:** the UXP panel JS (`uxp/cutdeck/`), the subtitle writers
+(`cutdeck/srt_subtitles.py`, `transcribe/subtitles/`). They may hold more
 copies of the same rules.
 
 So your feeling is right about the middle and mostly wrong about the ends. You don't need a new top
@@ -31,7 +31,7 @@ and making the rule checkable.
 
 ## Measured: do the duplicates disagree? (2026-11-25)
 
-`python tools/measure_middle_layer.py --json output/middle_layer_measure.json`, read-only, on the
+A read-only measure (`output/middle_layer_measure.json`) on the
 8 HKS tuning days (no holdout). Points: the 2,268 sound edges of the user's finished YouTube
 bodies (a good rule calls them quiet) and 2,268 mid-points of words the user kept (a good rule
 calls them not quiet). "Quiet" = the rule finds quiet within ±40 ms (one frame) of the point.

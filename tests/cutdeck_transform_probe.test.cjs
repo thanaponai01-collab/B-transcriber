@@ -1,4 +1,4 @@
-/* Phase 0 of the Transform & Align plan (docs/research/cutdeck-transform-panel-plan.md).
+/* Phase 0 of the Transform & Align plan (docs/archive/cutdeck-transform-panel-plan.md).
 
    The probe's whole job is to survive a hostile, undocumented host and still report something
    useful, so that is what these tests exercise: every call it makes is allowed to be absent,
@@ -108,16 +108,6 @@ test("probe reports every component by index with its match name", async () => {
   assert.deepEqual(components.evidence.components, [
     { index: 0, displayName: "Opacity", matchName: "AE.ADBE Opacity" },
     { index: 1, displayName: "Motion", matchName: "AE.ADBE Motion" },
-  ]);
-});
-
-test("probe finds the Motion component and reports its params BY INDEX", async () => {
-  const report = await capability.probeTransformParams(makeHost());
-  const params = motionParamsFinding(report).evidence;
-  assert.equal(params.matchName, "AE.ADBE Motion");
-  assert.equal(params.componentIndex, 1);
-  assert.deepEqual(params.params.map((p) => [p.index, p.name]), [
-    [0, "Position"], [1, "Scale"], [2, "Anchor Point"], [3, "Rotation"],
   ]);
 });
 

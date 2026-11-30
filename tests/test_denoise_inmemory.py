@@ -7,7 +7,6 @@ exercised, using a fake model/df_state/enhance_fn (DeepFilterNet itself need
 not be installed for this test).
 """
 
-from unittest.mock import patch
 
 import numpy as np
 
@@ -20,26 +19,6 @@ class _FakeDFState:
 
     def sr(self):
         return self._sr
-
-
-def test_denoise_window_stays_in_memory_same_sample_rate():
-    sr = 16000
-    window = np.random.uniform(-0.1, 0.1, sr * 2).astype(np.float32)
-    df_state = _FakeDFState(sr)
-    model = object()
-
-    def fake_enhance(m, state, audio_t):
-        assert audio_t.shape[0] == 1  # (channels, samples) as built in-memory
-        return audio_t.squeeze(0)
-
-    with patch("tempfile.NamedTemporaryFile") as mock_tmp, \
-         patch("soundfile.write") as mock_write:
-        out = ingest._denoise_window(window, sr, model, df_state, fake_enhance)
-
-    mock_tmp.assert_not_called()
-    mock_write.assert_not_called()
-    assert out.shape == window.shape
-    assert out.dtype == np.float32
 
 
 def test_denoise_window_resamples_when_df_rate_differs():

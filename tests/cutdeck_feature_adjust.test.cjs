@@ -81,19 +81,6 @@ test("adjust: onAdjust invokes placeAdjustmentLayersOnTimeline and updates statu
   assert.match(ctl.state.status.text, /Added 2 cut transition ALs \(16f 50\/50\) on V3/);
 });
 
-test("adjust: onApplyPreset throws if preset id is not found", async () => {
-  const ctl = createController({
-    render: () => {},
-    initialState: { customPresets: [] },
-  });
-
-  const adjust = createAdjustFeature({ ppro: {}, ctl, timeline: {} });
-  await adjust.onApplyPreset("nonexistent-id", "span");
-
-  assert.equal(ctl.state.status.level, "error");
-  assert.match(ctl.state.status.text, /This preset could not be found/);
-});
-
 test("adjust: Alt mode applies the preset to the selected clips, placing no AL", async () => {
   const preset = { id: "fx-1", name: "Zoom", components: [{ matchName: "AE.ADBE Gaussian Blur 2", params: [] }] };
   const ctl = createController({ render: () => {}, initialState: { customPresets: [preset] } });

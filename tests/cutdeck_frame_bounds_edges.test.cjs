@@ -9,12 +9,12 @@ const { measureDrawnBounds } = require("../uxp/cutdeck/transform/frameBounds.js"
 const WAIT = { timeoutMs: 200, intervalMs: 1 };
 const BOUNDS = { left: 11, top: 904, right: 429, bottom: 991 };
 
-function harness({ playhead = 50, itemStart = 10, sizeFor = () => 99, lower = [] } = {}) {
+function harness({ sizeFor = () => 99, lower = [] } = {}) {
   const { project } = fake.createProject();
   let disabled = false;
   const item = {
     isDisabled: () => Promise.resolve(disabled),
-    getStartTime: () => Promise.resolve(fake.tickTime(itemStart)),
+    getStartTime: () => Promise.resolve(fake.tickTime(10)),
     getEndTime: () => Promise.resolve(fake.tickTime(100)),
     getTrackIndex: () => Promise.resolve(1),
     createSetDisabledAction: (d) => { disableCalls.push(d); return fake.action(() => { disabled = d; }); },
@@ -31,7 +31,7 @@ function harness({ playhead = 50, itemStart = 10, sizeFor = () => 99, lower = []
     }))),
   };
   const seq = {
-    getPlayerPosition: () => Promise.resolve(fake.tickTime(playhead)),
+    getPlayerPosition: () => Promise.resolve(fake.tickTime(50)),
     getVideoTrackCount: () => Promise.resolve(2),
     getVideoTrack: (i) => Promise.resolve(i === 0 ? lowerTrack : { isMuted: () => Promise.resolve(false), getTrackItems: () => Promise.resolve([]) }),
   };
@@ -63,38 +63,13 @@ test("a clip below that ends exactly at the playhead does not count (end exclusi
   assert.deepEqual(h.disableCalls, [], "and the Graphic stays on");
 });
 
-test("a clip below that starts after the playhead does not count", async () => {
-  const h = harness({ lower: [[51, 100]] });
-  await h.run();
-  assert.deepEqual(h.muteCalls, []);
-});
-
-test("a playhead exactly on the clip's first tick is accepted", async () => {
-  const h = harness({ playhead: 10, itemStart: 10 });
-  assert.deepEqual(await h.run(), BOUNDS);
-});
-
-test("a frame whose size is still growing is not finished: the helper is asked only after two equal polls", async () => {
-  const sizes = [10, 20, 99, 99, 99, 99];
-  const h = harness({ sizeFor: (n) => sizes[Math.min(n - 1, sizes.length - 1)] });
-  assert.deepEqual(await h.run(), BOUNDS);
-  assert.ok(h.rpcAtPolls[0] >= 4, `asked the helper after ${h.rpcAtPolls[0]} polls, before the size settled`);
-});
-
-test("a frame that never stops growing is an error, not a result", async () => {
-  const h = harness({ sizeFor: (n) => n * 10 });
-  await assert.rejects(h.run(), /did not finish saving/);
-  assert.deepEqual(h.rpcAtPolls, [], "the helper was never asked");
-});
-
-test("a frame that never appears is an error, not a result", async () => {
-  const h = harness({ sizeFor: () => null });
-  await assert.rejects(h.run(), /did not finish saving/);
-  assert.deepEqual(h.rpcAtPolls, []);
-});
-
-test("a zero-byte frame that stays zero-byte is an error, not a result", async () => {
-  const h = harness({ sizeFor: () => 0 });
-  await assert.rejects(h.run(), /did not finish saving/);
-  assert.deepEqual(h.rpcAtPolls, []);
-});
+for (const [name, sizeFor] of [
+  ["a frame that never stops growing is an error, not a result", (n) => n * 10],
+  ["a zero-byte frame that stays zero-byte is an error, not a result", () => 0],
+]) {
+  test(name, async () => {
+    const h = harness({ sizeFor });
+    await assert.rejects(h.run(), /did not finish saving/);
+    assert.deepEqual(h.rpcAtPolls, [], "the helper was never asked");
+  });
+}

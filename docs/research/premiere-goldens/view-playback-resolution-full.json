@@ -1,0 +1,67 @@
+{
+ "command": "cmd.monitor.playback.resolution.full",
+ "family": "view-batch1",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "View > Playback Resolution > Full",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "sequence",
+   "sequence": "fixture simple",
+   "track": null,
+   "start": null,
+   "end": null,
+   "fields": [
+    "playback_resolution",
+    "scrubbing_resolution"
+   ],
+   "before": {
+    "playback_resolution": 2,
+    "scrubbing_resolution": 2
+   },
+   "after": {
+    "playback_resolution": 1,
+    "scrubbing_resolution": 1
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "menu_effect": [
+  "-View > Playback Resolution > 1/2",
+  "+View > Playback Resolution > Full"
+ ],
+ "seconds": 0.038,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T07:07:54",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\view-playback-resolution-full\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\view-playback-resolution-full\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\view-playback-resolution-full\\undo.prproj",
+  "sha256": {
+   "before": "d5119620f5b7fda543ac5c1b53cb1044983fa0493158b458e49c7d4fa8144c81",
+   "after": "f15e072e5ed3a01f082c4d67da1526070eb79b38353e1f07e26ad9a8d1e877cf",
+   "undo": "7bae838a6309790308e2bee246e13d641695f4a00b427c9a778f5139a02c209a"
+  },
+  "bytes": {
+   "before": 19616,
+   "after": 19614,
+   "undo": 19616
+  }
+ }
+}

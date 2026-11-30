@@ -1,0 +1,142 @@
+{
+ "command": "cmd.sequence.rippletrimnextedittoplayhead",
+ "family": "keys-batch1",
+ "drive": {
+  "command": "key_command",
+  "args": {
+   "command": "cmd.sequence.rippletrimnextedittoplayhead",
+   "sequence": "fixture simple"
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "508032000000"
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 2.0,
+    "source_in": 0.0,
+    "source_out": 2.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "fields": [
+    "end",
+    "source_out"
+   ],
+   "sequence": "fixture simple",
+   "track": "A1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  },
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 2.0,
+    "source_in": 0.0,
+    "source_out": 2.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "fields": [
+    "end",
+    "source_out"
+   ],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.end_ticks: \"1524096000000\" -> \"508032000000\"",
+  ".fixture simple.tracks[0].clips[0].end_ticks: \"1524096000000\" -> \"508032000000\"",
+  ".fixture simple.tracks[0].clips[0].out_ticks: \"1524096000000\" -> \"508032000000\"",
+  ".fixture simple.tracks[3].clips[0].end_ticks: \"1524096000000\" -> \"508032000000\"",
+  ".fixture simple.tracks[3].clips[0].out_ticks: \"1524096000000\" -> \"508032000000\""
+ ],
+ "frames": {},
+ "seconds": 1.022,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:42:43",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\keys-ripple-trim-next-edit-to-playhead\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\keys-ripple-trim-next-edit-to-playhead\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\keys-ripple-trim-next-edit-to-playhead\\undo.prproj",
+  "sha256": {
+   "before": "c247c6aca306ae457782cb9e178c07203896699c08ac56341070ef7987a1aff6",
+   "after": "a782a54040ac815b15bb20095ef43e1a7565e239421daf3767eef938ca24467a",
+   "undo": "1be4018c4f50e58d0f644b15cd2e7943744715389cc51babc96920edd8eb7753"
+  },
+  "bytes": {
+   "before": 19440,
+   "after": 19456,
+   "undo": 19439
+  }
+ }
+}

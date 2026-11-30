@@ -1,4 +1,4 @@
-"""Helper v2 (docs/arch-design-helper-v2.md): request ids answered out of order, pushed job
+"""Helper v2 (docs/archive/arch-design-helper-v2.md): request ids answered out of order, pushed job
 events, the CPU lane, jobs that outlive the helper, and the panel as the Premiere driver.
 Every test talks to a real helper socket on an ephemeral port."""
 
@@ -225,6 +225,7 @@ def test_without_a_panel_the_routes_the_refusal_names_still_run(tmp_path, monkey
     from cutdeck import keys, menu, screenshot
     posted = []
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: posted.append(path) or {"menu": path})
+    monkeypatch.setattr(keys, "focus_settled", lambda: 0.0)  # no real Premiere focus to wait for
     monkeypatch.setattr(menu, "list_items", lambda query: [{"path": "File > Save"}])
     monkeypatch.setattr(keys, "list_commands", lambda query: [])
     monkeypatch.setattr(keys, "active_kys", lambda: "Win.kys")
@@ -332,6 +333,7 @@ def test_menu_and_key_routes_run_in_the_helper_and_reach_the_panel_through_it(tm
     from cutdeck import keys, menu, screenshot
     posted = []
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: posted.append(path) or {"menu": path})
+    monkeypatch.setattr(keys, "focus_settled", lambda: 0.0)  # no real Premiere focus to wait for
     monkeypatch.setattr(screenshot, "capture", lambda: {"path": "C:/shot.png"})
 
     async def body(port):

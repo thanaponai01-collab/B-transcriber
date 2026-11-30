@@ -1,0 +1,46 @@
+{
+ "command": "cmd.monitor.output.red",
+ "family": "view-batch2",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "View > Display Mode > Red",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  }
+ ],
+ "effect": [],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "menu_effect": [
+  "-View > Display Mode > Composite Video",
+  "+View > Display Mode > Red"
+ ],
+ "seconds": 0.03,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T07:12:45",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\view-display-mode-red\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\view-display-mode-red\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\view-display-mode-red\\undo.prproj",
+  "sha256": {
+   "before": "de63c5203c9ed21793adf9ba99982cc14ad5e54285ff4639ca86715d37b51449",
+   "after": "02d38068e33234131f6e2a9d9e93346decd173a3a829c32ba9ca5a9564e1ee05",
+   "undo": "82f5ac1cac6680d824471d51e8e0df36433e6092efeb3bedfc0c11cb48e088ea"
+  },
+  "bytes": {
+   "before": 19663,
+   "after": 19663,
+   "undo": 19663
+  }
+ }
+}

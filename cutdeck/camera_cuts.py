@@ -24,7 +24,7 @@ tuning episodes. The dissolve and fade thresholds were set on synthetic clips on
 (``tests/test_camera_cuts.py``) and eyeballed on one 40-minute variety show (2026-11-30).
 
 Each file is decoded once at 320x180 at its full frame rate and cached under
-``%TEMP%/hks_cutpoints`` (shared with HKS, trimmed by ``hks_cache``).
+``%TEMP%/hks_cutpoints`` (shared with HKS, trimmed by ``analysis_cache``).
 
     python -m cutdeck.camera_cuts <video> [--cache DIR]
 
@@ -48,7 +48,7 @@ import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 from PIL import Image
 
-from cutdeck import hks_cache
+from cutdeck import analysis_cache
 
 CACHE = Path(tempfile.gettempdir()) / "hks_cutpoints"
 
@@ -105,7 +105,7 @@ def scan(path: str | Path, cache: Path = CACHE) -> Scan:
     base = cache / _key(path)
     meta, thumbs_f, pairs_f = base.with_suffix(".npz"), base.with_suffix(".thumbs"), base.with_suffix(".pairs")
     if meta.exists() and thumbs_f.exists() and pairs_f.exists():  # a half-trimmed entry is rebuilt
-        hks_cache.touch(meta)
+        analysis_cache.touch(meta)
     else:
         size = SCAN_W * SCAN_H * 3
         proc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(path), "-an", "-fps_mode", "passthrough",
@@ -136,7 +136,7 @@ def scan(path: str | Path, cache: Path = CACHE) -> Scan:
         # field-coded 20261112 files say 50 fps and decode 25 frames a second.
         np.savez(meta, fps=len(diffs) / _duration(path), diff=np.array(diffs, np.float32),
                  pair_at=np.array(pair_at, np.int64))
-        hks_cache.trim(cache.parent)
+        analysis_cache.trim(cache.parent)
     m = np.load(meta)
     n, k = len(m["diff"]), len(m["pair_at"])
     th, tw = SCAN_H // THUMB, SCAN_W // THUMB

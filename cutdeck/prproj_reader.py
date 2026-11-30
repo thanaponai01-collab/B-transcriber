@@ -308,7 +308,8 @@ def _transform_params(objs: _Objects, comp: ET.Element, names: dict[int, str]) -
 
 
 def _named_params(objs: _Objects, body: ET.Element) -> dict:
-    """Params of an audio component, keyed by their saved ``Name``; only those with a value."""
+    """Params of an audio or video filter, keyed by their saved ``Name``; only those with a value.
+    A video param also saves its range (``LowerBound``/``UpperBound``, e.g. Tint Amount to Tint 0-100)."""
     out = {}
     for p in body.findall("Params/Param"):
         param = objs.ref(p)
@@ -318,6 +319,10 @@ def _named_params(objs: _Objects, body: ET.Element) -> dict:
             keys = (_text(param, "Keyframes") or "").split(";")
             if any(keys):
                 entry["keyframes"] = [_key(k) for k in keys if k]
+            try:  # numeric bounds only: a checkbox saves UpperBound "false"
+                entry["range"] = [float(_text(param, "LowerBound")), float(_text(param, "UpperBound"))]
+            except (TypeError, ValueError):
+                pass
             out[name] = entry
     return out
 
@@ -342,9 +347,10 @@ def _effects(objs: _Objects, track_item: ET.Element) -> list[dict]:
             effect["text"] = _text_of(objs, comp)
         if effect["match_name"] in _TRANSFORM_PARAMS:
             effect["params"] = _transform_params(objs, comp, _TRANSFORM_PARAMS[effect["match_name"]])
-        elif body is not None and comp.find("AudioComponent") is not None and _named_params(objs, body):
-            # Audio params carry their own <Name> (Volume: Mute, Level). Level is a linear gain:
-            # dB = 20·log10(value) + 15 (the 22 BGM pieces of 20261120 read -33 / -24 / -12).
+        elif body is not None and _named_params(objs, body):
+            # Filter params carry their own <Name> (Volume: Mute, Level; Tint: Amount to Tint, saved
+            # 100 -> 50 by set_param, golden effect-controls-set-param-tint-amount). Volume Level is
+            # a linear gain: dB = 20·log10(value) + 15 (the 22 BGM pieces of 20261120 read -33 / -24 / -12).
             effect["params"] = _named_params(objs, body)
         out.append(effect)
     return out
@@ -393,6 +399,10 @@ def _track_item(objs: _Objects, item: ET.Element) -> dict:
     # always the in point. Only the value 4 occurs in the 11 HKS day projects (329 clips).
     if _text(clip, "FrameHold") not in (None, "0"):
         out["frame_hold"] = _seconds(_text(clip, "FrameHoldStart") or 0)
+    # Clip > Video Options > Time Interpolation, saved on the VideoClip only once set: Frame Blending
+    # saved 1 (live 2026-11-30, round 20). Absent means Premiere's default.
+    if _text(clip, "TimeInterpolationType") is not None:
+        out["time_interpolation"] = int(_text(clip, "TimeInterpolationType"))
     # A multicam clip's active angle: Clip/SelectedTrackIndex, 0-based (live 2026-11-30: 0, then 1
     # after Clip > Multi-Camera > [2]). Reported 1-based, as the menu numbers cameras.
     if _text(clip, "Clip/IsMulticam") == "true":
@@ -429,20 +439,33 @@ def _fader_muted(objs: _Objects, track: ET.Element) -> bool:
     return False
 
 
-def _transition(item: ET.Element) -> dict:
+def _transition(objs: _Objects, item: ET.Element) -> dict:
     """A transition on a track (e.g. the Film Impact Glitch on a radio caption's head). Start/End are
-    timeline seconds; incoming/outgoing say which side of the edit it touches (head only: incoming)."""
+    timeline seconds; incoming/outgoing say which side of the edit it touches (head only: incoming).
+    ``cut_at`` is the saved ``Alignment``: seconds from the transition's start to the edit (1.0 for a
+    1 s transition ending at the clip's out, 0.0 at its head; two saves, 2026-11-29). ``params`` are
+    the transition's own settings, as Effect Controls shows them for a selected transition."""
     tr = item.find("TransitionTrackItem")
     ti = tr.find("TrackItem")
-    return {
+    out = {
         "name": _text(tr, "DisplayName"),
         "match_name": _text(tr, "MatchName"),
         "start": _seconds(_text(ti, "Start") or 0),
         "end": _seconds(_text(ti, "End")),
-        "alignment": int(_text(tr, "Alignment") or 0),
+        "cut_at": _seconds(_text(tr, "Alignment") or 0),
         "outgoing": _bool(_text(tr, "HasOutgoingClip")),
         "incoming": _bool(_text(tr, "HasIncomingClip")),
     }
+    # Classic transitions save their own settings as plain elements on the item (Band Slide:
+    # <Direction>10</Direction>, live 2026-11-29); newer ones point at a filter component's params.
+    settings = {el.tag: el.text for el in item if len(el) == 0 and el.text and el.text.strip()}
+    if settings:
+        out["settings"] = settings
+    filt = objs.ref(item.find("VideoFilterComponent"))
+    body = filt.find("Component") if filt is not None else None
+    if body is not None and _named_params(objs, body):
+        out["params"] = _named_params(objs, body)
+    return out
 
 
 def _track(objs: _Objects, track: ET.Element) -> dict:
@@ -455,7 +478,7 @@ def _track(objs: _Objects, track: ET.Element) -> dict:
         "clips": [_track_item(objs, i) for i in items if i is not None],
     }
     transitions = [objs.ref(r) for r in track.findall("ClipTrack/TransitionItems/TrackItems/TrackItem")]
-    transitions = [_transition(i) for i in transitions if i is not None and i.find("TransitionTrackItem") is not None]
+    transitions = [_transition(objs, i) for i in transitions if i is not None and i.find("TransitionTrackItem") is not None]
     if transitions:
         out["transitions"] = transitions
     return out
@@ -494,6 +517,28 @@ def _sequence(objs: _Objects, seq: ET.Element) -> dict:
         if kind == "video":
             out["frame"] = _frame(_text(group, "FrameRect"))
     out["markers"] = _markers(objs, seq)
+    # View > Playback Resolution writes Playback and Scrubbing, View > Paused Resolution writes Paused: the
+    # fraction's denominator (1 Full, 2 half...), absent until first changed (live 2026-11-30, round 26).
+    for key, tag in (("playback_resolution", "PlaybackFractionalResolution"), ("scrubbing_resolution", "ScrubbingFractionalResolution"),
+                     ("paused_resolution", "PausedFractionalResolution")):
+        value = _text(seq, f"Node/Properties/MZ.Sequence.{tag}")
+        if value is not None:
+            out[key] = int(value)
+    # Clip > Unlink: the sequence's PersistentGroupContainer/LinkContainer lists one Link per linked
+    # set of track items (live 2026-11-30, round 22). A clip in none is marked unlinked.
+    linked = {r.get("ObjectRef") for link in seq.findall("PersistentGroupContainer/LinkContainer/Links/Link")
+              if (obj := objs.ref(link)) is not None for r in obj.findall("TrackItemGroup/TrackItems/TrackItem")}
+    for group_ref in seq.findall("TrackGroups/TrackGroup/Second"):
+        group = objs.ref(group_ref)
+        if group is None or group.tag not in _GROUP_KIND:
+            continue
+        kind = _GROUP_KIND[group.tag]
+        for t_el, track in zip([objs.ref(t) for t in group.findall("TrackGroup/Tracks/Track") if objs.ref(t) is not None],
+                               out[f"{kind}_tracks"]):
+            refs = [r.get("ObjectRef") for r in t_el.findall("ClipTrack/ClipItems/TrackItems/TrackItem") if objs.ref(r) is not None]
+            for ref, clip in zip(refs, track["clips"]):
+                if ref not in linked:
+                    clip["unlinked"] = True
     return out
 
 

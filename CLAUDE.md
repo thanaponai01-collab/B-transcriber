@@ -34,11 +34,12 @@ and the `premiere_*` command for each task. A command may use only routes with a
 on any other. When several routes reach an action, prefer UXP, then the menu, then keys, then
 the Premiere UI (PREMIERE_FACTS records menu items and key presses that returned yet did
 nothing), and read the result back. Keys and the Premiere UI take the user's mouse and keyboard:
-approved standing (user, 2026-11-26), no need to ask each time. Never use the AI Assistant
-(`premiere_assistant_ask`): it spends the user's Adobe credits, and they have not allowed that.
+approved standing (user, 2026-11-26), no need to ask each time. Never use Premiere's AI Assistant,
+by any route: it spends the user's Adobe credits, and they have not allowed that.
 Don't fake or approximate a feature; if a CutDeck guard blocks a task, name the guard, not
-"Premiere can't". A new route or command is built in the helper (`cutdeck/driver_commands.py`),
-proved live (verify-cutdeck) and recorded before agents use it. Premiere's built-in MCP server
+"Premiere can't". A new route or command is built in the helper (`cutdeck/driver_commands.py`, the
+table; family code in `cutdeck/commands/`), proved live (verify-cutdeck) and recorded before
+agents use it. Premiere's built-in MCP server
 and `hSLScripting` are off limits: first-party only, never force them.
 
 For panel code (`uxp/cutdeck/`), never write an Adobe API from memory. Check, in order:
@@ -54,7 +55,7 @@ proven rules and is itself checked against the typings.
 ## Commands
 
 ```bash
-# Install
+# Install (on 3.13 deepfilternet has no wheel and fails; the default pipeline runs without it)
 pip install -r requirements.txt
 pip install -e .
 
@@ -64,11 +65,8 @@ python -c "from transcribe.db.store import init_db; init_db()"
 # Run the pipeline on a file
 python -m transcribe.pipeline.run path/to/audio.wav --config transcribe/config.yaml
 
-# Start the web editor
-uvicorn transcribe.editor.server:app --host 127.0.0.1 --port 8000
-
-# Run the eval harness
-python -m transcribe.eval.harness --config transcribe/config.yaml
+# Run the eval harness (piped Windows stdout is cp1252; Thai file names crash it without utf-8)
+PYTHONIOENCODING=utf-8 python -m transcribe.eval.harness --config transcribe/config.yaml
 
 # Python tests (all, or one)
 python -m pytest tests/test_smoke.py -v
@@ -91,7 +89,6 @@ audio → ingest.py        denoise + VAD → chunks
       → normalize.py     script-boundary spacing + Thai cleanup
       → align_force.py   final timestamps → token table + SRT/VTT
       → word_align.py    Thai CTC re-times word + cue starts, and ends before a pause (Engine A unloaded first)
-      → editor/          human corrections → diff.py → correction table → biasindex.py
 ```
 
 Boundaries that must hold:
@@ -105,8 +102,8 @@ Boundaries that must hold:
   torch or CTranslate2. If a new adapter needs something another adapter has, lift it
   into one of these.
 - **The reconciler selects, never generates.** Every output token's text must exist in
-  its slot's candidate set (an assertion enforces it). Agreeing tokens never reach the
-  LLM tiebreak, which is off anyway (see Current engines).
+  its slot's candidate set (an assertion enforces it). Disagreements go to
+  `_script_fallback`.
 - **VRAM (RTX 3070, 8 GB):** load → run → `unload()` → `del` →
   `torch.cuda.empty_cache()`, one engine at a time. Never load two models at once.
 
@@ -119,8 +116,6 @@ Boundaries that must hold:
   harness. Per-engine settings live under `config["engines"][<name>]`, so a model or
   compute change is a YAML edit.
 - `token.speaker_id` is nullable and reserved for v2 diarization. Don't remove it.
-- Corrections carry `source_engine` so the flywheel can down-weight ones from
-  swapped-out engines (`stale_engine_weight: 0.2`).
 - The normalization exception lexicon (brands, mixed-script names, COVID-19…) is
   `normalization.exception_lexicon` in `config.yaml`.
 - Jobs are resumable: `job.job_phase` (`ingested → engine_a_done → engine_b_done →
@@ -132,28 +127,29 @@ Boundaries that must hold:
 
 ## Current engines
 
-The GPU venv is **Python 3.11.9**. Tests also run on PATH Python 3.13.
+There is no `.venv`. Every run uses PATH **Python 3.13.4** (torch 2.6.0+cu124, CUDA on).
 
 | Engine | Status |
 |---|---|
 | `faster_whisper` (Engine A) | **Active.** `biodatlab/whisper-th-medium-combined` as CTranslate2 (`models/whisper-th-medium-ct2`, convert per `requirements.txt`), whole-file, batched. `typhoon-whisper-turbo` tried and reverted (worse `cer_thai`). |
 | `passthrough` (Engine B) | **Active**: single-engine setup, so no agreement signal. |
-| `whisper_thai` | Fallback: same checkpoint via HF `transformers`; slow. |
-| `whisper_multi` | Candidate (`whisper-large-v3`), Thai-capable; not activated. |
-| `qwen3_asr` | Built, **not activated**: transliterates English loanwords into Thai script (model quality, not a reconciler bug). |
-| `typhoon_rt` | **Rejected**: worse `cer_thai` and `wer_latin`. Don't retry without new evidence. |
-| `funasr` | **Retired**: SenseVoiceSmall has no Thai. Don't re-probe without a different model. |
+| `whisper_thai` | **Removed**: same checkpoint via HF `transformers`, slower than `faster_whisper`. Code removed (git history keeps it). |
+| `whisper_multi` | **Removed**: `whisper-large-v3` regressed `cer_thai`. Code removed (git history keeps it). |
+| `qwen3_asr` | **Removed**: transliterates English loanwords into Thai script. Code removed (git history keeps it). |
+| `typhoon_rt` | **Rejected**: worse `cer_thai` and `wer_latin`. Code removed (git history keeps it). Don't retry without new evidence. |
+| `funasr` | **Retired**: SenseVoiceSmall has no Thai. Code removed (git history keeps it). Don't re-probe without a different model. |
 | `mock` | Canned tokens, no GPU; used by all pipeline tests. |
 
-**LLM reconciler tiebreak** (`transcribe/pipeline/llm_reconcile.py`, local Ollama
-`qwen2.5:3b-instruct`): wired, bias-fixed and tested, but **off**
-(`reconciler.llm_enabled: false`) because it made `cer_thai` worse. Don't revisit its
-wiring or prompt framing. Still open: a larger model or a richer prompt.
+**LLM reconciler tiebreak** (local Ollama `qwen2.5:3b-instruct`): **removed**, it made
+`cer_thai` worse. Code removed (git history keeps it). Still open: a larger model or a
+richer prompt.
 
 ## Eval and the regression gate
 
-Gated signals: `cer_thai` (primary), `wer_latin`, `boundary_error_rate` (Thai↔Latin
-switch timing) and `cue_boundary_error_rate` (cue starts, the Premiere-recut signal).
+Gated signals (`metrics.CI_METRICS`): `cer_thai` (primary), `wer_latin`,
+`boundary_error_rate` (Thai↔Latin switch timing), `cue_boundary_error_rate` (cue starts,
+the Premiere-recut signal) and `speech_coverage_miss` (reference cues that no output cue
+overlaps). A robustness run also gates `cer_thai_spread`.
 Plain `wer` is recorded but never gates.
 
 - Any bias-index update or engine swap runs the harness. A change is rejected if a
@@ -169,13 +165,12 @@ Full rules: `transcribe/eval/README.md` and `STYLE_GUIDE.md`.
 ## CutDeck (Premiere)
 
 - **Helper** `python -m cutdeck.helper` on `ws://127.0.0.1:7891` runs ASR jobs and
-  the routes outside UXP (menu, keys, Premiere UI, AI Assistant). Agents reach Premiere through the MCP server
+  the routes outside UXP (menu, keys, Premiere UI). Agents reach Premiere through the MCP server
   `cutdeck/mcp_server.py`; every route in is listed in `docs/PREMIERE_CONTROL_MAP.md`.
 - **Panel** `uxp/cutdeck/` (UXP) calls the helper through `core/rpc.js`. Rule 2 applies to every route.
 - **Offline project reads**: `cutdeck/prproj_reader.py` reads a saved `.prproj`.
 - **HKS pipeline**: the `cutdeck/hks_*.py` modules build โหนกระแส episodes. The plan and
   its steps are in `projects/hks/build-plan.md`.
-- **SubtitleDesk** (`subtitle_desk/`): quote editor on the shared helper; see its README.
 
 ## Agent workflow
 
@@ -186,6 +181,10 @@ Full rules: `transcribe/eval/README.md` and `STYLE_GUIDE.md`.
 - **Editing projects** (1RaceClub, HKS / โหนกระแส): one folder each under [projects/](projects/README.md)
   with principles, rules, memory and logs. Read [projects/PRINCIPLES.md](projects/PRINCIPLES.md) first,
   then the project's README. New project facts go in its `memory/`, not in `docs/`.
+
+## Memory
+
+Before trying an approach, read `.owner/memory/INDEX.md`: what was tried here, what failed, and when to retry. Record new attempts there.
 
 ## Project checks
 - `.claude/skills/verify-cutdeck/`: drive CutDeck in live Premiere and keep evidence (`scripts/cdv.py doctor | launch | start | scratch | call | shot | cleanup`). Use it after changing `cutdeck/` or `uxp/cutdeck/`; tests use a fake Premiere.

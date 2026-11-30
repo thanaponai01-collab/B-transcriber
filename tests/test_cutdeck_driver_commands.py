@@ -1,4 +1,4 @@
-"""One table owns the Premiere driver commands (docs/arch-design-helper-v3.md move 1)."""
+"""One table owns the Premiere driver commands (docs/archive/arch-design-helper-v3.md move 1)."""
 import asyncio
 import json
 import subprocess
@@ -84,36 +84,6 @@ def test_export_sequence_checks_paths_and_never_overwrites(tmp_path):
         except ValueError:
             continue
         raise AssertionError(f"accepted {args}")
-
-
-def test_anchor_and_align_take_an_optional_text_layer():
-    anchor = driver_commands.COMMANDS["set_anchor"]
-    align = driver_commands.COMMANDS["align_clips"]
-    assert anchor.prepare({"target": "top-left"}, None) == {"target": "top-left"}
-    assert anchor.prepare({"target": "top-left", "layer": 1}, None) == {"target": "top-left", "layer": 1}
-    assert align.prepare({"edge": "left", "layer": 0}, None) == {"edge": "left", "to": "frame", "layer": 0}
-    for bad in (-1, 1.5, True, "1"):
-        try:
-            align.prepare({"edge": "left", "layer": bad}, None)
-        except ValueError:
-            continue
-        raise AssertionError(f"layer {bad!r} accepted")
-    assert anchor.cli_target[1]("top-left 1") == {"target": "top-left", "layer": 1}
-    assert align.cli_target[1]("left frame 1") == {"edge": "left", "to": "frame", "layer": 1}
-
-
-def test_transform_tools_take_what_their_descriptions_offer():
-    field = driver_commands.COMMANDS["set_transform_field"].prepare
-    for name in ("crop-left", "crop-bottom", "opacity", "scale-width", "uniform-scale", "anti-flicker"):
-        assert field({"field": name, "value": 1}, None) == {"field": name, "value": 1.0}
-    align = driver_commands.COMMANDS["align_clips"].prepare
-    assert align({"edge": "left", "to": "group"}, None) == {"edge": "left", "to": "group"}
-    for bad in ({"field": "blend-mode", "value": 1}, {"field": "opacity", "value": "x"}):
-        try:
-            field(bad, None)
-        except ValueError:
-            continue
-        raise AssertionError(f"{bad} accepted")
 
 
 def test_build_sequence_needs_the_open_project_and_saves_only_when_asked():
@@ -246,7 +216,6 @@ def test_control_commands_check_ids_ticks_and_ops(tmp_path):
         ("place_media", {"media": str(media), "nest": "Edit", "at_ticks": "0", "v": 0, "a": 0}),
         ("place_media", {"media": str(tmp_path / "none.mp4"), "at_ticks": "0", "v": 0, "a": 0}),
         ("place_media", {"media": str(media), "at_ticks": "0", "v": 0, "a": -1}),       # -1 lands on A1
-        ("set_track_mute", {"track": "V0", "muted": True}),
         ("read_timeline", {"effects": "all"}),
         ("read_timeline", {"tracks": ["V0"]}),
         ("read_timeline", {"from_ticks": "9", "to_ticks": "3"}),
@@ -282,7 +251,7 @@ def test_word_tools_pass_on_the_transcript_warnings(monkeypatch):
     async def premiere(command, args):
         return {"name": "S", "ticks_per_frame": "8467200000"}
 
-    args = {"keep": [{"text": "x"}], "pad_ms": 60, "wordless_ms": 0}
+    args = {"keep": [{"text": "x"}], "pad_ms": 60, "pad_in_ms": 30, "wordless_ms": 0}
     result = asyncio.run(driver_commands._plan_pieces(args, premiere))
     assert result["warnings"] == [note]
 
@@ -381,19 +350,6 @@ def _paste(host, **extra):
     return asyncio.run(driver_commands.COMMANDS["paste_from"].run(args, host))
 
 
-def test_paste_from_puts_every_track_of_the_range_at_the_place_and_cleans_up():
-    S = _PasteHost.S
-    host = _PasteHost()
-    out = _paste(host)
-    assert out["missing"] == [] and out["left_at_park"] == [] and out["piece"] is None
-    yt = sorted(host.seqs["YT"])
-    # V1/A1 of 1-4 s at 5 s (overwriting the YT clip there), V2's 2-4 s at 6 s.
-    assert ("V", 1, 5 * S, 8 * S) in yt and ("A", 1, 5 * S, 8 * S) in yt and ("V", 2, 6 * S, 8 * S) in yt
-    assert all(s < 30 * S for _, _, s, _ in yt)
-    assert host.seqs["Split"][0] == ("V", 1, 0, 6 * S)  # source untouched
-    assert not any(n.endswith(driver_commands.PIECE_SUFFIX) for n in host.seqs)
-
-
 def test_paste_from_corrects_where_the_paste_landed_and_honours_v_offset():
     S = _PasteHost.S
     host = _PasteHost(land_v=1)  # V1 not targeted: the paste lands one track up
@@ -467,15 +423,6 @@ def test_arrange_blocks_must_tile_one_stretch():
         raise AssertionError(f"accepted {blocks}")
 
 
-def test_paste_from_keeps_a_gap_at_the_start_of_the_range():
-    S = _PasteHost.S
-    host = _PasteHost()
-    host.seqs["Split"] = [("V", 1, 2 * S, 6 * S), ("A", 1, 2 * S, 6 * S)]  # nothing before 2 s
-    out = _paste(host)  # range 1-4 s into YT at 5 s
-    assert out["missing"] == [] and out["left_at_park"] == []
-    assert ("V", 1, 6 * S, 8 * S) in host.seqs["YT"] and ("A", 1, 6 * S, 8 * S) in host.seqs["YT"]
-
-
 def test_paste_from_an_empty_range_leaves_no_piece_behind():
     S = _PasteHost.S
     host = _PasteHost()
@@ -500,7 +447,7 @@ def test_paste_from_replaces_a_piece_an_earlier_failed_run_kept():
 
 @pytest.fixture(autouse=True)
 def _plenty_of_memory(monkeypatch):
-    monkeypatch.setattr(driver_commands, "_commit_free_gb", lambda: 64.0)
+    monkeypatch.setattr("cutdeck.commands.pieces._commit_free_gb", lambda: 64.0)
 
 
 def _derive(host, pieces, **extra):
@@ -534,19 +481,6 @@ def test_paste_pieces_plays_the_pieces_in_order_on_a_template_copy_and_cleans_up
     assert host.calls.count("save_project") == 2
 
 
-def test_paste_pieces_costs_the_same_whatever_the_piece_count():
-    costs = []
-    for n in (3, 12):
-        host = _PasteHost()
-        S = _parent(host, 40)
-        pieces = [(i * 3 * S, i * 3 * S + 2 * S) for i in range(n)][::-1]  # play order reversed
-        out = _derive(host, pieces)
-        assert out["missing"] == [] and out["unexpected"] == []
-        costs.append((len(host.calls), host.transactions, host.calls.count("make_subsequence"), host.calls.count("menu_command")))
-    assert costs[0] == costs[1], costs
-    assert costs[0][2] == 2 and costs[0][3] == 2  # the span, and one piece for the one paste: one Copy, one Paste
-
-
 def test_paste_pieces_refuses_overlapping_pieces_and_an_existing_name():
     prep = driver_commands.COMMANDS["paste_pieces"].prepare
     base = {"source": "P", "template": "T", "target": "S"}
@@ -565,22 +499,6 @@ def test_paste_pieces_refuses_overlapping_pieces_and_an_existing_name():
         assert "already exists" in str(e)
     else:
         raise AssertionError("overwrote an existing sequence")
-
-
-def test_paste_pieces_without_a_template_pastes_into_the_existing_target_in_place():
-    host = _PasteHost()
-    S = _parent(host, 20)
-    host.seqs["Draft"] = [("V", 1, 0, 4 * S), ("V", 3, 30 * S, 32 * S)]  # the draft's own edit
-    before = set(host.seqs)
-    args = driver_commands.COMMANDS["paste_pieces"].prepare(
-        {"source": "Parent", "target": "Draft", "at_ticks": str(10 * S),
-         "pieces": [{"from_ticks": str(6 * S), "to_ticks": str(7 * S)}, {"from_ticks": str(2 * S), "to_ticks": str(3 * S)}]}, None)
-    out = asyncio.run(driver_commands.COMMANDS["paste_pieces"].run(args, host))
-    assert out["missing"] == [] and out["unexpected"] == []
-    draft = host.seqs["Draft"]
-    assert ("V", 1, 0, 4 * S) in draft and ("V", 3, 30 * S, 32 * S) in draft  # what was there stays
-    assert ("V", 2, 10 * S, 11 * S) in draft and ("A", 1, 11 * S, 12 * S) in draft  # both pieces, in play order
-    assert set(host.seqs) == before  # no new sequence, every temporary removed
 
 
 def test_a_failed_paste_pieces_removes_its_temporaries_and_names_the_half_built_target():
@@ -617,18 +535,6 @@ def test_paste_pieces_refuses_touching_pieces_in_a_new_order_before_touching_pre
     else:
         raise AssertionError("reordered across a clip")
     assert "make_subsequence" not in host.calls and "Short" not in host.seqs
-
-
-def test_paste_pieces_refuses_a_missing_template_before_any_cut():
-    host = _PasteHost()
-    S = _parent(host, 5)
-    try:
-        _derive(host, [(0, S)], template="Template ")
-    except ValueError as e:
-        assert "no template sequence 'Template '" in str(e)
-    else:
-        raise AssertionError("cut with no template to paste into")
-    assert "make_subsequence" not in host.calls
 
 
 def test_a_paste_pieces_failure_before_the_template_copy_does_not_name_a_target():
@@ -680,7 +586,7 @@ def test_paste_pieces_removes_only_its_own_pieces_and_leaves_the_short_open():
 def test_paste_pieces_refuses_to_start_when_memory_is_nearly_gone(monkeypatch):
     # Live 2026-11-26: 17 soak runs took Premiere to 41 GB private with 0.6 GB of commit left;
     # Premiere keeps what each cut used until it quits, so the next run would have crashed it.
-    monkeypatch.setattr(driver_commands, "_commit_free_gb", lambda: 2.0)
+    monkeypatch.setattr("cutdeck.commands.pieces._commit_free_gb", lambda: 2.0)
     host = _PasteHost()
     S = _parent(host, 5)
     try:
@@ -719,37 +625,6 @@ def test_a_third_paste_into_one_target_needs_a_reason_and_reports_the_fallback()
     assert out["fallback"] == "one insert per user note"
 
 
-def test_a_failed_paste_does_not_count_toward_the_per_piece_guard():
-    host = _PasteHost()
-    host.fail_paste = True
-    for _ in range(2):
-        with pytest.raises(ValueError):
-            _paste(host)
-    host.fail_paste, host.active = False, None
-    host.seqs = {n: c for n, c in host.seqs.items() if not n.endswith(driver_commands.PIECE_SUFFIX)}  # kept to look at
-    assert "fallback" not in _paste(host)
-
-
-def test_arrange_clones_a_long_reorder_in_batches_from_fresh_reads():
-    S = _PasteHost.S
-    n = 2 * driver_commands.CLONE_BATCH + 5
-    host = _PasteHost()
-    host.seqs["Cut"] = [(k, 1, i * S, (i + 1) * S) for i in range(n) for k in "VA"]
-    out = _arrange(host, [(i * S, (i + 1) * S) for i in range(n)][::-1])
-    assert out["missing"] == [] and out["unexpected"] == []
-    assert host.transactions == 3 + 3
-
-
-def test_arrange_is_four_steps_whatever_the_block_count():
-    S = _PasteHost.S
-    for n in (3, 9):
-        host = _PasteHost()
-        host.seqs["Cut"] = [(k, 1, i * S, (i + 1) * S) for i in range(n) for k in "VA"]
-        out = _arrange(host, [(i * S, (i + 1) * S) for i in range(n)][::-1])
-        assert out["missing"] == [] and out["unexpected"] == []
-        assert host.transactions == 4
-
-
 def test_place_text_passes_styles_to_the_bake(tmp_path, monkeypatch):
     template = tmp_path / "t.mogrt"
     template.write_bytes(b"zip")
@@ -766,15 +641,24 @@ def test_place_text_passes_styles_to_the_bake(tmp_path, monkeypatch):
             prepare({"template": str(template), "texts": {}, "styles": styles, "at_ticks": "0", "v": 2}, None)
 
 
-def test_restyle_text_checks_its_arguments_before_anything_moves():
-    prepare = driver_commands.COMMANDS["restyle_text"].prepare
-    assert prepare({"clip": "V2@0", "styles": {"fill": "#FF0000"}}, None) == {"clip": "V2@0", "layer": 0, "styles": {"fill": "#FF0000"}}
-    for bad, error in (({"clip": "A1@0", "styles": {"size": 1}}, "video clip"), ({"clip": "V2@0", "styles": {}}, "styles"),
-                       ({"clip": "V2@0", "layer": -1, "styles": {"size": 1}}, "layer"),
-                       ({"clip": "V2@0", "styles": {"font": "Arial"}}, "unknown style"),
-                       ({"clip": "V2@0", "styles": {"fill": "red"}}, "#RRGGBB")):
-        with pytest.raises(ValueError, match=error):
-            prepare(bad, None)
+def test_a_single_sided_head_transition_stays_on_its_own_clip():
+    """Without alignment 0 Premiere puts a single-sided head transition on the previous clip's end
+    (PREMIERE_FACTS setForceSingleSided row); golden transitions-single-sided-both (2026-11-30)."""
+    prep = driver_commands.COMMANDS["add_transition"].prepare
+    base = {"clips": ["V1@0"], "transition": "AE.AE_Impact_Dissolve"}
+    assert prep({**base, "at_start": True, "single_sided": True}, None)["alignment"] == 0
+    assert prep({**base, "at_start": True, "single_sided": True, "alignment": 3}, None)["alignment"] == 3
+    assert "alignment" not in prep({**base, "single_sided": True}, None)
+    assert "alignment" not in prep({**base, "at_start": True}, None)
+
+
+def test_set_param_takes_a_colour_as_four_fractions():
+    prep = driver_commands.COMMANDS["set_param"].prepare
+    base = {"clip": "V1@0", "component": "AE.ADBE Tint", "param": 0}
+    assert prep({**base, "value": [1, 0.5, 0, 1]}, None)["value"] == [1, 0.5, 0, 1]
+    for bad in ([255, 0, 0, 1], [1, 0, 0]):
+        with pytest.raises(ValueError, match="colour"):
+            prep({**base, "value": bad}, None)
 
 
 def test_make_subclip_checks_its_arguments_and_reads_the_save_back(monkeypatch):

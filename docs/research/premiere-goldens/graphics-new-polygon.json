@@ -1,0 +1,158 @@
+{
+ "command": "cmd.graphics.add.shape.polygon",
+ "family": "gap-batch4",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Graphics and Titles > New Layer > Polygon",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "254016000000"
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "added",
+   "before": null,
+   "after": {
+    "name": "Graphic",
+    "start": 1.0,
+    "end": 6.0,
+    "source_in": 3600.0,
+    "source_out": 3605.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "effects": [
+     {
+      "name": "Shape",
+      "match_name": "AE.ADBE Shape",
+      "bypass": false,
+      "params": {
+       "Transform": {
+        "value": false
+       },
+       "Position": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "Scale": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         4000.0
+        ]
+       },
+       "Horizontal Scale": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         4000.0
+        ]
+       },
+       " ": {
+        "value": false
+       },
+       "Rotation": {
+        "value": 0.0,
+        "range": [
+         -32768.0,
+         32767.0
+        ]
+       },
+       "Opacity": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Anchor Point": {
+        "value": [
+         0.1388888888888889,
+         0.052083333333333336
+        ]
+       },
+       "Parent Width": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         20000.0
+        ]
+       },
+       "Parent Height": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         20000.0
+        ]
+       },
+       "Parent Rotation": {
+        "value": 0.0,
+        "range": [
+         -32768.0,
+         32767.0
+        ]
+       }
+      }
+     }
+    ],
+    "unlinked": true
+   },
+   "fields": [],
+   "sequence": "fixture simple",
+   "track": "V2",
+   "start": 1.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.tracks[1].clips: [] -> [{\"id\": \"V2@254016000000\", \"name\": \"Graphic\", \"start_ticks\": \"254016000000\", \"end_ticks\": \"1524096000000\", \"in_ticks\": \"914457600000000\", \"out_ticks\": \"915727680000000\", \"disabled\": false, \"speed\": 1, \"reversed\": false, \"adjustment_layer\": false, \"effects\": [{\"index\": 0, \"match_name\": \"AE.ADBE Opacity\", \"name\": \"Opacity\", \"params\": [{\"index\": 0, \"name\": \"Opacity\", \"value\": 100, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Blend Mode\", \"value\": 18, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Blend Mode\", \"value\": 0, \"keyframes\": 0}]}, {\"index\": 1, \"match_name\": \"AE.ADBE Motion\", \"name\": \"Motion\", \"params\": [{\"index\": 0, \"name\": \"Position\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 1, \"name\": \"Scale\", \"value\": 100, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Scale Width\", \"value\": 100, \"keyframes\": 0}, {\"index\": 3, \"name\": \" \", \"value\": true, \"keyframes\": 0}, {\"index\": 4, \"name\": \"Rotation\", \"value\": 0, \"keyframes\": 0}, {\"index\": 5, \"name\": \"Anchor Point\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 6, \"name\": \"Anti-flicker Filter\", \"value\": 0, \"keyframes\": 0}, {\"index\": 7, \"name\": \"Crop Left\", \"value\": 0, \"keyframes\": 0}, {\"index\": 8, \"name\": \"Crop Top\", \"value\": 0, \"keyframes\": 0}, {\"index\": 9, \"name\": \"Crop Right\", \"value\": 0, \"keyframes\": 0}, {\"index\": 10, \"name\": \"Crop Bottom\", \"value\": 0, \"keyframes\": 0}]}, {\"index\": 2, \"match_name\": \"AE.ADBE Graphic Group\", \"name\": \"Vector Motion\", \"params\": [{\"index\": 0, \"name\": \"Position\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 1, \"name\": \"Scale\", \"value\": 100, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Scale Width\", \"value\": 100, \"keyframes\": 0}, {\"index\": 3, \"name\": \" \", \"value\": true, \"keyframes\": 0}, {\"index\": 4, \"name\": \"Rotation\", \"value\": 0, \"keyframes\": 0}, {\"index\": 5, \"name\": \"Anchor Point\", \"value\": [0.5, 0.5], \"keyframes\": 0}]}, {\"index\": 3, \"match_name\": \"AE.ADBE Shape\", \"name\": \"Shape\", \"params\": [{\"index\": 0, \"name\": \"Path\", \"value\": null, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Appearance\", \"value\": null, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Transform\", \"value\": false, \"keyframes\": 0}, {\"index\": 3, \"name\": \"Position\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 4, \"name\": \"Scale\", \"value\": 100, \"keyframes\": 0}, {\"index\": 5, \"name\": \"Horizontal Scale\", \"value\": 100, \"keyframes\": 0}, {\"index\": 6, \"name\": \" \", \"value\": true, \"keyframes\": 0}, {\"index\": 7, \"name\": \"Rotation\", \"value\": 0, \"keyframes\": 0}, {\"index\": 8, \"name\": \"Opacity\", \"value\": 100, \"keyframes\": 0}, {\"index\": 9, \"name\": \"Anchor Point\", \"value\": [0.1388888888888889, 0.052083333333333336], \"keyframes\": 0}, {\"index\": 10, \"name\": \"\", \"value\": false, \"keyframes\": 0}, {\"index\": 11, \"name\": \" \", \"value\": false, \"keyframes\": 0}, {\"index\": 12, \"name\": \" \", \"value\": false, \"keyframes\": 0}, {\"index\": 13, \"name\": \" \", \"value\": false, \"keyframes\": 0}, {\"index\": 14, \"name\": \" \", \"value\": false, \"keyframes\": 0}, {\"index\": 15, \"name\": \"Parent Width\", \"value\": 0, \"keyframes\": 0}, {\"index\": 16, \"name\": \"Parent Height\", \"value\": 0, \"keyframes\": 0}, {\"index\": 17, \"name\": \"Parent Rotation\", \"value\": 0, \"keyframes\": 0}]}]}]"
+ ],
+ "frames": {},
+ "seconds": 0.031,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:55:26",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\graphics-new-polygon\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\graphics-new-polygon\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\graphics-new-polygon\\undo.prproj",
+  "sha256": {
+   "before": "bdc50aaff32e54632e3b209af82d0792165b511a4e15f3d63fe8d796a2b36888",
+   "after": "c86f4b16388b9e21ff267a3ee21f6cebfbdb019d7ed11bdb9f0cbf7bccd1e548",
+   "undo": "fae8d3b635007c70c4b17420706260c764155a066496f8f1b7064c29944096fc"
+  },
+  "bytes": {
+   "before": 19247,
+   "after": 20185,
+   "undo": 19246
+  }
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "command": "cmd.monitor.playback.resolution.sixteenth",
+ "family": "view-batch1",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "View > Playback Resolution > 1/16",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "sequence",
+   "sequence": "fixture simple",
+   "track": null,
+   "start": null,
+   "end": null,
+   "fields": [
+    "playback_resolution",
+    "scrubbing_resolution"
+   ],
+   "before": {
+    "playback_resolution": 2,
+    "scrubbing_resolution": 2
+   },
+   "after": {
+    "playback_resolution": 4,
+    "scrubbing_resolution": 4
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "menu_effect": [
+  "-View > Playback Resolution > 1/2",
+  "+View > Playback Resolution > 1/4"
+ ],
+ "seconds": 0.025,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T07:08:09",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\view-playback-resolution-1-16\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\view-playback-resolution-1-16\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\view-playback-resolution-1-16\\undo.prproj",
+  "sha256": {
+   "before": "61c148f79376e843d368eb720e93e749dc72dca2493bc6945a83e90a8a4ec490",
+   "after": "aa5dc5f5774933014536fda5d0d6143059db66cd09e1272ba5cb3ceb428fb25b",
+   "undo": "2e26ea439e73c71226f278f20df3c00513af36a75178b3e7f08f22468b671300"
+  },
+  "bytes": {
+   "before": 19616,
+   "after": 19616,
+   "undo": 19616
+  }
+ }
+}

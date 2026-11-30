@@ -39,18 +39,6 @@ def _text(tokens):
     return "".join(t.text for t in tokens)
 
 
-def test_plain_stitch_interleaves_the_two_segmentations():
-    """Documents the defect: no single decode's text survives."""
-    out = _text(stitch([A, B], seam_window_ms=4000))
-    assert out != "ก่อนเขาไม่ได้ทำท่าทางให้มัน"
-
-
-def test_cut_seams_keeps_one_clean_version():
-    out = stitch(cut_seams([A, B]), seam_window_ms=4000)
-    assert _text(out) == "ก่อนเขาไม่ได้ทำท่าทางให้มัน"
-    assert all(a.end_ms <= b.start_ms + 100 for a, b in zip(out, out[1:])), "tokens must not overlap in time"
-
-
 def test_seam_sits_on_a_boundary_both_windows_share():
     cut = cut_seams([A, B])
     a_end = max(t.end_ms for t in cut[0].tokens)

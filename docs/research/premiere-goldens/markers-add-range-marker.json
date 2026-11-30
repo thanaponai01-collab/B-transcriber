@@ -1,0 +1,83 @@
+{
+ "command": "cmd.set.rangedmarker",
+ "family": "gap-batch3",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Markers > Add Range Marker",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "254016000000"
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "sequence",
+   "sequence": "fixture simple",
+   "track": null,
+   "start": null,
+   "end": null,
+   "fields": [
+    "markers"
+   ],
+   "before": {
+    "markers": []
+   },
+   "after": {
+    "markers": [
+     {
+      "time": 1.0,
+      "type": "Comment",
+      "name": null,
+      "comment": null
+     }
+    ]
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.markers: [] -> [{\"name\": \"\", \"start_ticks\": \"254016000000\", \"duration_ticks\": \"1270080000000\", \"comments\": \"\", \"type\": \"Comment\", \"color_index\": 0}]"
+ ],
+ "frames": {},
+ "seconds": 0.028,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:23:10",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\markers-add-range-marker\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\markers-add-range-marker\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\markers-add-range-marker\\undo.prproj",
+  "sha256": {
+   "before": "6acd89903bfa80c92c5d702204eccbc5bf96c1df1664017052dda0d92f0c09f8",
+   "after": "b977ad652b987298ba02ab6f2ca0eb94846b9e74cfc3570e058617ae56e51e4c",
+   "undo": "e19a6cec3c256eedc0e78654c8fbb874a786d85385e3f77cda4675f4c6f6ea02"
+  },
+  "bytes": {
+   "before": 19456,
+   "after": 19670,
+   "undo": 19457
+  }
+ }
+}

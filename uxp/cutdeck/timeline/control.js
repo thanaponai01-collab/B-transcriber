@@ -1,7 +1,7 @@
 /* General Premiere control for agents: the small, typed operations a person does by hand
    (read the timeline, open a sequence, park the playhead, select, move, trim, remove, place,
-   add effects and transitions, set any effect parameter or keyframe, mute a track, remove
-   markers, import, save, grab a frame). Each one is a handler of the panel driver
+   add effects and transitions, set any effect parameter or keyframe, remove markers, import,
+   save, grab a frame). Each one is a handler of the panel driver
    (features/driver.js); the helper validates arguments first (cutdeck/driver_commands.py).
    The full route map, including what UXP cannot do: docs/PREMIERE_CONTROL_MAP.md.
 
@@ -13,12 +13,13 @@
    Project.getSequences/getActiveSequence/getRootItem/importFiles/importSequences/save/name/path; Guid.fromString; Sequence.getPlayerPosition/setPlayerPosition/createSetInPointAction/
    createSetOutPointAction/clearSelection/setSelection/getFrameSize/getTimebase/getInPoint/
    getOutPoint/getEndTime/getProjectItem/get{Video,Audio}Track(Count); {Video,Audio}Track.name/
-   isMuted/setMute/getTrackItems; {Video,Audio}ClipTrackItem.getName/getStartTime/getEndTime/
+   isMuted/getTrackItems; {Video,Audio}ClipTrackItem.getName/getStartTime/getEndTime/
    getInPoint/getOutPoint/getSpeed/isDisabled/getIsSelected/isAdjustmentLayer/getProjectItem/
    getComponentChain/createMoveAction/createSetInPointAction/createSetOutPointAction/
    createSetDisabledAction/createSetNameAction; VideoClipTrackItem.createAddVideoTransitionAction;
-   AddTransitionOptions constructor + setApplyToStart/setDuration (docs ppro-reference/classes/
-   addtransitionoptions.md "Constructor"; samples premiere-api/src/transition.ts);
+   AddTransitionOptions constructor + setApplyToStart/setDuration/setForceSingleSided/
+   setTransitionAlignment (docs ppro-reference/classes/addtransitionoptions.md "Constructor";
+   samples premiere-api/src/transition.ts);
    TransitionFactory.createVideoTransition/getVideoTransitionMatchNames; VideoFilterFactory.
    createComponent/getMatchNames/getDisplayNames; AudioFilterFactory.createComponentByDisplayName/
    getDisplayNames; {Video,Audio}ComponentChain.getComponentCount/getComponentAtIndex/
@@ -75,6 +76,39 @@ async function findClip(ppro, seq, id) {
   throw new Error(`${id}: no clip starts at ${ref.start} ticks on that track, in ${CLIP_READS} reads.`);
 }
 
+/* How many transitions a track holds: getTrackItems(TrackItemType.TRANSITION) (premierepro.txt:780,
+   :85). Live 27.0.0.88 every entry is null (PREMIERE_FACTS "getTrackItems(TRANSITION) entries"), so
+   UXP gives their number, never their times or settings: the save (prproj_reader) holds those. */
+async function transitionCount(ppro, tr) {
+  try { return ((await tr.getTrackItems(ppro.Constants.TrackItemType.TRANSITION, false)) || []).length; } catch (_) { return 0; }
+}
+
+// Several clip ids at once: one concurrent start-time read per track; an id not found there
+// falls back to findClip and its re-reads. Same clips as findClip one by one (speed loop round 4:
+// 20 ids on a 7,859-clip sequence 0.44 s -> 0.11 s).
+async function findClips(ppro, seq, ids) {
+  const byTrack = new Map();
+  for (const id of ids) {
+    const ref = parseClipId(id);
+    const key = `${ref.kind}${ref.track}`;
+    if (!byTrack.has(key)) byTrack.set(key, ref);
+  }
+  const starts = new Map(); // "kind track start" -> item
+  await Promise.all([...byTrack.values()].map(async (ref) => {
+    if (ref.track >= await trackCount(seq, ref.kind)) return;
+    const items = await getTrackClipItems(await track(seq, ref.kind, ref.track), ppro);
+    const times = await Promise.all(items.map((item) => item.getStartTime()));
+    times.forEach((s, i) => { const k = `${ref.kind} ${ref.track} ${ticksOf(s)}`; if (!starts.has(k)) starts.set(k, items[i]); });
+  }));
+  const found = [];
+  for (const id of ids) {
+    const ref = parseClipId(id);
+    const item = starts.get(`${ref.kind} ${ref.track} ${ref.start}`);
+    found.push(item ? { ...ref, id: String(id), item } : await findClip(ppro, seq, id));
+  }
+  return found;
+}
+
 // A MOGRT text control's start value is a MogrtText (premierepro.txt MogrtText.getText, 27.0;
 // live 2026-11-21: reads on After Effects templates, null on Premiere-made Source Text).
 async function paramValue(param) {
@@ -114,6 +148,15 @@ async function mediaOf(ppro, projectItem) {
   try { return projectItem ? await projectItemMediaPath(ppro, projectItem) : null; } catch (_) { return null; }
 }
 
+// Adds the milliseconds since t0 to clock[key] and returns now (no clock: nothing). Date.now is in
+// whole ms; summed over thousands of calls the rounding averages out.
+function lap(clock, key, t0) {
+  if (!clock) return 0;
+  const now = Date.now();
+  clock[key] = (clock[key] || 0) + now - t0;
+  return now;
+}
+
 async function readClip(ppro, kind, t, item, effects) {
   const [start, end, inPoint, outPoint] = await Promise.all([item.getStartTime(), item.getEndTime(), item.getInPoint(), item.getOutPoint()]);
   const startTicks = ticksOf(start);
@@ -130,6 +173,32 @@ async function readClip(ppro, kind, t, item, effects) {
   return clip;
 }
 
+// readClip with every host call issued at once: same calls, same answer, one wait instead of
+// eight (speed loop round 2: a 7,859-clip read 2.95 s -> 1.69 s with whole tracks at once).
+// A getter readClip tolerates failing (speed, reversed, adjustment layer) still may.
+async function readClipBatched(ppro, kind, t, item, effects) {
+  const soft = (call) => Promise.resolve().then(call).then((v) => ({ v }), () => null);
+  const [[start, end, inPoint, outPoint], name, disabled, selected, speed, reversed, adjustment, media] = await Promise.all([
+    Promise.all([item.getStartTime(), item.getEndTime(), item.getInPoint(), item.getOutPoint()]),
+    trackItemName(item), item.isDisabled(), isTrackItemSelected(item),
+    soft(() => item.getSpeed()), soft(() => item.isSpeedReversed()),
+    kind === "video" ? soft(() => item.isAdjustmentLayer()) : null,
+    item.getProjectItem().then((projectItem) => mediaOf(ppro, projectItem)),
+  ]);
+  const startTicks = ticksOf(start);
+  const clip = {
+    id: clipId(kind, t, startTicks), name,
+    start_ticks: startTicks, end_ticks: ticksOf(end), in_ticks: ticksOf(inPoint), out_ticks: ticksOf(outPoint),
+    disabled, selected,
+  };
+  if (speed) clip.speed = speed.v;
+  if (reversed) clip.reversed = !!reversed.v;
+  if (adjustment) clip.adjustment_layer = adjustment.v;
+  clip.media = media;
+  if (effects) clip.effects = await readChain(item, effects === "params");
+  return clip;
+}
+
 async function readMarkers(ppro, seq) {
   const markers = await ppro.Markers.getMarkers(seq);
   return (markers.getMarkers() || []).map((m) => ({
@@ -140,11 +209,16 @@ async function readMarkers(ppro, seq) {
 
 /* read_timeline: the tracks and clips of a sequence, its marks, playhead and markers.
    effects: false | "names" (component chain) | "params" (every parameter's start value).
-   tracks: only these ("V1", "A2"); from_ticks / to_ticks: only clips overlapping that span, so a
+   tracks: only these ("V1", "A2"); kind: only "video" or only "audio" tracks; from_ticks / to_ticks: only clips overlapping that span, so a
    4,700-clip sequence can be read a piece at a time. */
 async function readTimeline(ppro, { sequence: name = null, effects = false, tracks: only = null,
-  from_ticks: from = null, to_ticks: to = null } = {}) {
+  from_ticks: from = null, to_ticks: to = null, kind: onlyKind = null } = {}) {
+  // Milliseconds per phase, returned as `timings` (seconds) so a slow read shows where it went.
+  const clock = {};
+  const started = Date.now();
+  let t0 = started;
   const { project, sequence: seq } = await projectAndSequenceNamed(ppro, name);
+  t0 = lap(clock, "sequence", t0);
   const active = await project.getActiveSequence();
   const size = await seq.getFrameSize();
   const out = {
@@ -154,22 +228,40 @@ async function readTimeline(ppro, { sequence: name = null, effects = false, trac
     end_ticks: ticksOf(await seq.getEndTime()), playhead_ticks: ticksOf(await seq.getPlayerPosition()),
     tracks: [], markers: await readMarkers(ppro, seq),
   };
+  lap(clock, "header", t0);
+  let clipCount = 0;
   for (const kind of ["video", "audio"]) {
+    if (onlyKind && kind !== onlyKind) continue;
     const count = await trackCount(seq, kind);
     for (let t = 0; t < count; t++) {
       if (only && !only.includes(`${kind === "video" ? "V" : "A"}${t + 1}`)) continue;
+      t0 = Date.now();
       const tr = await track(seq, kind, t);
-      const clips = [];
-      for (const item of await getTrackClipItems(tr, ppro)) {
-        if (from !== null && toTicks(await item.getEndTime()) <= BigInt(from)) continue;
-        if (to !== null && toTicks(await item.getStartTime()) >= BigInt(to)) continue;
-        clips.push(await readClip(ppro, kind, t, item, effects));
-      }
+      const items = await getTrackClipItems(tr, ppro);
+      t0 = lap(clock, "track_items", t0);
+      // Every clip of the track at once: the host answers concurrent calls faster than one by one.
+      const inRange = async (item) => (from === null || toTicks(await item.getEndTime()) > BigInt(from))
+        && (to === null || toTicks(await item.getStartTime()) < BigInt(to));
+      const keep = from === null && to === null ? null : await Promise.all(items.map(inRange));
+      t0 = lap(clock, "range", t0);
+      const clips = await Promise.all(items.filter((_, i) => !keep || keep[i]).map((item) => readClipBatched(ppro, kind, t, item, effects)));
+      lap(clock, "read_clips", t0);
+      clipCount += clips.length;
+      t0 = Date.now();
       let muted = null;
       try { muted = await tr.isMuted(); } catch (_) {}
-      out.tracks.push({ id: `${kind === "video" ? "V" : "A"}${t + 1}`, kind, name: tr.name, muted, clips });
+      lap(clock, "track_items", t0);
+      const entry = { id: `${kind === "video" ? "V" : "A"}${t + 1}`, kind, name: tr.name, muted, clips };
+      t0 = Date.now();
+      const transitions = await transitionCount(ppro, tr);
+      lap(clock, "transitions", t0);
+      if (transitions) entry.transitions = transitions;
+      out.tracks.push(entry);
     }
   }
+  clock.total = Date.now() - started;
+  out.timings = { clips: clipCount };
+  for (const [k, ms] of Object.entries(clock)) out.timings[k] = ms / 1000;
   return out;
 }
 
@@ -244,6 +336,32 @@ async function removeRoughCuts(ppro, { sequences: names }) {
   });
   const left = new Set((await project.getSequences()).map((s) => s.name));
   return { removed: names.filter((n) => !left.has(n)), still_there: names.filter((n) => left.has(n)) };
+}
+
+/* remove_sequences: delete sequences by exact name from whatever bin holds them, each one sequence in
+   the project, never the active one; one transaction. Sequence.getProjectItem, ProjectItem.getParentBin,
+   FolderItem.createRemoveItemAction (premierepro.txt:542,343), as removePiece does (LIVE 2026-11-24). */
+async function removeSequences(ppro, { sequences: names }) {
+  await withFreshHandles(async () => {
+    const project = await activeProject(ppro);
+    const all = await allSequences(project);
+    const active = await project.getActiveSequence();
+    const plan = [];
+    for (const name of names) {
+      const found = all.filter((s) => s.name === name);
+      if (found.length !== 1) throw new Error(`"${name}" is ${found.length} sequences, not one; nothing removed`);
+      if (active && String(active.guid) === String(found[0].guid)) throw new Error(`"${name}" is the active sequence; open another first. Nothing removed`);
+      const item = await found[0].getProjectItem();
+      plan.push({ name, item, bin: item.getParentBin() });
+    }
+    runTransaction(project, "CutDeck: remove sequences", (compound) => {
+      for (const p of plan) if (!compound.addAction(p.bin.createRemoveItemAction(p.item))) throw new Error(`addAction(remove ${p.name}) returned false`);
+    });
+  });
+  return withFreshHandles(async () => {
+    const left = new Set((await allSequences(await activeProject(ppro))).map((s) => s.name));
+    return { removed: names.filter((n) => !left.has(n)), still_there: names.filter((n) => left.has(n)) };
+  });
 }
 
 async function setPlayhead(ppro, { sequence: name = null, ticks }) {
@@ -334,33 +452,10 @@ async function removePiece(ppro, { name }) {
   return withFreshHandles(async () => ({ removed: !(await allSequences(await activeProject(ppro))).some((s) => s.name === name) }));
 }
 
-/* remove_style_bin: delete the root bin that importing a restyle's .prtextstyle made (Premiere
-   files a style file's item in a root bin named after the file, live 2026-11-27). Only a name
-   "CutDeck restyle *.prtextstyle", exactly one such bin. Project.getRootItem (premierepro.txt:501),
-   FolderItem.getItems / createRemoveItemAction (:349, :343), as removeRoughCuts does. */
-const RESTYLE_BIN = /^CutDeck restyle [^\\/]+\.prtextstyle$/;
-async function removeStyleBin(ppro, { name }) {
-  if (!RESTYLE_BIN.test(String(name))) throw new Error(`"${name}" is not a CutDeck restyle bin; nothing removed`);
-  const inRoot = async () => {
-    const root = asBinLike(await (await activeProject(ppro)).getRootItem());
-    return { root, found: ((await root.getItems()) || []).filter((it) => it && it.name === name) };
-  };
-  await withFreshHandles(async () => {
-    const project = await activeProject(ppro);
-    const { root, found } = await inRoot();
-    if (found.length !== 1) throw new Error(`"${name}" is ${found.length} root bins, not one; nothing removed`);
-    runTransaction(project, "CutDeck: remove restyle bin", (compound) => {
-      if (!compound.addAction(root.createRemoveItemAction(found[0]))) throw new Error("addAction(remove restyle bin) returned false");
-    });
-  });
-  return withFreshHandles(async () => ({ removed: (await inRoot()).found.length === 0 }));
-}
-
 /* select_clips: replace the timeline selection with `clips` (ids); [] clears it. */
 async function selectClips(ppro, { sequence: name = null, clips }) {
   const { sequence } = await projectAndSequenceNamed(ppro, name);
-  const found = [];
-  for (const id of clips) found.push(await findClip(ppro, sequence, id));
+  const found = await findClips(ppro, sequence, clips);
   await sequence.clearSelection();
   let set = true;
   if (found.length) {
@@ -587,8 +682,13 @@ async function setParam(ppro, { sequence: name = null, clip, component, param: p
   return { clip, param: fresh.displayName, value: await paramValue(fresh), keyframes_ticks: keyframes };
 }
 
-/* add_transition: a video transition (match name from list_effects) on each clip's start or end. */
-async function addTransition(ppro, { sequence: name = null, clips, transition, duration_ticks: duration = null, at_start: atStart = false }) {
+/* add_transition: a video transition (match name from list_effects) on each clip's start or end.
+   single_sided: AddTransitionOptions.setForceSingleSided (reference/adobe/api/premierepro.txt) keeps it
+   on this clip when another clip touches that edge.
+   set_transition (replace): the transition already at that edge is removed first, in the same
+   transaction, by VideoClipTrackItem.createRemoveVideoTransitionAction (premierepro.txt:737) with
+   VideoTransition.TRANSITIONPOSITION_START / _END (premierepro.txt:785-786). */
+async function addTransition(ppro, { sequence: name = null, clips, transition, duration_ticks: duration = null, at_start: atStart = false, single_sided: singleSided = false, alignment = null }, replace = false) {
   const { project, sequence } = await projectAndSequenceNamed(ppro, name);
   const staged = [];
   for (const id of clips) {
@@ -596,29 +696,21 @@ async function addTransition(ppro, { sequence: name = null, clips, transition, d
     if (f.kind !== "video") throw new Error(`${id}: transitions go on video clips only.`);
     staged.push({ f, transition: await ppro.TransitionFactory.createVideoTransition(transition) });
   }
-  runTransaction(project, `CutDeck: add ${transition}`, (compound) => {
+  runTransaction(project, `CutDeck: ${replace ? "set" : "add"} ${transition}`, (compound) => {
     for (const s of staged) {
+      if (replace) {
+        const at = atStart ? ppro.VideoTransition.TRANSITIONPOSITION_START : ppro.VideoTransition.TRANSITIONPOSITION_END;
+        if (!compound.addAction(s.f.item.createRemoveVideoTransitionAction(at))) throw new Error(`addAction(remove transition on ${s.f.id}) returned false`);
+      }
       const options = new ppro.AddTransitionOptions();
       options.setApplyToStart(!!atStart);
+      if (singleSided) options.setForceSingleSided(true);
+      if (alignment !== null) options.setTransitionAlignment(alignment);
       if (duration !== null) options.setDuration(tick(ppro, duration));
       if (!compound.addAction(s.f.item.createAddVideoTransitionAction(s.transition, options))) throw new Error(`addAction(transition on ${s.f.id}) returned false`);
     }
   });
   return { name: sequence.name, transition, clips: staged.map((s) => s.f.id) };
-}
-
-/* set_track_mute: mute or unmute track V<n>/A<n>. Each call is its own History entry
-   ("Disable/Enable Track Output", PREMIERE_FACTS "Measuring a Graphic's text box ... setMute"). */
-async function setTrackMute(ppro, { sequence: name = null, track: id, muted }) {
-  const { sequence } = await projectAndSequenceNamed(ppro, name);
-  const m = /^([VA])(\d+)$/.exec(String(id));
-  if (!m) throw new Error(`"${id}" is not a track like V1 or A2.`);
-  const kind = m[1] === "V" ? "video" : "audio";
-  const index = Number(m[2]) - 1;
-  if (index < 0 || index >= await trackCount(sequence, kind)) throw new Error(`The sequence has no track ${id}.`);
-  const tr = await track(sequence, kind, index);
-  const set = await tr.setMute(!!muted);
-  return { name: sequence.name, track: id, set, muted: await tr.isMuted() };
 }
 
 /* remove_markers: remove every sequence marker that starts at one of `starts_ticks`. */
@@ -774,20 +866,20 @@ function controlHandlers(ppro) {
     list_project: (args) => listProject(ppro, args),
     open_sequence: (args) => openSequence(ppro, args),
     remove_rough_cuts: (args) => removeRoughCuts(ppro, args),
+    remove_sequences: (args) => removeSequences(ppro, args),
     set_playhead: (args) => setPlayhead(ppro, args),
     set_in_out: (args) => setInOut(ppro, args),
     make_subsequence: (args) => makeSubsequence(ppro, args),
     remove_piece: (args) => removePiece(ppro, args),
-    remove_style_bin: (args) => removeStyleBin(ppro, args),
     select_clips: (args) => selectClips(ppro, args),
     edit_clips: (args) => editClips(ppro, args),
     place_media: (args) => placeMedia(ppro, args),
     place_text: (args) => placeText(ppro, args),
     list_effects: () => listEffects(ppro),
     add_effect: (args) => addEffect(ppro, args),
-    set_param: (args) => setParam(ppro, args),
     add_transition: (args) => addTransition(ppro, args),
-    set_track_mute: (args) => setTrackMute(ppro, args),
+    set_transition: (args) => addTransition(ppro, args, true),
+    set_param: (args) => setParam(ppro, args),
     remove_markers: (args) => removeMarkers(ppro, args),
     import_files: (args) => importFiles(ppro, args),
     import_sequences: (args) => importSequences(ppro, args),

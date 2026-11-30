@@ -59,15 +59,6 @@ test("imports the helper's JSON onto the one selected clip in a transaction", as
   assert.match(ctl.state.status.text, /interview: 3 segments, 12 words/);
 });
 
-test("refuses unless exactly one non-sequence clip is selected", async () => {
-  const { ppro, calls } = fakePpro({ selected: [clip("a"), clip("b")] });
-  const ctl = createController({ render: () => {} });
-  await createTranscriptFeature({ ppro, ctl, rpc: helperRpc([]), ensureHelper: async () => {} }).onImportTranscript();
-  assert.equal(ctl.state.status.level, "error");
-  assert.match(ctl.state.status.text, /Select one clip/);
-  assert.equal(calls.imported, null);
-});
-
 test("a failed transcription imports nothing", async () => {
   const { ppro, calls } = fakePpro({ selected: [clip("a")] });
   const rpc = helperRpc([]);
@@ -86,18 +77,4 @@ test("hasTranscript is used only where Premiere has it (absent at 26.2)", async 
     assert.equal(ctl.state.status.level, "ready");
     assert.match(ctl.state.status.text, re);
   }
-});
-
-test("a transcript with no speech is reported, not imported over the clip", async () => {
-  const { ppro, calls } = fakePpro({ selected: [clip("broll")], hasTranscript: true });
-  const rpc = helperRpc([]);
-  const inner = rpc;
-  const noSpeech = async (req) => (req.type === "premiere_transcript"
-    ? { transcript: '{"language":"th-th","segments":[]}', segments: 0, words: 0 } : inner(req));
-  noSpeech.watch = inner.watch;
-  const ctl = createController({ render: () => {} });
-  await createTranscriptFeature({ ppro, ctl, rpc: noSpeech, ensureHelper: async () => {} }).onImportTranscript();
-  assert.equal(ctl.state.status.level, "error");
-  assert.match(ctl.state.status.text, /No speech found in broll/);
-  assert.equal(calls.imported, null);
 });

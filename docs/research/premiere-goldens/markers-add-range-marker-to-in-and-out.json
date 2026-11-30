@@ -1,0 +1,108 @@
+{
+ "command": "cmd.set.rangedmarker.inandout",
+ "family": "gap-batch3",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Markers > Add Range Marker to In and Out",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "254016000000"
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Mark In",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "508032000000"
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Mark Out",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "sequence",
+   "sequence": "fixture simple",
+   "track": null,
+   "start": null,
+   "end": null,
+   "fields": [
+    "markers"
+   ],
+   "before": {
+    "markers": []
+   },
+   "after": {
+    "markers": [
+     {
+      "time": 1.0,
+      "type": "Comment",
+      "name": null,
+      "comment": null
+     }
+    ]
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.markers: [] -> [{\"name\": \"\", \"start_ticks\": \"254016000000\", \"duration_ticks\": \"262483200000\", \"comments\": \"\", \"type\": \"Comment\", \"color_index\": 0}]"
+ ],
+ "frames": {},
+ "seconds": 0.035,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:23:06",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\markers-add-range-marker-to-in-and-out\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\markers-add-range-marker-to-in-and-out\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\markers-add-range-marker-to-in-and-out\\undo.prproj",
+  "sha256": {
+   "before": "77369d816d06c90c5ed17aba8197c5556df57195916031dfcc810d44bbfc6c13",
+   "after": "88bd30238f4e3d3e4fc41f961ceb0fd285e56dc055f083115e28fe3737eb92c0",
+   "undo": "d1db25cb621419f5a1c2612c0ae3f6a89b37f3958435933e7a6356f858b9d844"
+  },
+  "bytes": {
+   "before": 19488,
+   "after": 19697,
+   "undo": 19486
+  }
+ }
+}
