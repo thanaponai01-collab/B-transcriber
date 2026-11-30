@@ -81,6 +81,24 @@ Found on the way (round 1): the helper took unknown arg keys silently. Logged re
 `duplicate_sequence name/source`. A wrong key on read_timeline returned 112 KB into context.
 Now refused for every client (commands with an `options` param keep top-level option keys).
 
+## What the branch does to real failures
+
+The 54 failed Premiere tool calls of 2026-11-25..30 (transcripts), by class: prevented 7 (cp1252
+print crash 4: pp prints UTF-8; "panel busy" from another caller 3: the queue); clearer 1 (unknown
+key or command, now one line); not addressed 46: the command's own refusal 18 (correct), panel,
+helper or Premiere unavailable 10 (outages; a wait was measured and rejected), agent script bugs 9
+(guessed result shapes, string ticks divided), stale Premiere objects 9 (panel side; another
+session works on the crash class). Silent wrong-key reads never showed as failures; they are now
+loud.
+
+## Where the 10x went
+
+Not reached. Per call, the model's ~2.3 s gap before every tool call is the floor, so a client
+can win at most ~3x on time; the branch wins 1.15-1.25x on time, 2.1-2.7x on characters written,
+1.3x (9x with the bad-key task) on characters read, and 1.33x on client code. Fewer calls per goal is
+the only way past 3x, and the two places measured for that (discovery, retries after failures) gave
+no gain (discovery) and 13% fewer failures (retries).
+
 ## Live proof (2026-12-01 00:2x, worktree helper on 7891 with the main panel; both other sessions said go)
 
 Evidence: `output/verify-cutdeck/runs/20261201-*-pp-live/` in the worktree (outputs + the helper's
