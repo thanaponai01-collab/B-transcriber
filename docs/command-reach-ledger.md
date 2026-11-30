@@ -18,7 +18,7 @@ break less, judged by how agents really call commands. Branch `perf/command-reac
 
 ## Score (`tools/reach_score.py`)
 
-Real helper on port 7896 + fake panel (instant canned answers), 11 tasks written once per design.
+Real helper on port 7896 + fake panel (instant canned answers), 18 tasks written once per design.
 agent_s = 2.29 + 0.00589*chars_in + wall per call (failed task counts double). Score = geometric
 mean of baseline/design over agent_s, chars_in, chars_out, client_lines. Chars are exact; wall
 noise ±10 ms. Arbitrary part: the task set is hand-written; its baselines are the commonest real
@@ -98,6 +98,27 @@ can win at most ~3x on time; the branch wins 1.15-1.25x on time, 2.1-2.7x on cha
 1.3x (9x with the bad-key task) on characters read, and 1.33x on client code. Fewer calls per goal is
 the only way past 3x, and the two places measured for that (discovery, retries after failures) gave
 no gain (discovery) and 13% fewer failures (retries).
+
+## Corrections (review, 2026-12-01 ~01:40)
+
+- **Code size, net vs origin/master:** production (cutdeck/, uxp/, pp.py) +215 -93 = **+122 lines**
+  (pp.py +123, helper +30, commands/core.py +20; premiere_cli -53, cli_target -12); tests +154,
+  tools +583, docs +183. The "client_lines" ratio in the score compares a hand-picked file list and
+  is not a code-size result. Production code grew.
+- **Ways in:** before 5 (MCP, premiere_cli, `Backend().premiere`, `helper_protocol.ask`, `cdv.py
+  call`); after 5 (pp.py replaces premiere_cli). The docs teach pp first; "one way in" was wrong.
+  The only further cut on the table is the unreachable MCP path (-174 lines + `Backend.capabilities`).
+- **pp's speed has two paths:** no arguments 66 ms live; with arguments 362 ms live against today's
+  helper (it cannot serve the table, so pp imports it) vs `ask` 113 ms. After merge and a helper
+  restart, the helper serves it in one round trip (offline bench, branch helper: 76-140 ms).
+- **Queue tradeoffs:** a caller behind a long panel call waits (now capped at 60 s in line, ~2x the
+  longest logged panel call, then fails naming the holder) instead of failing at once. Another
+  caller's write could already land between a composite's child calls (the panel was idle there);
+  the queue makes that more likely. Holding the turn for a whole composite would close it; not done.
+- **Child calls:** `tools/child_keys.py` (+ test) checks all 89 literal child calls; the 5 dynamic
+  ones were read by hand. None sends a key its child does not take.
+- **Live helper:** the helper on :7891 was stopped and restarted by hand three times tonight (each
+  time back on the main checkout's code); the restarted one writes no `helper.log`.
 
 ## Live proof (2026-12-01 00:2x, worktree helper on 7891 with the main panel; both other sessions said go)
 
