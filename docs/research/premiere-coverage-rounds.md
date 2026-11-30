@@ -468,3 +468,21 @@ Written 2026-11-30, no live runs. The GAP count overstated the work, for two rea
 `ledger.py` now strips the notes, merges each `menu:` row into its command and carries the goldens
 across, and refuses those items. Result: LIVE-MODELLED stays 95, GAP 493,
 REFUSED-by-rule 182.
+
+## Round 30 (replay tooling): project items compare as a set
+
+Written 2026-11-30 before running, offline only. In round 29, Remove Unused's Undo re-added its item
+last in `list_project`, with an empty save diff. Pass: on that round's snapshots, the reordered list
+diffs empty, the drive still shows the removed item, and every kept pair still turns back into its
+golden. It would show I was wrong if any golden changed, or if a removed item stopped showing.
+
+Results: `snapshot.diff` sorts the project part's `items` before it compares them. On the round 29
+Remove Unused snapshots, the drive still shows `fixture-clip-2` gone, and the order noise is gone from
+the Undo diff. Offline replay PASS (119 pairs, 100 commands, 105 fake cases); no golden changed. A test
+holds both directions.
+
+Undo is still not empty, for a second reason: Clip > Enable, Edit > Label > G and Sequence > Captions >
+Hide All Caption Tracks change their check marks, because after Undo the re-added item is selected. The
+Undo check counts the menu part (the baseline check does not). Next: measure which check marks follow
+the selection, by selecting and deselecting with nothing else changed, before deciding to leave them out
+of the Undo check.

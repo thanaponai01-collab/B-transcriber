@@ -148,3 +148,12 @@ def test_feature_files_match_the_ledger():
     for text in want.values():
         heads = [l for l in text.splitlines() if l.startswith("## ")]
         assert heads == ["## Sub-features", "## How to get to it (user POV)", "## Driving it with cdv.py", "## Gotchas"]
+
+
+def test_project_items_compare_as_a_set(tmp_path, monkeypatch):
+    # Round 29: Undo of Edit > Remove Unused re-adds the item last in list_project, with the save diff empty.
+    monkeypatch.setattr(snapshot, "effect", lambda a, b: [])
+    items = [{"name": "a.mp4"}, {"name": "b.mp4"}, {"name": "fixture simple"}]
+    snap = lambda its: {"timeline": {}, "project": {"items": its}, "prproj": "x", "frames": {}, "menu": []}
+    assert snapshot.is_empty(snapshot.diff(snap(items), snap([items[0], items[2], items[1]])))
+    assert snapshot.diff(snap(items), snap([items[0], items[2]]))["project"]
