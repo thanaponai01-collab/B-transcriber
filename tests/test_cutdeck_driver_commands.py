@@ -639,3 +639,14 @@ def test_place_text_passes_styles_to_the_bake(tmp_path, monkeypatch):
     for styles in ([1], {"0": "big"}, {0: {}}):
         with pytest.raises(ValueError, match="styles"):
             prepare({"template": str(template), "texts": {}, "styles": styles, "at_ticks": "0", "v": 2}, None)
+
+
+def test_a_single_sided_head_transition_stays_on_its_own_clip():
+    """Without alignment 0 Premiere puts a single-sided head transition on the previous clip's end
+    (PREMIERE_FACTS setForceSingleSided row); golden transitions-single-sided-both (2026-11-30)."""
+    prep = driver_commands.COMMANDS["add_transition"].prepare
+    base = {"clips": ["V1@0"], "transition": "AE.AE_Impact_Dissolve"}
+    assert prep({**base, "at_start": True, "single_sided": True}, None)["alignment"] == 0
+    assert prep({**base, "at_start": True, "single_sided": True, "alignment": 3}, None)["alignment"] == 3
+    assert "alignment" not in prep({**base, "single_sided": True}, None)
+    assert "alignment" not in prep({**base, "at_start": True}, None)

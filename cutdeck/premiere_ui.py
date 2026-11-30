@@ -550,15 +550,26 @@ def _strip_glyphs(words: list[str]) -> list[str]:
     return words
 
 
+def _span(words: list[dict]) -> tuple:
+    boxes = [w["box"] for w in words]
+    return boxes[0][0], min(b[1] for b in boxes), boxes[-1][2], max(b[3] for b in boxes)
+
+
 def _label_line(lines: list[dict], label: str) -> dict:
-    """The OCR line that ends with `label` (glyphs after it ignored), its box cut to the label's words."""
+    """The OCR line that ends with `label` (glyphs after it ignored), its box cut to the label's words.
+    A label OCR joins with its value ("Alignment: Center at...", "Duration 00:00:00:02": a transition's
+    own rows, live 2026-11-30) matches at the line's start, a colon after it ignored; `rest` is the
+    value's words."""
     want = label.casefold().split()
+    n = len(want)
     hits = []
     for l in lines:
         kept = _strip_glyphs([w["text"] for w in l["words"]])
-        if [w.casefold() for w in kept[-len(want):]] == want:
-            boxes = [w["box"] for w in l["words"][len(kept) - len(want):len(kept)]]
-            hits.append({**l, "box": (boxes[0][0], min(b[1] for b in boxes), boxes[-1][2], max(b[3] for b in boxes))})
+        said = [w.casefold().rstrip(":") for w in kept]
+        if said[-n:] == want:
+            hits.append({**l, "box": _span(l["words"][len(kept) - n:len(kept)]), "rest": []})
+        elif said[:n] == want:
+            hits.append({**l, "box": _span(l["words"][:n]), "rest": l["words"][n:]})
     if len(hits) != 1:
         raise RuntimeError(f"Effect Controls shows {len(hits)} rows labelled {label!r} (open its group and scroll it "
                            "into view); nothing was typed")
@@ -566,18 +577,21 @@ def _label_line(lines: list[dict], label: str) -> dict:
 
 
 def _right_of(lines: list[dict], row: dict) -> list[dict]:
+    """The value right of a label: the rest of its own OCR line, then the lines beside it."""
     cy = (row["box"][1] + row["box"][3]) / 2
-    return sorted((l for l in lines if l["box"][0] > row["box"][2] and abs((l["box"][1] + l["box"][3]) / 2 - cy) <= 5),
-                  key=lambda l: l["box"][0])
+    own = [{"text": " ".join(w["text"] for w in row["rest"]), "box": _span(row["rest"])}] if row["rest"] else []
+    return own + sorted((l for l in lines if l["box"][0] > row["box"][2] and abs((l["box"][1] + l["box"][3]) / 2 - cy) <= 5),
+                        key=lambda l: l["box"][0])
 
 
 def setting_row(lines: list[dict], label: str) -> dict:
     """The Effect Controls row whose label is `label`: its label box and the number shown right of it."""
     row = _label_line(lines, label)
-    values = [l for l in _right_of(lines, row) if _number(l["text"]) is not None]
+    beside = _right_of(lines, row)
+    values = [l for l in beside if _number(l["text"]) is not None]
     if not values:
-        raise RuntimeError(f"no number right of {label!r} in Effect Controls (a dropdown takes the option's name, "
-                           "a checkbox true or false); nothing was typed")
+        raise RuntimeError(f"no number right of {label!r} in Effect Controls (read {[l['text'] for l in beside]}; a dropdown "
+                           "takes the option's name, a checkbox true or false); nothing was typed")
     return {"label": row["box"], "value": _number(values[0]["text"]), "value_box": values[0]["box"]}
 
 
@@ -635,6 +649,15 @@ def _ocr_window() -> tuple[list[dict], tuple[int, int]]:
     return ocr.read(window_image()), (left, top)
 
 
+def _ocr_near(label_box) -> list[dict]:
+    """OCR of the panel around a row, in window pixels. Windows OCR missed a row's short number in
+    the whole window ("50") and read it in a crop of Effect Controls (live 2026-11-30)."""
+    from cutdeck import ocr
+    x0, y0, _, y1 = label_box
+    box = (max(0, x0 - 20), max(0, y0 - 130), x0 + 400, y1 + 10)
+    return ocr.read(window_image().crop(box), (box[0], box[1]))
+
+
 def _number_row(lines: list[dict], origin: tuple[int, int], label: str, value: float) -> dict:
     before = setting_row(lines, label)
     cx, cy = _centre(before["value_box"])
@@ -642,9 +665,22 @@ def _number_row(lines: list[dict], origin: tuple[int, int], label: str, value: f
     press(VK_CONTROL, VK_A)
     type_text(f"{value:g}")
     press(VK_RETURN)
-    time.sleep(0.4)
-    after = setting_row(_ocr_window()[0], label)["value"]
-    return {"before": before["value"], "after": after, "ok": after is not None and abs(after - value) <= 0.05}
+    after = _read_back(lambda: setting_row(_ocr_near(before["label"]), label)["value"], label)
+    return {"before": before["value"], "after": after, "ok": abs(after - value) <= 0.05}
+
+
+def _read_back(read, label: str, wait_s: float = 3.0):
+    """The row's value once Effect Controls shows it again: a change can redraw the panel (Fade Value
+    renames a Constant Power to Custom Fade, live 2026-11-30), and a read too soon sees no value."""
+    end = time.monotonic() + wait_s
+    while True:
+        time.sleep(0.4)
+        try:
+            return read()
+        except RuntimeError:
+            if time.monotonic() > end:
+                raise RuntimeError(f"{label!r} was typed but Effect Controls shows no value to read back; "
+                                   "check it, and Edit > Undo if it is wrong") from None
 
 
 def _checkbox(lines: list[dict], origin: tuple[int, int], label: str, value: bool) -> dict:

@@ -91,6 +91,133 @@
    "command": "cutdeck:add_transition",
    "family": "effect-controls"
   },
+  "transitions-single-sided-both.json": {
+   "preconditions": [
+    "open_sequence",
+    "select_clips",
+    "set_playhead",
+    "menu_command",
+    "add_transition"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 1
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.008,
+    "route": "add_transition"
+   },
+   "golden": "transitions-single-sided-both.json",
+   "command": "cutdeck:add_transition",
+   "family": "transitions-single-sided"
+  },
+  "transitions-single-sided-chain-heads-first.json": {
+   "preconditions": [
+    "open_sequence",
+    "select_clips",
+    "set_playhead",
+    "menu_command",
+    "set_playhead",
+    "menu_command",
+    "add_transition"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 1
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.009,
+    "route": "add_transition"
+   },
+   "golden": "transitions-single-sided-chain-heads-first.json",
+   "command": "cutdeck:add_transition",
+   "family": "transitions-single-sided"
+  },
+  "transitions-single-sided-chain-tails-first.json": {
+   "preconditions": [
+    "open_sequence",
+    "select_clips",
+    "set_playhead",
+    "menu_command",
+    "set_playhead",
+    "menu_command",
+    "add_transition"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 1
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.011,
+    "route": "add_transition"
+   },
+   "golden": "transitions-single-sided-chain-tails-first.json",
+   "command": "cutdeck:add_transition",
+   "family": "transitions-single-sided"
+  },
+  "transitions-single-sided-head.json": {
+   "preconditions": [
+    "open_sequence",
+    "select_clips",
+    "set_playhead",
+    "menu_command"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 1
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.008,
+    "route": "add_transition"
+   },
+   "golden": "transitions-single-sided-head.json",
+   "command": "cutdeck:add_transition",
+   "family": "transitions-single-sided"
+  },
+  "transitions-single-sided-tail.json": {
+   "preconditions": [
+    "open_sequence",
+    "select_clips",
+    "set_playhead",
+    "menu_command"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 1
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 0.009,
+    "route": "add_transition"
+   },
+   "golden": "transitions-single-sided-tail.json",
+   "command": "cutdeck:add_transition",
+   "family": "transitions-single-sided"
+  },
   "effect-controls-set-param-tint-amount.json": {
    "preconditions": [
     "add_effect"
@@ -132,6 +259,81 @@
    "golden": "effect-controls-set-transition-duration.json",
    "command": "cutdeck:set_transition",
    "family": "effect-controls"
+  },
+  "effect-controls-ui-audio-transition-alignment.json": {
+   "preconditions": [
+    "open_sequence",
+    "select_clips",
+    "set_playhead",
+    "menu_command",
+    "menu_command"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 0
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 6.134,
+    "route": "set_transition_setting"
+   },
+   "golden": "effect-controls-ui-audio-transition-alignment.json",
+   "command": "cutdeck:set_transition_setting",
+   "family": "effect-controls-ui-audio"
+  },
+  "effect-controls-ui-audio-transition-fade-shape.json": {
+   "preconditions": [
+    "open_sequence",
+    "select_clips",
+    "set_playhead",
+    "menu_command",
+    "menu_command"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 0
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 7.594,
+    "route": "set_transition_setting"
+   },
+   "golden": "effect-controls-ui-audio-transition-fade-shape.json",
+   "command": "cutdeck:set_transition_setting",
+   "family": "effect-controls-ui-audio"
+  },
+  "effect-controls-ui-audio-transition-fade-value.json": {
+   "preconditions": [
+    "open_sequence",
+    "select_clips",
+    "set_playhead",
+    "menu_command",
+    "menu_command"
+   ],
+   "effect": {
+    "changes": 1,
+    "track": 1,
+    "fields": [
+     "transitions"
+    ],
+    "timeline": 0
+   },
+   "undo": "restores all",
+   "cost": {
+    "seconds": 6.217,
+    "route": "set_transition_setting"
+   },
+   "golden": "effect-controls-ui-audio-transition-fade-value.json",
+   "command": "cutdeck:set_transition_setting",
+   "family": "effect-controls-ui-audio"
   },
   "effect-controls-ui-transition-ease-in.json": {
    "preconditions": [
@@ -34903,6 +35105,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
+    "WORKS (Alignment, Fade Shape, Fade Value); Duration NO READ-BACK: Effect Controls, an **audio** transition selected (Constant Power on A1, from `Sequence > ",
     "UNPROVEN: Menu `Sequence > Apply Audio Transition`, playhead on an A1 edit",
     "WORKS: Menu `Sequence > Apply Audio Transition` as WM_COMMAND, `focus: null`, after `open_sequenc",
     "WORKS (MATCH): Keys Ctrl+Shift+D / Ctrl+D / Shift+D (the user's `.kys` bindings for `cmd.sequence.applyde"

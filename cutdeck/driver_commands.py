@@ -597,6 +597,8 @@ def _add_transition_arguments(args: dict, jobs) -> dict:
         raise ValueError("alignment must be a whole number (AddTransitionOptions.setTransitionAlignment)")
     result = {**_sequence(args), "clips": _clip_ids(args.get("clips")), "transition": args["transition"],
               "at_start": args.get("at_start", False), "single_sided": args.get("single_sided", False)}
+    if alignment is None and result["single_sided"] and result["at_start"]:
+        alignment = 0  # without it Premiere puts a head transition on the previous clip's end (PREMIERE_FACTS setForceSingleSided row)
     if alignment is not None:
         result["alignment"] = alignment
     if args.get("duration_ticks") is not None:
@@ -808,7 +810,8 @@ CONTROL_COMMANDS: dict[str, Command] = {
         """
         Add a video transition (match name, premiere_list_effects) to the end (default) or
         start of video clips. single_sided: keep it on this clip only when another clip touches
-        that edge (else Premiere makes one transition shared by both clips). alignment: on a cut
+        that edge (else Premiere makes one transition shared by both clips); two touching clips
+        can each have their own, the first's end and the second's start (live 2026-11-30). alignment: on a cut
         between two clips, 0 = Start at Cut, 1 = End at Cut for a 1 s transition; larger numbers
         end it at the cut and stretch it (measured live, PREMIERE_FACTS "Start at Cut" row).
         Omitted: Center at Cut.
@@ -1406,7 +1409,9 @@ HELPER_COMMANDS: dict[str, Command] = {
         (Premiere UI route), e.g. on a Cross Dissolve "Ease In" 50, "Type" by an option name or
         "Invert Focus" true: selects the transition on `track` that covers `at_ticks` (sequence
         time; the saved .prproj has transition times), then types a number, picks a dropdown
-        option by its name, or ticks/unticks a checkbox, and reads the row back. The row must be
+        option by its name ("Alignment" "Start at Cut"), or ticks/unticks a checkbox, and reads
+        the row back. Audio transitions too (a Constant Power's "Fade Shape", "Fade Value"). Not
+        Duration: its timecode cannot be read back (use add_transition's duration_ticks). The row must be
         visible in Effect Controls. One Edit > Undo reverts it. Takes over the mouse and keyboard
         for a few seconds.
         """,

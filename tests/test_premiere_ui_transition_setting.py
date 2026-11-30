@@ -102,3 +102,20 @@ def test_ocr_glyphs_after_a_label_or_option_are_ignored():
     assert ui.dropdown_row(lines, "Type")["value"] == "Cross Dis— v"
     assert ui.shows("Cross Dis— v", "Cross Dissolve") and not ui.shows("Cross Dis— v", "Film Dissolve")
     assert ui.shows("Natural Di. v", "Natural Dissolve")  # OCR read "..." as "."
+
+
+# A Constant Power's rows as Windows OCR read them (live 2026-11-30): the timecode after Duration is
+# never read, Alignment comes with or without its colon on the value's line.
+AUDIO = [_line("Duration", (462, 188, 504, 196)), _line("Alignment: Center at— v", (451, 208, 590, 220)),
+         _line("Fade Shape", (318, 258, 375, 270)), _line("Cosine", (554, 256, 587, 266)),
+         _line("Fade Value", (318, 280, 373, 290)), _line("19", (546, 280, 557, 288))]
+
+
+def test_a_label_joined_with_its_value_reads_the_rest_of_the_line():
+    for alignment in AUDIO[1], _line("Alignment Center at— v", (450, 208, 590, 220)):
+        row = ui.dropdown_row([alignment], "Alignment")
+        assert ui.shows(row["value"], "Center at Cut") and not ui.shows(row["value"], "Start at Cut")
+    assert ui.dropdown_row(AUDIO, "Fade Shape")["value"] == "Cosine"
+    assert ui.setting_row(AUDIO, "Fade Value")["value"] == 19.0
+    with pytest.raises(RuntimeError, match="no number right of 'Duration'"):
+        ui.setting_row(AUDIO, "Duration")

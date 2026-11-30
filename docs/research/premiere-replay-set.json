@@ -424,5 +424,516 @@
     "value": "Film Dissolve"
    }
   }
+ },
+ {
+  "id": "effect-controls-ui-audio-transition-alignment",
+  "family": "effect-controls-ui-audio",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 8 (2026-11-30): a Constant Power on A1 at the 3 s edit (golden transitions-apply-audio-at-edit); Effect Controls lists Alignment (Center at Cut, Start at Cut, End at Cut, Custom Start), Fade Shape (Linear, Cosine), Fade Value",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Apply Audio Transition",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "A1",
+    "at_ticks": "762048000000",
+    "setting": "Alignment",
+    "value": "Start at Cut"
+   }
+  }
+ },
+ {
+  "id": "effect-controls-ui-audio-transition-fade-value",
+  "family": "effect-controls-ui-audio",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 8 (2026-11-30): a Constant Power on A1 at the 3 s edit (golden transitions-apply-audio-at-edit); Effect Controls lists Alignment (Center at Cut, Start at Cut, End at Cut, Custom Start), Fade Shape (Linear, Cosine), Fade Value",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Apply Audio Transition",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "A1",
+    "at_ticks": "762048000000",
+    "setting": "Fade Value",
+    "value": 50
+   }
+  }
+ },
+ {
+  "id": "effect-controls-ui-audio-transition-fade-shape",
+  "family": "effect-controls-ui-audio",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 8 (2026-11-30): a Constant Power on A1 at the 3 s edit (golden transitions-apply-audio-at-edit); Effect Controls lists Alignment (Center at Cut, Start at Cut, End at Cut, Custom Start), Fade Shape (Linear, Cosine), Fade Value",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Apply Audio Transition",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "A1",
+    "at_ticks": "762048000000",
+    "setting": "Fade Shape",
+    "value": "Linear"
+   }
+  }
+ },
+ {
+  "id": "transitions-single-sided-tail",
+  "family": "transitions-single-sided",
+  "command": "cutdeck:add_transition",
+  "sequence": "fixture simple",
+  "why": "round 9 (user, 2026-11-30): a transition on each of two touching clips, not one shared across the cut; FACTS setForceSingleSided row proved the head only",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "transition": "AE.AE_Impact_Dissolve",
+    "single_sided": true
+   }
+  }
+ },
+ {
+  "id": "transitions-single-sided-head",
+  "family": "transitions-single-sided",
+  "command": "cutdeck:add_transition",
+  "sequence": "fixture simple",
+  "why": "round 9 (user, 2026-11-30): a transition on each of two touching clips, not one shared across the cut; FACTS setForceSingleSided row proved the head only",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@762048000000"
+    ],
+    "transition": "AE.AE_Impact_Dissolve",
+    "at_start": true,
+    "single_sided": true
+   }
+  }
+ },
+ {
+  "id": "transitions-single-sided-both",
+  "family": "transitions-single-sided",
+  "command": "cutdeck:add_transition",
+  "sequence": "fixture simple",
+  "why": "round 9 (user, 2026-11-30): a transition on each of two touching clips, not one shared across the cut; FACTS setForceSingleSided row proved the head only",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.AE_Impact_Dissolve",
+     "single_sided": true
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@762048000000"
+    ],
+    "transition": "AE.AE_Impact_Dissolve",
+    "at_start": true,
+    "single_sided": true
+   }
+  }
+ },
+ {
+  "id": "transitions-single-sided-chain-tails-first",
+  "family": "transitions-single-sided",
+  "command": "cutdeck:add_transition",
+  "sequence": "fixture simple",
+  "why": "user 2026-11-30: many touching text clips, each with its own transition at both ends; 0.5 s single-sided on three clips cut at 2 s and 4 s; frames inside each transition",
+  "frame_ticks": [
+   "444528000000",
+   "571536000000",
+   "952560000000",
+   "1079568000000"
+  ],
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "1016064000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "transition": "AE.AE_Impact_Dissolve",
+     "single_sided": true,
+     "duration_ticks": "127008000000",
+     "clips": [
+      "V1@0",
+      "V1@508032000000"
+     ]
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "transition": "AE.AE_Impact_Dissolve",
+    "single_sided": true,
+    "duration_ticks": "127008000000",
+    "clips": [
+     "V1@508032000000",
+     "V1@1016064000000"
+    ],
+    "at_start": true
+   }
+  }
+ },
+ {
+  "id": "transitions-single-sided-chain-heads-first",
+  "family": "transitions-single-sided",
+  "command": "cutdeck:add_transition",
+  "sequence": "fixture simple",
+  "why": "user 2026-11-30: many touching text clips, each with its own transition at both ends; 0.5 s single-sided on three clips cut at 2 s and 4 s; frames inside each transition",
+  "frame_ticks": [
+   "444528000000",
+   "571536000000",
+   "952560000000",
+   "1079568000000"
+  ],
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "1016064000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "transition": "AE.AE_Impact_Dissolve",
+     "single_sided": true,
+     "duration_ticks": "127008000000",
+     "clips": [
+      "V1@508032000000",
+      "V1@1016064000000"
+     ],
+     "at_start": true
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "transition": "AE.AE_Impact_Dissolve",
+    "single_sided": true,
+    "duration_ticks": "127008000000",
+    "clips": [
+     "V1@0",
+     "V1@508032000000"
+    ]
+   }
+  }
  }
 ]
