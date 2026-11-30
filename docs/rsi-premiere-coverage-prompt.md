@@ -73,9 +73,13 @@ Done. Don't redo these.
 - Menu check marks in the snapshot (round 27, PR #252): Display Mode (Alpha, Red, Green, Blue,
   Comparison View) modelled live by its check mark; the Window lists named after sequences and
   projects fold into one ledger row each. LIVE-MODELLED -> 95, GAP -> 542.
+- Ledger clean-up (round 28, PR #253): translator notes (`#{comment}...`) stripped from menu paths,
+  and `menu:` rows merged into the command they duplicate (goldens carried across). Help, Preferences,
+  Keyboard Shortcuts, About, Team Project and Edit in Audition / Photoshop are REFUSED-by-rule.
+  GAP -> 493, REFUSED-by-rule -> 182.
 
 Open, in order.
-1. The GAP queue: 542 commands, and 14 LIVE commands still without a model (most are view-only:
+1. The GAP queue: 493 commands, and 14 LIVE commands still without a model (most are view-only:
    Match Frame, Select All, next-edit navigation; or need a source clip: Overwrite). Take the next batch from the no-dialog Clip / Sequence / Edit /
    Markers menu items on the no-input menu route; record each in a replay family with its fake rule.
    A DID-NOTHING result is checked against the raw saved XML before it is believed (round 20:
