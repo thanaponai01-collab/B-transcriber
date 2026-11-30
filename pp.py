@@ -113,6 +113,9 @@ def main(argv: list[str]) -> int:
         i = argv.index("-q")
         query, argv = argv[i + 1], argv[:i] + argv[i + 2:]
     try:
+        if argv[:1] in (["-h"], ["--help"]):
+            argv = ["help", *argv[1:]]
+            print(__doc__)
         if not argv or argv[0] == "help":
             table, words = schema(), argv[1:]
             if not words:

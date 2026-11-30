@@ -218,6 +218,10 @@ class Jobs:
         self.stop = asyncio.Event()  # set once a `restart` reply has been sent
         self.watchers: dict[str, set[Client]] = {}
         self.driver: Client | None = None
+        # The panel runs one call at a time and refuses a second as "busy": calls wait their turn here,
+        # so a refusal means the user's own panel action, not another caller (or the panel's poll).
+        self.panel_turn = asyncio.Lock()
+        self.panel_holder: str | None = None
         self._last_poll: str | None = None  # the last logged hks_status poll answer, as JSON
         self.driver_commands: list[str] = []
         self.driver_lost_at: str | None = None  # local time the last panel disconnected
@@ -571,7 +575,35 @@ class Jobs:
             print(f"command log: {e}", flush=True)
 
     async def _call_driver(self, command: str, args: dict):
-        """Forward one panel command to the panel and wait for its answer."""
+        """Forward one panel command to the panel, after any call already there, and wait for its
+        answer; the command's timeout covers the wait in line too."""
+        self._check_driver(command)
+        args = COMMANDS[command].prepare(args, self._job)
+        loop, timeout = asyncio.get_running_loop(), COMMANDS[command].timeout_s
+        deadline = loop.time() + timeout
+        try:
+            await asyncio.wait_for(self.panel_turn.acquire(), timeout)
+        except asyncio.TimeoutError:
+            raise ValueError(f"The CutDeck panel was busy with {self.panel_holder} for all of {command}'s "
+                             f"{timeout} s; nothing was sent") from None
+        self.panel_holder = command
+        try:
+            driver = self._check_driver(command)  # it may have gone while this call waited
+            call_id = uuid.uuid4().hex
+            future = loop.create_future()
+            self.calls[call_id] = (driver, future)
+            driver.push({"call": call_id, "command": command, "args": args})
+            try:
+                return await asyncio.wait_for(future, max(deadline - loop.time(), 0.001))
+            except asyncio.TimeoutError:
+                raise ValueError(f"The CutDeck panel did not finish {command} in time") from None
+            finally:
+                self.calls.pop(call_id, None)
+        finally:
+            self.panel_holder = None
+            self.panel_turn.release()
+
+    def _check_driver(self, command: str) -> Client:
         driver = self.driver
         if driver is None:
             since = f" since {self.driver_lost_at}" if self.driver_lost_at else ""
@@ -579,17 +611,7 @@ class Jobs:
                              f"(Window > UXP Plugins > CutDeck). These run without it: {', '.join(PANEL_FREE)}")
         if command not in self.driver_commands:
             raise ValueError(f"The connected panel does not offer {command}; update the panel")
-        args = COMMANDS[command].prepare(args, self._job)
-        call_id = uuid.uuid4().hex
-        future = asyncio.get_running_loop().create_future()
-        self.calls[call_id] = (driver, future)
-        driver.push({"call": call_id, "command": command, "args": args})
-        try:
-            return await asyncio.wait_for(future, COMMANDS[command].timeout_s)
-        except asyncio.TimeoutError:
-            raise ValueError(f"The CutDeck panel did not finish {command} in time") from None
-        finally:
-            self.calls.pop(call_id, None)
+        return driver
 
     def driver_reply(self, req: dict):
         entry = self.calls.get(req.get("call"))

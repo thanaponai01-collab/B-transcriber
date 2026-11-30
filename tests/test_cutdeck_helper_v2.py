@@ -437,3 +437,37 @@ def test_a_key_the_command_does_not_take_is_refused_before_it_runs(tmp_path):
         await ws.close()
 
     asyncio.run(_with_helper(Jobs(tmp_path), body))
+
+
+def test_calls_from_several_callers_take_turns_at_the_panel(tmp_path):
+    # The panel refuses a second call while one runs (driver.js `handle`): logged 2026-11-28/29, the
+    # panel's own hks_status poll and agents' calls refused each other as "busy".
+    async def body(port):
+        ws = await _connect(port).__aenter__()
+        await ws.send(json.dumps({"id": "r", "type": "register_driver", "commands": ["read_sequence"]}))
+        assert (await _recv(ws))["registered"]
+        state = {"running": 0, "most": 0}
+
+        async def answer(call):
+            if state["running"]:
+                reply = {"ok": False, "message": "CutDeck panel is busy with another action"}
+            else:
+                state["running"] += 1
+                state["most"] = max(state["most"], state["running"])
+                await asyncio.sleep(0.05)
+                state["running"] -= 1
+                reply = {"ok": True, "result": {"n": call["args"]}}
+            await ws.send(json.dumps({"type": "driver_reply", "call": call["call"], **reply}))
+
+        async def panel():
+            async for raw in ws:
+                asyncio.create_task(answer(json.loads(raw)))
+
+        task = asyncio.create_task(panel())
+        backend = Backend(port)
+        results = await asyncio.gather(*(backend.premiere("read_sequence") for _ in range(3)))
+        assert len(results) == 3 and state["most"] == 1
+        task.cancel()
+        await ws.close()
+
+    asyncio.run(_with_helper(Jobs(tmp_path), body))
