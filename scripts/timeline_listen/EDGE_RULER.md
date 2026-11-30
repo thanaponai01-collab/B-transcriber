@@ -93,3 +93,28 @@ Hypothesis: the pause after the Out (60 ms, set on two cuts) is not the best val
 Tune, In 30: Out 60 → 59.0% of all edges (Out hits 110/222); 40 → 59.9% (114); 50 → 59.0% (110);
 80 → 56.5% (99); 100 → 54.5% (90). Best gain +0.9 pts, under the 2-point bar: heldout not scored,
 `PAD_MS` stays 60.
+
+## Round 4 (ruler round, 2026-12-01): pass line, written before any run
+
+Why: the Out edge is the largest timing gap on this ruler (In 69-70% within a frame, Out 47-50%) and
+on the timing judge (ends 66% against a marker ceiling of 87-91%). At 7 days the day-clustered MDE of a
+paired contrast is about 6 to 14 points, and the Out-pad question's heldout was read on 2026-11-30 (a
+round-0 survey scored 30:40 and 30:100 there), so it is spent. HKS finals on G: are hand cuts with
+transcripts in the store.
+
+Hypothesis: the ruler grows with the HKS days that hold no CutDeck build, and on those days it sees
+the known In-pad effect (round 2) with the same sign.
+
+- Set: add every HKS day folder on `G:/Me/Works` with no `CutDeck` folder and no agent-named sequence:
+  1001, 1002, 1003, 1012, 1020, 1109, 1112, 1117, 1118, 1120 (1110 and 1123-1126 are agent builds).
+  Each entry is (final project, the speech source on audio track 1). `source` is `hks-<day>`.
+- Split, fixed before any score: heldout `hks-20261002`, `hks-20261012`, `hks-20261109`,
+  `hks-20261118`; tune the other six. The 7 existing days keep their halves.
+- Store: a copy of the `rsi-loop` worktree store (jobs 1-132: the 8 sources of round 1 and the HKS
+  jobs). Words as stored; nothing is re-transcribed.
+- Pass line: (a) at least 2,000 new scored edges on at least 8 HKS days, at least 3 in each half;
+  (b) on the HKS heldout days the contrast In 60 → In 30 (Out 60) gives a 95% interval over days
+  above 0. The run also reports, on tune, the day-clustered MDE of a paired Out-edge contrast,
+  and on both halves In and Out hit shares.
+- Wrong if: fewer edges, or the HKS heldout interval contains 0 or flips sign. Then HKS cuts follow
+  another rule than the 1RaceClub cuts, they stay out of the shared set, and that is the result.
