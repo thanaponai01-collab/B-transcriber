@@ -102,6 +102,15 @@ def test_gold_is_cut_once_per_final_and_replaced_when_the_final_changes(tmp_path
     assert json.loads((second / "1.json").read_text(encoding="utf-8"))["meta"]["source_in"] == 31.5
 
 
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg cuts the gold audio")
+def test_two_roots_with_a_folder_of_the_same_name_keep_both_golds(tmp_path, capsys):
+    write_day(tmp_path / "works")
+    write_day(tmp_path / "tasks", project_xml(last_cue=(5.5, 6.5)))
+    assert "gold: 2 folders written" in harvest(tmp_path, capsys, tmp_path / "works", tmp_path / "tasks")
+    assert "gold: 0 folders written, 2 already done" in harvest(tmp_path, capsys, tmp_path / "works", tmp_path / "tasks")
+    assert len(list((tmp_path / "store" / "gold" / DAY).iterdir())) == 2
+
+
 def test_a_missing_root_is_skipped_and_a_final_saved_today_waits(tmp_path, capsys):
     works = tmp_path / "works"
     _, final = write_day(works)

@@ -198,11 +198,13 @@ def gold(folders: list[Path], saves: dict[Path, tuple[str, Path]], out: Path) ->
             n += 1
             cues += len(clip.cues)
         (part / "manifest.json").write_text(json.dumps(
-            {"project": project_of(folder), "folder": folder.name, "final": final.name, "final_sha256": sha,
+            {"project": project_of(folder), "folder": str(folder), "final": final.name, "final_sha256": sha,
              "clips": n, "cues": cues, "dropped": dict(dropped)}, ensure_ascii=False, indent=1), encoding="utf-8")
         part.rename(done)
+        # Two roots can hold a folder of the same name (20261019 - gillette): replace only this folder's gold.
         for old in dest.iterdir():
-            if old.is_dir() and old != done and not old.name.endswith(".part"):
+            manifest = old / "manifest.json"
+            if old != done and manifest.is_file() and json.loads(manifest.read_text(encoding="utf-8"))["folder"] == str(folder):
                 shutil.rmtree(old)
         reasons = ", ".join(f"{k} {v}" for k, v in dropped.most_common())
         print(f"{folder.name}: {n} clips, {cues} cues ({sum(dropped.values())} dropped{': ' + reasons if reasons else ''})",
