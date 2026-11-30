@@ -91,6 +91,10 @@ top-level `into`/`steps` reached its own check (not the key check); `menu_comman
 Deselect All"` (helper route); `add_markers` typed JSON; composite `timeline_transcript` (its child
 `read_timeline` passed the key check); `help set_speed` served by the helper. Main helper restored.
 
+Queued write, live (round 8 state, 6e951c88): a `set_playhead` sent 20 ms after six
+`read_timeline effects=params` (~0.47 s each), 3 trials: master's helper refused it "busy" 3/3 (reads
+1/6 ok); the queue landed it at exactly the asked ticks 3/3 after ~2.7 s in line (reads 6/6 ok).
+
 Strict key check, safety: static scan of every command's prepare/run (and their callees): no literal
 key outside `params` except build_sequence's options (allowed) and closure false positives (child
 commands' own args). Variable-key reads, read by hand: add_subclip, make_subclip, finish_multicam,
