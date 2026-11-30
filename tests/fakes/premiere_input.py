@@ -14,10 +14,11 @@ so a command run without its precondition does nothing here too:
 - Sequence > Apply Default Transitions to Selection: every edge of the selected clips; nothing without a
   selection.
 - Edit > Label > Green / Blue / LIGHT GREEN: the selected clips' label.
-- Clip > Enable: toggles the selected clips' disabled; Edit > Clear: removes the selected clips.
+- Clip > Enable: toggles the selected clips' disabled; Edit > Clear and Edit > Cut: remove the selected clips.
 - Clip > Video Options > Time Interpolation > *: the selected clips' saved interpolation.
 - Markers > Add Marker: a sequence marker at the playhead; Clear Markers: all of them; Mark In: the
-  sequence In point, which the save diff does not read (only read_timeline does).
+  sequence In point, which the save diff does not read (only read_timeline does). Mark Out: the Out point
+  one frame after the playhead; Mark Selection: In and Out around the selected clips; Clear In and Out.
 - Edit > Undo: restores the state before the last command that changed it.
 A menu item with no measured rule raises: the fake never guesses. Key and Premiere UI routes are not
 faked yet.
@@ -32,7 +33,9 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
 TICKS = 254016000000  # per second
-LABELS = {"Green": 8, "Blue": 4, "LIGHT GREEN": 9}  # Edit > Label > <name> -> the saved label index (goldens edit-label-*)
+LABELS = {"RED": 0, "PINK": 1, "Purple": 2, "DEEP PURPLE": 3, "Blue": 4, "LIGHT BLUE": 5, "CYAN": 6, "Teal": 7, "Green": 8,
+          "LIGHT GREEN": 9, "Yellow": 10, "ORANGE": 11, "GREY": 12, "R": 13, "G": 14, "B": 15}  # Edit > Label > <name> -> saved index (goldens edit-label-*)
+FRAME = TICKS // 30
 INTERPOLATION = {"Frame Sampling": None, "Frame Blending": 1, "Optical Flow": 2}  # saved TimeInterpolationType; Sampling is the default, saved as nothing (round 20)
 WM_COMMAND = 0x0111
 
@@ -53,7 +56,7 @@ class FakePremiere:
         self.tracks["V1"], self.tracks["A1"] = [dict(clip)], [dict(clip)]
         self.transitions = {t: set() for t in self.tracks}  # (ticks, "both" | "start" | "end")
         self.markers: list[float] = []
-        self.in_point = None
+        self.in_point = self.out_point = None
         self.selected: set[tuple[str, int]] = set()
         self.playhead = 0
         self.history: list = []
@@ -101,10 +104,10 @@ class FakePremiere:
 
     def snapshot(self):
         """What one Undo restores; a subclass that models more adds it here and in restore()."""
-        return copy.deepcopy((self.tracks, self.transitions, self.markers, self.in_point))
+        return copy.deepcopy((self.tracks, self.transitions, self.markers, (self.in_point, self.out_point)))
 
     def restore(self, snap) -> None:
-        self.tracks, self.transitions, self.markers, self.in_point = snap[:4]
+        self.tracks, self.transitions, self.markers, (self.in_point, self.out_point) = snap[:4]
 
     def changed(self, before) -> None:
         """Record an undo step when the model changed since `before` (a snapshot())."""
@@ -140,7 +143,7 @@ class FakePremiere:
         elif path == "Clip > Enable":
             for _, c in self._selected_clips():
                 c["disabled"] = not c.get("disabled", False)
-        elif path == "Edit > Clear":
+        elif path in ("Edit > Clear", "Edit > Cut"):
             for t, c in self._selected_clips():
                 self.tracks[t].remove(c)
         elif path.startswith("Clip > Video Options > Time Interpolation > "):
@@ -154,6 +157,13 @@ class FakePremiere:
             self.markers = []
         elif path == "Markers > Mark In":
             self.in_point = self.playhead
+        elif path == "Markers > Mark Out":
+            self.out_point = self.playhead + FRAME
+        elif path == "Markers > Mark Selection":
+            sel = self._selected_clips()
+            self.in_point, self.out_point = min(c["start"] for _, c in sel), max(c["end"] for _, c in sel)
+        elif path == "Markers > Clear In and Out":
+            self.in_point = self.out_point = None
         else:
             self.unmodelled.append(path)
             raise NotImplementedError(f"no measured rule for {path} in the helper-side fake")
