@@ -3,7 +3,8 @@
 Fixtures (tests/fixtures/premiere_ui/): the Clip Speed/Duration dialog as opened (speed_tab0),
 after one Tab (speed_tab1: focus ring on Reverse) and with Ripple edit ticked (speed_r9s); the
 Tools panel (tools_panel); the Program Monitor area of the window with a "OLD TEXT" Graphic on and
-off (monitor_on/off) and the rendered frames, halved, on and off (frame_on/off).
+off (monitor_on/off) and the rendered frames, halved, on and off (frame_on/off). twoline_*: a
+two-line Thai Basic Title the same way (window crop, frames halved; live 2026-11-30).
 """
 from pathlib import Path
 
@@ -51,6 +52,52 @@ def test_text_is_located_in_the_monitor(prefix, point, scale):
     x, y = where["point"]
     assert abs(x - point[0]) <= 6 and abs(y - point[1]) <= 4
     assert abs(where["scale"] - scale) < 0.03
+
+
+# Two-line Thai Basic Title (Puttalk 241, live 2026-11-30): the lines are separate blobs whose rows
+# do not overlap, and the clip's own disable also changed the timeline far below. The click point
+# must land on a drawn letter, not the gap between the lines.
+def test_two_line_text_is_located_and_clicked_on_a_letter():
+    from scipy import ndimage
+    frame_on, frame_off = _img("twoline_frame_on"), _img("twoline_frame_off")
+    where = ui.locate_in_window(frame_on, frame_off, _img("twoline_monitor_on"), _img("twoline_monitor_off"))
+    assert abs(where["scale"] - 0.93) < 0.05  # halved frame, so twice the live 0.466
+    x, y = where["point"]
+    near_text = ndimage.binary_dilation(ui._changed(_img("twoline_monitor_on"), _img("twoline_monitor_off"), 24), iterations=2)
+    assert near_text[y, x]
+
+
+def test_edit_text_turns_off_covering_clips_and_back_on(monkeypatch):
+    import asyncio
+    calls = []
+
+    def clip(cid, start, end, text=False):
+        fx = [{"match_name": "AE.ADBE Text"}] if text else []
+        return {"id": cid, "start_ticks": str(start), "end_ticks": str(end), "effects": fx}
+
+    async def premiere(command, args=None):
+        calls.append((command, args))
+        if command == "read_timeline":
+            return {"tracks": [{"id": "V2", "clips": [clip("V2@0", 0, 100)]},
+                               {"id": "V3", "clips": [clip("V3@10", 10, 50, text=True)]},
+                               {"id": "V6", "clips": [clip("V6@0", 0, 100), clip("V6@60", 60, 90)]},
+                               {"id": "V8", "clips": [clip("V8@0", 0, 100, text=True)]},
+                               {"id": "A1", "clips": [clip("A1@0", 0, 100)]}]}
+        if command == "read_sequence":
+            return {"name": "S"}
+        return {}
+
+    async def frame(premiere_, seq, at):
+        return _img("twoline_frame_on")
+
+    monkeypatch.setattr(ui, "_frame", frame)
+    monkeypatch.setattr(ui, "window_when", lambda *a, **k: _img("twoline_monitor_on"))
+    monkeypatch.setattr(ui, "locate_in_window", lambda *a: (_ for _ in ()).throw(RuntimeError("not found")))
+    with pytest.raises(RuntimeError, match="not found"):
+        asyncio.run(ui.edit_text(premiere, {"clip": "V3@10", "text": "x", "at_ticks": "20"}))
+    toggles = [(a["edits"][0]["op"], sorted(e["clip"] for e in a["edits"])) for c, a in calls if c == "edit_clips"]
+    assert toggles[0] == ("disable", ["V6@0", "V8@0"])  # above V3 and showing at 20; not V2, V6@60 or audio
+    assert toggles[-1] == ("enable", ["V6@0", "V8@0"])  # back on even though the edit failed
 
 
 def test_frames_without_a_change_are_refused():

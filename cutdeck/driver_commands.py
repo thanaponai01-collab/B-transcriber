@@ -1562,15 +1562,17 @@ HELPER_COMMANDS: dict[str, Command] = {
     "edit_text": Command(
         120, _edit_text_arguments, "destructive",
         """
-        Replace the text of a Premiere-made text Graphic already on the timeline (one text layer;
-        any language, Thai included), the way a person does: it finds the text in the Program
-        Monitor, double-clicks it, selects all and types. The Program Monitor must be open with
-        the sequence in view. at_ticks: a time where the text shows (default: the clip's middle).
-        Refuses a Graphic with several text layers, and an After Effects template (use
-        premiere_place_text). The new text takes the first character's style. It picks the
+        Replace the text of a Premiere-made text Graphic already on the timeline (one text layer,
+        one or more lines; any language, Thai included), the way a person does: it finds the text
+        in the Program Monitor, double-clicks it, selects all and types. The Program Monitor must
+        be open with the sequence in view. at_ticks: a time where the text shows (default: the
+        clip's middle). Refuses a Graphic with several text layers, and an After Effects template
+        (use premiere_place_text). The new text takes the first character's style. It picks the
         Selection tool and moves the playhead and selection. Briefly disables and re-enables the
-        clip to find the text, and checks the rendered frame changed. One Edit > Undo reverts the
-        text. Takes the mouse and keyboard for a few seconds.
+        clip to find the text, and any clips on higher video tracks showing then (titles,
+        full-frame stills take the click; listed in covering_clips), and checks the rendered frame
+        changed. One Edit > Undo reverts the text when nothing covered it (see the reply's note).
+        Takes the mouse and keyboard for a few seconds.
         """,
         (("clip", str), ("text", str), ("at_ticks", str | None, None), ("sequence", str | None, None)),
         run=lambda args, premiere: premiere_ui.edit_text(premiere, args), routes=("premiere_ui", "uxp")),

@@ -364,6 +364,22 @@ def _bbox(mask: np.ndarray) -> tuple[int, int, int, int] | None:
     return (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1) if len(xs) else None
 
 
+def _stacked(boxes: list, gap: int = 30) -> set:
+    """Boxes (y0, x0, y1, x1) stacked within `gap` window px of each other, as one box per stack:
+    the lines of multi-line text, whose rows never overlap (live 2026-11-30)."""
+    out, stack, n = set(), None, 0
+    for b in sorted(boxes):
+        if stack and b[0] <= stack[2] + gap:
+            stack, n = (min(stack[0], b[0]), min(stack[1], b[1]), max(stack[2], b[2]), max(stack[3], b[3])), n + 1
+            continue
+        if n > 1:
+            out.add(stack)
+        stack, n = b, 1
+    if n > 1:
+        out.add(stack)
+    return out
+
+
 def locate_in_window(frame_on: Image.Image, frame_off: Image.Image, win_on: Image.Image,
                      win_off: Image.Image) -> dict:
     """Where the Program Monitor draws the text: the frame-space text box (frames with the clip on
@@ -387,6 +403,7 @@ def locate_in_window(frame_on: Image.Image, frame_off: Image.Image, win_on: Imag
         for g in hit:
             g.append(b)
     unions = {(min(b[0] for b in g), min(b[1] for b in g), max(b[2] for b in g), max(b[3] for b in g)) for g in groups if len(g) > 1}
+    unions |= _stacked(boxes)
     for y0, x0, y1, x1 in boxes + sorted(unions):
         if x1 <= x0 or y1 <= y0:
             continue
@@ -407,7 +424,11 @@ def locate_in_window(frame_on: Image.Image, frame_off: Image.Image, win_on: Imag
     if best is None:
         raise RuntimeError("Could not find the text in the Program Monitor: show the Program Monitor "
                            "with the sequence in view (Fit), and nothing covering it")
-    cx, cy = (text[0] + text[2]) / 2, (text[1] + text[3]) / 2
+    # Click a drawn letter nearest the centre: with two lines the centre is the gap between them,
+    # where a double-click does not open the text (live 2026-11-30).
+    ys, xs = np.nonzero(_changed(frame_on, frame_off, 16))
+    k = int(np.argmin((xs - (text[0] + text[2]) / 2) ** 2 + (ys - (text[1] + text[3]) / 2) ** 2))
+    cx, cy = float(xs[k]), float(ys[k])
     return {"text_box": text, "scale": best["scale"], "match": best["score"],
             "point": (round(best["origin"][0] + best["scale"] * cx), round(best["origin"][1] + best["scale"] * cy))}
 
@@ -519,18 +540,30 @@ async def edit_text(premiere, args: dict) -> dict:
     if not int(clip["start_ticks"]) <= int(at) < int(clip["end_ticks"]):
         raise ValueError(f"at_ticks {at} is outside {clip_id}")
     await premiere("set_playhead", {"sequence": seq, "ticks": at})
-    frame_on = await _frame(premiere, seq, at)
-    win_on = await asyncio.to_thread(window_when, _steady)
-    await premiere("edit_clips", {"sequence": seq, "edits": [{"clip": clip_id, "op": "disable"}]})
+    # A clip on a higher video track showing at `at` (a title Graphic, a full-frame still) takes the
+    # double-click (live 2026-11-30): off while the text is found and typed, then back on.
+    level = int(track[1:])
+    shown = await premiere("read_timeline", {"sequence": seq, "kind": "video", "from_ticks": at, "to_ticks": str(int(at) + 1)})
+    above = [c["id"] for t in shown["tracks"] if t["id"].startswith("V") and int(t["id"][1:]) > level
+             for c in t.get("clips", []) if int(c["start_ticks"]) <= int(at) < int(c["end_ticks"]) and not c.get("disabled")]
+    if above:
+        await premiere("edit_clips", {"sequence": seq, "edits": [{"clip": c, "op": "disable"} for c in above]})
     try:
-        frame_off = await _frame(premiere, seq, at)
-        win_off = await asyncio.to_thread(window_when, lambda a, b: _steady(a, b) and _moved(win_on, b) > 50)
+        frame_on = await _frame(premiere, seq, at)
+        win_on = await asyncio.to_thread(window_when, _steady)
+        await premiere("edit_clips", {"sequence": seq, "edits": [{"clip": clip_id, "op": "disable"}]})
+        try:
+            frame_off = await _frame(premiere, seq, at)
+            win_off = await asyncio.to_thread(window_when, lambda a, b: _steady(a, b) and _moved(win_on, b) > 50)
+        finally:
+            await premiere("edit_clips", {"sequence": seq, "edits": [{"clip": clip_id, "op": "enable"}]})
+        await asyncio.to_thread(window_when, lambda _, now: _moved(win_on, now) <= 50)
+        where = locate_in_window(frame_on, frame_off, win_on, win_off)
+        typed = await asyncio.to_thread(type_into_text, where["point"], text)
+        frame_after = await _frame(premiere, seq, at)
     finally:
-        await premiere("edit_clips", {"sequence": seq, "edits": [{"clip": clip_id, "op": "enable"}]})
-    await asyncio.to_thread(window_when, lambda _, now: _moved(win_on, now) <= 50)
-    where = locate_in_window(frame_on, frame_off, win_on, win_off)
-    typed = await asyncio.to_thread(type_into_text, where["point"], text)
-    frame_after = await _frame(premiere, seq, at)
+        if above:
+            await premiere("edit_clips", {"sequence": seq, "edits": [{"clip": c, "op": "enable"} for c in above]})
     changed = _changed(frame_on, frame_after, 16)
     x0, y0, x1, y1 = where["text_box"]
     pad = max(x1 - x0, y1 - y0)  # new text can be wider than the old
@@ -540,7 +573,10 @@ async def edit_text(premiere, args: dict) -> dict:
         raise RuntimeError("The frame did not change after typing; the text was not replaced (check premiere_export_frame)")
     return {"sequence": seq, "clip": clip_id, "text": text, "at_ticks": at, "monitor_scale": round(where["scale"], 4),
             "changed_px_near_text": int(changed[inside].sum()), "changed_px_elsewhere": int(changed[~inside].sum()),
-            **typed, "note": "History: Disable, Enable, then the text edit. One Edit > Undo reverts the text."}
+            **typed, "covering_clips": above,
+            "note": ("History: Disable, Enable, then the text edit. One Edit > Undo reverts the text." if not above else
+                     "History: Disable covering clips, Disable, Enable, the text edit, Enable covering clips. "
+                     "Undo walks back one step at a time: five Edit > Undo restore the old text with every clip on.")}
 
 
 # --- A selected transition's own settings in Effect Controls -------------------------------------
