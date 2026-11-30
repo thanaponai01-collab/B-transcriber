@@ -245,7 +245,7 @@ def fill(path: str, fields: dict) -> dict:
                 ok = same_text(after, value)
             done[field] = {"before": before, "after": after}
             if not ok:
-                raise RuntimeError(f"{field!r} reads {after!r} after typing {value!r}")
+                raise RuntimeError(f"{field!r} reads {after!r} after setting {value!r}")
         ui._confirm(hwnd, title)
     except Exception:
         ui.close_dialog(hwnd, title)

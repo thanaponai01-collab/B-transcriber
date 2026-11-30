@@ -7,8 +7,8 @@ Offline checks, each reported with what it counted:
 - the ledger and the ledger feature files match a fresh build from their sources;
 - every golden names an internal command in the ledger and a CutDeck command in the table;
 - every kept pair of saves turns back into its golden diff (effect and Undo), hashes checked;
-- every menu-route case runs through the real helper code on the helper-side fake
-  (tests/fakes/premiere_input.py) and gives its golden effect, and one Undo restores;
+- every menu-route and dialog case runs through the real helper code on the helper-side fakes
+  (tests/fakes/premiere_input.py, premiere_dialogs.py) and gives its golden effect, and one Undo restores;
 - Premiere's build and command-table hash on disk match the ledger's.
 No golden pair checked is not a pass. Live mode is cdv.py's `replay --live`.
 """
@@ -92,12 +92,19 @@ def offline(family: str | None = None, pairs: bool = True) -> dict:
 
     import asyncio
     sys.path.insert(0, str(REPO / "tests" / "fakes"))
+    import premiere_dialogs
     import premiere_input
     cases = json.loads((REPO / "docs/research/premiere-replay-set.json").read_text(encoding="utf-8"))
     by_file = {g["_file"]: g for g in gs}
-    faked = [c for c in cases if premiere_input.replayable(c) and f"{c['id']}.json" in by_file]
-    for c in faked:
-        got, undo = asyncio.run(premiere_input.replay(c))
+    fakes = [(c, m) for c in cases for m in (premiere_input, premiere_dialogs)
+             if m.replayable(c) and f"{c['id']}.json" in by_file]
+    faked = [c for c, _ in fakes]
+    for c, m in fakes:
+        try:
+            got, undo = asyncio.run(m.replay(c))
+        except Exception as e:  # the command refused on the fake: CutDeck no longer does what the model says
+            problems.append(f"{c['id']}: helper-side fake: {type(e).__name__}: {e}")
+            continue
         want = premiere_input.golden_effect(by_file[f"{c['id']}.json"])
         if got != want:
             problems.append(f"{c['id']}: helper-side fake gives {sorted(got, key=str)}, golden {sorted(want, key=str)}")

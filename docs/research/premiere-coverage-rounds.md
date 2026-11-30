@@ -291,3 +291,20 @@ Results (offline, 2026-11-30):
 - Planted break (Apply Audio Transition sent to video tracks): offline replay FAIL on `transitions-apply-audio-at-edit`.
 Found: after a DID-NOTHING drive, one Undo undoes the setup's last change. A DID-NOTHING check must not then demand an empty Undo diff.
 Not faked yet: key and Premiere UI routes (dialogs, Effect Controls).
+
+## Round 18 (offline tier): the helper-side fake, dialogs
+
+Written 2026-11-30 before running. Pass: the real `premiere_dialog` code runs on a fake dialog surface
+and reproduces each `dialogs` golden, with Undo restoring each. The fake's layouts are the live OCR boxes
+(`tests/data/dialogs/layouts.json`), and its behaviour is the FACTS dialog rows: default focus,
+blue-digit clicks, the popup list window, checkbox pixels, Enter and Escape. A planted break in the real
+command fails the offline replay.
+
+Results (offline, 2026-11-30):
+- 3/3 dialog cases and 5/5 menu cases PASS.
+- An item missing from a popup presses Escape and changes nothing.
+- An unknown field is refused before the dialog opens.
+- Ripple, which Premiere remembers, is set both ways.
+- Planted break (the checkbox click back at 9 px left of its label): offline FAIL on `dialog-clip-speed`.
+- The first planted run crashed the replay instead of failing it. Fixed: a command that raises on a fake now counts as a failed case.
+The fake's OCR reads every line exactly; live OCR misses some (FACTS). Not faked yet: Effect Controls and keys.
