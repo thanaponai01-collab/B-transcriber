@@ -38,7 +38,7 @@ approved standing (user, 2026-11-26), no need to ask each time. Never use Premie
 by any route: it spends the user's Adobe credits, and they have not allowed that.
 Don't fake or approximate a feature; if a CutDeck guard blocks a task, name the guard, not
 "Premiere can't". A new route or command is built in the helper (`cutdeck/driver_commands.py`, the
-table; family code in `cutdeck/commands/`), proved live (verify-cutdeck) and recorded before
+table; family code in `cutdeck/commands/`), proved live (`pstack:principle-prove-it-works`) and recorded before
 agents use it. Premiere's built-in MCP server
 and `hSLScripting` are off limits: first-party only, never force them.
 
@@ -187,7 +187,7 @@ Full rules: `transcribe/eval/README.md` and `STYLE_GUIDE.md`.
 Before trying an approach, read `.owner/memory/INDEX.md`: what was tried here, what failed, and when to retry. Record new attempts there.
 
 ## Project checks
-- `.claude/skills/verify-cutdeck/`: drive CutDeck in live Premiere and keep evidence (`scripts/cdv.py doctor | launch | start | scratch | call | shot | cleanup`). Use it after changing `cutdeck/` or `uxp/cutdeck/`; tests use a fake Premiere.
+- After changing `cutdeck/` or `uxp/cutdeck/`, prove it in live Premiere with `pstack:principle-prove-it-works`, on a scratch or copied project, and keep evidence; tests use a fake Premiere. The driver script is `.claude/skills/verify-cutdeck/scripts/cdv.py` (`doctor | launch | start | scratch | call | shot | cleanup`).
 - `VERIFY.md`: each feature and the command that proves it. Run every check before saying done;
   `verify-loop` builds and maintains it.
 - `FEATURES.md`: what the system has and how a user reaches each feature. Read it before driving or
