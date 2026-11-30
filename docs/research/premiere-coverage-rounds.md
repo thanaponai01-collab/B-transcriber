@@ -376,3 +376,17 @@ Results (live 2026-11-30, run 20261130-051337-round22-gap):
 - The menu fake now models links, the Link/Unlink item (one id, labelled by the selection), Copy / Paste,
   Ripple Delete, Lift / Extract, frame holds, range markers and subsequences. All batch goldens come back
   offline.
+
+## Round 23 (coverage + offline tier): key route replay cases and fake
+
+Written 2026-11-30 before running. Pass: LIVE key commands get a measured model, through the input queue on
+a fixture copy, with one Undo restoring each. The key route runs offline through the real `key_command`
+code (`keys.run_command`, `run_focused`, `press_command`). The fake's clip comparison is now the save diff's
+own pairing rule.
+
+Results (live 2026-11-30, run 20261130-054142-round23-keys): 6/6 recorded and compared PASS. They are
+volume up and down, slide right, slip left, ripple trim to playhead, and Mark Clip. LIVE-MODELLED rose
+from 49 to 55.
+- The fake used to match clips by start time. `save_diff` pairs a removed and an added clip of the same
+  name instead (a slid clip is `changed` with a `start` field), so the fake now uses that rule.
+- Offline: 79 pairs and 65 cases on the fakes PASS. A key command without its selection changes nothing.

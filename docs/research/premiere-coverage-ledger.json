@@ -6,11 +6,11 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 49,
-  "LIVE": 18,
+  "LIVE-MODELLED": 55,
+  "LIVE": 14,
   "DID-NOTHING": 3,
   "REFUSED-by-rule": 97,
-  "GAP": 629,
+  "GAP": 627,
   "lead-only": 991
  },
  "cutdeck_calls": {
@@ -21571,7 +21571,7 @@
   "cmd.marker.setsequenceinoutmarkeraroundtargetclip": {
    "display": "Mark Clip",
    "family": "markers",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -21600,6 +21600,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
+    "MENTION: Key route, round 23: models for LIVE commands",
     "WORKS: `Markers > Mark Clip` (menu) at 19.0"
    ],
    "usage": {
@@ -21607,11 +21608,23 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 2
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.041,
+     "route": "menu_command"
+    },
+    "golden": "markers-mark-clip.json"
    },
    "proof": {
     "tier": null,
@@ -36027,7 +36040,7 @@
   "cmd.sequence.decreaseclipvolume": {
    "display": null,
    "family": "global",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "keys": [
      {
@@ -36046,11 +36059,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 1.035,
+     "route": "key_command"
+    },
+    "golden": "keys-decrease-clip-volume.json"
    },
    "proof": {
     "tier": null,
@@ -37117,7 +37143,7 @@
   "cmd.sequence.increaseclipvolume": {
    "display": null,
    "family": "global",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "keys": [
      {
@@ -37131,6 +37157,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
+    "MENTION: Key route, round 23: models for LIVE commands",
     "WORKS: Keys `cmd.sequence.increaseclipvolume` (]) / decrease ([), A clip selected"
    ],
    "usage": {
@@ -37138,11 +37165,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 1.027,
+     "route": "key_command"
+    },
+    "golden": "keys-increase-clip-volume.json"
    },
    "proof": {
     "tier": null,
@@ -38041,7 +38081,7 @@
   "cmd.sequence.rippletrimnextedittoplayhead": {
    "display": null,
    "family": "global",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "keys": [
      {
@@ -38055,6 +38095,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
+    "MENTION: Key route, round 23: models for LIVE commands",
     "WORKS, MATCH: Ripple trim: key `cmd.sequence.rippletrimnextedittoplayhead` (W) at 3.0 vs `edit_clips` A "
    ],
    "usage": {
@@ -38062,11 +38103,26 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead"
+    ],
+    "effect": {
+     "changes": 2,
+     "changed": 2,
+     "fields": [
+      "end",
+      "source_out"
+     ],
+     "timeline": 5
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 1.022,
+     "route": "key_command"
+    },
+    "golden": "keys-ripple-trim-next-edit-to-playhead.json"
    },
    "proof": {
     "tier": null,
@@ -43839,7 +43895,7 @@
   "cmd.timeline.slide.right.one": {
    "display": null,
    "family": "timeline",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "keys": [
      {
@@ -43853,6 +43909,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
+    "MENTION: Key route, round 23: models for LIVE commands",
     "WORKS: Keys `cmd.timeline.slide.right.one` / `.left.one` (Alt+. / Alt+,), V+A clip selected",
     "WORKS, MATCH: Slide: key `cmd.timeline.slide.right.one` (B selected) vs `edit_clips` C `trim_in` +1 fram"
    ],
@@ -43861,11 +43918,32 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "set_playhead",
+     "menu_command",
+     "select_clips"
+    ],
+    "effect": {
+     "changes": 6,
+     "changed": 6,
+     "fields": [
+      "end",
+      "source_in",
+      "source_out",
+      "start"
+     ],
+     "timeline": 16
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 1.026,
+     "route": "key_command"
+    },
+    "golden": "keys-slide-right-one.json"
    },
    "proof": {
     "tier": null,
@@ -43910,7 +43988,7 @@
   "cmd.timeline.slip.left.one": {
    "display": null,
    "family": "timeline",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "keys": [
      {
@@ -43923,17 +44001,38 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Key route, round 23: models for LIVE commands"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "set_playhead",
+     "menu_command",
+     "select_clips"
+    ],
+    "effect": {
+     "changes": 2,
+     "changed": 2,
+     "fields": [
+      "source_in",
+      "source_out"
+     ],
+     "timeline": 4
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 1.026,
+     "route": "key_command"
+    },
+    "golden": "keys-slip-left-one.json"
    },
    "proof": {
     "tier": null,

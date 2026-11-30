@@ -67,4 +67,5 @@ updated: 2026-11-30
 - 2026-11-30 (round 20): GAP batch 1, 10 menu commands LIVE-MODELLED (17 total). Check DID-NOTHING against raw XML: the reader missed TimeInterpolationType.
 - 2026-11-30 (round 21): GAP batch 2, 34 LIVE-MODELLED. A save can stick on Premiere's 'Saving project' window: panel goes busy; Escape (gated) clears it.
 - 2026-11-30 (round 22): GAP batch 3, 49 LIVE-MODELLED; reader reads clip links (unlinked flag). Group not reproducible.
-- Next: GAP batch 4; the 18 LIVE commands still unmodelled.
+- 2026-11-30 (round 23): key route replay + fake (keys.press dispatched by name); 55 LIVE-MODELLED. Fake clip diff = save_diff pairing.
+- Next: GAP batch 4 (627 GAP).

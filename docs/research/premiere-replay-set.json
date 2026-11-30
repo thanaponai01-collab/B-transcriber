@@ -3100,5 +3100,287 @@
     "focus": null
    }
   }
+ },
+ {
+  "id": "keys-increase-clip-volume",
+  "family": "keys-batch1",
+  "command": "cmd.sequence.increaseclipvolume",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 23 (2026-11-30): key route (input queue), modelling a LIVE command",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "key_command",
+   "args": {
+    "command": "cmd.sequence.increaseclipvolume",
+    "sequence": "fixture simple"
+   }
+  }
+ },
+ {
+  "id": "keys-decrease-clip-volume",
+  "family": "keys-batch1",
+  "command": "cmd.sequence.decreaseclipvolume",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 23 (2026-11-30): key route (input queue), modelling a LIVE command",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "key_command",
+   "args": {
+    "command": "cmd.sequence.decreaseclipvolume",
+    "sequence": "fixture simple"
+   }
+  }
+ },
+ {
+  "id": "keys-slide-right-one",
+  "family": "keys-batch1",
+  "command": "cmd.timeline.slide.right.one",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 23 (2026-11-30): key route (input queue), modelling a LIVE command",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "1016064000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@508032000000",
+      "A1@508032000000"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "key_command",
+   "args": {
+    "command": "cmd.timeline.slide.right.one",
+    "sequence": "fixture simple"
+   }
+  }
+ },
+ {
+  "id": "keys-slip-left-one",
+  "family": "keys-batch1",
+  "command": "cmd.timeline.slip.left.one",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 23 (2026-11-30): key route (input queue), modelling a LIVE command",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "1016064000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@508032000000",
+      "A1@508032000000"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "key_command",
+   "args": {
+    "command": "cmd.timeline.slip.left.one",
+    "sequence": "fixture simple"
+   }
+  }
+ },
+ {
+  "id": "keys-ripple-trim-next-edit-to-playhead",
+  "family": "keys-batch1",
+  "command": "cmd.sequence.rippletrimnextedittoplayhead",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 23 (2026-11-30): key route (input queue), modelling a LIVE command",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "key_command",
+   "args": {
+    "command": "cmd.sequence.rippletrimnextedittoplayhead",
+    "sequence": "fixture simple"
+   }
+  }
+ },
+ {
+  "id": "markers-mark-clip",
+  "family": "keys-batch1",
+  "command": "cmd.marker.setsequenceinoutmarkeraroundtargetclip",
+  "sequence": "fixture simple",
+  "why": "round 23 (2026-11-30): menu route, no input",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Mark Clip",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
  }
 ]

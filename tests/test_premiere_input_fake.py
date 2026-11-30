@@ -66,3 +66,11 @@ def test_blocked_and_dialog_items_are_still_refused_by_the_real_menu_code():
     with p.installed():
         with pytest.raises(ValueError, match="opens a dialog"):
             asyncio.run(p.premiere("menu_command", {"path": "Sequence > Add Tracks...", "focus": None}))
+
+
+def test_a_key_command_runs_through_the_real_key_route_and_needs_its_selection():
+    """cmd.sequence.increaseclipvolume (]) acts on the selected audio clip only (round 23 golden)."""
+    case = copy.deepcopy(next(c for c in CASES if c["id"] == "keys-increase-clip-volume"))
+    assert asyncio.run(fake.replay(case))[0] == {("changed", "A1", 0.0, 6.0, ("effects",))}
+    case["setup"] = [s for s in case["setup"] if s["command"] != "select_clips"]
+    assert asyncio.run(fake.replay(case))[0] == set()

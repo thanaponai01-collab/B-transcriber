@@ -58,16 +58,19 @@ Done. Don't redo these.
 - GAP batch 3 (round 22, PR #247): 15 more (Link, frame holds, Ripple Delete, Lift, Extract, Add Edit
   to All Tracks, range markers, Clear In / Out / Selected Marker, Paste, Paste Insert, Make
   Subsequence); `prproj_reader` reads clip links. LIVE-MODELLED 34 -> 49.
+- Key route replay and fake (round 23, PR #248): 5 key commands (clip volume up / down, slide, slip,
+  ripple trim to playhead) and Mark Clip modelled live; the menu fake runs `key_command` cases too.
+  Every route with a replay case now runs offline. LIVE-MODELLED 49 -> 55.
 
 Open, in order.
-1. The GAP queue: 629 commands, and 18 LIVE commands still without a model. Take the next batch from the no-dialog Clip / Sequence / Edit /
+1. The GAP queue: 627 commands, and 14 LIVE commands still without a model (most are view-only:
+   Match Frame, Select All, next-edit navigation; or need a source clip: Overwrite). Take the next batch from the no-dialog Clip / Sequence / Edit /
    Markers menu items on the no-input menu route; record each in a replay family with its fake rule.
    A DID-NOTHING result is checked against the raw saved XML before it is believed (round 20:
    Frame Blending changed the save, the reader missed it).
    Open from batches 2-3: Clip > Group did not reproduce (Node IDs in round 21, no change in round 22):
    find what Group needs; Fit / Fill frame need media of another size.
-2. The key route has no replay case and no fake. Add both when a command first uses keys.
-3. The user's choice, still open: whether to install the Control Surface plugin.
+2. The user's choice, still open: whether to install the Control Surface plugin.
 
 ## Goal
 
@@ -210,8 +213,8 @@ the user. It checks:
   shared helper-side fake that holds each measured precondition, so a command run with the
   wrong focus or selection does nothing in the fake too. `tests/fakes/premiere_input.py` is that
   fake for the menu route (round 17), `premiere_dialogs.py` for dialogs (round 18) and
-  `premiere_effect_controls.py` for Effect Controls (round 19). The key route is not faked yet: no
-  replay case uses it.
+  `premiere_effect_controls.py` for Effect Controls (round 19); the key route runs on the menu fake
+  (round 23).
 - The build and command-table hash read from the exe on disk match the ledger's.
 - The fixture built by the script reads back (`prproj_reader`) as its manifest says.
 
