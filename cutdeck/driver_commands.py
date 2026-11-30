@@ -17,10 +17,12 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+import tempfile
+import uuid
 from pathlib import Path
 
-from cutdeck import (keys, menu, mogrt_text, multicam, premiere_ui, prproj_reader, screenshot, speech_clean, srt_subtitles,
-                     timeline_transcript, word_cut)
+from cutdeck import (keys, menu, mogrt_text, multicam, premiere_ui, prproj_compile, prproj_reader, screenshot,
+                     speech_clean, srt_subtitles, timeline_transcript, word_cut)
 from cutdeck.commands.core import Command, PIECE_SUFFIX, Premiere, _range_arguments, _ticks
 from cutdeck.commands.dialog import COMMANDS as _DIALOG
 from cutdeck.commands.hks import COMMANDS as _HKS
@@ -995,6 +997,56 @@ def _one_line(value, name: str) -> str:
     return value
 
 
+def _compile_sequence_arguments(args: dict, jobs) -> dict:
+    seed = _one_line(args.get("seed_sequence"), "seed_sequence")
+    name = _one_line(args.get("name"), "name")
+    if name == seed:
+        raise ValueError("name must differ from seed_sequence")
+    items = args.get("items")
+    if not isinstance(items, list) or not all(isinstance(it, dict) for it in items):
+        raise ValueError("items must be a list of item objects")
+    save = args.get("save", False)
+    open_seq = args.get("open", False)
+    if not isinstance(save, bool) or not isinstance(open_seq, bool):
+        raise ValueError("save and open must be true or false")
+    out = {"seed_sequence": seed, "name": name, "items": items, "save": save, "open": open_seq}
+    src = args.get("src")
+    if src is not None:
+        if not (isinstance(src, str) and Path(src).is_absolute() and src.lower().endswith(".prproj") and Path(src).is_file()):
+            raise ValueError("src must be an existing .prproj, absolute path")
+        out["src"] = src
+    return out
+
+
+async def _compile_sequence(premiere: Premiere, args: dict) -> dict:
+    if args.get("src"):
+        src_path = args["src"]
+    elif args["save"]:
+        src_path = (await premiere("save_project", {}))["path"].removeprefix("\\\\?\\")
+    else:
+        proj = await premiere("list_project", {"depth": 1})
+        src_path = (proj.get("path") or "").removeprefix("\\\\?\\")
+        if not src_path or not Path(src_path).is_file():
+            raise RuntimeError("open project is not saved on disk; save it or pass save=True")
+
+    spec = {"seed_sequence": args["seed_sequence"], "name": args["name"], "items": args["items"]}
+    with tempfile.TemporaryDirectory(prefix="cutdeck-compile-") as tmpdir:
+        dst_path = Path(tmpdir) / f"{uuid.uuid4().hex}.prproj"
+        compiled = prproj_compile.compile_sequence(src_path, dst_path, spec, verify=True)
+        imported = await premiere("import_sequences", {"path": str(dst_path), "sequence_ids": [compiled["sequence_id"]]})
+
+    if args["open"]:
+        await premiere("open_sequence", {"sequence": compiled["name"]})
+
+    return {
+        **compiled,
+        "src": str(src_path),
+        "imported": imported,
+        "opened": args["open"],
+        "note": "Compiled offline and imported in one Project.importSequences call (one Edit > Undo removes it).",
+    }
+
+
 def _create_multicam_arguments(args: dict, jobs) -> dict:
     media = args.get("media")
     if not isinstance(media, list) or not 2 <= len(media) <= 16 or not all(
@@ -1623,6 +1675,22 @@ HELPER_COMMANDS: dict[str, Command] = {
     "hks_handover": _HKS["hks_handover"],
     "hks_status": _HKS["hks_status"],
     "dialog": _DIALOG["dialog"],
+    "compile_sequence": Command(
+        600, _compile_sequence_arguments, "write",
+        """
+        Compile a declarative sequence spec offline onto `seed_sequence` and import the result
+        into the open Premiere project in one `import_sequences` call (one Edit > Undo removes it;
+        never calls live build_sequence / UI steps). Each item: {media (or like {sequence?,
+        track, clip}), in_ticks, out_ticks, at_ticks, v, a (0-based track index or null),
+        name?, disabled?, motion?, effects?}. Reads the saved project on disk (pass `save: true`
+        to save first, or `src` for a separate donor template .prproj). `open: true` makes the
+        imported sequence active.
+        """,
+        (("seed_sequence", str), ("name", str), ("items", list[dict]), ("src", str | None, None),
+         ("save", bool, False), ("open", bool, False)),
+        cli_target=("JSON file", lambda target: json.loads(Path(target).read_text(encoding="utf-8"))),
+        run=lambda args, premiere: _compile_sequence(premiere, args),
+        routes=("uxp",)),
 }
 COMMANDS.update(HELPER_COMMANDS)
 PANEL_COMMANDS = [name for name, command in COMMANDS.items() if command.run is None]
