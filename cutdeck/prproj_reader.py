@@ -490,6 +490,21 @@ def _sequence(objs: _Objects, seq: ET.Element) -> dict:
         if kind == "video":
             out["frame"] = _frame(_text(group, "FrameRect"))
     out["markers"] = _markers(objs, seq)
+    # Clip > Unlink: the sequence's PersistentGroupContainer/LinkContainer lists one Link per linked
+    # set of track items (live 2026-11-30, round 22). A clip in none is marked unlinked.
+    linked = {r.get("ObjectRef") for link in seq.findall("PersistentGroupContainer/LinkContainer/Links/Link")
+              if (obj := objs.ref(link)) is not None for r in obj.findall("TrackItemGroup/TrackItems/TrackItem")}
+    for group_ref in seq.findall("TrackGroups/TrackGroup/Second"):
+        group = objs.ref(group_ref)
+        if group is None or group.tag not in _GROUP_KIND:
+            continue
+        kind = _GROUP_KIND[group.tag]
+        for t_el, track in zip([objs.ref(t) for t in group.findall("TrackGroup/Tracks/Track") if objs.ref(t) is not None],
+                               out[f"{kind}_tracks"]):
+            refs = [r.get("ObjectRef") for r in t_el.findall("ClipTrack/ClipItems/TrackItems/TrackItem") if objs.ref(r) is not None]
+            for ref, clip in zip(refs, track["clips"]):
+                if ref not in linked:
+                    clip["unlinked"] = True
     return out
 
 

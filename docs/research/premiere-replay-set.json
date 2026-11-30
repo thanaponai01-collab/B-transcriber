@@ -2320,5 +2320,785 @@
    }
   },
   "unseen_by": "prproj_reader: Clip > Group adds a TrackItem Node ID to each grouped clip (raw XML, round 21) and nothing names the group; not read"
+ },
+ {
+  "id": "clip-link-after-unlink",
+  "family": "gap-batch3",
+  "command": "cmd.clip.linkaudioandvideo",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Clip > Unlink",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Link",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "clip-add-frame-hold",
+  "family": "gap-batch3",
+  "command": "cmd.clip.videooptions.addframehold",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Video Options > Add Frame Hold",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "clip-insert-frame-hold-segment",
+  "family": "gap-batch3",
+  "command": "cmd.clip.videooptions.insertframeholdsegment",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Video Options > Insert Frame Hold Segment",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-ripple-delete",
+  "family": "gap-batch3",
+  "command": "cmd.edit.rippledelete",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Ripple Delete",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "sequence-lift",
+  "family": "gap-batch3",
+  "command": "cmd.sequence.lift",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark In",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark Out",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Lift",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "sequence-extract",
+  "family": "gap-batch3",
+  "command": "cmd.sequence.extract",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark In",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark Out",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Extract",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "sequence-add-edit-to-all-tracks",
+  "family": "gap-batch3",
+  "command": "cmd.sequence.razorateditline.all",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Add Edit to All Tracks",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-add-range-marker-to-in-and-out",
+  "family": "gap-batch3",
+  "command": "cmd.set.rangedmarker.inandout",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark In",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark Out",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Add Range Marker to In and Out",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-add-range-marker",
+  "family": "gap-batch3",
+  "command": "cmd.set.rangedmarker",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Add Range Marker",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-clear-in",
+  "family": "gap-batch3",
+  "command": "cmd.clear.in",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark In",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Clear In",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-clear-out",
+  "family": "gap-batch3",
+  "command": "cmd.clear.out",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark Out",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Clear Out",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-clear-selected-marker",
+  "family": "gap-batch3",
+  "command": "cmd.marker.clearmarker.current",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Add Marker",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Clear Selected Marker",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "clip-ungroup",
+  "family": "gap-unseen",
+  "command": "cmd.clip.ungroup",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Clip > Group",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Ungroup",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "unseen_by": "round 22: the setup's Clip > Group left the raw XML unchanged this time (round 21 it added Node IDs), so Ungroup had nothing to undo; Group is not reproducible yet"
+ },
+ {
+  "id": "edit-paste-at-end",
+  "family": "gap-batch3",
+  "command": "cmd.edit.paste",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Copy",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "1524096000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Paste",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-paste-insert",
+  "family": "gap-batch3",
+  "command": "cmd.edit.pasteinsert",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Copy",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Paste Insert",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "sequence-make-subsequence",
+  "family": "gap-batch3",
+  "command": "cmd.sequence.makesubsequence",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Make Subsequence",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
  }
 ]

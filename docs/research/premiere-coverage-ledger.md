@@ -6,11 +6,11 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 
 | Status | Commands |
 | --- | --- |
-| LIVE-MODELLED | 34 |
-| LIVE | 27 |
+| LIVE-MODELLED | 49 |
+| LIVE | 18 |
 | DID-NOTHING | 3 |
 | REFUSED-by-rule | 97 |
-| GAP | 635 |
+| GAP | 629 |
 | lead-only | 991 |
 | total | 1787 |
 
@@ -20,11 +20,8 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | --- | --- | --- | --- | --- | --- |
 | `cmd.edit.undo` | Undo | LIVE | 16 | 0 |  |
 | `cmd.edit.copy` | Copy | LIVE | 3 | 6 |  |
-| `cmd.edit.paste` | Paste | LIVE | 3 | 5 |  |
-| `cmd.edit.pasteinsert` | Paste Insert | LIVE | 0 | 5 |  |
 | `cmd.sequence.matchframe` | Match Frame | LIVE | 0 | 5 |  |
 | `menu:Window > UXP Plugins > CutDeck` |  | LIVE | 2 | 1 |  |
-| `cmd.clip.linkaudioandvideo` | Link | LIVE | 0 | 2 |  |
 | `cmd.transport.sequence.end` |  | GAP | 1 | 0 |  |
 | `cmd.clip.aeify` | Replace with After Effects Composition | GAP | 0 | 0 | Ctrl+Alt+1 |
 | `cmd.clip.audiooptions.nudgevolumedown3` |  | GAP | 0 | 0 | code 0xc0000036 |
@@ -32,7 +29,6 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | `cmd.clip.fittoframe` | Fit to frame | GAP | 0 | 0 | Ctrl+Alt+5 |
 | `cmd.clip.nestify` | Nest... | LIVE | 0 | 0 | Ctrl+Alt+2 |
 | `cmd.clip.synchronizeclips` | Synchronize... | GAP | 0 | 0 | Ctrl+Alt+4 |
-| `cmd.clip.videooptions.addframehold` | Add Frame Hold | LIVE | 0 | 0 | Ctrl+Alt+H |
 | `cmd.edit.label.0` | Violet | GAP | 0 | 0 | Ctrl+Shift+8 |
 | `cmd.edit.label.1` | Iris | GAP | 0 | 0 | Ctrl+Shift+1 |
 | `cmd.edit.label.11` | Magenta | GAP | 0 | 0 | Ctrl+Shift+7 |
@@ -41,13 +37,17 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | `cmd.edit.label.4` | Cerulean | GAP | 0 | 0 | Ctrl+Shift+3 |
 | `cmd.edit.label.8` |  | GAP | 0 | 0 | Ctrl+Shift+4 |
 | `cmd.edit.label.9` |  | GAP | 0 | 0 | Ctrl+Shift+6 |
-| `cmd.edit.rippledelete` | Ripple Delete | LIVE | 0 | 0 | Ctrl+Alt+F |
 | `cmd.edit.selectall` | Select All | LIVE | 0 | 1 |  |
 | `cmd.file.batchcapture` |  | GAP | 0 | 0 | code 0xc |
 | `cmd.file.capture` |  | GAP | 0 | 0 | code 0xb |
 | `cmd.file.save` | Save | GAP | 0 | 1 |  |
 | `cmd.marker.add.1` |  | GAP | 0 | 0 | code 0xc0000032 |
 | `cmd.monitor.output.zoom.fit` | Fit | GAP | 0 | 0 | Ctrl+Shift+Alt+F |
+| `cmd.sequence.previewyellow` | Render Entire Work Area | GAP | 0 | 0 | Ctrl+Alt+Enter |
+| `cmd.sequence.selectionfollowsplayhead` | Selection Follows Playhead | GAP | 0 | 0 | Ctrl+Alt+3 |
+| `cmd.timeline.togglelockaudiotracks` |  | GAP | 0 | 0 | Ctrl+Alt+Y |
+| `cmd.timeline.togglelockvideotracks` |  | GAP | 0 | 0 | Ctrl+Alt+T |
+| `cmd.titler.menu.templates` |  | GAP | 0 | 0 | Ctrl+J |
 
 ## Panel-value commands with goldens (not in the totals)
 

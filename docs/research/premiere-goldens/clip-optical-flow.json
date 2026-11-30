@@ -71,22 +71,22 @@
  "undo_effect": [],
  "timeline_effect": [],
  "frames": {},
- "seconds": 0.033,
+ "seconds": 0.032,
  "premiere": "27.0.0.88",
- "at": "2026-11-30T04:38:20",
+ "at": "2026-11-30T05:18:51",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\clip-optical-flow\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\clip-optical-flow\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\clip-optical-flow\\undo.prproj",
   "sha256": {
-   "before": "c6da5c38066c674db61519a411d5bb8086e2160184654868946caabd459ee7eb",
-   "after": "56d827caa2272b86c05dc69dc25fa68cce6a40853037c41fd06dd7fed0981c4d",
-   "undo": "d52870f06947e15a1da89e7a76393ad742dcef9583c33fd463e6119d5738f74d"
+   "before": "ff14b586b548f51d062bb62ae8deb493ef3ae924c4424357cffbe6f8e0e418eb",
+   "after": "482607406933accd56b7a6c44edd2087e82fb274f629c7c9c957df6f3b7f7475",
+   "undo": "6f2c5b04c6333fdea81fa55343e54b47ea63c785bb5c409ec7795cbd21f3f27e"
   },
   "bytes": {
-   "before": 19262,
-   "after": 19285,
-   "undo": 19263
+   "before": 19261,
+   "after": 19284,
+   "undo": 19261
   }
  }
 }

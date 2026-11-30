@@ -37,21 +37,21 @@
   ".fixture simple.in_ticks: \"-101606400000000000\" -> \"254016000000\""
  ],
  "frames": {},
- "seconds": 0.038,
+ "seconds": 0.03,
  "premiere": "27.0.0.88",
- "at": "2026-11-30T04:38:12",
+ "at": "2026-11-30T05:18:43",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\markers-mark-in\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\markers-mark-in\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\markers-mark-in\\undo.prproj",
   "sha256": {
-   "before": "6c2cf2ac49539a62d0540e9b485ebddc69e71e07e15bb4c33805ef9b124aba88",
-   "after": "d4bbe2cfe6aa56ed1a1693ba2622464f095f4cbdc73d2f8009c6368622dce710",
-   "undo": "fe6a7249966108b050d333490c7b855de927cfd04f31ef688773714700c5ba8d"
+   "before": "029c56770e0a02c8b34a2b979502304c9fd3ca9ed8dd5cd601edbf9f8af28a18",
+   "after": "3e32c16297323404edbe289a07826399ea502b96f4b60a648f1459a196fa7960",
+   "undo": "17094b70fa8d2d27677860f4cb5e7a77e43ddd56bef5557ce4ed121daee5485f"
   },
   "bytes": {
    "before": 19262,
-   "after": 19286,
+   "after": 19288,
    "undo": 19262
   }
  }

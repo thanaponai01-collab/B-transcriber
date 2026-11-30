@@ -359,3 +359,20 @@ DID-NOTHING results, each checked against the raw XML:
 One stall: a `save_project` hung on Premiere's "Saving project" window for over 90 s, with the main
 window still responding. Escape closed it (fixture copy, user idle 33 min). Each case then ran clean,
 alone and in the full family, so the cause is not known.
+
+## Round 22 (coverage): GAP batch 3 and clip links
+
+Written 2026-11-30 before running: as rounds 20-21, with the setup steps (Mark In / Out, Add Edit, Group,
+Unlink, Add Marker) undone after each case.
+
+Results (live 2026-11-30, run 20261130-051337-round22-gap):
+- 15 recorded and compared PASS on a fresh copy. LIVE-MODELLED rose from 34 to 49.
+- Link first read DID-NOTHING, but the raw XML showed the sequence's LinkContainer changing.
+  `prproj_reader` now marks a clip in no link `unlinked`. That changed 4 older goldens, each with real
+  information: Edit > Clear and Edit > Cut leave A1 unlinked, and a frame-hold part is unlinked. Batches
+  1-3 were re-recorded live.
+- Ungroup: its setup's Group changed nothing in the raw XML this time, so Group is not reproducible yet.
+  Moved to `gap-unseen`.
+- The menu fake now models links, the Link/Unlink item (one id, labelled by the selection), Copy / Paste,
+  Ripple Delete, Lift / Extract, frame holds, range markers and subsequences. All batch goldens come back
+  offline.

@@ -70,22 +70,22 @@
  "undo_effect": [],
  "timeline_effect": [],
  "frames": {},
- "seconds": 0.033,
+ "seconds": 0.034,
  "premiere": "27.0.0.88",
- "at": "2026-11-30T05:01:35",
+ "at": "2026-11-30T05:20:13",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\edit-label-purple\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\edit-label-purple\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\edit-label-purple\\undo.prproj",
   "sha256": {
-   "before": "4e93a58a63cee1b19f0f40eb9914bb0fb6c5aa4f005a7fa4d4a3263b61f0156f",
-   "after": "739cf47f7ecb2c0f864661da7e2708ebc1b8e1fa21e55d651e5ae48bfe48766a",
-   "undo": "81fafaa58cf52a05a04d93fa873f1ba0ef84a1b30c52f1917e0750886f745adf"
+   "before": "85b86f124e5353fdfdbbd7b6f41cef1bf9f8359f47087337963eb4547fad158e",
+   "after": "cb37ac21cc1be587cd0a2f985b9b05774e72a30afd86b0f023d8369bc1794791",
+   "undo": "64b580ae39c7d9b36fd6437c2410e3c33afcac38af5605ccf492609472d918d0"
   },
   "bytes": {
-   "before": 19243,
-   "after": 19262,
-   "undo": 19258
+   "before": 19241,
+   "after": 19261,
+   "undo": 19252
   }
  }
 }

@@ -6,11 +6,11 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 34,
-  "LIVE": 27,
+  "LIVE-MODELLED": 49,
+  "LIVE": 18,
   "DID-NOTHING": 3,
   "REFUSED-by-rule": 97,
-  "GAP": 635,
+  "GAP": 629,
   "lead-only": 991
  },
  "cutdeck_calls": {
@@ -1974,7 +1974,7 @@
   "cmd.clear.in": {
    "display": "Clear In",
    "family": "markers",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -2018,11 +2018,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.03,
+     "route": "menu_command"
+    },
+    "golden": "markers-clear-in.json"
    },
    "proof": {
     "tier": null,
@@ -2093,7 +2106,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.03,
+     "seconds": 0.035,
      "route": "menu_command"
     },
     "golden": "markers-clear-in-and-out.json"
@@ -2107,7 +2120,7 @@
   "cmd.clear.out": {
    "display": "Clear Out",
    "family": "markers",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -2151,11 +2164,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.032,
+     "route": "menu_command"
+    },
+    "golden": "markers-clear-out.json"
    },
    "proof": {
     "tier": null,
@@ -3111,7 +3137,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.034,
+     "seconds": 0.042,
      "route": "menu_command"
     },
     "golden": "clip-enable.json"
@@ -3412,7 +3438,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.031,
+     "seconds": 0.034,
      "route": "menu_command"
     },
     "golden": "clip-frame-blending.json"
@@ -3467,7 +3493,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.034,
+     "seconds": 0.036,
      "route": "menu_command"
     },
     "golden": "clip-frame-sampling-after-blending.json"
@@ -4402,7 +4428,7 @@
   "cmd.clip.linkaudioandvideo": {
    "display": "Link",
    "family": "clip",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -4438,11 +4464,27 @@
     "notes": 2
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "menu_command",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 2,
+     "changed": 2,
+     "fields": [
+      "unlinked"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.032,
+     "route": "menu_command"
+    },
+    "golden": "clip-link-after-unlink.json"
    },
    "proof": {
     "tier": null,
@@ -4757,7 +4799,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.033,
+     "seconds": 0.032,
      "route": "menu_command"
     },
     "golden": "clip-optical-flow.json"
@@ -5573,7 +5615,7 @@
   "cmd.clip.videooptions.addframehold": {
    "display": "Add Frame Hold",
    "family": "clip",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -5609,11 +5651,28 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 2,
+     "added": 1,
+     "changed": 1,
+     "fields": [
+      "end",
+      "source_out"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.043,
+     "route": "menu_command"
+    },
+    "golden": "clip-add-frame-hold.json"
    },
    "proof": {
     "tier": null,
@@ -5704,7 +5763,7 @@
   "cmd.clip.videooptions.insertframeholdsegment": {
    "display": "Insert Frame Hold Segment",
    "family": "clip",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -5731,11 +5790,28 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 5,
+     "added": 3,
+     "changed": 2,
+     "fields": [
+      "end",
+      "source_out"
+     ],
+     "timeline": 3
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.037,
+     "route": "menu_command"
+    },
+    "golden": "clip-insert-frame-hold-segment.json"
    },
    "proof": {
     "tier": null,
@@ -7728,7 +7804,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.038,
+     "seconds": 0.03,
      "route": "menu_command"
     },
     "golden": "markers-mark-in.json"
@@ -7801,7 +7877,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.03,
+     "seconds": 0.038,
      "route": "menu_command"
     },
     "golden": "markers-mark-out.json"
@@ -8257,14 +8333,17 @@
      "focus=None"
     ],
     "effect": {
-     "changes": 1,
+     "changes": 2,
+     "changed": 1,
      "removed": 1,
-     "fields": [],
+     "fields": [
+      "unlinked"
+     ],
      "timeline": 1
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.032,
+     "seconds": 0.033,
      "route": "menu_command"
     },
     "golden": "edit-clear.json"
@@ -8523,9 +8602,12 @@
      "focus=None"
     ],
     "effect": {
-     "changes": 1,
+     "changes": 2,
+     "changed": 1,
      "removed": 1,
-     "fields": [],
+     "fields": [
+      "unlinked"
+     ],
      "timeline": 1
     },
     "undo": "restores all",
@@ -9214,7 +9296,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.042,
+     "seconds": 0.043,
      "route": "menu_command"
     },
     "golden": "edit-label-teal.json"
@@ -9982,7 +10064,7 @@
   "cmd.edit.paste": {
    "display": "Paste",
    "family": "edit",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -10046,11 +10128,26 @@
     "notes": 5
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "menu_command",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 2,
+     "added": 2,
+     "fields": [],
+     "timeline": 3
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.036,
+     "route": "menu_command"
+    },
+    "golden": "edit-paste-at-end.json"
    },
    "proof": {
     "tier": null,
@@ -10117,7 +10214,7 @@
   "cmd.edit.pasteinsert": {
    "display": "Paste Insert",
    "family": "edit",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -10147,11 +10244,30 @@
     "notes": 5
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "menu_command",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 6,
+     "added": 4,
+     "changed": 2,
+     "fields": [
+      "end",
+      "source_out"
+     ],
+     "timeline": 3
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.037,
+     "route": "menu_command"
+    },
+    "golden": "edit-paste-insert.json"
    },
    "proof": {
     "tier": null,
@@ -11301,7 +11417,7 @@
   "cmd.edit.rippledelete": {
    "display": "Ripple Delete",
    "family": "edit",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -11347,11 +11463,30 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 4,
+     "changed": 2,
+     "removed": 2,
+     "fields": [
+      "source_in",
+      "source_out"
+     ],
+     "timeline": 3
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.046,
+     "route": "menu_command"
+    },
+    "golden": "edit-ripple-delete.json"
    },
    "proof": {
     "tier": null,
@@ -20207,7 +20342,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.027,
+     "seconds": 0.031,
      "route": "menu_command"
     },
     "golden": "markers-clear-markers.json"
@@ -20221,7 +20356,7 @@
   "cmd.marker.clearmarker.current": {
    "display": "Clear Selected Marker",
    "family": "markers",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -20266,11 +20401,27 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "markers"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.028,
+     "route": "menu_command"
+    },
+    "golden": "markers-clear-selected-marker.json"
    },
    "proof": {
     "tier": null,
@@ -21406,7 +21557,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.029,
+     "seconds": 0.032,
      "route": "menu_command"
     },
     "golden": "markers-mark-selection.json"
@@ -36714,7 +36865,7 @@
   "cmd.sequence.extract": {
    "display": "Extract",
    "family": "sequence",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -36747,11 +36898,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "set_playhead",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 4,
+     "added": 2,
+     "changed": 2,
+     "fields": [
+      "end",
+      "source_out"
+     ],
+     "timeline": 5
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.029,
+     "route": "menu_command"
+    },
+    "golden": "sequence-extract.json"
    },
    "proof": {
     "tier": null,
@@ -37072,7 +37243,7 @@
   "cmd.sequence.lift": {
    "display": "Lift",
    "family": "sequence",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -37105,11 +37276,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "set_playhead",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 4,
+     "added": 2,
+     "changed": 2,
+     "fields": [
+      "end",
+      "source_out"
+     ],
+     "timeline": 4
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.03,
+     "route": "menu_command"
+    },
+    "golden": "sequence-lift.json"
    },
    "proof": {
     "tier": null,
@@ -37158,7 +37349,7 @@
   "cmd.sequence.makesubsequence": {
    "display": "Make Subsequence",
    "family": "sequence",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -37192,11 +37383,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "added"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.041,
+     "route": "menu_command"
+    },
+    "golden": "sequence-make-subsequence.json"
    },
    "proof": {
     "tier": null,
@@ -37664,7 +37869,7 @@
   "cmd.sequence.razorateditline.all": {
    "display": "Add Edit to All Tracks",
    "family": "sequence",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -37704,11 +37909,28 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 4,
+     "added": 2,
+     "changed": 2,
+     "fields": [
+      "end",
+      "source_out"
+     ],
+     "timeline": 2
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.031,
+     "route": "menu_command"
+    },
+    "golden": "sequence-add-edit-to-all-tracks.json"
    },
    "proof": {
     "tier": null,
@@ -38732,7 +38954,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.041,
+     "seconds": 0.03,
      "route": "menu_command"
     },
     "golden": "markers-add-marker.json"
@@ -38839,7 +39061,7 @@
   "cmd.set.rangedmarker": {
    "display": "Add Range Marker",
    "family": "markers",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -38871,11 +39093,26 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "markers"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.028,
+     "route": "menu_command"
+    },
+    "golden": "markers-add-range-marker.json"
    },
    "proof": {
     "tier": null,
@@ -38886,7 +39123,7 @@
   "cmd.set.rangedmarker.inandout": {
    "display": "Add Range Marker to In and Out",
    "family": "markers",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -38921,11 +39158,29 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "set_playhead",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "markers"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.035,
+     "route": "menu_command"
+    },
+    "golden": "markers-add-range-marker-to-in-and-out.json"
    },
    "proof": {
     "tier": null,
@@ -53741,7 +53996,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.033,
+     "seconds": 0.034,
      "route": "menu_command"
     },
     "golden": "edit-label-b.json"
@@ -53790,7 +54045,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.034,
+     "seconds": 0.035,
      "route": "menu_command"
     },
     "golden": "edit-label-blue.json"
@@ -53837,7 +54092,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.045,
+     "seconds": 0.031,
      "route": "menu_command"
     },
     "golden": "edit-label-cyan.json"
@@ -53884,7 +54139,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.033,
+     "seconds": 0.035,
      "route": "menu_command"
     },
     "golden": "edit-label-deep-purple.json"
@@ -53932,7 +54187,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.035,
+     "seconds": 0.038,
      "route": "menu_command"
     },
     "golden": "edit-label-g.json"
@@ -53979,7 +54234,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.043,
+     "seconds": 0.038,
      "route": "menu_command"
     },
     "golden": "edit-label-grey.json"
@@ -54077,7 +54332,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.032,
+     "seconds": 0.033,
      "route": "menu_command"
     },
     "golden": "edit-label-light-blue.json"
@@ -54124,7 +54379,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.043,
+     "seconds": 0.035,
      "route": "menu_command"
     },
     "golden": "edit-label-light-green.json"
@@ -54171,7 +54426,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.033,
+     "seconds": 0.036,
      "route": "menu_command"
     },
     "golden": "edit-label-orange.json"
@@ -54218,7 +54473,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.037,
+     "seconds": 0.035,
      "route": "menu_command"
     },
     "golden": "edit-label-pink.json"
@@ -54265,7 +54520,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.033,
+     "seconds": 0.034,
      "route": "menu_command"
     },
     "golden": "edit-label-purple.json"
@@ -54312,7 +54567,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.043,
+     "seconds": 0.036,
      "route": "menu_command"
     },
     "golden": "edit-label-r.json"
@@ -54359,7 +54614,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.032,
+     "seconds": 0.035,
      "route": "menu_command"
     },
     "golden": "edit-label-red.json"
@@ -54406,7 +54661,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.034,
+     "seconds": 0.045,
      "route": "menu_command"
     },
     "golden": "edit-label-yellow.json"
