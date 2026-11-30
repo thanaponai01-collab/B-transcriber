@@ -6,8 +6,10 @@ points at a ``DataTrackGroup`` whose ``Tracks/Track@ObjectURef`` are ``CaptionDa
 whose ``FormattedTextData`` is a Source Text blob (CFD99 save, 2026-11-27: 89 items on "Shorts").
 The separate ``Caption``/``CaptionCollection`` store is not read.
 
-A cue becomes gold only where exactly one footage audio source under it plays at speed 1; every
-other cue is dropped with a counted reason. Read only: never writes a project.
+A cue becomes gold only where exactly one audio source under it plays at speed 1; every other cue is
+dropped with a counted reason. A source is the day's footage, or a render in the day's ``5. EXPORTS``:
+some days caption a re-imported render after the camera files are deleted (20260521 - canada, 20261011 - 3).
+A render is the final mix, so its clips are marked ``source="render"``. Read only: never writes a project.
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ from transcribe.subtitles import read_subtitles
 HALF_FRAME = 0.02  # seconds: two sources, or a cue and a clip edge, closer than this are the same
 MAX_GAP = 1.0  # seconds of silence between cues that still keeps them in one clip
 FOOTAGE = "1. FOOTAGE"
+EXPORTS = "5. EXPORTS"
 AGENT_SRT = Path("4. PROJECTS") / "1. PREMIERE PRO" / "CutDeck"
 
 
@@ -45,6 +48,7 @@ class GoldClip:
     source_in: float  # seconds in the media
     source_out: float
     sequence: str
+    source: str  # "footage", or "render" for a file in the day's 5. EXPORTS
     cues: tuple[dict, ...]  # text, start_ms, end_ms (from source_in), script, in_agent_srt
 
 
@@ -202,9 +206,11 @@ def gold_clips(path: str | Path, day: Path) -> tuple[list[GoldClip], Counter]:
         return [], Counter()
     sources = _sources(root, path)
     footage: dict[str, list[Path]] = {}
-    for f in (day / FOOTAGE).rglob("*") if (day / FOOTAGE).is_dir() else []:
-        if f.is_file():
-            footage.setdefault(f.name.lower(), []).append(f.resolve())
+    for sub in (FOOTAGE, EXPORTS):
+        for f in (day / sub).rglob("*") if (day / sub).is_dir() else []:
+            if f.is_file():
+                footage.setdefault(f.name.lower(), []).append(f.resolve())
+    exports = (day / EXPORTS).resolve()
     agent = _agent_texts(day)
     dropped: Counter = Counter()
     groups: list[list[_Mapped]] = []
@@ -225,7 +231,7 @@ def gold_clips(path: str | Path, day: Path) -> tuple[list[GoldClip], Counter]:
         offset, base = g[0].offset, g[0].cue.start
         clips.append(GoldClip(
             media=str(g[0].media), source_in=round(base + offset, 6), source_out=round(g[-1].cue.end + offset, 6),
-            sequence=g[0].cue.sequence,
+            sequence=g[0].cue.sequence, source="render" if exports in g[0].media.parents else "footage",
             cues=tuple({"text": m.cue.text, "start_ms": round((m.cue.start - base) * 1000),
                         "end_ms": round((m.cue.end - base) * 1000), "script": detect_script(m.cue.text),
                         "in_agent_srt": None if agent is None else m.cue.text in agent} for m in g)))
