@@ -82,3 +82,26 @@ Order (stop at the first fail): kill test, adverse text, rank-1 timeline, then d
 
 Wrong if: 1, 2 or 3 fails. If all pass, the swap goes to the user as a decision (accuracy against
 speed and VRAM), with these numbers. No baseline is set and nothing is merged here.
+
+### Result (2026-12-01): fail at step 2, swap not supported
+
+1. Gold harness at 1.0.3, 4 clips: no confirmed regression, but every point estimate is worse for
+   Typhoon (`cer_thai` 0.0507 → 0.1064 [−0.010, +0.148], cue_BER 0.318 → 0.465 [−0.040, +0.349], both
+   unresolved). On the three Thai-only clips its extra edits are spaces; on the singapore clip it writes
+   English terms in Thai script ("Start" → สตาร์ท, "Sprint Race" → สปรินเรส), where the incumbent drops them.
+   Pass by the line, weak as evidence.
+2. FLEURS-th test (1021 utterances): incumbent 0.0679 [0.0607, 0.0759], Typhoon 0.0935 [0.0850, 0.1030];
+   Typhoon minus incumbent +0.0256 [+0.0210, +0.0306]. Fail. Post hoc (not a pass line): Typhoon spells
+   numbers out where FLEURS writes digits; on the 801 utterances with no digit in the reference the two
+   tie (+0.0010 [−0.0017, +0.0036]).
+3, 4: not run (stopped at the first fail).
+
+Post hoc on TVSpeech, utterances where neither engine wrote a digit (328): incumbent 0.1239, Typhoon
+0.0623. So the TVSpeech gap is not a numeral convention: on in-the-wild audio the incumbent drops speech
+(deletion runs are 46% of its edits). On clean read speech the two engines tie.
+
+RTF 0.105 → 0.148 (1.4× slower); VRAM about 4.8 → 7.0 GB in use.
+
+Retry when: Typhoon's numerals and Latin terms are normalised to the project's rules (digits and Latin
+script) before scoring, so the comparison is on words rather than conventions; or the user's material
+shows the incumbent dropping speech the way TVSpeech does.
