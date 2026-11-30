@@ -105,3 +105,24 @@ RTF 0.105 → 0.148 (1.4× slower); VRAM about 4.8 → 7.0 GB in use.
 Retry when: Typhoon's numerals and Latin terms are normalised to the project's rules (digits and Latin
 script) before scoring, so the comparison is on words rather than conventions; or the user's material
 shows the incumbent dropping speech the way TVSpeech does.
+
+## Round 3 (system round, 2026-12-01; loop round 5): the engine VAD threshold, pass line before any run
+
+Why: on TVSpeech, 46% of the incumbent's edits are deletion runs of 3 or more characters, and Typhoon
+in the same pipeline drops far less, so the audio carries the words. If the engine's own VAD pass
+(`engines.faster_whisper.vad_threshold` 0.35) marks soft or noisy speech as silence, those words are
+never decoded.
+
+- Options, picked on tune only: engine `vad_threshold` 0.35 (production), 0.20, 0.10. The top-level
+  `vad_threshold` is left alone (it does not touch this whole-file engine). Nothing else changes.
+- Split by video, fixed before any run: the 18 video ids sorted, odd positions tune, even heldout (9 and 9).
+- Tune bar: the best option must beat 0.35 on tune by at least 0.008 CER (the MDE for a small change);
+  otherwise heldout is not opened and the round ends with no change.
+- Pass line on heldout, opened once with the tune winner against 0.35: (a) the paired change in Thai
+  CER has a 95% video-bootstrap interval below 0 and at least 6 of 9 videos improve; (b) gold harness at
+  1.0.3 shows no confirmed regression on any gated signal; (c) the HKS edge ruler (rank 1, 10 days, 30:60,
+  both arms at 1.0.3 in separate stores, an edge with no word counted as a miss) has a pooled change with a
+  95% day-bootstrap lower bound of at least -3 points.
+- Also reported, not gated: insertion runs (a lower threshold could decode noise as words) on TVSpeech,
+  and cue count on the HKS sources.
+- Wrong if: the tune bar fails, or (a), (b) or (c) fails.
