@@ -5730,5 +5730,42 @@
     }
    }
   ]
+ },
+ {
+  "id": "markers-add-color-reference-marker",
+  "family": "gap-batch7",
+  "command": "cmd.set.colorgrade.marker",
+  "sequence": "fixture simple",
+  "why": "round 29 (2026-11-30): GAP batch 7, menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Add Color Reference Marker",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
  }
 ]

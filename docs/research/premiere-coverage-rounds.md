@@ -468,3 +468,44 @@ Written 2026-11-30, no live runs. The GAP count overstated the work, for two rea
 `ledger.py` now strips the notes, merges each `menu:` row into its command and carries the goldens
 across, and refuses those items. Result: LIVE-MODELLED stays 95, GAP 493,
 REFUSED-by-rule 182.
+
+## Round 29 (coverage): GAP batch 7, the rest of Edit / Markers / Clip / Sequence with no dialog
+
+Written 2026-11-30 before running. Every item was sorted by reading files first:
+- Prefs keys, so REFUSED-by-rule (read-only rule): Sequence > Linked Selection
+  (`TL.PREFLinkedSelectionState`) and Markers > Ripple Sequence Markers
+  (`FE.Prefs.Timeline.SequenceMarker.Ripple.Mode`).
+- Not in the Prefs file and not in the fixture XML, so probed with a `restore` step (the second toggle):
+  Show Through Edits, Selection Follows Playhead, Copy Paste Includes Sequence Markers.
+- Probed with Undo: Edit > Redo (after Add Marker and Undo), Add Color Reference Marker, Remove Unused
+  (after clearing the only use of `fixture-clip-2`), Consolidate Duplicates, Generate Source Clips for
+  Media, Breakout to Mono, Mark Split > Video In.
+- Not probed: they need things the fixture lacks (a multicam clip, captions, a Source Monitor clip,
+  an edit-point selection), or the replay ignores their only effect (playhead and selection are
+  VIEW state).
+
+Predictions, and the pass line. Redo adds the marker that the setup undid. Color Reference Marker adds
+a sequence marker of its own kind. Remove Unused drops `fixture-clip-2` from the project list. Each one
+passes if one Undo (or the restore) returns the save to empty. Predicted DID-NOTHING: Consolidate
+Duplicates and Generate Source Clips (the fixture has no duplicates and no clip without a source),
+and Mark Split (a Source Monitor command). It would show I was wrong if any of these changes the save,
+or if Redo or Remove Unused leaves the save unchanged.
+
+Results (live 2026-11-30, run 20261130-234144-round29-gap7). Only 3 of the 10 cases ran. Live work stopped
+when the user minimised Premiere and went on with other apps. Opening another copy would have brought
+Premiere to the front under them.
+- Add Color Reference Marker: RECORDED on two fresh copies. It adds a `ColorGrade` sequence marker at the
+  playhead, and one Undo restores it. LIVE-MODELLED is now 96. The menu fake treats it as Add Marker.
+- Edit > Redo: RECORDED on the first copy, DID-NOTHING on the second (the save diff was empty around the
+  drive). 1 of 2 is not a model, so its golden is held back (not committed).
+- Remove Unused: it removes `fixture-clip-2`, and Undo brings it back with an empty save diff. But
+  `list_project` then lists it last, and the replay's project part is order-sensitive, so the verdict was
+  UNDO-INCOMPLETE and the copy left its baseline. That is a snapshot question (a tool round), not a model.
+- A case on `fixture layered` cannot pass the baseline check, because the baseline reads only the case's
+  sequence. The Remove Unused case therefore keeps `fixture simple` and runs its setup on `fixture layered`.
+- Not run: Consolidate Duplicates, Generate Source Clips, Breakout to Mono, Mark Split > Video In, and
+  the three unknown toggles. Their case definitions are in this round's plan above.
+- Linked Selection and Ripple Sequence Markers are now REFUSED-by-rule (prefs keys). GAP is 489.
+
+Improve the loop: compare `list_project` items as a set by name (the panel sorts them itself), and let a
+case on another sequence take its own baseline. Both are tool changes, for the next tool round.

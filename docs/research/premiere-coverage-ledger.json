@@ -6,11 +6,11 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 95,
+  "LIVE-MODELLED": 96,
   "LIVE": 15,
   "DID-NOTHING": 3,
-  "REFUSED-by-rule": 182,
-  "GAP": 492,
+  "REFUSED-by-rule": 184,
+  "GAP": 489,
   "lead-only": 975
  },
  "cutdeck_calls": {
@@ -8350,6 +8350,7 @@
    ],
    "facts": [
     "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch",
+    "MENTION: Edit / Markers GAP batch 7, round 29 (menu route, no input)",
     "CATCH: `Edit > Clear` with only the video half selected (`select_clips`)"
    ],
    "usage": {
@@ -11322,7 +11323,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    "MENTION: Edit > Select All + Upgrade Caption to Graphic to clear captions"
+    "MENTION: Edit > Select All + Upgrade Caption to Graphic to clear captions",
+    "MENTION: Edit / Markers GAP batch 7, round 29 (menu route, no input)"
    ],
    "usage": {
     "calls": 0,
@@ -22459,7 +22461,7 @@
   "cmd.marker.style.ripplesequencemarkers": {
    "display": "Ripple Sequence Markers",
    "family": "markers",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -22474,7 +22476,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Edit / Markers GAP batch 7, round 29 (menu route, no input)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -31867,7 +31871,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Edit / Markers GAP batch 7, round 29 (menu route, no input)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -38104,7 +38110,7 @@
   "cmd.sequence.linkedselection": {
    "display": "Linked Selection",
    "family": "sequence",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -38120,6 +38126,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
+    "MENTION: Edit / Markers GAP batch 7, round 29 (menu route, no input)",
     "MENTION: `Edit > Clear` with only the video half selected (`select_clips`)"
    ],
    "usage": {
@@ -39609,7 +39616,7 @@
   "cmd.set.colorgrade.marker": {
    "display": "Add Color Reference Marker#{comment}DVAGE-9985",
    "family": "markers",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -39634,17 +39641,34 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Edit / Markers GAP batch 7, round 29 (menu route, no input)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "markers"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.047,
+     "route": "menu_command"
+    },
+    "golden": "markers-add-color-reference-marker.json"
    },
    "proof": {
     "tier": null,
