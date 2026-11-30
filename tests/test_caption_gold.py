@@ -114,7 +114,7 @@ def test_maps_cues_to_source_time_groups_them_and_drops_one_across_a_cut(tmp_pat
     assert dict(dropped) == {"straddles_cut": 1}
     first, second = clips
     assert first.media == str((day / "1. FOOTAGE" / "talk.wav").resolve())  # saved on F:, found by name
-    assert (first.source_in, first.source_out, first.sequence) == (10.0, 13.28, "Shorts")
+    assert (first.source_in, first.source_out, first.sequence, first.source) == (10.0, 13.28, "Shorts", "footage")
     assert [(c["text"], c["start_ms"], c["end_ms"], c["script"], c["in_agent_srt"]) for c in first.cues] == [
         (TEXT["h1"], 0, 1440, "thai", True), (TEXT["h2"], 1440, 3280, "thai", False)]
     assert (second.source_in, second.source_out) == (31.0, 32.0)
@@ -127,3 +127,15 @@ def test_a_cue_with_no_footage_file_left_is_dropped_as_media_missing(tmp_path):
     clips, dropped = gold_clips(final, day)
     assert clips == []
     assert dict(dropped) == {"media_missing": 3, "straddles_cut": 1}
+
+
+def test_a_render_in_the_days_exports_is_a_source_marked_render(tmp_path):
+    """20260521 - canada: the camera files are gone and the captions sit on a re-imported render."""
+    day, final = write_day(tmp_path)
+    (day / "5. EXPORTS").mkdir()
+    (day / "1. FOOTAGE" / "talk.wav").rename(day / "5. EXPORTS" / "talk.wav")
+    clips, dropped = gold_clips(final, day)
+    assert dict(dropped) == {"straddles_cut": 1}
+    assert [(c.media, c.source, c.source_in) for c in clips] == [
+        (str((day / "5. EXPORTS" / "talk.wav").resolve()), "render", 10.0),
+        (str((day / "5. EXPORTS" / "talk.wav").resolve()), "render", 31.0)]

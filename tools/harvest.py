@@ -190,7 +190,7 @@ def gold(folders: list[Path], saves: dict[Path, tuple[str, Path]], out: Path) ->
                 dropped["cut_failed"] += len(clip.cues)
                 continue
             meta = {"project": project_of(folder), "day": folder.name[:8], "final_sha256": sha,
-                    "sequence": clip.sequence, "media": clip.media, "source_in": clip.source_in,
+                    "sequence": clip.sequence, "source": clip.source, "media": clip.media, "source_in": clip.source_in,
                     "source_out": clip.source_out, "cues_in_agent_srt": [c["in_agent_srt"] for c in clip.cues]}
             tokens = [{k: c[k] for k in ("text", "start_ms", "end_ms", "script")} for c in clip.cues]
             (part / f"{n}.json").write_text(json.dumps({"tokens": tokens, "meta": meta}, ensure_ascii=False, indent=1),
