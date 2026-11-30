@@ -143,6 +143,15 @@
 - verify: CutDeck panel (UXP); CutDeck helper
 - status: live-proven 2026-11-21 on Premiere 27.0.0: every tool ran through the helper on scratch sequences in a real project (docs/PREMIERE_FACTS.md *General control live pass*). The live pass found and fixed a double-shift on ripple removes and made place_media fail when nothing lands. Not run through an MCP client session itself (the same helper path was used).
 
+## Subclips and multicam (MCP)
+- what: `premiere_make_subclip` makes a named subclip of an imported file between two source times (soft or hard boundaries, video and/or audio only). `premiere_create_multicam` builds a multicam source sequence from 2 to 16 camera files, synced by audio through Premiere's own Create Multi-Camera Source Sequence dialog, and can also make an edit sequence holding it. `premiere_multicam_cut` switches angles at given times on that edit sequence. All three save the project and read the result back from the save.
+- trace: `premiere_make_subclip` @ cutdeck/mcp_server.py > `_make_subclip` @ cutdeck/driver_commands.py > `addSubclip` @ uxp/cutdeck/timeline/control.js
+- trace: `premiere_create_multicam` @ cutdeck/mcp_server.py > `create_multicam` @ cutdeck/multicam.py > `multicam_dialog` @ cutdeck/premiere_ui.py; `finishMulticam` @ uxp/cutdeck/timeline/control.js
+- trace: `premiere_multicam_cut` @ cutdeck/mcp_server.py > `multicam_cut` @ cutdeck/multicam.py > `invoke` @ cutdeck/menu.py
+- needs: helper running and the CutDeck panel open; create_multicam takes the keyboard briefly and needs the dialog's Synchronize Point left on Audio (it refuses otherwise); Premiere not minimised.
+- verify: CutDeck panel (UXP); CutDeck helper
+- status: live-proven 2026-11-30 on 27.0.0 in a scratch project (docs/PREMIERE_FACTS.md *Subclips*, *Multicam*). create_multicam imports the camera files again, so the project gets one more item per file.
+
 ## Premiere menu and keyboard commands (MCP)
 - what: Run what the panel API cannot do. `premiere_list_menu` and `premiere_menu_command` run any Premiere menu item by its path, e.g. "Edit > Undo", "Sequence > Add Edit to All Tracks", "Clip > Unlink". `premiere_list_key_commands` and `premiere_key_command` press any bound shortcut from the user's .kys, e.g. cmd.edit.rippledelete. Timeline commands first focus the named timeline (Window > Timelines > name) and check the active sequence. Dialog items and quit/close/open/import/export/save-as items are refused.
 - trace: `premiere_menu_command` @ cutdeck/mcp_server.py > `premiere` @ cutdeck/helper.py > `run_focused` @ cutdeck/keys.py > `invoke` @ cutdeck/menu.py

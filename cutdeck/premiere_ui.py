@@ -310,6 +310,42 @@ async def nest_clips(premiere, args: dict) -> dict:
             "note": "One Edit > Undo removes the nest and its new sequence."}
 
 
+# --- Create Multi-Camera Source Sequence ---------------------------------------------------------
+
+MULTICAM_TITLE = "Create Multi-Camera Source Sequence"
+MULTICAM_SIZE = (406, 799)  # at 96 DPI, live 2026-11-30
+MULTICAM_AUDIO_RADIO = (44, 335)  # "Audio track channel": a chosen radio's centre reads ~104, others ~15
+MULTICAM_PROCESSED_BOX = (44, 481)  # "Move source clips to Processed Clips bin"
+
+
+def radio_chosen(image: Image.Image, x: int, y: int) -> bool:
+    """A Premiere radio button's centre: ~104 grey when chosen, ~15 when not (multicam dialog)."""
+    return float(np.asarray(image.convert("L"), dtype=float)[y - 2:y + 3, x - 2:x + 3].mean()) > 60
+
+
+def multicam_dialog(name: str) -> None:
+    """Open Clip > Create Multi-Camera Source Sequence... on the Project panel's selection, check from
+    pixels that the sync point is Audio and source clips are not moved (Premiere remembers the last
+    choice), type the name and press OK. Premiere names the result <first clip's name><name>."""
+    hwnd = open_dialog("Clip > Create Multi-Camera Source Sequence...", MULTICAM_TITLE)
+    try:
+        left, top, right, bottom = _rect(hwnd)
+        if (right - left, bottom - top) != MULTICAM_SIZE or _user32().GetDpiForWindow(hwnd) != 96:
+            raise RuntimeError(f"the multicam dialog is {right - left}x{bottom - top} at "
+                               f"{_user32().GetDpiForWindow(hwnd)} DPI, not the measured {MULTICAM_SIZE} at 96")
+        if not radio_chosen(grab(hwnd), *MULTICAM_AUDIO_RADIO):
+            raise RuntimeError('the multicam dialog\'s Synchronize Point is not "Audio track channel"; choose it once '
+                               "in the dialog by hand (Premiere remembers) and run again. Nothing was made")
+        if ticked(grab(hwnd), *MULTICAM_PROCESSED_BOX):
+            raise RuntimeError('"Move source clips to Processed Clips bin" is ticked; untick it once by hand and run again. '
+                               "Nothing was made")
+        _replace_field(hwnd, MULTICAM_TITLE, name)
+        _confirm(hwnd, MULTICAM_TITLE)
+    except Exception:
+        close_dialog(hwnd, MULTICAM_TITLE)
+        raise
+
+
 # --- Paste Attributes ----------------------------------------------------------------------------
 
 def paste_dialog() -> None:

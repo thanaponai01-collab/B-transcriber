@@ -56,6 +56,29 @@ class _Objects:
         return self.by_id.get(key) if key else None
 
 
+def subclips(path: str | Path) -> dict[str, dict]:
+    """Each subclip by name: its sides and its boundaries in the file's time. A subclip is a
+    MasterClip whose clips' media sources carry StartBoundary/EndBoundary (mapped live 2026-11-30:
+    UXP reads a subclip's In/Out as unset and its Media as the whole file)."""
+    root = load_root(path)
+    objs = _Objects(root)
+    out: dict[str, dict] = {}
+    for master in root.findall("MasterClip"):
+        sides = {}
+        for clip_ref in master.findall("Clips/Clip"):
+            clip = objs.ref(clip_ref)
+            source = objs.ref(clip.find("Clip/Source")) if clip is not None else None
+            content = source.find("MediaSource/Content") if source is not None else None
+            if content is not None and content.find("StartBoundary") is not None:
+                sides[clip.tag] = {"start_ticks": _text(content, "StartBoundary"), "end_ticks": _text(content, "EndBoundary"),
+                                   # Omitted when hard (hard_boundaries true), "false" when soft: live 2026-11-30.
+                                   "hard": _text(content, "BoundariesAreHard") != "false"}
+        if sides:
+            first = next(iter(sides.values()))
+            out[_text(master, "Name")] = {**first, "video": "VideoClip" in sides, "audio": "AudioClip" in sides}
+    return out
+
+
 def _text(el: ET.Element | None, path: str) -> str | None:
     found = el.find(path) if el is not None else None
     return found.text if found is not None else None
@@ -370,6 +393,10 @@ def _track_item(objs: _Objects, item: ET.Element) -> dict:
     # always the in point. Only the value 4 occurs in the 11 HKS day projects (329 clips).
     if _text(clip, "FrameHold") not in (None, "0"):
         out["frame_hold"] = _seconds(_text(clip, "FrameHoldStart") or 0)
+    # A multicam clip's active angle: Clip/SelectedTrackIndex, 0-based (live 2026-11-30: 0, then 1
+    # after Clip > Multi-Camera > [2]). Reported 1-based, as the menu numbers cameras.
+    if _text(clip, "Clip/IsMulticam") == "true":
+        out["camera"] = int(_text(clip, "Clip/SelectedTrackIndex") or 0) + 1
     # The clip's label colour: its Properties' asl.clip.label.name = "BE.Prefs.LabelColors.<n>"
     # (read from every HKS day's cuts, projects/hks/study/labels.md). UXP cannot read it live.
     label = clip.find(".//asl.clip.label.name") if clip is not None else None

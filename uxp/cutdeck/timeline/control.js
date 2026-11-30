@@ -187,10 +187,15 @@ async function listProject(ppro, { depth = 8 } = {}) {
   const active = await project.getActiveSequence();
   const sequences = (await allSequences(project)).map((s) => ({ name: s.name, sequence_id: String(s.guid),
     active: !!active && String(active.guid) === String(s.guid) }));
+  // The Project panel's selection (ProjectUtils.getSelection, ProjectItemSelection.getItems,
+  // ProjectItem.getId: premierepro.txt). UXP reads it; nothing in UXP sets it.
+  const picked = new Set();
+  try { for (const it of (await (await ppro.ProjectUtils.getSelection(project)).getItems()) || []) picked.add(it.getId()); } catch (_) {}
   const walk = async (children, level) => {
     const items = [];
     for (const it of children) {
       const entry = { name: it.name };
+      if (picked.size && typeof it.getId === "function" && picked.has(it.getId())) entry.selected = true;
       const media = await mediaOf(ppro, it);
       if (media) entry.media = media;
       else {
@@ -638,6 +643,75 @@ async function importFiles(ppro, { paths }) {
   return { imported, items };
 }
 
+// Every project item, with the bin names above it (the root's children have bin []).
+async function allItems(project) {
+  const out = [];
+  const walk = async (children, bins) => {
+    for (const it of children) {
+      out.push({ item: it, bins });
+      const sub = await binItems(it);
+      if (sub) await walk(sub, [...bins, it.name]);
+    }
+  };
+  await walk((await binItems(await project.getRootItem())) || [], []);
+  return out;
+}
+
+/* add_subclip (the panel step of the helper's make_subclip): a subclip of one media file's master clip, start/end in media time
+   (ClipProjectItem.createSubClipAction, premierepro.txt; docs clipprojectitem.md "Since 26.3";
+   findItemsMatchingMediaPath(path, ignoreSubclips), same file). A subclip shares its master's media
+   path, so the master is the one item findItemsMatchingMediaPath returns with subclips ignored.
+   The name must be new in the project, so the read-back finds exactly the subclip. */
+async function addSubclip(ppro, { media, name, start_ticks: start, end_ticks: end, hard_boundaries: hard = false, video = true, audio = true }) {
+  const project = await activeProject(ppro);
+  const any = await projectItemForMedia(ppro, project, media);
+  if (!any) throw new Error(`No project item uses ${media}: import it first (premiere_import_files).`);
+  const norm = (p) => String(p).replace(/\//g, "\\").replace(/^\\\\\?\\/, "").toLowerCase();
+  // It matches by substring of Premiere's own path (backslashes): a "/" path matched nothing live.
+  const fileName = String(media).split(/[\\/]/).pop();
+  const found = await ppro.ClipProjectItem.cast(any).findItemsMatchingMediaPath(fileName, true);
+  const masters = [];
+  for (const it of found || []) if (norm(await mediaOf(ppro, it)) === norm(media)) masters.push(it);
+  if (masters.length !== 1) throw new Error(`${masters.length} master clips use ${media}; make_subclip needs exactly one.`);
+  if ((await allItems(project)).some((e) => e.item.name === name)) throw new Error(`A project item is already named "${name}"; pick a new name.`);
+  const master = ppro.ClipProjectItem.cast(masters[0]);
+  runTransaction(project, `CutDeck: subclip ${name}`, (compound) => {
+    if (!compound.addAction(master.createSubClipAction(name, tick(ppro, start), tick(ppro, end), !!hard, { takeVideo: !!video, takeAudio: !!audio }))) {
+      throw new Error("addAction(subclip) returned false");
+    }
+  });
+  const made = (await allItems(project)).filter((e) => e.item.name === name);
+  if (made.length !== 1) throw new Error(`After the subclip, ${made.length} project items are named "${name}"; read the project back.`);
+  // UXP cannot read a subclip's range: its In/Out read unset and its Media is the whole file
+  // (live 2026-11-30). make_subclip reads the range from the saved project.
+  return { name, media: await mediaOf(ppro, made[0].item), bin: made[0].bins };
+}
+
+/* finish_multicam (the panel step of the helper's create_multicam, after Premiere's dialog made
+   `created`): checks it is a multicam clip (ClipProjectItem.isMulticamClip), renames it to `name`
+   (createSetNameAction), and with `edit_sequence` makes a sequence holding it
+   (Project.createSequenceFromMedia). All in premierepro.txt. */
+async function finishMulticam(ppro, { created, name, edit_sequence: edit = null }) {
+  const project = await activeProject(ppro);
+  const hits = (await allItems(project)).filter((e) => e.item.name === created);
+  if (hits.length !== 1) throw new Error(`${hits.length} project items are named "${created}"; expected the one the dialog made.`);
+  const clip = ppro.ClipProjectItem.cast(hits[0].item);
+  if (!(await clip.isMulticamClip())) throw new Error(`"${created}" is not a multicam clip.`);
+  if (name !== created) {
+    if ((await allItems(project)).some((e) => e.item.name === name)) throw new Error(`A project item is already named "${name}".`);
+    runTransaction(project, `CutDeck: name multicam ${name}`, (compound) => {
+      if (!compound.addAction(clip.createSetNameAction(name))) throw new Error("addAction(rename) returned false");
+    });
+  }
+  const out = { name, bin: hits[0].bins, multicam: true };
+  if (edit) {
+    const seq = await project.createSequenceFromMedia(edit, [clip]);
+    if (!seq) throw new Error(`createSequenceFromMedia("${edit}") returned nothing.`);
+    out.edit_sequence = { name: seq.name, sequence_id: String(seq.guid) };
+  }
+  return out;
+}
+
 /* import_sequences: bring named sequences of a saved .prproj into the open project.
    Project.importSequences (premierepro.txt:508; samples premiere-api/src/import.ts) and
    Guid.fromString (premierepro.txt:389). Ids are always passed: the sample passes them, and an
@@ -717,6 +791,8 @@ function controlHandlers(ppro) {
     remove_markers: (args) => removeMarkers(ppro, args),
     import_files: (args) => importFiles(ppro, args),
     import_sequences: (args) => importSequences(ppro, args),
+    add_subclip: (args) => addSubclip(ppro, args),
+    finish_multicam: (args) => finishMulticam(ppro, args),
     save_project: () => saveProject(ppro),
     create_project: (args) => createProject(ppro, args),
     export_frame: (args) => exportFrame(ppro, args),

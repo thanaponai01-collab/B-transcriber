@@ -127,6 +127,12 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - live export_frame wait (2026-11-23, bench `output/perf/2026-11-23-cutdeck-profile/ef_bench.py`, alternated old/new blocks with panel reloads): returns once the PNG ends with IEND; last write to return median 110 ms to 30.5 ms on new frames (n=12 each), 111.5 to 31 ms on a repeated frame, 48/48 frames complete and decoded. edit_text regression over bars 4/4, 0 px elsewhere, median 4.07 s.
 - live paste_attributes (2026-11-22, `cutdeck.premiere_ui.paste_attributes` on Paste attr test sequences): 58/58 then 744/744 plain V4 pieces read back equal to the source; one Undo reverted the 58; the 10 pre-styled pieces were listed in `differ` (Posterize twice). Through MCP (stdio client → `python -m cutdeck.mcp_server` → helper restarted on this code): `premiere_paste_attributes` listed (53 tools), 58/58 matching, `differ` empty, 2.7 s.
 
+## Subclips and multicam (make_subclip, create_multicam, multicam_cut)
+- test: `python -m pytest tests/test_cutdeck_multicam.py tests/test_prproj_reader.py tests/test_cutdeck_premiere_ui.py -q -k "multicam or subclip"`; `node --test tests/cutdeck_control.test.cjs` (add_subclip, finish_multicam)
+- fail-signal: failed
+- fail-proof (2026-11-30): radio_chosen's threshold raised from 60 to 200 in cutdeck/premiere_ui.py, test_multicam_dialog_reads_audio_sync_and_the_processed_bin_box went red, restored
+- live (2026-11-30, scratch project): `cdv.py call make_subclip` (run `20261130-094540-subclip`): hard audio-only 3-4 s subclip read back from the save, a used name refused, one Edit > Undo removed it. `cdv.py call create_multicam` then `multicam_cut` (run `20261130-100731-multicam`): two test cameras synced by audio at their built 2 s offset; cuts 0/3/7 s to cameras 2/1/2 read back from the save and seen in exported frames; five Undo steps restored the uncut clip; camera 9 refused.
+
 ## SRT subtitles (srt_subtitles)
 - test: `python -m pytest tests/test_cutdeck_srt_subtitles.py -q`; `node --test tests/cutdeck_build_sequence.test.cjs` (clone with a negative v_offset)
 - fail-signal: failed

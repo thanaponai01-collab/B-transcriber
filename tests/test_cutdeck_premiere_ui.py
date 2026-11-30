@@ -155,3 +155,11 @@ def test_popup_row_is_picked_by_its_name_despite_ocr_slips():
     assert ui.popup_row(lines, "None")[1] < 40
     with pytest.raises(RuntimeError, match="no row"):
         ui.popup_row(lines, "Lower third")
+
+
+def test_multicam_dialog_reads_audio_sync_and_the_processed_bin_box():
+    image = _img("multicam_dialog")  # as opened, live 2026-11-30: Audio track channel chosen, box unticked
+    assert image.size == ui.MULTICAM_SIZE
+    assert ui.radio_chosen(image, *ui.MULTICAM_AUDIO_RADIO)
+    assert not any(ui.radio_chosen(image, 44, y) for y in (127, 151, 175, 271))  # In, Out, Timecode, Other Timecode
+    assert not ui.ticked(image, *ui.MULTICAM_PROCESSED_BOX)

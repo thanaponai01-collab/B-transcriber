@@ -775,3 +775,27 @@ def test_restyle_text_checks_its_arguments_before_anything_moves():
                        ({"clip": "V2@0", "styles": {"fill": "red"}}, "#RRGGBB")):
         with pytest.raises(ValueError, match=error):
             prepare(bad, None)
+
+
+def test_make_subclip_checks_its_arguments_and_reads_the_save_back(monkeypatch):
+    prepare = driver_commands.COMMANDS["make_subclip"].prepare
+    ok = {"media": "D:/a.mp4", "name": "Take", "start_ticks": "10", "end_ticks": "20"}
+    assert prepare(ok, None) == {**ok, "hard_boundaries": False, "video": True, "audio": True}
+    for bad in ({**ok, "end_ticks": "10"}, {**ok, "media": "a.mp4"}, {**ok, "name": "a\nb"},
+                {**ok, "video": False, "audio": False}, {**ok, "hard_boundaries": "yes"}):
+        with pytest.raises(ValueError):
+            prepare(bad, None)
+    calls = []
+
+    async def premiere(command, args):
+        calls.append(command)
+        return {"name": "Take", "media": "D:\a.mp4", "bin": []} if command == "add_subclip" else {"path": "D:/p.prproj"}
+
+    args = prepare(ok, None)
+    saved = {"Take": {"start_ticks": "10", "end_ticks": "20", "hard": False, "video": True, "audio": True}}
+    monkeypatch.setattr(driver_commands.prproj_reader, "subclips", lambda path: saved)
+    result = asyncio.run(driver_commands._make_subclip(premiere, args))
+    assert calls == ["add_subclip", "save_project"] and result["end_ticks"] == "20" and result["hard"] is False
+    saved["Take"]["end_ticks"] = "19"
+    with pytest.raises(RuntimeError, match="one Edit > Undo removes it"):
+        asyncio.run(driver_commands._make_subclip(premiere, args))
