@@ -875,3 +875,21 @@ User: "clean up the words, start and ending video. transcribe it first". Source 
   47 frames earlier. **v11 `Qatar day one YT clean v11 (Claude)`, 41:26**, audio equals the plan, zero gaps, no new
   slivers. Its fresh transcript still shows 14 hits, mostly new ones (each ASR run doubles different words); 12 REPEAT
   markers. User deleted v1–v9 by hand.
+
+### Agent's Qatar GP race Shorts: LEC 12 s stop, RUS 10 s stop (2026-11-30 evening)
+User: "cut the shorts for me, Lec long pitstop, russell pitstop 10 secs" from `2026-11-29 22-31-35_Synced — CutDeck 3b816064`
+(project `20261130 - 3`). Both built into the user's 9:16 `tt`, parked after the user's own 15.7 s Short:
+LEC 1:23.7–1:57.4 (33.7 s), RUS 2:05.0–2:50.2 (45.2 s). Hook first (LEC "…อีกสิบสองวิเข้าพิษ โอ้โหฝันร้าย",
+RUS "สิบวิ โอ้โห"), then the story in order. Verified in the feed: LEC STOP TIME 12.3 (lap 16), RUS STOP TIME 10.3 (lap 35).
+- Layout copied from the user's `tt` Short (cam V2 (0.5, 0.275) rot 90; feed V4 (0.41, 1) 109%) by set_param (184 calls,
+  Paste Attributes had Effects unticked). Holds on V5 one per topic, callouts on V6 (Russell radio "aero or tyre",
+  Antonelli radio "3 seconds… debris", "13 Charles LECLERC" position), titles on V7 copied from the user's title
+  ("LEC พิท 12 วิ", "RUS พิท 10 วิ", ending on cuts), Dramatic-Vine −18 dB at each Short's start, F1 Radio
+  Notification −9 dB on each radio box, Glitch on radio boxes, Travel Motion on the position box (defaults; the user's
+  Angle 90 / Bounces 2 / Type 1 are not settable by any route). `shorts_check` clean.
+- The STOP TIME boxes never appear in the frames the rough cut kept (only "IN PIT"), so no time callout.
+- Open: LEC result hold (V5 at 1:51.5) still shows the broadcast's own "13 LECLERC" under the callout copy; replacing
+  it (remove + import a new hold) crashed Premiere twice. Clean frame ready: CutDeck_Hold_1796055387227.png.
+- Lessons: Premiere's feed time is ~3 s off ffmpeg -ss on this file, so pick hold frames from `export_frame` on the
+  timeline, not from ffmpeg grabs. The panel loaded by UDT from another worktree made every multi-step write fail with
+  "script object is no longer valid"; loading master's panel fixed it.
