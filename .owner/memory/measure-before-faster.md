@@ -15,7 +15,7 @@ saves (the final against every save after the last edit), and 0.0 on 3 more wher
 outcome on every mutant), the per-draft outcome, and the A/A and MDE table. Round 1's pass lines
 are locked in `file:projects/hks/gates/prereg/round-01.json`. Full write-up: `file:docs/MEASUREMENT.md`.
 
-G: was never needed on this machine: the HKS day folders are on F:\Me\Works. `file:tools/harvest.py` snapshots every save and fills the `outcome` table (11 drafts, 13.2 to 32.2 edits per minute).
+The outcome needs only the saves: on this machine they are on F:\Me\Works, and `file:tools/harvest.py` snapshots them and fills the `outcome` table (11 drafts, 13.2 to 32.2 edits per minute). The gates still need G:: the projects link media there, and this machine's database holds no HKS transcript (searched 2026-11-30: no other transcriber.db or backtest.json here).
 
 ## Tried
 
@@ -29,5 +29,5 @@ G: was never needed on this machine: the HKS day folders are on F:\Me\Works. `fi
 
 ## Retry when
 
-- Now: run `ruler_audit challenge --root F:\Me\Works`, then `table --outcomes` with the harvest's numbers.
+- On the machine with G: and the HKS transcripts: `ruler_audit challenge --root G:\Me\Works`, the backtest, then `table --outcomes`. Never run challenge here on F:: missing sources are skipped and every gate reads as killing nothing.
 - 6 source days have a draft and a final (round 1's minimum for the prediction question).

@@ -42,7 +42,7 @@ What the outcome cannot see:
 | A/A: your final against every save after your last edit | 0.0 on 3 days with edits then stable saves | 1RaceClub 20261106, 1107, 1108 (measured 2026-11-29) |
 | Determinism on sequences nobody edited | 0.0 on 3 days | 1RaceClub 20261119, 1126, 1031. The compared sequence was CutDeck-generated, so this checks the scorer only |
 | Saves taken while you were still editing | 6.7 to 153 edits per minute | 1107, 1108, 1111, the saves before the last edit |
-| A/A on HKS days | pending | the HKS day folders are on F:\Me\Works on this machine; not run yet |
+| A/A on HKS days | pending | not run yet; the outcome needs only the saves, which are on F:\Me\Works on this machine |
 | Build-to-build A/A (the same day built twice) | pending | no day has two builds from the same code |
 
 The A/A result means that the choice of "final save" adds no noise once you stop editing. The
@@ -260,9 +260,12 @@ The MDE falls with the square root of the number of source days. Today the bindi
 number of days with a draft and a final: 4 HKS days, against the 6 that round 1 needs. Ranked by
 how far each item moves an MDE per minute of your time:
 
-1. **Run the audit on F:\Me\Works.** The HKS day folders are there on this machine (G: was not
-   mounted). The outcome numbers are in (above). The HKS A/A check, the challenge kills, and the
-   prediction numbers still need `ruler_audit challenge`, `table --outcomes`, and their run.
+1. **Give the gates their sources.** The outcome needs only the saves, and those are on
+   F:\Me\Works on this machine; its numbers are in (above). The gates also read every source's
+   transcript and levels. The projects link their media on G:, and this machine's database holds
+   no HKS transcript. `load_sources` skips a missing file, so `ruler_audit challenge --root
+   F:\Me\Works` run here measures every gate on no sources: zero kills, a false Q3 fail. The
+   challenge, `backtest.json` and `table --outcomes` need G: resolving and the HKS transcripts.
 2. **Name your final for each agent build on the 1RaceClub days.** The 1121, 1122, 1124, and 1126
    projects hold `(Claude)` builds next to your own sequences, but nothing records which sequence
    you cut from which build. One answer per build adds source days to the prediction test. This is
