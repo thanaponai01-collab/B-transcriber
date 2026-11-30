@@ -10,6 +10,7 @@ know to edit for that project.
 | [hks](hks/README.md) | โหนกระแส (Honekasae) news-talk show: long form, FB, reels | [hks/README.md](hks/README.md) |
 | [cfd](cfd/README.md) | Club Friday (CFD) call-in advice show: long form with advice quotes, 3 vertical Shorts | [cfd/README.md](cfd/README.md) |
 | [mgi](mgi/README.md) | MGI beauty pageant: long live broadcast, cut into one section per contestant | [mgi/README.md](mgi/README.md) |
+| [puttalk](puttalk/README.md) | Puttalk: CFD's sister show, more fun and funny, about 3 hosts; long form only, edited like CFD, clean text for now (After Effects text on hold) | [puttalk/README.md](puttalk/README.md) |
 
 ## Layers
 
