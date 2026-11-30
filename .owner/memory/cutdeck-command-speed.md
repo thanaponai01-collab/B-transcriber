@@ -1,7 +1,7 @@
 ---
 name: cutdeck-command-speed
 status: open
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Where a `premiere_*` command's wait goes, and what cuts it
@@ -25,6 +25,7 @@ updated: 2026-11-29
 
 | Date | Tried | Result | Verdict | Evidence |
 |---|---|---|---|---|
+| 2026-11-30 | `export_frame` native `.jpg` default + `scale` + `intervalMs=10` + `prune_frames(keep=30)` + caller `unlink` (`premiere_ui`, `snapshot`, `cdv`) | Scratch (`1080x1920`, n=15 alternated): PNG p50 126.9 ms (387.2 KB) -> JPG default p50 108.2 ms (p90 142.6 ms, 282.1 KB), JPG `scale=0.5` (`540x960`) p50 99.2 ms (105.3 KB, diff 2.94/255 vs LANCZOS PNG). Active `20261130` `CutDeck\Frames`: 292 PNGs / 595.8 MB -> 30 frames / 7.56 MB (78.8x smaller disk, 9.7x fewer files). Offline real frames (20261124/1130): JPG q85 is 6.9-8.7x smaller than RGBA PNG; half-res JPG is 18.4-23.1x smaller | worked | `output/verify-cutdeck/runs/20261130-153747-export-frame-10x-proof` |
 | 2026-11-29 | Round 7 ruler: would one call for many export_frames save time? replay `--frames` (5 frames on the small sequence) vs set_playhead on the same sequence | export_frame 0.18-0.25 s per frame (median ~0.19); set_playhead (same round trip and lookup) 0.006 s: batching saves at most ~3% | failed (not worth building) | `output/perf-bench/r7-frames.jsonl`; rerun with the pixel check `r7-frames-pixels.jsonl`: every frame equal across 5 runs, export_frame 0.16-0.19 s median, set_playhead 0.006 s; `branch:perf/r7-frame-bench` |
 | 2026-11-29 | Round 6: replace the fixed 0.4 s sleep after Window > Timelines with a check that focus left the main window and sat on a panel window 30 ms (cap 0.4 s) | menu_small 0.522 (0.51-0.54 without the first call) -> 0.167 (0.15-0.18) s, 7 runs alternated; right timeline deselected 6/6 | worked | `output/perf-bench/r6-settle.jsonl`, `r6-final.jsonl`; `branch:perf/r6-menu-focus-check` |
 | 2026-11-29 | Round 5 ruler: replay `--menu` case (Edit > Deselect All, timeline focus, small sequence) | menu_small 0.53 s median (0.52-1.18); 0.4 s of it is a fixed sleep after Window > Timelines in `keys.run_focused` | worked | `output/perf-bench/r5-menu.jsonl`; `branch:perf/r5-menu-case` |

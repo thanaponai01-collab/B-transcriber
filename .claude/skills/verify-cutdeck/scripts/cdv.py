@@ -309,9 +309,13 @@ def cmd_shot(args) -> None:
     shutil.copyfile(window["path"], out)
     print(f"PASS  window {out}")
     if args.frame:
-        frame = premiere("export_frame", {"sequence": state.get("scratch", SCRATCH)})
+        frame = premiere("export_frame", {"sequence": state.get("scratch", SCRATCH), "format": "png"})
         out = folder / f"shot-{stamp}-{args.label}-frame.png"
-        shutil.copyfile(frame["path"], out)
+        src = Path(frame["path"])
+        try:
+            shutil.copyfile(src, out)
+        finally:
+            src.unlink(missing_ok=True)
         print(f"PASS  frame {out}")
 
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 from pathlib import Path
 
@@ -678,10 +679,58 @@ def _import_sequences_arguments(args: dict, jobs) -> dict:
     return {"path": path, "sequence_ids": ids}
 
 
+FRAME_KEEP = 30
+CUTDECK_FRAME_RE = re.compile(r"^cutdeck-frame-(\d+)\.(?:png|jpg)$", re.IGNORECASE)
+
+
+def prune_frames(current: Path, keep: int = FRAME_KEEP) -> int:
+    """Keep only the newest `keep` cutdeck-frame-*.{png,jpg} check frames in `current.parent`.
+
+    Never deletes `current`, subdirectories, frame holds (`CutDeck_Hold_*`), or any other file.
+    """
+    if keep < 1 or not current.parent.is_dir():
+        return 0
+    matches: list[tuple[int, str, Path]] = []
+    try:
+        with os.scandir(current.parent) as it:
+            for entry in it:
+                m = CUTDECK_FRAME_RE.match(entry.name)
+                if m and entry.is_file(follow_symlinks=False):
+                    matches.append((int(m.group(1)), entry.name, Path(entry.path)))
+    except OSError:
+        return 0
+    if len(matches) <= keep:
+        return 0
+    matches.sort(key=lambda item: (item[0], item[1]))
+    current_resolved = current.resolve()
+    removed = 0
+    for _, _, path in matches[:-keep]:
+        try:
+            if path.resolve() == current_resolved:
+                continue
+            path.unlink(missing_ok=True)
+            removed += 1
+        except OSError:
+            continue
+    return removed
+
+
 def _export_frame_arguments(args: dict, jobs) -> dict:
     result = _sequence(args)
     if args.get("ticks") is not None:
         result["ticks"] = _ticks(args["ticks"], "ticks")
+    fmt = args.get("format")
+    if fmt is None:
+        result["format"] = "jpg"
+    elif fmt in ("jpg", "png"):
+        result["format"] = fmt
+    else:
+        raise ValueError("format must be 'jpg' or 'png'")
+    scale = args.get("scale")
+    if scale is not None:
+        if isinstance(scale, bool) or not isinstance(scale, (int, float)) or not 0.1 <= float(scale) <= 1.0:
+            raise ValueError("scale must be a number between 0.1 and 1.0")
+        result["scale"] = float(scale)
     return result
 
 
@@ -931,10 +980,13 @@ CONTROL_COMMANDS: dict[str, Command] = {
     "export_frame": Command(
         60, _export_frame_arguments, "read",
         """
-        Render one sequence frame (default: at the playhead) to a PNG at the sequence's own
-        size and return its path; open it to see the picture. Not an export of the video.
+        Render one sequence frame (default: at the playhead) to `CutDeck\\Frames` beside the
+        .prproj and return its path; open it to see the picture. Defaults to JPEG (`format: "jpg"`)
+        and auto-prunes `CutDeck\\Frames` to the newest 30 check frames. Pass `format: "png"` for
+        lossless RGBA (transparency or pixel diffs), and `scale` (0.1 to 1.0, e.g. 0.5) for compact
+        scan frames. Not an export of the video.
         """,
-        (("ticks", str | None, None), ("sequence", str | None, None))),
+        (("ticks", str | None, None), ("sequence", str | None, None), ("format", str | None, None), ("scale", float | None, None))),
 }
 COMMANDS.update(CONTROL_COMMANDS)
 
