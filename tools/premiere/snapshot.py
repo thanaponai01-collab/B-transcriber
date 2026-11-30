@@ -89,8 +89,11 @@ def take(premiere, sequences: list[str], out: Path, tag: str, frame_ticks: tuple
     frames = {}
     for seq in sequences:
         for t in frame_ticks:
-            png = Path(premiere("export_frame", {"sequence": seq, "ticks": t})["path"])
-            frames[f"{seq}@{t}"] = str(shutil.copyfile(png, frames_out / f"{tag}-{len(frames)}.png"))
+            png = Path(premiere("export_frame", {"sequence": seq, "ticks": t, "format": "png"})["path"])
+            try:
+                frames[f"{seq}@{t}"] = str(shutil.copyfile(png, frames_out / f"{tag}-{len(frames)}.png"))
+            finally:
+                png.unlink(missing_ok=True)
     snap = {"timeline": {s: premiere("read_timeline", {"sequence": s, "effects": "params"}) for s in sequences},
             "project": _strip(project, NOISE), "prproj": str(prproj), "frames": frames, "menu": checked(premiere)}
     (out / f"{tag}.json").write_text(json.dumps(snap, indent=1, ensure_ascii=False), encoding="utf-8")

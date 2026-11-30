@@ -513,8 +513,13 @@ def type_into_text(point: tuple[int, int], text: str) -> dict:
 
 
 async def _frame(premiere, sequence: str, ticks: str) -> Image.Image:
-    shot = await premiere("export_frame", {"sequence": sequence, "ticks": ticks})
-    return Image.open(shot["path"]).convert("RGB")
+    shot = await premiere("export_frame", {"sequence": sequence, "ticks": ticks, "format": "png"})
+    path = Path(shot["path"])
+    try:
+        with Image.open(path) as im:
+            return im.convert("RGB")
+    finally:
+        path.unlink(missing_ok=True)
 
 
 async def edit_text(premiere, args: dict) -> dict:

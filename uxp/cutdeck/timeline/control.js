@@ -40,7 +40,7 @@ const { runTransaction, asBinLike, activeProject, sequenceNamed, sequenceWithCon
 const { getTrackClipItems, isTrackItemSelected, trackItemName, addRemoveItemsAction } = require("../host/trackItems.js");
 const { unwrapKeyframeValue, toParamValue } = require("../host/components.js");
 const { toTicks } = require("../host/ticks.js");
-const { pngWritten, waitForFile } = require("../host/files.js");
+const { pngWritten, jpgWritten, waitForFile } = require("../host/files.js");
 const { projectItemMediaPath } = require("../host/sequenceRead.js");
 const { getHoldExportFolder } = require("./frameHold.js");
 
@@ -830,11 +830,15 @@ async function saveProject(ppro) {
   return { saved: await project.save(), path: project.path };
 }
 
-/* export_frame: the sequence at `ticks` (default: the playhead) as a PNG at its own frame size
-   (PREMIERE_FACTS: a 1080x1920 frame at 1920x1080 comes out pillarboxed), in `CutDeck\Frames`
-   beside the .prproj (next to the frame holds, so check frames stay with the project and the user
-   can clear them); the panel's temp folder only for an unsaved project. Waits for the file:
-   exportSequenceFrame resolves before it exists (PREMIERE_FACTS). */
+/* export_frame: the sequence at `ticks` (default: the playhead) as a JPEG (default) or PNG
+   (Exporter.exportSequenceFrame supports bmp, dpx, gif, jpg, exr, png, tga, tif per
+   reference/adobe/docs/ppro-reference/classes/exporter.md:19 and
+   reference/adobe/api/premierepro.txt:339) in `CutDeck\Frames` beside the .prproj (next to the
+   frame holds, so check frames stay with the project and the user can clear them); the panel's
+   temp folder only for an unsaved project. Waits for the file: exportSequenceFrame resolves
+   before it exists (PREMIERE_FACTS). */
+let lastFrameStamp = 0;
+
 async function frameFolder(project) {
   const { folder, inProjectFolder } = await getHoldExportFolder(project);
   if (!inProjectFolder) return folder;
@@ -845,19 +849,25 @@ async function frameFolder(project) {
   return folder.createFolder("Frames"); // uxp.txt:3032 Folder.createFolder
 }
 
-async function exportFrame(ppro, { sequence: name = null, ticks = null }) {
+async function exportFrame(ppro, { sequence: name = null, ticks = null, format = "jpg", scale = 1 }) {
   const { project, sequence } = await projectAndSequenceNamed(ppro, name);
   const folder = await frameFolder(project);
   const at = ticks === null ? await sequence.getPlayerPosition() : tick(ppro, ticks);
   const size = await sequence.getFrameSize();
-  const file = `cutdeck-frame-${Date.now()}.png`;
-  if (!(await ppro.Exporter.exportSequenceFrame(sequence, at, file, folder.nativePath, size.width, size.height))) {
+  const ext = format === "png" ? "png" : "jpg";
+  const scaled = typeof scale === "number" && scale > 0 && scale < 1;
+  const w = scaled ? Math.max(2, Math.round((size.width * scale) / 2) * 2) : size.width;
+  const h = scaled ? Math.max(2, Math.round((size.height * scale) / 2) * 2) : size.height;
+  const stamp = Math.max(Date.now(), lastFrameStamp + 1);
+  lastFrameStamp = stamp;
+  const file = `cutdeck-frame-${stamp}.${ext}`;
+  if (!(await ppro.Exporter.exportSequenceFrame(sequence, at, file, folder.nativePath, w, h))) {
     throw new Error("exportSequenceFrame returned false");
   }
   const path = `${String(folder.nativePath).replace(/[\\/]$/, "")}\\${file}`;
-  const bytes = await waitForFile(folder, file, { timeoutMs: 20000, intervalMs: 20, stablePolls: 2,
-    done: (written) => pngWritten(path, written) });
-  return { name: sequence.name, ticks: ticksOf(at), width: size.width, height: size.height, path, bytes };
+  const bytes = await waitForFile(folder, file, { timeoutMs: 20000, intervalMs: 10, stablePolls: 2,
+    done: (written) => (ext === "png" ? pngWritten(path, written) : jpgWritten(path, written)) });
+  return { name: sequence.name, ticks: ticksOf(at), width: w, height: h, format: ext, path, bytes };
 }
 
 function controlHandlers(ppro) {
