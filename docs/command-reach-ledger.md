@@ -29,6 +29,18 @@ noise ±10 ms. Arbitrary part: the task set is hand-written (round 2 replaces it
 |---|---|---|---|---|---|---|---|---|
 | 1 | pp ≥5x chars_in, ≥1.2x agent_s | `pp.py` (one stdlib file: CLI + `pp.<cmd>(**kw)`); helper serves the table (`commands`), refuses unknown arg keys, "did you mean" for a typo | 1.25x | 2.72x | 1.18x | 1.41x | 1.54x | chars_in missed (2.7x: task set baseline is terse vs real 748); kept |
 
+| 2 | `help <words>` finds the command in 1 call on the 7 real lookups | `pp.py help` = list / one command / search over commands + control-map task rows (map rows first) | 1.19x | 2.68x | 1.24x | 1.30x | 1.51x | 7/7 found in one call; score flat because the ruler counts one lookup per need (see below); kept |
+
+Discovery is the biggest measured cost (round 2, `tools/lookup_runs.py`): 122 lookup runs that end
+in a command call, mean 3.20 lookups per run (median 2), median 11.9 s, 7,835 s in all, more than
+the model's whole gap before every command call (6,255 s). 275 pure lookups of the table or the map
+averaged 3,868 chars each. The task-set score gives each need one lucky grep, so it cannot see this;
+with the measured 3.2 lookups per need against 1 `help` call, discovery is ~3.2x fewer calls and
+~2.5x fewer chars per need (measured inputs, inferred product). Held-out replay
+(`lookup_runs.py --replay`): one `help` with the agent's own first search words names the command it
+then called in 14 of 41 runs; weak ground truth (many runs are API research, and the next call is
+often a status check), so not used in the score.
+
 Found on the way (round 1): the helper took unknown arg keys silently. Logged real cases:
 `read_timeline sequence_id=` read the ACTIVE sequence, `open_sequence name=`,
 `duplicate_sequence name/source`. A wrong key on read_timeline returned 112 KB into context.

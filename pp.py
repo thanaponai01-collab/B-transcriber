@@ -2,6 +2,7 @@
 
     python pp.py                                    # every command, one line each
     python pp.py help read_timeline                 # its parameters and description
+    python pp.py help add transition                # the commands and map rows for a task
     python pp.py list_project
     python pp.py read_timeline sequence="1 YOUTUBE D1" tracks='["A1"]'
     python pp.py read_timeline -q "[c['id'] for t in r['tracks'] for c in t['clips']]"
@@ -25,7 +26,9 @@ from pathlib import Path
 from cutdeck.helper_protocol import VERSION, ask, exchange
 
 MAX_PRINT = 20_000
-LAST = Path(__file__).resolve().parent / "output" / "pp" / "last.json"
+ROOT = Path(__file__).resolve().parent
+LAST = ROOT / "output" / "pp" / "last.json"
+MAP = ROOT / "docs" / "PREMIERE_CONTROL_MAP.md"  # its table rows name the command for each task
 
 
 def schema(*names: str) -> dict:
@@ -70,6 +73,19 @@ def describe(command: str, entry: dict) -> str:
     return f"{command} {params}\n  [{entry['hint']}] {entry['doc']}"
 
 
+def search(words: list[str], table: dict) -> str:
+    """The commands and control-map rows that best match the words, best first."""
+    terms = [w.lower() for w in words]
+
+    def hits(text: str) -> int:
+        return sum(term in text.lower() for term in terms)
+
+    scored = sorted(((2 * hits(n.replace("_", " ")) + hits(e["doc"]), n) for n, e in table.items()), reverse=True)
+    lines = [describe(n, table[n]).split(". ")[0][:240] for score, n in scored[:5] if score]
+    rows = [r for r in MAP.read_text(encoding="utf-8").splitlines() if r.startswith("| ") and not r.startswith("| **") and hits(r) == len(terms)]
+    return "\n".join([r[:240] for r in rows[:3]] + lines) or f"nothing matches {' '.join(words)}; `python pp.py help` lists all"
+
+
 def shape(value, depth: int = 0):
     if isinstance(value, dict):
         return {k: shape(v, depth + 1) for k, v in value.items()} if depth < 2 else f"{{{len(value)} keys}}"
@@ -86,9 +102,11 @@ def main(argv: list[str]) -> int:
         query, argv = argv[i + 1], argv[:i] + argv[i + 2:]
     try:
         if not argv or argv[0] == "help":
-            table = schema(*argv[1:])
-            for name, entry in table.items():
-                print(describe(name, entry) if argv[1:] else f"{name:24s} {entry['doc'].splitlines()[0][:100]}")
+            table, words = schema(), argv[1:]
+            if not words:
+                print("\n".join(f"{n:24s} {e['doc'].splitlines()[0][:100]}" for n, e in table.items()))
+            else:
+                print(describe(words[0], table[words[0]]) if words[0] in table and len(words) == 1 else search(words, table))
             return 0
         command = argv[0]
         result = call(command, parse(argv[1:], schema(command)[command]["params"]) if argv[1:] else {})
