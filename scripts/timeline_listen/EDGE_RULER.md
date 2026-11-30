@@ -142,3 +142,23 @@ An adversary pass over the prereg above (no HKS edge scored) proved seven faults
   excludes 0 about 20% of the time under the null).
 - Wrong if: (a) or (b) fails. A failed (b) with re-timed words means HKS edges follow another rule;
   they then stay a separate set.
+
+### Result (2026-12-01): (a) pass, (b) fail. HKS stays a separate set
+
+The 14 HKS sources were first re-decoded at 1.0.3 (CTC re-timing on) into the store copy (14 new jobs,
+55 min). Then `edge_ruler.py run --pads 60:60,30:60 --db <store copy> --levels <levels>` ran once.
+
+- (a) 3,188 unique HKS edges on 10 days (tune 2,171 on 6 days, heldout 1,017 on 4). Pass.
+- (b) HKS heldout only, In 60 → In 30 (Out 60): -1.1 pts [-1.8, -0.4], 19 better and 30 worse.
+  Per day: 1002 -1.0, 1012 -2.3, 1109 -1.5, 1118 0.0. No day is positive. Fail.
+- HKS hit shares within one frame at In 30 / Out 60: In 61.3% tune, 65.5% heldout; Out 37.6% tune,
+  46.5% heldout. The 7 earlier days at the same pads: 59.2% tune, 60.0% heldout, all edges.
+- Where HKS edges miss, on tune (planned minus the user's, ms). In: median +40, so the planner
+  starts a piece later than the user does. Out has two groups. 23% are planned more than 240 ms early;
+  37% of HKS Outs fall inside a word, so the user ran on into the next word, which no pad reaches. 34%
+  are planned 40 to 120 ms late, so the user ends sooner than the word's end plus 60 ms.
+
+Verdict: the In pad that the 1RaceClub cuts chose does not carry over to HKS. In 30 is the default
+in production, including for HKS builds, so HKS pieces start one to two frames after the user's.
+The HKS days are kept in `edge_set.json` with source `hks-*`; a pooled hit share mixes two editing
+rules and is not reported. The HKS heldout half has now been read for the In 60 / In 30 contrast only.
