@@ -199,3 +199,23 @@ Result (live 2026-11-30, run 20261130-022145-round11-replay-errors): PASS, ERROR
 (`AE.no_such_transition`), PASS; the run ends FAIL (1 of 3 not PASS), as it should. Not yet exercised:
 a drive that changes the project and then fails. It is undone when the error snapshot differs from
 `before`.
+
+## Round 12 (command): rows hidden in closed Effect Controls groups
+
+Written 2026-11-30 before running: Cross Dissolve's `Transition Timing` group is closed and holds
+Start and End. P1: OCR shows how a closed header reads. P2: one click on its twirl shows Start and
+End, and the save does not change. P3: `set_transition_setting` Start 0 -> 20 gives a one-value diff
+and Undo restores it. Wrong if opening is an edit, or the rows stay hidden.
+
+Results (live 2026-11-30, run 20261130-022846-round12-collapsed-groups):
+
+| Probe | Result |
+| --- | --- |
+| P1 | `> Transition Timing` when closed, `v ...` when open: the twirl is the line's first OCR word. |
+| P2 | PASS. Start and End show; save diff empty. |
+| P3 | PASS. Start 0.0 -> 20.0, the only change; Undo empty; 7-8.5 s. |
+| Regression | The first compare run gave Fade Value ERROR (its number sits ~175 px right of the label, outside the strip). The replay went on (round 11), and the next case's baseline check passed, which proves the "drive changed, then failed" undo path. The strip now spans 260 px, and a number counts only when two of three scales agree. All 9 UI cases PASS. |
+
+Cost: number rows read three times, about +1.5 s per command.
+Next round faster: effects (not transitions) open in the same panel; check whether their rows need
+the same route, or whether set_param (UXP) already covers each value.

@@ -29,7 +29,7 @@ from ctypes import wintypes
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageGrab
+from PIL import Image, ImageGrab, ImageOps
 
 from cutdeck import keys, menu, screenshot
 from cutdeck.win_input import _class, _thread_info, send_input  # noqa: F401  (also used by keys.focus_settled)
@@ -539,8 +539,9 @@ def track_band(before: Image.Image, selected: Image.Image, x: int, top: int, bot
 
 
 def _number(text: str) -> float | None:
+    """A number Effect Controls shows; OCR reads its "%" as "%" or " 96" (live 2026-11-30)."""
     try:
-        return float(text.replace(",", "").rstrip("%").strip())
+        return float(re.sub(r"(\s*%|\s96)$", "", text.replace(",", "").strip()))
     except ValueError:
         return None
 
@@ -709,14 +710,72 @@ def _ocr_near(label_box) -> list[dict]:
     return ocr.read(window_image().crop(box), (box[0], box[1]))
 
 
+def collapsed_groups(lines: list[dict]) -> list[dict]:
+    """Effect Controls groups below the transition's Alignment row that are closed: OCR reads the
+    twirl as ">" ("> Transition Timing"; "v ..." once open). A ">" before a stopwatch ("> t) Ease In")
+    opens a value graph, not a group (live 2026-11-30)."""
+    anchor = next(l for l in lines if l["text"].startswith("Alignment"))["box"]
+    return [l for l in lines if l["words"][0]["text"] == ">" and len(l["words"]) > 1 and len(l["words"][1]["text"]) > 2
+            and l["box"][1] > anchor[3] and anchor[0] - 150 < l["box"][0] < anchor[2] + 150]
+
+
+def _show_row(lines: list[dict], origin: tuple[int, int], label: str) -> list[dict]:
+    """The window's OCR lines with the row `label` in view, opening closed groups one by one until it
+    shows. Opening a group is view state: the save does not change (live 2026-11-30)."""
+    for _ in range(6):
+        if _shows_label(lines, label):
+            return lines
+        closed = collapsed_groups(lines)
+        if not closed:
+            return lines
+        twirl = closed[0]["words"][0]["box"]
+        click(origin[0] + (twirl[0] + twirl[2]) // 2, origin[1] + (twirl[1] + twirl[3]) // 2)
+        time.sleep(0.6)
+        lines = _ocr_window()[0]
+    return lines
+
+
+def _shows_label(lines: list[dict], label: str) -> bool:
+    """Whether a row `label` shows; two rows with it still refuse (in _label_line)."""
+    try:
+        _label_line(lines, label)
+    except RuntimeError as e:
+        if " 0 rows" not in str(e):
+            raise
+        return False
+    return True
+
+
+def number_row(label_box) -> dict:
+    """The number right of a row's label, read from a crop of just that strip at three scales; a value
+    counts only when two reads agree. Whole-window OCR missed "50" and "0.0 %" and read "100.0 %" as
+    "1000 96"; each scale alone misread one of the three, two agreeing never did (live 2026-11-30)."""
+    from cutdeck import ocr
+    x0, y0, y1 = label_box[2] + 8, label_box[1] - 6, label_box[3] + 6
+    strip = window_image().crop((x0, y0, x0 + 260, y1)).convert("RGB")  # an audio transition's value sits ~175 px right of its label
+    reads = []
+    for k in (2, 3, 4):
+        pad = ImageOps.expand(strip.resize((strip.width * k, strip.height * k), Image.LANCZOS), border=30, fill=(0, 0, 0))
+        line = next((l for l in sorted(ocr.read(pad), key=lambda l: l["box"][0]) if _number(l["text"]) is not None), None)
+        if line:
+            b = [(v - 30) // k for v in line["box"]]
+            reads.append((_number(line["text"]), (x0 + b[0], y0 + b[1], x0 + b[2], y0 + b[3])))
+    agreed = [r for r in reads if sum(o[0] == r[0] for o in reads) >= 2]
+    if not agreed:
+        raise RuntimeError(f"no number right of the label in Effect Controls (reads {[r[0] for r in reads]}; a dropdown "
+                           "takes the option's name, a checkbox true or false); nothing was typed")
+    return {"value": agreed[0][0], "value_box": agreed[0][1]}
+
+
 def _number_row(lines: list[dict], origin: tuple[int, int], label: str, value: float) -> dict:
-    before = setting_row(lines, label)
+    box = _label_line(lines, label)["box"]
+    before = number_row(box)
     cx, cy = _centre(before["value_box"])
     click(origin[0] + cx, origin[1] + cy)
     press(VK_CONTROL, VK_A)
     type_text(f"{value:g}")
     press(VK_RETURN)
-    after = _read_back(lambda: setting_row(_ocr_near(before["label"]), label)["value"], label)
+    after = _read_back(lambda: number_row(box)["value"], label)
     return {"before": before["value"], "after": after, "ok": abs(after - value) <= 0.05}
 
 
@@ -828,6 +887,7 @@ async def set_transition_setting(premiere, args: dict) -> dict:
         lines, origin = _ocr_window()
         if not any(l["text"].startswith("Alignment") for l in lines):
             raise RuntimeError("the click did not select a transition (Effect Controls shows no Alignment row); nothing was typed")
+        lines = _show_row(lines, origin, label)
         kind = (_checkbox if isinstance(value, bool) else _number_row if not isinstance(value, str)
                 else _timecode if TIMECODE.fullmatch(value) else _dropdown)
         return kind(lines, origin, label, value)
