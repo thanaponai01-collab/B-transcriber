@@ -471,3 +471,30 @@ def test_calls_from_several_callers_take_turns_at_the_panel(tmp_path):
         await ws.close()
 
     asyncio.run(_with_helper(Jobs(tmp_path), body))
+
+
+def test_a_call_that_waited_its_turn_still_gets_its_whole_timeout(tmp_path, monkeypatch):
+    # Sent with the time left after waiting, a write could be applied and still reported as failed.
+    import dataclasses
+    monkeypatch.setitem(helper.COMMANDS, "read_sequence", dataclasses.replace(helper.COMMANDS["read_sequence"], timeout_s=1))
+
+    async def body(port):
+        ws = await _connect(port).__aenter__()
+        await ws.send(json.dumps({"id": "r", "type": "register_driver", "commands": ["read_sequence"]}))
+        assert (await _recv(ws))["registered"]
+
+        async def answer(call):
+            await asyncio.sleep(0.7)
+            await ws.send(json.dumps({"type": "driver_reply", "call": call["call"], "ok": True, "result": 1}))
+
+        async def panel():
+            async for raw in ws:
+                asyncio.create_task(answer(json.loads(raw)))
+
+        task = asyncio.create_task(panel())
+        backend = Backend(port)
+        assert await asyncio.gather(backend.premiere("read_sequence"), backend.premiere("read_sequence")) == [1, 1]
+        task.cancel()
+        await ws.close()
+
+    asyncio.run(_with_helper(Jobs(tmp_path), body))

@@ -15,8 +15,8 @@ updated: 2026-12-01
   `helper_protocol.ask` 307, `Backend().premiere` 97, `premiere_cli` 58, `cdv.py call` 39 times.
 - Model gap before a tool call = 2.29 s + 0.0059 s per character written (Theil-Sen, 523 calls).
   The 2.29 s floor caps any per-call speedup near 3x; 10x needs fewer tool calls per goal.
-- Discovery costs more than use: 122 lookup runs, mean 3.2 lookups, 7,835 s (vs 6,255 s of model
-  gap before every command call). Counts include API research by dev sessions (overstated).
+- Lookup runs before a command call: 122, mean 3.2 lookups, 7,835 s; includes API research by dev
+  sessions, so it overstates command lookup. No gain from `help` shown yet (round 4 inconclusive).
 - Live client cost per call (list_project, 10 alternated): ask 60 ms, pp 75 ms, Backend 207 ms,
   premiere_cli 330 ms (the 256 ms command-table import and asyncio).
 - The helper used to accept unknown arg keys silently (`read_timeline sequence_id=` read the active
@@ -29,7 +29,7 @@ updated: 2026-12-01
 | 2026-12-01 | `pp.py`: one stdlib file, CLI + `from pp import pp`; helper serves its table (`commands`) | task-set score 1.54x (agent_s 1.25x, chars_in 2.7x); live 75 ms/call | worked | `branch:perf/command-reach`, `docs/command-reach-ledger.md` |
 | 2026-12-01 | `pp.py help <words>`: search commands + control-map task rows | 7/7 real lookups found in one call; replay on agents' own first search words 14/41 (weak labels) | worked | same |
 | 2026-12-01 | delete `premiere_cli` + `Command.cli_target`; docs teach pp | table byte-equal to master; 1480 tests pass; live proof 11/11 | worked | `output/verify-cutdeck/runs/20261201-*-pp-live` (worktree) |
-| 2026-12-01 | Discovery A/B: fresh Sonnet agents, 6 held-out goals, master docs vs branch docs | 6 vs 7-9 tool calls, all answers right both arms | failed (no gain: capable agents batch greps) | ledger round 4 |
+| 2026-12-01 | Discovery A/B: fresh Sonnet agents, 6 held-out goals, master docs vs branch docs | 6 vs 7-9 tool calls, all answers right; master arm contaminated by this branch's context | inconclusive (retry: master export outside the project, one goal per agent) | ledger round 4 |
 | 2026-12-01 | Helper queues panel calls (one at a time) | live, 8 concurrent reads: 1/8 ok -> 8/8 ok, slowest 0.49 s | worked | ledger round 5 |
 | 2026-12-01 | Wait for the panel when none is connected | only 7 of 177 refusals were followed by a panel within 10 s | failed (not built: outages) | ledger round 5 |
 | 2026-12-01 | One socket per script instead of one per call | live 7.0 -> 4.0-5.1 ms per call; seconds over 5 days | failed (not worth the state) | ledger |

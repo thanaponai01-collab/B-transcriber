@@ -54,6 +54,11 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - fail-signal: AssertionError
 - fail-proof: the driver-command tests (test_cutdeck_live_premiere.py, offline mode) went red when read_sequence returned nothing; cutdeck/live_check.py's tests went red when it stopped at the wrong step, dropped the missing-command stop, lost the panel hint, or always exited 0, or counted the panel's all-clips fallback as a selection (that last one was a real bug found in the live run); reverted
 
+- test (2026-12-01, pp.py and the helper's argument check and panel queue): `python -m pytest tests/test_cutdeck_helper_v2.py -q -p no:cacheprovider -k "pp or key_the_command or take_turns or whole_timeout"` (pp types key=value by the helper's table and keeps a text param text; `-q` projects; an answer over MAX_PRINT goes to a file with its shape; `help` searches commands + control-map rows without a helper; the helper refuses a key the command does not take, build_sequence's options excepted; several callers take turns at the panel; a call that waited its turn still gets its whole timeout)
+- fail-proof: `take_turns` red without the `panel_turn` lock (08051ba7^), `whole_timeout` red with the shared deadline (08051ba7)
+- live (2026-12-01, worktree helper on :7891, main panel, `output/verify-cutdeck/runs/20261201-*-pp-live/` in the main checkout): 11/11 pp checks (typed write, refused key, typo, build_sequence options, menu route, composite); 8 concurrent reads 1/8 ok on master's helper, 8/8 with the queue (`panel-queue-live.md`). Not yet live: a long call with a queued write behind it.
+- score: `python tools/reach_score.py --designs baseline,pp,mcp --baseline-root <git archive master export>` (docs/command-reach-ledger.md)
+
 - test (2026-11-21, menu and keyboard routes): `python -m pytest tests/test_cutdeck_keys.py -q -p no:cacheprovider`
 - fail-proof: each went red on its own and was restored: dropped the Ctrl+Alt-last sort in keys.pick (Ctrl+Alt+Z picked); removed the active-sequence check in run_focused (pressed after a switch); took "close" out of menu.BLOCKED (File > Close Project runnable).
 

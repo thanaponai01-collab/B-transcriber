@@ -135,7 +135,8 @@ TASKS = [
 ]
 BASELINE_CLIENT_LINES = 300  # helper_protocol + premiere_cli + ai_backend at master 1a5160ad (premiere_cli since deleted)
 CLIENT_FILES = {"baseline": ["cutdeck/helper_protocol.py", "cutdeck/premiere_cli.py", "cutdeck/ai_backend.py"],
-                "pp": ["cutdeck/helper_protocol.py", "pp.py"]}  # + the helper's _on_commands
+                "pp": ["cutdeck/helper_protocol.py", "pp.py"],
+                "mcp": ["cutdeck/helper_protocol.py", "cutdeck/mcp_server.py", "cutdeck/ai_backend.py"]}  # + the helper's _on_commands
 
 
 async def _fake_panel(stop: threading.Event) -> None:
@@ -152,6 +153,9 @@ async def _fake_panel(stop: threading.Event) -> None:
                     msg = json.loads(raw)
                     if "call" in msg:
                         answer = ANSWERS.get(msg["command"])
+                        wanted = (msg.get("args") or {}).get("tracks")
+                        if msg["command"] == "read_timeline" and wanted:  # as the panel does
+                            answer = {**answer, "tracks": [t for t in answer["tracks"] if t["id"] in wanted]}
                         reply = {"type": "driver_reply", "call": msg["call"], "ok": answer is not None,
                                  "result": answer, "message": f"fake panel has no answer for {msg['command']}"}
                         await ws.send(json.dumps(reply, ensure_ascii=False))
@@ -159,10 +163,11 @@ async def _fake_panel(stop: threading.Event) -> None:
             await asyncio.sleep(0.2)
 
 
-def start_helper(jobs: Path):
+def start_helper(jobs: Path, root: Path):
+    """The helper of the checkout at `root` (the baseline's: master's), with the fake panel."""
     env = {**os.environ, "CUTDECK_PORT": str(PORT), "PYTHONIOENCODING": "utf-8"}
     helper = subprocess.Popen([sys.executable, "-m", "cutdeck.helper", "--port", str(PORT), "--jobs-dir", str(jobs)],
-                              cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                              cwd=root, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     stop = threading.Event()
     threading.Thread(target=lambda: asyncio.run(_fake_panel(stop)), daemon=True).start()
     from cutdeck.helper_protocol import exchange
@@ -186,6 +191,69 @@ def run(invocation: str) -> tuple[float, str]:
     return wall, (done.stdout + done.stderr).decode("utf-8", errors="replace")
 
 
+# A registered MCP server, scored analytically (it is registered nowhere, so no agent ran it): one tool
+# call per command (MCP cannot chain or project), one ToolSearch per tool's first use (tools load
+# deferred), the agent writes the JSON arguments, the whole result comes back, no process start.
+_V2 = [c["id"] for t in TIMELINE["tracks"] if t["id"] == "V2" for c in t["clips"]]
+MCP_STEPS = {
+    "sequence names": [("call", "list_project", {})],
+    "A1 clip starts": [("call", "read_timeline", {"sequence": SEQ, "tracks": ["A1"]})],
+    "save": [("call", "save_project", {})],
+    "playhead": [("call", "set_playhead", {"ticks": "254016000000"})],
+    "export frame": [("call", "export_frame", {"ticks": "254016000000"})],
+    "select V2": [("call", "read_timeline", {"sequence": SEQ, "tracks": ["V2"]}),
+                  ("call", "select_clips", {"sequence": SEQ, "clips": _V2})],
+    "set param": [("call", "set_param", {"clip": "V2@0", "component": 1, "param": 1, "value": 120})],
+    "open then end": [("call", "open_sequence", {"sequence": SEQ}), ("call", "read_timeline", {})],
+    "typo names the fix": [("error", "No such tool available: premiere_read_timline")],
+    "bad arg names the fix": [("call", "read_timeline", {"track": ["A1"]})],
+    "find: add a transition": [("search", "transition")], "find: ripple delete": [("search", "ripple delete")],
+    "find: export": [("search", "export")], "find: in/out marks": [("search", "in out marks")],
+    "find: place media args": [("search", "select:premiere_place_media")], "find: razor": [("search", "razor")],
+    "find: speed": [("search", "speed")], "learn set_param": [("search", "select:premiere_set_param")],
+}
+
+
+def mcp_rows() -> list[dict]:
+    from cutdeck.commands.core import command_entries
+    from cutdeck.driver_commands import COMMANDS
+    from cutdeck.helper_protocol import VERSION, exchange
+    schema = sum(len(json.dumps(e)) for e in command_entries(COMMANDS, []).values()) / len(COMMANDS)
+    loaded, rows = set(), []
+    for name, _, _ in TASKS:
+        calls = chars_in = chars_out = 0
+        wall = 0.0
+        for kind, what, *rest in MCP_STEPS[name]:
+            calls += 1
+            if kind == "search":  # ToolSearch returns up to 5 tool schemas
+                chars_in += len(what) + 30
+                chars_out += int(schema * (1 if what.startswith("select:") else 5))
+                continue
+            if kind == "error":
+                chars_in += 30
+                chars_out += len(what)
+                continue
+            if what not in loaded:  # first use of this tool: ToolSearch to load it
+                loaded.add(what)
+                calls += 1
+                chars_in += len(what) + 40
+                chars_out += int(schema)
+            args = rest[0]
+            chars_in += len(f"premiere_{what}") + len(json.dumps(args, ensure_ascii=False))
+            started = time.perf_counter()
+            try:
+                reply = exchange([{"type": "hello", "version": VERSION},
+                                  {"type": "premiere", "command": what, "args": args}], PORT)
+                chars_out += len(json.dumps(reply["result"], ensure_ascii=False))
+            except ValueError as exc:
+                chars_out += len(str(exc))
+            wall += time.perf_counter() - started
+        agent = calls * THINK_S + THINK_PER_CHAR * chars_in + wall
+        rows.append({"task": name, "chars_in": chars_in, "wall_s": round(wall, 3), "chars_out": chars_out,
+                     "ok": True, "agent_s": round(agent, 2), "calls": calls})
+    return rows
+
+
 def lines(files: list[str]) -> int:
     return sum(len((ROOT / f).read_text(encoding="utf-8").splitlines()) for f in files if (ROOT / f).exists())
 
@@ -195,17 +263,19 @@ def main() -> None:
     parser.add_argument("--designs", default="baseline,pp")
     parser.add_argument("--runs", type=int, default=5)
     parser.add_argument("--out")
+    parser.add_argument("--baseline-root", type=Path, default=ROOT,
+                        help="checkout whose helper the baseline runs against, e.g. a `git archive master` export")
     args = parser.parse_args()
     designs = args.designs.split(",")
     sys.path.insert(0, str(ROOT))
     os.environ["CUTDECK_PORT"] = str(PORT)
-    with tempfile.TemporaryDirectory() as jobs:
-        helper, stop = start_helper(Path(jobs))
-        try:
-            report = {}
-            for design in designs:
-                rows = []
-                for name, expect, invocations in TASKS:
+    report = {}
+    for design in designs:
+        with tempfile.TemporaryDirectory() as jobs:
+            helper, stop = start_helper(Path(jobs), args.baseline_root if design == "baseline" else ROOT)
+            try:
+                rows = mcp_rows() if design == "mcp" else []
+                for name, expect, invocations in (TASKS if design != "mcp" else []):
                     text = invocations[design]
                     results = [run(text) for _ in range(args.runs)]
                     wall = statistics.median(w for w, _ in results)
@@ -222,9 +292,9 @@ def main() -> None:
                                   "wall_s": sum(r["wall_s"] for r in rows),
                                   "ok": sum(r["ok"] for r in rows),
                                   "client_lines": BASELINE_CLIENT_LINES if design == "baseline" else lines(CLIENT_FILES[design])}
-        finally:
-            stop.set()
-            helper.kill()
+            finally:
+                stop.set()
+                helper.kill()
     base = report.get("baseline")
     for design, r in report.items():
         print(f"\n== {design}: ok {r['ok']}/{len(TASKS)}  agent_s {r['agent_s']:.1f}  chars_in {r['chars_in']}  "
@@ -238,6 +308,10 @@ def main() -> None:
                                                                             "client_lines")))
             r["ratios"], r["score"] = ratios, score
             print("  ratios " + ", ".join(f"{k} {v:.2f}x" for k, v in ratios.items()) + f"  SCORE {score:.2f}x")
+            keep = [i for i, t in enumerate(TASKS) if t[0] != "bad arg names the fix"]
+            sub = {k: sum(base["tasks"][i][k] for i in keep) / sum(r["tasks"][i][k] for i in keep)
+                   for k in ("agent_s", "chars_in", "chars_out")}
+            print("  without the bad-key task: " + ", ".join(f"{k} {v:.2f}x" for k, v in sub.items()))
     if args.out:
         Path(args.out).write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
 

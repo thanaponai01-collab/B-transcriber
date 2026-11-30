@@ -576,11 +576,11 @@ class Jobs:
 
     async def _call_driver(self, command: str, args: dict):
         """Forward one panel command to the panel, after any call already there, and wait for its
-        answer; the command's timeout covers the wait in line too."""
+        answer. The wait in line and the call each get the command's timeout: a call is never sent
+        with too little time left, or a write could be applied and still reported as failed."""
         self._check_driver(command)
         args = COMMANDS[command].prepare(args, self._job)
-        loop, timeout = asyncio.get_running_loop(), COMMANDS[command].timeout_s
-        deadline = loop.time() + timeout
+        timeout = COMMANDS[command].timeout_s
         try:
             await asyncio.wait_for(self.panel_turn.acquire(), timeout)
         except asyncio.TimeoutError:
@@ -590,11 +590,11 @@ class Jobs:
         try:
             driver = self._check_driver(command)  # it may have gone while this call waited
             call_id = uuid.uuid4().hex
-            future = loop.create_future()
+            future = asyncio.get_running_loop().create_future()
             self.calls[call_id] = (driver, future)
             driver.push({"call": call_id, "command": command, "args": args})
             try:
-                return await asyncio.wait_for(future, max(deadline - loop.time(), 0.001))
+                return await asyncio.wait_for(future, timeout)
             except asyncio.TimeoutError:
                 raise ValueError(f"The CutDeck panel did not finish {command} in time") from None
             finally:
