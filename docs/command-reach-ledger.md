@@ -81,6 +81,14 @@ Found on the way (round 1): the helper took unknown arg keys silently. Logged re
 `duplicate_sequence name/source`. A wrong key on read_timeline returned 112 KB into context.
 Now refused for every client (commands with an `options` param keep top-level option keys).
 
+## Rounds 9-11 (real calls instead of the task set)
+
+| # | Prediction | Change / measurement | Result | Verdict |
+|---|---|---|---|---|
+| 9 | real chars written fall ≥1.5x | `tools/reach_rewrite.py`: the 502 real calls (2026-11-25..30, cdv left as is) rewritten mechanically into pp form (literal forms only, a floor); `import pp` now sets UTF-8 output too | ask 1.07x, Backend 1.02x, premiere_cli 1.11x, all **1.06x** (471,802 -> 446,335 chars): ~0.30 s of model time per call, ~150 s over 5 days | missed: real calls are mostly the agent's own logic; the task set's 2.68x overstated it |
+| 10 | — | use-task A/B with real agents (3 per cell) | not run: a 6% effect cannot be resolved at n=3 when tool calls per agent range 3-9 on the same goal | rejected (no power) |
+| 11 | many look-then-act pairs to merge | 144 real Premiere tool calls joined to the log, classed by what they ran | read-only 86, mixed 45, write-only 13; read→write or read→mixed pairs 27 (19%), read→read 54 | no lever: reads are the agent's orientation for its next decision, not overhead |
+
 ## What the branch does to real failures
 
 The 54 failed Premiere tool calls of 2026-11-25..30 (transcripts), by class: prevented 7 (cp1252
@@ -94,7 +102,8 @@ loud.
 ## Where the 10x went
 
 Not reached. Per call, the model's ~2.3 s gap before every tool call is the floor, so a client
-can win at most ~3x on time; the branch wins 1.15-1.25x on time, 2.1-2.7x on characters written,
+can win at most ~3x on time; on the task set the branch wins 1.15-1.25x on time, 2.1-2.7x on
+characters written (1.06x on the 502 real calls, round 9),
 1.3x (9x with the bad-key task) on characters read, and 1.33x on client code. Fewer calls per goal is
 the only way past 3x, and the two places measured for that (discovery, retries after failures) gave
 no gain (discovery) and 13% fewer failures (retries).

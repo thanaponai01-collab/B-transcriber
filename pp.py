@@ -27,6 +27,9 @@ from pathlib import Path
 
 from cutdeck.helper_protocol import PORT, VERSION, ask, exchange
 
+# Thai text: Windows pipes default to cp1252, which crashed 4 of the 54 failed calls of 2026-11-25..30.
+sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
 MAX_PRINT = 20_000  # under Claude Code's 30,000-char Bash output cap, which would cut the JSON mid-way
 ROOT = Path(__file__).resolve().parent
 SAVED = ROOT / "output" / "pp"  # one file per large answer: sessions share this folder
@@ -92,8 +95,6 @@ def shape(value, depth: int = 0):
 
 
 def main(argv: list[str]) -> int:
-    sys.stdout.reconfigure(encoding="utf-8")
-    sys.stderr.reconfigure(encoding="utf-8")
     query = None
     if "-q" in argv:
         i = argv.index("-q")
