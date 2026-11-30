@@ -163,7 +163,10 @@ def _vk_for(code: int) -> tuple[int, bool]:
     char = chr(code & 0xFFFF)
     if char.isascii() and char.isalnum():  # the .kys stores letters uppercase; Shift is its own flag
         return ord(char.upper()), False
-    scan = ctypes.windll.user32.VkKeyScanW(ctypes.c_wchar(chr(code & 0xFFFF)))
+    # Map with US English, not the active layout: on Thai, "." is Shift+' and Premiere ignored it
+    # (live 2026-11-30). LoadKeyboardLayoutW without KLF_ACTIVATE leaves the user's layout alone.
+    us = ctypes.windll.user32.LoadKeyboardLayoutW("00000409", 0)
+    scan = ctypes.windll.user32.VkKeyScanExW(ctypes.c_wchar(chr(code & 0xFFFF)), ctypes.c_void_p(us))
     if scan == -1 or scan & 0xFF == 0xFF:
         raise ValueError(f"no key on this keyboard types {chr(code & 0xFFFF)!r}")
     return scan & 0xFF, bool(scan & 0x100)

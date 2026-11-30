@@ -89,8 +89,8 @@ cdv.py cleanup [--keep-helper]    # give Premiere back (see Cleanup)
   at 30 fps is 8467200000).
 - Menu items by path, e.g. `"Edit > Undo"`, from `list_menu`. Shortcuts by command name, e.g.
   `cmd.transport.sequence.end`, from `list_key_commands`.
-- Undo your edit with `call menu_command '{"path": "Edit > Undo", "focus": null}'`. Never as keys:
-  Ctrl+Z sent as keys does nothing.
+- Undo your edit with `call menu_command '{"path": "Edit > Undo", "focus": null}'`. The key works too
+  (since 2026-11-30), but the menu needs no focus and can't land in the wrong panel.
 
 Per-feature recipes: [features/README.md](features/README.md).
 

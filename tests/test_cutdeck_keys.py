@@ -127,6 +127,16 @@ def test_a_bare_letter_is_sent_without_shift(monkeypatch):
     assert sent == [[0x57], [0x10, 0x57], [0x11, 0x4B]]
 
 
+def test_punctuation_keys_ignore_the_active_keyboard_layout(monkeypatch):
+    # On the Thai layout "." is Shift+' and "," is a Thai letter's key: the overwrite and insert
+    # keys did nothing in Premiere until keys were mapped with US English (live 2026-11-30).
+    sent = []
+    monkeypatch.setattr(keys, "_send", sent.append)
+    keys.press(keys.Shortcut("cmd.clip.overlay", "global", False, False, False, 0x8000002E))
+    keys.press(keys.Shortcut("cmd.clip.insert", "global", False, False, False, 0x8000002C))
+    assert sent == [[0xBE], [0xBC]]
+
+
 def test_the_users_kys_is_found_under_onedrive_newest_version_first(tmp_path, monkeypatch):
     # This PC keeps Documents under OneDrive; only ~\Documents was searched, so Defaults.kys was read.
     one, docs = tmp_path / "OneDrive", tmp_path / "Documents"
