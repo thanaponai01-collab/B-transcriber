@@ -77,10 +77,11 @@ class FakeEffectControlsPremiere(FakePremiere):
         self.popup = None  # (label, options)
 
     def snapshot(self):
-        return copy.deepcopy((self.tracks, self.transitions, self.ec))
+        return super().snapshot() + (copy.deepcopy(self.ec),)
 
     def restore(self, snap) -> None:
-        self.tracks, self.transitions, self.ec = snap
+        super().restore(snap)
+        self.ec = snap[4]
 
     def state(self) -> dict:
         return {**super().state(), "ec": self.ec}

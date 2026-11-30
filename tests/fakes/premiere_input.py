@@ -13,7 +13,11 @@ so a command run without its precondition does nothing here too:
   selected, the edit nearest the playhead on each track of that kind.
 - Sequence > Apply Default Transitions to Selection: every edge of the selected clips; nothing without a
   selection.
-- Edit > Label > Green: the selected clips' label.
+- Edit > Label > Green / Blue / LIGHT GREEN: the selected clips' label.
+- Clip > Enable: toggles the selected clips' disabled; Edit > Clear: removes the selected clips.
+- Clip > Video Options > Time Interpolation > *: the selected clips' saved interpolation.
+- Markers > Add Marker: a sequence marker at the playhead; Clear Markers: all of them; Mark In: the
+  sequence In point, which the save diff does not read (only read_timeline does).
 - Edit > Undo: restores the state before the last command that changed it.
 A menu item with no measured rule raises: the fake never guesses. Key and Premiere UI routes are not
 faked yet.
@@ -28,7 +32,8 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
 TICKS = 254016000000  # per second
-GREEN = 8  # the label index the save gives Edit > Label > Green (golden edit-label-green: 14 -> 8)
+LABELS = {"Green": 8, "Blue": 4, "LIGHT GREEN": 9}  # Edit > Label > <name> -> the saved label index (goldens edit-label-*)
+INTERPOLATION = {"Frame Sampling": None, "Frame Blending": 1, "Optical Flow": 2}  # saved TimeInterpolationType; Sampling is the default, saved as nothing (round 20)
 WM_COMMAND = 0x0111
 
 
@@ -47,6 +52,8 @@ class FakePremiere:
         self.tracks = {t: [] for t in ("V1", "V2", "V3", "A1", "A2", "A3", "A4")}
         self.tracks["V1"], self.tracks["A1"] = [dict(clip)], [dict(clip)]
         self.transitions = {t: set() for t in self.tracks}  # (ticks, "both" | "start" | "end")
+        self.markers: list[float] = []
+        self.in_point = None
         self.selected: set[tuple[str, int]] = set()
         self.playhead = 0
         self.history: list = []
@@ -72,7 +79,7 @@ class FakePremiere:
 
     # --- what the measured rules change ----------------------------------------------------------
     def state(self) -> dict:
-        return {"tracks": self.tracks, "transitions": self.transitions}
+        return {"tracks": self.tracks, "transitions": self.transitions, "markers": self.markers}
 
     def _selected_clips(self, kind: str | None = None):
         return [(t, c) for t, clips in self.tracks.items() for c in clips
@@ -94,10 +101,10 @@ class FakePremiere:
 
     def snapshot(self):
         """What one Undo restores; a subclass that models more adds it here and in restore()."""
-        return copy.deepcopy((self.tracks, self.transitions))
+        return copy.deepcopy((self.tracks, self.transitions, self.markers, self.in_point))
 
     def restore(self, snap) -> None:
-        self.tracks, self.transitions = snap
+        self.tracks, self.transitions, self.markers, self.in_point = snap[:4]
 
     def changed(self, before) -> None:
         """Record an undo step when the model changed since `before` (a snapshot())."""
@@ -127,9 +134,26 @@ class FakePremiere:
         elif path == "Sequence > Apply Default Transitions to Selection":
             for t, at in self._edges(self._selected_clips()).items():
                 self.transitions[t] |= at
-        elif path == "Edit > Label > Green":
+        elif path.startswith("Edit > Label > ") and path.removeprefix("Edit > Label > ") in LABELS:
             for _, c in self._selected_clips():
-                c["label"] = GREEN
+                c["label"] = LABELS[path.removeprefix("Edit > Label > ")]
+        elif path == "Clip > Enable":
+            for _, c in self._selected_clips():
+                c["disabled"] = not c.get("disabled", False)
+        elif path == "Edit > Clear":
+            for t, c in self._selected_clips():
+                self.tracks[t].remove(c)
+        elif path.startswith("Clip > Video Options > Time Interpolation > "):
+            value = INTERPOLATION[path.rpartition(" > ")[2]]
+            for _, c in self._selected_clips():
+                c.pop("time_interpolation", None) if value is None else c.update(time_interpolation=value)
+        elif path == "Markers > Add Marker":
+            if self.playhead / TICKS not in self.markers:
+                self.markers.append(self.playhead / TICKS)
+        elif path == "Markers > Clear Markers":
+            self.markers = []
+        elif path == "Markers > Mark In":
+            self.in_point = self.playhead
         else:
             self.unmodelled.append(path)
             raise NotImplementedError(f"no measured rule for {path} in the helper-side fake")
@@ -167,12 +191,17 @@ def effect(before: dict, after: dict) -> set[tuple]:
         for s in a.keys() - b.keys():
             out.add(("added", t, s / TICKS, a[s]["end"] / TICKS, ()))
         for s in a.keys() & b.keys():
-            fields = tuple(sorted(f for f, k in (("end", "end"), ("source_out", "out"), ("label", "label")) if a[s][k] != b[s][k]))
+            fields = tuple(sorted(f for f, k in (("end", "end"), ("source_out", "out"), ("label", "label"), ("disabled", "disabled"),
+                                                 ("time_interpolation", "time_interpolation")) if a[s].get(k) != b[s].get(k)))
             if fields:  # the save diff names a changed clip by the span it covered before or after
                 out.add(("changed", t, s / TICKS, max(a[s]["end"], b[s]["end"]) / TICKS, fields))
-        if after["transitions"][t] != before["transitions"][t]:
+        if after["transitions"].get(t) != before["transitions"].get(t):
             out.add(("track", t, None, None, ("transitions",)))
-    return out
+    return out | _markers(before, after)
+
+
+def _markers(before: dict, after: dict) -> set[tuple]:
+    return {("sequence", None, None, None, ("markers",))} if before.get("markers") != after.get("markers") else set()
 
 
 def golden_effect(golden: dict) -> set[tuple]:

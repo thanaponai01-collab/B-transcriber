@@ -327,3 +327,19 @@ Results (offline, 2026-11-30):
 Found by the fake: when Effect Controls lost the transition, `collapsed_groups` raised a bare StopIteration,
 which asyncio reports as an unrelated error. It now says the panel no longer shows the transition.
 The fake's panel layout is its own, not measured; the pixel readers keep their real-strip tests.
+
+## Round 20 (coverage): GAP batch 1 on the no-input menu route
+
+Written 2026-11-30 before running. Pass: each command changes what its name says in the save or the
+timeline read, and one Undo restores it. Wrong if a command returns DID-NOTHING with the save unchanged,
+or if an Undo leaves a change.
+
+Results (live 2026-11-30, run 20261130-043338-round20-gap): 10/10 recorded and compared PASS. The
+commands are Clip > Enable, Edit > Clear, Label Blue, Label LIGHT GREEN, Add Marker, Clear Markers,
+Mark In, and the three Time Interpolation items. LIVE-MODELLED rose from 7 to 17.
+On the way:
+- Frame Blending first read DID-NOTHING. The raw XML had `<TimeInterpolationType>1</TimeInterpolationType>`, which
+  `prproj_reader` did not read. It reads it now, only when present, so no older pair changed (offline 41 pairs PASS).
+- Clear Markers' setup Add Marker needed `undo: true`: without it the next case found the copy off its baseline.
+- Mark In shows only in `read_timeline`; the save diff does not read the sequence In point.
+The menu fake holds the rules for all 10, so the offline replay runs 27 cases on the fakes.

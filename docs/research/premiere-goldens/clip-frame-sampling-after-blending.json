@@ -1,0 +1,101 @@
+{
+ "command": "cmd.clip.framesample",
+ "family": "gap-batch1",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Clip > Video Options > Time Interpolation > Frame Sampling",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ]
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Video Options > Time Interpolation > Frame Blending",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "time_interpolation": 1,
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "fields": [
+    "time_interpolation"
+   ],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "seconds": 0.034,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T04:38:24",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\clip-frame-sampling-after-blending\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\clip-frame-sampling-after-blending\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\clip-frame-sampling-after-blending\\undo.prproj",
+  "sha256": {
+   "before": "6fcc60a46615369a27ae25e8b7e07d231e6ad25550a5e1a237fc3c72b7f039fb",
+   "after": "eda3eb4c54f9eee45e3c4f50a6beed8fa2f61d68023e9600bbcc5635347e2d3c",
+   "undo": "16ab84a5ff5c8ae6e209e70e30a88098a0165fa94e70835e11c5cb882ce3ba51"
+  },
+  "bytes": {
+   "before": 19282,
+   "after": 19262,
+   "undo": 19282
+  }
+ }
+}
