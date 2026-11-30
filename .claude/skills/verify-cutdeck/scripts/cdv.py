@@ -518,14 +518,29 @@ def cmd_replay(args) -> None:
             print(json.dumps({k: v for k, v in drift.items() if v}, ensure_ascii=False)[:1500])
             fail(f"{case['id']}: the fixture copy is not at its baseline (an earlier case left a change): "
                  "open a fresh copy with `cdv.py fixture-copy`")
-        for step in case.get("setup", []):
-            premiere(step["command"], step.get("args", {}))
-        before = snapshot.take(premiere, seqs, out, "before", tuple(case.get("frame_ticks", ["0"])), frames_out=folder / case["id"])
-        if gates(case, "drive"):
-            fail(f"{case['id']}: the user came back before the drive; setup left in place, undo it by hand")
-        t0 = time.perf_counter()
-        premiere(case["drive"]["command"], case["drive"].get("args", {}))
-        seconds = time.perf_counter() - t0
+        done: list[dict] = []
+        before = None
+        try:
+            for step in case.get("setup", []):
+                premiere(step["command"], step.get("args", {}))
+                done.append(step)
+            before = snapshot.take(premiere, seqs, out, "before", tuple(case.get("frame_ticks", ["0"])), frames_out=folder / case["id"])
+            if gates(case, "drive"):
+                fail(f"{case['id']}: the user came back before the drive; setup left in place, undo it by hand")
+            t0 = time.perf_counter()
+            premiere(case["drive"]["command"], case["drive"].get("args", {}))
+            seconds = time.perf_counter() - t0
+        except ValueError as error:  # the helper refused or the command failed: give the case its verdict, go on
+            if before is not None:  # the drive failed: undo whatever it changed before failing
+                left = snapshot.take(premiere, seqs, folder / case["id"], "error", frames_out=folder / case["id"])
+                if not snapshot.is_empty(snapshot.diff(before, left, ignore=snapshot.VIEW)):
+                    undo()
+            for step in reversed(done):
+                if step.get("undo"):
+                    undo()
+            results.append({"id": case["id"], "verdict": "ERROR", "seconds": None, "changed": [str(error)]})
+            print(f"ERROR           {case['id']}: {error}")
+            continue
         after = snapshot.take(premiere, seqs, out, "after", tuple(case.get("frame_ticks", ["0"])), frames_out=folder / case["id"])
         gates(case, "undo")
         undo()
@@ -569,6 +584,11 @@ def cmd_replay(args) -> None:
                        + snapshot.json_diff(sorted(want["frames"]), sorted(effect["frames"])))
         results.append({"id": case["id"], "verdict": verdict, "seconds": round(seconds, 3), "changed": changed})
         print(f"{verdict:16s}{case['id']} drive {seconds:.2f} s")
+    if baseline is not None and any(x["verdict"] == "ERROR" for x in results):
+        end = snapshot.take(premiere, [cases[-1]["sequence"]], folder / "end", "end", frames_out=folder / "end")
+        if not snapshot.is_empty(drift := snapshot.diff(baseline, end, ignore=snapshot.VIEW)):
+            print(json.dumps({k: v for k, v in drift.items() if v}, ensure_ascii=False)[:1500])
+            print("FAIL  an errored case left a change on the fixture copy: open a fresh copy with `cdv.py fixture-copy`")
     (folder / "replay.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), encoding="utf-8")
     if args.record:  # the ledger marks modelled commands from the goldens: rebuild it and its feature files
         import features
