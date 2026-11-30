@@ -199,6 +199,13 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - fail-proof (2026-11-22, PR 115 gaps): before the fix, cutdeck_transform_edit.test.cjs "an edit plans from Premiere's values" went red (Position x 0.1920 vs 0.1667, the stale rotation 7 that moved the picture live in run `20261122-000256-maintain-timeline`) and cutdeck_driver.test.cjs "cut_copy refuses a result_name already in the project" went red; both green with edits reading fresh (`forceRefresh` in uxp/cutdeck/transform/edit.js) and the name check in features/driver.js, 797/797. Live after a Premiere restart (run `20261122-073257-pr115-gaps`): rotate + Edit > Undo + anchor top-left wrote [0, 0] with the frame unchanged, cut_copy refused an existing name, crop/opacity/align group took effect and undid.
 - fail-proof (2026-10-26, playback; tests/cutdeck_align_poll_rate.test.cjs): disabled the playhead-moved skip in `pollAlignTransform` (uxp/cutdeck/features/align.js); the no-reads-during-playback test went red; restored, 730/730 green. Not yet run in Premiere.
 
+## Camera cuts (any footage)
+- path: cutdeck/camera_cuts.py (shared with cutdeck/hks_cutpoints.py), helper job `camera_cuts`, MCP `find_camera_cuts`
+- test: `python -m pytest tests/test_camera_cuts.py tests/test_camera_cuts_job.py tests/test_hks_cutpoints.py tests/test_hks_cache.py -q -p no:cacheprovider`
+- fail-signal: AssertionError
+- fail-proof: dropped the `same_shot` test from `camera_frames`, the punch-in test went red; DISSOLVE_FIT 0.5 turned the pan/lighting test red and 0.02 the dissolve test; DISSOLVE_MAX_CORR 1.01 turned 8 tests red; removing the hard-cut check on fades turned test_a_hard_cut_to_black_is_one_change_not_also_a_fade red; each reverted, file identical to backup. Lowering FULL_FRAME to 0.01 stays green (the overlay test is also caught by `same_shot`)
+- live: `python -m cutdeck.camera_cuts <video>` on an edited HKS highlight (6.4 min, 25 fps, 1080x1080): 71 hard cuts, 0 dissolves, 1 cut to black (2026-11-30); 8 sampled cuts all real shot changes by eye. Recall not measured; no real footage with dissolves checked yet
+
 ## Topic Cut
 - test: `python -m pytest tests/test_cutdeck_topic_layout.py tests/test_cutdeck_topic_speakers.py -q -p no:cacheprovider`
 - fail-signal: AssertionError

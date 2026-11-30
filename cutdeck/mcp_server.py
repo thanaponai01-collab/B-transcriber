@@ -76,6 +76,19 @@ def create_server(backend: Backend) -> FastMCP:
         """
         return await backend.transcribe(media_path, language)
 
+    @server.tool(annotations=write)
+    async def find_camera_cuts(media_path: str) -> dict:
+        """Start finding the changes of shot in a local video file. Returns job_id immediately.
+
+        Finds hard camera cuts (the first frame of the new shot), dissolves and fades through
+        black (their middle frame, with start_frame and end_frame). Not changes of shot: a
+        punch-in on the same shot, a pan, a lighting change, an overlay over part of the frame.
+        Wipes are not found. Thresholds were tuned on the HKS news show. The video is decoded
+        once at full frame rate (about 14x real time; cached), so poll get_job, then page
+        get_result: frames are source frames at the result's fps, seconds = frame / fps.
+        """
+        return await backend.camera_cuts(media_path)
+
     @server.tool(annotations=read)
     async def get_job(job_id: str) -> dict:
         """Read queued/running/succeeded/failed/interrupted state and error/log path."""

@@ -30,6 +30,17 @@
 - verify: CutDeck panel (UXP)
 - status: traced: read doSync; not run live this session
 
+## Camera cuts in any footage
+- what: List the changes of shot of a footage file for any project: hard cuts, dissolves and fades through black; built for MGI's one-section-per-contestant split, lifted out of the HKS cut-point detector.
+- cli: `python -m cutdeck.camera_cuts <video> [--cache DIR]` @ cutdeck/camera_cuts.py :: main
+- mcp: `find_camera_cuts(media_path)` @ cutdeck/mcp_server.py, then get_job / get_result (paged)
+- trace: `find_camera_cuts` @ cutdeck/mcp_server.py > `camera_cuts` @ cutdeck/ai_backend.py > `_on_camera_cuts` @ cutdeck/helper.py > `detect_file` @ cutdeck/camera_cuts.py
+- needs: ffmpeg and ffprobe on PATH; for MCP, the helper running (it holds the CPU lane, so a Sync waits)
+- effect: `{fps, cuts: [{frame, seconds, kind, start_frame, end_frame}]}`; caches the scan under %TEMP%/hks_cutpoints; changes nothing in Premiere
+- note: not changes of shot: punch-ins, pans, lighting changes, overlays. Not found: wipes, fades through white. Hard-cut thresholds tuned on HKS; dissolve/fade thresholds on synthetic clips only
+- verify: Camera cuts (any footage)
+- status: proven: tests (real helper socket, fake-free scan) and one real HKS highlight (2026-11-30); not called through a live helper yet
+
 ## Topic Cut (partly built)
 - what: Split a finished host-and-guests recording (live news) into one clip per topic, each starting where the host asks a new question. Today: markers at the topic starts on a duplicate sequence; no razor cuts and no panel button yet.
 - cli: `python -m cutdeck.premiere_cli add_markers <markers.json>` @ cutdeck/premiere_cli.py :: add_markers
