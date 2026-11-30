@@ -17,7 +17,7 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 ## Timeline (CutDeck)
 
-- [mixed] [Piece edge placement](piece-edge-placement.md) — 10-cut ruler; In pad 30 ms +16 pts heldout; Out pad search no gain
+- [mixed] [Piece edge placement](piece-edge-placement.md) — 1RaceClub In pad 30 +16 pts; HKS edges follow another rule (3,188 edges), HKS pads fail heldout
 
 ## Measurement
 
