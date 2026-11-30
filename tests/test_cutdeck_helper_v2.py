@@ -419,3 +419,21 @@ def test_pp_help_finds_the_command_for_a_task_without_a_helper(monkeypatch, caps
     assert "did you mean set_param" in capsys.readouterr().out
     assert pp.main(["list_project"]) == 1
     assert "python -m cutdeck.helper" in capsys.readouterr().err
+
+
+def test_a_key_the_command_does_not_take_is_refused_before_it_runs(tmp_path):
+    # Logged 2026-11-25..30: read_timeline sequence_id= silently read the ACTIVE sequence.
+    async def body(port):
+        ws, calls, task = await _driver(port, lambda c: {"ok": True, "result": {}}, commands=["read_timeline"])
+        backend = Backend(port)
+        with pytest.raises(ValueError, match="read_timeline takes no sequence_id"):
+            await backend.premiere("read_timeline", {"sequence_id": "4e8f"})
+        # build_sequence's options may ride on top (into, steps, ...): its own check answers, not this one
+        with pytest.raises(ValueError) as refused:
+            await backend.premiere("build_sequence", {"project": "rel.prproj", "into": True, "steps": []})
+        assert "takes no" not in str(refused.value)
+        assert calls == []
+        task.cancel()
+        await ws.close()
+
+    asyncio.run(_with_helper(Jobs(tmp_path), body))

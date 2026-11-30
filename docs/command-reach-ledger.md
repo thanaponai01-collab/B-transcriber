@@ -55,7 +55,22 @@ Found on the way (round 1): the helper took unknown arg keys silently. Logged re
 `duplicate_sequence name/source`. A wrong key on read_timeline returned 112 KB into context.
 Now refused for every client (commands with an `options` param keep top-level option keys).
 
+## Live proof (2026-12-01 00:2x, worktree helper on 7891 with the main panel; both other sessions said go)
+
+Evidence: `output/verify-cutdeck/runs/20261201-*-pp-live/` in the worktree (outputs + the helper's
+command log). All 11 pass: `commands` served; `list_project` / `read_sequence` with `-q`;
+`set_playhead ticks=254016000000` typed as text, landed at exactly those ticks; `read_timeline
+sequence_id=x` refused in one line; typo answered "did you mean read_timeline"; `build_sequence` with
+top-level `into`/`steps` reached its own check (not the key check); `menu_command path="Edit >
+Deselect All"` (helper route); `add_markers` typed JSON; composite `timeline_transcript` (its child
+`read_timeline` passed the key check); `help set_speed` served by the helper. Main helper restored.
+
+Strict key check, safety: static scan of every command's prepare/run (and their callees) found no key
+outside `params` except build_sequence's options (allowed) and closure false positives (child
+commands' own args); 5 days of logged calls, children included, show only the 4 silently-ignored keys.
+Pinned by `test_a_key_the_command_does_not_take_is_refused_before_it_runs`.
+
 ## Blocked / pending
 
-- Live proof: another session holds Premiere (build_sequence crash replay, 2026-12-01 ~00:20).
-  Every round so far runs on the fake panel; live check of `pp.py` pending.
+- Nothing blocked. MCP: still registered nowhere; CLAUDE.md no longer claims agents use it, but the
+  control map and the verify-cutdeck skill still describe it. Delete or register: the user's call.

@@ -1,0 +1,36 @@
+---
+name: command-reach
+status: open
+updated: 2026-12-01
+---
+
+# How agents reach a `premiere_*` command, and what it costs them
+
+## What we know
+
+- Rulers: `file:tools/reach_cost.py` (transcripts joined to the helper log: chars written, wall,
+  helper wait, model gap, failures), `file:tools/lookup_runs.py` (lookup runs before a command call),
+  `file:tools/reach_score.py` (real helper + fake panel, fixed task set, per-design score).
+- 2026-11-25..30: MCP took 0 of ~24,700 calls and is registered nowhere. Agents used
+  `helper_protocol.ask` 307, `Backend().premiere` 97, `premiere_cli` 58, `cdv.py call` 39 times.
+- Model gap before a tool call = 2.29 s + 0.0059 s per character written (Theil-Sen, 523 calls).
+  The 2.29 s floor caps any per-call speedup near 3x; 10x needs fewer tool calls per goal.
+- Discovery costs more than use: 122 lookup runs, mean 3.2 lookups, 7,835 s (vs 6,255 s of model
+  gap before every command call). Counts include API research by dev sessions (overstated).
+- Live client cost per call (list_project, 10 alternated): ask 60 ms, pp 75 ms, Backend 207 ms,
+  premiere_cli 330 ms (the 256 ms command-table import and asyncio).
+- The helper used to accept unknown arg keys silently (`read_timeline sequence_id=` read the active
+  sequence). Now refused for every client; commands with an `options` param keep top-level options.
+
+## Tried
+
+| Date | Tried | Result | Verdict | Evidence |
+|---|---|---|---|---|
+| 2026-12-01 | `pp.py`: one stdlib file, CLI + `from pp import pp`; helper serves its table (`commands`) | task-set score 1.54x (agent_s 1.25x, chars_in 2.7x); live 75 ms/call | worked | `branch:perf/command-reach`, `docs/command-reach-ledger.md` |
+| 2026-12-01 | `pp.py help <words>`: search commands + control-map task rows | 7/7 real lookups found in one call; replay on agents' own first search words 14/41 (weak labels) | worked | same |
+| 2026-12-01 | delete `premiere_cli` + `Command.cli_target`; docs teach pp | table byte-equal to master; 1480 tests pass; live proof 11/11 | worked | `output/verify-cutdeck/runs/20261201-*-pp-live` (worktree) |
+
+## Retry when
+
+- Re-run `tools/reach_cost.py` a week after merge: adoption (pp share of calls) and lookups per need
+  are the outcome; the task-set score cannot see turns per goal.
