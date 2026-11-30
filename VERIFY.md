@@ -231,7 +231,7 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - Topic Cut: the two real-episode tests are opt-in (about 2 minutes together, over the runner's 120 s limit): `TOPIC_CUT_REAL=1 python -m pytest tests/test_cutdeck_topic_layout.py tests/test_cutdeck_topic_speakers.py -q -p no:cacheprovider`. They need the 4.5 GB `HKS Facebook 290969 Full.mp4`; the speaker one also needs speechbrain and a GPU. Run them before changing the layout or speaker modules. Their accuracy floors (layout 93%, speaker host/guest 85% / 15%) come from labels made by eye and a threshold tuned on the same frames, so they are optimistic. The topic-start judgement itself (which host run opens a new topic) is not code and has no check; its answer key is `tests/data/topic_cut_starts_hks290969.json`.
 
 ## Outcome harvest (tools/harvest.py, issue #256)
-- test: `python -m pytest tests/test_harvest.py -q -p no:cacheprovider`
-- live: `PYTHONIOENCODING=utf-8 python tools/harvest.py --root F:\Me\Works` twice; the second run prints `0 new` and `0 scored`
+- test: `python -m pytest tests/test_harvest.py tests/test_caption_gold.py -q -p no:cacheprovider`
+- live: `PYTHONIOENCODING=utf-8 python tools/harvest.py --root G:\Me\Works --root E:\Me\2.Tasks` twice; the second run prints `0 new`, `0 scored` and `gold: 0 folders written`
 - fail-signal: AssertionError
 - fail-proof (2026-11-30): made snapshot() copy every save on every run, test_snapshot_copies_each_save_once went red; made add_outcome a plain INSERT, test_outcome_rows_are_unique went red; reverted

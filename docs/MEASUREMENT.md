@@ -51,7 +51,7 @@ That noise sets the outcome's minimum detectable effect, and it needs the HKS pa
 
 ### The outcome on the agent's HKS drafts
 
-`tools/harvest.py --root F:\Me\Works` snapshots every HKS save (project and Auto-Save) to
+`tools/harvest.py --root F:\Me\Works` snapshots every day's saves (project and Auto-Save; HKS included) to
 `output/harvest/` by content hash, then scores each listed build against that day's final into the
 `outcome` table (`--list` prints it). A rerun with no new saves adds nothing. First run, 2026-11-30:
 
