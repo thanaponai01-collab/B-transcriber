@@ -201,10 +201,12 @@ def gold(folders: list[Path], saves: dict[Path, tuple[str, Path]], out: Path) ->
             {"project": project_of(folder), "folder": str(folder), "final": final.name, "final_sha256": sha,
              "clips": n, "cues": cues, "dropped": dict(dropped)}, ensure_ascii=False, indent=1), encoding="utf-8")
         part.rename(done)
-        # Two roots can hold a folder of the same name (20261019 - gillette): replace only this folder's gold.
+        # Two roots can hold a folder of the same name (20261019 - gillette): replace only this folder's gold,
+        # matched by root and folder name so a remounted drive letter still matches.
         for old in dest.iterdir():
             manifest = old / "manifest.json"
-            if old != done and manifest.is_file() and json.loads(manifest.read_text(encoding="utf-8"))["folder"] == str(folder):
+            owner = Path(json.loads(manifest.read_text(encoding="utf-8"))["folder"]) if manifest.is_file() else None
+            if old != done and owner and owner.parts[-2:] == folder.parts[-2:]:
                 shutil.rmtree(old)
         reasons = ", ".join(f"{k} {v}" for k, v in dropped.most_common())
         print(f"{folder.name}: {n} clips, {cues} cues ({sum(dropped.values())} dropped{': ' + reasons if reasons else ''})",

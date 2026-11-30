@@ -55,7 +55,7 @@ class _Source:
     offset: float  # media seconds = sequence seconds + offset
     name: str  # media file name, lower case
     plain: bool  # speed 1 and the source span equals the timeline span
-    saved_in_footage: bool  # its saved path runs through a "1. FOOTAGE" folder
+    saved_day: str  # lower-case folder name above the saved path's "1. FOOTAGE", or ""
 
 
 class _Mapped(NamedTuple):
@@ -152,8 +152,9 @@ def _sources(root: ET.Element, path: str | Path) -> dict[str, list[_Source]]:
                 plain = speed == 1 and clip["source_out"] is not None and abs(
                     (clip["source_out"] - clip["source_in"]) - (clip["end"] - clip["start"])) <= HALF_FRAME
                 saved = Path(clip["media_path"].replace("\\", "/"))
-                src = _Source(clip["start"], clip["end"], clip["source_in"] - clip["start"], saved.name.lower(), plain,
-                              FOOTAGE.lower() in (part.lower() for part in saved.parts))
+                parts = [part.lower() for part in saved.parts]
+                saved_day = parts[parts.index(FOOTAGE.lower()) - 1] if FOOTAGE.lower() in parts[1:] else ""
+                src = _Source(clip["start"], clip["end"], clip["source_in"] - clip["start"], saved.name.lower(), plain, saved_day)
                 prev = merged[-1] if merged else None
                 if (prev and prev.plain and src.plain and prev.name == src.name and abs(prev.offset - src.offset) <= HALF_FRAME
                         and src.start - prev.end <= HALF_FRAME):
@@ -165,9 +166,9 @@ def _sources(root: ET.Element, path: str | Path) -> dict[str, list[_Source]]:
     return out
 
 
-def _map(cue: Cue, sources: list[_Source], footage: dict[str, list[Path]]) -> tuple[Path, float] | str:
+def _map(cue: Cue, sources: list[_Source], footage: dict[str, list[Path]], day: str) -> tuple[Path, float] | str:
     """(media on disk, offset) for a cue, or why it has none."""
-    eligible = [s for s in sources if s.name in footage or s.saved_in_footage]
+    eligible = [s for s in sources if s.name in footage or s.saved_day == day.lower()]
     covering = [s for s in eligible if s.start <= cue.start + HALF_FRAME and s.end >= cue.end - HALF_FRAME]
     if not covering:
         return "straddles_cut" if any(s.start < cue.end and s.end > cue.start for s in eligible) else "no_footage_audio"
@@ -208,7 +209,7 @@ def gold_clips(path: str | Path, day: Path) -> tuple[list[GoldClip], Counter]:
     dropped: Counter = Counter()
     groups: list[list[_Mapped]] = []
     for guid, cue in sorted(captions, key=lambda gc: (gc[1].sequence, gc[0], gc[1].track, gc[1].start)):
-        hit = _map(cue, sources.get(guid, []), footage)
+        hit = _map(cue, sources.get(guid, []), footage, day.name)
         if isinstance(hit, str):
             dropped[hit] += 1
             continue
