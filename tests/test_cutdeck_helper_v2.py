@@ -410,13 +410,13 @@ def test_pp_saves_a_large_answer_and_prints_its_shape(tmp_path, monkeypatch, cap
     asyncio.run(_with_helper(Jobs(tmp_path), body))
 
 
-def test_pp_help_finds_the_command_for_a_task_without_a_helper(monkeypatch, capsys):
+def test_pp_help_describes_commands_without_a_helper(monkeypatch, capsys):
     import pp
     monkeypatch.setattr(pp, "PORT", _free_port())
-    assert pp.main(["help", "transition"]) == 0
+    assert pp.main(["help", "add_transition"]) == 0
     assert "add_transition clips:list[str]" in capsys.readouterr().out
-    assert pp.main(["help", "set_parm"]) == 0
-    assert "did you mean set_param" in capsys.readouterr().out
+    assert pp.main(["help", "set_parm"]) == 1
+    assert "did you mean set_param" in capsys.readouterr().err
     assert pp.main(["list_project"]) == 1
     assert "python -m cutdeck.helper" in capsys.readouterr().err
 

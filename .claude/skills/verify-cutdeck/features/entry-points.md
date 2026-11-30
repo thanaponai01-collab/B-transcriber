@@ -8,7 +8,7 @@ Every Premiere command has one way in, the helper, reached three ways: the MCP t
 
 - `cli` (`pp.py`) runs a tabled command from a terminal and prints JSON. Every command takes its
   arguments as key=value (JSON or text, typed by the helper's table) or one JSON object; the
-  helper refuses a key the command does not take. `help <words>` finds a command.
+  helper refuses a key the command does not take. `help` lists the commands, `help <command>` one.
 - `mcp` builds one MCP tool per tabled command with typed parameters.
 - `backend` is the Python call scripts use; `cdv.py call` is built on it.
 - `helper-run` commands run in the helper, not the panel. screenshot, list_menu and

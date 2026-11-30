@@ -54,6 +54,9 @@ bad-key task: 1.18x / 2.62x / 1.56x). MCP agent_s 0.77x, chars_in 1.02x, chars_o
 client_lines 0.74x, SCORE 0.82x. So the design is not arbitrary on this ruler: of three ways in, pp
 is best and a registered MCP server is worse than today's ad hoc Python.
 
+| 7 | `help` search cuts calls per need, clean A/B | fresh Sonnet agents, one goal each, arms = `git archive` exports of master and this branch outside the project (no cross-reading) | — | — | — | — | — | **no gain**: master 13 calls / 44.5 s / 226 K tokens, branch 13 / 40.9 s / 208 K over 3 goals; all 6 answers right. n=1 per cell, within noise |
+| 8 | same score, less code | removed `help` search and its control-map coupling (-15 lines); `help` lists all, `help <command>` gives one; scorer: a task in words is the same control-map grep in both designs | 1.22x | 2.15x | 9.33x | 1.33x | 2.39x | kept: simpler at measured-equal agent performance (search was +0.22 on this ruler, 0 in both agent experiments). Without the bad-key task 1.15x / 2.08x / 1.28x. MCP 0.81x |
+
 Rejected (round 5): waiting for the panel when none is connected. Of 177 logged "No CutDeck panel"
 refusals, the panel answered again within 10 s after only 7 (30 s: 27); they were outages, so a wait
 would only slow each failure.

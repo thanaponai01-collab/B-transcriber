@@ -107,28 +107,29 @@ TASKS = [
         "baseline": ASK + "print(ask({'type':'premiere','command':'read_timeline','args':{'track':['A1']}})['result'])\"",
         "pp": "python pp.py read_timeline track='[\"A1\"]'"}),
     # Finding the command for a task: baselines are the real lookups agents ran (transcripts,
-    # 2026-11-25..30), each its first try; agents often needed more than one.
+    # 2026-11-25..30), each its first try. pp has no search (rounds 4 and 7: no gain), so for a task
+    # in words it is the same grep of the control map (None); `help <command>` answers argument lookups.
     ("find: add a transition", "add_transition", {
         "baseline": "grep -n -i \"transition\" docs/PREMIERE_CONTROL_MAP.md | head -20",
-        "pp": "python pp.py help transition"}),
+        "pp": None}),
     ("find: ripple delete", "edit_clips", {
         "baseline": "grep -n -i \"ripple\" docs/PREMIERE_CONTROL_MAP.md | head -15",
-        "pp": "python pp.py help ripple delete"}),
+        "pp": None}),
     ("find: export", "export_sequence", {
         "baseline": r'grep -n -i "export\|render audio\|encode" docs/PREMIERE_CONTROL_MAP.md | head -30',
-        "pp": "python pp.py help export"}),
+        "pp": None}),
     ("find: in/out marks", "set_in_out", {
         "baseline": r"""grep -n -i '"set_in_out\|"set_in\|in_out\|"mark_' cutdeck/driver_commands.py | head""",
-        "pp": "python pp.py help in out"}),
+        "pp": None}),
     ("find: place media args", "at_ticks", {
         "baseline": "grep -n '\"place_media\"' -A14 cutdeck/driver_commands.py | head -18",
         "pp": "python pp.py help place_media"}),
     ("find: razor", "Add Edit", {
         "baseline": "grep -n -i \"razor\" docs/PREMIERE_CONTROL_MAP.md | head",
-        "pp": "python pp.py help razor"}),
+        "pp": None}),
     ("find: speed", "set_speed", {
         "baseline": "grep -n -i \"speed\" cutdeck/driver_commands.py | head -20",
-        "pp": "python pp.py help speed"}),
+        "pp": None}),
     ("learn set_param", "at_ticks", {
         "baseline": "grep -n -A 30 '\"set_param\": Command' cutdeck/driver_commands.py",
         "pp": "python pp.py help set_param"}),
@@ -276,7 +277,7 @@ def main() -> None:
             try:
                 rows = mcp_rows() if design == "mcp" else []
                 for name, expect, invocations in (TASKS if design != "mcp" else []):
-                    text = invocations[design]
+                    text = invocations[design] or invocations["baseline"]  # None: the same lookup as today
                     results = [run(text) for _ in range(args.runs)]
                     wall = statistics.median(w for w, _ in results)
                     out = results[-1][1]
