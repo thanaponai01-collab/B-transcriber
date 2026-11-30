@@ -56,7 +56,10 @@ USER_RULE_PATH = re.compile(r"^File > (Exit|Quit|Close|Open|Export|Save As|Save 
                             # kToggleDMSnapDecal, BE.Prefs.VolumeWaveformScaling, monitor.program.spatial.zoom.
                             r"|^View > (Show Rulers|Show Guides|Lock Guides|Snap in Program Monitor|Dynamic Audio Waveforms|Magnification >)"
                             r"|^Window > Workspaces >|^Window > Mode > (Export|Import)"
-                            r"|^Window > Projects >", re.I)  # makes another (the user's) project active
+                            r"|^Window > Projects >"  # makes another (the user's) project active
+                            r"|^Help >|^Premiere > (Preferences|Keyboard Shortcuts|About)|^Edit > Preferences >"
+                            # Adobe cloud and other apps: Team Projects, Audition, Photoshop
+                            r"|^Edit > Team Project >|^Edit > Edit in Adobe", re.I)
 FACT_ROW = re.compile(r"^\|([^|]+)\|([^|]+)\|(.*)\|\s*$")
 NAME = re.compile(r"\b(?:cmd|uif|clip)\.[a-z0-9][a-zA-Z0-9_.]*[a-zA-Z0-9]")
 NOTHING = re.compile(r"did nothing|no-op|nothing happened|silent no-op", re.I)
@@ -159,10 +162,38 @@ def fold_dynamic(commands: dict) -> dict:
     return out
 
 
+COMMENT = re.compile(r"#\{comment\}.*?(?= > |$)")  # translator notes the binary's string table keeps in a path
+
+
+def merge_menu_rows(commands: dict) -> tuple[dict, dict]:
+    """Strip translator notes from paths, then fold each `menu:<path>` row (a live menu item no command
+    name matched) into the command whose cleaned path it is. Returns the rows and {old name: new name}."""
+    out: dict = {}
+    for name, r in commands.items():
+        seen, menu_bar = set(), []
+        for e in sorted(r["menu_bar"], key=lambda e: "id" not in e):  # an entry with a live id first
+            e = {**e, "path": COMMENT.sub("", e["path"])}
+            if e["path"] not in seen:
+                seen.add(e["path"])
+                menu_bar.append(e)
+        out[name] = {**r, "menu_bar": menu_bar}
+    by_path = {e["path"]: name for name, r in out.items() if not name.startswith("menu:") for e in r["menu_bar"]}
+    aliases = {}
+    for name in [n for n in out if n.startswith("menu:")]:
+        target = by_path.get(name.removeprefix("menu:"))
+        if target:
+            r = out.pop(name)
+            have = {e["path"] for e in out[target]["menu_bar"]}
+            live = [e for e in r["menu_bar"] if e["path"] in have and "id" in e]
+            out[target]["menu_bar"] = live + [e for e in out[target]["menu_bar"] if not any(l["path"] == e["path"] for l in live)]                 + [e for e in r["menu_bar"] if e["path"] not in have]
+            aliases[name] = target
+    return out, aliases
+
+
 def build() -> dict:
     cat = json.loads(CATALOGUE.read_text(encoding="utf-8"))
     old = json.loads(LEDGER.read_text(encoding="utf-8"))["commands"] if LEDGER.exists() else {}
-    commands = fold_dynamic(cat["commands"])
+    commands, aliases = merge_menu_rows(fold_dynamic(cat["commands"]))
     path_to_command = {e["path"].lower(): name for name, r in commands.items() for e in r["menu_bar"]}
     display_paths = {e["path"]: name for name, r in commands.items() for e in r["menu_bar"]}
     ordered_paths = sorted((p for p in display_paths if " > " in p), key=len, reverse=True)
@@ -181,7 +212,7 @@ def build() -> dict:
     goldens = {}
     for f in sorted((REPO / "docs" / "research" / "premiere-goldens").glob("*.json")):
         g = json.loads(f.read_text(encoding="utf-8"))
-        goldens.setdefault(g["command"], []).append((f.name, g))
+        goldens.setdefault(aliases.get(g["command"], g["command"]), []).append((f.name, g))
     calls = frozen["internal"]
     mentions = frozen["notes"]
     rows = {}
