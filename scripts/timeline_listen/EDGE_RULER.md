@@ -118,3 +118,27 @@ the known In-pad effect (round 2) with the same sign.
   and on both halves In and Out hit shares.
 - Wrong if: fewer edges, or the HKS heldout interval contains 0 or flips sign. Then HKS cuts follow
   another rule than the 1RaceClub cuts, they stay out of the shared set, and that is the result.
+
+### Round 4 revised before any score (2026-12-01): what an adversary broke, and the new pass line
+
+An adversary pass over the prereg above (no HKS edge scored) proved seven faults. The plan changes so:
+
+- Ruler fixes, applied to every entry (the 7 existing days are rerun and reported before and after):
+  a piece edge where the neighbouring clip continues the same source at the same time (a razor cut
+  that removed nothing) is not an edge; a clip spanning the whole source file is not a piece; edges
+  are counted once per (source, side, time). The hit window is one frame at the source's own frame
+  rate (40 ms at 25 fps, 34 ms at 30 fps), and pieces are planned on that frame grid.
+- Words: the HKS sources are re-timed at the current pipeline version (1.0.3, CTC re-timing on) into
+  the store copy before scoring. The existing days stay as stored (1.0.2) and that is stated.
+- Halves: unchanged (heldout 1002, 1012, 1109, 1118). None of the ten HKS days is a clean heldout
+  in general: 1002, 1109 and 1118 were read for HKS principles, 1012 is an `hks_gold` tuning day, and
+  `levels.QUIET` was swept on 1109 and 1118. No edge rule or pad was ever read on any of them, so
+  they are heldout for edge placement only, with `QUIET` held fixed and not under test.
+- Pass line (a): at least 2,000 unique edges after the fixes, on at least 8 HKS days.
+- Pass line (b), on rows whose source starts with `hks-` and whose split is heldout only:
+  `compare 60/60/0 30/60/0` gives a positive change on every one of the 4 heldout days, and the pooled
+  change is at least +5 points. Under no effect, all four days positive has probability 1/16, so the
+  false-pass rate is under 6.25%; the day bootstrap is reported but does not decide (at 4 days it
+  excludes 0 about 20% of the time under the null).
+- Wrong if: (a) or (b) fails. A failed (b) with re-timed words means HKS edges follow another rule;
+  they then stay a separate set.
