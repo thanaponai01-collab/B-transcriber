@@ -42,7 +42,7 @@ What the outcome cannot see:
 | A/A: your final against every save after your last edit | 0.0 on 3 days with edits then stable saves | 1RaceClub 20261106, 1107, 1108 (measured 2026-11-29) |
 | Determinism on sequences nobody edited | 0.0 on 3 days | 1RaceClub 20261119, 1126, 1031. The compared sequence was CutDeck-generated, so this checks the scorer only |
 | Saves taken while you were still editing | 6.7 to 153 edits per minute | 1107, 1108, 1111, the saves before the last edit |
-| A/A on HKS days | pending | not run yet; the outcome needs only the saves, which are on F:\Me\Works on this machine |
+| A/A on HKS days (round 1 Q1) | pass: 0.0 on all 83 saves with the final's cut, 14 days | `tools/outcome_aa.py` 2026-11-30, `projects/hks/gates/prereg/round-01.q1-aa.json`. "Same cut" is `hks_gate_store.cut_hash`, not the outcome. 1003 not measured (no other save holds its final). 15 of 193 saves with another cut also read 0.0: label or enable changes, which the outcome does not see |
 | Build-to-build A/A (the same day built twice) | pending | no day has two builds from the same code |
 
 The A/A result means that the choice of "final save" adds no noise once you stop editing. The

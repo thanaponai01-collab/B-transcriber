@@ -21,6 +21,7 @@ The outcome needs only the saves: on this machine they are on F:\Me\Works, and `
 
 | Date | Tried | Result | Verdict | Evidence |
 |---|---|---|---|---|
+| 2026-11-30 | Round 1 Q1, HKS A/A (`tools/outcome_aa.py`) | 0.0 on all 83 saves whose `cut_hash` equals the final's, 14 days; Q2-Q5 wait on G: and the HKS transcripts | pass | `file:projects/hks/gates/prereg/round-01.q1-aa.json` |
 | 2026-11-30 | `tools/harvest.py --root F:\Me\Works`: snapshot every HKS save, score each listed build | 11 drafts on 4 days, 13.2-32.2 edits/min, equal to `ruler_audit outcomes`; rerun adds nothing | worked | `python tools/harvest.py --list` |
 | 2026-11-29 | Gate table from the backtest (14 finals, 10 drafts) | `same_frame_share` between-day SD 0.118, two-group MDE 0.125 at 14 days, draft-day mean 0.26 above finals, about 5 days per group (planning); `near_miss_covers` a rare-event detector (6852 days as a mean); `source_repeats` 0 on every final. A first version fed a median gap to a one-sample formula and said 62 days: wrong | measured | `python tools/ruler_audit.py table` |
 | 2026-11-29 | `visible_cuts_in_speech` as a gate | Circular (same `lv.QUIET` as the agent's cut finder) and does not separate (drafts 5-27, finals 4-27) | retired | `file:projects/hks/gates/registry.json` |
