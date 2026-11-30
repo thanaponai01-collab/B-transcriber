@@ -1,7 +1,7 @@
 ---
 name: measure-before-faster
 status: open
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Is each HKS gate a valid stand-in for the user's post-edit distance?
@@ -15,12 +15,14 @@ saves (the final against every save after the last edit), and 0.0 on 3 more wher
 outcome on every mutant), the per-draft outcome, and the A/A and MDE table. Round 1's pass lines
 are locked in `file:projects/hks/gates/prereg/round-01.json`. Full write-up: `file:docs/MEASUREMENT.md`.
 
-Every number that needs a draft and a final waits on G:, which was not mounted.
+The outcome needs only the saves: on this machine they are on F:\Me\Works, and `file:tools/harvest.py` snapshots them and fills the `outcome` table (11 drafts, 13.2 to 32.2 edits per minute). The gates still need G:: the projects link media there, and this machine's database holds no HKS transcript (searched 2026-11-30: no other transcriber.db or backtest.json here).
 
 ## Tried
 
 | Date | Tried | Result | Verdict | Evidence |
 |---|---|---|---|---|
+| 2026-11-30 | Round 1 Q1, HKS A/A (`tools/outcome_aa.py`) | 0.0 on all 83 saves whose `cut_hash` equals the final's, 14 days; Q2-Q5 wait on G: and the HKS transcripts | pass | `file:projects/hks/gates/evidence/round-01-q1-aa.json` |
+| 2026-11-30 | `tools/harvest.py --root F:\Me\Works`: snapshot every HKS save, score each listed build | 11 drafts on 4 days, 13.2-32.2 edits/min, equal to `ruler_audit outcomes`; rerun adds nothing | worked | `python tools/harvest.py --list` |
 | 2026-11-29 | Gate table from the backtest (14 finals, 10 drafts) | `same_frame_share` between-day SD 0.118, two-group MDE 0.125 at 14 days, draft-day mean 0.26 above finals, about 5 days per group (planning); `near_miss_covers` a rare-event detector (6852 days as a mean); `source_repeats` 0 on every final. A first version fed a median gap to a one-sample formula and said 62 days: wrong | measured | `python tools/ruler_audit.py table` |
 | 2026-11-29 | `visible_cuts_in_speech` as a gate | Circular (same `lv.QUIET` as the agent's cut finder) and does not separate (drafts 5-27, finals 4-27) | retired | `file:projects/hks/gates/registry.json` |
 | 2026-11-29 | Onset ruler in `transcribe/eval/timing.py` | Scored the snap against onsets from the same RMS rule; tune and heldout shared sources | removed, `_run` kept for the judge | `file:docs/MEASUREMENT.md` |
@@ -28,5 +30,5 @@ Every number that needs a draft and a final waits on G:, which was not mounted.
 
 ## Retry when
 
-- G: is mounted: run `ruler_audit challenge --root G:\Me\Works` and `outcomes`, then `table --outcomes`.
+- On the machine with G: and the HKS transcripts: `ruler_audit challenge --root G:\Me\Works`, the backtest, then `table --outcomes`. Never run challenge here on F:: missing sources are skipped and every gate reads as killing nothing.
 - 6 source days have a draft and a final (round 1's minimum for the prediction question).

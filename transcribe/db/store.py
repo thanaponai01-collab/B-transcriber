@@ -771,3 +771,33 @@ def get_last_passing_eval(
 def list_eval_runs(conn: sqlite3.Connection) -> list[EvalRunRow]:
     rows = conn.execute("SELECT * FROM eval_run ORDER BY ran_at DESC").fetchall()
     return [_eval_row(row) for row in rows]
+
+
+_OUTCOME_KEY = ("build_sha256", "build_sequence", "final_sha256", "final_sequence", "scorer_sha256")
+_OUTCOME_COLUMNS = ("project", "day", *_OUTCOME_KEY, "per_min", "edits", "body_min", "dialogue_edges",
+                    "cover_edges", "moves", "build_pieces", "final_pieces")
+
+
+def has_outcome(conn: sqlite3.Connection, **key: str) -> bool:
+    where = " AND ".join(f"{k} = ?" for k in _OUTCOME_KEY)
+    return conn.execute(f"SELECT 1 FROM outcome WHERE {where}",
+                        tuple(key[k] for k in _OUTCOME_KEY)).fetchone() is not None
+
+
+def add_outcome(conn: sqlite3.Connection, **row) -> bool:
+    """Insert one scored pair; False when that pair was already scored by the same code."""
+    with conn:
+        cur = conn.execute(
+            f"INSERT OR IGNORE INTO outcome ({', '.join(_OUTCOME_COLUMNS)}) "
+            f"VALUES ({', '.join('?' * len(_OUTCOME_COLUMNS))})",
+            tuple(row[c] for c in _OUTCOME_COLUMNS),
+        )
+    return cur.rowcount == 1
+
+
+def list_outcomes(conn: sqlite3.Connection, project: Optional[str] = None) -> list[dict]:
+    rows = conn.execute(
+        "SELECT * FROM outcome WHERE ? IS NULL OR project = ? ORDER BY project, day, build_sequence, id",
+        (project, project),
+    ).fetchall()
+    return [dict(r) for r in rows]
