@@ -37,6 +37,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest import mock
 
+from tools.premiere.snapshot import menu_change
+
 REPO = Path(__file__).resolve().parents[2]
 TICKS = 254016000000  # per second
 LABELS = {"RED": 0, "PINK": 1, "Purple": 2, "DEEP PURPLE": 3, "Blue": 4, "LIGHT BLUE": 5, "CYAN": 6, "Teal": 7, "Green": 8,
@@ -310,10 +312,12 @@ class FakePremiere:
             self.subsequences += 1
         elif path.startswith("Graphics and Titles > "):
             self._graphics(path.removeprefix("Graphics and Titles > "))
-        elif path.startswith("View > Playback Resolution > "):  # writes Playback and Scrubbing (round 26)
-            self.view["playback_resolution"] = self.view["scrubbing_resolution"] = RESOLUTION[path.rpartition(" > ")[2]]
-        elif path.startswith("View > Paused Resolution > "):  # 1/8 and 1/16 saved as 4 on the fixture's media (round 26)
+        elif path.startswith("View > Playback Resolution > "):  # writes Playback and Scrubbing; 1/8 and 1/16 give 1/4 (round 26-27)
+            self.view["playback_resolution"] = self.view["scrubbing_resolution"] = min(RESOLUTION[path.rpartition(" > ")[2]], 4)
+        elif path.startswith("View > Paused Resolution > "):  # 1/8 and 1/16 saved and checked as 1/4 on the fixture's media (round 26-27)
             self.view["paused_resolution"] = min(RESOLUTION[path.rpartition(" > ")[2]], 4)
+        elif path.startswith("View > Display Mode > "):  # not saved; only the check mark shows it (round 26)
+            self.view["display_mode"] = path.rpartition(" > ")[2]
         elif path == "Edit > Select All":
             if self.focus == "uif.window.Program Monitors":  # every layer of the graphic under the playhead (round 25)
                 self.layers = set(range(len(self._graphic()["fx"])))
@@ -474,11 +478,23 @@ def _markers(before: dict, after: dict) -> set[tuple]:
     """The sequence's own fields save_diff compares: markers and the View resolutions."""
     fields = (["markers"] if before.get("markers") != after.get("markers") else []) + [
         k for k in VIEW_DEFAULTS if before.get("view", {}).get(k) != after.get("view", {}).get(k)]
-    return {("sequence", None, None, None, tuple(sorted(fields)))} if fields else set()
+    out = {("sequence", None, None, None, tuple(sorted(fields)))} if fields else set()
+    return out | {("menu", None, None, None, (m,)) for m in menu_change(_checks(before), _checks(after))}
+
+
+def _checks(state: dict) -> list[str]:
+    """The View items the fake shows checked (snapshot.checked on the live menu)."""
+    names = {v: k for k, v in RESOLUTION.items()}
+    view = state.get("view") or VIEW_DEFAULTS
+    mode = view.get("display_mode", "Composite Video")
+    return sorted([f"View > Playback Resolution > {names[view['playback_resolution']]}",
+                   f"View > Paused Resolution > {names[view['paused_resolution']]}"]
+                  + ([] if mode == "Comparison View" else [f"View > Display Mode > {mode}"]))  # its item never shows checked (round 27)
 
 
 def golden_effect(golden: dict) -> set[tuple]:
-    return {(e["kind"], e["track"], e["start"], e["end"], tuple(sorted(e["fields"]))) for e in golden["effect"]}
+    return ({(e["kind"], e["track"], e["start"], e["end"], tuple(sorted(e["fields"]))) for e in golden["effect"]}
+            | {("menu", None, None, None, (m,)) for m in golden.get("menu_effect", [])})
 
 
 FAKED = {"open_sequence", "select_clips", "set_playhead", "menu_command", "key_command"}
