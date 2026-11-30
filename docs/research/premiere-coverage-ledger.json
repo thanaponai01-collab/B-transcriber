@@ -11698,6 +11698,7 @@
    "facts": [
     "MENTION: `Sequence.createSetInPointAction` / `createSetOutPointAction` + `Sequence.createSubsequenc",
     "MENTION: ExtendScript Source Text on a Premiere Graphic (`cep/textprobe`, removed 2026-11-21, in gi",
+    "WORKS: `compile_sequence` item `level` (clip Volume Level patched on the copied audio clip) + one",
     "MENTION: Reset of a text layer's Anchor Point (`createSetValueAction` on Text [8], value [0,0])",
     "MENTION: `set_transform_field position-y` on a text Graphic (Motion Position 0.102, scale 200)",
     "MENTION: Edit > Select All + Upgrade Caption to Graphic to clear captions",
