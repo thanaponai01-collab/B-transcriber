@@ -15,7 +15,7 @@ of the template, and editing types into the Program Monitor as a person does.
 
 ## How to get to it (user POV)
 
-- MCP tools `premiere_place_text` and `premiere_edit_text`.
+- Commands `premiere_place_text` and `premiere_edit_text`.
 - `premiere_read_timeline` `effects: "params"` shows After Effects template texts as `{text, font, size}`.
 
 ## Driving it with cdv.py

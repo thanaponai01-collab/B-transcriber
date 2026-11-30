@@ -1,13 +1,13 @@
-"""The one table of Premiere commands. Every way in (MCP tools, `pp.py`,
-`Backend().premiere` in a script) runs a command from here through the helper.
+"""The one table of Premiere commands. Every way in (`pp.py`, `Backend().premiere` in a
+script, `cdv.py call`) runs a command from here through the helper.
 
 The rule every panel command keeps: it runs as one Premiere transaction, or on a copy of the
 sequence, and returns what it changed. Nothing here edits the user's original in steps.
 
-A new command is one entry here: its timeout, argument check, MCP hint, MCP description and
+A new command is one entry here: its timeout, argument check, hint, description and
 parameters. A panel command also needs its handler in `uxp/cutdeck/features/driver.js` (the panel
 registers its handler names); a helper command has `run` instead. The helper's dispatch,
-the MCP tools, `pp.py` and `ai_backend.capabilities` all read this table;
+its `commands` answer and `pp.py` read this table;
 `tests/test_cutdeck_driver_commands.py` fails if the panel drifts from it. A command family that
 has moved out (cutdeck/commands/<family>.py, shared code in cutdeck/commands/core.py) keeps its
 code and entries there; this table still names every command, in order.
@@ -105,8 +105,8 @@ MAX_BUILD_ITEMS = 5000
 
 def _build_arguments(args: dict, jobs) -> dict:
     """Validate `build_sequence`: the open project, a base sequence to copy, a new name, the items
-    to place, and `save` (opt-in: save the project after the build). The MCP tool sends the
-    optional fields inside `options`."""
+    to place, and `save` (opt-in: save the project after the build). Optional fields may also
+    come inside `options`."""
     args = {**{k: v for k, v in args.items() if k != "options"}, **(args.get("options") or {})}
     project, base, name, items = args.get("project"), args.get("base"), args.get("name"), args.get("items")
     if not isinstance(project, str) or not project.lower().endswith(".prproj") or not Path(project).is_absolute():
@@ -1453,7 +1453,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         lines, cuts_in_sound and untranscribed alike. `query` finds
         a phrase (matches, also across a cut; spaces and punctuation ignored; numbers as the engine
         wrote them, e.g. "20" not "ยี่สิบ"). `missing` lists source files never transcribed: run
-        transcribe on each, poll get_job, then call this again. Works the same on a copy or re-cut
+        `Backend().transcribe` on each, poll its status, then call this again. Works the same on a copy or re-cut
         of the timeline. Page with offset/limit; full_path holds every line and word. `warnings`, when present, are the transcript's (the file also has a transcript in the other
         language, with the transcribe call that switches; a later audio stream): read them first.
         Needs the CutDeck panel open.

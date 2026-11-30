@@ -195,7 +195,8 @@ transcribed whole first when the cut uses at least half of it; otherwise it fall
 path. See docs/rough-cut.md.
 
 ### Agents are told
-The MCP server's instructions now say: to know what a sequence says and where, call
+The MCP server's instructions said (until the server was removed, 2026-12-01): to know what a
+sequence says and where, call
 `premiere_timeline_transcript`, not `transcribe` on a render; remove words with
 `premiere_cut_words`.
 

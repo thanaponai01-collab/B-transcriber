@@ -1,4 +1,4 @@
-"""MCP tools are a client of the :7891 helper: one job owner, one job_id space (issue #42)."""
+"""Backend is a client of the :7891 helper: one job owner, one job_id space (issue #42)."""
 import asyncio
 from pathlib import Path
 import sys
@@ -131,20 +131,11 @@ def test_unknown_or_malformed_job_id(tmp_path, monkeypatch):
     asyncio.run(_with_helper(jobs, body))
 
 
-def test_published_capabilities_vocabulary_is_unchanged():
-    # Public MCP contract (issue #42 "Door"): these five names may not change silently.
-    assert Backend(1).capabilities()["job_states"] == [
-        "queued", "running", "succeeded", "failed", "interrupted"]
-
-
-def test_state_mapping_covers_every_helper_state():
-    for helper_state in ("prepared", "running", "ready", "no_cuts", "failed", "interrupted"):
-        assert xml_bridge_state(helper_state) in Backend(1).capabilities()["job_states"]
-
-
-def xml_bridge_state(state):
+def test_job_state_vocabulary_is_unchanged_and_covers_every_helper_state():
+    # Issue #42 "Door": scripts read these five names from status/result; they may not change silently.
     from cutdeck.ai_backend import MCP_STATE
-    return MCP_STATE[state]
+    assert set(MCP_STATE) == {"prepared", "running", "ready", "no_cuts", "failed", "interrupted"}
+    assert set(MCP_STATE.values()) == {"queued", "running", "succeeded", "failed", "interrupted"}
 
 
 # --- correctness gate additions -------------------------------------------------
@@ -321,10 +312,6 @@ def test_premiere_rough_cut_rejects_a_bad_preset_before_claiming_a_job(tmp_path,
         assert jobs.jobs == {}
 
     asyncio.run(_with_helper(jobs, body))
-
-
-def test_capabilities_lists_the_live_rough_cut_tool():
-    assert "premiere_rough_cut" in Backend(1).capabilities()["tools"]
 
 
 async def _start_live(backend):

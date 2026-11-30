@@ -12,7 +12,7 @@ with `inspect_selection` and write Motion with `set_param` (effects.md).
 ## How to get to it (user POV)
 
 - The CutDeck panel's Transform page.
-- MCP tools `premiere_select_clips` then `premiere_inspect_selection`.
+- Commands `premiere_select_clips` then `premiere_inspect_selection`.
 
 ## Driving it with cdv.py
 

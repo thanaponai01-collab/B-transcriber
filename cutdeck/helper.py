@@ -1,12 +1,12 @@
 """Local job service for CutDeck's processing tools: the one job owner, and the hub between
 its clients and Premiere (docs/archive/arch-design-helper-v2.md).
 
-The UXP panel and the MCP server (`cutdeck.ai_backend`) are both clients of this
+The UXP panel and scripts (`pp.py`, `cutdeck.ai_backend`) are all clients of this
 socket, so there is one job_id space. GPU jobs (rough cut, transcribe) run one at a time;
 Sync matching runs in its own CPU lane beside them.
 Jobs survive panel disconnection and a helper restart (each job's job.json in output/premiere).
 The client cannot choose commands. Panel jobs receive a unique job folder; the
-MCP `submit_*` verbs take local input files but only ever write inside the job folder.
+The `submit_*` verbs take local input files but only ever write inside the job folder.
 
 Protocol: a request may carry an `id`, echoed on its reply; requests on one connection are
 answered as they finish, not in order. `watch` pushes {"event": "job"} updates for one job.
@@ -55,7 +55,7 @@ PARENT = contextvars.ContextVar("parent", default=None)
 POLL_LINES = contextvars.ContextVar("poll_lines", default=None)
 
 ROOT = Path(__file__).resolve().parent.parent
-MAX_MESSAGE = 1 << 24  # 16 MiB: the MCP client's limit too; a JSON sequence read can pass 64 KB
+MAX_MESSAGE = 1 << 24  # 16 MiB: Backend's limit too; a JSON sequence read can pass 64 KB
 TERMINAL_STATES = frozenset({"ready", "no_cuts", "failed", "interrupted"})
 RESTARTING = "CutDeck helper is restarting; try again in a moment"
 # Helper commands that never reach the panel, named in the no-panel refusal so an agent knows what it

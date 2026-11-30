@@ -25,7 +25,7 @@ B-transcriber/
 ├── models/whisper-th-medium-ct2/   # CT2-converted Engine A checkpoint (local, untracked)
 ├── tests/                     # 184 tests, MockEngine-based (no GPU needed)
 ├── tools/                     # make_gold.py, HKS registry tools, Adobe API checks
-├── scripts/                   # export_job.py, start_cutdeck_mcp.py, timeline_listen/
+├── scripts/                   # export_job.py, timeline_listen/
 ├── cutdeck/                   # Part B: rough-cut planning + FCP7 XML export
 └── transcribe/                # the package
     ├── service.py             # unified transcription entry point (shared DB, sha256 cache)

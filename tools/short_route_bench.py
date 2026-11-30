@@ -1,7 +1,7 @@
 """The fixed replay for the CutDeck speed loop (docs/rsi-cutdeck-speed-prompt.md), on a scratch project.
 Routes A and D (deriving a Short) were retired with the research tools (#211); the replay stayed.
 
-Every Premiere call goes through the helper exactly as an agent's MCP tool does (helper_protocol.ask),
+Every Premiere call goes through the helper exactly as an agent's `pp.py` call does (helper_protocol.ask),
 and each run records Premiere's process counters (private bytes, working set, handles, GDI, USER).
 
   replay  the fixed replay for the speed loop (docs/rsi-cutdeck-speed-prompt.md): read, ranged
