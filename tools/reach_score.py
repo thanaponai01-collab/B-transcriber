@@ -1,0 +1,221 @@
+"""Score a way of reaching Premiere commands by what an agent pays, on a fixed task set.
+
+    python tools/reach_score.py [--designs baseline,pp] [--runs 5] [--out score.json]
+
+Starts the real helper on a spare port (CUTDECK_PORT) with a fake CutDeck panel that answers
+every panel command at once with a canned answer, so only the client's cost is timed. Each task
+is written once per design, as an agent would type it in one Bash call. Per task it measures:
+
+  chars_in   characters the agent writes (its generation time)
+  wall_s     wall time of the call, median of --runs
+  chars_out  characters the call puts back into the agent's context
+  ok         the output has the task's answer (or, for a mistake task, names the fix)
+
+agent_s = 2.29 + 0.00589 * chars_in + wall_s per call: the model's gap before a tool call,
+fitted on 523 real Premiere calls (tools/reach_cost.py, Theil-Sen, 2026-12-01). The score of a
+design is the geometric mean, over agent_s, chars_in, chars_out and client lines, of
+baseline / design. A task a design fails counts double its agent_s (a retry turn).
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import math
+import os
+import statistics
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PORT = 7896
+THINK_S, THINK_PER_CHAR = 2.29, 0.00589
+TICKS = 254016000000
+SEQ = "1 YOUTUBE D1"
+
+
+def _clips(track: str, n: int) -> list[dict]:
+    return [{"id": f"{track}@{i * 5 * TICKS}", "name": f"C{i:04d}.MP4", "start_ticks": str(i * 5 * TICKS),
+             "end_ticks": str((i * 5 + 4) * TICKS), "in_ticks": str(i * TICKS), "out_ticks": str((i + 4) * TICKS),
+             "disabled": False, "media_path": f"G:\\Me\\Works\\20261126 - โหนกระแส\\1. FOOTAGE\\C{i:04d}.MP4"}
+            for i in range(n)]
+
+
+TIMELINE = {"sequence_id": "4e8f8b03-1", "name": SEQ, "end_ticks": str(300 * 5 * TICKS),
+            "tracks": [{"id": t, "name": t, "kind": "video" if t[0] == "V" else "audio", "clips": _clips(t, 60)}
+                       for t in ("V1", "V2", "V3", "A1", "A2", "A3", "A4")]}
+ANSWERS = {
+    "list_project": {"project": "G:\\Me\\Works\\20261126.prproj",
+                     "sequences": [{"name": n, "id": f"id{i}"} for i, n in enumerate([SEQ, "2 FB D1", "Backup"] +
+                                                                                       [f"piece {i}" for i in range(27)])]},
+    "read_timeline": TIMELINE,
+    "open_sequence": {"opened": SEQ},
+    "save_project": {"saved": "G:\\Me\\Works\\20261126.prproj"},
+    "set_playhead": {"ticks": "254016000000"},
+    "export_frame": {"path": "C:\\Users\\x\\CutDeck\\Frames\\f1.jpg", "ticks": "254016000000"},
+    "select_clips": {"selected": 60},
+    "set_param": {"set": True},
+}
+
+# (name, expected text in the output, {design: invocation}). Baseline is the commonest real idiom
+# (helper_protocol.ask in a python -c / heredoc, 307 of 523 calls), as agents wrote it.
+ASK = "PYTHONIOENCODING=utf-8 python -c \"\nfrom cutdeck.helper_protocol import ask\n"
+HEREDOC = "PYTHONIOENCODING=utf-8 python - <<'EOF'\nfrom cutdeck.helper_protocol import ask\n"
+TASKS = [
+    ("sequence names", "2 FB D1", {
+        "baseline": ASK + "r=ask({'type':'premiere','command':'list_project','args':{}})['result']\n"
+                          "print([s['name'] for s in r['sequences']])\"",
+        "pp": "python pp.py list_project -q \"[s['name'] for s in r['sequences']]\""}),
+    ("A1 clip starts", "A1@0", {
+        "baseline": ASK + f"r=ask({{'type':'premiere','command':'read_timeline','args':{{'sequence':'{SEQ}','tracks':['A1']}}}})['result']\n"
+                          "print([(c['id'],c['start_ticks']) for t in r['tracks'] for c in t['clips']])\"",
+        "pp": f"python pp.py read_timeline sequence='{SEQ}' tracks='[\"A1\"]' "
+              "-q \"[(c['id'],c['start_ticks']) for t in r['tracks'] for c in t['clips']]\""}),
+    ("save", "saved", {
+        "baseline": ASK + "print(ask({'type':'premiere','command':'save_project','args':{}})['result'])\"",
+        "pp": "python pp.py save_project"}),
+    ("playhead", "254016000000", {
+        "baseline": ASK + "print(ask({'type':'premiere','command':'set_playhead','args':{'ticks':'254016000000'}})['result'])\"",
+        "pp": "python pp.py set_playhead ticks=254016000000"}),
+    ("export frame", "f1.jpg", {
+        "baseline": ASK + "r=ask({'type':'premiere','command':'export_frame','args':{'ticks':'254016000000'}})['result']\n"
+                          "print(r['path'])\"",
+        "pp": "python pp.py export_frame ticks=254016000000 -q \"r['path']\""}),
+    ("select V2", "60", {
+        "baseline": HEREDOC + f"p=lambda c,a={{}}:ask({{'type':'premiere','command':c,'args':a}})['result']\n"
+                              f"t=p('read_timeline',{{'sequence':'{SEQ}','tracks':['V2']}})\n"
+                              "ids=[c['id'] for x in t['tracks'] for c in x['clips']]\n"
+                              f"print(p('select_clips',{{'sequence':'{SEQ}','clips':ids}}))\nEOF",
+        "pp": "python - <<'EOF'\nfrom pp import pp\n"
+              f"t=pp.read_timeline(sequence='{SEQ}',tracks=['V2'])\n"
+              f"print(pp.select_clips(sequence='{SEQ}',clips=[c['id'] for x in t['tracks'] for c in x['clips']]))\nEOF"}),
+    ("set param", "true", {
+        "baseline": ASK + "print(ask({'type':'premiere','command':'set_param','args':{'clip':'V2@0','component':1,'param':1,'value':120}})['result'])\"",
+        "pp": "python pp.py set_param clip=V2@0 component=1 param=1 value=120"}),
+    ("open then end", "381024000000000", {
+        "baseline": HEREDOC + f"ask({{'type':'premiere','command':'open_sequence','args':{{'sequence':'{SEQ}'}}}})\n"
+                              "print(ask({'type':'premiere','command':'read_timeline','args':{}})['result']['end_ticks'])\nEOF",
+        "pp": f"python pp.py open_sequence sequence='{SEQ}' && python pp.py read_timeline -q \"r['end_ticks']\""}),
+    ("typo names the fix", "read_timeline", {
+        "baseline": ASK + "print(ask({'type':'premiere','command':'read_timline','args':{}})['result'])\"",
+        "pp": "python pp.py read_timline"}),
+    ("bad arg names the fix", "tracks", {
+        "baseline": ASK + "print(ask({'type':'premiere','command':'read_timeline','args':{'track':['A1']}})['result'])\"",
+        "pp": "python pp.py read_timeline track='[\"A1\"]'"}),
+    ("learn set_param", "at_ticks", {
+        "baseline": "grep -n -A 30 '\"set_param\": Command' cutdeck/driver_commands.py",
+        "pp": "python pp.py help set_param"}),
+]
+CLIENT_FILES = {"baseline": ["cutdeck/helper_protocol.py", "cutdeck/premiere_cli.py", "cutdeck/ai_backend.py"],
+                "pp": ["cutdeck/helper_protocol.py", "pp.py"]}  # + the helper's _on_commands
+
+
+async def _fake_panel(stop: threading.Event) -> None:
+    from websockets.asyncio.client import connect
+    from cutdeck.driver_commands import PANEL_COMMANDS
+    from cutdeck.helper_protocol import VERSION
+    while not stop.is_set():
+        try:
+            async with connect(f"ws://127.0.0.1:{PORT}", max_size=1 << 24) as ws:
+                await ws.send(json.dumps({"type": "hello", "version": VERSION}))
+                await ws.recv()
+                await ws.send(json.dumps({"type": "register_driver", "commands": list(PANEL_COMMANDS)}))
+                async for raw in ws:
+                    msg = json.loads(raw)
+                    if "call" in msg:
+                        answer = ANSWERS.get(msg["command"])
+                        reply = {"type": "driver_reply", "call": msg["call"], "ok": answer is not None,
+                                 "result": answer, "message": f"fake panel has no answer for {msg['command']}"}
+                        await ws.send(json.dumps(reply, ensure_ascii=False))
+        except OSError:
+            await asyncio.sleep(0.2)
+
+
+def start_helper(jobs: Path):
+    env = {**os.environ, "CUTDECK_PORT": str(PORT), "PYTHONIOENCODING": "utf-8"}
+    helper = subprocess.Popen([sys.executable, "-m", "cutdeck.helper", "--port", str(PORT), "--jobs-dir", str(jobs)],
+                              cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    stop = threading.Event()
+    threading.Thread(target=lambda: asyncio.run(_fake_panel(stop)), daemon=True).start()
+    from cutdeck.helper_protocol import exchange
+    for _ in range(100):
+        try:
+            if exchange([{"type": "premiere_status"}], PORT)["connected"]:
+                return helper, stop
+        except Exception:
+            pass
+        time.sleep(0.2)
+    helper.kill()
+    raise SystemExit("helper or fake panel did not come up")
+
+
+def run(invocation: str) -> tuple[float, str]:
+    env = {**os.environ, "CUTDECK_PORT": str(PORT)}
+    env.pop("PYTHONIOENCODING", None)  # an agent's shell has none unless the call sets it
+    started = time.perf_counter()
+    done = subprocess.run(["bash", "-c", invocation], cwd=ROOT, env=env, capture_output=True)
+    wall = time.perf_counter() - started
+    return wall, (done.stdout + done.stderr).decode("utf-8", errors="replace")
+
+
+def lines(files: list[str]) -> int:
+    return sum(len((ROOT / f).read_text(encoding="utf-8").splitlines()) for f in files if (ROOT / f).exists())
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--designs", default="baseline,pp")
+    parser.add_argument("--runs", type=int, default=5)
+    parser.add_argument("--out")
+    args = parser.parse_args()
+    designs = args.designs.split(",")
+    sys.path.insert(0, str(ROOT))
+    os.environ["CUTDECK_PORT"] = str(PORT)
+    with tempfile.TemporaryDirectory() as jobs:
+        helper, stop = start_helper(Path(jobs))
+        try:
+            report = {}
+            for design in designs:
+                rows = []
+                for name, expect, invocations in TASKS:
+                    text = invocations[design]
+                    results = [run(text) for _ in range(args.runs)]
+                    wall = statistics.median(w for w, _ in results)
+                    out = results[-1][1]
+                    ok = expect.lower() in out.lower() and (len(out) < 5000 or not name.endswith("fix"))
+                    calls = 1
+                    agent = calls * THINK_S + THINK_PER_CHAR * len(text) + wall
+                    rows.append({"task": name, "chars_in": len(text), "wall_s": round(wall, 3),
+                                 "chars_out": len(out), "ok": ok, "agent_s": round(agent * (1 if ok else 2), 2),
+                                 "out": out[:160]})
+                report[design] = {"tasks": rows, "agent_s": sum(r["agent_s"] for r in rows),
+                                  "chars_in": sum(r["chars_in"] for r in rows),
+                                  "chars_out": sum(r["chars_out"] for r in rows),
+                                  "wall_s": sum(r["wall_s"] for r in rows),
+                                  "ok": sum(r["ok"] for r in rows), "client_lines": lines(CLIENT_FILES[design])}
+        finally:
+            stop.set()
+            helper.kill()
+    base = report.get("baseline")
+    for design, r in report.items():
+        print(f"\n== {design}: ok {r['ok']}/{len(TASKS)}  agent_s {r['agent_s']:.1f}  chars_in {r['chars_in']}  "
+              f"chars_out {r['chars_out']}  wall_s {r['wall_s']:.2f}  client_lines {r['client_lines']}")
+        for t in r["tasks"]:
+            print(f"  {t['task']:24s} in {t['chars_in']:5d} out {t['chars_out']:6d} wall {t['wall_s']:.3f} "
+                  f"ok {t['ok']!s:5s} agent {t['agent_s']:.2f}")
+        if base and design != "baseline":
+            ratios = {k: base[k] / r[k] for k in ("agent_s", "chars_in", "chars_out", "wall_s", "client_lines")}
+            score = math.exp(statistics.mean(math.log(ratios[k]) for k in ("agent_s", "chars_in", "chars_out",
+                                                                            "client_lines")))
+            r["ratios"], r["score"] = ratios, score
+            print("  ratios " + ", ".join(f"{k} {v:.2f}x" for k, v in ratios.items()) + f"  SCORE {score:.2f}x")
+    if args.out:
+        Path(args.out).write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

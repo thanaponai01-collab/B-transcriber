@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
+import difflib
+import inspect
 from datetime import datetime
 import json
 import os
@@ -60,6 +62,12 @@ PANEL_FREE = ("menu_command with focus null", "list_menu", "list_key_commands", 
 
 
 _PROGRESS_LINE = re.compile(r"PROGRESS:(\d{1,3}):(.+)")
+
+
+def unknown_command(command) -> str:
+    near = difflib.get_close_matches(str(command), COMMANDS, n=3)
+    return (f"Unknown Premiere command {command!r}; did you mean {', '.join(near)}?" if near
+            else f"Unknown Premiere command {command!r}; one of: {', '.join(COMMANDS)}")
 
 
 def parse_progress(line: str) -> dict | None:
@@ -229,6 +237,7 @@ class Jobs:
         "restart": "_on_restart",
         "register_driver": "_on_register_driver",
         "premiere_status": "_on_premiere_status",
+        "commands": "_on_commands",
         "premiere": "_on_premiere",
         "watch": "_on_watch",
         "prepare": "_on_prepare",
@@ -295,6 +304,19 @@ class Jobs:
 
     async def _on_premiere_status(self, req: dict, client: Client | None) -> dict:
         return {"connected": self.driver is not None, "commands": list(self.driver_commands)}
+
+    async def _on_commands(self, req: dict, client: Client | None) -> dict:
+        """The command table as data, all of it or the `names` asked for, for clients that type
+        and describe arguments (pp.py)."""
+        def kind(t):
+            return t.__name__ if isinstance(t, type) else str(t)
+        names = req.get("names") or list(COMMANDS)
+        for name in names:
+            if name not in COMMANDS:
+                raise ValueError(unknown_command(name))
+        return {"commands": {name: {"params": [[p[0], kind(p[1]), *p[2:]] for p in COMMANDS[name].params],
+                                    "doc": inspect.cleandoc(COMMANDS[name].doc), "hint": COMMANDS[name].hint}
+                             for name in names}}
 
     async def _on_premiere(self, req: dict, client: Client | None) -> dict:
         caller = req.get("caller")
@@ -493,7 +515,10 @@ class Jobs:
                            "parent": PARENT.get(), "hint": spec.hint if spec else None, "args": args})
         try:
             if spec is None or not isinstance(args, dict):
-                raise ValueError(f"Unknown Premiere command; one of: {', '.join(COMMANDS)}")
+                raise ValueError(unknown_command(command))
+            known = {p[0] for p in spec.params}
+            if "options" not in known and (extra := sorted(set(args) - known)):  # options: its keys ride on top
+                raise ValueError(f"{command} takes no {', '.join(extra)}; it takes: {', '.join(known) or 'nothing'}")
             if spec.run is None:
                 result = await self._call_driver(command, args)
                 if command == "export_frame" and isinstance(result, dict) and isinstance(result.get("path"), str):
