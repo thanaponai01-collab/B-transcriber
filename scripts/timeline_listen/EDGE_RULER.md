@@ -185,3 +185,18 @@ word (34% of Outs planned 40-120 ms late).
 - Wrong if: any heldout day gets worse, or the pooled gain is under +3 points.
 - Ship path if it passes: HKS builds pass `pad_in_ms` and `pad_ms` to `plan_pieces` and `keep_words`,
   arguments proved live on 2026-11-29. The 1RaceClub default stays 30:60.
+
+### Result (2026-12-01): fail, no change
+
+Tune grid (HKS, within one frame, all edges): 30:60 49.4% (production); best 60:0 53.6% (+4.2), then
+60:20 53.3%, 60:40 52.6%, 30:0 51.8%, 90:0 51.8%; In 120 is worst at every Out (43-45%).
+Heldout, scored once, 30:60 → 60:0: 55.9% → 57.0%, +1.1 pts [-0.2, +2.9], 60 better and 49 worse.
+Per day: 1002 0.0, 1012 -0.6, 1109 +0.8, 1118 +3.7. Fails both lines (one day worse, pooled under +3).
+In edges 65.5% → 67.7%; Out edges 46.5% → 46.5%, so the tune gain from Out 0 did not replicate.
+Planned Outs inside a word 12.0% → 11.2% (guard held).
+
+What it says: on HKS a longer In pad (60) helps by about 2 points on In edges in both halves, too
+little to clear a 4-day heldout. The Out pad is not the Out problem: on heldout no Out pad moves
+the hit share, and the misses are the user running on past the planned word or cutting inside the next
+one. Retry when: a fresh HKS day with a hand-cut final exists (each adds a heldout day), or the Out
+rule changes shape (it would need to read the next word or the picture, not a pad).
