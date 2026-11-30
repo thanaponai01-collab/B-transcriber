@@ -33,8 +33,11 @@ Done. Don't redo these.
 
 - Rows in closed Effect Controls groups (round 12, PR #237): the command opens the group.
 
+- `set_param` on checkboxes and dropdown indexes (round 13, PR #238).
+
 Open, in order.
-1. Effects whose values `set_param` cannot reach (inventory in `premiere-values-effects.json`).
+1. Colour params (e.g. Tint Map Black To): `read_timeline` reads `None`, and `set_param` cannot write
+   one. This needs a panel change: UXP Developer Tool must load this checkout, then reload the panel.
 2. `premiere_dialog`, and the helper-side fake for the menu, key and UI routes. Until that fake
    exists, the offline tier covers UXP routes only.
 3. The user's choice, still open: whether to install the Control Surface plugin.

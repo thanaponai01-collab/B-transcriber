@@ -1,0 +1,149 @@
+{
+ "command": "cutdeck:set_param",
+ "family": "effect-controls-types",
+ "drive": {
+  "command": "set_param",
+  "args": {
+   "sequence": "fixture simple",
+   "clip": "V1@0",
+   "component": "AE.ADBE Gaussian Blur 2",
+   "param": 1,
+   "value": 1
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "add_effect",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "effect": "AE.ADBE Gaussian Blur 2"
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": [
+     {
+      "name": "Gaussian Blur (Legacy)",
+      "match_name": "AE.ADBE Gaussian Blur 2",
+      "bypass": false,
+      "params": {
+       "Blurriness": {
+        "value": 25.0,
+        "range": [
+         0.0,
+         30000.0
+        ]
+       },
+       "Blur Dimensions": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         2.0
+        ]
+       },
+       " ": {
+        "value": true
+       }
+      }
+     }
+    ]
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": [
+     {
+      "name": "Gaussian Blur (Legacy)",
+      "match_name": "AE.ADBE Gaussian Blur 2",
+      "bypass": false,
+      "params": {
+       "Blurriness": {
+        "value": 25.0,
+        "range": [
+         0.0,
+         30000.0
+        ]
+       },
+       "Blur Dimensions": {
+        "value": 1.0,
+        "range": [
+         0.0,
+         2.0
+        ]
+       },
+       " ": {
+        "value": true
+       }
+      }
+     }
+    ]
+   },
+   "fields": [
+    "effects"
+   ],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.tracks[0].clips[0].effects[2].params[1].value: 0 -> 1"
+ ],
+ "frames": {
+  "fixture simple@0": 0.137274
+ },
+ "seconds": 0.01,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T02:50:53",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-blur-dimensions\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-blur-dimensions\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\effect-controls-set-param-blur-dimensions\\undo.prproj",
+  "sha256": {
+   "before": "a4a1106764dc82a672820d7ef8693d6067385cdb76e118f064e7cd2ece7ee1aa",
+   "after": "6d284826464d3184cc914672c06664182ea1f17843ccd442b36d15e9eca5213b",
+   "undo": "34a43b670e4775b77a4781fb6f1c06983fdc9160f5dd94faed6f895d76e38e00"
+  },
+  "bytes": {
+   "before": 19435,
+   "after": 19437,
+   "undo": 19433
+  }
+ }
+}
