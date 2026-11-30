@@ -117,7 +117,7 @@ command. A command is LIVE-MODELLED when a golden diff for it sits in
 `docs/research/premiere-goldens/`. Two tiers, one step:
 
 ```
-cdv.py replay                     # offline, every pair; needs no run and no Premiere
+cdv.py replay                     # offline, every pair, and every menu-route case on the helper-side fake (tests/fakes/premiere_input.py); needs no run and no Premiere
 cdv.py start --label replay       # before anything live: your own run (replay --live and cleanup act on it)
 cdv.py fixture-copy               # copy the fixture master, open it, then close every other fixture copy
 cdv.py close-fixture-copies       # close open fixture copies but the active one (refuses if any other project is open)

@@ -7,6 +7,8 @@ Offline checks, each reported with what it counted:
 - the ledger and the ledger feature files match a fresh build from their sources;
 - every golden names an internal command in the ledger and a CutDeck command in the table;
 - every kept pair of saves turns back into its golden diff (effect and Undo), hashes checked;
+- every menu-route case runs through the real helper code on the helper-side fake
+  (tests/fakes/premiere_input.py) and gives its golden effect, and one Undo restores;
 - Premiere's build and command-table hash on disk match the ledger's.
 No golden pair checked is not a pass. Live mode is cdv.py's `replay --live`.
 """
@@ -88,12 +90,26 @@ def offline(family: str | None = None, pairs: bool = True) -> dict:
             problems.append(f"{g['_file']}: CutDeck has no command {g['drive']['command']}")
         problems += check_pair(g)
 
+    import asyncio
+    sys.path.insert(0, str(REPO / "tests" / "fakes"))
+    import premiere_input
+    cases = json.loads((REPO / "docs/research/premiere-replay-set.json").read_text(encoding="utf-8"))
+    by_file = {g["_file"]: g for g in gs}
+    faked = [c for c in cases if premiere_input.replayable(c) and f"{c['id']}.json" in by_file]
+    for c in faked:
+        got, undo = asyncio.run(premiere_input.replay(c))
+        want = premiere_input.golden_effect(by_file[f"{c['id']}.json"])
+        if got != want:
+            problems.append(f"{c['id']}: helper-side fake gives {sorted(got, key=str)}, golden {sorted(want, key=str)}")
+        if undo:
+            problems.append(f"{c['id']}: helper-side fake Undo leaves {sorted(undo, key=str)}")
+
     build = rows["build"]
     version = catalogue.exe_version(catalogue.EXE) if catalogue.EXE.exists() else None
     stale = version != build["version"]
     if stale:
         problems.append(f"Premiere on disk is {version}, the ledger was built on {build['version']}: re-probe")
-    return {"pairs": len(gs), "commands": len({g["command"] for g in gs}), "premiere": version,
+    return {"pairs": len(gs), "commands": len({g["command"] for g in gs}), "faked": len(faked), "premiere": version,
             "ledger_premiere": build["version"], "problems": problems,
             "pass": not problems and bool(gs)}
 

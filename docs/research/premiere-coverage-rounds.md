@@ -274,3 +274,20 @@ On the way:
 - The first Placement try, After Video 1, applied, but the save diff could not tell where the track went in. The case now uses Before First Track.
 - Speed's Ripple label was found twice, once by each OCR pass. Fixed: one label counts once.
 - Ripple was left ticked by an earlier probe. Premiere remembers it, so the replay case sets it back off.
+
+## Round 17 (offline tier): the helper-side fake, menu route
+
+Written 2026-11-30 before running. Pass: every replay case driven by `menu_command` runs through the real
+`menu_command`, `keys.run_focused` and `menu.find`/`invoke` code on a fake of the Win32 surface. The fake
+holds the rules measured in rounds 2-5, and each case gives its golden save effect, with one Undo
+restoring. Each command run without its measured precondition does nothing. A planted break fails the
+offline replay.
+
+Results (offline, 2026-11-30):
+- PASS on 5/5 menu-route cases: Add Edit, Label Green, Apply Audio, Apply Video, and Default to Selection.
+- Without a selection, Default to Selection and Label do nothing.
+- Add Edit with one clip selected cuts only that clip.
+- A menu item with no measured rule is refused, not guessed.
+- Planted break (Apply Audio Transition sent to video tracks): offline replay FAIL on `transitions-apply-audio-at-edit`.
+Found: after a DID-NOTHING drive, one Undo undoes the setup's last change. A DID-NOTHING check must not then demand an empty Undo diff.
+Not faked yet: key and Premiere UI routes (dialogs, Effect Controls).
