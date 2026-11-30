@@ -29,6 +29,10 @@ updated: 2026-12-01
 | 2026-12-01 | `pp.py`: one stdlib file, CLI + `from pp import pp`; helper serves its table (`commands`) | task-set score 1.54x (agent_s 1.25x, chars_in 2.7x); live 75 ms/call | worked | `branch:perf/command-reach`, `docs/command-reach-ledger.md` |
 | 2026-12-01 | `pp.py help <words>`: search commands + control-map task rows | 7/7 real lookups found in one call; replay on agents' own first search words 14/41 (weak labels) | worked | same |
 | 2026-12-01 | delete `premiere_cli` + `Command.cli_target`; docs teach pp | table byte-equal to master; 1480 tests pass; live proof 11/11 | worked | `output/verify-cutdeck/runs/20261201-*-pp-live` (worktree) |
+| 2026-12-01 | Discovery A/B: fresh Sonnet agents, 6 held-out goals, master docs vs branch docs | 6 vs 7-9 tool calls, all answers right both arms | failed (no gain: capable agents batch greps) | ledger round 4 |
+| 2026-12-01 | Helper queues panel calls (one at a time) | live, 8 concurrent reads: 1/8 ok -> 8/8 ok, slowest 0.49 s | worked | ledger round 5 |
+| 2026-12-01 | Wait for the panel when none is connected | only 7 of 177 refusals were followed by a panel within 10 s | failed (not built: outages) | ledger round 5 |
+| 2026-12-01 | One socket per script instead of one per call | live 7.0 -> 4.0-5.1 ms per call; seconds over 5 days | failed (not worth the state) | ledger |
 
 ## Retry when
 

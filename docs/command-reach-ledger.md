@@ -36,6 +36,8 @@ noise ±10 ms. Arbitrary part: the task set is hand-written (round 2 replaces it
 | 4 | branch docs cut tool calls per discovery goal vs master docs | experiment: fresh Sonnet agents, 6 held-out discovery-only goals, 2 runs per arm | — | — | — | — | — | **no measurable gain**: master arm 6 calls (clean run; the other master run wandered into this worktree, discarded), branch arm 7 and 9 calls; all 6 answers right in every run, ~19-21 s, 76-86 K tokens. A capable agent batches greps, so discovery already costs ~1 call per goal for it. Found: `pp.py --help` was not understood (fixed) |
 | 5 | panel "busy" refusals from other callers go to 0 | helper queues panel calls one at a time (`panel_turn` lock; the command's timeout covers the wait); a refusal now means the user's own panel action | — | — | — | — | — | **worked, live**: 8 concurrent `read_timeline`, 3 trials: main helper 1/8 ok each (7 "busy"), worktree helper 8/8 ok each (slowest 0.49 s in line). Test fails without the lock, passes with it |
 
+Final score (5 runs per task): agent_s 1.19x, chars_in 2.68x, chars_out 1.24x, client_lines 1.22x, SCORE 1.48x.
+
 Rejected (round 5): waiting for the panel when none is connected. Of 177 logged "No CutDeck panel"
 refusals, the panel answered again within 10 s after only 7 (30 s: 27); they were outages, so a wait
 would only slow each failure.

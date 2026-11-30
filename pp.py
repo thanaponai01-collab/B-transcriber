@@ -26,7 +26,7 @@ from pathlib import Path
 
 from cutdeck.helper_protocol import PORT, VERSION, ask, exchange
 
-MAX_PRINT = 20_000
+MAX_PRINT = 20_000  # under Claude Code's 30,000-char Bash output cap, which would cut the JSON mid-way
 ROOT = Path(__file__).resolve().parent
 LAST = ROOT / "output" / "pp" / "last.json"
 MAP = ROOT / "docs" / "PREMIERE_CONTROL_MAP.md"  # its table rows name the command for each task
