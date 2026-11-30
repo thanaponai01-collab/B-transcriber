@@ -1,0 +1,305 @@
+{
+ "command": "cutdeck:set_transition_setting",
+ "family": "effect-controls-ui",
+ "drive": {
+  "command": "set_transition_setting",
+  "args": {
+   "sequence": "fixture simple",
+   "track": "V1",
+   "at_ticks": "1397088000000",
+   "setting": "Type",
+   "value": "Film Dissolve"
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "transition": "AE.AE_Impact_Dissolve"
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "track",
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": null,
+   "end": null,
+   "fields": [
+    "transitions"
+   ],
+   "before": {
+    "transitions": [
+     {
+      "name": "Cross Dissolve",
+      "match_name": "AE.AE_Impact_Dissolve",
+      "start": 5.0,
+      "end": 6.0,
+      "cut_at": 1.0,
+      "outgoing": true,
+      "incoming": false,
+      "params": {
+       "Error occurred": {
+        "value": false
+       },
+       "Transition Timing": {
+        "value": false
+       },
+       "Start": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "End": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Visual Curve Editor": {
+        "value": false
+       },
+       "Ease In": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Ease Out": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Type": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         3.0
+        ]
+       },
+       "Focus Amount": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Focus Position": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "Invert Focus": {
+        "value": false
+       },
+       "_ Overlay Mode": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         2.0
+        ]
+       },
+       "_ Overlay Info": {
+        "value": false
+       },
+       "_ Applied Version": {
+        "value": 270002.0,
+        "range": [
+         0.0,
+         999999.0
+        ]
+       },
+       "_ Source B Layer": {
+        "value": 4294967293.0
+       },
+       "_ Overlay Enabled": {
+        "value": false
+       },
+       "_ Sequence Width": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Height": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Pixel Ratio": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "after": {
+    "transitions": [
+     {
+      "name": "Cross Dissolve",
+      "match_name": "AE.AE_Impact_Dissolve",
+      "start": 5.0,
+      "end": 6.0,
+      "cut_at": 1.0,
+      "outgoing": true,
+      "incoming": false,
+      "params": {
+       "Error occurred": {
+        "value": false
+       },
+       "Transition Timing": {
+        "value": false
+       },
+       "Start": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "End": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Visual Curve Editor": {
+        "value": false
+       },
+       "Ease In": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Ease Out": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Type": {
+        "value": 1.0,
+        "range": [
+         0.0,
+         3.0
+        ]
+       },
+       "Focus Amount": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Focus Position": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "Invert Focus": {
+        "value": false
+       },
+       "_ Overlay Mode": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         2.0
+        ]
+       },
+       "_ Overlay Info": {
+        "value": false
+       },
+       "_ Applied Version": {
+        "value": 270002.0,
+        "range": [
+         0.0,
+         999999.0
+        ]
+       },
+       "_ Source B Layer": {
+        "value": 4294967293.0
+       },
+       "_ Overlay Enabled": {
+        "value": false
+       },
+       "_ Sequence Width": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Height": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Pixel Ratio": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "seconds": 6.932,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-29T22:19:23",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\effect-controls-ui-transition-type\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\effect-controls-ui-transition-type\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\effect-controls-ui-transition-type\\undo.prproj",
+  "sha256": {
+   "before": "03e46caca6284b8291b3e35819645bc0a276bf1a029495b005e6b25cca96b728",
+   "after": "d1173e397dc03a359db6710c0edcc47942fbfef7fcbdb918f3a14029d62b94fc",
+   "undo": "bc0ee916fc7ee0e01704d7881d40f0dbf3b9c802611bb03f0f5de9bec016f825"
+  },
+  "bytes": {
+   "before": 20278,
+   "after": 20315,
+   "undo": 20299
+  }
+ }
+}

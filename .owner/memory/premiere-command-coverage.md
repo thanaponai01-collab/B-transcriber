@@ -31,6 +31,8 @@ updated: 2026-11-29
 - The user's shortcuts for the three Apply Transition commands give diffs equal to the menu route.
 
 - Add Edit cuts only selected clips when a selection exists, and a selection survives Undo: clear it before Add Edit.
+- Effect Controls dropdowns and checkboxes (round 7): a dropdown's list is its own foreground window (screen grab + OCR, pick by name; the save stores the option's index); a checkbox is a 12x12 outline right of its label, read from pixels. OCR reads a box as "O", "..." as "—" or ".", a chevron as "v". The timeline `\` toggles zoom: check the fit.
+- File > Close Project closes the project in front (window title), not the UXP-active one: pick it under Window > Projects first.
 - Keep one fixture copy open (alike-named sequences send Window > Timelines to another project); `cdv.py close-fixture-copies`.
 
 ## Tried
@@ -45,8 +47,10 @@ updated: 2026-11-29
 
 - 2026-11-29 (round 6): set_transition_setting LIVE-MODELLED; full live replay 10/10 twice (62 s).
 
+- 2026-11-29 (round 7): set_transition_setting takes dropdowns (Type) and checkboxes (Invert Focus); 3/3 replay PASS twice; planted break refused by the read-back.
+
 ## When to retry
 
 - Re-run `tools/premiere/catalogue.py` and `ledger.py` on every Premiere update (27.1 Beta); `cdv.py doctor` flags a changed build or command table.
 - Re-run `transitionitems` on every Premiere update: if entries stop being null, a UXP read/set of transition settings becomes possible.
-- Next: dropdown and checkbox rows (Type, Invert Focus) in set_transition_setting; audio transition settings; rows hidden in collapsed groups.
+- Next: audio transitions (Duration timecode row, Alignment on the "Alignment:" line); rows hidden in collapsed groups; replay verdicts on command errors.

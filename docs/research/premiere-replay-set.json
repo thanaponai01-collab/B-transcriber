@@ -350,5 +350,79 @@
     "value": 50
    }
   }
+ },
+ {
+  "id": "effect-controls-ui-transition-invert-focus",
+  "family": "effect-controls-ui",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "FACTS 'set_transition_setting, checkbox row' (round 7): Invert Focus False -> True by a click on its box, read back from the box's pixels",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.AE_Impact_Dissolve"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "V1",
+    "at_ticks": "1397088000000",
+    "setting": "Invert Focus",
+    "value": true
+   }
+  }
+ },
+ {
+  "id": "effect-controls-ui-transition-type",
+  "family": "effect-controls-ui",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "FACTS 'set_transition_setting, dropdown row' (round 7): Type lists Cross Dissolve, Film Dissolve, Natural Dissolve, Shadow Dissolve; picked by name from the popup, read back by OCR",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.AE_Impact_Dissolve"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "V1",
+    "at_ticks": "1397088000000",
+    "setting": "Type",
+    "value": "Film Dissolve"
+   }
+  }
  }
 ]

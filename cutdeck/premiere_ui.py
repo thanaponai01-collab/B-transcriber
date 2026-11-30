@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import asyncio
 import ctypes
+import re
 import time
 from collections.abc import Callable
 from ctypes import wintypes
@@ -542,21 +543,86 @@ def _number(text: str) -> float | None:
         return None
 
 
-def setting_row(lines: list[dict], label: str) -> dict:
-    """The Effect Controls row whose label is `label`: its label box and the number shown right of it."""
-    want = label.casefold()
-    hits = [l for l in lines if " ".join(w["text"] for w in l["words"]).casefold().endswith(want)]
+def _strip_glyphs(words: list[str]) -> list[str]:
+    """OCR reads a checkbox as "O" and a dropdown's chevron as "v": one-character words at a line's end."""
+    while words and len(words[-1]) == 1:
+        words = words[:-1]
+    return words
+
+
+def _label_line(lines: list[dict], label: str) -> dict:
+    """The OCR line that ends with `label` (glyphs after it ignored), its box cut to the label's words."""
+    want = label.casefold().split()
+    hits = []
+    for l in lines:
+        kept = _strip_glyphs([w["text"] for w in l["words"]])
+        if [w.casefold() for w in kept[-len(want):]] == want:
+            boxes = [w["box"] for w in l["words"][len(kept) - len(want):len(kept)]]
+            hits.append({**l, "box": (boxes[0][0], min(b[1] for b in boxes), boxes[-1][2], max(b[3] for b in boxes))})
     if len(hits) != 1:
         raise RuntimeError(f"Effect Controls shows {len(hits)} rows labelled {label!r} (open its group and scroll it "
                            "into view); nothing was typed")
-    row = hits[0]
+    return hits[0]
+
+
+def _right_of(lines: list[dict], row: dict) -> list[dict]:
     cy = (row["box"][1] + row["box"][3]) / 2
-    values = [l for l in lines if l["box"][0] > row["box"][2] and abs((l["box"][1] + l["box"][3]) / 2 - cy) <= 5
-              and _number(l["text"]) is not None]
+    return sorted((l for l in lines if l["box"][0] > row["box"][2] and abs((l["box"][1] + l["box"][3]) / 2 - cy) <= 5),
+                  key=lambda l: l["box"][0])
+
+
+def setting_row(lines: list[dict], label: str) -> dict:
+    """The Effect Controls row whose label is `label`: its label box and the number shown right of it."""
+    row = _label_line(lines, label)
+    values = [l for l in _right_of(lines, row) if _number(l["text"]) is not None]
     if not values:
-        raise RuntimeError(f"no number right of {label!r} in Effect Controls (a dropdown or checkbox is not supported); nothing was typed")
-    value = min(values, key=lambda l: l["box"][0])
-    return {"label": row["box"], "value": _number(value["text"]), "value_box": value["box"]}
+        raise RuntimeError(f"no number right of {label!r} in Effect Controls (a dropdown takes the option's name, "
+                           "a checkbox true or false); nothing was typed")
+    return {"label": row["box"], "value": _number(values[0]["text"]), "value_box": values[0]["box"]}
+
+
+def dropdown_row(lines: list[dict], label: str) -> dict:
+    """The Effect Controls row `label` as a dropdown: the text it shows (often cut short with "...")."""
+    row = _label_line(lines, label)
+    shown = [l for l in _right_of(lines, row) if _number(l["text"]) is None]
+    if not shown:
+        raise RuntimeError(f"no dropdown text right of {label!r} in Effect Controls; nothing was clicked")
+    return {"label": row["box"], "value": shown[0]["text"], "value_box": shown[0]["box"]}
+
+
+def shows(shown: str, option: str) -> bool:
+    """Whether a dropdown showing `shown` holds `option`. Premiere cuts long names short ("Cross Dis...",
+    which OCR may read as "Cross Dis— v", the chevron as "v")."""
+    option = option.strip().casefold()
+    for text in {shown, " ".join(_strip_glyphs(shown.split()))}:
+        text = text.strip().casefold()
+        head = re.sub(r"\s*(\.{1,3}|…|—|–)$", "", text)
+        if (option == text) if head == text else (bool(head) and option.startswith(head)):
+            return True
+    return False
+
+
+FITTED_MOVE = 300  # px the playhead moves across a whole sequence fitted to the timeline, at least (~650 at 1294 px wide)
+CHECKBOX = 12 # an Effect Controls checkbox: a 12x12 light outline right of its label (live 2026-11-29)
+
+
+def checkbox_at(image: Image.Image, label_box) -> tuple[int, int]:
+    """The centre of the checkbox right of the label `label_box`: the first pair of light vertical
+    edges CHECKBOX - 1 apart within 80 px of the label's right end."""
+    g = np.asarray(image.convert("L")).astype(int)
+    cy = (label_box[1] + label_box[3]) // 2
+    band = g[cy - 7:cy + 8, label_box[2] + 2:label_box[2] + 82] > 150
+    edge = band.sum(axis=0) >= 8
+    for x in range(len(edge) - CHECKBOX + 1):
+        if edge[x] and edge[x + CHECKBOX - 1]:
+            return label_box[2] + 2 + x + CHECKBOX // 2, cy
+    raise RuntimeError("no checkbox right of the label in Effect Controls; nothing was clicked")
+
+
+def box_ticked(image: Image.Image, centre: tuple[int, int]) -> bool:
+    """A checkbox's state from its inside (the 8x8 inside the outline)."""
+    x, y = centre
+    return float(np.asarray(image.convert("L")).astype(int)[y - 4:y + 4, x - 4:x + 4].mean()) > TICKED_MEAN
 
 
 def _centre(box) -> tuple[int, int]:
@@ -569,9 +635,56 @@ def _ocr_window() -> tuple[list[dict], tuple[int, int]]:
     return ocr.read(window_image()), (left, top)
 
 
+def _number_row(lines: list[dict], origin: tuple[int, int], label: str, value: float) -> dict:
+    before = setting_row(lines, label)
+    cx, cy = _centre(before["value_box"])
+    click(origin[0] + cx, origin[1] + cy)
+    press(VK_CONTROL, VK_A)
+    type_text(f"{value:g}")
+    press(VK_RETURN)
+    time.sleep(0.4)
+    after = setting_row(_ocr_window()[0], label)["value"]
+    return {"before": before["value"], "after": after, "ok": after is not None and abs(after - value) <= 0.05}
+
+
+def _checkbox(lines: list[dict], origin: tuple[int, int], label: str, value: bool) -> dict:
+    centre = checkbox_at(window_image(), _label_line(lines, label)["box"])
+    before = box_ticked(window_image(), centre)
+    if before != value:
+        click(origin[0] + centre[0], origin[1] + centre[1])
+        time.sleep(0.3)
+    after = box_ticked(window_image(), centre)
+    return {"before": before, "after": after, "ok": after == value}
+
+
+def _dropdown(lines: list[dict], origin: tuple[int, int], label: str, value: str) -> dict:
+    from cutdeck import ocr
+    before = dropdown_row(lines, label)
+    if shows(before["value"], value):
+        return {"before": before["value"], "after": before["value"], "ok": True}
+    main = screenshot.premiere_window()
+    cx, cy = _centre(before["value_box"])
+    click(origin[0] + cx, origin[1] + cy)
+    popup = _user32().GetForegroundWindow()
+    if popup == main or _pid(popup) != _pid(main):
+        raise RuntimeError(f"clicking {label!r} opened no list; nothing was picked")
+    options = ocr.read(grab(popup))  # a popup is its own window: PrintWindow of the main one misses it
+    hit = [o for o in options if o["text"].strip().casefold() == value.strip().casefold()]
+    if len(hit) != 1:
+        press(VK_ESCAPE)
+        time.sleep(0.3)
+        raise RuntimeError(f"{label!r} lists {[o['text'] for o in options]}, not {value!r}; nothing was picked")
+    px, py, _, _ = _rect(popup)
+    click(px + _centre(hit[0]["box"])[0], py + _centre(hit[0]["box"])[1])
+    time.sleep(0.4)
+    after = dropdown_row(_ocr_window()[0], label)["value"]
+    return {"before": before["value"], "after": after, "ok": shows(after, value)}
+
+
 async def set_transition_setting(premiere, args: dict) -> dict:
     """Select the transition on `track` that covers `at_ticks`, then set its Effect Controls row
-    `setting` to `value` (a number), and read the row back."""
+    `setting` to `value` (a number, a dropdown option's name, or true/false for a checkbox), and
+    read the row back."""
     seq, track, at, label, value = args.get("sequence"), args["track"], args["at_ticks"], args["setting"], args["value"]
     tl = await premiere("read_timeline", {"sequence": seq, "tracks": [track]})
     seq = tl["name"]
@@ -588,12 +701,17 @@ async def set_transition_setting(premiere, args: dict) -> dict:
         time.sleep(0.4)
         return {}
     await premiere("select_clips", {"sequence": seq, "clips": []})
-    await keys.run_focused(premiere, "timeline", seq, fit)
-    await premiere("set_playhead", {"sequence": seq, "ticks": away})
-    img_away = await asyncio.to_thread(window_when, _steady)
-    await premiere("set_playhead", {"sequence": seq, "ticks": at})
-    img_at = await asyncio.to_thread(window_when, _steady)
-    x, top, bottom = playhead_column(img_away, img_at)
+    for _ in range(2):  # `\` toggles: on a timeline already fitted it zooms back out (live 2026-11-29)
+        await keys.run_focused(premiere, "timeline", seq, fit)
+        await premiere("set_playhead", {"sequence": seq, "ticks": away})
+        img_away = await asyncio.to_thread(window_when, _steady)
+        await premiere("set_playhead", {"sequence": seq, "ticks": at})
+        img_at = await asyncio.to_thread(window_when, _steady)
+        x, top, bottom = playhead_column(img_away, img_at)
+        if abs(x - playhead_column(img_at, img_away)[0]) >= FITTED_MOVE * abs(int(at) - int(away)) / int(tl["end_ticks"]):
+            break
+    else:
+        raise RuntimeError("the timeline would not zoom to the whole sequence (\\); nothing was clicked")
     await premiere("select_clips", {"sequence": seq, "clips": [clip["id"]]})
     img_sel = await asyncio.to_thread(window_when, _steady)
     try:
@@ -606,22 +724,16 @@ async def set_transition_setting(premiere, args: dict) -> dict:
     left, top_w, _, _ = _rect(screenshot.premiere_window())
     point = (left + x + 3, top_w + y0 + round(0.7 * (y1 - y0)))
 
-    def select_and_type() -> dict:
+    def select_and_set() -> dict:
         click(*point)
-        lines, (wl, wt) = _ocr_window()
+        lines, origin = _ocr_window()
         if not any(l["text"].startswith("Alignment") for l in lines):
             raise RuntimeError("the click did not select a transition (Effect Controls shows no Alignment row); nothing was typed")
-        before = setting_row(lines, label)
-        click(wl + _centre(before["value_box"])[0], wt + _centre(before["value_box"])[1])
-        press(VK_CONTROL, VK_A)
-        type_text(f"{value:g}")
-        press(VK_RETURN)
-        time.sleep(0.4)
-        after = setting_row(_ocr_window()[0], label)
-        return {"before": before["value"], "after": after["value"]}
-    result = await keys.run_focused(premiere, None, seq, select_and_type)
-    if result["after"] is None or abs(result["after"] - value) > 0.05:
-        raise RuntimeError(f"{label} reads {result['after']} after typing {value:g}; check Effect Controls")
+        kind = _checkbox if isinstance(value, bool) else _dropdown if isinstance(value, str) else _number_row
+        return kind(lines, origin, label, value)
+    result = await keys.run_focused(premiere, None, seq, select_and_set)
+    if not result["ok"]:
+        raise RuntimeError(f"{label} reads {result['after']!r} after setting {value!r}; check Effect Controls")
     return {"sequence": seq, "track": track, "at_ticks": at, "setting": label, "before": result["before"],
             "after": result["after"], "clicked": point,
-            "note": "Effect Controls shows one decimal; the saved .prproj holds the value. One Edit > Undo reverts it."}
+            "note": "Effect Controls shows numbers to one decimal and long option names cut short; the saved .prproj holds the value. One Edit > Undo reverts it."}
