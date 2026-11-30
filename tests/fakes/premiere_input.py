@@ -92,11 +92,23 @@ class FakePremiere:
                 out[t] = {min(edits, key=lambda x: abs(x - self.playhead))}
         return out
 
+    def snapshot(self):
+        """What one Undo restores; a subclass that models more adds it here and in restore()."""
+        return copy.deepcopy((self.tracks, self.transitions))
+
+    def restore(self, snap) -> None:
+        self.tracks, self.transitions = snap
+
+    def changed(self, before) -> None:
+        """Record an undo step when the model changed since `before` (a snapshot())."""
+        if self.snapshot() != before:
+            self.history.append(before)
+
     def run(self, path: str) -> None:
-        before = copy.deepcopy((self.tracks, self.transitions))
+        before = self.snapshot()
         if path == "Edit > Undo":
             if self.history:
-                self.tracks, self.transitions = self.history.pop()
+                self.restore(self.history.pop())
             return
         if path == "Sequence > Add Edit":
             cut = self._selected_clips() or [(t, c) for t, cs in self.tracks.items() for c in cs]
@@ -121,8 +133,7 @@ class FakePremiere:
         else:
             self.unmodelled.append(path)
             raise NotImplementedError(f"no measured rule for {path} in the helper-side fake")
-        if (self.tracks, self.transitions) != before:
-            self.history.append(before)
+        self.changed(before)
 
     # --- the Win32 surface the menu route touches ------------------------------------------------
     def PostMessageW(self, hwnd, msg, wparam, lparam):
@@ -177,9 +188,10 @@ def replayable(case: dict) -> bool:
     return case["drive"]["command"] == "menu_command" and all(s["command"] in FAKED for s in steps)
 
 
-async def replay(case: dict, fake: FakePremiere | None = None) -> tuple[set, set]:
-    """Run a replay case's setup and drive through the real helper code on the fake: (effect, Undo effect)."""
-    fake = fake or FakePremiere()
+async def replay(case: dict, fake: FakePremiere | None = None, measure=None) -> tuple[set, set]:
+    """Run a replay case's setup and drive through the real helper code on the fake: (effect, Undo
+    effect), each as `measure(before state, after state)` (default `effect`)."""
+    fake, measure = fake or FakePremiere(), measure or effect
     with fake.installed():
         for step in case.get("setup", []):
             await fake.premiere(step["command"], step["args"])
@@ -187,4 +199,4 @@ async def replay(case: dict, fake: FakePremiere | None = None) -> tuple[set, set
         await fake.premiere(case["drive"]["command"], case["drive"]["args"])
         after = copy.deepcopy(fake.state())
         await fake.premiere("menu_command", {"path": "Edit > Undo", "focus": None})
-        return effect(before, after), effect(before, fake.state())
+        return measure(before, after), measure(before, copy.deepcopy(fake.state()))

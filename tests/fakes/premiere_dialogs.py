@@ -191,14 +191,13 @@ class FakeDialogPremiere(FakePremiere):
             self.dialog["focus"] = None  # live: Tab left focus on a popup no click took back
 
     def _apply_and_close(self) -> None:
-        before = premiere_input.copy.deepcopy((self.tracks, self.transitions))
+        before = self.snapshot()
         values = {k: (float(v) if isinstance(v, str) and k in self.dialog["layout"]["fields"]
                       and self.dialog["layout"]["fields"][k]["type"] == "number" else v)
                   for k, v in self.dialog["values"].items()}
         self._apply(self.dialog["title"], values)
         self.dialog = None
-        if (self.tracks, self.transitions) != before:
-            self.history.append(before)
+        self.changed(before)
 
     def type_text(self, text: str) -> None:
         name = self.dialog["focus"]

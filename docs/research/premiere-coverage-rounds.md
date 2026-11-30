@@ -308,3 +308,22 @@ Results (offline, 2026-11-30):
 - Planted break (the checkbox click back at 9 px left of its label): offline FAIL on `dialog-clip-speed`.
 - The first planted run crashed the replay instead of failing it. Fixed: a command that raises on a fake now counts as a failed case.
 The fake's OCR reads every line exactly; live OCR misses some (FACTS). Not faked yet: Effect Controls and keys.
+
+## Round 19 (offline tier): the helper-side fake, Effect Controls
+
+Written 2026-11-30 before running. Pass: the real `set_transition_setting` orchestration and row writers run
+on a fake. It models each transition as the save stores it and replaces only the pixel readers, which are
+tested on real strips. Each of the 9 Effect Controls goldens comes back key by key (params, settings,
+start, end, cut_at, name), with Undo restoring each. A planted break fails the offline replay.
+
+Results (offline, 2026-11-30):
+- 9/9 PASS: Ease In, Invert Focus, Type, Start (inside a closed group), audio Alignment, Fade Value,
+  Fade Shape, and both Durations.
+- With them, all 17 helper-route replay cases run offline.
+- An option the list lacks presses Escape and changes nothing.
+- A click where no transition is selects nothing and types nothing.
+- Opening a group changes no save.
+- Planted break (closed groups no longer opened): offline FAIL on `effect-controls-ui-transition-start`.
+Found by the fake: when Effect Controls lost the transition, `collapsed_groups` raised a bare StopIteration,
+which asyncio reports as an unrelated error. It now says the panel no longer shows the transition.
+The fake's panel layout is its own, not measured; the pixel readers keep their real-strip tests.
