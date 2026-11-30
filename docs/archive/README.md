@@ -6,4 +6,4 @@ record why the code is the way it is; none of them is a current plan. For the cu
 [TODO_LEDGER.md](../../TODO_LEDGER.md) and [docs/rough-cut.md](../rough-cut.md).
 
 Status lines inside these docs are as they were when the doc was last edited. To move another
-doc here and rewrite its citations: `python tools/move_docs.py docs/NAME.md=docs/archive/NAME.md`.
+doc here, `git mv` it and fix the links that `git grep` finds to its old path.

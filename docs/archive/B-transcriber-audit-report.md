@@ -1,3 +1,7 @@
+> **Archived 2026-11-30, stale.** The gold set now exists and every engine this report weighs
+> for Engine B has been tried and removed. For the current engines read CLAUDE.md "Current
+> engines".
+
 # B-Transcriber System Audit Report
 ### Problems · Gaps · Improvement Suggestions
 *Based on full codebase review — June 2026*
