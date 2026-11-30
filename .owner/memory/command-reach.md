@@ -35,8 +35,12 @@ updated: 2026-12-01
 | 2026-12-01 | Helper queues panel calls (one at a time) | live, 8 concurrent reads: 1/8 ok -> 8/8 ok, slowest 0.49 s | worked | ledger round 5 |
 | 2026-12-01 | Wait for the panel when none is connected | only 7 of 177 refusals were followed by a panel within 10 s | failed (not built: outages) | ledger round 5 |
 | 2026-12-01 | One socket per script instead of one per call | live 7.0 -> 4.0-5.1 ms per call; seconds over 5 days | failed (not worth the state) | ledger |
+| 2026-12-01 | Rewrite the 502 real calls into pp form (`tools/reach_rewrite.py`) | chars written 1.06x (floor), ~0.3 s per call | worked, small | ledger round 9 |
+| 2026-12-01 | Count look-then-act pairs across tool calls | 27 of 144 (19%); reads are orientation for the next decision | failed (no lever) | ledger round 11 |
 
 ## Retry when
 
+- The command layer is no longer where agent time goes: past it, fewer calls per editing goal
+  needs higher-level commands (the composites), not a faster way to call one.
 - Re-run `tools/reach_cost.py` a week after merge: adoption (pp share of calls) and lookups per need
   are the outcome; the task-set score cannot see turns per goal.
