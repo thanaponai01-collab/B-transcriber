@@ -455,3 +455,16 @@ re-run. LIVE-MODELLED is now 95 and GAP 542.
   checked.
 - Three greyed Display Mode items did nothing on a plain sequence.
 - An older family, gap-batch4, was re-run live with the new snapshot: 7/7 PASS.
+
+## Round 28 (ledger): clean rows before the next GAP batch
+
+Written 2026-11-30, no live runs. The GAP count overstated the work, for two reasons.
+- Catalogue paths kept the binary's translator notes (`Graphics and Titles#{comment}DVAGE-6442 > ...`),
+  so a live menu item could land in a separate `menu:` row. The `cmd.` row stayed GAP while the
+  `menu:` row held the golden (Polygon).
+- Items the rules never run still counted as GAP: Help, Preferences, Keyboard Shortcuts, About, Team
+  Project, and Edit in Audition / Photoshop.
+
+`ledger.py` now strips the notes, merges each `menu:` row into its command and carries the goldens
+across, and refuses those items. Result: LIVE-MODELLED stays 95, GAP 493,
+REFUSED-by-rule 182.

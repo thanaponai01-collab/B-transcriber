@@ -3534,7 +3534,7 @@
  {
   "id": "graphics-new-polygon",
   "family": "gap-batch4",
-  "command": "menu:Graphics and Titles > New Layer > Polygon",
+  "command": "cmd.graphics.add.shape.polygon",
   "sequence": "fixture simple",
   "why": "round 24 (2026-11-30): Graphics and Titles / File > New on the no-input menu route",
   "setup": [

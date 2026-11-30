@@ -1,5 +1,5 @@
 {
- "command": "menu:Graphics and Titles > New Layer > Polygon",
+ "command": "cmd.graphics.add.shape.polygon",
  "family": "gap-batch4",
  "drive": {
   "command": "menu_command",

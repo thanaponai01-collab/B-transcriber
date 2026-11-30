@@ -9,9 +9,9 @@
   "LIVE-MODELLED": 95,
   "LIVE": 14,
   "DID-NOTHING": 3,
-  "REFUSED-by-rule": 138,
-  "GAP": 542,
-  "lead-only": 991
+  "REFUSED-by-rule": 182,
+  "GAP": 493,
+  "lead-only": 975
  },
  "cutdeck_calls": {
   "hks_status": 3853,
@@ -1307,6 +1307,12 @@
    "family": "sequence",
    "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Sequence > Captions > Add New Caption Track...",
+      "id": 11893
+     }
+    ],
     "keys": [
      {
       "mode": "Edit",
@@ -1343,8 +1349,14 @@
   "cmd.caption.add.trackitem": {
    "display": "Add Caption at Playhead#{comment}Sequence/Captions menu. DVAPR-4229144",
    "family": "sequence",
-   "status": "GAP",
+   "status": "DID-NOTHING",
    "routes": {
+    "menu": [
+     {
+      "path": "Sequence > Captions > Add Caption at Playhead",
+      "id": 11894
+     }
+    ],
     "keys": [
      {
       "mode": "Edit",
@@ -1359,7 +1371,10 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "NO-OP: `Sequence > Captions > Add Caption at Playhead` on a sequence with no caption track",
+    "MENTION: Premiere UI route: typing into a text layer in the Program Monitor"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -2345,8 +2360,14 @@
   "cmd.clip.audiocategorization": {
    "display": "Auto-Tag Audio Types#{comment}JIRA: DVASE-4699 - Run Audio Categorization on request from application",
    "family": "clip",
-   "status": "lead-only",
+   "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Clip > Auto-Tag Audio Types",
+      "id": 11574
+     }
+    ],
     "context_menu": [
      "HandlerTimeline_Audio_Clip_Menu: Auto-Tag Audio Types#{comment}JIRA: DVASE-4699 - Run Audio Categorization on request from application",
      "HandlerTimeline_AVClip_Menu: Auto-Tag Audio Types#{comment}JIRA: DVASE-4699 - Run Audio Categorization on request from application",
@@ -5151,8 +5172,14 @@
   "cmd.clip.restorecaptions": {
    "display": "Restore Captions from Source Clip#{comment}DVAPR-4232928 This text is the menu item to restore captions for an AV clip from its source.",
    "family": "clip",
-   "status": "lead-only",
+   "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Clip > Restore Captions from Source Clip",
+      "id": 11548
+     }
+    ],
     "context_menu": [
      "HandlerTimeline_Audio_Clip_Menu: Restore Captions from Source Clip#{comment}DVAPR-4232928 This text is the menu item to restore captions for an AV clip from its source.",
      "HandlerTimeline_AVClip_Menu: Restore Captions from Source Clip#{comment}DVAPR-4232928 This text is the menu item to restore captions for an AV clip from its source.",
@@ -8155,7 +8182,7 @@
   "cmd.edit.auditionmultitrack": {
    "display": "Sequence...",
    "family": "edit",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -8742,7 +8769,7 @@
   "cmd.edit.editinaudition": {
    "display": "Clip",
    "family": "edit",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -8784,7 +8811,7 @@
   "cmd.edit.editinphotoshop": {
    "display": "Edit in Adobe Photoshop",
    "family": "edit",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -8913,8 +8940,14 @@
   "cmd.edit.enablespellcheck": {
    "display": "Check Spelling",
    "family": "edit",
-   "status": "lead-only",
+   "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Edit > Spelling > Check Spelling",
+      "id": 11313
+     }
+    ],
     "context_menu": [
      "PremierePro_MainMenu: Edit > Spelling#{comment}The submenu for the spelling commands > Check Spelling"
     ]
@@ -9073,8 +9106,8 @@
   },
   "cmd.edit.keyboardshortcuts": {
    "display": "Keyboard Shortcuts...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10335,8 +10368,8 @@
   },
   "cmd.edit.preferences.audio": {
    "display": "Audio...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10372,8 +10405,8 @@
   },
   "cmd.edit.preferences.audiohardware": {
    "display": "Audio Hardware...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10441,8 +10474,8 @@
   },
   "cmd.edit.preferences.autosaveundo": {
    "display": "Auto Save...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10504,8 +10537,8 @@
   },
   "cmd.edit.preferences.cloudmediadownloads": {
    "display": "Cloud Media Downloads...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10541,8 +10574,8 @@
   },
   "cmd.edit.preferences.collaboration": {
    "display": "Collaboration...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10578,8 +10611,8 @@
   },
   "cmd.edit.preferences.color": {
    "display": "Color...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10615,8 +10648,8 @@
   },
   "cmd.edit.preferences.controlsurface": {
    "display": "Control Surface...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10704,8 +10737,8 @@
   },
   "cmd.edit.preferences.general": {
    "display": "General...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10741,8 +10774,8 @@
   },
   "cmd.edit.preferences.labelcolors": {
    "display": "Labels...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10804,8 +10837,8 @@
   },
   "cmd.edit.preferences.media": {
    "display": "Media...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10841,8 +10874,8 @@
   },
   "cmd.edit.preferences.mediaanalysis": {
    "display": "Media Analysis & Transcription...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10878,8 +10911,8 @@
   },
   "cmd.edit.preferences.mediacache": {
    "display": "Media Cache...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10915,8 +10948,8 @@
   },
   "cmd.edit.preferences.memory": {
    "display": "Memory...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -10952,8 +10985,8 @@
   },
   "cmd.edit.preferences.playback": {
    "display": "Playback...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -11015,8 +11048,8 @@
   },
   "cmd.edit.preferences.timeline": {
    "display": "Timeline...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -11053,8 +11086,8 @@
   },
   "cmd.edit.preferences.titler": {
    "display": "Graphics...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -11116,8 +11149,8 @@
   },
   "cmd.edit.preferences.trim": {
    "display": "Trim...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -11153,8 +11186,8 @@
   },
   "cmd.edit.preferences.userinterface": {
    "display": "Appearance...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -11190,8 +11223,8 @@
   },
   "cmd.edit.preferences.uxpplugins": {
    "display": "Plugins...",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "edit",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -11596,8 +11629,14 @@
   "cmd.edit.spellchecksettings": {
    "display": "Spell Check Settings...",
    "family": "edit",
-   "status": "lead-only",
+   "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Edit > Spelling > Spell Check Settings...",
+      "id": 11314
+     }
+    ],
     "context_menu": [
      "PremierePro_MainMenu: Edit > Spelling#{comment}The submenu for the spelling commands > Spell Check Settings..."
     ]
@@ -14190,7 +14229,7 @@
   },
   "cmd.file.exit": {
    "display": "Quit Premiere",
-   "family": "premiere",
+   "family": "file",
    "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
@@ -16894,7 +16933,7 @@
   },
   "cmd.graphics.add.image": {
    "display": "From file...",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "GAP",
    "routes": {
     "menu": [
@@ -16931,7 +16970,7 @@
   },
   "cmd.graphics.add.shape.ellipse": {
    "display": "Ellipse",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -16993,9 +17032,15 @@
   },
   "cmd.graphics.add.shape.polygon": {
    "display": "Polygon#{comment}DVAGE-6283",
-   "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "lead-only",
+   "family": "graphics-and-titles",
+   "status": "LIVE-MODELLED",
    "routes": {
+    "menu": [
+     {
+      "path": "Graphics and Titles > New Layer > Polygon",
+      "id": 21825
+     }
+    ],
     "context_menu": [
      "HandlerGraphics_NewLayer_Menu: Polygon#{comment}DVAGE-6283",
      "PremierePro_MainMenu: Graphics and Titles#{comment}DVAGE-6442 > New Layer > Polygon#{comment}DVAGE-6283"
@@ -17010,11 +17055,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "added": 1,
+     "fields": [],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.031,
+     "route": "menu_command"
+    },
+    "golden": "graphics-new-polygon.json"
    },
    "proof": {
     "tier": null,
@@ -17024,7 +17082,7 @@
   },
   "cmd.graphics.add.shape.rectangle": {
    "display": "Rectangle",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17086,7 +17144,7 @@
   },
   "cmd.graphics.add.text": {
    "display": "Text",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17150,7 +17208,7 @@
   },
   "cmd.graphics.add.text.vertical": {
    "display": "Vertical Text",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17200,7 +17258,7 @@
   },
   "cmd.graphics.align.horz.max.asGrp": {
    "display": "Right",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17258,7 +17316,7 @@
   },
   "cmd.graphics.align.horz.max.ofGrp": {
    "display": "Right",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17316,7 +17374,7 @@
   },
   "cmd.graphics.align.horz.mid.asGrp": {
    "display": "Center Horizontally",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17374,7 +17432,7 @@
   },
   "cmd.graphics.align.horz.mid.ofGrp": {
    "display": "Center Horizontally",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17432,7 +17490,7 @@
   },
   "cmd.graphics.align.horz.min.asGrp": {
    "display": "Left",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17490,7 +17548,7 @@
   },
   "cmd.graphics.align.horz.min.ofGrp": {
    "display": "Left",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17548,7 +17606,7 @@
   },
   "cmd.graphics.align.vert.max.asGrp": {
    "display": "Bottom",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17606,7 +17664,7 @@
   },
   "cmd.graphics.align.vert.max.ofGrp": {
    "display": "Bottom",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17664,7 +17722,7 @@
   },
   "cmd.graphics.align.vert.mid.asGrp": {
    "display": "Center Vertically",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17722,7 +17780,7 @@
   },
   "cmd.graphics.align.vert.mid.ofGrp": {
    "display": "Center Vertically",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17780,7 +17838,7 @@
   },
   "cmd.graphics.align.vert.min.asGrp": {
    "display": "Top",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17838,7 +17896,7 @@
   },
   "cmd.graphics.align.vert.min.ofGrp": {
    "display": "Top",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17896,7 +17954,7 @@
   },
   "cmd.graphics.alignment.horizontal.center": {
    "display": "Center Horizontally",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -17951,7 +18009,7 @@
   },
   "cmd.graphics.alignment.horizontal.left": {
    "display": "Left",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -18005,7 +18063,7 @@
   },
   "cmd.graphics.alignment.horizontal.right": {
    "display": "Right",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -18059,7 +18117,7 @@
   },
   "cmd.graphics.alignment.vertical.bottom": {
    "display": "Bottom",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -18113,7 +18171,7 @@
   },
   "cmd.graphics.alignment.vertical.center": {
    "display": "Center Vertically",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -18168,7 +18226,7 @@
   },
   "cmd.graphics.alignment.vertical.top": {
    "display": "Top",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -18318,9 +18376,15 @@
   },
   "cmd.graphics.dialog.replacefont": {
    "display": "Replace Fonts in Projects...",
-   "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "lead-only",
+   "family": "graphics-and-titles",
+   "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Graphics and Titles > Replace Fonts in Projects...",
+      "id": 21815
+     }
+    ],
     "context_menu": [
      "PremierePro_MainMenu: Graphics and Titles#{comment}DVAGE-6442 > Replace Fonts in Projects..."
     ]
@@ -18348,7 +18412,7 @@
   },
   "cmd.graphics.distribute.horizontal.center": {
    "display": "Distribute Horizontally",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -18408,7 +18472,7 @@
   },
   "cmd.graphics.distribute.horizontal.space": {
    "display": "Distribute Space Horizontally",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -18468,7 +18532,7 @@
   },
   "cmd.graphics.distribute.vertical.center": {
    "display": "Distribute Vertically",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -18528,7 +18592,7 @@
   },
   "cmd.graphics.distribute.vertical.space": {
    "display": "Distribute Space Vertically",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
@@ -18627,10 +18691,14 @@
   },
   "cmd.graphics.export.capsule": {
    "display": "Motion Graphics Template...",
-   "family": "file",
+   "family": "graphics-and-titles",
    "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
+     {
+      "path": "Graphics and Titles > Export As Motion Graphics Template...",
+      "id": 21805
+     },
      {
       "path": "File > Export > Motion Graphics Template...",
       "id": 21805
@@ -18669,9 +18737,15 @@
   },
   "cmd.graphics.install.mogrt": {
    "display": "Install Motion Graphics Template...",
-   "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "lead-only",
+   "family": "graphics-and-titles",
+   "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Graphics and Titles > Install Motion Graphics Template...",
+      "id": 21810
+     }
+    ],
     "context_menu": [
      "PremierePro_MainMenu: Graphics and Titles#{comment}DVAGE-6442 > Install Motion Graphics Template..."
     ]
@@ -18725,7 +18799,7 @@
   },
   "cmd.graphics.move.graphic.layer.down": {
    "display": "Send Backward",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "GAP",
    "routes": {
     "menu": [
@@ -18773,7 +18847,7 @@
   },
   "cmd.graphics.move.graphic.layer.to.bottom": {
    "display": "Send to Back",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "GAP",
    "routes": {
     "menu": [
@@ -18821,7 +18895,7 @@
   },
   "cmd.graphics.move.graphic.layer.to.top": {
    "display": "Bring to Front",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "GAP",
    "routes": {
     "menu": [
@@ -18869,7 +18943,7 @@
   },
   "cmd.graphics.move.graphic.layer.up": {
    "display": "Bring Forward",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "GAP",
    "routes": {
     "menu": [
@@ -18978,9 +19052,15 @@
   },
   "cmd.graphics.reset.all.parameters": {
    "display": "Reset All Parameters",
-   "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "lead-only",
+   "family": "graphics-and-titles",
+   "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Graphics and Titles > Reset All Parameters",
+      "id": 21823
+     }
+    ],
     "context_menu": [
      "PremierePro_MainMenu: Graphics and Titles#{comment}DVAGE-6442 > Reset All Parameters"
     ]
@@ -19008,9 +19088,15 @@
   },
   "cmd.graphics.reset.duration": {
    "display": "Reset Duration",
-   "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "lead-only",
+   "family": "graphics-and-titles",
+   "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Graphics and Titles > Reset Duration",
+      "id": 21824
+     }
+    ],
     "context_menu": [
      "PremierePro_MainMenu: Graphics and Titles#{comment}DVAGE-6442 > Reset Duration"
     ]
@@ -19038,7 +19124,7 @@
   },
   "cmd.graphics.select.next.graphic": {
    "display": "Select Next Graphic",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "GAP",
    "routes": {
     "menu": [
@@ -19074,7 +19160,7 @@
   },
   "cmd.graphics.select.next.graphic.layer": {
    "display": "Select Next Layer",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "GAP",
    "routes": {
     "menu": [
@@ -19122,7 +19208,7 @@
   },
   "cmd.graphics.select.previous.graphic": {
    "display": "Select Previous Graphic",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "GAP",
    "routes": {
     "menu": [
@@ -19158,7 +19244,7 @@
   },
   "cmd.graphics.select.previous.graphic.layer": {
    "display": "Select Previous Layer",
-   "family": "graphics-and-titles#{comment}dvage-6442",
+   "family": "graphics-and-titles",
    "status": "GAP",
    "routes": {
     "menu": [
@@ -19310,9 +19396,15 @@
   },
   "cmd.graphics.upgrade.caption.to.graphic": {
    "display": "Upgrade Caption to Graphic",
-   "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "lead-only",
+   "family": "graphics-and-titles",
+   "status": "LIVE",
    "routes": {
+    "menu": [
+     {
+      "path": "Graphics and Titles > Upgrade Caption to Graphic",
+      "id": 21827
+     }
+    ],
     "context_menu": [
      "PremierePro_MainMenu: Graphics and Titles#{comment}DVAGE-6442 > Upgrade Caption to Graphic"
     ]
@@ -19320,7 +19412,10 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "WORKS: Edit > Select All, then Graphics and Titles > Upgrade Caption to Graphic (menu)",
+    "MENTION: 50 fps sequence, cue end not on the 30 fps grid"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -19340,9 +19435,15 @@
   },
   "cmd.graphics.upgrade.to.source": {
    "display": "Upgrade to Source Graphic",
-   "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "lead-only",
+   "family": "graphics-and-titles",
+   "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Graphics and Titles > Upgrade to Source Graphic",
+      "id": 21806
+     }
+    ],
     "context_menu": [
      "PremierePro_MainMenu: Graphics and Titles#{comment}DVAGE-6442 > Upgrade to Source Graphic"
     ]
@@ -19721,8 +19822,8 @@
   },
   "cmd.help.about": {
    "display": "About Premiere",
-   "family": "premiere",
-   "status": "GAP",
+   "family": "help",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -19761,7 +19862,7 @@
   "cmd.help.applicationoptimizer": {
    "display": "Application Optimizer...",
    "family": "help",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {
     "context_menu": [
      "PremierePro_MainMenu: Help > Application Optimizer..."
@@ -19793,7 +19894,7 @@
   "cmd.help.contents": {
    "display": "Premiere Help...",
    "family": "help",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -19895,7 +19996,7 @@
   "cmd.help.keyboard": {
    "display": "Keyboard...",
    "family": "help",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -19933,7 +20034,7 @@
   "cmd.help.learning": {
    "display": "Premiere In-App Tutorials...",
    "family": "help",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -19997,7 +20098,7 @@
   "cmd.help.reveallogsfolder": {
    "display": "Reveal Log Files...",
    "family": "help",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -20035,7 +20136,7 @@
   "cmd.help.support": {
    "display": "Premiere Online Tutorials...",
    "family": "help",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -20073,7 +20174,7 @@
   "cmd.help.systemcompatibilityreport": {
    "display": "System Compatibility Report...",
    "family": "help",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -20111,7 +20212,7 @@
   "cmd.help.systeminfo": {
    "display": "System Info...",
    "family": "help",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -20175,7 +20276,7 @@
   "cmd.help.uservoice": {
    "display": "Provide Feedback...",
    "family": "help",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -22290,8 +22391,14 @@
   "cmd.marker.showmarker.all": {
    "display": "Show All Marker Colors#{comment}JIRA: DVAPR-4248791. This command deselects all of the color filters in order to show markers of all colors.",
    "family": "markers",
-   "status": "lead-only",
+   "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Markers > Clear Marker Filters",
+      "id": 11742
+     }
+    ],
     "context_menu": [
      "PremierePro_MainMenu: Markers > Show All Marker Colors#{comment}JIRA: DVAPR-4248791. This command deselects all of the color filters in order to show markers of all colors.",
      "PremierePro_MainMenu: Markers > Clear Marker Filters#{comment}JIRA: DVAGE-9981. This command deselects all of the marker filters in order to show all markers."
@@ -39496,8 +39603,14 @@
   "cmd.set.colorgrade.marker": {
    "display": "Add Color Reference Marker#{comment}DVAGE-9985",
    "family": "markers",
-   "status": "lead-only",
+   "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Markers > Add Color Reference Marker",
+      "id": 12097
+     }
+    ],
     "context_menu": [
      "HandlerMonitor_Program_Context_Menu: Add Color Reference Marker#{comment}DVAGE-9985",
      "HandlerMonitor_Program_Marker_Menu: Add Color Reference Marker#{comment}DVAGE-9985",
@@ -42891,6 +43004,12 @@
    "family": "sequence",
    "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Sequence > Captions > Go to Next Caption Segment",
+      "id": 5608
+     }
+    ],
     "keys": [
      {
       "mode": "Edit",
@@ -42928,6 +43047,12 @@
    "family": "sequence",
    "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Sequence > Captions > Go to Previous Caption Segment",
+      "id": 5607
+     }
+    ],
     "keys": [
      {
       "mode": "Edit",
@@ -42963,8 +43088,14 @@
   "cmd.timeline.hide.all.caption.tracks": {
    "display": "Hide All Caption Tracks#{comment}Sequence/Captions menu. DVAPR-4229144",
    "family": "sequence",
-   "status": "lead-only",
+   "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Sequence > Captions > Hide All Caption Tracks",
+      "id": 5602
+     }
+    ],
     "context_menu": [
      "HandlerTimeline_Caption_Track_Header_Menu: Hide All Caption Tracks",
      "HandlerTimeline_Track_Header_Menu: Hide Caption Tracks",
@@ -44149,6 +44280,12 @@
    "family": "sequence",
    "status": "REFUSED-by-rule",
    "routes": {
+    "menu": [
+     {
+      "path": "Sequence > Captions > Show Active Caption Tracks Only",
+      "id": 5604
+     }
+    ],
     "context_menu": [
      "HandlerTimeline_Caption_Track_Header_Menu: Show Active Caption Tracks",
      "PremierePro_MainMenu: Sequence > Captions#{comment}The Captions submenu in the Sequence menu. DVAPR-4229144 > Show Active Caption Tracks Only#{comment}Sequence/Captions menu. DVAGENAI-8989"
@@ -44209,8 +44346,14 @@
   "cmd.timeline.show.all.caption.tracks": {
    "display": "Show All Caption Tracks#{comment}Sequence/Captions menu. DVAPR-4229144",
    "family": "sequence",
-   "status": "lead-only",
+   "status": "GAP",
    "routes": {
+    "menu": [
+     {
+      "path": "Sequence > Captions > Show All Caption Tracks",
+      "id": 5603
+     }
+    ],
     "context_menu": [
      "HandlerTimeline_Caption_Track_Header_Menu: Show All Caption Tracks",
      "PremierePro_MainMenu: Sequence > Captions#{comment}The Captions submenu in the Sequence menu. DVAPR-4229144 > Show All Caption Tracks#{comment}Sequence/Captions menu. DVAPR-4229144"
@@ -44219,7 +44362,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: View > Display Mode through the menu check marks, round 27"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -54535,39 +54680,6 @@
     "premiere": null
    }
   },
-  "menu:Clip > Auto-Tag Audio Types": {
-   "display": null,
-   "family": "clip",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Clip > Auto-Tag Audio Types",
-      "id": 11574
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
   "menu:Clip > Replace With Clip > From Bin": {
    "display": null,
    "family": "clip",
@@ -54643,39 +54755,6 @@
      {
       "path": "Clip > Replace With Clip > From Source Monitor, Match Frame",
       "id": 32607
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Clip > Restore Captions from Source Clip": {
-   "display": null,
-   "family": "clip",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Clip > Restore Captions from Source Clip",
-      "id": 11548
      }
     ]
    },
@@ -55415,7 +55494,7 @@
   "menu:Edit > Preferences > AI Models...": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -55445,76 +55524,10 @@
     "premiere": null
    }
   },
-  "menu:Edit > Spelling > Check Spelling": {
-   "display": null,
-   "family": "edit",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Edit > Spelling > Check Spelling",
-      "id": 11313
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Edit > Spelling > Spell Check Settings...": {
-   "display": null,
-   "family": "edit",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Edit > Spelling > Spell Check Settings...",
-      "id": 11314
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
   "menu:Edit > Team Project > Browse Auto-Saves": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -55547,7 +55560,7 @@
   "menu:Edit > Team Project > Browse Versions": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -55580,7 +55593,7 @@
   "menu:Edit > Team Project > Convert Project to Team Project...": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -55613,7 +55626,7 @@
   "menu:Edit > Team Project > Convert Team Project to Project...": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -55646,7 +55659,7 @@
   "menu:Edit > Team Project > Media Management...": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -55679,7 +55692,7 @@
   "menu:Edit > Team Project > Publish": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -55712,7 +55725,7 @@
   "menu:Edit > Team Project > Resolve Conflicts...": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -55745,7 +55758,7 @@
   "menu:Edit > Team Project > Update": {
    "display": null,
    "family": "edit",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -56338,292 +56351,10 @@
     "premiere": null
    }
   },
-  "menu:Graphics and Titles > Export As Motion Graphics Template...": {
-   "display": null,
-   "family": "graphics-and-titles",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Graphics and Titles > Export As Motion Graphics Template...",
-      "id": 21805
-     }
-    ]
-   },
-   "guards": [
-    "keys.BLOCKED"
-   ],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Graphics and Titles > Install Motion Graphics Template...": {
-   "display": null,
-   "family": "graphics-and-titles",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Graphics and Titles > Install Motion Graphics Template...",
-      "id": 21810
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Graphics and Titles > New Layer > Polygon": {
-   "display": null,
-   "family": "graphics-and-titles",
-   "status": "LIVE-MODELLED",
-   "routes": {
-    "menu": [
-     {
-      "path": "Graphics and Titles > New Layer > Polygon",
-      "id": 21825
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": [
-     "open_sequence",
-     "select_clips",
-     "set_playhead",
-     "focus=None"
-    ],
-    "effect": {
-     "changes": 1,
-     "added": 1,
-     "fields": [],
-     "timeline": 1
-    },
-    "undo": "restores all",
-    "cost": {
-     "seconds": 0.031,
-     "route": "menu_command"
-    },
-    "golden": "graphics-new-polygon.json"
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Graphics and Titles > Replace Fonts in Projects...": {
-   "display": null,
-   "family": "graphics-and-titles",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Graphics and Titles > Replace Fonts in Projects...",
-      "id": 21815
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Graphics and Titles > Reset All Parameters": {
-   "display": null,
-   "family": "graphics-and-titles",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Graphics and Titles > Reset All Parameters",
-      "id": 21823
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Graphics and Titles > Reset Duration": {
-   "display": null,
-   "family": "graphics-and-titles",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Graphics and Titles > Reset Duration",
-      "id": 21824
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Graphics and Titles > Upgrade Caption to Graphic": {
-   "display": null,
-   "family": "graphics-and-titles",
-   "status": "LIVE",
-   "routes": {
-    "menu": [
-     {
-      "path": "Graphics and Titles > Upgrade Caption to Graphic",
-      "id": 21827
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [
-    "WORKS: Edit > Select All, then Graphics and Titles > Upgrade Caption to Graphic (menu)",
-    "MENTION: 50 fps sequence, cue end not on the 30 fps grid"
-   ],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Graphics and Titles > Upgrade to Source Graphic": {
-   "display": null,
-   "family": "graphics-and-titles",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Graphics and Titles > Upgrade to Source Graphic",
-      "id": 21806
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
   "menu:Help > Manage My Account...": {
    "display": null,
    "family": "help",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -56658,7 +56389,7 @@
   "menu:Help > Updates...": {
    "display": null,
    "family": "help",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -56673,308 +56404,6 @@
    "in_exe": false,
    "rebound": [],
    "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Markers > Add Color Reference Marker": {
-   "display": null,
-   "family": "markers",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Markers > Add Color Reference Marker",
-      "id": 12097
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Markers > Clear Marker Filters": {
-   "display": null,
-   "family": "markers",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Markers > Clear Marker Filters",
-      "id": 11742
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Sequence > Captions > Add Caption at Playhead": {
-   "display": null,
-   "family": "sequence",
-   "status": "DID-NOTHING",
-   "routes": {
-    "menu": [
-     {
-      "path": "Sequence > Captions > Add Caption at Playhead",
-      "id": 11894
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [
-    "NO-OP: `Sequence > Captions > Add Caption at Playhead` on a sequence with no caption track",
-    "MENTION: Premiere UI route: typing into a text layer in the Program Monitor"
-   ],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Sequence > Captions > Add New Caption Track...": {
-   "display": null,
-   "family": "sequence",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Sequence > Captions > Add New Caption Track...",
-      "id": 11893
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Sequence > Captions > Go to Next Caption Segment": {
-   "display": null,
-   "family": "sequence",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Sequence > Captions > Go to Next Caption Segment",
-      "id": 5608
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Sequence > Captions > Go to Previous Caption Segment": {
-   "display": null,
-   "family": "sequence",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Sequence > Captions > Go to Previous Caption Segment",
-      "id": 5607
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Sequence > Captions > Hide All Caption Tracks": {
-   "display": null,
-   "family": "sequence",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Sequence > Captions > Hide All Caption Tracks",
-      "id": 5602
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Sequence > Captions > Show Active Caption Tracks Only": {
-   "display": null,
-   "family": "sequence",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Sequence > Captions > Show Active Caption Tracks Only",
-      "id": 5604
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Sequence > Captions > Show All Caption Tracks": {
-   "display": null,
-   "family": "sequence",
-   "status": "GAP",
-   "routes": {
-    "menu": [
-     {
-      "path": "Sequence > Captions > Show All Caption Tracks",
-      "id": 5603
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [
-    "MENTION: View > Display Mode through the menu check marks, round 27"
-   ],
    "usage": {
     "calls": 0,
     "notes": 0
