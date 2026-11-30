@@ -84,6 +84,51 @@ def test_a_pan_and_a_lighting_change_are_not_cuts(tmp_path):
     assert camera_cuts.detect_file(light, tmp_path / "cache").cuts == []
 
 
+def _per_frame_scan(video):
+    """The scan loop before batching (one frame at a time), as the reference for the cache bytes."""
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-an", "-fps_mode", "passthrough",
+                          "-vf", "scale=320:180:flags=area", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True, check=True).stdout
+    blocks = camera_cuts._blocks
+    diffs, pair_at, thumbs, pairs = [], [], b"", b""
+    prev = prev_g = None
+    prev_frac = 1.0
+    for frame in np.frombuffer(raw, np.uint8).reshape(-1, 180, 320, 3):
+        g = blocks(frame.mean(axis=2), camera_cuts.THUMB)
+        thumbs += np.round(g).astype(np.uint8).tobytes()
+        if prev is None:
+            diffs.append(0.0)
+        else:
+            diffs.append(float(np.abs(frame.astype(np.int16) - prev).mean()))
+            frac = float((np.abs(g - prev_g) > camera_cuts.LOOSE_DELTA).mean())
+            if frac >= camera_cuts.LOOSE_FRAC and frac >= camera_cuts.LOOSE_RATIO * prev_frac:
+                pair_at.append(len(diffs) - 1)
+                pairs += np.round(blocks(prev, camera_cuts.PAIR)).astype(np.uint8).tobytes()
+                pairs += np.round(blocks(frame, camera_cuts.PAIR)).astype(np.uint8).tobytes()
+            prev_frac = frac
+        prev, prev_g = frame.astype(np.int16), g
+    return np.array(diffs, np.float32), np.array(pair_at, np.int64), thumbs, pairs
+
+
+@pytest.mark.parametrize("batch", [1, 7, camera_cuts.SCAN_BATCH])
+def test_the_batched_scan_writes_the_per_frame_scans_bytes(tmp_path, monkeypatch, batch):
+    # Hard cuts, a dissolve and a fade, so pairs are kept; 7 does not divide the 150 frames, so a
+    # batch boundary falls inside a transition and the last batch is short.
+    import numpy as np
+    video = _make(tmp_path / "mix.mp4", "[0][1]xfade=transition=fade:duration=1:offset=1.5[x];"
+                                        "[x][2]xfade=transition=fadeblack:duration=1:offset=2.5[y];"
+                                        "[y][3]concat=n=2:v=1:a=0", SOURCES + SOURCES[:1])
+    monkeypatch.setattr(camera_cuts, "SCAN_BATCH", batch)
+    sc = camera_cuts.scan(video, tmp_path / "cache")
+    diff, pair_at, thumbs, pairs = _per_frame_scan(video)
+    assert len(pair_at) > 0
+    assert sc.diff.tobytes() == diff.tobytes()
+    assert sc.pair_at.tolist() == pair_at.tolist()
+    assert sc.thumbs.tobytes() == thumbs
+    assert sc.pairs.tobytes() == pairs
+
+
 def test_a_punch_in_is_not_a_cut(tmp_path):
     # A punch-in at frame 25: the whole frame changes at once, so only same_shot rules it out.
     punch = _make(tmp_path / "punch.mp4",
