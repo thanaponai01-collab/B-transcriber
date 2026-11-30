@@ -162,3 +162,26 @@ Verdict: the In pad that the 1RaceClub cuts chose does not carry over to HKS. In
 in production, including for HKS builds, so HKS pieces start one to two frames after the user's.
 The HKS days are kept in `edge_set.json` with source `hks-*`; a pooled hit share mixes two editing
 rules and is not reported. The HKS heldout half has now been read for the In 60 / In 30 contrast only.
+
+## Round 5 (system round, 2026-12-01; loop round 3): pass line, written before any run
+
+Hypothesis: HKS pieces need their own pads. The user starts an HKS piece earlier than 30 ms before its
+first word (In edges planned a median 40 ms late) and often ends it sooner than 60 ms after its last
+word (34% of Outs planned 40-120 ms late).
+
+- Options, a grid picked on HKS tune only: In in {30, 60, 90, 120} by Out in {0, 20, 40, 60} ms.
+  The best by HKS tune within-one-frame share of all edges wins; ties go to the setting nearest 30:60.
+- Ruler: this edge ruler, HKS rows only (source `hks-*`), heldout half scored once with the winner
+  against production 30:60. Reference rank 1.
+- Already seen on HKS heldout before writing this: In 60 vs In 30 (Out 60) is +1.1 pts there, with 3
+  of 4 days positive (round 4).
+- Pass line: every one of the 4 HKS heldout days improves, and the pooled gain is at least +3 points.
+  The guard: the share of planned Outs that fall inside a word rises by no more than 2 points.
+  Under no effect the per-day rule passes 1 time in 16. Day-clustered MDE from the tune day spread
+  (SD of day deltas about 2.8 pts, 4 days): about 6 points, so a gain of 3 to 6 points passes only on
+  the per-day rule.
+- If no setting beats 30:60 on tune by at least 2 points, heldout is not scored and the round ends
+  with no change.
+- Wrong if: any heldout day gets worse, or the pooled gain is under +3 points.
+- Ship path if it passes: HKS builds pass `pad_in_ms` and `pad_ms` to `plan_pieces` and `keep_words`,
+  arguments proved live on 2026-11-29. The 1RaceClub default stays 30:60.
