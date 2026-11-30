@@ -5,6 +5,8 @@ A snapshot is what Premiere itself reports and writes:
 - `project`: premiere_list_project (sequence names and project items)
 - `prproj`: a save of the open fixture copy, copied aside and read by cutdeck.prproj_reader
 - `frames`: frames premiere_export_frame renders at fixed times
+- `menu`: the menu items Premiere shows checked (View > Display Mode and other view state the save
+  does not hold), less the lists named after sequences and projects
 
 `diff(before, after)` is empty when nothing changed. A command's effect is diff(before, after);
 its Undo check is diff(before, after_undo) == empty. Offline, `effect()` turns a kept pair of
@@ -14,6 +16,7 @@ saves back into the diff the golden recorded. Not built yet: the History panel's
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -23,6 +26,8 @@ from cutdeck import prproj_reader, save_diff
 NOISE: tuple[str, ...] = ("path", "guid", "timings", "media", "media_path")  # timings: read latency (measured 2026-11-29); media paths: where the checkout sits
 # View state (a setup's or a drive's) that Undo does not restore: ignored by the replay's diffs.
 VIEW: tuple[str, ...] = ("active", "playhead_ticks", "selected")
+TOP_MENUS = ("File", "Edit", "Clip", "Sequence", "Markers", "Graphics and Titles", "View", "Window")  # list_menu returns at most 400
+NAMED_LISTS = re.compile(r"^Window > (Timelines|Program Monitor|Source Monitor|Reference Monitor|Audio Track Mixer|Projects) > ")
 FIXTURE_DIR = Path(__file__).resolve().parents[2] / "output" / "verify-cutdeck" / "fixture"
 
 
@@ -87,9 +92,22 @@ def take(premiere, sequences: list[str], out: Path, tag: str, frame_ticks: tuple
             png = Path(premiere("export_frame", {"sequence": seq, "ticks": t})["path"])
             frames[f"{seq}@{t}"] = str(shutil.copyfile(png, frames_out / f"{tag}-{len(frames)}.png"))
     snap = {"timeline": {s: premiere("read_timeline", {"sequence": s, "effects": "params"}) for s in sequences},
-            "project": _strip(project, NOISE), "prproj": str(prproj), "frames": frames}
+            "project": _strip(project, NOISE), "prproj": str(prproj), "frames": frames, "menu": checked(premiere)}
     (out / f"{tag}.json").write_text(json.dumps(snap, indent=1, ensure_ascii=False), encoding="utf-8")
     return snap
+
+
+def checked(premiere) -> list[str]:
+    """The checked menu paths (menu.items reads MF_CHECKED), the sequence and project name lists left out."""
+    items = [it for top in TOP_MENUS for it in premiere("list_menu", {"query": f"{top} > "})["items"]
+             if it["path"].startswith(f"{top} > ")]
+    if items and "checked" not in items[0]:
+        raise RuntimeError("the helper's list_menu has no check marks (it predates round 26): cdv.py launch --restart-helper")
+    return sorted({it["path"] for it in items if it["checked"] and not NAMED_LISTS.match(it["path"])})
+
+
+def menu_change(a: list[str], b: list[str]) -> list[str]:
+    return [f"-{p}" for p in a if p not in b] + [f"+{p}" for p in b if p not in a]
 
 
 def diff(before: dict, after: dict, ignore: tuple[str, ...] = ()) -> dict:
@@ -102,6 +120,7 @@ def diff(before: dict, after: dict, ignore: tuple[str, ...] = ()) -> dict:
         "project": json_diff(_strip(before["project"], ignore), _strip(after["project"], ignore)),
         "prproj": effect(Path(before["prproj"]), Path(after["prproj"])),
         "frames": {k: v for k, v in frames.items() if v},
+        "menu": [] if "menu" in ignore else menu_change(before.get("menu", []), after.get("menu", [])),
     }
 
 

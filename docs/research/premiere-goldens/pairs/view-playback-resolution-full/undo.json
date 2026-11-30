@@ -221,13 +221,13 @@
    "markers": [],
    "timings": {
     "clips": 2,
-    "sequence": 0,
-    "header": 0.013,
+    "sequence": 0.001,
+    "header": 0.01,
     "track_items": 0.001,
     "range": 0,
     "read_clips": 0.004,
     "transitions": 0.001,
-    "total": 0.019
+    "total": 0.017
    }
   }
  },
@@ -270,6 +270,28 @@
  },
  "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\docs\\research\\premiere-goldens\\pairs\\view-playback-resolution-full\\undo.prproj",
  "frames": {
-  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-062926-round25b-group\\view-playback-resolution-full\\undo-0.png"
- }
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-070228-round27-menu-checks\\view-playback-resolution-full\\undo-0.png"
+ },
+ "menu": [
+  "Clip > Enable",
+  "Edit > Spelling > Check Spelling",
+  "Markers > Ripple Sequence Markers",
+  "Sequence > Captions > Show All Caption Tracks",
+  "Sequence > Linked Selection",
+  "Sequence > Snap in Timeline",
+  "View > Display Mode > Composite Video",
+  "View > Magnification > Fit",
+  "View > Paused Resolution > Full",
+  "View > Playback Resolution > 1/2",
+  "View > Show Guides",
+  "Window > Audio Meters",
+  "Window > Effect Controls",
+  "Window > Effects",
+  "Window > Mode > Edit",
+  "Window > Properties",
+  "Window > Source Monitor",
+  "Window > Tools",
+  "Window > UXP Plugins > CutDeck",
+  "Window > Workspaces > BAS"
+ ]
 }

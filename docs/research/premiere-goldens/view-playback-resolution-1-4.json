@@ -42,22 +42,26 @@
  "undo_effect": [],
  "timeline_effect": [],
  "frames": {},
- "seconds": 0.032,
+ "menu_effect": [
+  "-View > Playback Resolution > 1/2",
+  "+View > Playback Resolution > 1/4"
+ ],
+ "seconds": 0.028,
  "premiere": "27.0.0.88",
- "at": "2026-11-30T06:45:19",
+ "at": "2026-11-30T07:07:59",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\view-playback-resolution-1-4\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\view-playback-resolution-1-4\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\view-playback-resolution-1-4\\undo.prproj",
   "sha256": {
-   "before": "a5714f04af64bb6eb310bbe31ee82afc3891e63b310b1f2905fe9ba44762a730",
-   "after": "4e7a5d2dbdb30e543f4e8cbe3306941cf6dceed300e715bc45180f8691d91b14",
-   "undo": "0d804685c59cd4dff4b9662e0ac929f30af7aa07322cc52d2f1809dfc541c1f3"
+   "before": "473de0a5ff806935b3857cc6d02ea9c529f1bb1c312b479bfb6e8491ee55ccc7",
+   "after": "4f29bfaa978dfd4865ef6eb8c2175f30d35703eec2de77acfda14e210c0fe97d",
+   "undo": "46da1b0aa1f2e40f54ddf6fa0b5914cdb6c007bc13c033a2f02de33275a15237"
   },
   "bytes": {
-   "before": 19399,
-   "after": 19398,
-   "undo": 19399
+   "before": 19616,
+   "after": 19616,
+   "undo": 19616
   }
  }
 }

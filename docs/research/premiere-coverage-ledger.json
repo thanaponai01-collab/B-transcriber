@@ -6,11 +6,11 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 90,
+  "LIVE-MODELLED": 95,
   "LIVE": 14,
   "DID-NOTHING": 3,
   "REFUSED-by-rule": 138,
-  "GAP": 551,
+  "GAP": 542,
   "lead-only": 991
  },
  "cutdeck_calls": {
@@ -3115,7 +3115,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch"
+    "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch",
+    "MENTION: View > Display Mode through the menu check marks, round 27"
    ],
    "usage": {
     "calls": 0,
@@ -24381,7 +24382,7 @@
   "cmd.monitor.output.alpha": {
    "display": "Alpha",
    "family": "view",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -24411,11 +24412,21 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.04,
+     "route": "menu_command"
+    },
+    "golden": "view-display-mode-alpha.json"
    },
    "proof": {
     "tier": null,
@@ -24466,7 +24477,7 @@
   "cmd.monitor.output.blue": {
    "display": "Blue",
    "family": "view",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -24496,11 +24507,21 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.028,
+     "route": "menu_command"
+    },
+    "golden": "view-display-mode-blue.json"
    },
    "proof": {
     "tier": null,
@@ -24556,7 +24577,7 @@
   "cmd.monitor.output.green": {
    "display": "Green",
    "family": "view",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -24586,11 +24607,21 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.027,
+     "route": "menu_command"
+    },
+    "golden": "view-display-mode-green.json"
    },
    "proof": {
     "tier": null,
@@ -24601,7 +24632,7 @@
   "cmd.monitor.output.red": {
    "display": "Red",
    "family": "view",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -24631,11 +24662,21 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.03,
+     "route": "menu_command"
+    },
+    "golden": "view-display-mode-red.json"
    },
    "proof": {
     "tier": null,
@@ -25309,7 +25350,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.034,
+     "seconds": 0.026,
      "route": "menu_command"
     },
     "golden": "view-paused-resolution-1-8.json"
@@ -25412,7 +25453,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.029,
+     "seconds": 0.027,
      "route": "menu_command"
     },
     "golden": "view-paused-resolution-1-2.json"
@@ -25470,7 +25511,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.028,
+     "seconds": 0.039,
      "route": "menu_command"
     },
     "golden": "view-paused-resolution-1-4.json"
@@ -25528,7 +25569,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.028,
+     "seconds": 0.04,
      "route": "menu_command"
     },
     "golden": "view-paused-resolution-1-16.json"
@@ -25634,7 +25675,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.029,
+     "seconds": 0.027,
      "route": "menu_command"
     },
     "golden": "view-playback-resolution-1-8.json"
@@ -25695,7 +25736,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.025,
+     "seconds": 0.038,
      "route": "menu_command"
     },
     "golden": "view-playback-resolution-full.json"
@@ -25803,7 +25844,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.032,
+     "seconds": 0.028,
      "route": "menu_command"
     },
     "golden": "view-playback-resolution-1-4.json"
@@ -25864,7 +25905,7 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 0.03,
+     "seconds": 0.025,
      "route": "menu_command"
     },
     "golden": "view-playback-resolution-1-16.json"
@@ -26767,7 +26808,7 @@
   "cmd.monitor.split.screen": {
    "display": "Comparison View",
    "family": "view",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -26800,11 +26841,21 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.039,
+     "route": "menu_command"
+    },
+    "golden": "view-display-mode-comparison-view.json"
    },
    "proof": {
     "tier": null,
@@ -56921,7 +56972,9 @@
    "guards": [],
    "in_exe": false,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: View > Display Mode through the menu check marks, round 27"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -57302,7 +57355,7 @@
     "premiere": null
    }
   },
-  "menu:Window > Audio Track Mixer > CutDeck title donor (temp)": {
+  "menu:Window > Audio Track Mixer > <sequence>": {
    "display": null,
    "family": "window",
    "status": "GAP",
@@ -57311,69 +57364,11 @@
      {
       "path": "Window > Audio Track Mixer > CutDeck title donor (temp)",
       "id": 32414
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Window > Audio Track Mixer > mine": {
-   "display": null,
-   "family": "window",
-   "status": "GAP",
-   "routes": {
-    "menu": [
+     },
      {
       "path": "Window > Audio Track Mixer > mine",
       "id": 32502
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Window > Audio Track Mixer > mine short": {
-   "display": null,
-   "family": "window",
-   "status": "GAP",
-   "routes": {
-    "menu": [
+     },
      {
       "path": "Window > Audio Track Mixer > mine short",
       "id": 32640
@@ -58261,7 +58256,7 @@
     "premiere": null
    }
   },
-  "menu:Window > Program Monitor > CutDeck title donor (temp)": {
+  "menu:Window > Program Monitor > <sequence>": {
    "display": null,
    "family": "window",
    "status": "GAP",
@@ -58270,69 +58265,11 @@
      {
       "path": "Window > Program Monitor > CutDeck title donor (temp)",
       "id": 32415
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Window > Program Monitor > mine": {
-   "display": null,
-   "family": "window",
-   "status": "GAP",
-   "routes": {
-    "menu": [
+     },
      {
       "path": "Window > Program Monitor > mine",
       "id": 32503
-     }
-    ]
-   },
-   "guards": [],
-   "in_exe": false,
-   "rebound": [],
-   "facts": [],
-   "usage": {
-    "calls": 0,
-    "notes": 0
-   },
-   "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
-   },
-   "proof": {
-    "tier": null,
-    "at": null,
-    "premiere": null
-   }
-  },
-  "menu:Window > Program Monitor > mine short": {
-   "display": null,
-   "family": "window",
-   "status": "GAP",
-   "routes": {
-    "menu": [
+     },
      {
       "path": "Window > Program Monitor > mine short",
       "id": 32616
@@ -58393,7 +58330,7 @@
     "premiere": null
    }
   },
-  "menu:Window > Projects > 20261122 RENAME template.prproj": {
+  "menu:Window > Projects > <project>": {
    "display": null,
    "family": "window",
    "status": "REFUSED-by-rule",

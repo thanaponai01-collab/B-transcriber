@@ -71,4 +71,5 @@ updated: 2026-11-30
 - 2026-11-30 (round 24): Graphics New Layer + Align modelled (62 LIVE-MODELLED). Send to Back UNSEEN (reader can't tell shapes apart).
 - 2026-11-30 (round 25): all graphics Align + Distribute modelled. Multi-layer select = Edit > Select All, focus program. Check a DID-NOTHING setup isn't already in the target state.
 - 2026-11-30 (round 26): read prefs/XML keys BEFORE toggling a View item; resolutions saved on the sequence (restore step, not Undo); prefs toggles refused. menu.items has `checked`.
-- Next: menu-check snapshot part (Display Mode); fold dynamic Window items into one row.
+- 2026-11-30 (round 27): snapshot `menu` part (checked paths); goldens carry menu_effect. Restart the helper after menu.py changes (stale helper gave an empty part).
+- Next: GAP queue by family.

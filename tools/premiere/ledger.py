@@ -139,10 +139,30 @@ def refresh_usage(log: Path) -> dict:
     return frozen
 
 
+# Window-menu items named after the project's own sequences or the open projects: one item per name,
+# so one ledger row per list, not per name (round 27).
+DYNAMIC = re.compile(r"^menu:Window > (Timelines|Program Monitor|Source Monitor|Reference Monitor|Audio Track Mixer|Projects) > ")
+
+
+def fold_dynamic(commands: dict) -> dict:
+    out: dict = {}
+    for name, r in commands.items():
+        m = DYNAMIC.match(name)
+        if not m:
+            out[name] = r
+            continue
+        key = f"menu:Window > {m.group(1)} > <{'project' if m.group(1) == 'Projects' else 'sequence'}>"
+        row = out.setdefault(key, {**r, "menu_bar": [], "other_menus": [], "keys": []})
+        row["menu_bar"] += r["menu_bar"]
+        row["other_menus"] += r["other_menus"]
+        row["keys"] += r["keys"]
+    return out
+
+
 def build() -> dict:
     cat = json.loads(CATALOGUE.read_text(encoding="utf-8"))
     old = json.loads(LEDGER.read_text(encoding="utf-8"))["commands"] if LEDGER.exists() else {}
-    commands = cat["commands"]
+    commands = fold_dynamic(cat["commands"])
     path_to_command = {e["path"].lower(): name for name, r in commands.items() for e in r["menu_bar"]}
     display_paths = {e["path"]: name for name, r in commands.items() for e in r["menu_bar"]}
     ordered_paths = sorted((p for p in display_paths if " > " in p), key=len, reverse=True)

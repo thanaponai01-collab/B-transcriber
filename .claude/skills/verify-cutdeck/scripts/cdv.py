@@ -514,7 +514,8 @@ def cmd_replay(args) -> None:
         start = snapshot.take(premiere, seqs, out, "start", tuple(case.get("frame_ticks", ["0"])), frames_out=folder / case["id"])
         if baseline is None:
             baseline = start
-        elif not snapshot.is_empty(drift := snapshot.diff(baseline, start, ignore=snapshot.VIEW)):
+        # Check marks such as Clip > Enable follow the open sequence and selection, which setups change.
+        elif not snapshot.is_empty(drift := snapshot.diff(baseline, start, ignore=snapshot.VIEW + ("menu",))):
             print(json.dumps({k: v for k, v in drift.items() if v}, ensure_ascii=False)[:1500])
             fail(f"{case['id']}: the fixture copy is not at its baseline (an earlier case left a change): "
                  "open a fresh copy with `cdv.py fixture-copy`")
@@ -567,7 +568,8 @@ def cmd_replay(args) -> None:
             golden.write_text(json.dumps({
                 "command": case["command"], "family": case["family"], "drive": case["drive"],
                 "setup": case.get("setup", []), "effect": effect["prproj"], "undo_effect": undone["prproj"],
-                "timeline_effect": effect["timeline"], "frames": effect["frames"], "seconds": round(seconds, 3),
+                "timeline_effect": effect["timeline"], "frames": effect["frames"], "menu_effect": effect["menu"],
+                "seconds": round(seconds, 3),
                 "premiere": r["premiere"], "at": datetime.now().isoformat(timespec="seconds"),
                 "pair": {**{w: str(f.relative_to(REPO)) for w, f in saves.items()},
                          "sha256": {w: hashlib.sha256(f.read_bytes()).hexdigest() for w, f in saves.items()},
@@ -578,7 +580,8 @@ def cmd_replay(args) -> None:
             # The save diff misses parameter values (prproj_reader reads few) and read_timeline misses
             # transitions (FACTS), so all three must match: save, timeline, and which frames changed.
             same = (effect["prproj"] == want["effect"] and effect["timeline"] == want["timeline_effect"]
-                    and set(effect["frames"]) == set(want["frames"]))
+                    and set(effect["frames"]) == set(want["frames"])
+                    and effect["menu"] == want.get("menu_effect", effect["menu"]))  # goldens before round 27 have none
             verdict = "PASS" if same and snapshot.is_empty(undone) else "CHANGED"
         changed = []
         if verdict == "CHANGED":

@@ -1,0 +1,46 @@
+{
+ "command": "cmd.monitor.output.alpha",
+ "family": "view-batch1",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "View > Display Mode > Alpha",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  }
+ ],
+ "effect": [],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "menu_effect": [
+  "-View > Display Mode > Composite Video",
+  "+View > Display Mode > Alpha"
+ ],
+ "seconds": 0.04,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T07:08:35",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\view-display-mode-alpha\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\view-display-mode-alpha\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\view-display-mode-alpha\\undo.prproj",
+  "sha256": {
+   "before": "e0f0c982f30e464d69643cfec902339bfa9a35aaf0fb0ec457cbbb082fdda53f",
+   "after": "b0cc357124766c7a2cbe65d9b28611c4a63e617a8b190fc5d357c314e1e0dad2",
+   "undo": "8a750fec1a5cc253a7995d6fcfba92efc829e00ce579af731879e9594b9a08aa"
+  },
+  "bytes": {
+   "before": 19616,
+   "after": 19616,
+   "undo": 19616
+  }
+ }
+}

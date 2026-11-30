@@ -437,3 +437,21 @@ is now 90.
 - Rulers, Guides, Snap, Dynamic Waveforms and Magnification are Prefs keys, so they are REFUSED. So are
   Workspaces, Window > Mode > Export / Import and Window > Projects (another project). GAP is now 551.
 - The menu fake models the resolutions and runs `restore`.
+
+## Round 27 (coverage + replay tooling): menu check marks in the snapshot
+
+Written 2026-11-30 before running. Pass: view state the save does not hold gets measured from Premiere's
+own menu check marks, with the same verdicts as before. The Window lists named after sequences and
+projects stop inflating GAP.
+
+Results (live 2026-11-30, run 20261130-070228-round27-menu-checks): 14 view cases recorded and compared
+PASS. That is 8 resolutions, now with their check marks, plus 5 Display Mode items and the full set
+re-run. LIVE-MODELLED is now 95 and GAP 542.
+- The first run gave an empty menu part, because the helper predated round 26. The snapshot now stops
+  and says to restart it.
+- The baseline check was tripped by marks that follow the open sequence and selection, so it now
+  ignores the menu part. A drive's own effect and the restore check still count it.
+- Comparison View: the monitor really changes (screenshot), but its own item is greyed and never
+  checked.
+- Three greyed Display Mode items did nothing on a plain sequence.
+- An older family, gap-batch4, was re-run live with the new snapshot: 7/7 PASS.

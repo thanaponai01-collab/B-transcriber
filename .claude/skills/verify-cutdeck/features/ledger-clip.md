@@ -50,7 +50,7 @@ Preconditions:
 
 ## Gotchas
 
-- `cmd.clip.enable`: needs open_sequence, select_clips, focus=None first; FACTS: MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch.
+- `cmd.clip.enable`: needs open_sequence, select_clips, focus=None first; FACTS: MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch; MENTION: View > Display Mode through the menu check marks, round 27.
 - `cmd.clip.frameblend`: needs open_sequence, select_clips, focus=None first; FACTS: MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch.
 - `cmd.clip.framesample`: needs open_sequence, select_clips, menu_command, focus=None first.
 - `cmd.clip.linkaudioandvideo`: needs open_sequence, select_clips, menu_command, select_clips, focus=None first; FACTS: WORKS: Menu: Clip > Link / Unlink.
