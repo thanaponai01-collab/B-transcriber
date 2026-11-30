@@ -296,3 +296,41 @@ def test_a_clip_label_colour_is_read_as_its_slot(tmp_path):
     seq = read_project(path)["sequences"][0]
     assert seq["video_tracks"][0]["clips"][0]["label"] == 1
     assert "label" not in seq["audio_tracks"][0]["clips"][0]  # no label saved, no key
+
+
+def test_subclips_read_range_sides_and_hard_from_the_media_sources(tmp_path):
+    # Shapes from a live save (2026-11-30): a soft subclip writes BoundariesAreHard false, a hard
+    # one omits it; a master clip's sources have no boundaries; a video-only subclip has no AudioClip.
+    xml = f"""<?xml version="1.0" encoding="UTF-8" ?>
+<PremiereData Version="3">
+  <MasterClip ObjectUID="m"><Clips><Clip Index="0" ObjectRef="1"/></Clips><Name>clip.mp4</Name></MasterClip>
+  <MasterClip ObjectUID="s1"><Clips><Clip Index="0" ObjectRef="2"/><Clip Index="1" ObjectRef="3"/></Clips><Name>Soft</Name></MasterClip>
+  <MasterClip ObjectUID="s2"><Clips><Clip Index="0" ObjectRef="4"/></Clips><Name>Hard video</Name></MasterClip>
+  <VideoClip ObjectID="1"><Clip><Source ObjectRef="11"/></Clip></VideoClip>
+  <VideoClip ObjectID="2"><Clip><Source ObjectRef="12"/></Clip></VideoClip>
+  <AudioClip ObjectID="3"><Clip><Source ObjectRef="13"/></Clip></AudioClip>
+  <VideoClip ObjectID="4"><Clip><Source ObjectRef="14"/></Clip></VideoClip>
+  <VideoMediaSource ObjectID="11"><MediaSource><Content></Content></MediaSource></VideoMediaSource>
+  <VideoMediaSource ObjectID="12"><MediaSource><Content><StartBoundary>{T}</StartBoundary><EndBoundary>{3 * T}</EndBoundary><BoundariesAreHard>false</BoundariesAreHard></Content></MediaSource></VideoMediaSource>
+  <AudioMediaSource ObjectID="13"><MediaSource><Content><StartBoundary>{T}</StartBoundary><EndBoundary>{3 * T}</EndBoundary><BoundariesAreHard>false</BoundariesAreHard></Content></MediaSource></AudioMediaSource>
+  <VideoMediaSource ObjectID="14"><MediaSource><Content><StartBoundary>{2 * T}</StartBoundary><EndBoundary>{5 * T}</EndBoundary></Content></MediaSource></VideoMediaSource>
+</PremiereData>"""
+    path = tmp_path / "p.prproj"
+    path.write_bytes(gzip.compress(xml.encode("utf-8")))
+    from cutdeck.prproj_reader import subclips
+    assert subclips(path) == {
+        "Soft": {"start_ticks": str(T), "end_ticks": str(3 * T), "hard": False, "video": True, "audio": True},
+        "Hard video": {"start_ticks": str(2 * T), "end_ticks": str(5 * T), "hard": True, "video": True, "audio": False},
+    }
+
+
+def test_a_multicam_clip_reports_its_camera_one_based(tmp_path):
+    # Live save 2026-11-30: after Clip > Multi-Camera > [2] the VideoClip held SelectedTrackIndex 1.
+    xml = PROJECT.replace("<OutPoint>{0}</OutPoint></Clip></VideoClip>".format(4 * T),
+                          "<OutPoint>{0}</OutPoint><IsMulticam>true</IsMulticam><SelectedTrackIndex>1</SelectedTrackIndex></Clip></VideoClip>".format(4 * T))
+    assert xml != PROJECT
+    path = tmp_path / "p.prproj"
+    path.write_bytes(gzip.compress(xml.encode()))
+    (seq,) = read_project(path)["sequences"]
+    assert seq["video_tracks"][0]["clips"][0]["camera"] == 2
+    assert "camera" not in seq["audio_tracks"][0]["clips"][0]

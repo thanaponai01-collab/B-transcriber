@@ -212,7 +212,7 @@ class Jobs:
         self.jobs: dict[str, dict] = {}
         self.tasks: set[asyncio.Task] = set()
         self.active: str | None = None  # the GPU lane: rough cut, transcribe
-        self.cpu_active: str | None = None  # the CPU lane: Sync matching
+        self.cpu_active: str | None = None  # the CPU lane: Sync matching, camera cut scans
         self.restarting = False
         self.stop = asyncio.Event()  # set once a `restart` reply has been sent
         self.watchers: dict[str, set[Client]] = {}
@@ -235,6 +235,7 @@ class Jobs:
         "submit_transcribe": "_on_submit_transcribe",
         "premiere_transcript": "_on_premiere_transcript",
         "plan_sync": "_on_plan_sync",
+        "camera_cuts": "_on_camera_cuts",
         "frame_bounds": "_on_frame_bounds",
         "text_box": "_on_text_box",
     }
@@ -374,6 +375,15 @@ class Jobs:
                "progress": {"pct": 0, "stage": "Reading audio"}}
         return self._launch(job, self._run_plan_sync(job, clips), "cpu")
 
+    async def _on_camera_cuts(self, req: dict, client: Client | None) -> dict:
+        path = req.get("media_path")
+        if not isinstance(path, str) or not Path(path).is_absolute() or not Path(path).is_file():
+            raise ValueError("media_path must be an absolute path to an existing file")
+        job_id, _ = self._allocate("cpu")
+        job = {"job_id": job_id, "job_type": "camera_cuts", "state": "running", "media_path": path,
+               "progress": {"pct": 0, "stage": "Scanning frames"}}
+        return self._launch(job, self._run_camera_cuts(job), "cpu")
+
     async def _on_frame_bounds(self, req: dict, client: Client | None) -> dict:
         # Transform panel: where a Graphic's text is drawn, from two saved frames. On a worker
         # thread, so other clients are answered while the PNGs are compared.
@@ -436,7 +446,9 @@ class Jobs:
         if lane == "gpu" and self.active:
             raise ValueError("CutDeck is already processing a sequence")
         if lane == "cpu" and self.cpu_active:
-            raise ValueError("CutDeck is already matching a sync")
+            busy = self.jobs.get(self.cpu_active, {}).get("job_type")
+            raise ValueError("CutDeck is already finding camera cuts" if busy == "camera_cuts"
+                             else "CutDeck is already matching a sync")
         if len(self.jobs) >= 1000:
             raise ValueError("Restart the helper before creating more jobs")
         job_id = uuid.uuid4().hex
@@ -712,6 +724,25 @@ class Jobs:
         except Exception as exc:
             job["state"] = "failed"
             job["message"] = f"Sync matching failed: {exc}"
+        finally:
+            self.cpu_active = None
+            self._save(job)
+            self._notify(job)
+
+    async def _run_camera_cuts(self, job):
+        try:
+            from cutdeck import camera_cuts
+            cuts = await asyncio.to_thread(camera_cuts.detect_file, job["media_path"])
+            job["fps"] = cuts.fps
+            job["cuts"] = camera_cuts.as_json(cuts)
+            job["state"] = "ready"
+        except asyncio.CancelledError:
+            job["state"] = "failed"
+            job["message"] = "Helper stopped during the scan; start it again"
+            raise
+        except Exception as exc:
+            job["state"] = "failed"
+            job["message"] = f"Camera cut scan failed: {exc}"
         finally:
             self.cpu_active = None
             self._save(job)

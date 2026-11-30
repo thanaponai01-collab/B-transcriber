@@ -1,4 +1,4 @@
-"""One size limit for the HKS analysis caches in %TEMP% (``hks_audit``, ``hks_breaks``,
+"""One size limit for the analysis caches in %TEMP% (``hks_audit``, ``hks_breaks``,
 ``hks_cutpoints``, ``hks_layout``, ``hks_silence``, ``hks_turns``).
 
 Each footage file's entries share the name up to its first dot (``<key>.npz``, ``<key>.thumbs``,
@@ -32,7 +32,7 @@ def touch(*paths: Path) -> None:
 
 
 def trim(root: Path, limit: int = LIMIT) -> None:
-    """Trim the HKS caches under ``root``, the folder holding the cache just written to (%TEMP% by
+    """Trim the analysis caches under ``root``, the folder holding the cache just written to (%TEMP% by
     default): a run with its own ``--cache`` folder never touches the default caches."""
     groups: dict[tuple[str, str], list[tuple[Path, os.stat_result]]] = {}
     for d in DIRS:

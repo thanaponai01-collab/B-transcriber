@@ -95,3 +95,11 @@ def test_window_wait_returns_the_first_grab_that_is_ready(monkeypatch):
     monkeypatch.setattr(ui, "window_image", lambda: next(grabs))
     got = ui.window_when(lambda a, b: ui._steady(a, b) and ui._moved(on, b) > 50)
     assert got is off and next(grabs) is on  # the redraw settled on the second "off" grab
+
+
+def test_multicam_dialog_reads_audio_sync_and_the_processed_bin_box():
+    image = _img("multicam_dialog")  # as opened, live 2026-11-30: Audio track channel chosen, box unticked
+    assert image.size == ui.MULTICAM_SIZE
+    assert ui.radio_chosen(image, *ui.MULTICAM_AUDIO_RADIO)
+    assert not any(ui.radio_chosen(image, 44, y) for y in (127, 151, 175, 271))  # In, Out, Timecode, Other Timecode
+    assert not ui.ticked(image, *ui.MULTICAM_PROCESSED_BOX)

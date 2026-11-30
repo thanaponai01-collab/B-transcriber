@@ -596,6 +596,32 @@ yet Ctrl+Z and a Ctrl+Alt binding did nothing live (*Menu and keyboard routes*) 
 | `edit_text` | premiere_ui, uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-233204-close-gaps` |
 | `srt_subtitles` | premiere_ui, menu, uxp | LIVE | 27.0.0 | 2026-11-22 | this file, *SRT to subtitle Graphics*, commit e84559a (its run folder is no longer on disk) |
 | `menu_command` | menu, keys, uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-224619-prove` |
+| `add_subclip` | uxp | LIVE | 27.0.0 | 2026-11-30 | `output/verify-cutdeck/runs/20261130-094540-subclip` (step 3: CDV sub 1-3) |
+| `make_subclip` | uxp | LIVE | 27.0.0 | 2026-11-30 | `output/verify-cutdeck/runs/20261130-094540-subclip` (step 16: hard audio-only 3-4 s read back from the save) |
+| `finish_multicam` | uxp | LIVE | 27.0.0 | 2026-11-30 | `output/verify-cutdeck/runs/20261130-094540-subclip` (step 34: renamed, `isMulticamClip` true, edit sequence made) |
+| `create_multicam` | premiere_ui, keys, menu, uxp | LIVE | 27.0.0 | 2026-11-30 | `output/verify-cutdeck/runs/20261130-100731-multicam` (step 1: two cameras, audio sync put camB at +2 s as built) |
+| `multicam_cut` | menu, uxp | LIVE | 27.0.0 | 2026-11-30 | `output/verify-cutdeck/runs/20261130-100731-multicam` (step 18: two Add Edits, cameras 2/1/2 read back from the save) |
+
+## Subclips (27.0.0, 2026-11-30)
+
+Scratch project `output/verify-cutdeck/scratch-projects/key-routes-20261130.prproj`, the 6 s verify clip; run `output/verify-cutdeck/runs/20261130-094540-subclip`.
+
+| API | Status | Notes |
+|---|---|---|
+| `ClipProjectItem.createSubClipAction(name, start, end, hard, {takeVideo, takeAudio})` | WORKS | One transaction makes a new project item `name` in the root, beside the master. start/end are the file's own time. `takeAudio: false` gives a video-only subclip (no AudioClip in the save); `takeVideo: false` an audio-only one. One Edit > Undo removes it. |
+| ↳ reading a subclip's range | CATCH | UXP cannot: `getInPoint`/`getOutPoint` read the unset value (-101606400000000000) and `getMedia()` start/duration are the whole file (0 / 6 s). The save holds it: each of the subclip MasterClip's clips points at a media source whose `Content` has `StartBoundary` / `EndBoundary`; `BoundariesAreHard` is written `false` when soft and **left out when hard**. `prproj_reader.subclips` reads it; `make_subclip` saves and checks it. |
+| `ClipProjectItem.findItemsMatchingMediaPath(match, ignoreSubclips)` | CATCH | Matches a substring of Premiere's own path, which uses backslashes: a path with `/` matched nothing. Matching the file name, then filtering exact paths, works; `ignoreSubclips: true` left only the master. |
+
+## Multicam (27.0.0, 2026-11-30)
+
+Scratch project as above. Test cameras `output/verify-cutdeck/media/multicam/camA.mp4` (red band) and `camB.mp4` (blue band), 10 s each, cut from one pink-noise recording so camB's audio at t is camA's at t + 2 s. Runs `20261130-094540-subclip` (probe) and `20261130-100731-multicam`.
+
+| What | Status | Notes |
+|---|---|---|
+| Project panel selection | CATCH | UXP reads it (`ProjectUtils.getSelection(project).getItems()`, compared by `getId()`; `list_project` marks `selected`) but has no setter. **An import selects the newly imported items**, and only them. Importing a file already in the project makes a second item for it (and selects that one). |
+| Clip > Create Multi-Camera Source Sequence... (menu item posted with the Project panel focused) | WORKS | A `#32770` dialog "Create Multi-Camera Source Sequence", 406x799 at 96 DPI; its name field is a focused Edit control with the text selected. Sync point radios are drawn by Premiere: a chosen radio's centre reads ~104 grey, others ~15 (`premiere_ui.radio_chosen`); Audio track channel at (44, 335), Move source clips to Processed Clips bin at (44, 481). Premiere remembered Audio. With "Video Clip Name +" in the name dropdown the result is named `<first selected clip's name><typed name>`, no space (`camA.mp4CDV MC`). Audio sync placed camB at 2.000 s, exact. The result is a project item (`isMulticamClip` true), **not** in `getSequences`; the saved project holds it as a sequence, one video and audio track per camera. Camera order follows the selection (camA first in the probe, camB first in the command run). |
+| `Project.createSequenceFromMedia(name, [multicam ClipProjectItem])` | WORKS | A sequence holding the multicam clip on V1 (A1, A2 its audio), the frame size of the cameras, length of the union (12 s); Multi-Camera already enabled: with the clip selected and its timeline focused, the Clip > Multi-Camera menu lists `[1] <camera>` and `[2] <camera>`. |
+| Clip > Multi-Camera > [N] on a selected segment (after Sequence > Add Edit to All Tracks) | WORKS | The frame shows camera N from there (red band at 2 s, blue at 5 s). The clip name read by UXP does not change; the save holds the angle as the VideoClip's `Clip/IsMulticam` true and `Clip/SelectedTrackIndex` (0-based), read by `prproj_reader` as `camera` (1-based). One Edit > Undo per switch and per Add Edit. CATCH: the menu command is posted, so a save straight after the last switch still held the angle before it; saved again a second later it was right (`multicam_cut` saves until the switches show, up to 5 s). The camera items appear only for a selected multicam clip with its timeline focused. |
 
 ## Not UXP: ExtendScript / QE DOM
 

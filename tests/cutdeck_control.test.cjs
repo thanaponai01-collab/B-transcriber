@@ -251,6 +251,43 @@ test("list_project lists sequences and the media in bins", async () => {
   assert.deepEqual(out.items, [{ name: "D:\\b.mp4", media: "D:\\b.mp4" }]);
 });
 
+test("add_subclip makes one subclip of the master clip, refuses a used name and an unimported file", async () => {
+  const { h, run } = setup();
+  await assert.rejects(run.add_subclip({ media: "D:/a.mp4", name: "s", start_ticks: "0", end_ticks: "1" }), /import it first/);
+  await run.import_files({ paths: ["D:\\a.mp4"] });
+  const made = await run.add_subclip({ media: "D:/a.mp4", name: "Take 1", start_ticks: String(S), end_ticks: String(3n * S), hard_boundaries: true, audio: false });
+  assert.deepEqual(made, { name: "Take 1", media: "D:\\a.mp4", bin: [] });
+  // A second subclip still finds exactly one master: subclips share its media path.
+  await run.add_subclip({ media: "D:\\a.mp4", name: "Take 2", start_ticks: "0", end_ticks: String(S) });
+  assert.deepEqual(h.subclips(), {
+    "Take 1": { start: S, end: 3n * S, hard: true, video: true, audio: false },
+    "Take 2": { start: 0n, end: S, hard: false, video: true, audio: true },
+  });
+  await assert.rejects(run.add_subclip({ media: "D:\\a.mp4", name: "Take 1", start_ticks: "0", end_ticks: "1" }), /already named "Take 1"/);
+});
+
+test("finish_multicam checks, renames and makes the edit sequence; list_project marks the selection", async () => {
+  const { h, run } = setup();
+  await run.import_files({ paths: ["D:\\a.mp4", "D:\\b.mp4"] });
+  const root = await h.project.getRootItem();
+  const [a, b] = await root.getItems();
+  // The Project panel selection (ProjectUtils.getSelection), here the item the dialog made.
+  h.ppro.ProjectUtils = { getSelection: async () => ({ getItems: async () => [a] }) };
+  assert.deepEqual((await run.list_project({})).items.map((i) => [i.name, !!i.selected]), [["D:\\a.mp4", true], ["D:\\b.mp4", false]]);
+  const cast = h.ppro.ClipProjectItem.cast;
+  const renamed = [];
+  h.ppro.ClipProjectItem.cast = (it) => ({ ...cast(it), isMulticamClip: async () => it === a,
+    createSetNameAction: (name) => fake.action(() => renamed.push(name)) });
+  const made = [];
+  h.project.createSequenceFromMedia = async (name, clips) => { made.push([name, clips.length]); return { name, guid: "g1" }; };
+  const out = await run.finish_multicam({ created: "D:\\a.mp4", name: "MC", edit_sequence: "MC edit" });
+  assert.deepEqual(out, { name: "MC", bin: [], multicam: true, edit_sequence: { name: "MC edit", sequence_id: "g1" } });
+  assert.deepEqual(renamed, ["MC"]);
+  assert.deepEqual(made, [["MC edit", 1]]);
+  await assert.rejects(run.finish_multicam({ created: "D:\\b.mp4", name: "MC2" }), /not a multicam clip/);
+  await assert.rejects(run.finish_multicam({ created: "nothing", name: "MC3" }), /0 project items/);
+});
+
 test("a ripple remove is ONE action over video and audio (per-type ripples shifted twice live)", async () => {
   const { h, run } = setup();
   const calls = [];

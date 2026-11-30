@@ -39,7 +39,7 @@ from pathlib import Path
 
 import numpy as np
 
-from cutdeck import hks_cache, hks_episode
+from cutdeck import analysis_cache, hks_episode
 from cutdeck.hks_audit import _key
 from cutdeck.hks_gold import day_folders
 
@@ -114,7 +114,7 @@ def measures(path: str, cache: Path = CACHE) -> np.ndarray:
     ``hks_audit.clock_track``), decoded at 320x180 RGB and streamed: the frames are never kept."""
     out = cache / f"{_key(path)}.layout.npy"
     if out.exists():
-        hks_cache.touch(out)
+        analysis_cache.touch(out)
         return np.load(out)
     proc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", path, "-an", "-vf", f"fps=1,scale={W}:{H}:flags=area",
                              "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
@@ -127,7 +127,7 @@ def measures(path: str, cache: Path = CACHE) -> np.ndarray:
     m = np.concatenate(chunks)
     cache.mkdir(parents=True, exist_ok=True)
     np.save(out, m)
-    hks_cache.trim(cache.parent)
+    analysis_cache.trim(cache.parent)
     return m
 
 

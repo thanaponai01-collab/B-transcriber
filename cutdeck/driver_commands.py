@@ -19,7 +19,7 @@ import json
 import re
 from pathlib import Path
 
-from cutdeck import (keys, menu, mogrt_text, premiere_ui, screenshot, speech_clean, srt_subtitles,
+from cutdeck import (keys, menu, mogrt_text, multicam, premiere_ui, prproj_reader, screenshot, speech_clean, srt_subtitles,
                      timeline_transcript, word_cut)
 from cutdeck.commands.core import Command, PIECE_SUFFIX, Premiere, _range_arguments, _ticks
 from cutdeck.commands.dialog import COMMANDS as _DIALOG
@@ -624,6 +624,47 @@ def _import_files_arguments(args: dict, jobs) -> dict:
     return {"paths": paths}
 
 
+def _make_subclip_arguments(args: dict, jobs) -> dict:
+    media, name = args.get("media"), args.get("name")
+    if not isinstance(media, str) or not Path(media).is_absolute():
+        raise ValueError("media must be the absolute path of a file in the project")
+    if not isinstance(name, str) or not name.strip() or len(name) > 200 or "\n" in name:
+        raise ValueError("name must be a one-line subclip name")
+    start, end = _ticks(args.get("start_ticks"), "start_ticks"), _ticks(args.get("end_ticks"), "end_ticks")
+    if int(end) <= int(start):
+        raise ValueError("end_ticks must be after start_ticks")
+    flags = {k: args.get(k, d) for k, d in (("hard_boundaries", False), ("video", True), ("audio", True))}
+    if not all(isinstance(v, bool) for v in flags.values()):
+        raise ValueError("hard_boundaries, video and audio must be true or false")
+    if not (flags["video"] or flags["audio"]):
+        raise ValueError("a subclip takes video, audio or both")
+    return {"media": media, "name": name, "start_ticks": start, "end_ticks": end, **flags}
+
+
+def _finish_multicam_arguments(args: dict, jobs) -> dict:
+    out = {}
+    for key in ("created", "name", "edit_sequence"):
+        value = args.get(key)
+        if value is None and key == "edit_sequence":
+            continue
+        if not isinstance(value, str) or not value.strip() or len(value) > 200 or "\n" in value:
+            raise ValueError(f"{key} must be a one-line name")
+        out[key] = value
+    return out
+
+
+async def _make_subclip(premiere: Premiere, args: dict) -> dict:
+    made = await premiere("add_subclip", args)
+    path = (await premiere("save_project", {}))["path"].removeprefix("\\?\\")
+    got = prproj_reader.subclips(path).get(args["name"])
+    want = {"start_ticks": args["start_ticks"], "end_ticks": args["end_ticks"], "hard": args["hard_boundaries"],
+            "video": args["video"], "audio": args["audio"]}
+    if got != want:
+        raise RuntimeError(f"the saved project holds subclip {args['name']!r} as {got}, not {want}; one Edit > Undo removes it")
+    return {**made, **got, "saved": path,
+            "note": "Read back from the saved project (the project was saved). One Edit > Undo removes the subclip."}
+
+
 _GUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
 
@@ -842,6 +883,30 @@ CONTROL_COMMANDS: dict[str, Command] = {
         Import files (absolute paths) into the project root, without dialogs.
         """,
         (("paths", list[str]),)),
+    "add_subclip": Command(
+        60, _make_subclip_arguments, "write",
+        """
+        The panel step of premiere_make_subclip, without its read-back: use make_subclip.
+        """,
+        (("media", str), ("name", str), ("start_ticks", str), ("end_ticks", str),
+         ("hard_boundaries", bool, False), ("video", bool, True), ("audio", bool, True))),
+    "finish_multicam": Command(
+        60, _finish_multicam_arguments, "write",
+        """
+        The panel step of premiere_create_multicam after its dialog: use create_multicam.
+        """,
+        (("created", str), ("name", str), ("edit_sequence", str | None, None))),
+    "make_subclip": Command(
+        120, _make_subclip_arguments, "write",
+        """
+        Make a subclip of a media file's master clip in the project: `name` (new in the project),
+        start_ticks / end_ticks in the file's own time, hard_boundaries (no trimming past them),
+        video / audio (which sides it takes). Saves the project and reads the subclip's range,
+        sides and boundaries back from the save (UXP cannot read them). One Edit > Undo removes it.
+        """,
+        (("media", str), ("name", str), ("start_ticks", str), ("end_ticks", str),
+         ("hard_boundaries", bool, False), ("video", bool, True), ("audio", bool, True)),
+        run=lambda args, premiere: _make_subclip(premiere, args)),
     "import_sequences": Command(
         600, _import_sequences_arguments, "write",
         """
@@ -922,6 +987,42 @@ def _set_speed_arguments(args: dict, jobs) -> dict:
     if not isinstance(reverse, bool) or not isinstance(ripple, bool):
         raise ValueError("reverse and ripple must be true or false")
     return {**_sequence(args), "clips": _clip_ids(args.get("clips")), "speed": speed, "reverse": reverse, "ripple": ripple}
+
+
+def _one_line(value, name: str) -> str:
+    if not isinstance(value, str) or not value.strip() or len(value) > 200 or "\n" in value:
+        raise ValueError(f"{name} must be a one-line name")
+    return value
+
+
+def _create_multicam_arguments(args: dict, jobs) -> dict:
+    media = args.get("media")
+    if not isinstance(media, list) or not 2 <= len(media) <= 16 or not all(
+            isinstance(p, str) and Path(p).is_absolute() and Path(p).is_file() for p in media):
+        raise ValueError("media must be 2 to 16 existing camera files, absolute paths")
+    if len({p.lower() for p in media}) != len(media):
+        raise ValueError("media lists a file twice")
+    out = {"media": media, "name": _one_line(args.get("name"), "name")}
+    if args.get("edit_sequence") is not None:
+        out["edit_sequence"] = _one_line(args["edit_sequence"], "edit_sequence")
+    return out
+
+
+def _multicam_cut_arguments(args: dict, jobs) -> dict:
+    track, cuts = args.get("track", "V1"), args.get("cuts")
+    if not isinstance(track, str) or not re.fullmatch(r"V[1-9]\d?", track):
+        raise ValueError('track must be a video track like "V1"')
+    if not isinstance(cuts, list) or not 1 <= len(cuts) <= 500:
+        raise ValueError("cuts must be 1 to 500 {at_ticks, camera}")
+    out = []
+    for cut in cuts:
+        camera = cut.get("camera") if isinstance(cut, dict) else None
+        if type(camera) is not int or not 1 <= camera <= 16:
+            raise ValueError("each cut needs camera, a number from 1 (as Clip > Multi-Camera numbers them)")
+        out.append({"at_ticks": _ticks(cut.get("at_ticks"), "at_ticks"), "camera": camera})
+    if len({c["at_ticks"] for c in out}) != len(out):
+        raise ValueError("two cuts at the same time")
+    return {"sequence": _one_line(args.get("sequence"), "sequence"), "track": track, "cuts": out}
 
 
 def _paste_attributes_arguments(args: dict, jobs) -> dict:
@@ -1420,6 +1521,29 @@ HELPER_COMMANDS: dict[str, Command] = {
         """,
         (("track", str), ("at_ticks", str), ("setting", str), ("value", float | bool | str), ("sequence", str | None, None)),
         run=lambda args, premiere: premiere_ui.set_transition_setting(premiere, args), routes=("premiere_ui", "uxp")),
+    "create_multicam": Command(
+        240, _create_multicam_arguments, "write",
+        """
+        Make a multicam source sequence `name` from 2 to 16 camera files (absolute paths), synced
+        by their audio, with Premiere's own Clip > Create Multi-Camera Source Sequence... dialog
+        (Premiere UI route: the files are imported, which selects them in the Project panel, and
+        the dialog is filled; takes the keyboard briefly). With `edit_sequence`, also makes a
+        sequence of that name holding the multicam clip, ready for premiere_multicam_cut. Saves
+        the project and returns each camera's track and synced start, read from the save.
+        """,
+        (("media", list[str]), ("name", str), ("edit_sequence", str | None, None)),
+        run=lambda args, premiere: multicam.create_multicam(premiere, args), routes=("premiere_ui", "keys", "menu", "uxp")),
+    "multicam_cut": Command(
+        300, _multicam_cut_arguments, "destructive",
+        """
+        Cut a multicam clip between angles on `sequence`: each cut {at_ticks, camera} makes the
+        video on `track` (default V1) show camera N (numbered as Clip > Multi-Camera lists them)
+        from at_ticks on; a cut at the clip's start sets its first angle. Uses Sequence > Add Edit
+        to All Tracks, so it refuses a cut that would cross any clip other than the multicam one.
+        Saves the project and returns every segment's camera, read from the save.
+        """,
+        (("sequence", str), ("cuts", list[dict]), ("track", str, "V1")),
+        run=lambda args, premiere: multicam.multicam_cut(premiere, args), routes=("menu", "uxp")),
     "paste_attributes": Command(
         300, _paste_attributes_arguments, "destructive",
         """

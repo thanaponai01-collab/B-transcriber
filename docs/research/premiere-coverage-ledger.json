@@ -7,10 +7,10 @@
  },
  "totals": {
   "LIVE-MODELLED": 95,
-  "LIVE": 14,
+  "LIVE": 15,
   "DID-NOTHING": 3,
   "REFUSED-by-rule": 182,
-  "GAP": 493,
+  "GAP": 492,
   "lead-only": 975
  },
  "cutdeck_calls": {
@@ -2839,7 +2839,7 @@
   "cmd.clip.create.multicam": {
    "display": "Create Multi-Camera Source Sequence...",
    "family": "clip",
-   "status": "GAP",
+   "status": "LIVE",
    "routes": {
     "menu": [
      {
@@ -2860,7 +2860,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "WORKS: Clip > Create Multi-Camera Source Sequence... (menu item posted with the Project panel foc"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -11704,6 +11706,8 @@
     "WORKS: Menu: Edit > Undo / Redo",
     "MENTION: Menu, keys and window capture from the CutDeck **helper** process (hidden, started by Star",
     "WORKS: ↳ Edit > Undo (`menu_command`) right after the import",
+    "MENTION: `ClipProjectItem.createSubClipAction(name, start, end, hard, {takeVideo, takeAudio})`",
+    "MENTION: Clip > Multi-Camera > [N] on a selected segment (after Sequence > Add Edit to All Tracks)",
     "MENTION: Graphics and Titles menu on a selected Graphic (`premiere_menu_command`, focus timeline)",
     "MENTION: Text style (`.prtextstyle`) dragged onto a Graphic clip in the timeline",
     "MENTION: Premiere UI route: Clip > Speed/Duration... and Clip > Nest... dialogs",
@@ -38690,7 +38694,8 @@
     "WORKS (one live run): Native Add Edit to All Tracks via Control Surface `ExecuteCommand(\"global\", \"cmd.sequence.",
     "MENTION: Premiere's menu bar is a real Win32 menu",
     "MENTION: Menu: timeline commands follow panel focus",
-    "CATCH: not a razor: Razor: menu Sequence > Add Edit to All Tracks at 10.0 vs `place_media` of the same file at"
+    "CATCH: not a razor: Razor: menu Sequence > Add Edit to All Tracks at 10.0 vs `place_media` of the same file at",
+    "WORKS: Clip > Multi-Camera > [N] on a selected segment (after Sequence > Add Edit to All Tracks)"
    ],
    "usage": {
     "calls": 0,

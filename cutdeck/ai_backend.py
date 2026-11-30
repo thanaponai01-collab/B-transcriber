@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # running when its helper stopped (read back from its job.json by a restarted helper).
 MCP_STATE = {"prepared": "queued", "running": "running", "ready": "succeeded",
              "no_cuts": "succeeded", "failed": "failed", "interrupted": "interrupted"}
-_KIND = {"cut": "rough_cut", "transcribe": "transcribe"}
+_KIND = {"cut": "rough_cut", "transcribe": "transcribe", "camera_cuts": "camera_cuts"}
 
 
 def write_json(path: Path, value: dict) -> None:
@@ -39,7 +39,7 @@ class Backend:
     def capabilities(self) -> dict:
         from cutdeck.driver_commands import COMMANDS  # here, not at import: a plain call needs none of it
         return {
-            "version": "4", "tools": ["transcribe", "premiere_status", "premiere_rough_cut",
+            "version": "4", "tools": ["transcribe", "find_camera_cuts", "premiere_status", "premiere_rough_cut",
                                       *(f"premiere_{name}" for name in COMMANDS)],
             "live_premiere_control": True,
             "live_premiere_requires": "The CutDeck panel open in Premiere (premiere_status says)",
@@ -76,6 +76,9 @@ class Backend:
     async def transcribe(self, media_path: str, language: str | None = None) -> dict:
         return self._view(await self._ask({"type": "submit_transcribe", "media_path": media_path,
                                            **({"language": language} if language else {})}))
+
+    async def camera_cuts(self, media_path: str) -> dict:
+        return self._view(await self._ask({"type": "camera_cuts", "media_path": media_path}))
 
     async def premiere_rough_cut(self, speech_protection: bool = True, preset: str = "aggressive",
                                  audio_track: int | None = None) -> dict:
@@ -129,6 +132,13 @@ class Backend:
                       "ticks_per_frame": tpf,
                       "sequence_duration_frames": cuts.get("sequence_duration_frames"),
                       "report": cuts.get("report")}
+        elif job.get("job_type") == "camera_cuts":
+            cuts = job.get("cuts", [])
+            result = {"kind": "camera_cuts", "media_path": job["media_path"], "fps": job.get("fps"),
+                      "total_cuts": len(cuts),
+                      "counts": {k: sum(c["kind"] == k for c in cuts) for k in ("cut", "dissolve", "fade", "flash")},
+                      "cuts": cuts[offset:offset + limit], "offset": offset,
+                      "next_offset": offset + limit if offset + limit < len(cuts) else None}
         else:
             return view
         return {"job_id": job_id, "state": "succeeded", **result}

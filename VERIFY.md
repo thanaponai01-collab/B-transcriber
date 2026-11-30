@@ -109,6 +109,12 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - live export_frame wait (2026-11-23, bench `output/perf/2026-11-23-cutdeck-profile/ef_bench.py`, alternated old/new blocks with panel reloads): returns once the PNG ends with IEND; last write to return median 110 ms to 30.5 ms on new frames (n=12 each), 111.5 to 31 ms on a repeated frame, 48/48 frames complete and decoded. edit_text regression over bars 4/4, 0 px elsewhere, median 4.07 s.
 - live paste_attributes (2026-11-22, `cutdeck.premiere_ui.paste_attributes` on Paste attr test sequences): 58/58 then 744/744 plain V4 pieces read back equal to the source; one Undo reverted the 58; the 10 pre-styled pieces were listed in `differ` (Posterize twice). Through MCP (stdio client → `python -m cutdeck.mcp_server` → helper restarted on this code): `premiere_paste_attributes` listed (53 tools), 58/58 matching, `differ` empty, 2.7 s.
 
+## Subclips and multicam (make_subclip, create_multicam, multicam_cut)
+- test: `python -m pytest tests/test_cutdeck_multicam.py tests/test_prproj_reader.py tests/test_cutdeck_premiere_ui.py -q -k "multicam or subclip"`; `node --test tests/cutdeck_control.test.cjs` (add_subclip, finish_multicam)
+- fail-signal: failed
+- fail-proof (2026-11-30): radio_chosen's threshold raised from 60 to 200 in cutdeck/premiere_ui.py, test_multicam_dialog_reads_audio_sync_and_the_processed_bin_box went red, restored
+- live (2026-11-30, scratch project): `cdv.py call make_subclip` (run `20261130-094540-subclip`): hard audio-only 3-4 s subclip read back from the save, a used name refused, one Edit > Undo removed it. `cdv.py call create_multicam` then `multicam_cut` (run `20261130-100731-multicam`): two test cameras synced by audio at their built 2 s offset; cuts 0/3/7 s to cameras 2/1/2 read back from the save and seen in exported frames; five Undo steps restored the uncut clip; camera 9 refused.
+
 ## SRT subtitles (srt_subtitles)
 - test: `python -m pytest tests/test_cutdeck_srt_subtitles.py -q`; `node --test tests/cutdeck_build_sequence.test.cjs` (clone with a negative v_offset)
 - fail-signal: failed
@@ -175,6 +181,13 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - fail-proof (2026-10-26, poll cost; tests/cutdeck_align_poll_rate.test.cjs): made the idle read keep 1 s instead of doubling to 4 s while unchanged in uxp/cutdeck/features/align.js; both poll-rate tests went red; restored, 729/729 green. The poll and its Premiere listeners now start and stop with the Transform/Align tab (cutdeck_align_panel.test.cjs pins it). Not yet run in Premiere.
 - fail-proof (2026-11-22, PR 115 gaps): before the fix, cutdeck_transform_edit.test.cjs "an edit plans from Premiere's values" went red (Position x 0.1920 vs 0.1667, the stale rotation 7 that moved the picture live in run `20261122-000256-maintain-timeline`) and cutdeck_driver.test.cjs "cut_copy refuses a result_name already in the project" went red; both green with edits reading fresh (`forceRefresh` in uxp/cutdeck/transform/edit.js) and the name check in features/driver.js, 797/797. Live after a Premiere restart (run `20261122-073257-pr115-gaps`): rotate + Edit > Undo + anchor top-left wrote [0, 0] with the frame unchanged, cut_copy refused an existing name, crop/opacity/align group took effect and undid.
 - fail-proof (2026-10-26, playback; tests/cutdeck_align_poll_rate.test.cjs): disabled the playhead-moved skip in `pollAlignTransform` (uxp/cutdeck/features/align.js); the no-reads-during-playback test went red; restored, 730/730 green. Not yet run in Premiere.
+
+## Camera cuts (any footage)
+- path: cutdeck/camera_cuts.py (shared with cutdeck/hks_cutpoints.py), helper job `camera_cuts`, MCP `find_camera_cuts`
+- test: `python -m pytest tests/test_camera_cuts.py tests/test_camera_cuts_job.py tests/test_hks_cutpoints.py tests/test_analysis_cache.py -q -p no:cacheprovider`
+- fail-signal: AssertionError
+- fail-proof: dropped the `same_shot` test from `camera_frames`, the punch-in test went red; DISSOLVE_FIT 0.5 turned the pan/lighting test red and 0.02 the dissolve test; DISSOLVE_MAX_CORR 1.01 turned 8 tests red; removing the hard-cut check on fades turned test_a_hard_cut_to_black_is_one_change_not_also_a_fade red; removing the two-shots check on fades turned test_a_blink_to_black_on_one_shot_is_not_a_change red; each reverted, file identical to backup. Lowering FULL_FRAME to 0.01 stays green (the overlay test is also caught by `same_shot`)
+- live: `python -m cutdeck.camera_cuts <video>` (2026-11-30). HKS highlight (6.4 min, 25 fps): 71 hard cuts, 0 dissolves, 1 cut to black; 8 sampled cuts real by eye. ATTENDAY_ONLINE_OA251166.mp4 (40 min variety show, 25 fps): scan 109 s, hard cuts 97 s, dissolves+fades+flashes 9 s; final run 451 cuts, 13 dissolves, 3 fades, 50 flashes; 17 of 18 first-pass dissolves/fades real by eye (one lighting change on one shot), 23 of 23 sampled flashes real, the 3 logo blinks to black dropped by the two-shots check; a frame-by-frame scrub of 7400-8300 found all 3 dissolves and 3 hard cuts, and missed a logo sting and a hard cut inside the framed-window layout
 
 ## Topic Cut
 - test: `python -m pytest tests/test_cutdeck_topic_layout.py tests/test_cutdeck_topic_speakers.py -q -p no:cacheprovider`

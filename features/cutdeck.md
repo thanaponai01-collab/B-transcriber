@@ -30,6 +30,17 @@
 - verify: CutDeck panel (UXP)
 - status: traced: read doSync; not run live this session
 
+## Camera cuts in any footage
+- what: List the changes of shot of a footage file for any project: hard cuts, dissolves, fades through black and flashes through white; built for MGI's one-section-per-contestant split, lifted out of the HKS cut-point detector.
+- cli: `python -m cutdeck.camera_cuts <video> [--cache DIR]` @ cutdeck/camera_cuts.py :: main
+- mcp: `find_camera_cuts(media_path)` @ cutdeck/mcp_server.py, then get_job / get_result (paged)
+- trace: `find_camera_cuts` @ cutdeck/mcp_server.py > `camera_cuts` @ cutdeck/ai_backend.py > `_on_camera_cuts` @ cutdeck/helper.py > `detect_file` @ cutdeck/camera_cuts.py
+- needs: ffmpeg and ffprobe on PATH; for MCP, the helper running (it holds the CPU lane, so a Sync waits)
+- effect: `{fps, cuts: [{frame, seconds, kind, start_frame, end_frame}]}`; caches the scan under %TEMP%/hks_cutpoints; changes nothing in Premiere
+- note: not changes of shot: punch-ins, pans, lighting changes, overlays, strobes on one shot. Not found: wipes, graphic stings, hard cuts inside a small picture-in-frame window. Hard-cut thresholds tuned on HKS; dissolve/fade/flash thresholds on synthetic clips, eyeballed on one 40-min variety show. About 4 min per 40 min of footage (25 fps)
+- verify: Camera cuts (any footage)
+- status: proven: tests (real helper socket, real ffmpeg scan), an HKS highlight and a 40-min variety show eyeballed (2026-11-30); not called through the user's running helper yet (it runs the old code until restarted)
+
 ## Topic Cut (partly built)
 - what: Split a finished host-and-guests recording (live news) into one clip per topic, each starting where the host asks a new question. Today: markers at the topic starts on a duplicate sequence; no razor cuts and no panel button yet.
 - cli: `python -m cutdeck.premiere_cli add_markers <markers.json>` @ cutdeck/premiere_cli.py :: add_markers
@@ -141,6 +152,15 @@
 - needs: helper running and the CutDeck panel open (reloaded, so it has timeline/control.js); `premiere_screenshot` needs the helper and Premiere not minimised, not the panel
 - verify: CutDeck panel (UXP); CutDeck helper
 - status: live-proven 2026-11-21 on Premiere 27.0.0: every tool ran through the helper on scratch sequences in a real project (docs/PREMIERE_FACTS.md *General control live pass*). The live pass found and fixed a double-shift on ripple removes and made place_media fail when nothing lands. Not run through an MCP client session itself (the same helper path was used).
+
+## Subclips and multicam (MCP)
+- what: `premiere_make_subclip` makes a named subclip of an imported file between two source times (soft or hard boundaries, video and/or audio only). `premiere_create_multicam` builds a multicam source sequence from 2 to 16 camera files, synced by audio through Premiere's own Create Multi-Camera Source Sequence dialog, and can also make an edit sequence holding it. `premiere_multicam_cut` switches angles at given times on that edit sequence. All three save the project and read the result back from the save.
+- trace: `premiere_make_subclip` @ cutdeck/mcp_server.py > `_make_subclip` @ cutdeck/driver_commands.py > `addSubclip` @ uxp/cutdeck/timeline/control.js
+- trace: `premiere_create_multicam` @ cutdeck/mcp_server.py > `create_multicam` @ cutdeck/multicam.py > `multicam_dialog` @ cutdeck/premiere_ui.py; `finishMulticam` @ uxp/cutdeck/timeline/control.js
+- trace: `premiere_multicam_cut` @ cutdeck/mcp_server.py > `multicam_cut` @ cutdeck/multicam.py > `invoke` @ cutdeck/menu.py
+- needs: helper running and the CutDeck panel open; create_multicam takes the keyboard briefly and needs the dialog's Synchronize Point left on Audio (it refuses otherwise); Premiere not minimised.
+- verify: CutDeck panel (UXP); CutDeck helper
+- status: live-proven 2026-11-30 on 27.0.0 in a scratch project (docs/PREMIERE_FACTS.md *Subclips*, *Multicam*). create_multicam imports the camera files again, so the project gets one more item per file.
 
 ## Premiere menu and keyboard commands (MCP)
 - what: Run what the panel API cannot do. `premiere_list_menu` and `premiere_menu_command` run any Premiere menu item by its path, e.g. "Edit > Undo", "Sequence > Add Edit to All Tracks", "Clip > Unlink". `premiere_list_key_commands` and `premiere_key_command` press any bound shortcut from the user's .kys, e.g. cmd.edit.rippledelete. Timeline commands first focus the named timeline (Window > Timelines > name) and check the active sequence. Dialog items and quit/close/open/import/export/save-as items are refused.
