@@ -1,22 +1,27 @@
 """camera_cuts.py — changes of shot in any footage file, for every project.
 
-Three kinds:
+Four kinds:
 
 - ``cut``: the first frame where the whole picture changes at once to another shot: at least
   ``FULL_FRAME`` of the frame changes abruptly (much more than in the frames either side), and
   neither frame matches a scaled crop of the other (``same_shot``: a punch-in is not a cut).
 - ``dissolve``: a window of 0.4 to 2 s whose middle and quarter frames are the matching mix of
   its two end frames, which are different, textured shots (``dissolves``). Reported at the middle.
-- ``fade``: a run of black frames with picture on both sides (``fade_runs``), unless a hard cut
-  touches it (a cut to black is that cut). Reported at the middle of the black.
+- ``fade``: a run of black frames with a different shot on each side (``fade_runs``), unless a
+  hard cut touches it (a cut to black is that cut). Reported at the middle of the black.
+- ``flash``: a brightness peak (a flash or fade through white) with a different shot either side
+  (``flashes``). Reported at the peak.
 
 Not changes of shot: a pan, a lighting change on one shot (its ends correlate), an overlay over
-part of the frame. Not found: wipes, and fades through white or another colour.
+part of the frame, a strobe or photographer's flash on one shot (two hard cuts under
+``FLASH_MAX_S`` apart with one shot either side are dropped). Not found: wipes and animated
+graphic stings, and a hard cut inside a picture-in-frame layout when the window is under half the
+frame.
 
 The decode, candidates and same-shot test were built and tuned for HKS (``hks_cutpoints``, which
 adds that show's layout rules on top: insets, stills). The thresholds are HKS's, set on its eight
 tuning episodes. The dissolve and fade thresholds were set on synthetic clips only
-(``tests/test_camera_cuts.py``); on a real HKS highlight they added no false dissolve.
+(``tests/test_camera_cuts.py``) and eyeballed on one 40-minute variety show (2026-11-30).
 
 Each file is decoded once at 320x180 at its full frame rate and cached under
 ``%TEMP%/hks_cutpoints`` (shared with HKS, trimmed by ``hks_cache``).
@@ -237,14 +242,20 @@ DISSOLVE_FIT = 0.2         # blend residual over |A-B| at which the middle frame
 FLAT_STD = 4.0             # a frame this even (grey std) is a flat card or black, not a shot
 BLACK_MEAN = 20.0          # a fade passes through frames this dark (grey mean) ...
 BLACK_STD = 6.0            # ... and this even
+FLASH_HALF_S = 0.3         # a flash (fade through white) is judged on the frames this far either side
+FLASH_PEAK = 170.0         # grey mean a flash reaches ...
+FLASH_RISE = 50.0          # ... and how far above the darker of the frames either side (a flash
+                           # can come back slowly)
+FLASH_MAX_S = 0.5          # two hard cuts this close with one shot either side are a flash, not cuts
 
 
 @dataclass(frozen=True)
 class Cut:
     """One change of shot. ``frame`` is the first frame of the new shot (a hard cut) or the middle
-    of a gradual one; ``start`` and ``end`` are the transition's first and last frames."""
+    of a gradual one; ``start`` and ``end`` bound the transition (for a dissolve or flash, the window
+    it was judged on, which can overreach the transition by a few frames)."""
     frame: int
-    kind: str   # "cut", "dissolve" or "fade" (through black)
+    kind: str   # "cut", "dissolve", "fade" (through black) or "flash" (through white)
     start: int
     end: int
 
@@ -327,12 +338,54 @@ def dissolves(thumbs: np.ndarray, fps: float, chunk: int = 20000) -> list[tuple[
     return sorted(out, key=lambda t: t[1])
 
 
+def _two_shots(a: np.ndarray, b: np.ndarray) -> bool:
+    """Whether two half-size grey frames are different, textured shots (the dissolve test)."""
+    sa, sb = a.std(), b.std()
+    corr = float(((a - a.mean()) * (b - b.mean())).mean() / max(sa * sb, 1e-6))
+    return (float(np.abs(a - b).mean()) >= DISSOLVE_MIN_DIFF and corr < DISSOLVE_MAX_CORR
+            and sa >= FLAT_STD and sb >= FLAT_STD)
+
+
+def flashes(thumbs: np.ndarray, fps: float, chunk: int = 20000) -> list[tuple[int, int, int]]:
+    """``(start, peak, end)`` of each flash: a brightness peak well above the darker of the frames
+    ``FLASH_HALF_S`` either side, with a different shot on each side (a strobe or a light coming up
+    on one shot is not a change)."""
+    n, w = len(thumbs), max(2, round(FLASH_HALF_S * fps))
+    mean = np.concatenate([_small(thumbs[a:a + chunk]).mean(1) for a in range(0, n, chunk)]) if n else np.zeros(0)
+    out: list[tuple[int, int, int]] = []
+    for i in range(w, n - w):
+        if (mean[i] >= FLASH_PEAK and mean[i] - min(mean[i - w], mean[i + w]) >= FLASH_RISE
+                and mean[i] >= mean[i - w:i + w + 1].max() and not (out and i - out[-1][1] <= w)):
+            ends = _small(thumbs[[i - w, i + w]])
+            if _two_shots(ends[0], ends[1]):
+                out.append((i - w, i, i + w))
+    return out
+
+
+def _flash_pairs(hard: list[int], pair_of, fps: float) -> set[int]:
+    """Hard cuts that are the two sides of a flash on one shot: cut in, cut out within
+    ``FLASH_MAX_S``, and the frame before the first is the same shot as the frame after the last."""
+    drop: set[int] = set()
+    for i, j in zip(hard, hard[1:]):
+        if j - i <= FLASH_MAX_S * fps and same_shot(pair_of(i)[0], pair_of(j)[1]) >= SAME_SHOT:
+            drop |= {i, j}
+    return drop
+
+
 def find_cuts(sc: Scan, pair_of) -> list[Cut]:
     hard = camera_frames(sc, pair_of)
+    hard = [i for i in hard if i not in _flash_pairs(hard, pair_of, sc.fps)]
     cuts = [Cut(i, "cut", i, i) for i in hard]
+    w = max(2, round(FLASH_HALF_S * sc.fps))
     for a, b in fade_runs(sc.thumbs):
-        if not any(a - 1 <= i <= b + 1 for i in hard):  # a hard cut to or from black is that change
+        if any(a - 1 <= i <= b + 1 for i in hard):  # a hard cut to or from black is that change
+            continue
+        ends = _small(sc.thumbs[[max(0, a - w), min(sc.n - 1, b + w)]])
+        if _two_shots(ends[0], ends[1]):  # a blink to black on one shot (a logo, a light) is not
             cuts.append(Cut((a + b) // 2, "fade", a, b))
+    for s, m, e in flashes(sc.thumbs, sc.fps):
+        if not any(c.start <= e and s <= c.end for c in cuts):  # a cut into the white is that change
+            cuts.append(Cut(m, "flash", s, e))
     for s, m, e in dissolves(sc.thumbs, sc.fps):
         # a hard cut or a fade inside the window is that change, not a dissolve
         if not any(s <= c.frame <= e or (c.start <= e and s <= c.end) for c in cuts):
@@ -342,7 +395,7 @@ def find_cuts(sc: Scan, pair_of) -> list[Cut]:
 
 def detect_file(path: str | Path, cache: Path = CACHE) -> Cuts:
     sc = scan(path, cache)
-    out = cache / f"{_key(path)}.cuts2.json"
+    out = cache / f"{_key(path)}.cuts4.json"
     if out.exists():
         d = json.loads(out.read_text())
         return Cuts(d["fps"], [Cut(*c) for c in d["cuts"]])

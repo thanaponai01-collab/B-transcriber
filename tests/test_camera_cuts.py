@@ -41,15 +41,16 @@ def test_hard_cuts_are_found_on_their_first_frame(tmp_path):
     assert all(c.start == c.end == c.frame for c in cuts.cuts)
 
 
-@pytest.mark.parametrize("transition, kind", [("fade", "dissolve"), ("fadeblack", "fade")])
+@pytest.mark.parametrize("transition, kind", [("fade", "dissolve"), ("fadeblack", "fade"), ("fadewhite", "flash")])
 def test_a_dissolve_or_fade_is_found_inside_the_transition(tmp_path, transition, kind):
     # A one-second xfade at 0.5 s. Measured on the decoded clip, the picture changes over frames
-    # 13 to 40 (ffmpeg's fadeblack is lopsided: black on frames 18 to 20).
+    # 13 to 40 (ffmpeg's fadeblack and fadewhite are lopsided: black or white on frames 17 to 22).
     video = _make(tmp_path / f"{transition}.mp4",
                   f"[0][1]xfade=transition={transition}:duration=1:offset=0.5", SOURCES[:2])
     (cut,) = camera_cuts.detect_file(video, tmp_path / "cache").cuts
     assert cut.kind == kind
-    assert 13 <= cut.start <= cut.frame <= cut.end <= 40
+    # The span is the window the change was judged on, so it may overreach by up to 0.3 s.
+    assert 13 <= cut.frame <= 40 and 13 - 8 <= cut.start <= cut.frame <= cut.end <= 40 + 8
 
 
 def test_a_hard_cut_to_black_is_one_change_not_also_a_fade(tmp_path):
@@ -58,6 +59,20 @@ def test_a_hard_cut_to_black_is_one_change_not_also_a_fade(tmp_path):
                   [SOURCES[1], f"color=black:size={SIZE}:rate={RATE}", SOURCES[0]])
     cuts = camera_cuts.detect_file(video, tmp_path / "cache").cuts
     assert [(c.kind, c.frame) for c in cuts] == [("cut", 50), ("cut", 60)]
+
+
+def test_a_blink_to_black_on_one_shot_is_not_a_change(tmp_path):
+    # A logo card blinks to black for 0.2 s and comes back: the same picture either side.
+    video = _make(tmp_path / "blink.mp4", "[0]trim=end_frame=1,loop=loop=49:size=1,"
+                  "drawbox=color=black:t=fill:enable='between(n,24,28)'", SOURCES[1:2])
+    assert camera_cuts.detect_file(video, tmp_path / "cache").cuts == []
+
+
+def test_a_strobe_on_one_shot_is_not_a_cut(tmp_path):
+    # Photographers' flashes: three frames go near white, the shot is the same either side.
+    video = _make(tmp_path / "strobe.mp4",
+                  "[0]eq=brightness='if(between(n,24,26),0.8,0)':eval=frame", SOURCES[1:2])
+    assert camera_cuts.detect_file(video, tmp_path / "cache").cuts == []
 
 
 def test_a_pan_and_a_lighting_change_are_not_cuts(tmp_path):

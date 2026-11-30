@@ -45,7 +45,7 @@ def test_mcp_job_finds_the_cuts_and_pages_them(tmp_path, monkeypatch):
         assert (await backend.status(started["job_id"]))["state"] == "succeeded"
         first = await backend.result(started["job_id"], limit=1)
         assert first["kind"] == "camera_cuts" and first["media_path"] == str(video)
-        assert first["total_cuts"] == 2 and first["counts"] == {"cut": 2, "dissolve": 0, "fade": 0}
+        assert first["total_cuts"] == 2 and first["counts"] == {"cut": 2, "dissolve": 0, "fade": 0, "flash": 0}
         assert first["fps"] == pytest.approx(25, abs=0.1)
         assert first["cuts"] == [{"frame": 50, "seconds": 2.0, "kind": "cut", "start_frame": 50, "end_frame": 50}]
         assert first["next_offset"] == 1

@@ -136,7 +136,7 @@ class Backend:
             cuts = job.get("cuts", [])
             result = {"kind": "camera_cuts", "media_path": job["media_path"], "fps": job.get("fps"),
                       "total_cuts": len(cuts),
-                      "counts": {k: sum(c["kind"] == k for c in cuts) for k in ("cut", "dissolve", "fade")},
+                      "counts": {k: sum(c["kind"] == k for c in cuts) for k in ("cut", "dissolve", "fade", "flash")},
                       "cuts": cuts[offset:offset + limit], "offset": offset,
                       "next_offset": offset + limit if offset + limit < len(cuts) else None}
         else:
