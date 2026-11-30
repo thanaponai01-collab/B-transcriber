@@ -21,8 +21,11 @@ FLEURS-th is in the incumbent's training data; GigaSpeech2 and CommonVoice are i
 |---|---|---|---|---|
 | 2026-12-01 | TVSpeech as a rank-2 ruler: A/A, MDE, reproduce a published number | A/A 0; MDE 0.004-0.008; Typhoon large-v3 6.04% vs published 6.32%; incumbent 0.149 [0.117, 0.181] | worked | `file:transcribe/eval/PUBLIC_SETS.md` round 1, `output/tvspeech/out/` |
 | 2026-12-01 | Typhoon large-v3 as Engine A (re-probe on the TVSpeech evidence; gold, then FLEURS adverse, then HKS edge ruler) | Gold: no confirmed regression, every point estimate worse, English terms written in Thai script. FLEURS: +0.026 [+0.021, +0.031] worse, a numeral convention (ties without digits). TVSpeech without digits still 0.124 vs 0.062. 1.4x slower, VRAM 4.8 → 7.0 GB | failed | `file:transcribe/eval/PUBLIC_SETS.md` round 2 |
+| 2026-12-01 | Engine VAD threshold 0.35 vs 0.20 / 0.10, picked on 9 TVSpeech tune videos | Both slightly worse (0.1379 → 0.1387 / 0.1384); deletion-run characters 4,089 in every arm, so VAD is not the cause | failed | `file:transcribe/eval/PUBLIC_SETS.md` round 3 |
 
 ## Retry when
+
+- Dropped speech on TVSpeech: locate the deletion runs in time (inside which decode window, near which token count) before choosing a decoder knob; the engine VAD is ruled out.
 
 - Typhoon: its numerals and Latin terms are put into the project's conventions before scoring (so the
   comparison is on words), or the user's own material shows the incumbent dropping speech as on TVSpeech.

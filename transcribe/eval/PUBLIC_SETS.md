@@ -126,3 +126,12 @@ never decoded.
 - Also reported, not gated: insertion runs (a lower threshold could decode noise as words) on TVSpeech,
   and cue count on the HKS sources.
 - Wrong if: the tune bar fails, or (a), (b) or (c) fails.
+
+### Result (2026-12-01): fail at the tune bar, no change
+
+Tune (9 videos, 249 utterances): 0.35 0.1379; 0.20 0.1387 (−0.0008 [−0.0016, 0.0000], 0 better, 3 worse);
+0.10 0.1384 (−0.0005 [−0.0015, +0.0008], 1 better, 2 worse). Deletion-run characters 4,089 in all
+three arms; insertion runs 357 → 408 / 386. Output text changed on only 4 and 5 of 249 utterances.
+Heldout not opened. The engine VAD is not what drops the speech; the drops happen inside decoded windows.
+Retry when: a change targets the decoder inside a window (window length, the 440-token cap, `recover_short_spans`
+on long spans, or a no-speech/compression-ratio fallback), with the deletion runs located in time first.
