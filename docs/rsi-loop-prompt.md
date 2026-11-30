@@ -149,7 +149,7 @@ and kills faults injected into them at the dose seen in agent drafts.
 4. **Measure** the chosen option: heldout once, then the independent instrument or public set,
    then the regression side (the gold harness, the `VERIFY.md` checks for every feature you
    touched, `python -m pytest`, `node --test tests/*.cjs`). Any change under `cutdeck/` or
-   `uxp/cutdeck/` is also proved in live Premiere with `verify-cutdeck`, on a scratch or copied
+   `uxp/cutdeck/` is also proved in live Premiere with `pstack:principle-prove-it-works`, on a scratch or copied
    project.
 5. **Keep or revert.** Keep it only if the pass line was met at rank 1 or 2 and nothing
    regressed: commit on your branch and open a pull request. Otherwise revert. `unresolved` is
@@ -174,7 +174,7 @@ models from the user's pstack model rule, so don't pass a `model` yourself.
 | Before you trust any number (starting line, oracle gain, before/after) | `pstack:principle-explain-the-number`, then `pstack:benchmark-checklist` | Finds what limits the number and rules out that it measured something else |
 | Step 2 (preregister) | `pstack:interrogate` | Adversaries attack the hypothesis, the pass line and the "proves me wrong" result before anything runs |
 | Step 3 (prototype the options) | `pstack:arena` | Two or three competing prototypes, scored on the tune set; recommend the winner from what was observed |
-| Step 4, for `cutdeck/` or `uxp/cutdeck/` changes | `verify-cutdeck` | Proves the change in live Premiere on a scratch or copied project, with evidence |
+| Step 4, for `cutdeck/` or `uxp/cutdeck/` changes | `pstack:principle-prove-it-works` | Proves the change on the real artifact: live Premiere, a scratch or copied project, the result read back, with evidence |
 | Step 4, before opening a pull request | `pstack:blast-radius` | What else the change could break, proved by running code |
 | Step 5, before keeping a result | `pstack:interrogate` | Adversaries attack the verdict and its rank |
 | Something breaks and the cause is unknown | `pstack:why`, guided by `pstack:principle-fix-root-causes` | Traces the fault back to where it started |
