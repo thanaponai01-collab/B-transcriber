@@ -69,4 +69,5 @@ updated: 2026-11-30
 - 2026-11-30 (round 22): GAP batch 3, 49 LIVE-MODELLED; reader reads clip links (unlinked flag). Group not reproducible.
 - 2026-11-30 (round 23): key route replay + fake (keys.press dispatched by name); 55 LIVE-MODELLED. Fake clip diff = save_diff pairing.
 - 2026-11-30 (round 24): Graphics New Layer + Align modelled (62 LIVE-MODELLED). Send to Back UNSEEN (reader can't tell shapes apart).
-- Next: more Align/Distribute; a view-check verdict for View/Window items.
+- 2026-11-30 (round 25): all graphics Align + Distribute modelled. Multi-layer select = Edit > Select All, focus program. Check a DID-NOTHING setup isn't already in the target state.
+- Next: a view-check verdict for View/Window items.

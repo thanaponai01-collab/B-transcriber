@@ -6,11 +6,11 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 62,
+  "LIVE-MODELLED": 82,
   "LIVE": 14,
   "DID-NOTHING": 3,
   "REFUSED-by-rule": 97,
-  "GAP": 620,
+  "GAP": 600,
   "lead-only": 991
  },
  "cutdeck_calls": {
@@ -11536,7 +11536,8 @@
    "facts": [
     "WORKS: Edit > Select All, then Graphics and Titles > Upgrade Caption to Graphic (menu)",
     "MENTION: 50 fps sequence, cue end not on the 30 fps grid",
-    "CATCH: Edit > Select All + Upgrade Caption to Graphic to clear captions"
+    "CATCH: Edit > Select All + Upgrade Caption to Graphic to clear captions",
+    "MENTION: Graphics and Titles align / distribute, round 25"
    ],
    "usage": {
     "calls": 0,
@@ -17198,7 +17199,7 @@
   "cmd.graphics.align.horz.max.asGrp": {
    "display": "Right",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17221,11 +17222,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 2
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.033,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-frame-group-right.json"
    },
    "proof": {
     "tier": null,
@@ -17236,7 +17257,7 @@
   "cmd.graphics.align.horz.max.ofGrp": {
    "display": "Right",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17259,11 +17280,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.034,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-selection-right.json"
    },
    "proof": {
     "tier": null,
@@ -17274,7 +17315,7 @@
   "cmd.graphics.align.horz.mid.asGrp": {
    "display": "Center Horizontally",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17297,11 +17338,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 2
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.032,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-frame-group-center-horizontally.json"
    },
    "proof": {
     "tier": null,
@@ -17312,7 +17373,7 @@
   "cmd.graphics.align.horz.mid.ofGrp": {
    "display": "Center Horizontally",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17335,11 +17396,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 2
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.039,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-selection-center-horizontally.json"
    },
    "proof": {
     "tier": null,
@@ -17350,7 +17431,7 @@
   "cmd.graphics.align.horz.min.asGrp": {
    "display": "Left",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17373,11 +17454,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 2
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.043,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-frame-group-left.json"
    },
    "proof": {
     "tier": null,
@@ -17388,7 +17489,7 @@
   "cmd.graphics.align.horz.min.ofGrp": {
    "display": "Left",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17411,11 +17512,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.029,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-selection-left.json"
    },
    "proof": {
     "tier": null,
@@ -17426,7 +17547,7 @@
   "cmd.graphics.align.vert.max.asGrp": {
    "display": "Bottom",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17449,11 +17570,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 2
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.03,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-frame-group-bottom.json"
    },
    "proof": {
     "tier": null,
@@ -17464,7 +17605,7 @@
   "cmd.graphics.align.vert.max.ofGrp": {
    "display": "Bottom",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17487,11 +17628,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.039,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-selection-bottom.json"
    },
    "proof": {
     "tier": null,
@@ -17502,7 +17663,7 @@
   "cmd.graphics.align.vert.mid.asGrp": {
    "display": "Center Vertically",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17525,11 +17686,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 2
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.036,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-frame-group-center-vertically.json"
    },
    "proof": {
     "tier": null,
@@ -17540,7 +17721,7 @@
   "cmd.graphics.align.vert.mid.ofGrp": {
    "display": "Center Vertically",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17563,11 +17744,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 2
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.027,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-selection-center-vertically.json"
    },
    "proof": {
     "tier": null,
@@ -17578,7 +17779,7 @@
   "cmd.graphics.align.vert.min.asGrp": {
    "display": "Top",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17601,11 +17802,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 2
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.029,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-frame-group-top.json"
    },
    "proof": {
     "tier": null,
@@ -17616,7 +17837,7 @@
   "cmd.graphics.align.vert.min.ofGrp": {
    "display": "Top",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17639,11 +17860,31 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.04,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-selection-top.json"
    },
    "proof": {
     "tier": null,
@@ -17654,7 +17895,7 @@
   "cmd.graphics.alignment.horizontal.center": {
    "display": "Center Horizontally",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17677,11 +17918,28 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.041,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-frame-center-horizontally.json"
    },
    "proof": {
     "tier": null,
@@ -17746,7 +18004,7 @@
   "cmd.graphics.alignment.horizontal.right": {
    "display": "Right",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17769,11 +18027,27 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.032,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-frame-right.json"
    },
    "proof": {
     "tier": null,
@@ -17784,7 +18058,7 @@
   "cmd.graphics.alignment.vertical.bottom": {
    "display": "Bottom",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17807,11 +18081,27 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.033,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-frame-bottom.json"
    },
    "proof": {
     "tier": null,
@@ -17822,7 +18112,7 @@
   "cmd.graphics.alignment.vertical.center": {
    "display": "Center Vertically",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -17845,11 +18135,28 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.032,
+     "route": "menu_command"
+    },
+    "golden": "graphics-align-frame-center-vertically.json"
    },
    "proof": {
     "tier": null,
@@ -18040,7 +18347,7 @@
   "cmd.graphics.distribute.horizontal.center": {
    "display": "Distribute Horizontally",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -18063,11 +18370,33 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.027,
+     "route": "menu_command"
+    },
+    "golden": "graphics-distribute-horizontally.json"
    },
    "proof": {
     "tier": null,
@@ -18078,7 +18407,7 @@
   "cmd.graphics.distribute.horizontal.space": {
    "display": "Distribute Space Horizontally",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -18101,11 +18430,33 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.031,
+     "route": "menu_command"
+    },
+    "golden": "graphics-distribute-space-horizontally.json"
    },
    "proof": {
     "tier": null,
@@ -18116,7 +18467,7 @@
   "cmd.graphics.distribute.vertical.center": {
    "display": "Distribute Vertically",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -18139,11 +18490,33 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.035,
+     "route": "menu_command"
+    },
+    "golden": "graphics-distribute-vertically.json"
    },
    "proof": {
     "tier": null,
@@ -18154,7 +18527,7 @@
   "cmd.graphics.distribute.vertical.space": {
    "display": "Distribute Space Vertically",
    "family": "graphics-and-titles#{comment}dvage-6442",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -18177,11 +18550,33 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "changed": 1,
+     "fields": [
+      "effects"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.038,
+     "route": "menu_command"
+    },
+    "golden": "graphics-distribute-space-vertically.json"
    },
    "proof": {
     "tier": null,
