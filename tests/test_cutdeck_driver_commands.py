@@ -31,7 +31,8 @@ def test_the_helper_lists_every_command_for_agents(tmp_path):
             await server.wait_closed()
     listed = asyncio.run(go())["commands"]
     assert set(listed) == set(driver_commands.COMMANDS)
-    assert all(entry["doc"] and entry["hint"] for entry in listed.values())
+    assert all(entry["doc"] for entry in listed.values())
+    assert {entry["hint"] for entry in listed.values()} <= {"read", "write", "destructive", "outside"}
 
 
 def test_build_sequence_takes_optional_fields_inside_options():
