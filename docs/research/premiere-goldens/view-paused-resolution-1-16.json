@@ -1,6 +1,6 @@
 {
  "command": "cmd.monitor.paused.resolution.sixteenth",
- "family": "view-batch1-paused",
+ "family": "view-batch1",
  "drive": {
   "command": "menu_command",
   "args": {
@@ -39,22 +39,26 @@
  "undo_effect": [],
  "timeline_effect": [],
  "frames": {},
- "seconds": 0.028,
+ "menu_effect": [
+  "-View > Paused Resolution > Full",
+  "+View > Paused Resolution > 1/4"
+ ],
+ "seconds": 0.04,
  "premiere": "27.0.0.88",
- "at": "2026-11-30T06:47:49",
+ "at": "2026-11-30T07:08:30",
  "pair": {
   "before": "docs\\research\\premiere-goldens\\pairs\\view-paused-resolution-1-16\\before.prproj",
   "after": "docs\\research\\premiere-goldens\\pairs\\view-paused-resolution-1-16\\after.prproj",
   "undo": "docs\\research\\premiere-goldens\\pairs\\view-paused-resolution-1-16\\undo.prproj",
   "sha256": {
-   "before": "5b4f0eab3cb5442f7642006c8f6907cb92774115a7cff520bfad8561e0de3b71",
-   "after": "95b89253143c8c8d7f3e84d226a14946174a0b8771dde15bcd46006d4884c1b7",
-   "undo": "36258453c9d2ab359555c02ae09e7e2df2927f83a2e49db86ef4df48030c5847"
+   "before": "c432b072ba30bad3100e8c78c7ca9baf15d8fe8d38aa0610b1397183c33ec905",
+   "after": "495f5b7c42b1211ef451dce14985cc0c123316dddc6762e5a97d4e1b5dd1ac07",
+   "undo": "a9a02a989f185bc9825a68f97e600c3c679b0748d784ce0246592d5a3aa5ab19"
   },
   "bytes": {
-   "before": 19431,
-   "after": 19430,
-   "undo": 19431
+   "before": 19616,
+   "after": 19615,
+   "undo": 19616
   }
  }
 }

@@ -1,0 +1,45 @@
+{
+ "command": "cmd.monitor.split.screen",
+ "family": "view-batch2",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "View > Display Mode > Comparison View",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  }
+ ],
+ "effect": [],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "menu_effect": [
+  "-View > Display Mode > Composite Video"
+ ],
+ "seconds": 0.039,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T07:13:16",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\view-display-mode-comparison-view\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\view-display-mode-comparison-view\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\view-display-mode-comparison-view\\undo.prproj",
+  "sha256": {
+   "before": "4de7f3e20d80f0af641a7a9d14e795ab9e053b93838644fd2cf0513c141aefcf",
+   "after": "b9b12212fc8d4e7e69bb5fbae3886caa10786255321fa92c28cc587ae79d8011",
+   "undo": "83ff7209e6c0cde963f7ba4d487afe90115fe300a65730f36807ecb7a7bdb0be"
+  },
+  "bytes": {
+   "before": 19662,
+   "after": 19696,
+   "undo": 19696
+  }
+ }
+}
