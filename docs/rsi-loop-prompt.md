@@ -1,4 +1,4 @@
-# Self-improvement loop: transcript engine and Premiere timelines
+# Improvement loop: transcript engine and Premiere timelines (measured against the world, not ourselves)
 
 Paste everything below the line into a fresh Claude Code session in this repository.
 Set the two parameters first.
@@ -10,128 +10,203 @@ ROUNDS: 5          (stop after this many rounds, or earlier under "When to stop"
 
 ## What this is
 
-You are running an improvement loop on this repository. Each round finds the one thing
-that most limits quality, changes it, measures the change against a ruler you can trust,
-and keeps it only if the ruler says so. Two things are being improved:
+You are running an improvement loop on this repository. It improves two things:
 
-- **Engine**: the transcript's text (Thai characters, Latin words) and its timing (word
-  and cue starts and ends), from `transcribe/`.
-- **Timeline**: how close an agent-built Premiere timeline is to what the user would have
-  cut themself: cuts that land in pauses, nothing cut mid-sentence, the project's rules
-  kept. Code in `cutdeck/` and `uxp/cutdeck/`.
+- **Engine**: the transcript's text (Thai characters, Latin words) and its timing (word and cue
+  starts and ends), from `transcribe/`.
+- **Timeline**: how close an agent-built Premiere timeline is to what the user would have cut.
+  Code in `cutdeck/` and `uxp/cutdeck/`.
 
-The loop is also meant to improve itself. Every round should leave the next round cheaper
-or more trustworthy: a stronger ruler, a faster replay, a recorded dead end, a new check.
-That counts as progress as much as a better number does, and early on it is most of the
-progress available, for the reason in the next section.
+Work the way a speech-evaluation scientist and an assistant editor would. Before changing the
+system, find out where the error actually is, how much of it any fix could remove, and how
+small a change each ruler can detect. Then change only what a ruler can judge, and let
+something other than you or the user decide whether it worked.
 
-## The rulers, and how far to trust each
+Two numbers settle the question. For the timeline, the outcome is the user's **post-edit
+distance** (`cutdeck/edit_distance.py`): how many edits the user made to an agent build before
+their final save, per body minute. For text and timing, the outcome is error against a
+reference the agent did not make. Every other check stands in for one of these, and keeps its
+place only if it has been shown to predict it.
 
-The system can only improve as fast as its rulers can tell better from worse. Today
-several of them are weak. Check each one's current state yourself before relying on it;
-these notes were true on 2026-11-29.
+## Settle by experiment; leave preferences to the user
 
-| What | Ruler | Weakness |
+Whenever a choice can be settled by an experiment, prototype the options, run them, and
+recommend one from what you observed, with the numbers. Do not ask the user and do not pick by
+argument. Examples: which aligner, which tolerance, which model checkpoint, which pad value,
+whether a check separates good from bad, how large a gold set has to be.
+
+Choices that no experiment can settle go to the user as a short decision: the options, what
+each costs and buys (with your measured numbers), and your recommendation if you have one.
+Examples: accuracy against speed or VRAM when both move, which project matters most, house
+style for cuts, whether a result is worth the user's time to label, and every merge or
+baseline. Collect these decisions and keep working on anything they don't block.
+
+## Start from the raw material, not the summaries
+
+The metrics and SRTs are already digested. Start from the material underneath them:
+
+- **Engine, text.** The engine's raw outputs kept in the `engine_result` table: per-word text,
+  timings and probabilities, and the N-best/beam output wherever the adapter can return it
+  without a code change. Also the audio itself and the gold transcripts aligned to the hypothesis
+  character by character. Use the `engine_result` table of every real job too (long files,
+  unlabeled), to see the real error distribution and where the engine is unsure.
+- **Engine, timing.** The waveform and the CTC emission probabilities behind `word_align.py`. Also
+  the user's own caption timing: wherever the user re-timed an exported SRT in Premiere, the
+  caption track in their saved project is a rank-1 cue-boundary reference. Find which projects
+  have one before assuming none exist.
+- **Timeline.** Every saved `.prproj` the user made after an agent build, and Premiere's
+  Auto-Save versions where they exist (a time series of the user's decisions, not just the
+  final). Also the helper command log (`python tools/helper_log.py`), `save_diff.py` output, and
+  the user's exported masters where they are on disk.
+
+## How far to trust each ruler
+
+Check each ruler's current state yourself; these notes were true on 2026-11-30.
+
+| What | Ruler | Known state |
 |---|---|---|
-| Text | `python -m transcribe.eval.harness` (gold gate, paired bootstrap) | 4 gold clips with audio, about 2,200 Thai characters, all short. Most real changes will come back `unresolved`. No long-file gold. |
-| Word and cue timing | The timing judge, `transcribe/eval/judge/` on branch `timing/judge` (not on master), log in its `TRIALS.md`, sets locked by `judge.lock` | Its reference is agent-made marks, still provisional. The user's own Praat files sit unmarked in `E:/Me/5.Claude/timing-judge-labels`. |
-| Timing, older | `python -m transcribe.eval.timing --manifest ...` | Reads the same waveform the snap reads, so it agrees with the snap by construction. Tune and heldout share sources. |
-| Cut edges | `scripts/timeline_listen/calibrate_edges.py` (edges within a frame of the user's own cuts); cuts-in-sound counts from `cut_words` / `keep_words` | Two cuts scored so far. |
-| Timeline against the user | `cutdeck/save_diff.py` (what the user changed after an agent build), `cutdeck/hks_cut_check.py`, `cutdeck/shorts_check.py` with `tools/shorts_check_trial.py` | The Shorts check did not meet its pass line on the fresh trial; a missed feed name passes silently. |
+| Timeline outcome | `cutdeck/edit_distance.py`; audit in `tools/ruler_audit.py`; method in `docs/MEASUREMENT.md`; preregistered lines in `projects/hks/gates/prereg/` | A/A 0.0 on 1RaceClub. HKS A/A, the build-to-build noise and the MDE all wait on `G:`, which was not mounted. |
+| Timeline gates | `hks_cut_check.py`, `shorts_check.py` (+ `tools/shorts_check_trial.py`), `scripts/timeline_listen/calibrate_edges.py`, gate registry `projects/hks/gates/registry.json` | Gates are surrogates. `visible_cuts_in_speech` was retired as circular. The Shorts check missed its pass line, and a missed feed name passes silently. |
+| Text | `python -m transcribe.eval.harness` (gold gate, paired bootstrap) | 4 short gold clips, about 2,200 Thai characters. Most real changes come back `unresolved`. No long-file gold. |
+| Timing | timing judge on branch `timing/judge` (`transcribe/eval/judge/`, `TRIALS.md`, `judge.lock`) | Reference is agent marks (rank 3). The user's Praat files in `E:/Me/5.Claude/timing-judge-labels` are unmarked. The older `transcribe.eval.timing` onset ruler was removed as circular. |
 
-Rank references in this order, and say which rank a result rests on:
+Reference ranks. Say which rank every result rests on:
 
-1. What the user made: their finished cuts, their exports, marks they placed themself.
-2. A held-out set that no setting was tuned on.
-3. Marks or labels an agent made.
+1. What the user made: finished cuts, saves after an agent build, caption timings they set,
+   marks they placed.
+2. A reference that neither the agent nor the tuning touched: a held-out split, a public
+   human-transcribed Thai test set, or a measurement from an independent instrument (a
+   different model family than the one the change uses).
+3. Marks or labels an agent made, or any ruler that reads the same signal the change writes.
 
-A gain seen only at rank 3, or only on a ruler that reads the same signal the change
-writes, is a **candidate**, not a win. Record it as a candidate and do not build on it.
-This rule comes from experience here: agent checks have passed agent drafts while the user
-could hear the faults, and a pause rule once proposed would have failed the user's own cut.
-So any new check is run on the user's finished cut first, and kept as a gate only if it
-separates their cut from a faulty draft.
+A gain seen only at rank 3 is a **candidate**: record it, don't build on it. A new check is
+kept as a gate only after `ruler_audit challenge` shows that it passes the user's real finals
+and kills faults injected into them at the dose seen in agent drafts.
 
-If the change you want to make is smaller than what its ruler can resolve, the round is a
-**ruler round**: make the ruler stronger first (more reference from rank 1 or 2, a
-source-disjoint split, a faster replay). The user does not correct transcript text, so do
-not plan on user corrections arriving; where only the user can supply a reference, see
-"What to ask the user".
+## Methods to use
 
-## Before the first round
+- **Error taxonomy before hypotheses.** Align hypothesis to reference character by character and
+  bucket every error. Text buckets: consonant, vowel, tone mark, ordering or sara-am
+  normalization, word-boundary spacing, Latin term, numerals, deletion within a segment,
+  hallucination. Timing buckets: early or late start, late end, error before a pause or inside
+  speech. Timeline buckets: edges the user moved, pieces they dropped or added, moves. Use the
+  same normalization the public Thai benchmarks use (PyThaiNLP normalization), so the numbers
+  can be compared with the outside world.
+- **Headroom (oracle) analysis.** For each candidate bottleneck, estimate the most a perfect fix
+  could gain. Examples: N-best oracle CER (is the right text in the beam at all?), oracle
+  segmentation (gold boundaries in, CER out), oracle timings into the cut (gold word ends in,
+  post-edit distance or edge error out). Rank bottlenecks by headroom, not intuition.
+- **Ruler noise and power.** For every ruler, run A/A (the same config twice, and the same day
+  built twice where possible) to measure its noise floor. Then compute its minimum detectable
+  effect (MDE) at the current reference size. If a change's expected effect is below the MDE,
+  the round is a ruler round.
+- **Boundary scoring.** Score timing as boundary precision/recall/F1 at 20 ms, 50 ms and one
+  frame at the project's fps. Where two references exist (user and agent, or two user passes),
+  report their agreement as the ceiling no system can beat.
+- **Independent instruments.** To break circularity, measure timing with a different aligner
+  family than the one `word_align.py` uses (for example an MMS or wav2vec2 CTC aligner). Measure
+  text on public Thai test sets (FLEURS-th, the GigaSpeech2 Thai test split, Common Voice Thai).
+  First check the model card and training data for contamination, and report which sets are
+  clean.
+- **Fault injection.** Use `ruler_audit challenge` to plant faults in the user's finals, so you
+  know every gate's sensitivity and false-alarm rate before trusting its verdict.
+- **Preregistration.** Before running anything, write a prereg JSON (same form as
+  `projects/hks/gates/prereg/`) with the hypothesis, ruler, rank, pass line, MDE, and the result
+  that would prove you wrong. The heldout set is opened once per round. Report per-clip or
+  per-day sign counts next to every pooled number.
 
-1. Work in your own git worktree cut from master. Other sessions use the main folder and
-   other worktrees at the same time, so never switch branches in a folder you did not make.
-2. Read `.owner/memory/INDEX.md` and the topics that touch your track, the tried-and-rejected
-   list in `CLAUDE.md` ("Current engines") and `docs/ENGINES.md`, and `TRIALS.md` on
-   `timing/judge`.
-3. Run `git worktree list` and `gh pr list`. Work is already in flight on branches such as
-   `engine/text-repair`, `eval/f1-term-recall`, `timing/cut-trust` and `timing/judge`. Read
-   what each has found; do not redo it, and build on a branch only by reading it, not by
-   committing to it.
-4. Run each ruler for your track once, unchanged, and write down the numbers with their
-   intervals. That is your starting line.
+## Before the first round (round 0: the map)
+
+1. Work in your own git worktree cut from master; never switch branches in a folder you did
+   not make. Run `git worktree list` and `gh pr list`. Read what `engine/text-repair`,
+   `eval/f1-term-recall`, `timing/cut-trust` and `timing/judge` have found, without committing
+   to them.
+2. Read `.owner/memory/INDEX.md` and the topics on your track, `docs/MEASUREMENT.md`, the
+   tried-and-rejected list in `CLAUDE.md` and `docs/ENGINES.md`, `TRIALS.md` on `timing/judge`,
+   and the frontier table in the ceiling-break handoff (Typhoon Whisper Large-v3 and Pathumma
+   large-v3 against the Biodatlab lineage). Check whether those checkpoints were ever probed
+   here.
+3. Run an inventory of the raw material above: which user projects, saves, Auto-Saves,
+   re-timed caption tracks and exports exist, and whether `G:` is mounted. One table, with
+   counts.
+4. Run every ruler on your track once, unchanged, plus its A/A. Write down each number with its
+   interval, its noise floor and its MDE. That is the starting line.
+5. Build the **headroom map**: one table per track with columns error bucket, share of total
+   error, oracle gain, the ruler able to see it, and that ruler's MDE. The first bottleneck
+   comes from this table.
 
 ## One round
 
-1. **Pick the bottleneck.** From the starting numbers and the errors behind them, name the
-   single cause whose fix would move a ruler most. Look at real failures (the wrong
-   characters, the late word ends, the edges the user moved) before theorising.
-2. **Write it down before running anything**: the hypothesis in one sentence, the ruler,
-   the reference rank, the pass line as a number, and what result would show you were wrong.
-   A pass line set after the run does not count.
-3. **Make one change.** A ruler change and a system change never share a round. In a system
-   round these stay untouched: `judge.lock`, `METRICS_VERSION`, the gold files, the heldout
-   sets, and `--establish-baseline`.
-4. **Measure.** Tune set as often as you like, heldout once. Then the regression side: the
-   gold harness, the checks in `VERIFY.md` for every feature you touched, and the full test
-   suites. A change under `cutdeck/` or `uxp/cutdeck/` is also proved in live Premiere with
-   the `verify-cutdeck` skill, on a scratch or copied project.
-5. **Keep or revert.** Pass line met and nothing regressed: commit on your branch and open
-   a pull request. Anything else: revert the code. `unresolved` is not a pass.
-6. **Record it** with the `owner-memory` skill in `.owner/memory/`: what was tried, the
-   numbers, the verdict, the evidence, and when it would be worth retrying. A failed round
-   that is well recorded is a useful round. Timing trials also go in `TRIALS.md`.
-7. **Improve the loop.** Write one sentence on what would have made this round faster or
-   its result more certain. If that is cheap to build, it is a good next round.
+1. **Pick the bottleneck** from the headroom map: the largest oracle gain that some ruler at
+   rank 1 or 2 can resolve. If none can, the round is a ruler round, aimed at the cheapest
+   reference that would bring that gain within the MDE.
+2. **Preregister** (see Methods). A pass line set after the run does not count.
+3. **Prototype the options.** Where the fix has more than one plausible form, build two or
+   three small prototypes and run them on the tune set. Recommend one from what you observed,
+   then carry only that one forward. A ruler change and a system change never share a round. In
+   a system round these stay untouched: `judge.lock`, `METRICS_VERSION`, the gold files, the
+   heldout sets, the prereg of earlier rounds, and `--establish-baseline`.
+4. **Measure** the chosen option: heldout once, then the independent instrument or public set,
+   then the regression side (the gold harness, the `VERIFY.md` checks for every feature you
+   touched, `python -m pytest`, `node --test tests/*.cjs`). Any change under `cutdeck/` or
+   `uxp/cutdeck/` is also proved in live Premiere with `verify-cutdeck`, on a scratch or copied
+   project.
+5. **Keep or revert.** Keep it only if the pass line was met at rank 1 or 2 and nothing
+   regressed: commit on your branch and open a pull request. Otherwise revert. `unresolved` is
+   not a pass. Rank-3-only gains are candidates.
+6. **Record** with `owner-memory` in `.owner/memory/`: the hypothesis, the prereg, the numbers
+   with intervals, the verdict, the evidence path, and when a retry would be worth it. Timing
+   trials also go in `TRIALS.md`.
+7. **Improve the loop.** Write one sentence on what would have made this round cheaper or more
+   certain. If it is cheap (a cached replay, a new public set, an A/A run, a fault type), it
+   is a strong candidate for the next round.
 
-Use `owner-improve` to find a bottleneck and `debug-protocol` when something is broken and
-the cause is unknown. Hand mechanical work to sub-agents; keep the judgment yourself.
+Use `owner-improve` to rank bottlenecks and `debug-protocol` when something breaks and the
+cause is unknown. Hand the mechanical work to sub-agents (downloading and normalizing public
+sets, bucketing errors, running A/A, inventories). Keep the judgment yourself: picking the
+bottleneck, the prereg, and the verdict.
 
 ## Limits
 
-`CLAUDE.md` holds the project's rules and they all apply. The ones this loop is most
-likely to run into:
+`CLAUDE.md` applies in full. The limits this loop is most likely to hit:
 
-- One model on the GPU at a time; check that no other session is transcribing before a
-  GPU run.
-- Premiere is shared. Before a live run, read the command log (`python tools/helper_log.py`)
-  for other callers. Do not restart the helper, reload the panel, or open a project while
-  another session is active. Never work on the user's real project; copy it.
+- One model on the GPU at a time. Check that no other session is transcribing before a GPU run.
+- Premiere is shared. Read `python tools/helper_log.py` for other callers before a live run.
+  Don't restart the helper, reload the panel, or open a project while another session is
+  active. Never touch the user's real projects; copy them. Reading saved `.prproj` files offline
+  (`cutdeck/prproj_reader.py`) is fine.
 - No export. No AI Assistant. Only routes with a LIVE row in `docs/PREMIERE_FACTS.md`.
-- Do not retry `typhoon_rt`, `funasr`, the LLM tiebreak's wiring or prompt framing, or a
-  second opinion from one engine, unless the "retry when" condition in memory now holds.
-- Open pull requests; do not merge them, and do not establish a new baseline. Those are
-  the user's decisions.
+- Don't retry `typhoon_rt`, `funasr`, the LLM tiebreak's wiring or prompt framing, or a second
+  opinion from one engine, unless the "retry when" condition in memory now holds.
+- Public datasets are fine to download for evaluation. Never upload the user's audio, transcripts
+  or projects anywhere.
+- Open pull requests; don't merge them and don't establish a baseline. Those are the user's.
 
 ## When to stop
 
 - ROUNDS rounds are done.
-- Three rounds in a row end without a resolved result. Then the ruler is the problem:
-  stop and say exactly what reference is missing.
-- The next step needs the user: a merge, a reference only they can make, or a judgment by
-  ear or eye.
+- Three rounds in a row end without a resolved result: stop, and state exactly which reference
+  is missing, how much of it is needed (from the MDE), and what it would resolve.
+- The next step needs the user: a merge, a baseline, a reference only they can make, a
+  judgment by ear or eye, or a preference decision that blocks every remaining round.
 
 ## What to ask the user
 
-Ask only for what a ruler needs and nothing else can supply, and make it small and exact:
-which clips, what to mark, about how long it takes, and what it would buy (for example the
-interval it would shrink). One ask per ruler.
+Ask only for what a ruler needs and nothing else can supply. Before asking, check whether the
+answer already exists in their saved work (projects, Auto-Saves, re-timed captions, exports).
+Make every ask small and exact: which clips or days, what to mark or mount, about how long it
+takes, and which interval or MDE it shrinks, by how much. One ask per ruler. Preference
+decisions go in a separate list.
 
 ## Final report
 
-A table with one row per round: hypothesis, ruler and reference rank, before and after
-with intervals, verdict (kept, reverted, candidate, ruler round), and the pull request or
-memory file. Then, in a few lines each: the bottleneck you would take next and why, what
-changed in the loop itself, and the asks for the user. Report failures and unresolved
-results as plainly as wins.
+1. The round-0 map: the raw-material inventory, every ruler's noise floor and MDE, and the
+   headroom table.
+2. A table with one row per round: hypothesis, ruler and reference rank, MDE, the prototypes
+   tried and which you recommended, before and after with intervals, verdict (kept, reverted,
+   candidate, ruler round), and the pull request or memory file.
+3. In a few lines each: the next bottleneck and its headroom, what changed in the loop itself,
+   the asks (one per ruler), and the preference decisions awaiting the user with your
+   recommendation for each.
+
+Report failures and unresolved results as plainly as wins.
