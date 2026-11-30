@@ -42,12 +42,27 @@ What the outcome cannot see:
 | A/A: your final against every save after your last edit | 0.0 on 3 days with edits then stable saves | 1RaceClub 20261106, 1107, 1108 (measured 2026-11-29) |
 | Determinism on sequences nobody edited | 0.0 on 3 days | 1RaceClub 20261119, 1126, 1031. The compared sequence was CutDeck-generated, so this checks the scorer only |
 | Saves taken while you were still editing | 6.7 to 153 edits per minute | 1107, 1108, 1111, the saves before the last edit |
-| A/A on HKS days | pending | G: was not mounted |
+| A/A on HKS days | pending | the HKS day folders are on F:\Me\Works on this machine; not run yet |
 | Build-to-build A/A (the same day built twice) | pending | no day has two builds from the same code |
 
 The A/A result means that the choice of "final save" adds no noise once you stop editing. The
 remaining noise of the outcome is the variation between days and between builds of the same day.
-That noise sets the outcome's minimum detectable effect, and it needs the HKS pairs on G:.
+That noise sets the outcome's minimum detectable effect, and it needs the HKS pairs (on F:\Me\Works on this machine).
+
+### The outcome on the agent's HKS drafts
+
+`tools/harvest.py --root F:\Me\Works` snapshots every HKS save (project and Auto-Save) to
+`output/harvest/` by content hash, then scores each listed build against that day's final into the
+`outcome` table (`--list` prints it). A rerun with no new saves adds nothing. First run, 2026-11-30:
+
+| Day | Builds | Edits per final body minute |
+|---|---|---|
+| 20261123 | YT draft, v2 to v5 | 26.8, 22.9, 24.2, 24.5, 24.3 |
+| 20261124 | agent v1 to v4 | 24.8, 22.7, 29.9, 32.2 |
+| 20261125 | agent v1 (an Auto-Save about 20 min into your edit, so it reads low) | 13.2 |
+| 20261126 | agent v1 | 23.9 |
+
+These match `ruler_audit outcomes`. The other 11 HKS days have a final and no listed agent build.
 
 ## A gate stays only if it predicts the outcome and kills faults
 
@@ -245,8 +260,9 @@ The MDE falls with the square root of the number of source days. Today the bindi
 number of days with a draft and a final: 4 HKS days, against the 6 that round 1 needs. Ranked by
 how far each item moves an MDE per minute of your time:
 
-1. **Mount G:.** This costs no labelling. It unlocks the HKS A/A check, every outcome number,
-   every challenge kill, and every prediction number.
+1. **Run the audit on F:\Me\Works.** The HKS day folders are there on this machine (G: was not
+   mounted). The outcome numbers are in (above). The HKS A/A check, the challenge kills, and the
+   prediction numbers still need `ruler_audit challenge`, `table --outcomes`, and their run.
 2. **Name your final for each agent build on the 1RaceClub days.** The 1121, 1122, 1124, and 1126
    projects hold `(Claude)` builds next to your own sequences, but nothing records which sequence
    you cut from which build. One answer per build adds source days to the prediction test. This is

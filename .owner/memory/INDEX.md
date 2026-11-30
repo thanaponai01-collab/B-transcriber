@@ -21,4 +21,4 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 ## Measurement
 
-- [open] [Measure before faster](measure-before-faster.md) — post-edit distance is the outcome; gates are surrogates; numbers wait on G:
+- [open] [Measure before faster](measure-before-faster.md) — post-edit distance is the outcome; gates are surrogates; HKS outcomes now in the outcome table (tools/harvest.py)
