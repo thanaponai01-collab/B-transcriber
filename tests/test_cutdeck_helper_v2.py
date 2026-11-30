@@ -7,6 +7,7 @@ import json
 import time
 
 import pytest
+from pathlib import Path
 
 from cutdeck import helper
 from cutdeck.ai_backend import Backend
@@ -398,12 +399,16 @@ def test_pp_saves_a_large_answer_and_prints_its_shape(tmp_path, monkeypatch, cap
     async def body(port):
         monkeypatch.setattr(pp, "PORT", port)
         monkeypatch.setattr(pp, "MAX_PRINT", 1000)
-        monkeypatch.setattr(pp, "LAST", tmp_path / "last.json")
+        monkeypatch.setattr(pp, "SAVED", tmp_path)
         ws, calls, task = await _driver(port, lambda c: {"ok": True, "result": big})
         assert await asyncio.to_thread(pp.main, ["read_sequence"]) == 0
         printed = json.loads(capsys.readouterr().out.splitlines()[-1])
         assert printed["shape"] == {"tracks": ["1 items", {"id": "str", "clips": ["500 items", {"id": "str"}]}]}
-        assert json.loads((tmp_path / "last.json").read_text(encoding="utf-8")) == big
+        assert json.loads(Path(printed["saved"]).read_text(encoding="utf-8")) == big
+        # a bad -q after the command ran is not the command's failure
+        assert await asyncio.to_thread(pp.main, ["read_sequence", "-q", "r['nope']"]) == 2
+        assert "read_sequence ran (it is done; do not run it again)" in capsys.readouterr().err
+        assert len(calls) == 2
         task.cancel()
         await ws.close()
 
@@ -494,6 +499,33 @@ def test_a_call_that_waited_its_turn_still_gets_its_whole_timeout(tmp_path, monk
         task = asyncio.create_task(panel())
         backend = Backend(port)
         assert await asyncio.gather(backend.premiere("read_sequence"), backend.premiere("read_sequence")) == [1, 1]
+        task.cancel()
+        await ws.close()
+
+    asyncio.run(_with_helper(Jobs(tmp_path), body))
+
+
+def test_a_call_stuck_in_the_panel_fails_the_callers_behind_it_by_name(tmp_path, monkeypatch):
+    monkeypatch.setattr(helper, "LINE_WAIT_S", 0.2)
+
+    async def body(port):
+        ws = await _connect(port).__aenter__()
+        await ws.send(json.dumps({"id": "r", "type": "register_driver", "commands": ["read_sequence", "list_project"]}))
+        assert (await _recv(ws))["registered"]
+        calls = []
+
+        async def panel():
+            async for raw in ws:
+                calls.append(json.loads(raw))  # never answers: the first call is stuck
+
+        task = asyncio.create_task(panel())
+        backend = Backend(port)
+        stuck = asyncio.create_task(backend.premiere("read_sequence"))
+        await asyncio.sleep(0.05)
+        with pytest.raises(ValueError, match="busy with read_sequence for 0.2 s; list_project was not sent"):
+            await backend.premiere("list_project")
+        assert [c["command"] for c in calls] == ["read_sequence"]
+        stuck.cancel()
         task.cancel()
         await ws.close()
 

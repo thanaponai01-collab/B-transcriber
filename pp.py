@@ -12,21 +12,24 @@
 key=value: the value is JSON when it parses as JSON (numbers, lists, true), else text; a
 parameter typed text stays text. One JSON object instead of key=value pairs also works.
 -q EXPR prints EXPR of the result `r` instead of the result. A printed answer over MAX_PRINT
-characters goes to output/pp/last.json, and its shape is printed instead.
+characters goes to its own file in output/pp/, and its shape is printed instead. Exit 2 means the
+command ran but printing its answer failed: do not run it again.
 Commands need the helper (`python -m cutdeck.helper`); `help` describes the running helper's
 table, or this checkout's when the helper is down or older.
 """
 from __future__ import annotations
 
 import json
+import os
 import sys
+import time
 from pathlib import Path
 
 from cutdeck.helper_protocol import PORT, VERSION, ask, exchange
 
 MAX_PRINT = 20_000  # under Claude Code's 30,000-char Bash output cap, which would cut the JSON mid-way
 ROOT = Path(__file__).resolve().parent
-LAST = ROOT / "output" / "pp" / "last.json"
+SAVED = ROOT / "output" / "pp"  # one file per large answer: sessions share this folder
 
 
 def schema(*names: str) -> dict:
@@ -90,6 +93,7 @@ def shape(value, depth: int = 0):
 
 def main(argv: list[str]) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     query = None
     if "-q" in argv:
         i = argv.index("-q")
@@ -105,16 +109,21 @@ def main(argv: list[str]) -> int:
             return 0
         command = argv[0]
         result = call(command, parse(argv[1:], schema(command)[command]["params"]) if argv[1:] else {})
-        if query is not None:
-            result = eval(query, {"r": result})
     except Exception as exc:  # one line the agent can act on, never a traceback
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    text = json.dumps(result, ensure_ascii=False, default=str)
-    if len(text) > MAX_PRINT:
-        LAST.parent.mkdir(parents=True, exist_ok=True)
-        LAST.write_text(text, encoding="utf-8")
-        text = json.dumps({"saved": str(LAST), "chars": len(text), "shape": shape(result)}, ensure_ascii=False)
+    try:  # the command has run: a failure from here on must not read as the command's own
+        if query is not None:
+            result = eval(query, {"r": result})
+        text = json.dumps(result, ensure_ascii=False, default=str)
+        if len(text) > MAX_PRINT:
+            saved = SAVED / f"{command}-{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}.json"
+            saved.parent.mkdir(parents=True, exist_ok=True)
+            saved.write_text(text, encoding="utf-8")
+            text = json.dumps({"saved": str(saved), "chars": len(text), "shape": shape(result)}, ensure_ascii=False)
+    except Exception as exc:
+        print(f"error after {command} ran (it is done; do not run it again): {exc}", file=sys.stderr)
+        return 2
     print(text)
     return 0
 

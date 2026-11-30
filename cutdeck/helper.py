@@ -38,6 +38,9 @@ from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND, SequenceRefusal
 # One JSON line per event in the jobs folder: a "start" before a Premiere command runs, an "end"
 # (ok, result or error) after. A start with no end is a command that never finished.
 COMMAND_LOG = "premiere_commands.jsonl"
+# Longest wait in line for the panel: ~2x the longest panel call logged 2026-11-25..12-01 (cut_copy
+# 32.6 s of 9,944; p99 3 s), so a call stuck in the panel fails the callers behind it within a minute.
+LINE_WAIT_S = 60
 COMMAND_LOG_MAX = 10 * 2**20  # past this, the log moves to premiere_commands.jsonl.1 and starts again
 JOB_MAX_AGE_S = 30 * 24 * 3600  # job folders untouched this long are deleted when a helper starts
 # The `caller` a `premiere` request named (helper_protocol.caller). A context variable, so the panel
@@ -576,16 +579,18 @@ class Jobs:
 
     async def _call_driver(self, command: str, args: dict):
         """Forward one panel command to the panel, after any call already there, and wait for its
-        answer. The wait in line and the call each get the command's timeout: a call is never sent
-        with too little time left, or a write could be applied and still reported as failed."""
+        answer. The wait in line is capped (LINE_WAIT_S, or the command's timeout if shorter); a call
+        that gets its turn gets its whole timeout, so it is never sent with too little time left, or a
+        write could be applied and still reported as failed."""
         self._check_driver(command)
         args = COMMANDS[command].prepare(args, self._job)
         timeout = COMMANDS[command].timeout_s
+        wait = min(timeout, LINE_WAIT_S)
         try:
-            await asyncio.wait_for(self.panel_turn.acquire(), timeout)
+            await asyncio.wait_for(self.panel_turn.acquire(), wait)
         except asyncio.TimeoutError:
-            raise ValueError(f"The CutDeck panel was busy with {self.panel_holder} for all of {command}'s "
-                             f"{timeout} s; nothing was sent") from None
+            raise ValueError(f"The CutDeck panel was busy with {self.panel_holder} for {wait} s; {command} was "
+                             f"not sent") from None
         self.panel_holder = command
         try:
             driver = self._check_driver(command)  # it may have gone while this call waited
