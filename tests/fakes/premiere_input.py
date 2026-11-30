@@ -20,6 +20,8 @@ so a command run without its precondition does nothing here too:
   Out, Out being the frame after Mark Out), Add Edit to All Tracks, Add Frame Hold (the right part holds the
   playhead's frame, unlinked), Insert Frame Hold Segment (a 2 s held segment, the rest pushed right), range
   markers, Clear In / Out / Selected Marker, Make Subsequence (round 22 goldens).
+- Graphics and Titles > New Layer > *: a 5 s Graphic at the playhead on the first empty video track above V1;
+  Align to Video Frame > *: the selected graphic's layer moves (round 24 goldens).
 - Markers > Add Marker: a sequence marker at the playhead; Clear Markers: all of them; Mark In: the
   sequence In point, which the save diff does not read (only read_timeline does). Mark Out: the Out point
   one frame after the playhead; Mark Selection: In and Out around the selected clips; Clear In and Out.
@@ -250,6 +252,16 @@ class FakePremiere:
             self.out_point = None
         elif path == "Sequence > Make Subsequence":
             self.subsequences += 1
+        elif path.startswith("Graphics and Titles > New Layer > "):
+            # A new Graphic clip, 5 s from the playhead, on the first empty video track above V1 (round 24 goldens).
+            t = next(t for t in self.tracks if t[0] == "V" and t != "V1" and not self.tracks[t])
+            self.tracks[t].append({"start": self.playhead, "end": self.playhead + 5 * TICKS, "in": 0, "out": 5 * TICKS,
+                                   "label": 13, "link": None, "fx": [path.rpartition(" > ")[2]]})
+            self.selected = {(t, self.playhead)}
+        elif path.startswith("Graphics and Titles > Align to Video Frame > "):
+            for _, c in self._selected_clips("V"):
+                if "fx" in c:
+                    c["fx"] = c["fx"] + ["align " + path.rpartition(" > ")[2]]
         elif path == "Markers > Mark Clip":
             under = [c for cs in self.tracks.values() for c in cs if c["start"] <= self.playhead < c["end"]]
             self.in_point, self.out_point = min(c["start"] for c in under), max(c["end"] for c in under)
@@ -348,7 +360,7 @@ def _record(c: dict) -> dict:
     """A fake clip as prproj_reader reads it (only the keys the fake models)."""
     r = {"name": "clip", "start": c["start"] / TICKS, "end": c["end"] / TICKS, "source_in": c["in"] / TICKS,
          "source_out": c["out"] / TICKS, "label": c.get("label"), "disabled": c.get("disabled", False),
-         "effects": c.get("volume", 0)}
+         "effects": [c.get("volume", 0), c.get("fx")]}
     for key in ("time_interpolation", "frame_hold", "unlinked"):
         if key in c:
             r[key] = c[key]
