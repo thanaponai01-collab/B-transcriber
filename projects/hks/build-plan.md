@@ -377,7 +377,7 @@ The FCP7 XML route is the fallback only after its own Premiere-import check, whi
   covers, no problems); the hook, blur, cover effects and ending are not in it yet.
   Since 2026-11-30 the request is `compile_sequence` (offline compile onto `--seed`, default
   `1 YOUTUBE D1`, then one `importSequences`, one Undo) instead of ~550 panel transactions; the
-  bed keeps its levels. `--out` writes the arguments for `premiere_cli compile_sequence`. Not yet
+  bed keeps its levels. `--out` writes the arguments for `python pp.py compile_sequence`. Not yet
   run on a real day.
 - [ ] **4.5** Story opening: the guest's first story sentence, or the host's summary if the guest
   is slow → verify on gold story starts.

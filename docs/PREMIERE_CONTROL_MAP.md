@@ -12,7 +12,7 @@ is named.
 
 ## Routes
 
-Every route has one way in: `Backend().premiere(command, args)` (or `python -m cutdeck.premiere_cli`,
+Every route has one way in: `Backend().premiere(command, args)` (or `python pp.py`,
 or the `premiere_<command>` MCP tool) asks the helper, and the helper runs the command from the one
 table `cutdeck/driver_commands.py`. Panel commands go on to the CutDeck panel; the menu, keyboard and
 window-pixel commands run in the helper itself, which reaches the panel through

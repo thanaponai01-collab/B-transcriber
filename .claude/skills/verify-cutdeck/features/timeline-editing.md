@@ -18,7 +18,7 @@ hand (select, move, trim, enable/disable, rename, remove), each edit one undo st
 ## How to get to it (user POV)
 
 - MCP tools `premiere_read_timeline`, `premiere_select_clips`, `premiere_edit_clips`.
-- `python -m cutdeck.premiere_cli read_timeline`.
+- `python pp.py read_timeline`.
 - Edit > Undo in Premiere, or `premiere_menu_command "Edit > Undo"`.
 
 ## Driving it with cdv.py

@@ -356,33 +356,66 @@ def test_menu_and_key_routes_run_in_the_helper_and_reach_the_panel_through_it(tm
     asyncio.run(_with_helper(Jobs(tmp_path), body))
 
 
-# --- the command line for outside scripts -------------------------------------------------------
+# --- pp.py: the one way in for agents and scripts ----------------------------------------------
 
-def test_cli_runs_each_command_through_the_panel(tmp_path):
-    import argparse
-    from cutdeck import premiere_cli
-    markers = tmp_path / "markers.json"
-    markers.write_text(json.dumps([{"start_s": 2, "name": "check"}]), encoding="utf-8")
+def _free_port():
+    import socket
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def test_pp_types_key_value_args_and_runs_them_through_the_panel(tmp_path, monkeypatch, capsys):
+    import pp
 
     async def body(port):
-        ws, calls, task = await _driver(port, lambda c: {"ok": True, "result": {"did": c["command"]}})
-        backend = Backend(port)
-        for command, target in (("read_sequence", None), ("add_markers", str(markers))):
-            out = await premiere_cli.run(argparse.Namespace(command=command, target=target), backend)
-            assert out == {"did": command}
-        assert calls[1]["args"]["markers"][0]["start_ticks"] == str(2 * PPRO_TICKS_PER_SECOND)
-        assert (await premiere_cli.run(argparse.Namespace(command="status", target=None), backend))["connected"]
+        monkeypatch.setattr(pp, "PORT", port)
+        ws, calls, task = await _driver(port, lambda c: {"ok": True, "result": {"did": c["command"], "n": 7}},
+                                        commands=["add_markers", "open_sequence", "read_sequence"])
+        run = lambda *argv: asyncio.to_thread(pp.main, list(argv))
+        assert await run("add_markers", 'markers=[{"start_s": 2, "name": "check"}]') == 0
+        assert calls[0]["args"]["markers"][0]["start_ticks"] == str(2 * PPRO_TICKS_PER_SECOND)
+        assert await run("open_sequence", "sequence=2") == 0  # a text parameter stays text
+        assert calls[1]["args"] == {"sequence": "2"}
+        assert await run("read_sequence", "-q", "r['n'] * 2") == 0
+        assert capsys.readouterr().out.split()[-1] == "14"
+        assert await asyncio.to_thread(lambda: pp.pp.read_sequence()) == {"did": "read_sequence", "n": 7}
+        assert await run("read_sequence", "sequence_id=x") == 1  # the helper refuses a key the command lacks
+        assert "read_sequence takes no sequence_id" in capsys.readouterr().err
+        assert await run("read_sequenc") == 1
+        assert "did you mean read_sequence" in capsys.readouterr().err
+        assert len(calls) == 4  # the refused ones never reach the panel
         task.cancel()
         await ws.close()
 
     asyncio.run(_with_helper(Jobs(tmp_path), body))
 
 
-def test_cli_without_a_helper_says_how_to_start_it(capsys):
-    import socket
-    from cutdeck import premiere_cli
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    assert premiere_cli.main(["read_sequence", "--port", str(port)]) == 1
+def test_pp_saves_a_large_answer_and_prints_its_shape(tmp_path, monkeypatch, capsys):
+    import pp
+    big = {"tracks": [{"id": "A1", "clips": [{"id": f"A1@{i}"} for i in range(500)]}]}
+
+    async def body(port):
+        monkeypatch.setattr(pp, "PORT", port)
+        monkeypatch.setattr(pp, "MAX_PRINT", 1000)
+        monkeypatch.setattr(pp, "LAST", tmp_path / "last.json")
+        ws, calls, task = await _driver(port, lambda c: {"ok": True, "result": big})
+        assert await asyncio.to_thread(pp.main, ["read_sequence"]) == 0
+        printed = json.loads(capsys.readouterr().out.splitlines()[-1])
+        assert printed["shape"] == {"tracks": ["1 items", {"id": "str", "clips": ["500 items", {"id": "str"}]}]}
+        assert json.loads((tmp_path / "last.json").read_text(encoding="utf-8")) == big
+        task.cancel()
+        await ws.close()
+
+    asyncio.run(_with_helper(Jobs(tmp_path), body))
+
+
+def test_pp_help_finds_the_command_for_a_task_without_a_helper(monkeypatch, capsys):
+    import pp
+    monkeypatch.setattr(pp, "PORT", _free_port())
+    assert pp.main(["help", "transition"]) == 0
+    assert "add_transition clips:list[str]" in capsys.readouterr().out
+    assert pp.main(["help", "set_parm"]) == 0
+    assert "did you mean set_param" in capsys.readouterr().out
+    assert pp.main(["list_project"]) == 1
     assert "python -m cutdeck.helper" in capsys.readouterr().err

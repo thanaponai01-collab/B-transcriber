@@ -31,6 +31,15 @@ noise ±10 ms. Arbitrary part: the task set is hand-written (round 2 replaces it
 
 | 2 | `help <words>` finds the command in 1 call on the 7 real lookups | `pp.py help` = list / one command / search over commands + control-map task rows (map rows first) | 1.19x | 2.68x | 1.24x | 1.30x | 1.51x | 7/7 found in one call; score flat because the ruler counts one lookup per need (see below); kept |
 
+| 3 | one way in; docs teach it; no worse on the score | deleted `cutdeck/premiere_cli.py` + `Command.cli_target` (12 entries); docs, skill and CLAUDE.md teach `pp.py`; pp falls back to this checkout's table when the helper is down or older; table helpers moved to `commands/core.py` | 1.19x | 2.68x | 1.24x | 1.24x | 1.49x | kept: command table byte-equal to master's (dumped and compared); 1480 tests pass; driver_commands.py 1749 → 1737 lines |
+
+Live, round 3 (real helper and panel, `list_project`, 10 runs alternated, medians): `ask` 60 ms,
+`pp.py` 75 ms, `Backend().premiere` 207 ms, `premiere_cli` 330 ms. Real per-call overhead by idiom
+from transcripts: ask 0.35 s, Backend 0.69 s, premiere_cli 0.77 s (they import asyncio, websockets
+and the 256 ms command table; pp imports only the 21 ms socket client).
+
+Pre-existing on master: `tests/test_command_file_size.py` fails (driver_commands.py 1749 > 1690).
+
 Discovery is the biggest measured cost (round 2, `tools/lookup_runs.py`): 122 lookup runs that end
 in a command call, mean 3.20 lookups per run (median 2), median 11.9 s, 7,835 s in all, more than
 the model's whole gap before every command call (6,255 s). 275 pure lookups of the table or the map

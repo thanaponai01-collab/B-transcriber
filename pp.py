@@ -14,16 +14,17 @@ key=value: the value is JSON when it parses as JSON (numbers, lists, true), else
 parameter typed text stays text. One JSON object instead of key=value pairs also works.
 -q EXPR prints EXPR of the result `r` instead of the result. A printed answer over MAX_PRINT
 characters goes to output/pp/last.json, and its shape is printed instead.
-The helper (`python -m cutdeck.helper`) must be running; it serves the command table, so `help`
-always describes the helper that runs the call.
+Commands need the helper (`python -m cutdeck.helper`); `help` describes the running helper's
+table, or this checkout's when the helper is down or older.
 """
 from __future__ import annotations
 
+import difflib
 import json
 import sys
 from pathlib import Path
 
-from cutdeck.helper_protocol import VERSION, ask, exchange
+from cutdeck.helper_protocol import PORT, VERSION, ask, exchange
 
 MAX_PRINT = 20_000
 ROOT = Path(__file__).resolve().parent
@@ -33,12 +34,21 @@ MAP = ROOT / "docs" / "PREMIERE_CONTROL_MAP.md"  # its table rows name the comma
 
 def schema(*names: str) -> dict:
     """The running helper's command table, or the named entries: {name: {"params": [[name, type,
-    default?]], "doc", "hint"}}. The helper refuses an unknown name with its nearest commands."""
-    return exchange([{"type": "hello", "version": VERSION}, {"type": "commands", "names": list(names)}])["commands"]
+    default?]], "doc", "hint"}}; an unknown name is refused with its nearest commands. A helper
+    that is down, or older than the `commands` request, leaves this checkout's own table."""
+    try:
+        return exchange([{"type": "hello", "version": VERSION}, {"type": "commands", "names": list(names)}],
+                        PORT)["commands"]
+    except (RuntimeError, ValueError) as exc:
+        if isinstance(exc, ValueError) and not str(exc).startswith(("Unknown request type", "Unknown job")):
+            raise  # the helper's own refusal, e.g. an unknown command
+    from cutdeck.commands.core import command_entries
+    from cutdeck.driver_commands import COMMANDS
+    return command_entries(COMMANDS, list(names))
 
 
 def call(command: str, args: dict | None = None):
-    return ask({"type": "premiere", "command": command, "args": args or {}})["result"]
+    return ask({"type": "premiere", "command": command, "args": args or {}}, PORT)["result"]
 
 
 class _Commands:
@@ -83,12 +93,14 @@ def search(words: list[str], table: dict) -> str:
     scored = sorted(((2 * hits(n.replace("_", " ")) + hits(e["doc"]), n) for n, e in table.items()), reverse=True)
     lines = [describe(n, table[n]).split(". ")[0][:240] for score, n in scored[:5] if score]
     rows = [r for r in MAP.read_text(encoding="utf-8").splitlines() if r.startswith("| ") and not r.startswith("| **") and hits(r) == len(terms)]
-    return "\n".join([r[:240] for r in rows[:3]] + lines) or f"nothing matches {' '.join(words)}; `python pp.py help` lists all"
+    return "\n".join([r[:240] for r in rows[:3]] + lines) or (f"nothing matches {' '.join(words)}; did you mean {', '.join(near)}?" if (
+        near := difflib.get_close_matches("_".join(words), table, n=3)) else
+        f"nothing matches {' '.join(words)}; `python pp.py help` lists all")
 
 
 def shape(value, depth: int = 0):
     if isinstance(value, dict):
-        return {k: shape(v, depth + 1) for k, v in value.items()} if depth < 2 else f"{{{len(value)} keys}}"
+        return {k: shape(v, depth + 1) for k, v in value.items()} if depth < 6 else f"{{{len(value)} keys}}"
     if isinstance(value, list):
         return [f"{len(value)} items", shape(value[0], depth + 1)] if value else []
     return type(value).__name__

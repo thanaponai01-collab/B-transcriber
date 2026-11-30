@@ -133,6 +133,7 @@ TASKS = [
         "baseline": "grep -n -A 30 '\"set_param\": Command' cutdeck/driver_commands.py",
         "pp": "python pp.py help set_param"}),
 ]
+BASELINE_CLIENT_LINES = 300  # helper_protocol + premiere_cli + ai_backend at master 1a5160ad (premiere_cli since deleted)
 CLIENT_FILES = {"baseline": ["cutdeck/helper_protocol.py", "cutdeck/premiere_cli.py", "cutdeck/ai_backend.py"],
                 "pp": ["cutdeck/helper_protocol.py", "pp.py"]}  # + the helper's _on_commands
 
@@ -219,7 +220,8 @@ def main() -> None:
                                   "chars_in": sum(r["chars_in"] for r in rows),
                                   "chars_out": sum(r["chars_out"] for r in rows),
                                   "wall_s": sum(r["wall_s"] for r in rows),
-                                  "ok": sum(r["ok"] for r in rows), "client_lines": lines(CLIENT_FILES[design])}
+                                  "ok": sum(r["ok"] for r in rows),
+                                  "client_lines": BASELINE_CLIENT_LINES if design == "baseline" else lines(CLIENT_FILES[design])}
         finally:
             stop.set()
             helper.kill()
