@@ -87,3 +87,4 @@ frame")* *(guess: it applies wherever a picture is reframed, not only Shorts)*
 | HKS / โหนกระแส | [hks/principles.md](hks/principles.md) `HKS-n` | [hks/rules.md](hks/rules.md) `HKS-Rn` | [hks/README.md](hks/README.md) |
 | Club Friday (CFD) | [cfd/principles.md](cfd/principles.md) `CFD-n` | [cfd/rules.md](cfd/rules.md) | [cfd/README.md](cfd/README.md) |
 | MGI (beauty pageant) | [mgi/principles.md](mgi/principles.md) `MGI-n` | [mgi/rules.md](mgi/rules.md) | [mgi/README.md](mgi/README.md) |
+| Puttalk (CFD's sister show) | [puttalk/principles.md](puttalk/principles.md) `PT-n` | [puttalk/rules.md](puttalk/rules.md) | [puttalk/README.md](puttalk/README.md) |
