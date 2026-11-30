@@ -26,7 +26,7 @@ the same table when it needs a sequence opened or read.
 | **Keyboard shortcuts** (`cutdeck/keys.py`, `premiere_list_key_commands`, `premiere_key_command`; the user's active `.kys`) | 459 bound commands (334 pressable), including ones with no menu item (transport, track targeting toggles) | Takes over the keyboard for about a second. Ctrl+Z and a Ctrl+Alt binding did nothing when sent, so prefer the menu route (until 2026-11-27 every bare letter went out with Shift, which explains both; not re-run) |
 | **Pixels** (`cutdeck/screenshot.py`, `Exporter.exportSequenceFrame`) | What Premiere draws: panels, Effect Controls, Program Monitor; a rendered sequence frame | Read-only. Premiere's own UI is invisible to UI Automation |
 | **Premiere UI** (`cutdeck/premiere_ui.py`: dialogs, mouse and typing, approved by the user 2026-11-21) | Speed/Duration and Paste Attributes dialogs; typing into a text layer in the Program Monitor | Takes the mouse and keyboard for seconds. Each step is gated on what is in front and read back from pixels; a failure presses nothing more |
-| **Saved project** (`cutdeck/prproj_reader.py`) | Source Text, fonts, colours, Motion, frame holds, track mute, clip disable, read from the `.prproj` | Reads the last save only |
+| **Saved project** (`cutdeck/prproj_reader.py`, `cutdeck/prproj_compile.py`) | Reads Source Text, fonts, colours, Motion, frame holds, track mute, clip disable; compiles full sequences offline onto a seed sequence for `import_sequences` | Reads/compiles from the last save on disk (or pass `save: true` in `premiere_compile_sequence`) |
 | Premiere's built-in MCP server / `hSLScripting` | Adobe's first-party tool surface | **Off limits**: hidden behind a flag and first-party only. Don't force flags or pose as first-party (PREMIERE_FACTS rows 224-225) |
 
 ## One route per action
@@ -40,6 +40,7 @@ When several routes reach the same action, agents use this one:
 | Ripple delete of a selection | `premiere_edit_clips` remove `ripple: true` by clip id | the menu or key, which act on whatever is selected |
 | Cut frame ranges out of a sequence | `premiere_cut_copy` (Rough Cut engine: copy, then trim per item, no playhead or focus) | a run of Add Edits |
 | Ripple trim, roll, slip, slide; lift / extract of a range that crosses an edit | one `premiere_edit_clips` call (an extract with a whole clip inside the range: two calls, the remove first) (recipes in [research/timeline-verb-matrix-2026-11-27.md](research/timeline-verb-matrix-2026-11-27.md); same read and one Undo as the key or menu, live 2026-11-27, on one V+A track pair; on a layered timeline list every track's clips, covers too) | W/Q, Trim Edit nudges, slip/slide keys, Sequence > Lift / Extract |
+| Build a new sequence from a cut list / template (clips, overlays, masks, effects already in the saved `.prproj`) | `premiere_compile_sequence` (offline `.prproj` compiler + one `import_sequences` call; keeps masks/Lumetri/Graphics, zero live UI steps) | `premiere_build_sequence` at scale (use `build_sequence` only when importing new files on the fly or running `into: true` block steps) |
 
 ## What Premiere 27.0 lets a third-party panel call
 
