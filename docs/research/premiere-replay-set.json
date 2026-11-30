@@ -5301,5 +5301,303 @@
    }
   },
   "input": true
+ },
+ {
+  "id": "view-playback-resolution-full",
+  "family": "view-batch1",
+  "command": "cmd.monitor.playback.resolution.full",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Playback Resolution > Full",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Playback Resolution > 1/2",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-playback-resolution-1-4",
+  "family": "view-batch1",
+  "command": "cmd.monitor.playback.resolution.quarter",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Playback Resolution > 1/4",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Playback Resolution > 1/2",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-playback-resolution-1-8",
+  "family": "view-batch1",
+  "command": "cmd.monitor.playback.resolution.eighth",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Playback Resolution > 1/8",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Playback Resolution > 1/2",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-playback-resolution-1-16",
+  "family": "view-batch1",
+  "command": "cmd.monitor.playback.resolution.sixteenth",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Playback Resolution > 1/16",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Playback Resolution > 1/2",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-paused-resolution-1-2",
+  "family": "view-batch1",
+  "command": "cmd.monitor.paused.resolution.half",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Paused Resolution > 1/2",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Paused Resolution > Full",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-paused-resolution-1-4",
+  "family": "view-batch1",
+  "command": "cmd.monitor.paused.resolution.quarter",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Paused Resolution > 1/4",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Paused Resolution > Full",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-paused-resolution-1-8",
+  "family": "view-batch1",
+  "command": "cmd.monitor.paused.resolution.eighth",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Paused Resolution > 1/8",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Paused Resolution > Full",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-paused-resolution-1-16",
+  "family": "view-batch1",
+  "command": "cmd.monitor.paused.resolution.sixteenth",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Paused Resolution > 1/16",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Paused Resolution > Full",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-display-mode-alpha",
+  "family": "gap-unseen",
+  "command": "cmd.monitor.output.alpha",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): probe: is the monitor's Display Mode saved?; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Display Mode > Alpha",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Display Mode > Composite Video",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ],
+  "unseen_by": "the project: View > Display Mode is not saved (raw XML unchanged, round 26); the View menu's check mark reads it (menu.items `checked`)"
  }
 ]

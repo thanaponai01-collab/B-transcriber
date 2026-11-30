@@ -490,6 +490,13 @@ def _sequence(objs: _Objects, seq: ET.Element) -> dict:
         if kind == "video":
             out["frame"] = _frame(_text(group, "FrameRect"))
     out["markers"] = _markers(objs, seq)
+    # View > Playback Resolution writes Playback and Scrubbing, View > Paused Resolution writes Paused: the
+    # fraction's denominator (1 Full, 2 half...), absent until first changed (live 2026-11-30, round 26).
+    for key, tag in (("playback_resolution", "PlaybackFractionalResolution"), ("scrubbing_resolution", "ScrubbingFractionalResolution"),
+                     ("paused_resolution", "PausedFractionalResolution")):
+        value = _text(seq, f"Node/Properties/MZ.Sequence.{tag}")
+        if value is not None:
+            out[key] = int(value)
     # Clip > Unlink: the sequence's PersistentGroupContainer/LinkContainer lists one Link per linked
     # set of track items (live 2026-11-30, round 22). A clip in none is marked unlinked.
     linked = {r.get("ObjectRef") for link in seq.findall("PersistentGroupContainer/LinkContainer/Links/Link")

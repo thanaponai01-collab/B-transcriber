@@ -35,7 +35,7 @@ def _clean(text: str) -> tuple[str, str]:
 
 
 def items(window: int | None = None) -> list[dict]:
-    """Every runnable menu item: path, shortcut text, command id, enabled hint."""
+    """Every runnable menu item: path, shortcut text, command id, enabled hint, check mark."""
     u = _user32()
     hwnd = window or screenshot.premiere_window()
     buf = ctypes.create_unicode_buffer(512)
@@ -53,8 +53,9 @@ def items(window: int | None = None) -> list[dict]:
                 walk(sub, path + [label])
                 continue
             item_id = u.GetMenuItemID(menu, i)
+            state = u.GetMenuState(menu, i, 0x400)
             out.append({"path": " > ".join(path + [label]), "keys": keys or None, "id": item_id,
-                        "enabled_hint": not (u.GetMenuState(menu, i, 0x400) & 0x3)})
+                        "enabled_hint": not (state & 0x3), "checked": bool(state & 0x8)})  # MF_CHECKED
 
     bar = u.GetMenu(hwnd)
     if not bar:

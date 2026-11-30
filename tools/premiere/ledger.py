@@ -9,7 +9,8 @@ measured `model` and `proof` (written by probes and the live replay), so it conv
 
 Statuses, decided in this order:
 - REFUSED-by-rule: CutDeck never runs it (quit/close/open/export/save-as, Help, the AI Assistant,
-  the MCP server, anything that spends Adobe credits).
+  the MCP server, anything that spends Adobe credits, anything that writes preferences or workspaces,
+  switching to another project).
 - LIVE-MODELLED: a golden diff is recorded (`model.golden`) and the replay can run it.
 - LIVE: a FACTS row says WORKS for it through a CutDeck route.
 - DID-NOTHING: FACTS rows record it returning and doing nothing, and none says WORKS.
@@ -49,7 +50,13 @@ AI_RULE = re.compile(r"assistant|agents|mcp|genai|generative|genextend|genvariat
 USER_RULE_NAME = re.compile(r"\.export|export\.|exportcube|exportlook|\.exit$|\.quit|file\.close|closeall|"
                             r"openproject|file\.open|openproduction|saveas|savecopy|saveastemplate|revert|"
                             r"file\.import|importfrom", re.I)
-USER_RULE_PATH = re.compile(r"^File > (Exit|Quit|Close|Open|Export|Save As|Save a Copy|Revert|Import)", re.I)
+USER_RULE_PATH = re.compile(r"^File > (Exit|Quit|Close|Open|Export|Save As|Save a Copy|Revert|Import)"
+                            # Preferences and workspaces are read-only (user rule). Each View toggle's state is a key in
+                            # the Prefs file (round 26): Monitor.DMRulers, FE.Prefs.Monitor.GuidesEnabled,
+                            # kToggleDMSnapDecal, BE.Prefs.VolumeWaveformScaling, monitor.program.spatial.zoom.
+                            r"|^View > (Show Rulers|Show Guides|Lock Guides|Snap in Program Monitor|Dynamic Audio Waveforms|Magnification >)"
+                            r"|^Window > Workspaces >|^Window > Mode > (Export|Import)"
+                            r"|^Window > Projects >", re.I)  # makes another (the user's) project active
 FACT_ROW = re.compile(r"^\|([^|]+)\|([^|]+)\|(.*)\|\s*$")
 NAME = re.compile(r"\b(?:cmd|uif|clip)\.[a-z0-9][a-zA-Z0-9_.]*[a-zA-Z0-9]")
 NOTHING = re.compile(r"did nothing|no-op|nothing happened|silent no-op", re.I)

@@ -6,11 +6,11 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 82,
+  "LIVE-MODELLED": 90,
   "LIVE": 14,
   "DID-NOTHING": 3,
-  "REFUSED-by-rule": 97,
-  "GAP": 600,
+  "REFUSED-by-rule": 138,
+  "GAP": 551,
   "lead-only": 991
  },
  "cutdeck_calls": {
@@ -11659,6 +11659,7 @@
     "MENTION: Reset of a text layer's Anchor Point (`createSetValueAction` on Text [8], value [0,0])",
     "MENTION: `set_transform_field position-y` on a text Graphic (Motion Position 0.102, scale 200)",
     "MENTION: Edit > Select All + Upgrade Caption to Graphic to clear captions",
+    "MENTION: View menu state, round 26 (menu route, no input)",
     "MENTION: Premiere's menu bar is a real Win32 menu",
     "WORKS: Menu: Edit > Undo / Redo",
     "MENTION: Menu, keys and window capture from the CutDeck **helper** process (hidden, started by Star",
@@ -23657,7 +23658,7 @@
   "cmd.monitor.guides": {
    "display": "Show Guides",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -23734,7 +23735,7 @@
   "cmd.monitor.lockguides": {
    "display": "Lock Guides",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -24671,7 +24672,7 @@
   "cmd.monitor.output.zoom.10": {
    "display": "10%",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -24713,7 +24714,7 @@
   "cmd.monitor.output.zoom.100": {
    "display": "100%",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -24755,7 +24756,7 @@
   "cmd.monitor.output.zoom.150": {
    "display": "150%",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -24797,7 +24798,7 @@
   "cmd.monitor.output.zoom.1600": {
    "display": "1600%",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -24839,7 +24840,7 @@
   "cmd.monitor.output.zoom.200": {
    "display": "200%",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -24881,7 +24882,7 @@
   "cmd.monitor.output.zoom.25": {
    "display": "25%",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -24923,7 +24924,7 @@
   "cmd.monitor.output.zoom.400": {
    "display": "400%",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -24965,7 +24966,7 @@
   "cmd.monitor.output.zoom.50": {
    "display": "50%",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -25007,7 +25008,7 @@
   "cmd.monitor.output.zoom.75": {
    "display": "75%",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -25049,7 +25050,7 @@
   "cmd.monitor.output.zoom.800": {
    "display": "800%",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -25091,7 +25092,7 @@
   "cmd.monitor.output.zoom.fit": {
    "display": "Fit",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -25264,7 +25265,7 @@
   "cmd.monitor.paused.resolution.eighth": {
    "display": "1/8",
    "family": "view",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -25294,11 +25295,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "paused_resolution"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.034,
+     "route": "menu_command"
+    },
+    "golden": "view-paused-resolution-1-8.json"
    },
    "proof": {
     "tier": null,
@@ -25354,7 +25368,7 @@
   "cmd.monitor.paused.resolution.half": {
    "display": "1/2",
    "family": "view",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -25384,11 +25398,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "paused_resolution"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.029,
+     "route": "menu_command"
+    },
+    "golden": "view-paused-resolution-1-2.json"
    },
    "proof": {
     "tier": null,
@@ -25399,7 +25426,7 @@
   "cmd.monitor.paused.resolution.quarter": {
    "display": "1/4",
    "family": "view",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -25429,11 +25456,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "paused_resolution"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.028,
+     "route": "menu_command"
+    },
+    "golden": "view-paused-resolution-1-4.json"
    },
    "proof": {
     "tier": null,
@@ -25444,7 +25484,7 @@
   "cmd.monitor.paused.resolution.sixteenth": {
    "display": "1/16",
    "family": "view",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -25474,11 +25514,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "paused_resolution"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.028,
+     "route": "menu_command"
+    },
+    "golden": "view-paused-resolution-1-16.json"
    },
    "proof": {
     "tier": null,
@@ -25534,7 +25587,7 @@
   "cmd.monitor.playback.resolution.eighth": {
    "display": "1/8",
    "family": "view",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -25566,11 +25619,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "playback_resolution",
+      "scrubbing_resolution"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.029,
+     "route": "menu_command"
+    },
+    "golden": "view-playback-resolution-1-8.json"
    },
    "proof": {
     "tier": null,
@@ -25581,7 +25648,7 @@
   "cmd.monitor.playback.resolution.full": {
    "display": "Full",
    "family": "view",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -25613,11 +25680,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "playback_resolution",
+      "scrubbing_resolution"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.025,
+     "route": "menu_command"
+    },
+    "golden": "view-playback-resolution-full.json"
    },
    "proof": {
     "tier": null,
@@ -25675,7 +25756,7 @@
   "cmd.monitor.playback.resolution.quarter": {
    "display": "1/4",
    "family": "view",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -25707,11 +25788,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "playback_resolution",
+      "scrubbing_resolution"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.032,
+     "route": "menu_command"
+    },
+    "golden": "view-playback-resolution-1-4.json"
    },
    "proof": {
     "tier": null,
@@ -25722,7 +25817,7 @@
   "cmd.monitor.playback.resolution.sixteenth": {
    "display": "1/16",
    "family": "view",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -25754,11 +25849,25 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "playback_resolution",
+      "scrubbing_resolution"
+     ],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.03,
+     "route": "menu_command"
+    },
+    "golden": "view-playback-resolution-1-16.json"
    },
    "proof": {
     "tier": null,
@@ -26016,7 +26125,7 @@
   "cmd.monitor.rulers": {
    "display": "Show Rulers",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -26163,7 +26272,7 @@
   "cmd.monitor.snapping": {
    "display": "Snap in Program Monitor",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -43859,7 +43968,7 @@
   "cmd.timeline.sequence.volumewaveformscaling": {
    "display": "Dynamic Audio Waveforms",
    "family": "view",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -53126,7 +53235,7 @@
   "cmd.window.workspace.edit": {
    "display": "Edit Workspaces...",
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -53162,7 +53271,7 @@
   "cmd.window.workspace.import": {
    "display": "Import Workspace from Projects",
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -53198,7 +53307,7 @@
   "cmd.window.workspace.new": {
    "display": "Save as New Workspace...",
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -53284,7 +53393,7 @@
   "cmd.window.workspace.save": {
    "display": "Save Changes to this Workspace",
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58054,7 +58163,7 @@
   "menu:Window > Mode > Export": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58089,7 +58198,7 @@
   "menu:Window > Mode > Import": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58287,7 +58396,7 @@
   "menu:Window > Projects > 20261122 RENAME template.prproj": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58620,7 +58729,7 @@
   "menu:Window > Workspaces > All Panels": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58653,7 +58762,7 @@
   "menu:Window > Workspaces > Assembly": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58686,7 +58795,7 @@
   "menu:Window > Workspaces > Audio": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58719,7 +58828,7 @@
   "menu:Window > Workspaces > BAS": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58752,7 +58861,7 @@
   "menu:Window > Workspaces > Captions and Graphics": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58785,7 +58894,7 @@
   "menu:Window > Workspaces > Color": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58818,7 +58927,7 @@
   "menu:Window > Workspaces > Editing": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58851,7 +58960,7 @@
   "menu:Window > Workspaces > Effects": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58884,7 +58993,7 @@
   "menu:Window > Workspaces > Essentials": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58917,7 +59026,7 @@
   "menu:Window > Workspaces > Learning": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58950,7 +59059,7 @@
   "menu:Window > Workspaces > Libraries": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -58983,7 +59092,7 @@
   "menu:Window > Workspaces > Metalogging": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -59016,7 +59125,7 @@
   "menu:Window > Workspaces > Prelude": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -59049,7 +59158,7 @@
   "menu:Window > Workspaces > Production": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -59082,7 +59191,7 @@
   "menu:Window > Workspaces > Review": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -59115,7 +59224,7 @@
   "menu:Window > Workspaces > Starter": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -59148,7 +59257,7 @@
   "menu:Window > Workspaces > Text-Based Editing": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
@@ -59181,7 +59290,7 @@
   "menu:Window > Workspaces > Vertical": {
    "display": null,
    "family": "window",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "menu": [
      {
