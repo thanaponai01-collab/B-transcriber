@@ -51,3 +51,31 @@ def test_an_unfocused_number_is_clicked_on_its_blue_digits():
     image = Image.open(Path(__file__).parent / "data" / "dialogs" / "add-tracks.png")
     assert 101 <= dialog.hot_text_x(image, (50, 196, 90, 204)) <= 106
     assert 100 <= dialog.hot_text_x(image, (50, 342, 90, 352)) <= 106
+
+
+DATA = Path(__file__).parent / "data" / "dialogs"
+
+
+def test_a_checkbox_label_is_found_once_though_ocr_reads_its_box_as_a_letter():
+    """Clip > Speed/Duration grabbed live 2026-11-30: x1 OCR reads "O Reverse speed", x2 "Reverse speed"."""
+    lines = [{"text": "O Reverse speed", "box": (306, 84, 398, 98),
+              "words": [{"text": "O", "box": (306, 84, 318, 98)}, {"text": "Reverse", "box": (328, 86, 370, 98)},
+                        {"text": "speed", "box": (373, 86, 398, 98)}]},
+             {"text": "Reverse speed", "box": (328, 86, 398, 98),
+              "words": [{"text": "Reverse", "box": (328, 86, 370, 98)}, {"text": "speed", "box": (373, 86, 398, 98)}]}]
+    t = dialog.templates()["Clip speed / duration"]
+    label = dialog.find_label(lines, t, dialog.control_for(t, "Reverse speed"))
+    assert label[0] == 328 and label[0] - 15 == 313  # the box premiere_ui.REVERSE_BOX measured
+
+
+def test_ocr_of_popup_items_matches_the_wanted_item():
+    assert dialog.same_text("After Video I", "After Video 1")
+    assert dialog.same_text("s/ After Video 3", "After Video 3")
+    assert not dialog.same_text("After Video 3", "After Video 1")
+    assert not dialog.same_text("Before First Track", "First Track")
+
+
+def test_value_right_of_a_label_is_the_shown_item():
+    lines = [{"text": "Placement", "box": (39, 122, 90, 132)}, {"text": "After Video 3", "box": (107, 122, 170, 132)},
+             {"text": "Amount", "box": (50, 196, 90, 204)}]
+    assert dialog.value_right_of(lines, (39, 122, 90, 132))["text"] == "After Video 3"

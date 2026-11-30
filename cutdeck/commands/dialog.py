@@ -4,7 +4,8 @@ Premiere's dialog templates (`Settings/EveScripts/*Dialog*.adam.eve`, read into
 docs/research/premiere-dialogs.json by tools/premiere/eve_dialogs.py) give each dialog's title and its
 controls: type, label, group, range, popup items. The dialog itself is drawn by Premiere, so a field
 is found by its label in OCR (within its group when labels repeat: "Add video tracks > Amount"), set
-by a click on its number and typing, and read back from the focused Edit control (WM_GETTEXT) before OK. Any mismatch presses Escape: nothing applies.
+by a click on its number and typing, and read back from the focused Edit control (WM_GETTEXT) before OK.
+A popup is picked from the list window it opens; a checkbox is clicked and read back from pixels. Any mismatch presses Escape: nothing applies.
 """
 from __future__ import annotations
 
@@ -87,11 +88,20 @@ def find_label(lines: list[dict], template: dict, control: dict) -> tuple:
         below = [l["box"][1] for l in lines if _bare(l["text"]) in groups and l["box"][1] > top]
         bottom = min(below, default=bottom)
     want = _bare(control["label"]).split()
-    hits = [l for l in lines if top < l["box"][1] < bottom
-            and [_bare(w["text"]) for w in l["words"][:len(want)]] == want]
+
+    def label_words(line):
+        words = line["words"]
+        if len(words) > len(want) and len(words[0]["text"]) == 1:  # a checkbox OCR reads as "O" before its label
+            words = words[1:]
+        return words[:len(want)] if [_bare(w["text"]) for w in words[:len(want)]] == want else None
+    hits = []
+    for l in lines:
+        w = label_words(l) if top < l["box"][1] < bottom else None
+        if w and not any(abs(w[0]["box"][0] - h[0]["box"][0]) < 8 and abs(w[0]["box"][1] - h[0]["box"][1]) < 8 for h in hits):
+            hits.append(w)  # the x1 and x2 reads of one label (one with the checkbox glyph, one without) count once
     if len(hits) != 1:
         raise RuntimeError(f"the dialog shows {len(hits)} '{control['label']}' labels there; nothing was typed")
-    words = hits[0]["words"][:len(want)]
+    words = hits[0]
     return words[0]["box"][0], min(w["box"][1] for w in words), words[-1]["box"][2], max(w["box"][3] for w in words)
 
 
@@ -121,6 +131,70 @@ def hot_text_x(image: Image.Image, label) -> int | None:
     return label[2] + 2 + int((run[0] + run[-1]) // 2)
 
 
+def same_text(shown: str, want: str) -> bool:
+    """Whether OCR text `shown` is the item `want`: case, spaces and punctuation ignored, I/l/| read as 1
+    and O as 0 ("After Video I"), and a tick mark OCR reads before the current item ("s/ After Video 3")."""
+    def norm(t):
+        t = "".join(ch for ch in t.casefold() if ch.isalnum())
+        return t.translate(str.maketrans("il|o", "1110"))
+    shown, want = norm(shown), norm(want)
+    return shown == want or (shown.endswith(want) and len(shown) - len(want) <= 3)
+
+
+def value_right_of(lines: list[dict], label) -> dict | None:
+    """The OCR line on the label's row that starts right of it (a popup's shown item)."""
+    row = [l for l in lines if l["box"][0] > label[2] and l["box"][1] < label[3] and l["box"][3] > label[1]]
+    return min(row, key=lambda l: l["box"][0], default=None)
+
+
+def popup_window(owner: int, timeout_s: float = 2.0) -> int:
+    """The popup list Premiere opens over a dialog: its own window (`DroverLord - Window Class`,
+    title OS_PopupWindow) in front (live 2026-11-30)."""
+    end = time.monotonic() + timeout_s
+    while time.monotonic() < end:
+        h = ui._user32().GetForegroundWindow()
+        if h != owner and ui._pid(h) == ui._pid(owner) and keys.window_title(h) == "OS_PopupWindow":
+            time.sleep(0.3)
+            return h
+        time.sleep(0.1)
+    raise RuntimeError("the popup list did not open")
+
+
+def set_popup(hwnd: int, title: str, lines: list[dict], label, value: str) -> tuple[str, str]:
+    left, top, _, _ = ui._rect(hwnd)
+    shown = value_right_of(lines, label)
+    before = shown["text"] if shown else ""
+    x = (shown["box"][0] + shown["box"][2]) // 2 if shown else label[2] + 40
+    ui.click(left + x, top + (label[1] + label[3]) // 2)
+    popup = popup_window(hwnd)
+    items = [l for l in read_lines(ui.grab(popup)) if same_text(l["text"], value)]
+    if len(items) != 1:
+        ui.press(ui.VK_ESCAPE)
+        time.sleep(0.3)
+        raise RuntimeError(f"the popup list shows {len(items)} items reading {value!r}")
+    pl, pt, _, _ = ui._rect(popup)
+    box = items[0]["box"]
+    ui.click(pl + (box[0] + box[2]) // 2, pt + (box[1] + box[3]) // 2)
+    time.sleep(0.4)
+    ui.require_front(hwnd, title)
+    after = value_right_of(read_lines(ui.grab(hwnd)), label)
+    return before, after["text"] if after else ""
+
+
+def set_checkbox(hwnd: int, title: str, label, value: bool) -> tuple[bool, bool]:
+    """Click the box left of the label when its state differs, and read the state back from pixels.
+    The box's centre is 15 px left of the label: Reverse speed's label starts at 328 and its box
+    (premiere_ui.REVERSE_BOX) is at 313, Ripple edit's at 292 and 277."""
+    left, top, _, _ = ui._rect(hwnd)
+    x, y = label[0] - 15, (label[1] + label[3]) // 2
+    before = ui.ticked(ui.grab(hwnd), x, y)
+    if before != value:
+        ui.click(left + x, top + y)
+        time.sleep(0.3)
+        ui.require_front(hwnd, title)
+    return before, ui.ticked(ui.grab(hwnd), x, y)
+
+
 def fill(path: str, fields: dict) -> dict:
     """Open the dialog behind menu item `path`, fill `fields`, read each back, press OK (blocking)."""
     item = next((it for it in menu.items() if it["path"] == path), None)
@@ -147,7 +221,8 @@ def fill(path: str, fields: dict) -> dict:
         for field, control, value in plan:
             ui.require_front(hwnd, title)
             image = ui.grab(hwnd)
-            label = find_label(read_lines(image), template, control)
+            lines = read_lines(image)
+            label = find_label(lines, template, control)
             if control["type"] in NUMBER:
                 x = hot_text_x(image, label)
                 point = (left + (x if x is not None else label[2] + 20), top + (label[1] + label[3]) // 2)
@@ -163,9 +238,11 @@ def fill(path: str, fields: dict) -> dict:
                 after = focused_text(hwnd)
                 ok = ui._number(after) == value  # no Tab: it moved focus to a popup that the next field's click could not take back (live 2026-11-30)
             elif control["type"] == "checkbox":
-                raise RuntimeError("checkbox fields are not proven yet")
+                before, after = set_checkbox(hwnd, title, label, value)
+                ok = after == value
             else:
-                raise RuntimeError("popup fields are not proven yet")
+                before, after = set_popup(hwnd, title, lines, label, value)
+                ok = same_text(after, value)
             done[field] = {"before": before, "after": after}
             if not ok:
                 raise RuntimeError(f"{field!r} reads {after!r} after typing {value!r}")
@@ -201,7 +278,7 @@ COMMANDS = {
         item `path` (e.g. "Sequence > Add Tracks..."), checks `fields` against the dialog's own
         template (docs/research/premiere-dialogs.json: labels, types, ranges), types each number,
         reads it back from the field itself, then OK. A label that repeats is named with its
-        group: "Add video tracks > Amount". Number fields only so far. Any mismatch presses Escape and nothing applies. One
+        group: "Add video tracks > Amount". Number, checkbox and popup fields. Any mismatch presses Escape and nothing applies. One
         Edit > Undo reverts the dialog's change. Takes over the mouse and keyboard briefly.
         """,
         (("path", str), ("fields", dict), ("sequence", str | None, None)),

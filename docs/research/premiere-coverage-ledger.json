@@ -6,8 +6,8 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 6,
-  "LIVE": 28,
+  "LIVE-MODELLED": 7,
+  "LIVE": 27,
   "DID-NOTHING": 3,
   "REFUSED-by-rule": 97,
   "GAP": 662,
@@ -5259,7 +5259,7 @@
   "cmd.clip.speed": {
    "display": "Speed/Duration...",
    "family": "clip",
-   "status": "LIVE",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -5301,11 +5301,24 @@
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips"
+    ],
+    "effect": {
+     "changes": 2,
+     "changed": 2,
+     "fields": [
+      "end"
+     ],
+     "timeline": 9
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 7.098,
+     "route": "dialog"
+    },
+    "golden": "dialog-clip-speed.json"
    },
    "proof": {
     "tier": null,
@@ -35228,8 +35241,10 @@
      "open_sequence"
     ],
     "effect": {
-     "changes": 2,
-     "track": 2,
+     "changes": 3,
+     "added": 1,
+     "removed": 1,
+     "track": 1,
      "fields": [
       "added"
      ],
@@ -35237,10 +35252,10 @@
     },
     "undo": "restores all",
     "cost": {
-     "seconds": 4.611,
+     "seconds": 9.034,
      "route": "dialog"
     },
-    "golden": "dialog-add-tracks.json"
+    "golden": "dialog-add-tracks-placement.json"
    },
    "proof": {
     "tier": null,

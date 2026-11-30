@@ -223,16 +223,16 @@
     "clips": 2,
     "sequence": 0.001,
     "header": 0.011,
-    "track_items": 0.002,
+    "track_items": 0.001,
     "range": 0,
-    "read_clips": 0.002,
+    "read_clips": 0.003,
     "transitions": 0,
-    "total": 0.017
+    "total": 0.016
    }
   }
  },
  "project": {
-  "name": "copy-20261130-033059.prproj",
+  "name": "copy-20261130-034547.prproj",
   "sequences": [
    {
     "name": "fixture layered",
@@ -270,6 +270,6 @@
  },
  "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\docs\\research\\premiere-goldens\\pairs\\dialog-add-tracks\\undo.prproj",
  "frames": {
-  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-032508-round15-dialog\\dialog-add-tracks\\undo-0.png"
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-034108-round16-dialog-fields\\dialog-add-tracks\\undo-0.png"
  }
 }
