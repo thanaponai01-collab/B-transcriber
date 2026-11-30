@@ -192,11 +192,18 @@ Tune grid (HKS, within one frame, all edges): 30:60 49.4% (production); best 60:
 60:20 53.3%, 60:40 52.6%, 30:0 51.8%, 90:0 51.8%; In 120 is worst at every Out (43-45%).
 Heldout, scored once, 30:60 → 60:0: 55.9% → 57.0%, +1.1 pts [-0.2, +2.9], 60 better and 49 worse.
 Per day: 1002 0.0, 1012 -0.6, 1109 +0.8, 1118 +3.7. Fails both lines (one day worse, pooled under +3).
-In edges 65.5% → 67.7%; Out edges 46.5% → 46.5%, so the tune gain from Out 0 did not replicate.
+In edges 65.5% → 67.7%; Out edges 46.5% → 46.5%: Out 0 moved 208 of 510 planned Outs, 30 into a hit and 30 out of one, so the tune gain from Out 0 did not replicate.
 Planned Outs inside a word 12.0% → 11.2% (guard held).
 
 What it says: on HKS a longer In pad (60) helps by about 2 points on In edges in both halves, too
-little to clear a 4-day heldout. The Out pad is not the Out problem: on heldout no Out pad moves
-the hit share, and the misses are the user running on past the planned word or cutting inside the next
+little to clear a 4-day heldout. The Out pad is not the Out problem: on heldout the one Out pad scored (0) gains as many hits as it loses, and the misses are the user running on past the planned word or cutting inside the next
 one. Retry when: a fresh HKS day with a hand-cut final exists (each adds a heldout day), or the Out
 rule changes shape (it would need to read the next word or the picture, not a pad).
+
+### Rerunning with the HKS entries (2026-12-01)
+
+The HKS halves are labelled `hks-tune` and `hks-heldout`; `run` prints one summary per label and
+`compare --split hks-heldout` reads HKS only. The HKS words are the 1.0.3 jobs in the store copy
+`output/loop-20261201/r1/build/store.db` (levels in `.../r1/build/levels`); pass both with `--db` and
+`--levels`. Against the main `transcriber.db` the HKS sources resolve to their 1.0.1 jobs, which predate
+CTC re-timing, and the numbers above would not reproduce.

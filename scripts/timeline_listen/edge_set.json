@@ -1,5 +1,5 @@
 {
- "note": "User hand cuts, no CutDeck rough cut in the project. 'source' is the recording day: the bootstrap resamples days, and one day is never in both halves. Halves alternate by sorted day.",
+ "note": "User hand cuts, no CutDeck rough cut in the project. 'source' is the recording day: the bootstrap resamples days, and one day is never in both halves. Halves alternate by sorted day. HKS hand cuts follow another In rule (EDGE_RULER.md round 4), so their halves are 'hks-tune' and 'hks-heldout' and never pool with the others.",
  "cuts": [
   {
    "source": "20260627",
@@ -73,98 +73,98 @@
   },
   {
    "source": "hks-20261001",
-   "split": "tune",
+   "split": "hks-tune",
    "project": "G:/Me/Works/20261001 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20261001 - โหนกระแส.prproj",
    "media": "G:\\Me\\Works\\20261001 - โหนกระแส\\1. FOOTAGE\\HKS Youtube 011069 Full.mp4",
    "edges_seen": 444
   },
   {
    "source": "hks-20261002",
-   "split": "heldout",
+   "split": "hks-heldout",
    "project": "G:/Me/Works/20261002 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20260420 - template.prproj",
    "media": "G:\\Me\\Works\\20261002 - โหนกระแส\\1. FOOTAGE\\HKS Youtube 021069 Full.mp4",
    "edges_seen": 446
   },
   {
    "source": "hks-20261003",
-   "split": "tune",
+   "split": "hks-tune",
    "project": "G:/Me/Works/20261003 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20261003 - โหนกระแส.prproj",
    "media": "G:\\Me\\Works\\20261003 - โหนกระแส\\1. FOOTAGE\\HKS Facebook 051069 Full.mp4",
    "edges_seen": 550
   },
   {
    "source": "hks-20261012",
-   "split": "heldout",
+   "split": "hks-heldout",
    "project": "G:/Me/Works/20261012 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20261012 - โหนกระแส.prproj",
    "media": "G:\\Me\\Works\\20261012 - โหนกระแส\\1. FOOTAGE\\HKS Youtube 121069 Full.mp4",
    "edges_seen": 358
   },
   {
    "source": "hks-20261020",
-   "split": "tune",
+   "split": "hks-tune",
    "project": "G:/Me/Works/20261020 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20261020 - โหนกระแส.prproj",
    "media": "G:\\Me\\Works\\20261020 - โหนกระแส\\1. FOOTAGE\\HKS Facebook 201069 Full.mp4",
    "edges_seen": 432
   },
   {
    "source": "hks-20261109",
-   "split": "heldout",
+   "split": "hks-heldout",
    "project": "G:/Me/Works/20261109 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20261109 - โหนกระแส.prproj",
    "media": "G:\\Me\\Works\\20261109 - โหนกระแส\\1. FOOTAGE\\HKS Facebook 091169 Full.mp4",
    "edges_seen": 390
   },
   {
    "source": "hks-20261112",
-   "split": "tune",
+   "split": "hks-tune",
    "project": "G:/Me/Works/20261112 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20261112 - โหนกระแส.prproj",
    "media": "G:\\Me\\Works\\20261112 - โหนกระแส\\1. FOOTAGE\\โหนกระแส Facebook 121169 (1).mp4",
    "edges_seen": 186
   },
   {
    "source": "hks-20261112",
-   "split": "tune",
+   "split": "hks-tune",
    "project": "G:/Me/Works/20261112 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20261112 - โหนกระแส.prproj",
    "media": "G:\\Me\\Works\\20261112 - โหนกระแส\\1. FOOTAGE\\โหนกระแส Facebook & Youtube 121169 (3).mp4",
    "edges_seen": 78
   },
   {
    "source": "hks-20261112",
-   "split": "tune",
+   "split": "hks-tune",
    "project": "G:/Me/Works/20261112 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20261112 - โหนกระแส.prproj",
    "media": "G:\\Me\\Works\\20261112 - โหนกระแส\\1. FOOTAGE\\โหนกระแส Facebook & Youtube 121169 (2).mp4",
    "edges_seen": 132
   },
   {
    "source": "hks-20261112",
-   "split": "tune",
+   "split": "hks-tune",
    "project": "G:/Me/Works/20261112 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20261112 - โหนกระแส.prproj",
    "media": "G:\\Me\\Works\\20261112 - โหนกระแส\\1. FOOTAGE\\โหนกระแส Facebook & Youtube 121169 (4).mp4",
    "edges_seen": 46
   },
   {
    "source": "hks-20261112",
-   "split": "tune",
+   "split": "hks-tune",
    "project": "G:/Me/Works/20261112 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20261112 - โหนกระแส.prproj",
    "media": "G:\\Me\\Works\\20261112 - โหนกระแส\\1. FOOTAGE\\โหนกระแส Facebook & Youtube 121169 (5).mp4",
    "edges_seen": 28
   },
   {
    "source": "hks-20261117",
-   "split": "tune",
+   "split": "hks-tune",
    "project": "G:/Me/Works/20261117 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20261117 - โหนกระแส.prproj",
    "media": "G:\\Me\\Works\\20261117 - โหนกระแส\\1. FOOTAGE\\HKS Facebook 171169 Full.mp4",
    "edges_seen": 648
   },
   {
    "source": "hks-20261118",
-   "split": "heldout",
+   "split": "hks-heldout",
    "project": "G:/Me/Works/20261118 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20261118 - โหนกระแส.prproj",
    "media": "G:\\Me\\Works\\20261118 - โหนกระแส\\1. FOOTAGE\\HKS Facebook 181169 Full.mp4",
    "edges_seen": 390
   },
   {
    "source": "hks-20261120",
-   "split": "tune",
+   "split": "hks-tune",
    "project": "G:/Me/Works/20261120 - โหนกระแส/4. PROJECTS/1. PREMIERE PRO/20261120 - โหนกระแส.prproj",
    "media": "G:\\Me\\Works\\20261120 - โหนกระแส\\1. FOOTAGE\\HKS Facebook 201169 Full.mp4",
    "edges_seen": 442

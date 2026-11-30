@@ -132,6 +132,13 @@ never decoded.
 Tune (9 videos, 249 utterances): 0.35 0.1379; 0.20 0.1387 (−0.0008 [−0.0016, 0.0000], 0 better, 3 worse);
 0.10 0.1384 (−0.0005 [−0.0015, +0.0008], 1 better, 2 worse). Deletion-run characters 4,089 in all
 three arms; insertion runs 357 → 408 / 386. Output text changed on only 4 and 5 of 249 utterances.
-Heldout not opened. The engine VAD is not what drops the speech; the drops happen inside decoded windows.
-Retry when: a change targets the decoder inside a window (window length, the 440-token cap, `recover_short_spans`
-on long spans, or a no-speech/compression-ratio fallback), with the deletion runs located in time first.
+Heldout not opened.
+
+Correction after the run (explain the number): the knob was mostly inert on this route. `run_file_job` passes
+the ingest VAD spans (top-level `vad_threshold`, 0.35) to the engine as `speech_spans`
+(`transcribe/pipeline/run.py` ~185, `transcribe/engines/faster_whisper.py` ~600), and the engine then
+windows on those, not on its own VAD. The stored speech spans are identical in the 0.20 and 0.10 arms. So this
+round does not rule VAD out; it shows only that `engines.faster_whisper.vad_threshold` is nearly a no-op when
+ingest spans exist. The `config.yaml` comment saying ingest VAD never touches this engine is stale.
+Retry when: the same round with the top-level `vad_threshold` (the one that sets the spans), after checking
+that the stored spans change between arms.

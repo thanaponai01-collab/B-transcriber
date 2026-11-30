@@ -178,7 +178,7 @@ def main() -> None:
                                             for s in settings}, flush=True)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
-        for split in ("tune", "heldout"):
+        for split in sorted({e["split"] for e in entries}):
             for s in settings:
                 tag = "/".join(map(str, s))
                 print(split, tag, summary([x for x in rows if x["split"] == split and x["setting"] == tag]))
