@@ -30,3 +30,28 @@ scoring reproduces a published number, so results can be compared with the outsi
   our normalisation or decode differs from the paper's, and numbers here are not comparable with it.
 - Descriptive only (no system change in this round): the incumbent's CER and the Typhoon large-v3 CER
   side by side. A model swap would be a later system round with its own prereg.
+
+### Result (2026-12-01): pass on (a), (b) and (c)
+
+570 utterances, 3.75 h, 18 YouTube videos (the id is `audio_id.rsplit('_', 2)[0]`). Production
+pipeline per utterance (`run_file_job`, resident Engine A, `word_align` off, no bias prompt, fresh
+scratch store). Intervals are 95% bootstraps over videos.
+
+| Model | Thai CER | 95% interval | Notes |
+|---|---|---|---|
+| incumbent, beam 5 (production) | 0.1490 | [0.1173, 0.1805] | A/A byte-identical on all 570 |
+| incumbent, beam 1 | 0.1595 | [0.1284, 0.1909] | the noise model for the MDE |
+| `typhoon-ai/typhoon-whisper-large-v3` | 0.0604 | [0.0516, 0.0698] | published 6.32%; lower than the incumbent on 18 of 18 videos |
+
+- (a) A/A difference 0. (b) Paired MDE for a decode-parameter change: 0.004 to 0.008 (t-based 0.0042,
+  unweighted per video 0.0084), against the gold set's 0.029. For a model swap the per-video spread is
+  wider and the MDE is 0.028 to 0.040. (c) 6.04% against 6.32%.
+- Incumbent error buckets: deletion runs of 3 or more characters are 46% of edits (Typhoon 12%); numerals
+  4.6% (the incumbent writes digits where the reference spells numbers).
+- Independence: clean for the incumbent. Not independent for Typhoon: its card lists GigaSpeech2,
+  CommonVoice and "Internal Curated Public Media" from the team that published TVSpeech, normalised by
+  the same pipeline. The Typhoon contrast here carries a home advantage; GigaSpeech2 is not clean for
+  Typhoon either. FLEURS-th is the adverse check (in the incumbent's training, not in Typhoon's card).
+
+Rerun: `tools/tvspeech/` (`extract.py` the parquet into `$TVSPEECH_DIR/wav`, `run_pass.py` one decode,
+`score.py`, `aa_mde.py`, `buckets.py`), with `TVSPEECH_DIR=output/tvspeech` and `PYTHONPATH=.`.
