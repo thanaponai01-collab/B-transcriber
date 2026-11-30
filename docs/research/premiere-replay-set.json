@@ -1270,5 +1270,31 @@
     ]
    }
   }
+ },
+ {
+  "id": "dialog-add-tracks",
+  "family": "dialogs",
+  "command": "cmd.sequence.addtracks",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 15 (2026-11-30): premiere_dialog fills Sequence > Add Tracks... from its template (AddAVTracksDialog.adam.eve)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "dialog",
+   "args": {
+    "path": "Sequence > Add Tracks...",
+    "fields": {
+     "Add video tracks > Amount": 2,
+     "Add audio tracks > Amount": 0
+    }
+   }
+  }
  }
 ]

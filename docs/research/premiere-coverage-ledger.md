@@ -6,11 +6,11 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 
 | Status | Commands |
 | --- | --- |
-| LIVE-MODELLED | 5 |
+| LIVE-MODELLED | 6 |
 | LIVE | 28 |
 | DID-NOTHING | 3 |
 | REFUSED-by-rule | 97 |
-| GAP | 663 |
+| GAP | 662 |
 | lead-only | 991 |
 | total | 1787 |
 

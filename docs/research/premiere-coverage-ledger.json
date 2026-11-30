@@ -6,11 +6,11 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 5,
+  "LIVE-MODELLED": 6,
   "LIVE": 28,
   "DID-NOTHING": 3,
   "REFUSED-by-rule": 97,
-  "GAP": 663,
+  "GAP": 662,
   "lead-only": 991
  },
  "cutdeck_calls": {
@@ -35200,7 +35200,7 @@
   "cmd.sequence.addtracks": {
    "display": "Add Tracks...",
    "family": "sequence",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -35216,17 +35216,31 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: `dialog`"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence"
+    ],
+    "effect": {
+     "changes": 2,
+     "track": 2,
+     "fields": [
+      "added"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 4.611,
+     "route": "dialog"
+    },
+    "golden": "dialog-add-tracks.json"
    },
    "proof": {
     "tier": null,

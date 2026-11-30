@@ -59,4 +59,5 @@ updated: 2026-11-30
 - 2026-11-30 (rounds 11-12): the replay gives errors a verdict and goes on; closed Effect Controls groups open by their `>` twirl (view state). Number read-back needs two agreeing strip reads at x2/x3/x4, because Windows OCR misreads single scales.
 - 2026-11-30 (round 13): set_param proven on checkboxes and dropdown indexes (no input). Colours read back None: next.
 - 2026-11-30 (round 14): colours read as [r,g,b,a] and written as new ppro.Color. A UDT-loaded panel floats over Effect Controls: guard clicks (_click_main) and move it.
-- Next: premiere_dialog; helper-side fake.
+- 2026-11-30 (round 15): premiere_dialog fills number fields of any .eve-described dialog. An unfocused number field is blue text: click the digits, not beside them; don't Tab between fields; read back with WM_GETTEXT.
+- Next: premiere_dialog checkbox and popup fields; helper-side fake.

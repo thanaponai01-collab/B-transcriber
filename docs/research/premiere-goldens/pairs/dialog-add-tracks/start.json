@@ -1,0 +1,275 @@
+{
+ "timeline": {
+  "fixture simple": {
+   "name": "fixture simple",
+   "sequence_id": "8ffb2f2b-c298-431c-80aa-5db916b5f05a",
+   "active": false,
+   "width": 1080,
+   "height": 1920,
+   "ticks_per_frame": "8467200000",
+   "in_ticks": "-101606400000000000",
+   "out_ticks": "-101606400000000000",
+   "end_ticks": "1524096000000",
+   "playhead_ticks": "0",
+   "tracks": [
+    {
+     "id": "V1",
+     "kind": "video",
+     "name": "Video 1",
+     "muted": false,
+     "clips": [
+      {
+       "id": "V1@0",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "0",
+       "end_ticks": "1524096000000",
+       "in_ticks": "0",
+       "out_ticks": "1524096000000",
+       "disabled": false,
+       "selected": false,
+       "speed": 1,
+       "reversed": false,
+       "adjustment_layer": false,
+       "media": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\output\\verify-cutdeck\\media\\verify-clip-1080x1920-30fps.mp4",
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "AE.ADBE Opacity",
+         "name": "Opacity",
+         "params": [
+          {
+           "index": 0,
+           "name": "Opacity",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Blend Mode",
+           "value": 18,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Blend Mode",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        },
+        {
+         "index": 1,
+         "match_name": "AE.ADBE Motion",
+         "name": "Motion",
+         "params": [
+          {
+           "index": 0,
+           "name": "Position",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Scale",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Scale Width",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 3,
+           "name": " ",
+           "value": true,
+           "keyframes": 0
+          },
+          {
+           "index": 4,
+           "name": "Rotation",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 5,
+           "name": "Anchor Point",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 6,
+           "name": "Anti-flicker Filter",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 7,
+           "name": "Crop Left",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 8,
+           "name": "Crop Top",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 9,
+           "name": "Crop Right",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 10,
+           "name": "Crop Bottom",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "V2",
+     "kind": "video",
+     "name": "Video 2",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "V3",
+     "kind": "video",
+     "name": "Video 3",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "A1",
+     "kind": "audio",
+     "name": "Audio 1",
+     "muted": false,
+     "clips": [
+      {
+       "id": "A1@0",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "0",
+       "end_ticks": "1524096000000",
+       "in_ticks": "0",
+       "out_ticks": "1524096000000",
+       "disabled": false,
+       "selected": false,
+       "speed": 1,
+       "reversed": false,
+       "media": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\premiere-coverage\\output\\verify-cutdeck\\media\\verify-clip-1080x1920-30fps.mp4",
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "Internal Volume Mono",
+         "name": "Volume",
+         "params": [
+          {
+           "index": 0,
+           "name": "Mute",
+           "value": false,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Level",
+           "value": 0.17782793939113617,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "A2",
+     "kind": "audio",
+     "name": "Audio 2",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "A3",
+     "kind": "audio",
+     "name": "Audio 3",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "A4",
+     "kind": "audio",
+     "name": "Audio 4",
+     "muted": false,
+     "clips": []
+    }
+   ],
+   "markers": [],
+   "timings": {
+    "clips": 2,
+    "sequence": 0.001,
+    "header": 0.003,
+    "track_items": 0,
+    "range": 0,
+    "read_clips": 0.003,
+    "transitions": 0,
+    "total": 0.009
+   }
+  }
+ },
+ "project": {
+  "name": "copy-20261130-033059.prproj",
+  "sequences": [
+   {
+    "name": "fixture layered",
+    "sequence_id": "0ec710ae-02b6-4942-bf99-b7ed27ceb5d9",
+    "active": false
+   },
+   {
+    "name": "fixture simple",
+    "sequence_id": "8ffb2f2b-c298-431c-80aa-5db916b5f05a",
+    "active": false
+   },
+   {
+    "name": "fixture nest",
+    "sequence_id": "b8939f1c-faa3-4706-b806-4cb62a06f32a",
+    "active": true
+   }
+  ],
+  "items": [
+   {
+    "name": "verify-clip-1080x1920-30fps.mp4"
+   },
+   {
+    "name": "fixture-clip-2-1080x1920-30fps.mp4"
+   },
+   {
+    "name": "fixture simple"
+   },
+   {
+    "name": "fixture layered"
+   },
+   {
+    "name": "fixture nest"
+   }
+  ]
+ },
+ "prproj": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\docs\\research\\premiere-goldens\\pairs\\dialog-add-tracks\\start.prproj",
+ "frames": {
+  "fixture simple@0": "E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\coverage-r7\\output\\verify-cutdeck\\runs\\20261130-032508-round15-dialog\\dialog-add-tracks\\start-0.png"
+ }
+}

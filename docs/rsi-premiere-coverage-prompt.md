@@ -37,8 +37,10 @@ Done. Don't redo these.
 
 - Colour params read as [r, g, b, a] and set by `set_param` (round 14, PR #239).
 
+- `premiere_dialog` fills number fields of any dialog in `docs/research/premiere-dialogs.json` (round 15, PR #240).
+
 Open, in order.
-1. `premiere_dialog`: one command that fills any dialog the ledger describes (method 5).
+1. `premiere_dialog` checkbox and popup fields (each proven live before it is enabled).
 2. The helper-side fake for the menu, key and UI routes. Until it exists, the offline tier covers
    UXP routes only.
 3. The user's choice, still open: whether to install the Control Surface plugin.
