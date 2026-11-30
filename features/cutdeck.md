@@ -207,6 +207,7 @@
 - cli: `python -m cutdeck.hks_draft --all G:\Me\Works --check` @ cutdeck/hks_draft.py :: --holdout
 - cli: `python -m cutdeck.hks_versions --all G:\Me\Works --prompt|--check` @ cutdeck/hks_versions.py :: --holdout
 - cli: `python -m cutdeck.hks_assemble <day folder> --check --out <request.json>` @ cutdeck/hks_assemble.py
+- cli: `python -m cutdeck.hks_prime <day folder | footage file> ...` @ cutdeck/hks_prime.py :: fills the scan, layout and clock caches from one decode (run first on a new day; optional)
 - cli: analysis and finishing checks: hks_episode, hks_breaks, hks_layout, hks_turns, hks_rough, hks_tighten, hks_covers, hks_finish, hks_bleep, hks_reels (each `--all G:\Me\Works --check`)
 - trace: `request` @ cutdeck/hks_assemble.py > `draft` @ cutdeck/hks_draft.py > `kept_runs` @ cutdeck/hks_judge.py
 - verify: HKS episode pipeline (projects/hks/build-plan.md)

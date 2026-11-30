@@ -37,10 +37,13 @@ import argparse
 import hashlib
 import json
 import os
+import queue
 import re
 import subprocess
 import sys
 import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -99,38 +102,131 @@ class Scan:
         return len(self.diff)
 
 
-def scan(path: str | Path, cache: Path = CACHE) -> Scan:
-    """Decode ``path`` once at 320x180 and cache its per-frame features (streamed, never whole)."""
-    cache.mkdir(parents=True, exist_ok=True)
+SCAN_BATCH = 256  # frames worked on at once
+SCAN_WORKERS = 4  # numpy threads per batch (numpy drops the GIL in this arithmetic)
+SCAN_BUFFERS = 3  # batches in flight: the reader fills one while another is worked on
+
+
+def _batch_features(buf: np.ndarray, gbuf: np.ndarray, dbuf: np.ndarray, a: int, b: int, first: int) -> None:
+    """Thumbnails of frames a..b-1 of ``buf`` into ``gbuf``, and each frame's diff to the frame
+    before it into ``dbuf`` (from ``first`` on). The per-frame loop's values exactly: the channel
+    mean is the integer channel sum over 3 (what ``mean`` computes, ~5x faster), and |x - y| of
+    uint8 is max - min, summed as integers."""
+    s = buf[a:b, ..., 0].astype(np.uint16)
+    s += buf[a:b, ..., 1]
+    s += buf[a:b, ..., 2]
+    n, h, w = s.shape
+    gbuf[a:b] = (s / 3).reshape(n, h // THUMB, THUMB, w // THUMB, THUMB).mean(axis=(2, 4))
+    a = max(a, first)
+    if a < b:
+        cur, old = buf[a:b], buf[a - 1:b - 1]
+        dbuf[a:b] = (np.maximum(cur, old) - np.minimum(cur, old)).sum(axis=(1, 2, 3), dtype=np.int64) / cur[0].size
+
+
+def _scan_stream(src, thumbs_f: Path, pairs_f: Path) -> tuple[list[float], list[int]]:
+    """Read 320x180 RGB frames from ``src`` until it ends, writing ``thumbs_f`` and ``pairs_f``;
+    returns (diff per frame, frame index of each kept pair). Works ``SCAN_BATCH`` frames at a time
+    while a reader thread fills the next batch: ffmpeg stalls on a full pipe, so a loop that reads
+    and computes in turn costs decode plus compute (282 s on a 2 h episode, 126 s this way)."""
+    size = SCAN_W * SCAN_H * 3
+    bufs = [np.empty((SCAN_BATCH + 1, SCAN_H, SCAN_W, 3), np.uint8) for _ in range(SCAN_BUFFERS)]
+    free, full = queue.Queue(), queue.Queue()
+    for i in range(SCAN_BUFFERS):
+        free.put(i)
+
+    def reader() -> None:
+        try:
+            while True:
+                i = free.get()
+                view, got = memoryview(bufs[i].reshape(-1))[size:], 0  # slot 0: the previous frame
+                while got < len(view) and (k := src.readinto(view[got:])):
+                    got += k
+                full.put((i, got))
+                if got < len(view):
+                    return
+        except Exception as e:  # noqa: BLE001 - handed to the main thread, raised there
+            full.put((None, e))
+
+    threading.Thread(target=reader, daemon=True).start()
+    gbuf = np.empty((SCAN_BATCH + 1, SCAN_H // THUMB, SCAN_W // THUMB))
+    dbuf = np.zeros(SCAN_BATCH + 1)
+    diffs: list[float] = []
+    pair_at: list[int] = []
+    buf, prev_frac, n_done = None, 1.0, 0
+    with ThreadPoolExecutor(SCAN_WORKERS) as pool, open(thumbs_f, "wb") as tf, open(pairs_f, "wb") as pf:
+        while True:
+            i, got = full.get()
+            if i is None:
+                raise got
+            if buf is not None:
+                bufs[i][0] = buf[m]  # the previous batch's last frame
+                free.put(prev_i)
+            buf, prev_i, m = bufs[i], i, got // size
+            if m == 0:
+                break
+            lo = 2 if n_done == 0 else 1  # buf index of the first frame with one before it
+            step = -(-m // SCAN_WORKERS)
+            list(pool.map(lambda a: _batch_features(buf, gbuf, dbuf, a, min(a + step, m + 1), lo),
+                          range(1, m + 1, step)))
+            tf.write(np.round(gbuf[1:m + 1]).astype(np.uint8).tobytes())
+            if n_done == 0:
+                diffs.append(0.0)  # the file's first frame
+            g = gbuf[lo - 1:m + 1]
+            frac = (np.abs(g[1:] - g[:-1]) > LOOSE_DELTA).sum(axis=(1, 2)) / g[0].size
+            before = np.concatenate([[prev_frac], frac[:-1]])
+            hit = lo + np.flatnonzero((frac >= LOOSE_FRAC) & (frac >= LOOSE_RATIO * before))
+            diffs.extend(dbuf[lo:m + 1].tolist())
+            pair_at.extend((n_done + hit - 1).tolist())
+            if len(hit):
+                pairs = np.stack([_blocks_n(buf[hit - 1], PAIR), _blocks_n(buf[hit], PAIR)], 1)
+                pf.write(np.round(pairs).astype(np.uint8).tobytes())
+            if len(frac):
+                prev_frac = float(frac[-1])
+            gbuf[0] = gbuf[m]
+            n_done += m
+            if got < SCAN_BATCH * size:
+                break
+    return diffs, pair_at
+
+
+def _blocks_n(frames: np.ndarray, k: int) -> np.ndarray:
+    n, h, w = frames.shape[:3]
+    return frames.reshape(n, h // k, k, w // k, k, *frames.shape[3:]).mean(axis=(2, 4))
+
+
+# ffmpeg output options of the scan decode (also used by hks_prime's one shared decode)
+SCAN_ARGS = ["-an", "-fps_mode", "passthrough", "-vf", f"scale={SCAN_W}:{SCAN_H}:flags=area",
+             "-f", "rawvideo", "-pix_fmt", "rgb24"]
+
+
+def _scan_files(path: str | Path, cache: Path) -> tuple[Path, Path, Path]:
     base = cache / _key(path)
-    meta, thumbs_f, pairs_f = base.with_suffix(".npz"), base.with_suffix(".thumbs"), base.with_suffix(".pairs")
-    if meta.exists() and thumbs_f.exists() and pairs_f.exists():  # a half-trimmed entry is rebuilt
+    return base.with_suffix(".npz"), base.with_suffix(".thumbs"), base.with_suffix(".pairs")
+
+
+def scan_cached(path: str | Path, cache: Path = CACHE) -> bool:
+    return all(f.exists() for f in _scan_files(path, cache))  # a half-trimmed entry is rebuilt
+
+
+def scan(path: str | Path, cache: Path = CACHE, source=None) -> Scan:
+    """Decode ``path`` once at 320x180 and cache its per-frame features (streamed, never whole).
+    ``source`` is ``(stream, wait)``: frames in ``SCAN_ARGS`` form from a decode already running
+    (``hks_prime``) and the call that returns its exit code. By default ffmpeg is run here."""
+    cache.mkdir(parents=True, exist_ok=True)
+    meta, thumbs_f, pairs_f = _scan_files(path, cache)
+    if scan_cached(path, cache):
         analysis_cache.touch(meta)
     else:
-        size = SCAN_W * SCAN_H * 3
-        proc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(path), "-an", "-fps_mode", "passthrough",
-                                 "-vf", f"scale={SCAN_W}:{SCAN_H}:flags=area", "-f", "rawvideo",
-                                 "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, bufsize=size * 4)
-        diffs, pair_at = [], []
-        prev = prev_g = None
-        prev_frac = 1.0
-        with open(thumbs_f, "wb") as tf, open(pairs_f, "wb") as pf:
-            while len(buf := proc.stdout.read(size)) == size:
-                frame = np.frombuffer(buf, np.uint8).reshape(SCAN_H, SCAN_W, 3)
-                g = _blocks(frame.mean(axis=2), THUMB)
-                tf.write(np.round(g).astype(np.uint8).tobytes())
-                if prev is None:
-                    diffs.append(0.0)
-                else:
-                    diffs.append(float(np.abs(frame.astype(np.int16) - prev).mean()))
-                    frac = float((np.abs(g - prev_g) > LOOSE_DELTA).mean())
-                    if frac >= LOOSE_FRAC and frac >= LOOSE_RATIO * prev_frac:
-                        pair_at.append(len(diffs) - 1)
-                        pf.write(np.round(_blocks(prev, PAIR)).astype(np.uint8).tobytes())
-                        pf.write(np.round(_blocks(frame, PAIR)).astype(np.uint8).tobytes())
-                    prev_frac = frac
-                prev, prev_g = frame.astype(np.int16), g
-        if proc.wait() != 0:
+        if source is None:
+            proc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(path), *SCAN_ARGS, "-"],
+                                    stdout=subprocess.PIPE, bufsize=0)
+            source = proc.stdout, proc.wait
+        stream, wait = source
+        try:
+            diffs, pair_at = _scan_stream(stream, thumbs_f, pairs_f)
+        finally:
+            stream.close()
+        if wait() != 0:  # the .npz is written last: without it the entry is rebuilt
             raise RuntimeError(f"ffmpeg failed reading {path}")
         # The rate is the decoded count over the duration, not the stream's r_frame_rate: the
         # field-coded 20261112 files say 50 fps and decode 25 frames a second.

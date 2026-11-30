@@ -189,6 +189,13 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - fail-proof: dropped the `same_shot` test from `camera_frames`, the punch-in test went red; DISSOLVE_FIT 0.5 turned the pan/lighting test red and 0.02 the dissolve test; DISSOLVE_MAX_CORR 1.01 turned 8 tests red; removing the hard-cut check on fades turned test_a_hard_cut_to_black_is_one_change_not_also_a_fade red; removing the two-shots check on fades turned test_a_blink_to_black_on_one_shot_is_not_a_change red; each reverted, file identical to backup. Lowering FULL_FRAME to 0.01 stays green (the overlay test is also caught by `same_shot`)
 - live: `python -m cutdeck.camera_cuts <video>` (2026-11-30). HKS highlight (6.4 min, 25 fps): 71 hard cuts, 0 dissolves, 1 cut to black; 8 sampled cuts real by eye. ATTENDAY_ONLINE_OA251166.mp4 (40 min variety show, 25 fps): scan 109 s, hard cuts 97 s, dissolves+fades+flashes 9 s; final run 451 cuts, 13 dissolves, 3 fades, 50 flashes; 17 of 18 first-pass dissolves/fades real by eye (one lighting change on one shot), 23 of 23 sampled flashes real, the 3 logo blinks to black dropped by the two-shots check; a frame-by-frame scrub of 7400-8300 found all 3 dissolves and 3 hard cuts, and missed a logo sting and a hard cut inside the framed-window layout
 
+## HKS video caches from one decode
+- path: cutdeck/hks_prime.py (scan in cutdeck/camera_cuts.py, layout in cutdeck/hks_layout.py, clock in cutdeck/hks_audit.py)
+- test: `python -m pytest tests/test_hks_prime.py tests/test_camera_cuts.py -q -p no:cacheprovider`
+- fail-signal: AssertionError
+- fail-proof (2026-11-30): dropped the previous-frame copy between scan batches, test_the_batched_scan_writes_the_per_frame_scans_bytes[1] and [7] went red; gave the prime's layout output its own `scale=320:180` (default scaler) instead of LAYOUT_ARGS, test_primed_caches_are_the_detectors_own_bytes went red; let scan save after a failed decode, test_a_failed_decode_caches_nothing went red (through ffprobe on the broken file, not through a stored cache); printed the file name with plain `print`, test_the_cli_prints_a_thai_file_name went red (a real Thai path crashed the CLI on cp1252 before `safe_print`); each reverted, files identical to backup
+- live: `python -m cutdeck.hks_prime <day folder | file>` (2026-11-30), every cache byte-compared with the detectors run alone: 20261126 (2 h 08 m 720p) 131 s vs ~320 s; 20261112 (5) (1080i field-coded) 12 s vs 32 s; 20261112 (3) (1080p) 27 s vs 61 s. The batched scan alone: 282 s -> 114-125 s on 20261126, byte-identical
+
 ## Topic Cut
 - test: `python -m pytest tests/test_cutdeck_topic_layout.py tests/test_cutdeck_topic_speakers.py -q -p no:cacheprovider`
 - fail-signal: AssertionError

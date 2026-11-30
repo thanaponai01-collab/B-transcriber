@@ -213,20 +213,33 @@ def _key(path: str) -> str:
     return f"{re.sub(r'[^A-Za-z0-9]+', '_', p.stem)[:40]}_{p.stat().st_size}"
 
 
-def clock_track(path: str, cache: Path) -> np.ndarray:
-    """Clock on/off for each second of ``path`` (index i = the frame nearest i s), cached."""
+# ffmpeg output options of the clock decode (also used by hks_prime's one shared decode)
+CLOCK_ARGS = ["-an", "-vf", f"fps=1,scale=1280:720,crop={CROP_W}:{CROP_H}:{CROP_X}:{CROP_Y}",
+              "-f", "rawvideo", "-pix_fmt", "rgb24"]
+
+
+def clock_cached(path: str, cache: Path) -> bool:
+    return (cache / f"{_key(path)}.clock.npy").exists()
+
+
+def clock_track(path: str, cache: Path, source=None) -> np.ndarray:
+    """Clock on/off for each second of ``path`` (index i = the frame nearest i s), cached.
+    ``source`` is ``(stream, wait)`` from a decode already run (``hks_prime``); by default ffmpeg
+    is run here."""
     out = cache / f"{_key(path)}.clock.npy"
     if out.exists():
         analysis_cache.touch(out)
         return np.load(out)
-    vf = f"fps=1,scale=1280:720,crop={CROP_W}:{CROP_H}:{CROP_X}:{CROP_Y}"
-    proc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", path, "-vf", vf, "-f", "rawvideo",
-                             "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    if source is None:
+        proc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", path, *CLOCK_ARGS, "-"], stdout=subprocess.PIPE)
+        source = proc.stdout, proc.wait
+    stream, wait = source
     size = CROP_W * CROP_H * 3
     flags = []
-    while len(buf := proc.stdout.read(size)) == size:
-        flags.append(clock_in_frame(np.frombuffer(buf, np.uint8).reshape(CROP_H, CROP_W, 3)))
-    if proc.wait() != 0:
+    with stream:
+        while len(buf := stream.read(size)) == size:
+            flags.append(clock_in_frame(np.frombuffer(buf, np.uint8).reshape(CROP_H, CROP_W, 3)))
+    if wait() != 0:
         raise RuntimeError(f"ffmpeg failed reading {path}")
     track = np.array(flags, bool)
     cache.mkdir(parents=True, exist_ok=True)

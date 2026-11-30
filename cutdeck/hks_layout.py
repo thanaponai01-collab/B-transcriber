@@ -108,21 +108,34 @@ def kind_at(layout: list[list], t: int) -> str | None:
 
 # --- ffmpeg shell --------------------------------------------------------------------------------
 
-def measures(path: str, cache: Path = CACHE) -> np.ndarray:
+# ffmpeg output options of the layout decode (also used by hks_prime's one shared decode)
+LAYOUT_ARGS = ["-an", "-vf", f"fps=1,scale={W}:{H}:flags=area", "-f", "rawvideo", "-pix_fmt", "rgb24"]
+
+
+def measures_cached(path: str, cache: Path = CACHE) -> bool:
+    return (cache / f"{_key(path)}.layout.npy").exists()
+
+
+def measures(path: str, cache: Path = CACHE, source=None) -> np.ndarray:
     """``measure`` of every second of ``path``, cached. Second i is the frame the ``fps=1`` filter
     picks, the one at i + 0.48 s on this 25 fps footage (the same frames as
-    ``hks_audit.clock_track``), decoded at 320x180 RGB and streamed: the frames are never kept."""
+    ``hks_audit.clock_track``), decoded at 320x180 RGB and streamed: the frames are never kept.
+    ``source`` is ``(stream, wait)`` from a decode already run (``hks_prime``); by default ffmpeg
+    is run here."""
     out = cache / f"{_key(path)}.layout.npy"
     if out.exists():
         analysis_cache.touch(out)
         return np.load(out)
-    proc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", path, "-an", "-vf", f"fps=1,scale={W}:{H}:flags=area",
-                             "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    if source is None:
+        proc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", path, *LAYOUT_ARGS, "-"], stdout=subprocess.PIPE)
+        source = proc.stdout, proc.wait
+    stream, wait = source
     chunks = []
-    while len(buf := proc.stdout.read(256 * FRAME_BYTES)) >= FRAME_BYTES:
-        n = len(buf) // FRAME_BYTES
-        chunks.append(measure(np.frombuffer(buf, np.uint8, n * FRAME_BYTES).reshape(n, H, W, 3)))
-    if proc.wait() != 0:
+    with stream:
+        while len(buf := stream.read(256 * FRAME_BYTES)) >= FRAME_BYTES:
+            n = len(buf) // FRAME_BYTES
+            chunks.append(measure(np.frombuffer(buf, np.uint8, n * FRAME_BYTES).reshape(n, H, W, 3)))
+    if wait() != 0:
         raise RuntimeError(f"ffmpeg failed reading {path}")
     m = np.concatenate(chunks)
     cache.mkdir(parents=True, exist_ok=True)

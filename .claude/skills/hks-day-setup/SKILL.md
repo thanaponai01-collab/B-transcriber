@@ -9,6 +9,12 @@ GENERATED from projects/hks/registry by tools/hks_registry_build.py; do not edit
 
 The 14 active `day_setup` rules in [the registry](../../../projects/hks/registry/rules/). A gate id names the `hks_gates` check that measures the rule.
 
+## First: decode the day's footage once
+
+Before anything else, run `python -m cutdeck.hks_prime "<day folder>"`. It fills the camera-cut, layout and clock caches of every footage file from one decode (about 2 min for a 2 h file, 2.4x faster than each step decoding on its own), so the later steps that read them start at once. It prints `all cached` for a file already done.
+
+## Rules
+
 - **HKS-16** **Select by labelled topics before cutting.** The whole broadcast is razored at every topic change and each topic gets a colour; then the cut is trimmed from the kept topics (n = 1; "no colour = drop" is not general). For drafts: produce this pass first; it is the user's own review format.
 - **HKS-C31** **Hot spots are marked yellow first.** The must-keep moments (hot spots, high-volume arguments, what needs to be in the video) are chosen and marked yellow before the paper edit, so the cut is built around them. (gate `day_setup`)
 - **HKS-X13** Topic and colour pass first (HKS-16): razor the broadcast at every topic change and label each topic by colour (`python -m cutdeck.split_pieces` lists the question pieces). The user approves what goes in before the agent cuts how. (gate `day_setup`)
