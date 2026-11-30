@@ -10,3 +10,4 @@ Read the relevant area before changing its entry points.
 
 Coverage gaps: real GPU ASR, live Premiere, browser interactions and all remaining
 CLI jobs are not re-verified. The scanner does not discover every CLI or dynamic control.
+Current owner priority (2026-11-30): HKS pipeline; plan in projects/hks/build-plan.md.
