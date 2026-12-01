@@ -50,6 +50,7 @@ SETTINGS = {  # name -> clean_speech arguments (driver defaults otherwise)
     "oracle_place": {},    # O3: today's findings, placed exactly
     "oracle_place_words": {},  # round 7: speech_clean.find_words' findings, placed exactly
     "oracle_place_judge": {},  # round 9: an agent judge's word ids, placed exactly
+    "oracle_place_judge_fs": {},  # round 11: the judge shown the user's own cuts
     "identity": {},        # round 4: the user's removals as the plan (the guard's reference rate)
     **{f"oracle_find_dip{r}": {"dip_ms": r} for r in (60, 100, 160)},  # round 4: O2 with dip placement
     **{f"default_dip{r}": {"dip_ms": r} for r in (60, 100, 160)},      # round 4: today's findings, dip placement
@@ -178,6 +179,8 @@ def plan(entry: dict, prep: dict, setting: str) -> dict:
         return {"cuts": identity(prep), "marks": [], "found": {}}
     if setting == "oracle_place_judge":
         return judge_plan(entry, prep)
+    if setting == "oracle_place_judge_fs":
+        return judge_plan(entry, prep, OUT / "r11" / "out")
     code = hashlib.sha256(b"".join((ROOT / f).read_bytes() for f in PLAN_CODE)).hexdigest()[:12]
     key = hashlib.sha256(json.dumps([entry, setting, args, code, prep["job"]], sort_keys=True, ensure_ascii=False)
                          .encode()).hexdigest()[:20]
@@ -552,9 +555,9 @@ def judge_export(entry: dict, prep: dict) -> Path:
     return path
 
 
-def judge_plan(entry: dict, prep: dict) -> dict:
+def judge_plan(entry: dict, prep: dict, out_dir: Path = JUDGE / "out") -> dict:
     """The judge's ids, grouped, placed as O3 places (round 9)."""
-    ids = json.loads((JUDGE / "out" / f"{judge_key(entry)}.json").read_text(encoding="utf-8"))
+    ids = json.loads((out_dir / f"{judge_key(entry)}.json").read_text(encoding="utf-8"))
     allowed = {i for i, _ in judge_words(prep)}
     bad = [i for i in ids if i not in allowed]
     if bad:
@@ -576,6 +579,43 @@ def judge_plan(entry: dict, prep: dict) -> dict:
     in_scored = sum(any(x < sw[b].end_ms and sw[a].start_ms < y for x, y in prep["region"]) for a, b in groups)
     return {"cuts": union(cuts), "marks": [], "found": {"judge_ids": len(set(ids)), "groups": len(groups),
                                                         "groups_on_stumble": on, "groups_in_region": in_scored}}
+
+
+COMMON = ("ครับ", "ว่า", "แบบ", "ก็", "เนี่ย", "นะครับ")
+
+
+def judge_examples(preps: list[dict], n: int = 40, seed: int = 0) -> str:
+    """Round 11: snippets of the user's removals (in [[ ]]) with 15 kept words either side, and how
+    often the commonest removed words were removed against kept."""
+    from cutdeck.timeline_transcript import _norm
+    rng = random.Random(seed)
+    snippets, removed, kept = [], {}, {}
+    for prep in preps:
+        sw = sorted(prep["source_words"], key=lambda w: w.start_ms)
+        mid = lambda w: (w.start_ms + w.end_ms) / 2  # noqa: E731
+        owns = [r["own"] for r in prep["removals"] if r["kind"] == "stumble"]
+        gone = lambda w: any(a <= mid(w) <= b for own in owns for a, b in own)  # noqa: E731
+        stays = lambda w: any(a <= mid(w) <= b for a, b in prep["keep"])  # noqa: E731
+        for w in sw:
+            t = _norm(w.text)
+            if t in COMMON:
+                if gone(w):
+                    removed[t] = removed.get(t, 0) + 1
+                elif stays(w):
+                    kept[t] = kept.get(t, 0) + 1
+        for own in owns:
+            idx = [i for i, w in enumerate(sw) if any(a <= mid(w) <= b for a, b in own)]
+            if not idx:
+                continue
+            lo, hi = max(idx[0] - 15, 0), min(idx[-1] + 16, len(sw))
+            words = [f"[[{sw[i].text}]]" if i in idx else sw[i].text for i in range(lo, hi)
+                     if i in idx or stays(sw[i])]
+            snippets.append(" ".join(words))
+    picked = rng.sample(snippets, min(n, len(snippets)))
+    head = ["Counts from these days (removed / kept by the editor):"]
+    head += [f"  {t}: removed {removed.get(t, 0)}, kept {kept.get(t, 0)}" for t in COMMON]
+    return "\n".join(head + ["", "Examples (words in [[ ]] were removed; all others kept):", ""] +
+                     [f"{k + 1}. {x}" for k, x in enumerate(picked)]) + "\n"
 
 
 # ---- round 8: the floor and what the stumbles are ----
@@ -661,12 +701,13 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("run", "self", "edges", "residue", "floor", "judge-export"):
+    for name in ("run", "self", "edges", "residue", "floor", "judge-export", "judge-examples"):
         p = sub.add_parser(name)
         p.add_argument("--db", type=Path, action="append", help="store copies, first match wins")
         p.add_argument("--levels", type=Path, default=MAIN / "output" / "timeline_transcripts" / "levels")
         p.add_argument("--family")
         p.add_argument("--split")
+        p.add_argument("--source", action="append", help="only these recording days")
     sub.choices["run"].add_argument("--setting", action="append", choices=sorted(SETTINGS))
     sub.choices["run"].add_argument("--out", type=Path, default=OUT / "runs.json")
     sub.choices["self"].add_argument("--plant", type=int, default=3)
@@ -683,13 +724,18 @@ def main() -> None:
         print(json.dumps(compare(rows, args.a, args.b, args.count), indent=1))
         return
     entries = [e for e in json.loads(SET.read_text(encoding="utf-8"))["cuts"]
-               if (not args.family or e["family"] == args.family) and (not args.split or e["split"] == args.split)]
+               if (not args.family or e["family"] == args.family) and (not args.split or e["split"] == args.split)
+               and (not getattr(args, "source", None) or e["source"] in args.source)]
     dbs = args.db or [p for p in (OUT / "store-main.db", OUT / "store-rsi-loop.db") if p.is_file()]
     projects, rows = {}, []
     for e in entries:
         prep, why = prepare(e, dbs, args.levels, projects)
         if prep is None:
             print(e["source"], Path(e["media"]).name, "SKIPPED:", why, flush=True)
+            continue
+        if args.cmd == "judge-examples":
+            rows.append(prep)
+            print(e["source"], Path(e["media"]).name, "example source", flush=True)
             continue
         if args.cmd == "judge-export":
             path = judge_export(e, prep)
@@ -735,6 +781,11 @@ def main() -> None:
             rows.append(r)
             print(r["source"], Path(r["media"]).name, setting,
                   {k: r[k] for k in ("kept_min", "stumbles", "wrong", "misses", "markers", "joins_heard")}, flush=True)
+    if args.cmd == "judge-examples":
+        out = OUT / "r11" / "examples.txt"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(judge_examples(rows), encoding="utf-8")
+        print(out)
     if args.cmd == "judge-export":
         (JUDGE / f"manifest-{args.split or 'all'}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1),
                                                                     encoding="utf-8")
