@@ -69,6 +69,13 @@ def test_mismatched_live_geometry_refused(key, value):
         range_from_ticks(from_fcp7_xml(source()), {**context(), key: value})
 
 
+def test_sequence_end_between_frames_is_accepted():
+    """Issue #98: audio can run past the last whole frame, so Premiere's sequence end is off the grid."""
+    tb = Timebase(30000, 1001)
+    off_grid_end = str(frame_to_ticks(300, tb) + frame_to_ticks(1, tb) * 37 // 100)
+    assert range_from_ticks(from_fcp7_xml(source(True)), {**context(True), "end_ticks": off_grid_end}) == (60, 120)
+
+
 def test_selected_stereo_track_maps_to_first_channel_of_correct_group():
     tracks = ''.join(f'<track currentExplodedTrackIndex="{channel}" totalExplodedTrackCount="2"/>'
                      for _ in range(3) for channel in range(2))
