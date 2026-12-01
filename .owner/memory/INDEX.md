@@ -29,6 +29,7 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 ## Rough Cut
 
+- [open] [Apply engines](rough-cut-apply-engines.md) — clone razor vs In/Out+Extract vs Add Edit+batch on 1,407 cuts; Add Edit failed (30-50x slower)
 - [open] [Rough Cut presets](rough-cut-presets.md) — pause ruler on the user's hand cuts; aggressive 16.9 vs standard 23.8 edits/min (vertical 1RaceClub); HKS not scorable yet
 
 ## Measurement
