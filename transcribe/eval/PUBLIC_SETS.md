@@ -228,3 +228,16 @@ words; Typhoon's lead is on in-the-wild audio (TVSpeech), where it also has a ho
 can settle the swap. Retry when: a rank-1 reference on the user's material exists (the HKS edge ruler run with
 both engines, step 3 here, is the cheapest; it needs about 80 minutes of GPU), and the user accepts the costs
 (1.4× time, about 2 GB more VRAM, Thai-script English terms).
+
+## Round 6 (2026-12-02): re-rank the decoder's top 5 with a Thai CTC model
+
+Prereg `prereg/nbest-ctc-01.json` with amendment 1 (after an adversary review, before any arm was
+scored); result `prereg/nbest-ctc-01.results.json`. On tune, the top-5 beam oracle cuts whole-set T2
+CER by 0.0125 (a lower bound: 66 seam utterances held at production text), but always taking a lower
+rank is worse and the decoder's own margin is 0.007 per token. A Thai wav2vec2 CTC score (numerals
+spelled out, spaces and out-of-vocabulary characters removed, ties to the lowest rank) picks better
+than rank 1 in every arm. The best, the airesearch checkpoint mixed half and half with Whisper's
+log-prob, gives 0.1093 to 0.1053 (-0.0040 [-0.0048, -0.0026], 6 videos better, 1 worse), with
+insertion runs 132 to 118. That is under the 0.009 tune bar (the T2 whole-set MDE), so heldout stayed
+closed. A candidate, not a change.
+
