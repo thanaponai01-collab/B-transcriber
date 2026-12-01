@@ -78,12 +78,23 @@ so a new entry works with no code change and no helper restart. The panel's butt
    ```
    It prints the cuts and the milliseconds removed. Add `--asr` when the job ran with speech
    protection.
-3. **Gate it.** `python -m pytest tests/test_cutdeck_sound_guard.py tests/test_cutdeck_rough_cut_command.py`
+3. **Score it against the user's own cuts.** The pause ruler counts the pause edits the user
+   would still make after the preset (pause edits per minute, lower is better), on cuts the user
+   made by hand:
+   ```bash
+   python scripts/timeline_listen/pause_ruler.py run --presets aggressive,<new> --family 1raceclub --split tune
+   python scripts/timeline_listen/pause_ruler.py compare aggressive <new> --family 1raceclub --split tune
+   ```
+   Run it from the main checkout, where its stores are the defaults (from a worktree, pass the
+   `--db`/`--levels` lines in PAUSE_RULER.md). It never transcribes. Develop on `tune`; open
+   `heldout` once, with the pass line written first
+   (`scripts/timeline_listen/PAUSE_RULER.md` says how, and which taste each family holds).
+4. **Gate it.** `python -m pytest tests/test_cutdeck_sound_guard.py tests/test_cutdeck_rough_cut_command.py`
    runs every entry in the list: no audible sound inside a cut, silence still removed, the
    overlay file exists, and `help` shows it.
-4. **Record it.** Put the numbers in the entry's `evidence`, the reasoning in
+5. **Record it.** Put the numbers in the entry's `evidence`, the reasoning in
    `docs/rough-cut.md`, and a failed idea in `.owner/memory/`. An entry with no measurement is
    not ready for other agents.
-5. **Prove it live** on a copied project (`verify-cutdeck`) before telling the user it is better.
+6. **Prove it live** on a copied project (`verify-cutdeck`) before telling the user it is better.
 
 A different taste for one show is a new entry with its own name, not a change to `aggressive`.

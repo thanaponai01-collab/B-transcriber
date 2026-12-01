@@ -195,3 +195,12 @@ Owner request: Rough Cut felt fixed to the panel; make it easy for agents and ab
 - `Backend.premiere_rough_cut` stays as the start-and-return call the job tests use.
 - Live: PREMIERE_FACTS route proof row `rough_cut` (plan-only, then the full default call on a copied project).
   Not run live: a long-form cut and a first-time source transcription through this command.
+
+## Pause ruler: presets against the user's own cuts (2026-12-01)
+- `scripts/timeline_listen/pause_ruler.py` counts the pause edits the user would still make after a preset,
+  on the user's hand cuts with no CutDeck rough cut (`edge_set.json`'s sources). Rules, pass lines and results:
+  `scripts/timeline_listen/PAUSE_RULER.md`; the skill's "Improve a preset" loop uses it.
+- Round 1, vertical 1RaceClub cuts: aggressive 16.9, standard 23.8 pause edits per kept minute on heldout
+  (+6.9 [+1.6, +11.8]). The user cuts tighter than both: most left is Rough Cut's own 40/60 ms pads beside
+  pauses it cut (97 of 131 runs for aggressive), then pauses under 250 ms (34).
+- HKS finals cannot be scored yet (raw broadcast parked on A1), and no long-form YouTube hand cut is in the set.

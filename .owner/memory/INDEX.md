@@ -27,6 +27,10 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 - [mixed] [Piece edge placement](piece-edge-placement.md) — 1RaceClub In pad 30 +16 pts; HKS edges follow another rule (3,188 edges), HKS pads fail heldout
 
+## Rough Cut
+
+- [open] [Rough Cut presets](rough-cut-presets.md) — pause ruler on the user's hand cuts; aggressive 16.9 vs standard 23.8 edits/min (vertical 1RaceClub); HKS not scorable yet
+
 ## Measurement
 
 - [open] [Public Thai test sets](public-thai-test-sets.md) — TVSpeech rank-2 ruler (MDE 0.004-0.008); Typhoon large-v3 re-probe failed on FLEURS

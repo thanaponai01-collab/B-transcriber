@@ -58,6 +58,14 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - live, full default call (2026-12-01, run `20261201-130533-rough-cut-apply`, a copied project): 45 s of speech → copy 18.6 s (10 cuts, 26.4 s), source untouched, `cuts_in_sound` 0 sound / 1 tail, transcripts mapped (no ASR pass), 7 s; no In/Out marks refused by name.
 - blind spot: a long-form cut and a first-time source transcription through this command are not run live (the worktree has no model).
 
+## Rough cut pause ruler
+- path: scripts/timeline_listen/pause_ruler.py, scripts/timeline_listen/pause_set.json, scripts/timeline_listen/PAUSE_RULER.md
+- test: `python -m pytest tests/test_pause_ruler.py -q`
+- fail-signal: any failure
+- fail-proof (2026-12-01): no join counted as a removed pause (`and not holds_word(o0, i1)` -> `and False`): 5 of 6 tests red; reverted.
+- real data (2026-12-01, needs the projects on E: and the stores named in PAUSE_RULER.md; reran from an empty plan cache with the stored-transcript check, same numbers): `pause_ruler.py self --plant 5` PASS on 24 of 24 sources; `run --family 1raceclub` then `compare aggressive standard --family 1raceclub --split heldout`: +6.9 [+1.6, +11.8] edits per minute.
+- blind spot: HKS finals are not scorable yet (raw parked on A1); no long-form YouTube taste in the set.
+
 ## CutDeck helper
 - test: `python -m pytest tests/test_cutdeck_driver_commands.py tests/test_cutdeck_frame_bounds.py tests/test_cutdeck_helper_restart.py tests/test_cutdeck_helper_v2.py tests/test_cutdeck_live_check.py tests/test_cutdeck_live_premiere.py tests/test_cutdeck_mcp_backend.py tests/test_cutdeck_native_plan_golden.py tests/test_cutdeck_panel_wire.py tests/test_cutdeck_phase0.py tests/test_cutdeck_phase1.py tests/test_cutdeck_phase2.py tests/test_cutdeck_phase4.py tests/test_cutdeck_phase5.py tests/test_cutdeck_phase6.py tests/test_cutdeck_plan_sync_bridge.py tests/test_cutdeck_premiere.py tests/test_cutdeck_preview.py tests/test_cutdeck_sequence_json.py tests/test_cutdeck_sequence_mixdown.py tests/test_cutdeck_stacked_track_e2e.py tests/test_cutdeck_sync_audio.py tests/test_cutdeck_sync_plan.py tests/test_cutdeck_words.py tests/test_cutdeck_audio_extract.py tests/test_cutdeck_helper.py tests/test_cutdeck_rough_cut_cli.py tests/test_cutdeck_rough_cut_retirement.py -q -p no:cacheprovider`
 - fail-signal: AssertionError
