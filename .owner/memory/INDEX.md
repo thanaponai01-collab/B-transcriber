@@ -32,6 +32,10 @@ What was tried on this system and what came of it. Read before starting a task; 
 - [open] [Apply engines](rough-cut-apply-engines.md) — clone razor vs In/Out+Extract vs Add Edit+batch on 1,407 cuts; Add Edit failed (30-50x slower)
 - [open] [Rough Cut presets](rough-cut-presets.md) — pause ruler on the user's hand cuts; aggressive 16.9 vs standard 23.8 edits/min (vertical 1RaceClub); HKS not scorable yet
 
+## Word clean-up (CutDeck)
+
+- [open] [clean_speech against the user's hand clean-up](clean-speech.md) — word ruler built 2026-12-02; default finds 1 of 111 HKS heldout stumbles, 0 wrong cuts, 10x line 0.24/min; 1RaceClub not scorable yet
+
 ## Measurement
 
 - [open] [Public Thai test sets](public-thai-test-sets.md) — TVSpeech rank-2 ruler (MDE 0.004-0.008); Typhoon large-v3 re-probe failed on FLEURS

@@ -1,0 +1,464 @@
+"""Word ruler: CutDeck's word clean-up against the user's own hand clean-up (offline).
+
+python scripts/timeline_listen/word_ruler.py self [--plant 3] [--db STORE ...]
+python scripts/timeline_listen/word_ruler.py run --setting default [--setting fillers] [--db STORE ...]
+python scripts/timeline_listen/word_ruler.py compare A B --family F --split heldout [--count sum]
+
+The set is `word_set.json`: per source file, the sequence the user finished and the one the user
+started it from (a CutDeck rough cut, or none: cut from the raw file). The user's own removals are
+the source time the final drops that the starting sequence still plays, between two pieces that
+continue the same file forward. A **stumble** is such a removal of at most STUMBLE_MAX_MS with at
+least SOUND_MIN_MS of sound in it (size, position and the level envelope only: no transcript text).
+The plan is clean_speech's (`speech_clean.find` + `plan`) on the starting sequence, mapped to
+source time. See WORD_RULER.md for the counts and the pass lines. Never transcribes: a source no
+`--db` has is skipped.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import random
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).parent))
+
+from edge_ruler import frame_grid  # noqa: E402
+from pause_ruler import intersect, minus, ordered_pieces, total, union  # noqa: E402
+
+HERE = Path(__file__).parent
+SET = HERE / "word_set.json"
+OUT = ROOT / "output" / "word_ruler"
+MAIN = Path("E:/Me/5.Claude/Transcriber_v2")  # the shared checkout: its level cache is read, never its store
+TPS = 254016000000
+STUMBLE_MAX_MS = 4000  # a removal longer than this is a content choice, reported apart
+SOUND_MIN_MS = 100     # a removal (or a wrong cut) with less sound than this is a pause
+HIT_SHARE = 0.5        # a stumble is found when the plan removes at least this share of its sound
+WORD_OVERLAP_MS = 20
+PARKED_GAP_MS = 60000  # an empty stretch this long on A1: what follows is parked raw
+PLAN_CODE = ("cutdeck/speech_clean.py", "cutdeck/word_cut.py", "cutdeck/timeline_transcript.py",
+             "transcribe/config.yaml", "scripts/timeline_listen/word_ruler.py")
+SETTINGS = {  # name -> clean_speech arguments (driver defaults otherwise)
+    "default": {},
+    "fillers": {"kinds": ["filler"]},
+    "cut_restarts": {"cut_restarts": True},
+    "oracle_planner": {},  # O1: the user's stumbles, as words, through word_cut.plan (no quiet gate)
+    "oracle_find": {},     # O2: the same findings through speech_clean.plan (today's placement)
+    "oracle_place": {},    # O3: today's findings, placed exactly
+}
+
+
+# ---- sound ----
+
+def sound_ms(levels_over, spans) -> float:
+    """Milliseconds of `spans` (source ms) whose 10 ms window is over the quiet rule's sound line."""
+    if levels_over is None:
+        return 0.0
+    n = 0
+    for a, b in spans:
+        i, j = max(int(a // 10), 0), min(int(b // 10), len(levels_over))
+        if j > i:
+            n += int((levels_over[i:j] > 0).sum())
+    return n * 10.0
+
+
+def loud_at(levels_over, ms: float) -> bool:
+    """Sound within 20 ms of a source time (timeline_transcript.level_at's window)."""
+    if levels_over is None:
+        return False
+    i = int(ms // 10)
+    near = levels_over[max(i - 2, 0):i + 2]
+    return bool(len(near)) and float(near.max()) >= 0
+
+
+# ---- the user's side ----
+
+def chains(pieces, frame_ms: float) -> list[list]:
+    """Runs of pieces where each continues the same file forward, back to back on the timeline;
+    longest first, a run whose source span overlaps one already taken is left out (a stretch played
+    twice, a hook then the body)."""
+    runs, start = [], 0
+    for k in range(1, len(pieces) + 1):
+        if k == len(pieces) or not (abs(pieces[k][2] - pieces[k - 1][3]) <= frame_ms / 2
+                                    and pieces[k][0] >= pieces[k - 1][1] - frame_ms / 2):
+            runs.append(pieces[start:k])
+            start = k
+    taken, out = [], []
+    for run in sorted(runs, key=lambda r: -sum(p[1] - p[0] for p in r)):
+        hull = (run[0][0], run[-1][1])
+        if any(hull[0] < b and a < hull[1] for a, b in taken):
+            continue
+        taken.append(hull)
+        out.append(run)
+    return out
+
+
+def removals(region, user_keep, base_keep, frame_ms: float) -> list[dict]:
+    """The user's own removals: each gap between two pieces of a chain, with the part of it the
+    starting sequence still plays (`own`). A gap that straddles a pause the rough cut removed is
+    one removal, not two."""
+    out = []
+    for gap in minus(region, user_keep):
+        own = [s for s in intersect([gap], base_keep) if s[1] - s[0] > 0]
+        if total(own) > frame_ms:
+            out.append({"span": gap, "own": own})
+    return out
+
+
+def merge_across(spans, base_keep, frame_ms: float) -> list:
+    """Runs whose gap the starting sequence does not play (a rough-cut join) are one run."""
+    out = []
+    for a, b in union(spans):
+        if out and total(intersect([(out[-1][1], a)], base_keep)) <= frame_ms:
+            out[-1] = (out[-1][0], b)
+        else:
+            out.append((a, b))
+    return out
+
+
+def classify(rem: list[dict], over, words) -> list[dict]:
+    for r in rem:
+        size, snd = total(r["own"]), sound_ms(over, r["own"])
+        r["sound_ms"], r["size_ms"] = snd, size
+        r["kind"] = "pause" if snd < SOUND_MIN_MS else "stumble" if size <= STUMBLE_MAX_MS else "content"
+        r["words"] = any(w[0] < b - WORD_OVERLAP_MS and w[1] > a + WORD_OVERLAP_MS for a, b in r["own"] for w in words)
+    return rem
+
+
+def parked(sequence: dict) -> float:
+    """Timeline ms where the first stretch of PARKED_GAP_MS with no enabled clip on audio track 1
+    starts (after the first clip): what follows it is parked, not the cut (inf: none)."""
+    end = None
+    for c in sorted((c for c in sequence["audio_tracks"][0]["clips"] if not c["disabled"]), key=lambda c: c["start"]):
+        if end is not None and c["start"] * 1000 - end >= PARKED_GAP_MS:
+            return end
+        end = max(end or 0, c["end"] * 1000)
+    return float("inf")
+
+
+# ---- the plan's side ----
+
+def one_clip_timeline(media: str, window, tpf: int) -> dict:
+    lo, hi = round(window[0] * TPS / 1000 / tpf) * tpf, round(window[1] * TPS / 1000 / tpf) * tpf
+    return {"name": "raw", "sequence_id": None, "ticks_per_frame": str(tpf), "end_ticks": str(hi - lo),
+            "tracks": [{"id": "A1", "kind": "audio", "muted": False, "clips": [
+                {"id": "A1@0", "start_ticks": "0", "end_ticks": str(hi - lo), "in_ticks": str(lo), "out_ticks": str(hi),
+                 "media": media, "disabled": False, "speed": 1.0, "reversed": False}]}]}
+
+
+def to_source(frames, clips, tpf: int, media: str) -> list[tuple[float, float]]:
+    """Sequence frame spans -> source ms spans of `media`, through the clips that play there."""
+    out = []
+    for fa, fb in frames:
+        a, b = fa * tpf, fb * tpf
+        for c in clips:
+            if c.media != media or c.end <= a or c.start >= b:
+                continue
+            lo, hi = max(a, c.start), min(b, c.end)
+            out.append(((c.in_ + (lo - c.start) * c.speed) / (TPS / 1000), (c.in_ + (hi - c.start) * c.speed) / (TPS / 1000)))
+    return union(out)
+
+
+def plan(entry: dict, prep: dict, setting: str) -> dict:
+    """clean_speech's cuts and markers for the starting sequence, in source ms of the entry's file."""
+    from cutdeck import speech_clean, timeline_transcript as tt, word_cut
+    from cutdeck.driver_commands import _retake_markers
+    args = {"kinds": list(speech_clean.KINDS), "cut_restarts": False, "keep_ms": word_cut.KEEP_MS, **SETTINGS[setting]}
+    code = hashlib.sha256(b"".join((ROOT / f).read_bytes() for f in PLAN_CODE)).hexdigest()[:12]
+    key = hashlib.sha256(json.dumps([entry, setting, args, code, prep["job"]], sort_keys=True, ensure_ascii=False)
+                         .encode()).hexdigest()[:20]
+    cache = OUT / "plans" / f"{key}.json"
+    if cache.is_file():
+        got = json.loads(cache.read_text(encoding="utf-8"))
+        return {k: [tuple(s) for s in v] if k in ("cuts", "marks") else v for k, v in got.items()}
+    tl = prep["base_timeline"]
+    found_by_media = prep["lookup"]
+    built = tt.build(tl, track="A1", limit=1, keep_words=True, lookup=found_by_media)
+    if built["missing"]:
+        raise SystemExit(f"{entry['source']}: starting sequence has untranscribed sources: {built['missing'][:3]}")
+    words, tpf = built["word_objects"], int(tl["ticks_per_frame"])
+    found = speech_clean.find(words, _retake_markers(), tuple(args["kinds"]), args["cut_restarts"])
+    clips = built["clip_objects"]
+    if setting.startswith("oracle"):
+        out = oracle(setting, entry, prep, words, found, tpf, int(tl["end_ticks"]), built["level_at"], clips)
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+        return out
+    planned = speech_clean.plan(words, found, tpf, int(tl["end_ticks"]), args["keep_ms"], built["level_at"])
+    tick_ms = lambda s: s * 1000  # noqa: E731  (at_s on the sequence, seconds)
+    marks = []
+    for f in planned["marked"]:
+        a, b = f["at_s"]
+        src = to_source([(int(tick_ms(a) * TPS / 1000 // tpf), -(-int(tick_ms(b) * TPS / 1000) // tpf))], clips, tpf,
+                        entry["media"])
+        marks += [(s[0], s[1], f["kind"]) for s in src]
+    out = {"cuts": to_source(planned["cuts_frames"], clips, tpf, entry["media"]), "marks": marks,
+           "found": {k: sum(f["kind"] == k for f in found) for k in speech_clean.KINDS}}
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
+def stumble_words(words, prep: dict, media: str) -> list[list[int] | None]:
+    """Per stumble, the (first, last) index of the base timeline words whose middle lies in its own
+    part, or None when it holds none."""
+    out = []
+    for r in (r for r in prep["removals"] if r["kind"] == "stumble"):
+        idx = [i for i, w in enumerate(words) if w.media == media
+               and any(a <= (w.src_start_ms + w.src_end_ms) / 2 <= b for a, b in r["own"])]
+        out.append([idx[0], idx[-1]] if idx else None)
+    return out
+
+
+def oracle(setting: str, entry: dict, prep: dict, words, found, tpf: int, end_ticks: int, level_at, clips) -> dict:
+    """Round 2's oracle plans (WORD_RULER.md), in source ms."""
+    from cutdeck import speech_clean, word_cut
+    media = entry["media"]
+    ranges = stumble_words(words, prep, media)
+    held = sum(r is not None for r in ranges)
+    if setting == "oracle_place":
+        stumbles = [r["own"] for r in prep["removals"] if r["kind"] == "stumble"]
+        cuts, marks = [], []
+        for f in found:
+            i, j = f["word_range"]
+            if words[i].media != media or words[j].media != media:
+                continue
+            span = (words[i].src_start_ms, words[j].src_end_ms)
+            if f["action"] != "cut":
+                marks.append((*span, f["kind"]))
+                continue
+            hit = [own for own in stumbles if any(a < span[1] and span[0] < b for a, b in own)]
+            cuts += [s for own in hit for s in own] if hit else [span]
+        return {"cuts": union(cuts), "marks": marks, "found": {"stumbles_with_timeline_words": held}}
+    findings = [{"kind": "oracle", "action": "cut", "word_range": r, "text": "-", "why": "oracle"}
+                for r in ranges if r is not None]
+    if setting == "oracle_planner":
+        frames = word_cut.plan(words, [{"word_range": f["word_range"], "text": "-"} for f in findings], tpf, end_ticks,
+                               word_cut.KEEP_MS, level_at)["cuts_frames"] if findings else []
+        return {"cuts": to_source(frames, clips, tpf, media), "marks": [],
+                "found": {"stumbles_with_timeline_words": held}}
+    planned = speech_clean.plan(words, findings, tpf, end_ticks, word_cut.KEEP_MS, level_at)
+    marks = []
+    for f in planned["marked"]:
+        a, b = f["at_s"]
+        marks += [(x, y, "oracle") for x, y in to_source([(int(a * TPS // tpf), -(-int(b * TPS) // tpf))], clips, tpf, media)]
+    return {"cuts": to_source(planned["cuts_frames"], clips, tpf, media), "marks": marks,
+            "found": {"stumbles_with_timeline_words": held, "marked_no_quiet": len(planned["marked"])}}
+
+
+# ---- scoring ----
+
+def score(prep: dict, cuts, marks) -> dict:
+    """The counts of WORD_RULER.md for one plan (cuts and marks in source ms)."""
+    region, keep, over, frame_ms = prep["region"], prep["keep"], prep["over"], prep["frame_ms"]
+    cuts = intersect(cuts, region)
+    kept_min = total(intersect(region, keep)) / 60000
+    runs = merge_across(intersect(cuts, keep), prep["base_keep"], frame_ms)
+    wrong = [s for s in runs if total(intersect([s], keep)) > frame_ms
+             and sound_ms(over, intersect([s], keep)) >= SOUND_MIN_MS]
+    stumbles = [r for r in prep["removals"] if r["kind"] == "stumble"]
+    missed = [r for r in stumbles if sound_ms(over, intersect(cuts, r["own"])) < HIT_SHARE * r["sound_ms"]]
+    touches = lambda m, spans: any(m[0] < b and a < m[1] for a, b in spans)  # noqa: E731
+    marks_region = [m for m in marks if touches(m, region)]
+    # A marker counts where the user would look at it: on time they kept, or on a stumble (amendment 2).
+    marks_in = [m for m in marks_region if touches(m, keep) or touches(m, [s for r in stumbles for s in r["own"]])]
+    on_stumble = sum(any(m[0] < r["span"][1] and r["span"][0] < m[1] for m in marks_in) for r in missed)
+    heard = sum(any(region[i][0] < e < region[i][1] for i in range(len(region))) and loud_at(over, e)
+                for a, b in cuts for e in (a, b))
+    content = [r for r in prep["removals"] if r["kind"] == "content"]
+    per = lambda n: round(n / kept_min, 3) if kept_min else None  # noqa: E731
+    return {"kept_min": round(kept_min, 3), "stumbles": len(stumbles),
+            "stumbles_with_words": sum(r["words"] for r in stumbles), "content_removals": len(content),
+            "wrong": len(wrong), "misses": len(missed), "markers": len(marks_in), "markers_in_region": len(marks_region), "missed_but_marked": on_stumble,
+            "joins_heard": heard, "plan_cuts": len(cuts), "sum": len(wrong) + len(missed) + len(marks_in),
+            "wrong_per_min": per(len(wrong)), "misses_per_min": per(len(missed)), "markers_per_min": per(len(marks_in)),
+            "joins_heard_per_min": per(heard), "sum_per_min": per(len(wrong) + len(missed) + len(marks_in))}
+
+
+def identity(prep: dict) -> list:
+    """The user's own removals as the plan (P1: must score 0 wrong cuts, 0 misses)."""
+    return [s for r in prep["removals"] for s in r["own"]]
+
+
+def planted(prep: dict, n: int, seed: int = 0):
+    """P2: the identity plan with n stumbles left uncut and n 200 ms cuts in kept, continuously
+    sounded time: must score exactly n misses and n wrong cuts. None when the source has no room."""
+    rng = random.Random(seed)
+    stumbles = [r["own"] for r in prep["removals"] if r["kind"] == "stumble"]
+    over, kept = prep["over"], intersect(prep["region"], prep["keep"])
+    loud = []  # kept stretches with 400 ms or more of unbroken sound
+    if over is not None:
+        for a, b in kept:
+            i, start = int(a // 10) + 1, None
+            while i < int(b // 10):
+                if over[i] > 0 and start is None:
+                    start = i
+                elif over[i] <= 0 and start is not None:
+                    if i - start >= 40:
+                        loud.append((start * 10, i * 10))
+                    start = None
+                i += 1
+            if start is not None and i - start >= 40:
+                loud.append((start * 10, i * 10))
+    if len(stumbles) < n or len(loud) < n:
+        return None
+    dropped = set(rng.sample(range(len(stumbles)), n))
+    # One wrong cut straddles a rough-cut join when there is one with sound on both sides: it must
+    # still count once.
+    straddle = [(a - 100, b + 100) for a, b in minus(prep["region"], prep["base_keep"])
+                if sound_ms(over, [(a - 100, a)]) >= 60 and sound_ms(over, [(b, b + 100)]) >= 60
+                and total(intersect([(a - 100, a), (b, b + 100)], kept)) >= 200]
+    picks = rng.sample(loud, n - 1) + [straddle[0]] if straddle else rng.sample(loud, n)
+    extra = [s if s in straddle else ((s[0] + s[1]) / 2 - 100, (s[0] + s[1]) / 2 + 100) for s in picks]
+    return [s for k, own in enumerate(stumbles) if k not in dropped for s in own] + \
+        [s for r in prep["removals"] if r["kind"] != "stumble" for s in r["own"]] + extra
+
+
+# ---- loading ----
+
+def prepare(entry: dict, dbs: list[Path], levels: Path, projects: dict):
+    from cutdeck import timeline_transcript as tt
+    from transcribe.audio import levels as lv
+    from cutdeck.prproj_reader import read_project
+    from transcribe.db import store
+    project = projects.get(entry["project"]) or projects.setdefault(entry["project"], read_project(entry["project"]))
+    by_guid = {s["guid"]: s for s in project["sequences"]}
+    final, base = by_guid.get(entry["final_guid"]), by_guid.get(entry.get("base_guid")) if entry.get("base_guid") else None
+    if final is None or (entry.get("base_guid") and base is None):
+        return None, "sequence guid not in the project"
+    found_cache: dict = {}
+
+    def lookup(media):
+        if media not in found_cache:
+            found_cache[media] = None
+            for db in dbs:
+                got = tt.source_words(media, db, levels, bars=True)
+                if got is not None:
+                    found_cache[media] = (got[0], got[1], got[2], got[3], got[4], got[5], db)
+                    break
+        return found_cache[media]
+
+    got = lookup(entry["media"])
+    if got is None:
+        return None, "not transcribed in any --db"
+    db = got[6]
+    conn = store.connect(db)
+    try:
+        row = store.get_media_by_sha256(conn, tt.media_sha256(entry["media"], db))
+    finally:
+        conn.close()
+    tpf, _ = frame_grid(row.fps_num, row.fps_den, row.is_vfr)
+    frame_ms = tpf / (TPS / 1000)
+    duration = row.duration_ms
+    whole = lambda p: duration and p[0] <= frame_ms and p[1] >= duration - frame_ms  # noqa: E731
+    pieces = [p for p in ordered_pieces(final, entry["media"], frame_ms) if not whole(p) and p[2] < parked(final)]
+    if not pieces:
+        return None, "no pieces of this source in the final"
+    runs = chains(pieces, frame_ms)
+    region = union((r[0][0], r[-1][1]) for r in runs)
+    keep = union((p[0], p[1]) for r in runs for p in r)
+    if base is not None:
+        base_keep = union((p[0], p[1]) for p in ordered_pieces(base, entry["media"], frame_ms))
+        base_tl = tt.timeline_from_prproj(base, fps=TPS / tpf)
+    else:
+        lo, hi = min(a for a, _ in region) - 2000, max(b for _, b in region) + 2000
+        base_keep = [(max(lo, 0), min(hi, duration or hi))]
+        base_tl = one_clip_timeline(entry["media"], base_keep[0], tpf)
+    over = lv.over(got[2], lv.QUIET) if got[2] is not None else None
+    words = [(w.start_ms, w.end_ms) for w in got[1]]
+    rem = classify(removals(region, keep, base_keep, frame_ms), over, words)
+    return {"db": db, "job": got[0], "frame_ms": frame_ms, "region": region, "keep": keep, "base_keep": base_keep,
+            "over": over, "removals": rem, "base_timeline": base_tl, "lookup": lambda m: lookup(m) and lookup(m)[:6],
+            "pieces": len(pieces), "chains": len(runs)}, None
+
+
+def row(entry: dict, prep: dict, setting: str, result: dict) -> dict:
+    return {"source": entry["source"], "family": entry["family"], "split": entry["split"], "media": entry["media"],
+            "db": str(prep["db"]), "transcript_job": prep["job"], "setting": setting, "pieces": prep["pieces"],
+            "chains": prep["chains"], **result}
+
+
+# ---- comparing settings ----
+
+def compare(rows: list[dict], a: str, b: str, count: str, iters: int = 2000, seed: int = 0) -> dict:
+    """Paired change in `count` per kept minute (b minus a), bootstrap over recording days."""
+    by_day: dict[str, list] = {}
+    for x in rows:
+        if x["setting"] in (a, b):
+            d = by_day.setdefault(x["source"], [0, 0, 0.0])
+            d[0 if x["setting"] == a else 1] += x[count]
+            d[2] += x["kept_min"] / 2
+    days = sorted(by_day)
+    stat = lambda pick: (sum(d[1] for d in pick) - sum(d[0] for d in pick)) / (sum(d[2] for d in pick) or 1)  # noqa: E731
+    rng = random.Random(seed)
+    boots = sorted(stat([by_day[rng.choice(days)] for _ in days]) for _ in range(iters if days else 0))
+    rate = lambda i: sum(d[i] for d in by_day.values()) / (sum(d[2] for d in by_day.values()) or 1)  # noqa: E731
+    return {"a": a, "b": b, "count": count, "days": len(days), "a_per_min": round(rate(0), 3),
+            "b_per_min": round(rate(1), 3), "delta": round(stat(list(by_day.values())), 3),
+            "ci95": [round(boots[int(0.025 * len(boots))], 3), round(boots[int(0.975 * len(boots)) - 1], 3)] if boots else None,
+            "per_day": {k: [v[0], v[1], round(v[2], 2)] for k, v in by_day.items()}}
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("run", "self"):
+        p = sub.add_parser(name)
+        p.add_argument("--db", type=Path, action="append", help="store copies, first match wins")
+        p.add_argument("--levels", type=Path, default=MAIN / "output" / "timeline_transcripts" / "levels")
+        p.add_argument("--family")
+        p.add_argument("--split")
+    sub.choices["run"].add_argument("--setting", action="append", choices=sorted(SETTINGS))
+    sub.choices["run"].add_argument("--out", type=Path, default=OUT / "runs.json")
+    sub.choices["self"].add_argument("--plant", type=int, default=3)
+    c = sub.add_parser("compare")
+    c.add_argument("a"); c.add_argument("b")
+    c.add_argument("--family", required=True)
+    c.add_argument("--split", default="heldout")
+    c.add_argument("--count", default="sum")
+    c.add_argument("--runs", type=Path, default=OUT / "runs.json")
+    args = ap.parse_args()
+    if args.cmd == "compare":
+        rows = [x for x in json.loads(args.runs.read_text(encoding="utf-8"))
+                if x["family"] == args.family and x["split"] == args.split]
+        print(json.dumps(compare(rows, args.a, args.b, args.count), indent=1))
+        return
+    entries = [e for e in json.loads(SET.read_text(encoding="utf-8"))["cuts"]
+               if (not args.family or e["family"] == args.family) and (not args.split or e["split"] == args.split)]
+    dbs = args.db or [p for p in (OUT / "store-main.db", OUT / "store-rsi-loop.db") if p.is_file()]
+    projects, rows = {}, []
+    for e in entries:
+        prep, why = prepare(e, dbs, args.levels, projects)
+        if prep is None:
+            print(e["source"], Path(e["media"]).name, "SKIPPED:", why, flush=True)
+            continue
+        if args.cmd == "self":
+            exact = score(prep, identity(prep), [])
+            cuts = planted(prep, args.plant)
+            got = score(prep, cuts, []) if cuts is not None else None
+            ok = exact["wrong"] == exact["misses"] == 0 and (
+                got is None or (got["wrong"], got["misses"]) == (args.plant, args.plant))
+            print(e["source"], Path(e["media"]).name, "PASS" if ok else "FAIL", "identity", exact["wrong"], exact["misses"],
+                  "planted", "no room" if got is None else (got["wrong"], got["misses"]),
+                  "stumbles", exact["stumbles"], "with words", exact["stumbles_with_words"], flush=True)
+            continue
+        for setting in args.setting or ["default"]:
+            p = plan(e, prep, setting)
+            r = row(e, prep, setting, {**score(prep, p["cuts"], p["marks"]), "found": p["found"]})
+            rows.append(r)
+            print(r["source"], Path(r["media"]).name, setting,
+                  {k: r[k] for k in ("kept_min", "stumbles", "wrong", "misses", "markers", "joins_heard")}, flush=True)
+    if args.cmd == "run":
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        old = json.loads(args.out.read_text(encoding="utf-8")) if args.out.is_file() else []
+        mine = {(r["media"], r["setting"]) for r in rows}
+        args.out.write_text(json.dumps([r for r in old if (r["media"], r["setting"]) not in mine] + rows,
+                                       ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

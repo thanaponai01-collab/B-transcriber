@@ -1,0 +1,30 @@
+---
+name: clean-speech
+status: open
+updated: 2026-12-02
+---
+
+# How much of the user's hand clean-up does clean_speech do?
+
+## What we know
+
+The ruler is `file:scripts/timeline_listen/word_ruler.py` over `file:scripts/timeline_listen/word_set.json`
+(finals saved before `cut_words` existed, 2026-11-22, so no CutDeck word cut is in them). A stumble
+is a removal between two pieces of a chain, at most 4 s long, with 100 ms of sound or more (no
+text). Counts per kept minute, per family: wrong cuts, misses, markers. Rounds:
+`file:scripts/timeline_listen/WORD_RULER.md`. Every number is ruler-only until an outcome day (an
+agent-cleaned sequence and a later user final) is scored with `cutdeck.edit_distance`.
+
+## Tried
+
+| Date | Tried | Result | Verdict | Evidence |
+|---|---|---|---|---|
+| 2026-12-02 | Round 1: build the ruler; default vs fillers-only | P1/P2 exact on 24 sources; HKS heldout default 2.38 sum/min (0 wrong, 2.05 misses, 0.33 markers on kept time or a stumble), finds 1 of 111 stumbles; fillers-only separates only by markers | worked (ruler); clean_speech finds almost none of the user's removals | WORD_RULER.md round 1 |
+| 2026-12-02 | 1RaceClub in the ruler | 4.5-5 kept min per half (Shorts only): under the size line | not scorable yet | same; 33 long-form finals before 11-22 are untranscribed |
+| 2026-12-02 | Round 2: oracles on tune (O1 user's stumbles through word_cut.plan, O2 perfect finding + today's gate, O3 today's finding + perfect placement) | HKS sum B 3.67, O1 2.75 (but 1.96 wrong/min, joins heard 3.35), O2 4.97, O3 3.71; 76% of HKS stumbles hold a stored word | placement is the limit: the quiet-frame gate turns found stumbles into markers; word-edge cuts spill a median 240 ms into kept sound | WORD_RULER.md round 2 |
+
+## Retry when
+
+- 1RaceClub: transcribe the long-form finals' sources into a store copy (one file per day), then rescore.
+- 20261119 tiw (a rough cut + a hand final, both saved): its footage is gone from disk; rescore if it comes back.
+- The scope also holds breaths, laughs and side remarks: measure the floor (self-agreement) before reading misses as a target.

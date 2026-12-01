@@ -1,0 +1,314 @@
+# Word ruler: CutDeck's word clean-up against the user's own hand clean-up
+
+`word_ruler.py` scores `clean_speech` (and the `cut_words` planner under it) by the stumbles the
+user still removes by hand after it, the cuts it makes that the user would undo, and the markers it
+leaves. It is the fast stand-in. The judge of "better" is `cutdeck.edit_distance` from a cleaned
+sequence handed to the user to the user's final save, on days that have both. Until such a day is
+scored, every claim here is ruler-only.
+
+This file is the loop's round log. Each round writes its hypothesis, change, pass line and "wrong
+if" here and commits them before any run, then writes its result under them.
+
+## What it measures
+
+For each source file, `word_set.json` pins two sequences of one project: the **final** (the one the
+user finished) and the **base** (the one the user started it from: a CutDeck rough cut, or none,
+meaning cut from the raw file). Both are read with `prproj_reader`; nothing is re-transcribed.
+
+- **Chains.** The final's pieces of the file on audio track 1, in timeline order. Pieces that play
+  back to back and continue the file forward form a chain. Chains are taken longest first; one whose
+  source span overlaps a chain already taken is left out (a hook played again in the body), as in
+  PAUSE_RULER.md. Pieces that are the whole file are dropped. The scored region is each chain's
+  source span.
+- **The user's removals.** Each gap between two pieces of a chain is one removal. Its **own** part
+  is the part the base still plays (the rough cut's own removals are subtracted). A gap that
+  straddles a pause the rough cut removed is one removal.
+- **The plan.** `speech_clean.find` and `speech_clean.plan` with the driver's defaults, on the base
+  (on raw days, a one-clip timeline of the file over the chain spans plus 2 s), from the stored words
+  and the level envelope, exactly as `clean_speech` runs them. Its frame cuts and markers are mapped
+  back to source time through the base's clips.
+
+### The stumble scope rule (fixed before any scoring)
+
+A removal is a **stumble** when its own part is at most **4000 ms** long and holds at least
+**100 ms** of sound. Sound is a 10 ms window over the quiet rule's line (`levels.QUIET`, the same
+envelope `timeline_transcript` uses). Size, position (between two pieces of a chain) and the level
+envelope only: no transcript text, no word count, no pattern the detector uses.
+
+- A removal with less than 100 ms of sound is a **pause**: out of scope (that is PAUSE_RULER's).
+- A removal over 4000 ms with sound is a **content** removal: counted and reported apart, never a miss.
+
+Named reading (a question for the user): the brief says "size and position only". This rule also
+uses the level envelope, to tell a removed pause from a removed stumble without reading words. It
+counts the stumbles the engine dropped (no stored word), which a word rule could not see. Whether
+the stored words hold a stumble at all is reported per stumble (`stumbles_with_words`), not used.
+
+### Counts (per kept minute of scored time, per family, never pooled)
+
+- **wrong**: a run where the plan cuts what the user kept, longer than one frame, with at least
+  100 ms of sound in the kept part. Runs split only by a rough-cut join are one run. A plan cut that
+  trims only kept pause is not counted.
+- **misses**: a stumble whose sound the plan removes less than half of.
+- **markers**: plan markers (`CHECK <kind>`) inside the scored region; each is a trip back to the
+  user. `missed_but_marked` says how many misses a marker sits on.
+- **joins heard** (guard, must not rise): plan cut edges inside the scored region with sound within
+  20 ms in the source.
+- **sum** = wrong + misses + markers. The 10x line is the round-2 default's sum on heldout, per
+  family, divided by 10.
+
+Ideal point: 0 wrong, 0 misses, 0 markers, 0 joins heard, one call, no trip back.
+
+## Round 1 (ruler round, 2026-12-02): pass lines, written before any run
+
+Hypothesis: the ruler counts wrong cuts and misses exactly, and can tell two clean-up settings apart.
+
+- **P1 identity.** The user's own removals as the plan: every scored source scores 0 wrong, 0 misses.
+- **P2 planted.** Into the identity plan, leave 3 stumbles uncut and add 3 cuts of 200 ms in kept,
+  unbroken sound (one of them straddling a rough-cut join when the source has one with sound on both
+  sides): every source with room scores exactly 3 wrong and 3 misses.
+- **P3 resolution.** `fillers` (kinds = filler only) against `default` (all kinds), `sum` per kept
+  minute, paired, bootstrap over recording days, opened once on each family's heldout half: the 95%
+  interval excludes 0 on at least one family. Fillers-only differs from the default mainly in the
+  markers and the repeat cuts, so "does not separate" is a possible result and would be reported as such.
+- **Size line.** Per half per family: at least 3 recording days, 10 kept minutes and 30 stumbles. A
+  family under it is described, not scored. If no family passes it on both halves, round 1 is
+  **not scorable**: the loop stops and asks the user.
+
+Wrong if: P1 or P2 miss by any count (the counting is broken), or P3's intervals all contain 0.
+
+Heldout budget. Round 1's P3 opens heldout for the contrast fillers vs default. A later contrast
+spends heldout once more; "spent" means a contrast's heldout score was read. The stop rule's
+"unspent heldout days" counts days of the family on which the next contrast has not been read.
+
+### Which finals qualify (filled in from the survey, before any scoring run)
+
+A final qualifies when nothing but the user removed words between its base and the final: no
+`clean_speech`, `cut_words`, `cut_restarts`, matched splice or agent clean copy. Provenance is
+taken only from hard evidence (a project log or memory entry that names who cut what, or a hand cut
+made before CutDeck existed). Sequence names ("v3", "clean") are not evidence; a day whose
+provenance rests on them is a question for the user, not a qualifying day. The command log starts on
+2026-12-01, so its silence proves nothing for earlier days.
+
+Starting sequence per family: the base is the rough cut the user started from where one exists
+(production runs `clean_speech` after the rough cut); on raw days a one-clip timeline, which has more
+quiet frames than a rough cut and so flatters the plan's placement.
+
+Frame grid: the base timeline uses the file's frame rate (prproj_reader gives no sequence rate);
+checked on one rough-cut base before scoring.
+
+### Amendment 1 (2026-12-02, after P1/P2 ran on the 10 hand-cut Shorts, before any plan was scored)
+
+Code changes before the first P1/P2 run: a removal is one gap even across a rough-cut join (it was
+split there), and P2's straddling plant. P1/P2 then passed on the 10 hand-cut Shorts sources (below).
+
+**Provenance from code history, not names.** `cut_words` first landed on 2026-11-22 (9cb9f338),
+`clean_speech` on 2026-11-25 (8716da16). A final saved before 2026-11-22 cannot hold a CutDeck word
+cut, so it qualifies. Other agent tools of that time (the story-pipeline skill, the Phase 2 XML
+export) are not ruled out by this: a question for the user. Every final saved on or after 2026-11-22
+is left out unless a project log names who cut it.
+
+**What is transcribed decides this round's set** (the store copies `output/word_ruler/store-*.db`;
+this round transcribes nothing):
+
+| family | sources | base | halves |
+|---|---|---|---|
+| `hks` | `pause_set.json`'s 14 files, 10 days (`1 YOUTUBE D1`, `D2` on 1003) | raw | `edge_set.json`'s |
+| `1raceclub` | `pause_set.json`'s 10 Shorts sources, 7 days | raw | `edge_set.json`'s |
+| `1raceclub` | 20261119 tiw `yt` (28.1 min kept), harvest copy | `… — CutDeck 601f9179` (the rough cut) | tune (no 1RaceClub long-form heldout day is transcribed) |
+
+The 33 other qualifying 1RaceClub long-form finals (Feb to Nov, 8-74 min each, one source file
+each) are not transcribed in either store. Transcribing them into the copy is the next step for this family.
+
+**Parked raw.** Pieces of the final that start after the first stretch of 60 s or more with no
+enabled clip on audio track 1 are dropped: HKS finals park the whole broadcast there
+(PAUSE_RULER.md's amendment). Applies to every family.
+
+The 20261119 tiw day was dropped before scoring: its footage is no longer on disk (`1. FOOTAGE`
+holds only stills), so it has no level envelope. Its rough cut and final are still in the harvest
+copy, if the file comes back.
+
+### Result (2026-12-02): pass on HKS; 1RaceClub under the size line (described only). Ruler-only.
+
+Stores: copies of the main store and `store-rsi-loop.db` in `output/word_ruler/` (the defaults).
+Levels: the main checkout's `output/timeline_transcripts/levels` cache (read; no file was decoded
+new).
+
+```bash
+python scripts/timeline_listen/word_ruler.py self --plant 3
+python scripts/timeline_listen/word_ruler.py run --setting default --setting fillers
+python scripts/timeline_listen/word_ruler.py compare fillers default --family hks --split heldout --count sum
+```
+
+- **P1**: 24 of 24 sources score 0 wrong, 0 misses with the user's own removals as the plan.
+- **P2**: 19 sources have room; each scores exactly 3 wrong and 3 misses. 5 have no room (0706 11-39-11, 1117, HKS 1112 files 2, 4, 5).
+  `tests/test_word_ruler.py` covers a plan cut across a rough-cut join (one wrong cut, not two); with
+  the join merge removed, that test fails.
+- **Mapping check** (not preregistered): on hks-20261012 each of the plan's 10 cuts, mapped back
+  to source time, holds exactly the words the planner found ("อืม", "ถูกต้องครับ"...).
+- **Size line**:
+
+| family | half | days | kept min | stumbles (with a stored word) | content removals | size line |
+|---|---|---|---|---|---|---|
+| hks | tune | 6 | 97.1 | 310 (293) | 326 | pass |
+| hks | heldout | 4 | 53.8 | 111 (104) | 144 | pass |
+| 1raceclub | tune | 4 | 5.0 | 37 (21) | 40 | fail (kept min) |
+| 1raceclub | heldout | 3 | 4.5 | 38 (37) | 48 | fail (kept min) |
+
+- **P3**, fillers against default, per kept minute, bootstrap over days:
+
+| family | half | count | fillers | default | default minus fillers [95%] |
+|---|---|---|---|---|---|
+| hks | heldout | sum | 2.05 | 3.70 | +1.66 [+0.98, +3.07] |
+| hks | heldout | misses | 2.05 | 2.05 | 0 [0, 0] |
+| hks | heldout | markers | 0 | 1.66 | +1.66 [+0.98, +3.07] |
+| hks | tune | sum | 3.18 | 5.14 | +1.96 [+1.47, +2.57] |
+| 1raceclub (described) | heldout | sum | 8.71 | 10.27 | +1.56 [+0.65, +4.44] |
+
+P3 passes as written, but only through the markers: fillers-only makes none. On misses the two
+settings are the same, because both miss almost everything. The ruler has not yet shown that it
+separates two settings on misses. Round 2's oracles test that.
+
+**The baseline, `clean_speech` defaults** (the round-2 table re-reads these numbers):
+
+| family | half | wrong /min | misses /min | markers /min | sum /min | joins heard | stumbles found |
+|---|---|---|---|---|---|---|---|
+| hks | tune | 0.01 | 3.18 | 1.95 | 5.14 | 0 | 1 of 310 |
+| hks | heldout | 0 | 2.05 | 1.66 | 3.70 | 0 | 1 of 111 |
+| 1raceclub | tune | 0 | 7.25 | 2.01 | 9.26 | 0 | 1 of 37 |
+| 1raceclub | heldout | 0.22 | 8.49 | 1.56 | 10.27 | 0 | 0 of 38 |
+
+10x line: superseded by amendment 2 below.
+
+What the numbers say:
+
+- `clean_speech` almost never removes what the user removed. On hks-20261012 it found 127 things:
+  it cut 10, marked 46 and skipped 71 fillers that had no quiet frame. Across HKS, its markers sit on
+  6 of the 419 missed stumbles (`missed_but_marked`). The rest mark lines the user kept.
+- Joins heard: 0, because the planner marks or skips anything with no quiet frame. The guard is weak: the
+  user's own cut (P1's plan) scores 368 joins heard on HKS heldout, so "sound within 20 ms of an edge"
+  is not what a listener hears. It only shows that the plan never cuts in sound.
+- **The scope is wider than disfluency.** A read of 15 random HKS tune stumbles (1117) and 20
+  1RaceClub ones (0808): real stumbles (a phrase said twice, "ตีหนึ่ง20นาที / ตีหนึ่ง20นาที", that
+  `clean_speech` missed because both copies are in one cue; "นะครับ", "เมื่อกี้"), but also short side remarks,
+  and removals whose printed words were empty (guess: breath, a laugh, a clipped word; the sample
+  printed only words that start inside the removal, so a clipped word reads as empty). Stored words touch
+  94% of HKS stumbles, 57% of 1RaceClub tune's. So "misses" overstates what clean-up should find, by
+  an unmeasured share. The floor (the user's self-agreement on stumbles) is not measured yet.
+
+Caveats: HKS is a TV broadcast cut by the user, not the 1RaceClub talk `clean_speech` was built
+for. 1RaceClub's scorable long-form days are not transcribed yet (33 finals saved before 2026-11-22,
+one source file each). Raw bases have more quiet frames than a rough cut, which flatters placement.
+
+### Amendment 2 (2026-12-02, after heldout was read for P3; same contrast re-read, no new heldout spent)
+
+Markers were counted anywhere in a chain's source span. On HKS that span is most of the broadcast,
+and the user keeps 10-19 minutes of it: of 89 heldout markers, 18 touch time the user kept and 1
+touches a stumble; the rest sit in content the user dropped anyway. From here, **a marker counts
+when it touches time the user kept or a stumble's own part** (`markers`); the old count is
+`markers_in_region`. Both are reported. This changes `sum` and so the 10x line.
+
+| family | half | wrong /min | misses /min | markers /min (in region) | sum /min |
+|---|---|---|---|---|---|
+| hks | tune | 0.01 | 3.18 | 0.47 (1.95) | 3.67 |
+| hks | heldout | 0 | 2.05 | 0.33 (1.66) | 2.38 |
+| 1raceclub (described) | tune | 0 | 7.24 | 0.60 (2.01) | 7.85 |
+| 1raceclub (described) | heldout | 0.22 | 8.49 | 0.22 (1.56) | 8.93 |
+
+P3 under amendment 2, fillers against default, `sum`: HKS heldout +0.34 [+0.25, +0.42] (4 days), tune
++0.48 [+0.37, +0.58]: still a pass, still only through markers.
+
+**10x line: HKS heldout 2.38 / 10 = 0.24 per kept minute** (round 2 re-reads the baseline).
+
+Outcome days exist, unscored: the survey found agent-cleaned sequences followed by a user final on
+1RaceClub 20261126 (Qatar), 20261124-4 and 20261122-3, and on HKS 1123-1126. Which final came
+from which build is the user's to say (a question in the round report).
+
+## Round 2 (baseline and oracles, 2026-12-02): written before any run
+
+Question: is the gap between `clean_speech` and the user's hand clean-up in **finding** (which
+words) or in **placement** (where and whether the cut lands)? Four plans on each source, all mapped
+to source time and scored as in round 1 (amendment 2):
+
+- **B, baseline**: `clean_speech` defaults (round 1's `default`).
+- **O1, the user's removals through the real cut planner**: every stumble's words (base timeline
+  words whose middle lies in the stumble's own part) cut with `word_cut.plan` (keep_ms 250, quiet
+  frame search on), with no quiet-frame gate: a cut with no quiet frame is still cut. Stumbles with
+  no such word cannot be stated as words and stay misses.
+- **O2, perfect finding with today's placement**: the same findings through `speech_clean.plan`,
+  so a cut with no quiet frame becomes a marker, as today.
+- **O3, today's finding with perfect placement**: `speech_clean.find`'s findings whose action is
+  cut (whatever `plan` later does with them) are cut exactly: a finding whose words touch a stumble
+  cuts that stumble's own part; any other cuts its words' source span exactly. Findings marked by
+  kind stay markers.
+
+Read on **tune only** (heldout stays closed for the next contrast). Per family, per kept minute:
+wrong, misses, markers, sum, and joins heard. Also reported: the share of stumbles that hold a base
+timeline word (the most any word-based finder can reach).
+
+Pass lines:
+- **R1 determinism**: B on tune reproduces the round-1 amendment-2 table exactly.
+- **R2 oracle sanity**: O1's misses equal the stumbles with no word (to within the stumbles whose
+  words reach past the removal, counted and reported); O1 makes no more wrong cuts per minute than
+  the user's 4 s scope allows (it cuts only words inside stumbles, so wrong cuts are keep_ms and
+  frame rounding spilling into kept sound).
+
+Next round takes the largest of: B minus O2 (finding), O2 minus O1 (the quiet-frame gate), B minus
+O3 (placement), on `sum`. Wrong if R1 fails (the scorer or plans are not deterministic).
+
+The 10x line stays round 1's amendment-2 baseline on HKS heldout: 0.24 per kept minute.
+
+### Result (2026-12-02): R1 pass; R2 half (misses pass, wrong cuts far over). Tune only, ruler-only.
+
+```bash
+python scripts/timeline_listen/word_ruler.py run --split tune --setting default --setting oracle_planner \
+  --setting oracle_find --setting oracle_place --out output/word_ruler/runs-r2.json
+```
+
+Fixed before the counted run: the plan cache key left out the setting name, so every oracle (no
+arguments) read the default's cached plan. Round 1 was not affected (its two settings had different
+arguments).
+
+- **R1**: B on tune matches round 1's amendment-2 rows exactly (0 rows differ).
+- **R2**: O1 misses 77 of 310 on HKS tune; 73 stumbles hold no base-timeline word, so 4 more are
+  words that reach past the removal (pass). O1's wrong cuts are not small: 190 runs, every one beside
+  a user removal, median 240 ms of kept sound (p90 520 ms). Cutting the user's stumbles at the stored
+  word edges removes about a quarter second more than the user did. Either the user cuts inside what
+  the store calls a word, or the word edges sit late or early by that much (not yet told apart).
+
+Oracle table, tune, per kept minute:
+
+| family | plan | wrong | misses | markers | sum | joins heard | stumbles missed (n) |
+|---|---|---|---|---|---|---|---|
+| hks | B (today) | 0.01 | 3.18 | 0.47 | 3.67 | 0 | 309 of 310 |
+| hks | O1 user's removals, planner, no gate | 1.96 | 0.79 | 0 | 2.75 | 3.35 | 77 |
+| hks | O2 perfect finding, today's placement | 0.04 | 2.84 | 2.09 | 4.97 | 0 | 276 |
+| hks | O3 today's finding, perfect placement | 0.09 | 3.17 | 0.44 | 3.71 | 1.75 | 308 |
+| 1raceclub (described) | B | 0 | 7.24 | 0.60 | 7.85 | 0 | 36 of 37 |
+| 1raceclub (described) | O1 | 1.41 | 3.82 | 0 | 5.23 | 2.41 | 19 |
+| 1raceclub (described) | O2 | 0.20 | 5.63 | 1.81 | 7.65 | 0 | 28 |
+| 1raceclub (described) | O3 | 0.20 | 7.24 | 0.60 | 8.05 | 4.43 | 36 |
+
+Gaps on `sum` (HKS tune): finding, B minus O2 = -1.30 (perfect finding alone makes it worse: the
+gate turns the found stumbles into markers); the quiet-frame gate, O2 minus O1 = +2.22; placement of
+today's findings, B minus O3 = -0.04 (today's findings almost never touch a user stumble, so placing
+them better changes nothing).
+
+What it says:
+
+- **The binding limit is placement, not finding.** With every stumble found, today's gate still
+  misses 276 of 310 (89%): the user's stumbles sit in speech with no quiet frame at a word edge.
+  Without the gate (O1), misses fall to 77, but the cuts land on stored word edges, which costs
+  1.96 wrong cuts and 3.35 joins in sound per minute. The guard (joins heard) rises, so O1 is not a
+  usable plan; it bounds what finding is worth.
+- **Finding is also near zero today** (O3: today's cut findings touch 2 of 310 stumbles), but it is
+  worth nothing until placement can cut inside speech.
+- **What the stored words hold**: 237 of 310 HKS tune stumbles (76%) and 17 of 37 1RaceClub
+  tune ones (46%) hold a base-timeline word. The rest are beyond any word-based finder from this
+  store (Thai CTC re-listening of those is a later round).
+
+Next (round 3): the largest gap is the gate (+2.22). Hypothesis to preregister: with no quiet
+frame, cut at the user-like edge, the lowest point of the level envelope within the word gap
+(sub-frame where a route exists), instead of marking. Pass if O2 with that placement lowers `sum`
+on tune without joins heard rising above B's. First, tell apart "the user cuts inside words" from
+"the word edges are off": compare the user's stumble edges with the envelope's nearest dip and with
+the stored word edges, on tune.
