@@ -105,6 +105,16 @@
 - verify: CutDeck helper
 - status: `premiere_rough_cut` proven against a real helper with a stubbed panel read (tests/test_cutdeck_mcp_backend.py, 2026-10-07); not run against live Premiere
 
+## Rough cut in one command (pp)
+- what: The panel's Rough Cut for agents, in one call: read the marked range (or set it), analyse the silence in a helper job, cut a copy. Presets are the entries of `cutdeck/rough_cut_presets.yaml` (name, overlay, when to use, evidence), read by the helper, the command and its help. `apply: false` only plans and returns the `job_id` for `apply_cuts`.
+- pp: `rough_cut(preset, speech_protection, apply, audio_track?, sequence?, in_ticks?, out_ticks?)`
+- skill: `.claude/skills/rough-cut/SKILL.md` (how to run, judge and improve a preset)
+- trace: `call` @ pp.py (rough_cut) > `_rough_cut` @ cutdeck/commands/rough_cut.py > `read_audio_range` (panel) > `prepare`/`start`/`status` @ cutdeck/helper.py > `apply_cuts` (panel)
+- needs: helper and panel; In/Out marks or `in_ticks`/`out_ticks`; no other helper job running
+- effect: a copy in CutDeck > Rough Cuts; applying saves the project first; job files in `output/premiere/<job_id>/`
+- verify: Rough cut command and presets
+- status: live-proven 2026-12-01 on Premiere 27.0.0.88, plan-only and the full default call on a copied project (PREMIERE_FACTS route proof)
+
 ## Timeline transcript (pp)
 - what: What a sequence says and where, without transcribing it again: each source file's transcript (made once by `transcribe`) mapped through one audio track's clips onto the timeline in exact ticks, word times tightened to the audio. Lines, phrase search, and every clip edge with audible sound at the cut (`cuts_in_sound`). Speed-changed clips are mapped. Works the same on a rough cut, a copy or a re-cut. Each file's transcript is the one `transcribe` last returned; a file with transcripts in both Thai and English gets a `warnings` line with the call that switches (also returned by cut by words, plan pieces and keep words).
 - pp: `timeline_transcript(sequence?, track?, query?, from_ticks?, to_ticks?, offset, limit)`

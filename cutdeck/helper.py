@@ -29,6 +29,7 @@ import time
 import uuid
 
 from cutdeck.commands.core import command_entries, unknown_command
+from cutdeck.commands.rough_cut import DEFAULT_PRESET, check_preset, presets
 from cutdeck.driver_commands import COMMANDS, MAX_MARKERS, PANEL_COMMANDS, prune_frames  # noqa: F401 (MAX_MARKERS: tests)
 from cutdeck import crash_capture, frame_bounds, sequence_model, text_box
 from cutdeck.helper_protocol import PORT, VERSION
@@ -334,9 +335,7 @@ class Jobs:
             raise ValueError("Audio track must be a non-negative index")
         if type(context["asr"]) is not bool:
             raise ValueError("Speech protection must be true or false")
-        preset = req.get("preset", "aggressive")
-        if preset not in {"aggressive", "standard"}:
-            raise ValueError("preset must be aggressive or standard")
+        preset = check_preset(req.get("preset", DEFAULT_PRESET))
         # The panel's native read of the audio tracks, instead of an XML export (move 6).
         sequence_model.from_panel_json(req.get("sequence"))
         job_id, folder = self._allocate()
@@ -521,7 +520,8 @@ class Jobs:
             else:
                 token = PARENT.set(call)
                 try:
-                    result = await asyncio.wait_for(spec.run(spec.prepare(args, self._job), self.premiere),
+                    extra = (self.dispatch,) if spec.jobs else ()
+                    result = await asyncio.wait_for(spec.run(spec.prepare(args, self._job), self.premiere, *extra),
                                                     spec.timeout_s)
                 except asyncio.TimeoutError:
                     raise ValueError(f"{command} did not finish in time") from None
@@ -666,8 +666,9 @@ class Jobs:
             args = [sys.executable, "-u", "-m", "cutdeck.rough_cut", job["source_path"],
                     "--cuts-json", str(cuts_path),
                     "--config", str(ROOT / "transcribe/config.yaml")]
-            if job.get("preset", "aggressive") == "aggressive":
-                args += ["--overlay", str(ROOT / "transcribe/config.aggressive_cut.yaml")]
+            overlay = presets()[job.get("preset", DEFAULT_PRESET)]["overlay"]
+            if overlay:
+                args += ["--overlay", str(ROOT / overlay)]
             if "range_frames" in job:
                 start, end = job["range_frames"]
                 args += ["--range-start-frame", str(start), "--range-end-frame", str(end)]

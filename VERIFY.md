@@ -49,6 +49,15 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - fail-signal: AssertionError
 - fail-proof: made the gate skip the regression test in eval/gate.py, test_eval_gate went red, reverted
 
+## Rough cut command and presets
+- path: cutdeck/commands/rough_cut.py, cutdeck/rough_cut_presets.yaml, .claude/skills/rough-cut/SKILL.md
+- test: `python -m pytest tests/test_cutdeck_rough_cut_command.py tests/test_cutdeck_sound_guard.py tests/test_cutdeck_rough_cut_retirement.py -q`
+- fail-signal: any failure; every preset in the list is run by the first two files
+- fail-proof (2026-12-01): with the helper's old hardcoded check (`preset not in {"aggressive", "standard"}`) put back, `test_a_preset_added_to_the_file_works_with_no_code_change` goes red; reverted.
+- live (2026-12-01, run `20261201-124708-rough-cut-command`, 27.0.0.88): `apply: false` on a copy of the scratch (0-45 s of speech): 10 cuts / 26.4 s (aggressive), 8 / 25.1 s (standard), 9 s; In/Out read back as set; a 150% clip and preset `fast` refused by name.
+- live, full default call (2026-12-01, run `20261201-130533-rough-cut-apply`, a copied project): 45 s of speech → copy 18.6 s (10 cuts, 26.4 s), source untouched, `cuts_in_sound` 0 sound / 1 tail, transcripts mapped (no ASR pass), 7 s; no In/Out marks refused by name.
+- blind spot: a long-form cut and a first-time source transcription through this command are not run live (the worktree has no model).
+
 ## CutDeck helper
 - test: `python -m pytest tests/test_cutdeck_driver_commands.py tests/test_cutdeck_frame_bounds.py tests/test_cutdeck_helper_restart.py tests/test_cutdeck_helper_v2.py tests/test_cutdeck_live_check.py tests/test_cutdeck_live_premiere.py tests/test_cutdeck_mcp_backend.py tests/test_cutdeck_native_plan_golden.py tests/test_cutdeck_panel_wire.py tests/test_cutdeck_phase0.py tests/test_cutdeck_phase1.py tests/test_cutdeck_phase2.py tests/test_cutdeck_phase4.py tests/test_cutdeck_phase5.py tests/test_cutdeck_phase6.py tests/test_cutdeck_plan_sync_bridge.py tests/test_cutdeck_premiere.py tests/test_cutdeck_preview.py tests/test_cutdeck_sequence_json.py tests/test_cutdeck_sequence_mixdown.py tests/test_cutdeck_stacked_track_e2e.py tests/test_cutdeck_sync_audio.py tests/test_cutdeck_sync_plan.py tests/test_cutdeck_words.py tests/test_cutdeck_audio_extract.py tests/test_cutdeck_helper.py tests/test_cutdeck_rough_cut_cli.py tests/test_cutdeck_rough_cut_retirement.py -q -p no:cacheprovider`
 - fail-signal: AssertionError

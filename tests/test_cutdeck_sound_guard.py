@@ -17,21 +17,22 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from audio_synth import SR, build  # noqa: E402
 from cutdeck.contracts import CUT, CutConfig  # noqa: E402
+from cutdeck.commands.rough_cut import ROOT, presets  # noqa: E402
 from cutdeck.rough_cut import analysis_ingest_kwargs  # noqa: E402
 from cutdeck.sequence_mixdown import plan_from_mixdown  # noqa: E402
 from transcribe.pipeline import ingest as ingest_mod  # noqa: E402
 from transcribe.timebase import Timebase  # noqa: E402
 
 CONFIG = Path(__file__).parent.parent / "transcribe" / "config.yaml"
-AGGRESSIVE = Path(__file__).parent.parent / "transcribe" / "config.aggressive_cut.yaml"
 WIN = int(0.02 * SR)
 
 
 def _raw_config(preset: str = "standard") -> dict:
     from cutdeck.rough_cut import _deep_update
     raw = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
-    if preset == "aggressive":
-        _deep_update(raw, yaml.safe_load(AGGRESSIVE.read_text(encoding="utf-8")))
+    overlay = presets()[preset]["overlay"]
+    if overlay:
+        _deep_update(raw, yaml.safe_load((ROOT / overlay).read_text(encoding="utf-8")))
     return raw
 
 
@@ -82,13 +83,15 @@ def _blind_vad(marks):
     return [(int(marks[k][0] * SR), int(marks[k][1] * SR)) for k in ("word1", "word2")]
 
 
-def test_vad_finding_nothing_still_keeps_all_audible_sound(synth, monkeypatch):
+# Every preset in cutdeck/rough_cut_presets.yaml, so a new or tuned one is held to the same rule.
+@pytest.mark.parametrize("preset", sorted(presets()))
+def test_vad_finding_nothing_still_keeps_all_audible_sound(synth, monkeypatch, preset):
     path, audio, _ = synth
-    cuts = _cuts(_plan(path, _raw_config(), monkeypatch, vad_segments=[]))
+    cuts = _cuts(_plan(path, _raw_config(preset), monkeypatch, vad_segments=[]))
     assert _lost(cuts, _audible_windows_ms(audio)) == []
 
 
-@pytest.mark.parametrize("preset", ["standard", "aggressive"])
+@pytest.mark.parametrize("preset", sorted(presets()))
 def test_true_silence_is_still_cut_aggressively(synth, monkeypatch, preset):
     path, _, marks = synth
     cuts = _cuts(_plan(path, _raw_config(preset), monkeypatch, _blind_vad(marks)))

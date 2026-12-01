@@ -176,3 +176,22 @@ what the agent's call actually does.
 - **`remove_rough_cuts`** (new, destructive): deletes copies from CutDeck > Rough Cuts by exact name, never the
   active sequence, one undo step (`FolderItem.createRemoveItemAction`). Used live to delete the eight test copies.
   Test: `tests/cutdeck_control.test.cjs` "remove_rough_cuts deletes only copies...".
+
+## One command and a preset list for agents (2026-12-01)
+Owner request: Rough Cut felt fixed to the panel; make it easy for agents and able to improve.
+- **Gap found:** since the MCP server was removed (#277) no command started a rough cut. An agent had to
+  write Python (`Backend().premiere_rough_cut`, poll `status`, then `apply_cuts`), and the two presets were
+  names hardcoded in `helper.py`.
+- **`rough_cut`** (`cutdeck/commands/rough_cut.py`): read the range → `prepare` → `start` → wait → `apply_cuts`,
+  one `pp.py` call. `apply: false` returns the plan and its `job_id`. `sequence`, `in_ticks`, `out_ticks` remove
+  the need for someone to set the timeline up first. It uses the panel button's own job requests, so the
+  one-job lane, the source guards and the stale-source check are the same.
+- **Presets are data:** `cutdeck/rough_cut_presets.yaml` (name, overlay file, description, use_when, evidence).
+  The helper's check and the overlay it passes read it on every cut, so a new preset is a file edit; the
+  command's help lists the presets as of the helper's start. The panel's button still always sends `aggressive`. `tests/test_cutdeck_sound_guard.py` and `tests/test_cutdeck_rough_cut_command.py` run every entry.
+- **Skill:** `.claude/skills/rough-cut/SKILL.md` holds the steps and the improve-a-preset loop, and points at
+  `pp.py help rough_cut` for values instead of copying them.
+- A command's `run` gets the helper's dispatch only when its `Command.jobs` is true (`cutdeck/commands/core.py`).
+- `Backend.premiere_rough_cut` stays as the start-and-return call the job tests use.
+- Live: PREMIERE_FACTS route proof row `rough_cut` (plan-only, then the full default call on a copied project).
+  Not run live: a long-form cut and a first-time source transcription through this command.
