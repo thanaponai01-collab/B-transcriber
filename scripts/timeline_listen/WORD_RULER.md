@@ -944,3 +944,37 @@ on the user: re-timing the stored words around stumbles with the Thai CTC aligne
 which tests (b) and answers the brief's question of whether the CTC model hears what the engine
 drops. If (b) holds, every text finder (rounds 7, 9, 11) is scored against misplaced words and must
 be re-read.
+
+## Round 12 (CTC re-timing of the HKS words, 2026-12-02): written before any run
+
+Hypothesis (reading b of round 11): the HKS tune transcripts' word times are "tightened", never
+CTC-aligned (only the 1RaceClub Shorts' jobs are "ctc"). If the stored word edges are what keeps
+finders and judges from landing on the user's stumbles, the pipeline's own CTC step
+(`word_align.align_words`, config `word_align`, model `models/wav2vec2-th-ctc.pt` from the main
+checkout, passed by path) moves the word edges toward the user's cuts.
+
+Run: per HKS tune source, the engine's raw words and cues of its transcript job (read from the
+store copy, never written back), only the cues overlapping time within 5 s of kept time (the
+judges' input scope), audio decoded at 16 kHz; one GPU model; re-timed words matched back to the
+ruler's words by text and original start. Output: `output/word_ruler/r12/ctc/<key>.json`. The
+ruler reads them with `--ctc DIR` (the words' times are replaced; text and order unchanged).
+
+Counts (HKS tune; descriptive, then a decision):
+- **M1, word edges against the user's edges** (round 3's `edges`, re-run with CTC words): median
+  |user edge − nearest word boundary| and the share within one frame, user against shifted control.
+- **M2, the judges re-read**: rounds 9 and 11's ids (same words, new times) re-scored; precision and recall.
+- **M3, the scored rows unchanged where they must be**: B and O3 scored with CTC words (findings change
+  only through times).
+
+Decision:
+- **(b) holds** if, with CTC words, the user's edges sit within a frame of a word boundary at least
+  15 points more often than the control (round 3 with tightened words: 120 vs 132 ms median, no
+  separation), or the judges' precision at least doubles. Then the text finders (rounds 7, 9, 11) are
+  re-scored on CTC words before anything else.
+- **(b) fails** otherwise: the HKS user's particle choices are not readable from the transcript text, and
+  text-based finding on HKS is closed (reading a).
+
+Not tested here: whether the CTC model hears words the engine dropped. A forced aligner places given
+text and cannot add words. That needs free CTC decoding of the no-word stumbles, a later round.
+
+Wrong if: the CTC run changes any word's text or order; or the run is not one model at a time.
