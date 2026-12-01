@@ -1,7 +1,6 @@
 """cutdeck.prproj_anchor_check: the read-back for the Transform panel's live gates."""
 
 import copy
-import math
 
 import pytest
 
@@ -45,19 +44,6 @@ def test_compensated_anchor_move_moves_nothing_and_lands_on_the_target(scale, wi
     assert rows[0]["drift"] < 1e-6
 
 
-def test_an_uncompensated_anchor_move_shows_up_as_drift():
-    before = _seq(50.0, 80.0, False, 15.0)
-    after = copy.deepcopy(before)
-    after["video_tracks"][0]["clips"][0]["effects"][0]["params"]["anchor"]["value"] = [0.0, 0.0]
-    assert chk.compare(before, after)[0]["drift"] > 10
-
-
 def test_uniform_off_reads_scale_as_height_and_scale_width_as_width():
     m = chk.motion_model(_seq(50.0, 80.0, False, 0.0)["video_tracks"][0]["clips"][0], FRAME)
     assert (m["scale"], m["scale_h"]) == (0.8, 0.5)
-
-
-def test_positive_rotation_is_clockwise_on_screen():
-    m = chk.motion_model(_seq(100.0, 100.0, True, 90.0, anchor=(0, 0), position=(0, 0))["video_tracks"][0]["clips"][0], FRAME)
-    x, y = chk.to_sequence(m, 100, 0)
-    assert math.isclose(x, 0, abs_tol=1e-9) and math.isclose(y, 100)

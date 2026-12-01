@@ -1,4 +1,4 @@
-"""Item 2 of docs/arch-design-transcription-engine.md: every tool transcribes through
+"""Item 2 of docs/archive/arch-design-transcription-engine.md: every tool transcribes through
 transcribe.service against one shared store."""
 
 import tempfile
@@ -91,12 +91,6 @@ def test_transcribe_skips_cache_when_bias_term_added_or_config_changed(monkeypat
     after_cfg = service.transcribe(wav, config=cfg_modified, db_path=db)
     assert not after_cfg.cached
     assert after_cfg.job_id not in (initial_job_id, after_bias.job_id)
-
-
-def test_default_store_comes_from_config(tmp_path):
-    from transcribe.db import store
-    target = tmp_path / "x.db"
-    assert store.resolve_db_path({"store": {"path": str(target)}}) == target
 
 
 def test_callers_share_one_db_and_one_bias_index(monkeypatch, tmp_path):

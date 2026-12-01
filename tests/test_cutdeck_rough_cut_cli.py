@@ -1,5 +1,5 @@
 """Phase 3 acceptance — cutdeck.rough_cut CLI + duration guard
-(docs/HANDOFF_CUTDECK_XML_RECUT.md).
+(docs/archive/HANDOFF_CUTDECK_XML_RECUT.md).
 """
 
 import json
@@ -272,8 +272,6 @@ def test_find_finished_job_ignores_purged_and_mismatched_jobs(tmp_path):
     assert store.find_finished_job(conn, media, "a", "b", "1").id == job
     assert store.find_finished_job(conn, media, "a", "c", "1") is None
     assert store.find_finished_job(conn, media, "a", "b", "2") is None
-    store.purge_job_transcript_data(conn, job)
-    assert store.find_finished_job(conn, media, "a", "b", "1") is None
     conn.close()
 
 

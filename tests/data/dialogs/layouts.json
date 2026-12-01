@@ -1,0 +1,26 @@
+{
+ "about": "Premiere dialogs as measured live 2026-11-30 (27.0.0.88, 96 DPI): window size, OCR boxes of group headers and labels (dialog-relative), each field's value box, and where clicks land. Read by the helper-side fake (tests/fakes/premiere_dialogs.py). Sources: run 20261130-032508-round15-dialog and 20261130-034108-round16-dialog-fields OCR dumps.",
+ "Add Tracks": {
+  "path": "Sequence > Add Tracks...",
+  "size": [336, 505],
+  "headers": {"Add video tracks": [40, 55, 120, 64], "Add audio tracks": [40, 165, 121, 174], "Add audio submix tracks": [40, 311, 159, 320]},
+  "fields": {
+   "Add video tracks > Amount": {"type": "number", "label": [50, 86, 90, 94], "edit": [107, 83, 132, 99], "digit": [101, 88, 106, 96], "value": 1, "focus": true},
+   "Add video tracks > Placement": {"type": "popup", "label": [39, 122, 90, 132], "value_box": [107, 122, 190, 132], "items": "video placement", "value": "After Video 3"},
+   "Add audio tracks > Amount": {"type": "number", "label": [50, 196, 90, 204], "edit": [107, 193, 132, 209], "digit": [101, 198, 106, 206], "value": 1},
+   "Add audio tracks > Placement": {"type": "popup", "label": [39, 232, 90, 242], "value_box": [107, 232, 190, 242], "items": "audio placement", "value": "After Audio 4"},
+   "Add audio submix tracks > Amount": {"type": "number", "label": [50, 342, 90, 352], "edit": [107, 339, 132, 355], "digit": [101, 344, 106, 352], "value": 0}
+  },
+  "popup": {"size": [200, 104], "row": 24, "first": [26, 11, 110, 20]}
+ },
+ "Clip speed / duration": {
+  "path": "Clip > Speed/Duration...",
+  "size": [488, 437],
+  "headers": {"Playback": [40, 55, 84, 67], "Audio": [40, 165, 69, 174], "Timeline": [40, 313, 83, 322]},
+  "fields": {
+   "Speed": {"type": "number", "label": [99, 85, 131, 97], "edit": [136, 82, 190, 100], "digit": [140, 87, 160, 95], "value": 100, "focus": true},
+   "Reverse speed": {"type": "checkbox", "label": [328, 86, 398, 98], "box": [313, 91]},
+   "Ripple edit (shift trailing clips)": {"type": "checkbox", "label": [292, 345, 436, 358], "box": [277, 351]}
+  }
+ }
+}

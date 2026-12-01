@@ -123,7 +123,7 @@ def source_word_list(words: Iterable, cues: Iterable) -> list[SourceWord]:
 
 
 def apply_corrections(words: list[SourceWord], corrected: dict[int, str]) -> list[SourceWord]:
-    """A person's corrected text for a cue (``{cue idx: text}``, SubtitleDesk / web editor)
+    """A person's corrected text for a cue (``{cue idx: text}``, the stored corrections)
     replaces the engine's words of that cue. The corrected text is split into words
     (pythainlp); with as many words as the engine had, each keeps its engine times, else they
     share the cue's span by character count. A cue the engine gave no words is left alone."""
@@ -565,7 +565,7 @@ def source_words(media: str, db_path: Path, levels_dir: Path | None = None) -> t
     None) of the file's finished transcript that transcribe() last returned (`store.latest_transcript_job`), or
     None when it has never been transcribed. With ``levels_dir``, word times are tightened to
     the audio (`tighten`); the file's level envelope is cached there by sha256."""
-    from cutdeck.words import words_for_job
+    from transcribe.words import words_for_job
     from transcribe.db import store
     sha = media_sha256(media, db_path)
     store.init_db(db_path)  # a store made before job.chosen_at gets the column (idempotent)

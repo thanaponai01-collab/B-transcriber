@@ -10,7 +10,7 @@ Timeline commands act on the FOCUSED panel, as with keys (Add Edit did nothing w
 panel focused), so `cutdeck.keys.run_focused` focuses and checks the sequence first. The enabled
 flag read from the menu without opening it can be stale (Redo read disabled and then ran), so it
 is reported as a hint only. Items ending in "..." open a dialog, so menu_command refuses them;
-the two dialogs CutDeck fills (Speed/Duration, Nest) run through cutdeck/premiere_ui.py.
+the dialogs CutDeck fills (Speed/Duration, Paste Attributes) run through cutdeck/premiere_ui.py.
 Quit/close/open/export/save-as items are never run.
 """
 from __future__ import annotations
@@ -19,6 +19,7 @@ import ctypes
 import re
 
 from cutdeck import screenshot
+from cutdeck.win_input import _bring_to_front
 
 WM_COMMAND, WM_INITMENUPOPUP = 0x0111, 0x0117
 BLOCKED = re.compile(r"^file > (exit|close|open|new|export|save as|save a copy|revert|import)|^help >", re.I)
@@ -34,7 +35,7 @@ def _clean(text: str) -> tuple[str, str]:
 
 
 def items(window: int | None = None) -> list[dict]:
-    """Every runnable menu item: path, shortcut text, command id, enabled hint."""
+    """Every runnable menu item: path, shortcut text, command id, enabled hint, check mark."""
     u = _user32()
     hwnd = window or screenshot.premiere_window()
     buf = ctypes.create_unicode_buffer(512)
@@ -52,8 +53,9 @@ def items(window: int | None = None) -> list[dict]:
                 walk(sub, path + [label])
                 continue
             item_id = u.GetMenuItemID(menu, i)
+            state = u.GetMenuState(menu, i, 0x400)
             out.append({"path": " > ".join(path + [label]), "keys": keys or None, "id": item_id,
-                        "enabled_hint": not (u.GetMenuState(menu, i, 0x400) & 0x3)})
+                        "enabled_hint": not (state & 0x3), "checked": bool(state & 0x8)})  # MF_CHECKED
 
     bar = u.GetMenu(hwnd)
     if not bar:
@@ -92,8 +94,7 @@ def invoke(path: str, front: bool = False) -> dict:
     item = find(path)
     hwnd = screenshot.premiere_window()
     if front:
-        from cutdeck import keys
-        keys._bring_to_front(hwnd)
+        _bring_to_front(hwnd)
     if not _user32().PostMessageW(hwnd, WM_COMMAND, item["id"], 0):
         raise RuntimeError("PostMessage to Premiere failed")
     return {"menu": item["path"], "id": item["id"], "keys": item["keys"], "enabled_hint": item["enabled_hint"],

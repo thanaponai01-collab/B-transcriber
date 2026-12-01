@@ -98,7 +98,7 @@ def diff(a: dict, b: dict) -> list[dict]:
                         "fields": ["added" if name in seqs_b else "removed"]})
             continue
         sa, sb = seqs_a[name], seqs_b[name]
-        fields = [key for key in ("frame", "markers") if sa.get(key) != sb.get(key)]
+        fields = [key for key in ("frame", "markers", "playback_resolution", "scrubbing_resolution", "paused_resolution") if sa.get(key) != sb.get(key)]
         if fields:
             out.append({"kind": "sequence", "sequence": name, "track": None, "start": None, "end": None,
                         "fields": fields, "before": {key: sa.get(key) for key in fields},
@@ -111,8 +111,12 @@ def diff(a: dict, b: dict) -> list[dict]:
             else:
                 fields = sorted(k for k in ta.keys() | tb.keys() if k != "clips" and ta.get(k) != tb.get(k))
             if fields:
-                out.append({"kind": "track", "sequence": name, "track": track, "start": None, "end": None,
-                            "fields": fields})
+                change = {"kind": "track", "sequence": name, "track": track, "start": None, "end": None,
+                          "fields": fields}
+                if ta is not None and tb is not None:  # the values too: a moved transition keeps its field name
+                    change["before"] = {k: ta.get(k) for k in fields}
+                    change["after"] = {k: tb.get(k) for k in fields}
+                out.append(change)
             out += _clip_changes(name, track, (ta or {"clips": []})["clips"], (tb or {"clips": []})["clips"])
     for ch in out:
         ch["sequence_name"] = (seqs_b.get(ch["sequence"]) or seqs_a[ch["sequence"]])["name"]

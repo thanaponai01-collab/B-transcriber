@@ -68,7 +68,7 @@ Your eyes stay on the Program Monitor; your hand drags in the panel.
 
 | # | Slice | Check |
 |---|---|---|
-| 1 | `transform/cropBox.js`, pure geometry (**done**) | `node --test tests/cutdeck_transform_cropbox.test.cjs`: 8 pass (edge, corner, clamp, 50 % scale, 90° rotation, move, preview mapping) |
+| 1 | `transform/cropBox.js`, pure geometry | A node test: edge, corner, clamp, 50 % scale, 90° rotation, move, preview mapping |
 | 2 | **Live probe A:** `applyMotionValues` with `cropLeft…cropBottom` on Motion | Write 10/20/30/40, read back, compare with Effect Controls, one Ctrl+Z restores. Add a PREMIERE_FACTS row. |
 | 3 | **Live probe B:** `<img src>` of the exported PNG in the panel (file path or `file:` URL) | The image appears. Add a PREMIERE_FACTS row. If it fails: read bytes with `uxp.storage` and use a `data:` URL. |
 | 4 | **Live probe C:** write rate | Run writes every 50/100/200 ms during a drag. Watch Program Monitor lag and the undo history count. Pick the rate, set the Live default. |

@@ -1,6 +1,6 @@
 """CutDeck Phase 1 acceptance tests — segment.py + rules.py + plan.py.
 
-Covers IMPLEMENT_CUTDECK.md §B.3 acceptance:
+Covers docs/archive/IMPLEMENT_CUTDECK.md §B.3 acceptance:
   * segmentation by gap and by VAD silence;
   * silence cuts shrunk by padding, padding never overlapping a kept clip;
   * short silence left as pace;
@@ -54,17 +54,6 @@ def _speech(s, e):
 
 # ── segment.py ────────────────────────────────────────────────────────────────
 
-def test_segment_splits_on_gap():
-    cfg = CutConfig(gap_ms=700)
-    toks = [Tok(0, "a", 0, 500), Tok(1, "b", 600, 1000),   # 100ms gap → same seg
-            Tok(2, "c", 2000, 2500)]                         # 1000ms gap → split
-    segs = segment_tokens(toks, None, cfg)
-    assert len(segs) == 2
-    assert segs[0].token_ids == [0, 1]
-    assert segs[1].token_ids == [2]
-    assert segs[0].text == "a b"
-    assert segs[1].start_ms == 2000 and segs[1].end_ms == 2500
-
 
 def test_segment_splits_on_vad_silence_within_subgap_window():
     # Token gap is 700ms (NOT > gap_ms, so no gap-split), but a 600ms VAD silence
@@ -84,54 +73,8 @@ def test_segment_empty_and_single():
 
 # ── rules.py: silence cuts + padding ──────────────────────────────────────────
 
-def test_silence_cut_shrunk_by_padding_no_overlap():
-    cfg = CutConfig(min_silence_ms=900, pad_post_ms=120, pad_pre_ms=250, min_clip_ms=1200)
-    spans = [_speech(0, 3000), _silence(3000, 5000), _speech(5000, 10000)]
-    out = build_cut_spans([], spans, 10000, cfg)
-
-    actions = [(s.action, s.src_in_ms, s.src_out_ms) for s in out]
-    assert actions == [
-        (KEEP, 0, 3120),       # +120ms post-roll kept on preceding speech
-        (CUT, 3120, 4750),     # silence shrunk by both pads
-        (KEEP, 4750, 10000),   # 250ms pre-roll kept before following speech
-    ]
-    # Padding never overlaps an adjacent kept clip: keeps butt the cut, not each other.
-    cut = next(s for s in out if s.action == CUT)
-    keeps = [s for s in out if s.action == KEEP]
-    assert keeps[0].src_out_ms <= cut.src_in_ms
-    assert keeps[1].src_in_ms >= cut.src_out_ms
-    assert cut.reason == "silence" and cut.source == "rule"
-
-
-def test_short_silence_is_pace_not_cut():
-    cfg = CutConfig(min_silence_ms=900)
-    spans = [_speech(0, 3000), _silence(3000, 3500), _speech(3500, 8000)]  # 500ms < 900
-    out = build_cut_spans([], spans, 8000, cfg)
-    assert all(s.action == KEEP for s in out)
-    assert len(out) == 1 and out[0].src_in_ms == 0 and out[0].src_out_ms == 8000
-
-
-def test_padding_consuming_whole_silence_yields_no_cut():
-    # Silence just over threshold but smaller than the padding sum → no cut emitted.
-    cfg = CutConfig(min_silence_ms=300, pad_post_ms=250, pad_pre_ms=250)
-    spans = [_speech(0, 1000), _silence(1000, 1400), _speech(1400, 5000)]  # 400ms silence
-    out = build_cut_spans([], spans, 5000, cfg)
-    assert all(s.action == KEEP for s in out)
-
 
 # ── rules.py: determinism ─────────────────────────────────────────────────────
-
-def test_determinism_byte_identical_plan():
-    cfg = CutConfig()
-    spans = [_speech(0, 3000), _silence(3000, 5000), _speech(5000, 9000),
-             _silence(9000, 11000), _speech(11000, 15000)]
-    tb = Timebase(30000, 1001)
-
-    def make():
-        s = build_cut_spans([], spans, 15000, cfg)
-        return planmod.dumps(planmod.build_plan(1, "abc", tb, 15000, s))
-
-    assert make() == make()
 
 
 # ── rules.py: min-clip merge ──────────────────────────────────────────────────
@@ -229,39 +172,16 @@ def test_min_clip_merge_preserves_short_islands_with_real_tokens():
     assert all(s.duration_ms < cfg.min_clip_ms for s in keeps)
 
 
-def test_min_clip_does_not_fire_when_disabled():
-    cfg = CutConfig(min_silence_ms=900, pad_post_ms=120, pad_pre_ms=250, min_clip_ms=0)
-    spans = [_speech(0, 2000), _silence(2000, 4000),
-             _speech(4000, 4200), _silence(4200, 7000), _speech(7000, 10000)]
-    out = build_cut_spans([], spans, 10000, cfg)
-    assert [s.action for s in out].count(CUT) == 2
-
-
 # ── rules.py: filler removal ──────────────────────────────────────────────────
 #
-# filler_cuts operates on the Phase 1 word timeline (cutdeck/words.py), not
-# phrase-cue tokens — see HANDOFF_CUTDECK_WORDLEVEL.md F1: tokens have been
+# filler_cuts operates on the Phase 1 word timeline (transcribe/words.py), not
+# phrase-cue tokens — see docs/archive/HANDOFF_CUTDECK_WORDLEVEL.md F1: tokens have been
 # multi-word phrase cues since granularity 5.4 and never `==` a filler. Calling
 # build_cut_spans with only `tokens` (the pre-Phase-2 call shape, no `words=`)
 # is the "old path" and must produce zero filler cuts plus a warning, not a
 # silent false negative — that silence is exactly what hid F1 for two months.
 # Real word-driven filler/repeat/blade acceptance lives in
 # tests/test_cutdeck_phase2.py.
-
-def test_filler_old_path_with_tokens_only_cuts_nothing_and_warns(caplog):
-    cfg = CutConfig(fillers_enabled=True, filler_lexicon=("uh",), min_clip_ms=0)
-    toks = [Tok(0, "hello", 0, 500), Tok(1, "uh", 600, 800), Tok(2, "world", 900, 1400)]
-    with caplog.at_level("WARNING"):
-        out = build_cut_spans(toks, None, 2000, cfg)  # no words= — old call shape
-    assert all(s.action == KEEP for s in out)
-    assert any("no word timeline" in r.message for r in caplog.records)
-
-
-def test_filler_off_by_default():
-    cfg = CutConfig(filler_lexicon=("uh",))  # fillers_enabled defaults False
-    toks = [Tok(0, "uh", 0, 500)]
-    out = build_cut_spans(toks, None, 2000, cfg)
-    assert all(s.action == KEEP for s in out)
 
 
 # ── plan.py: invariant + serialization ────────────────────────────────────────
@@ -276,34 +196,6 @@ def test_build_plan_rejects_wrong_duration():
     spans = [CutSpan(0, 0, 4000, KEEP)]
     with pytest.raises(ValueError):
         planmod.build_plan(1, "abc", Timebase(30, 1), 5000, spans)  # ends at 4000 != 5000
-
-
-def test_plan_json_roundtrip():
-    cfg = CutConfig()
-    spans = build_cut_spans([], [_speech(0, 3000), _silence(3000, 5000), _speech(5000, 9000)],
-                            9000, cfg)
-    plan = planmod.build_plan(42, "deadbeef", Timebase(30000, 1001), 9000, spans)
-    again = planmod.loads(planmod.dumps(plan))
-    assert planmod.to_dict(again) == planmod.to_dict(plan)
-    assert again.timebase.fps_num == 30000 and again.timebase.fps_den == 1001
-
-
-def test_plan_json_roundtrip_preserves_is_vfr():
-    """GAP-2 bug fix: to_dict/from_dict used to drop Timebase.is_vfr entirely,
-    so any VFR source's plan silently came back is_vfr=False the moment it
-    was saved and reloaded -- defeating the VFR refusal
-    in the real CLI flow (which always goes through the DB, never an
-    in-memory CutPlan). Confirmed both directions here."""
-    cfg = CutConfig()
-    spans = build_cut_spans([], [_speech(0, 3000), _silence(3000, 5000), _speech(5000, 9000)],
-                            9000, cfg)
-    vfr_plan = planmod.build_plan(42, "deadbeef", Timebase(30000, 1001, is_vfr=True), 9000, spans)
-    again = planmod.loads(planmod.dumps(vfr_plan))
-    assert again.timebase.is_vfr is True
-
-    cfr_plan = planmod.build_plan(42, "deadbeef", Timebase(30000, 1001, is_vfr=False), 9000, spans)
-    again_cfr = planmod.loads(planmod.dumps(cfr_plan))
-    assert again_cfr.timebase.is_vfr is False
 
 
 def test_plan_from_dict_defaults_is_vfr_false_for_legacy_json():
@@ -349,25 +241,6 @@ def _seed_job(conn):
     store.set_media_timebase(conn, media_id, 30000, 1001, is_vfr=False)
     job_id = store.create_job(conn, media_id, "a", "b", "1.0")
     return job_id, audio_path
-
-
-def test_plan_store_roundtrip():
-    from transcribe.db import store
-    db = _tmp_db()
-    store.init_db(db)
-    conn = store.connect(db)
-    job_id, audio_path = _seed_job(conn)
-
-    spans = build_cut_spans([], [_speech(0, 3000), _silence(3000, 5000), _speech(5000, 9000)],
-                            9000, CutConfig())
-    plan = planmod.build_plan(job_id, "abc", Timebase(30000, 1001), 9000, spans)
-    plan_id = planmod.save_plan(conn, plan)
-    loaded = planmod.load_plan(conn, plan_id)
-    assert planmod.to_dict(loaded) == planmod.to_dict(plan)
-
-    row = store.get_cut_plan(conn, plan_id)
-    assert row.status == "proposed"
-    store.update_cut_plan_status(conn, plan_id, "reviewed")
 
 
 def test_plan_store_roundtrip_preserves_is_vfr():

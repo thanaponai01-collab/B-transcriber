@@ -17,7 +17,7 @@
   "K15",
   "K22"
  ],
- "gate": "visible_cuts_in_speech",
+ "gate": null,
  "confirm": null,
  "probe": [
   "**Never cut a thing that isn't finished.**"

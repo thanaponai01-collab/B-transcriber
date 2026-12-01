@@ -8,8 +8,8 @@ const uxpDir = path.join(root, "uxp", "cutdeck");
 
 /* Structure rules keep the panel's layers and single-owner invariants from drifting.
    Each entry in KNOWN_EXCEPTIONS represents existing drift documented in
-   docs/arch-design-cutdeck-panel.md and is tagged with the move number that eliminates it.
-   Adding an entry here is a deliberate architectural decision (see docs/arch-design-cutdeck-panel.md),
+   docs/archive/arch-design-cutdeck-panel.md and is tagged with the move number that eliminates it.
+   Adding an entry here is a deliberate architectural decision (see docs/archive/arch-design-cutdeck-panel.md),
    never a way to quiet this test: this table must only shrink as refactoring moves land. */
 const KNOWN_EXCEPTIONS = {
   // (a) executeTransaction( allowed only in host/project.js
@@ -156,7 +156,7 @@ function extractRequires(source) {
 // L1 UI: core/panel.js, core/alignPanel.js, core/progressText.js
 // L2 Features: features/*
 // L3 Domain: workflow.js, helperStart.js, core/rpc.js, presetStore.js, timelineRange.js,
-//            capabilityProbe.js, roughCutProbe.js, syncProbe.js, layoutProbe.js,
+//            capabilityProbe.js, roughCutProbe.js, layoutProbe.js,
 //            timeline/adjustmentLayer.js, timeline/alPlacement.js, timeline/alLibrary.js,
 //            timeline/alProject.js, timeline/alSeedData.js, timeline/effects.js,
 //            timeline/nativeSync.js, timeline/cutPlanApply.js, transform/*

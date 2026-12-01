@@ -5,6 +5,7 @@ from pathlib import Path
 
 import torch
 
+from transcribe.audio import prep
 from transcribe.db import store
 from transcribe.contracts import PipelineToken
 from transcribe.pipeline import align_force, coverage, engine_run, ingest, refine
@@ -15,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 # Finished transcripts are cached by media sha256 + this version: bump it when a
 # code change alters decode output, or cached media keep the old transcript.
-PIPELINE_VERSION = "1.0.2"
+PIPELINE_VERSION = "1.0.3"
 
 _PHASE_RECONCILED = planning.PHASE_RECONCILED
 _PHASE_WRITTEN = planning.PHASE_WRITTEN
@@ -23,6 +24,7 @@ _PHASE_WRITTEN = planning.PHASE_WRITTEN
 
 def _ingest_for_plan(audio_path: str, config: dict, job_plan) -> ingest.IngestResult:
     audio_arr, sr = ingest.load_audio(audio_path)
+    audio_arr = prep.prepare(audio_arr, sr, config)
     return ingest.ingest(
         audio_path,
         denoise=config.get("denoise", True) and job_plan.chunk_engine_active,
@@ -105,7 +107,7 @@ def run_file_job(
     These are also written to the DB.
 
     `glossary`: extra terms for this job only (show title, names, brands). They join the
-    flywheel's bias terms for the decode and are not written to the bias index.
+    `bias_term` table's terms for the decode and are not written to the bias index.
 
     `ingest_result`: an `ingest()` result the caller already computed for this
     exact file with the same VAD settings and `denoise=False`. Reused only when
@@ -226,7 +228,6 @@ def run_file_job(
             pipeline_tokens = refine.refine(
                 hypotheses,
                 config=config,
-                bias_terms=bias_terms,
                 silence_spans=silence_spans,
                 audio=engine_audio,
                 sample_rate=ingest_result.sample_rate,

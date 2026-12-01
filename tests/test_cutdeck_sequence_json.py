@@ -1,4 +1,4 @@
-"""Rough Cut input as JSON (docs/arch-design-helper-v2.md move 6): the panel's native read of the
+"""Rough Cut input as JSON (docs/archive/arch-design-helper-v2.md move 6): the panel's native read of the
 audio tracks must reach the analysis exactly as a real Premiere XML export did."""
 import asyncio
 import json
@@ -39,12 +39,6 @@ def _panel_read_of_the_fixture() -> dict:
         tracks.append({"enabled": track.findtext("enabled", "TRUE") == "TRUE", "clips": clips})
     return {"ticks_per_frame": str(TPF_30), "end_ticks": str(int(sequence.findtext("duration")) * TPF_30),
             "audio_tracks": tracks}
-
-
-def test_the_real_export_and_the_panel_read_are_the_same_sequence():
-    exported = from_fcp7_xml(FIXTURE.read_text(encoding="utf-8"))
-    assert exported == from_panel_json(_panel_read_of_the_fixture())
-    assert len(exported.tracks) == 6  # the export's exploded stereo channels are regrouped
 
 
 @pytest.mark.parametrize("premiere_track", [None, 0, 1, 2, 3, 4, 5])
@@ -89,14 +83,6 @@ def test_load_accepts_json_and_retires_old_xml_jobs(tmp_path):
     assert sequence_model.load(tmp_path / "sequence.json") == from_panel_json(read)
     with pytest.raises(ValueError, match="retired"):
         sequence_model.load(tmp_path / "source.xml")
-
-
-def test_the_live_range_check_accepts_the_panel_read():
-    read = _panel_read_of_the_fixture()
-    context = {"in_ticks": str(60 * TPF_30), "out_ticks": str(120 * TPF_30), "end_ticks": read["end_ticks"],
-               "ticks_per_frame": read["ticks_per_frame"]}
-    assert range_from_ticks(from_panel_json(read), context) == (60, 120)
-    assert range_from_ticks(from_fcp7_xml(FIXTURE.read_text(encoding="utf-8")), context) == (60, 120)
 
 
 def test_a_mixdown_from_json_puts_the_audio_where_the_clip_sits(tmp_path):

@@ -2,8 +2,7 @@
 
 Batch transcription pipeline for Thai-first, English-seamless code-switching
 content. Dual ASR engines → hypothesis alignment → select-only reconciler →
-normalization → forced alignment → correction web editor → self-improving
-flywheel.
+normalization → forced alignment.
 
 ## Quick start
 
@@ -20,11 +19,7 @@ python -c "from transcribe.db.store import init_db; init_db()"
 # 4. Run on an audio file
 python -m transcribe.pipeline.run path/to/audio.wav --config transcribe/config.yaml
 
-# 5. Start the web editor
-uvicorn transcribe.editor.server:app --host 127.0.0.1 --port 8000
-# Open http://127.0.0.1:8000/static/index.html
-
-# 6. Run the eval harness
+# 5. Run the eval harness
 python -m transcribe.eval.harness --config transcribe/config.yaml
 ```
 
@@ -52,8 +47,7 @@ transcribe/
     base.py            Abstract Engine
     mock.py            MockEngine for testing
     registry.py        Name → adapter (config-driven)
-    whisper_thai.py    Engine A — Thai-specialist Whisper
-    funasr.py          Engine B — FunASR SenseVoiceSmall
+    faster_whisper.py  Engine A — Thai Whisper on CTranslate2 (active)
   pipeline/
     ingest.py          Denoise + VAD → speech chunks
     align_hyp.py       Hypothesis-to-hypothesis alignment
@@ -66,12 +60,6 @@ transcribe/
     metrics.py         WER + code-switch boundary error rate
     goldenset/         Frozen audio + ground-truth transcripts
     README.md          Golden set format + boundary labeling rules
-  editor/
-    server.py          FastAPI backend
-    static/            index.html frontend
-  flywheel/
-    diff.py            Raw ASR vs corrected → correction pairs
-    biasindex.py       Corrections → bias terms + regression gate
 ```
 
 ## Engine bootstrapping
@@ -80,8 +68,8 @@ Engines are selected by running the eval harness over candidate models.
 Results recorded in `eval_run` table. Active choices live in `config.yaml`.
 
 Current engines (verified against 8GB VRAM sequential-load budget):
-- **Engine A** (`whisper_thai`): `biodatlab/whisper-th-medium-combined`
-- **Engine B** (`funasr`): `FunAudioLLM/SenseVoiceSmall`
+- **Engine A** (`faster_whisper`): `biodatlab/whisper-th-medium-combined` as CTranslate2
+- **Engine B** (`passthrough`): no second engine
 
 To swap an engine: add an adapter in `engines/`, register it, update `config.yaml`,
 re-run the harness — it is rejected automatically if WER regresses.

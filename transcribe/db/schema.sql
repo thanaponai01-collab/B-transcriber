@@ -177,7 +177,7 @@ CREATE TABLE IF NOT EXISTS eval_run (
     baseline_eval_id     INTEGER REFERENCES eval_run(id),
     paired_delta_ci_json TEXT,
     gate_status          TEXT CHECK (gate_status IN ('pass', 'regression', 'unresolved')),
-    -- Cue-legality lint (HANDOFF_THAI_BREAK_ATOMS.md §5): count of hypothesis
+    -- Cue-legality lint (docs/archive/HANDOFF_THAI_BREAK_ATOMS.md §5): count of hypothesis
     -- cues whose break the BreakLexicon says is illegal (particle-initial,
     -- digit-final, a split classifier+demonstrative pair, a split exception-
     -- lexicon term). Descriptive only for now (no gate, no METRICS_VERSION
@@ -185,13 +185,22 @@ CREATE TABLE IF NOT EXISTS eval_run (
     -- lexicon, per the handoff's own instruction. NULL on rows predating
     -- this column.
     cue_legality_violations INTEGER,
-    -- Coverage signals (metrics v4, docs/arch-design-transcription-engine.md #1).
+    -- Coverage signals (metrics v4, docs/archive/arch-design-transcription-engine.md #1).
     -- Gated: speech_coverage_miss = reference cue time no hypothesis cue overlaps
     -- / total reference cue time. Descriptive: orphan_cues.
     speech_coverage_miss    REAL    NOT NULL DEFAULT 0.0,
     orphan_cues             INTEGER,
     speech_coverage_miss_ci_lo REAL,
     speech_coverage_miss_ci_hi REAL,
+    -- Metrics v5. Descriptive: cer_thai split into substitution, deletion and insertion rates
+    -- (they sum to cer_thai). Robustness runs (kind = 'robustness') also gate cer_thai_spread,
+    -- the largest minus smallest corpus cer_thai across recording conditions.
+    cer_thai_sub            REAL,
+    cer_thai_del            REAL,
+    cer_thai_ins            REAL,
+    cer_thai_spread         REAL,
+    cer_thai_spread_ci_lo   REAL,
+    cer_thai_spread_ci_hi   REAL,
     ran_at              TEXT    NOT NULL DEFAULT (datetime('now')),
     passed              INTEGER NOT NULL CHECK (passed IN (0, 1))
 );
@@ -202,4 +211,28 @@ CREATE TABLE IF NOT EXISTS eval_clip (
     clip_key    TEXT NOT NULL,
     metrics_json TEXT NOT NULL,
     PRIMARY KEY (eval_run_id, clip_key)
+);
+
+-- The primary outcome (cutdeck/edit_distance.py, docs/MEASUREMENT.md): one agent build against the
+-- user's final save, both read from content-addressed snapshots (tools/harvest.py). A new save of
+-- either side, or a change to the scoring code (scorer_sha256), is a new row; old rows stay.
+CREATE TABLE IF NOT EXISTS outcome (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    project        TEXT    NOT NULL,  -- hks, cfd, ...
+    day            TEXT    NOT NULL,  -- YYYYMMDD of the day folder
+    build_sequence TEXT    NOT NULL,
+    build_sha256   TEXT    NOT NULL,  -- the .prproj save the build was read from
+    final_sequence TEXT    NOT NULL,
+    final_sha256   TEXT    NOT NULL,
+    scorer_sha256  TEXT    NOT NULL,  -- the scoring code (tools/harvest.py SCORER)
+    per_min        REAL    NOT NULL,  -- edits per final body minute
+    edits          INTEGER NOT NULL,
+    body_min       REAL    NOT NULL,
+    dialogue_edges INTEGER NOT NULL,
+    cover_edges    INTEGER NOT NULL,
+    moves          INTEGER NOT NULL,
+    build_pieces   INTEGER NOT NULL,
+    final_pieces   INTEGER NOT NULL,
+    created_at     TEXT    NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (build_sha256, build_sequence, final_sha256, final_sequence, scorer_sha256)
 );

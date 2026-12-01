@@ -1,0 +1,103 @@
+{
+ "command": "cmd.sequence.decreaseclipvolume",
+ "family": "keys-batch1",
+ "drive": {
+  "command": "key_command",
+  "args": {
+   "command": "cmd.sequence.decreaseclipvolume",
+   "sequence": "fixture simple"
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "A1@0"
+    ]
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": [
+     {
+      "name": null,
+      "match_name": null,
+      "bypass": false,
+      "params": {
+       "Level": {
+        "value": 0.158489316702
+       }
+      }
+     }
+    ]
+   },
+   "fields": [
+    "effects"
+   ],
+   "sequence": "fixture simple",
+   "track": "A1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.tracks[3].clips[0].effects[0].params[1].value: 0.17782793939113617 -> 0.15848931670188904"
+ ],
+ "frames": {},
+ "seconds": 1.035,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:42:26",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\keys-decrease-clip-volume\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\keys-decrease-clip-volume\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\keys-decrease-clip-volume\\undo.prproj",
+  "sha256": {
+   "before": "9073d1be39e92283430a60afd5834769744031ab39151305e73706e7fe7c181c",
+   "after": "d08fae9a83945cc672334a2d624091868e5f9e1fe7d1e7a622eb1b80a840a953",
+   "undo": "fed96e6f9e769452fb8615647efd65569b69b27f46c746c33d59a48af1dffc30"
+  },
+  "bytes": {
+   "before": 19434,
+   "after": 19670,
+   "undo": 19430
+  }
+ }
+}

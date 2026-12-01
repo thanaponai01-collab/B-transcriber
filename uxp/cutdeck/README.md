@@ -8,14 +8,14 @@ frame cuts; the panel applies them to a **copy**, checks the result clip by clip
 files it under **CutDeck > Rough Cuts**, then opens it. Your original stays untouched.
 Split pieces' audio is unlinked from video. Large cuts may need more than five Undo steps.
 
-XML-file input and XML rewriting are retired. Use the panel or the MCP
-`premiere_rough_cut` tool. Before applying a newly analysed cut list, the panel checks
+XML-file input and XML rewriting are retired. Use the panel or
+`Backend().premiere_rough_cut`. Before applying a newly analysed cut list, the panel checks
 that the source audio snapshot and sequence duration still match; a changed source
 requires a new analysis. See [the current architecture](../../docs/rough-cut.md).
 
 While the panel is open it is also the helper's **Premiere driver**: MCP agents
-(`premiere_*` tools) and scripts (`python -m cutdeck.premiere_cli status | read_sequence |
-apply_cuts <job_id> | add_markers <file.json>`) reach Premiere through it, with a fixed
+(`premiere_*` tools) and scripts (`python pp.py read_sequence |
+apply_cuts job_id=<id> | add_markers markers="$(cat file.json)"`) reach Premiere through it, with a fixed
 command list. A command is refused while the panel is busy with your own action.
 
 ## First-time setup
@@ -170,12 +170,12 @@ where cuts land. A native razor is not used without an installed-host probe.
 
 ## Layout
 
-The panel follows the layered architecture and conventions defined in [docs/arch-design-cutdeck-panel.md](../../docs/arch-design-cutdeck-panel.md):
+The panel follows the layered architecture and conventions defined in [docs/archive/arch-design-cutdeck-panel.md](../../docs/archive/arch-design-cutdeck-panel.md):
 
 - **UI Seams (`core/`):** `core/panel.js` and `core/alignPanel.js` own all DOM access under a pure `render(state)` / `bind(intents)` contract. Styling is tokenized in `core/theme.css`.
 - **Composition & Controllers (`main.js`):** Composition root wiring UI intents to feature actions and host operations.
 - **Timeline & Host (`timeline/`, `transform/`):** Resolution detection, adjustment layer creation/placement, keyframe capture/apply, and native transform geometry.
-- **Conventions:** Layer rule (Composition → UI → features → domain → host → `premierepro`), single owner per host concern, direct in-place editing under `uxp/cutdeck/core/` (no source mirror). See the module table and conventions in `docs/arch-design-cutdeck-panel.md`.
+- **Conventions:** Layer rule (Composition → UI → features → domain → host → `premierepro`), single owner per host concern, direct in-place editing under `uxp/cutdeck/core/` (no source mirror). See the module table and conventions in `docs/archive/arch-design-cutdeck-panel.md`.
 
 ## Development
 

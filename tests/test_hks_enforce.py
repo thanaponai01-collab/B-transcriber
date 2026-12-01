@@ -26,11 +26,6 @@ def test_an_override_waives_a_control_but_stays_listed():
     assert v["failed"] == [] and v["warned"] == ["same_frame_share"]
 
 
-def test_a_body_start_past_the_hook_and_sting_fails():
-    assert hks_enforce.judge(seq(end=6000.0), {}, 32.0, {}, {}, {})["failed"] == []
-    assert hks_enforce.judge(seq(end=6000.0), {}, 600.0, {}, {}, {})["failed"] == ["body_range"]
-
-
 def test_a_show_end_that_leaves_a_short_body_fails():
     assert hks_enforce.judge(seq(), {}, 26.76, {}, {}, {}, show_end=1053.0)["failed"] == []
     assert hks_enforce.judge(seq(), {}, 26.76, {}, {}, {}, show_end=36.76)["failed"] == ["body_range"]

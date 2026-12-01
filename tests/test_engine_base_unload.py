@@ -4,8 +4,7 @@ Tests the *contract* of the base ritual (drop handles -> gc.collect() ->
 empty_cache()), not the allocator: actual VRAM reclamation needs a real GPU
 and isn't assertable on a CPU test runner (see the ticket's Testing
 Decisions). A purpose-built Engine subclass reaches `_release()` without a
-model, the same fake-backend-into-a-private-handle pattern
-test_qwen3_asr.py/test_phase4_typhoon.py use for their adapters.
+model, through a fake backend in a private handle.
 """
 
 import sys

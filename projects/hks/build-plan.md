@@ -13,7 +13,7 @@ sequence**. ⚑ = needs a panel reload or the user's go-ahead.
 ## Already done
 - Export: `python -m cutdeck.honekasae_export "<day folder>"` queues YT / FB / REEL 3M /
   REEL 1M in Media Encoder with the next D number and starts the queue (PR #105, live-proven).
-- Pieces to reuse: transcription with word times (`faster_whisper`, `cutdeck/words.py`),
+- Pieces to reuse: transcription with word times (`faster_whisper`, `transcribe/words.py`),
   silence/filler rules (`cutdeck/rules.py`), select-only LLM keep/cut (`cutdeck/takes.py`),
   studio-vs-clip frame classifier (`cutdeck/topic_layout.py`), host-vs-guest voice
   (`cutdeck/topic_speakers.py`), cuts on a sequence copy (`apply_cuts`), markers
@@ -33,7 +33,7 @@ sequence**. ⚑ = needs a panel reload or the user's go-ahead.
    - head trim: `createSetInPointAction`
    - copying a sequence: `createCloneAction`
    - adding effects: `VideoFilterFactory` + `createAppendComponentAction`
-   - Motion writes (scale, position): the `set_transform_field` command
+   - Motion writes (scale, position): the `set_param` command (Motion component)
    - removing items of one media type, leaving a gap: `createRemoveItemsAction(sel, false, type)`
    - an adjustment layer: imported from a seed project (`Project.importFiles`); there is no
      create call
@@ -375,6 +375,10 @@ The FCP7 XML route is the fallback only after its own Premiere-import check, whi
   judge the user's own past cuts of other days. `python -m cutdeck.hks_assemble <day> --check`
   turns a draft into the `build_sequence` request (body, covers, bed; 20261120: 275 items, 124
   covers, no problems); the hook, blur, cover effects and ending are not in it yet.
+  Since 2026-11-30 the request is `compile_sequence` (offline compile onto `--seed`, default
+  `1 YOUTUBE D1`, then one `importSequences`, one Undo) instead of ~550 panel transactions; the
+  bed keeps its levels. `--out` writes the arguments for `python pp.py compile_sequence`. Not yet
+  run on a real day.
 - [ ] **4.5** Story opening: the guest's first story sentence, or the host's summary if the guest
   is slow → verify on gold story starts.
 

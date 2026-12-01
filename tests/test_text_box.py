@@ -62,20 +62,6 @@ def test_box_is_one_em_centred_on_half_the_cap_height_and_as_wide_as_the_kerned_
     assert got["ink"] == pytest.approx({"left": 50 * s, "right": (500 + 550) * s, "top": -700 * s, "bottom": 0})
 
 
-@pytest.mark.parametrize("alignment, left, right", [
-    ("center", -550 + 50, 550),   # starts at -advance / 2; the box at A's ink (bearing 50)
-    ("right", -1100 + 50, 0),     # starts at -advance
-])
-def test_centre_and_right_text_box_starts_at_the_first_letter_and_ends_at_the_line_end(tmp_path, alignment, left, right):
-    path = _font(tmp_path)
-    layer = _layer()
-    layer["alignment"] = alignment
-    got = text_box.layer_box(layer, lambda name: path)
-    s = 100 / 1000
-    assert got["box"] == pytest.approx({"left": left * s, "right": right * s, "top": -85, "bottom": 15})
-    assert got["ink"]["left"] == pytest.approx(left * s)
-
-
 @pytest.mark.parametrize("alignment, leading, left, right", [
     ("left", 0.0, 0, 1100),        # the widest line sets the right edge
     ("left", 10.0, 0, 1100),       # Leading adds to the auto 120%

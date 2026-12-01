@@ -68,8 +68,9 @@ def test_a_refused_command_logs_its_error(tmp_path):
 
 
 def test_a_helper_command_logs_the_panel_calls_it_makes(tmp_path, monkeypatch):
-    from cutdeck import menu
+    from cutdeck import keys, menu
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: {"menu": path})
+    monkeypatch.setattr(keys, "focus_settled", lambda: 0.0)  # no real Premiere focus to wait for
 
     async def body(port):
         ws, _, task = await _driver(port, lambda c: {"ok": True, "result": {"name": "Edit"}},
@@ -79,13 +80,16 @@ def test_a_helper_command_logs_the_panel_calls_it_makes(tmp_path, monkeypatch):
         await ws.close()
 
     asyncio.run(_with_helper(Jobs(tmp_path), body))
-    starts = [r["command"] for r in _log(tmp_path) if r["event"] == "start"]
-    assert starts == ["menu_command", "read_sequence", "read_sequence"]
+    starts = [r for r in _log(tmp_path) if r["event"] == "start"]
+    assert [r["command"] for r in starts] == ["menu_command", "read_sequence", "read_sequence"]
+    # each panel call names the helper command it ran under; the outer call has none
+    assert [r["parent"] for r in starts] == [None, starts[0]["call"], starts[0]["call"]]
 
 
 def test_every_logged_call_names_its_caller_including_nested_panel_calls(tmp_path, monkeypatch):
-    from cutdeck import menu
+    from cutdeck import keys, menu
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: {"menu": path})
+    monkeypatch.setattr(keys, "focus_settled", lambda: 0.0)  # no real Premiere focus to wait for
     monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "session-a")
 
     async def body(port):
@@ -145,3 +149,57 @@ def test_only_jobs_premiere_reaches_the_panel():
                and isinstance(node.ctx, ast.Load)]
     assert callers == ["premiere"], (
         f"_call_driver is used in {callers}: route the call through Jobs.premiere so it is logged")
+
+
+def test_the_panels_hks_status_poll_is_logged_only_when_its_answer_changes(tmp_path, monkeypatch):
+    # The panel polls hks_status every 30 s with no caller; logging each one was 40% of the log.
+    from dataclasses import replace
+    answers = iter([{"rows": 1}, {"rows": 1}, {"rows": 2}, ValueError("panel gone"), {"rows": 2}, {"rows": 2}])
+
+    async def status(args, premiere):
+        await premiere("read_sequence")  # a panel call made on the way is held with the poll
+        answer = next(answers)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+    monkeypatch.setitem(helper.COMMANDS, "hks_status", replace(helper.COMMANDS["hks_status"], run=status))
+    jobs = Jobs(tmp_path)
+
+    async def body(port):
+        ws, _, task = await _driver(port, lambda c: {"ok": True, "result": {"name": "Edit"}})
+        for _ in range(6):  # the panel's own poll: no caller
+            try:
+                await jobs.premiere("hks_status", {})
+            except ValueError:
+                pass
+        task.cancel()
+        await ws.close()
+
+    asyncio.run(_with_helper(jobs, body))
+    calls = list(_calls(_log(tmp_path)).values())
+    polls = [(s, e) for s, e in calls if s["command"] == "hks_status"]
+    # logged: the first answer, the change, the failure, and the next answer after a failure
+    assert [e.get("result", e.get("error")) for _, e in polls] == [
+        {"rows": 1}, {"rows": 2}, "ValueError: panel gone", {"rows": 2}]
+    # each logged poll keeps its panel call, under it; no unlogged poll leaves one behind
+    children = [s for s, _ in calls if s["command"] == "read_sequence"]
+    assert sorted(c["parent"] for c in children) == sorted(s["call"] for s, _ in polls)
+
+
+def test_an_agents_hks_status_and_a_baseline_mark_are_always_logged(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    async def status(args, premiere):
+        return {"rows": 1}
+    monkeypatch.setitem(helper.COMMANDS, "hks_status", replace(helper.COMMANDS["hks_status"], run=status))
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "session-a")
+    jobs = Jobs(tmp_path)
+
+    async def body(port):
+        for _ in range(2):
+            await Backend(port).premiere("hks_status")  # an agent: has a caller
+        for _ in range(2):
+            await jobs.premiere("hks_status", {"mark_baseline": True})  # no caller, but it writes
+
+    asyncio.run(_with_helper(jobs, body))
+    assert len([s for s, _ in _calls(_log(tmp_path)).values() if s["command"] == "hks_status"]) == 4

@@ -1,13 +1,14 @@
 ---
 name: verify-cutdeck
-description: Drive the real CutDeck stack in live Adobe Premiere Pro (helper on ws://127.0.0.1:7891, UXP panel, the menu/keys/screenshot routes) to prove a Premiere command or panel feature works, with recorded evidence. Use after changing anything under cutdeck/ or uxp/cutdeck/, or when asked to show that a Premiere command, MCP tool or panel feature works for real, not just in tests.
+description: Drive the real CutDeck stack in live Adobe Premiere Pro (helper on ws://127.0.0.1:7891, UXP panel, the menu/keys/screenshot routes) to prove a Premiere command or panel feature works, with recorded evidence. Use after changing anything under cutdeck/ or uxp/cutdeck/, or when asked to show that a Premiere command or panel feature works for real, not just in tests.
 ---
 
 # Verify CutDeck in live Premiere
 
-CutDeck lets agents and scripts control Premiere. Every Premiere command is one entry in
-`cutdeck/driver_commands.py`. It runs through the helper (`python -m cutdeck.helper`, port 7891);
-panel commands go on to the CutDeck UXP panel inside Premiere, and the menu, key, screenshot and
+CutDeck lets agents and scripts control Premiere. Every Premiere command is one entry in the
+table `cutdeck/driver_commands.py`; a command family's code lives in `cutdeck/commands/`
+(`pieces.py`: paste_from, paste_pieces, arrange; `hks.py`: hks_handover, hks_status). It runs through the helper
+(`python -m cutdeck.helper`, port 7891); panel commands go on to the CutDeck UXP panel inside Premiere, and the menu, key, screenshot and
 AI Assistant commands run in the helper itself. Tests use a fake Premiere
 (`tests/fakes/premiere.cjs`); this skill drives the real one.
 
@@ -20,13 +21,20 @@ python .claude/skills/verify-cutdeck/scripts/cdv.py <step>
 Set `PYTHONIOENCODING=utf-8` first (Thai sequence names break the Windows console otherwise).
 Run from the repo root. Every step exits 0 on PASS and prints `FAIL <why>` otherwise.
 
-Not covered here: the transcript web editor (`uvicorn transcribe.editor.server:app`, port 8000)
-and SubtitleDesk (`python -m subtitle_desk.server --port 8010`), see `.claude/launch.json`;
-and the GPU transcription pipeline. `VERIFY.md` maps features to their automated tests; this
+Not covered here: the GPU transcription pipeline. `VERIFY.md` maps features to their automated tests; this
 skill is the live check on top.
 
 ## Hard rules
 
+- **A run belongs to the session that started it.** `start` records the session; `doctor` and a
+  refused `start` name the owner. Never `cleanup` or `start --force` a run another session started:
+  wait, or ask the user. Run state is per checkout (`output/verify-cutdeck/current.json`), so two
+  sessions in one worktree share it: use your own worktree. A subagent shares its parent's session
+  id, so `doctor` calls the parent's open run "this session": a subagent never `cleanup`s a run it
+  did not `start` itself. It reports the open run and stops, unless its kickoff says the parent is done
+  with that run; then `cleanup --keep-helper` once and `start` its own.
+- **The user's go to open the fixture covers the session that asked and the subagents it starts**
+  for that task. A session that never asked has no go.
 - **One Premiere, one panel, one helper.** The panel connects only to port 7891, so two
   verifications cannot run side by side. Never run two at once. Helper-only commands
   (`screenshot`, `list_menu`, `list_key_commands`) can be tried on a second helper
@@ -44,13 +52,18 @@ Premiere must already be running with a project open. An agent cannot do that st
 
 ```
 cdv.py launch                     # start a helper if none answers; wait for the panel
-cdv.py launch --restart-helper    # after changing cutdeck/*.py: helper restarts in place on this code
+cdv.py launch --restart-helper    # after changing cutdeck/**/*.py: helper restarts in place on this code
 cdv.py launch --reload-panel      # after changing uxp/cutdeck/*: save project, reload panel, wait
 ```
 
-Ready means `launch` printed `PASS panel connected, 33 panel commands` (the count is what the
-panel registered; it equals `len(PANEL_COMMANDS)` once the panel runs this checkout, which
-doctor checks) and `doctor` exits 0. The panel reconnects on its own within 5 to 30 s
+Ready means `launch` printed `PASS panel connected, N panel commands` (N is what the panel
+registered; doctor's "panel offers every command the helper knows" line is the check that matters;
+N can exceed that count by panel-internal handlers) and `doctor` exits 0, or exits 1 only on the
+"helper is older than the cutdeck code" line when that helper serves another session (see Replay).
+When the helper serves only you (no other caller in its command log), run `launch --restart-helper`
+and check again.
+A WARN "UXP Developer Tool does not point at this checkout" means a panel reload would not load this
+checkout's panel code; it blocks nothing unless you changed `uxp/cutdeck/`. The panel reconnects on its own within 5 to 30 s
 after a helper restart. If it never connects, the panel is closed: ask the user to open
 Window > UXP Plugins > CutDeck (or load it in UXP Developer Tool).
 
@@ -62,9 +75,11 @@ cdv.py doctor
 
 Read-only. Checks, in order: Premiere running, helper answering, panel connected as the driver,
 panel offering every panel command (else it runs older code: `launch --reload-panel`), a
-sequence readable, the current selection (a non-empty selection means transform commands WILL
-edit those clips), the helper started after the newest `cutdeck/*.py` change (else
-`launch --restart-helper`), and that UXP Developer Tool loads this checkout's `uxp/cutdeck`.
+sequence readable, the current selection (a non-empty selection is what `inspect_selection`
+reads), the helper started after the newest `cutdeck/**/*.py` change (else
+`launch --restart-helper`), that UXP Developer Tool loads this checkout's `uxp/cutdeck`, and
+that Premiere's build and command-table hash on disk equal the coverage ledger's. On a mismatch
+it lists the LIVE commands to re-probe before anyone trusts a replay.
 Run it first, and again whenever anything looks off.
 
 ## Drive
@@ -78,9 +93,8 @@ cdv.py shot <label> [--frame]     # Premiere window PNG; --frame adds the scratc
 cdv.py cleanup [--keep-helper]    # give Premiere back (see Cleanup)
 ```
 
-`call` takes any command name from `cutdeck/driver_commands.py` (the MCP tool name without
-`premiere_`) with its arguments as JSON. It sends the helper the same `premiere` request MCP tools,
-`premiere_cli` and `Backend().premiere` send, through the standard-library client in
+`call` takes any command name from `cutdeck/driver_commands.py` with its arguments as JSON.
+It sends the helper the same `premiere` request `pp.py` and `Backend().premiere` send, through the standard-library client in
 `cutdeck/helper_protocol.py` (tests hold its replies and errors equal to `Backend`'s). Handles to use:
 
 - Sequences by name: `"sequence": "CutDeck verify (scratch)"`.
@@ -94,13 +108,67 @@ cdv.py cleanup [--keep-helper]    # give Premiere back (see Cleanup)
 
 Per-feature recipes: [features/README.md](features/README.md).
 
+## Replay
+
+The coverage ledger (`docs/research/premiere-coverage-ledger.json`, built by
+`tools/premiere/catalogue.py` then `tools/premiere/ledger.py`) has one row per Premiere internal
+command. A command is LIVE-MODELLED when a golden diff for it sits in
+`docs/research/premiere-goldens/`. Two tiers, one step:
+
+```
+cdv.py replay                     # offline, every pair, and every menu-route, dialog and Effect Controls case on the helper-side fakes (tests/fakes/premiere_input.py, premiere_dialogs.py, premiere_effect_controls.py); needs no run and no Premiere
+cdv.py start --label replay       # before anything live: your own run (replay --live and cleanup act on it)
+cdv.py fixture-copy               # copy the fixture master, open it, then close every other fixture copy
+cdv.py close-fixture-copies       # close open fixture copies but the active one (refuses if any other project is open)
+cdv.py replay --live [--family F | --all]   # offline on that family's pairs only, stop on failure, then live on the open copy
+cdv.py replay --live --record     # write the goldens (the starting line) instead of comparing
+cdv.py cleanup --keep-helper      # end your run (--keep-helper when the helper was already running before you)
+```
+
+- Cases marked `input: true` (the Premiere UI route, e.g. `set_transition_setting`) run only while
+  the user has given no input for 5 min; the agent's own clicks and keys do not count
+  (`cutdeck.win_input.user_idle_s`). Otherwise the replay reports SKIPPED-INPUT.
+- Keep one fixture copy open: every copy holds `fixture simple`, and Window > Timelines picks any
+  open project's sequence of that name (PREMIERE_FACTS). `fixture-copy` closes the others itself.
+- One fixture copy stays open after `cleanup` (no agent route closes a project the user might own; the
+  next `fixture-copy` closes it). Tell the user its name.
+- `fixture-copy` opens a project in Premiere. That is the one exception to "never open projects",
+  and only with the user's go for this session: ask the user before the first one (the script itself
+  asks nothing). Copies stay open (no route closes a project); tell the user which to close.
+- Families are the `family` values in `docs/research/premiere-replay-set.json` (`replay --live
+  --family nope` lists them).
+- The helper may run another checkout's code (the live helper serves every session). A doctor FAIL
+  "helper is older than the cutdeck code" matters to the replay only if your change touches code the
+  helper runs (`cutdeck/` commands); the replay's snapshot and diff code runs in `cdv.py` itself.
+  Never restart a helper another session uses: report the FAIL instead.
+- An offline CHANGED right after a change to `cutdeck/prproj_reader.py`, `cutdeck/save_diff.py` or
+  `tools/premiere/snapshot.py` means the goldens were read with the old code: if the new reading is
+  right, re-record (`replay --live --record` on a fresh copy); if not, the change broke the reader.
+  Don't change those files while a replay runs.
+
+- Offline checks that the ledger and the `features/ledger-*.md` files equal a fresh build, every golden
+  names a ledger command and a CutDeck command, every kept pair of saves (`before`, `after`,
+  `undo`, hashes in the golden) turns back into its golden diff, and the Premiere build on disk is
+  the ledger's. It prints how many pairs and commands it checked. **Zero pairs is FAIL, not a pass.**
+- Live runs each case in `docs/research/premiere-replay-set.json`. For each case it does setup, then a
+  snapshot (`tools/premiere/snapshot.py`: `read_timeline` with params, `list_project`, a save of
+  the fixture copy read by `prproj_reader`, and frames), then the drive call, a snapshot, `Edit > Undo`
+  and a snapshot. It reports PASS, CHANGED (with the diff of diffs), DID-NOTHING or ERROR (a setup or drive
+  call failed: the replay undoes what that case changed and goes on; the run then FAILs), with the drive call's own time (about 0.01-0.04 s for UXP and menu cases, ~4.5 s for the Premiere UI case; a case takes ~6 s with its four snapshots; `--all` took 62 s for 10 cases, 2026-11-29).
+- Every snapshot saves, so it first checks that the active project is a fixture copy
+  (`output/verify-cutdeck/fixture/copy-*.prproj`) and stops if it is not. The fixture master
+  (`fixture.prproj`) is never saved by a replay.
+
 ## Evidence
 
 Each run writes `output/verify-cutdeck/runs/<run_id>/`: `run.json`, one `NN-<command>[-label].json`
-per `call` (args, result or error, time), the `shot-*` PNGs, and `cleanup.json`. `output/` is
+per `call` (args, result or error, time), the `shot-*` PNGs, `cleanup.json`, and for a live replay
+`replay.json` (each case's verdict, time and diff of diffs) and one folder per case (the snapshots:
+`.prproj` saves, `.json` reads, frame PNGs). A `--record` run keeps the saves and reads under
+`docs/research/premiere-goldens/pairs/<case>/` instead, beside the goldens. `output/` is
 git-ignored. Proof standards:
 
-- Drive the user path: `call` goes through the helper exactly like an agent's MCP tool. Never
+- Drive the user path: `call` goes through the helper exactly like an agent's `pp.py` call. Never
   call panel internals or fakes.
 - Record the action AND the state after it: a `read_timeline` (or `inspect_selection`) after
   every edit, and the undo with a read back to the original.
@@ -108,7 +176,8 @@ git-ignored. Proof standards:
   sequence renders (an empty frame renders transparent, which looks white).
 - A command's own reply is not proof for menu and key commands: they only post a click or a
   key press. Read the result back.
-- `doctor` output belongs in the report: it names the checkout commit the run proved.
+- `doctor` output belongs in the report: it names the checkout commit the run proved. "(uncommitted
+  changes)" means the proof covers the working tree, not that commit: commit before a proof you cite.
 
 ## Cleanup
 
@@ -116,7 +185,8 @@ git-ignored. Proof standards:
 cdv.py cleanup
 ```
 
-Reopens the user's sequence that `start` remembered, stops the helper only if this run's
+Reopens the user's sequence that `start` remembered (a fixture copy opened by `fixture-copy` stays
+open: no route closes a project, so ask the user to close it), stops the helper only if this run's
 `launch` started it (pass `--keep-helper` to leave it for the user), and closes the run. It never
 deletes evidence, never saves the project, and never deletes the scratch sequence (no API can;
 `scratch` reuses and resets it next run). It cannot undo edits: undo them yourself during the run.
@@ -126,6 +196,6 @@ Run it after every run, failed ones too.
 
 - `scripts/cdv.py`: the steps above (`--help` on any step).
 - `python -m cutdeck.live_check`: the panel/helper half of `doctor` on its own.
-- `python -m cutdeck.premiere_cli <command> [target]`: one command from a terminal, no evidence.
+- `python pp.py <command> [key=value ...]`: one command from a terminal, no evidence.
 - Route map and limits: `docs/PREMIERE_CONTROL_MAP.md`. Live API behaviour:
   `docs/PREMIERE_FACTS.md` (add a row for anything new you learn live).

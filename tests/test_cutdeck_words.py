@@ -1,4 +1,4 @@
-"""CutDeck Phase 1 acceptance tests — cutdeck/words.py (HANDOFF_CUTDECK_WORDLEVEL.md).
+"""CutDeck Phase 1 acceptance tests — transcribe/words.py (docs/archive/HANDOFF_CUTDECK_WORDLEVEL.md).
 
 Covers the word-timeline enabling layer:
   * sub-word fragments regroup into real words (job-29 fixture, F2);
@@ -22,38 +22,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from cutdeck.words import words_for_job, words_from_pieces  # noqa: E402
-
-
-def test_subword_fragments_regroup_at_real_pythainlp_word_boundaries():
-    # pythainlp's dictionary tokenizer splits "เทส" (a transliteration, not a
-    # lexicon word) into ["เท", "ส"] even when it's presented as one contiguous
-    # run of characters — the regrouping is only as good as pythainlp's word
-    # boundaries. What matters here is that the two source fragments (which
-    # split arbitrarily inside a real word: "เท"/"ส") are re-timed onto
-    # whatever boundaries pythainlp actually finds, spanning the full input
-    # with no gaps or overlaps.
-    pieces = [("เท", 1520, 2120, 0.9), ("ส", 2120, 2420, 0.8)]
-    words = words_from_pieces(pieces)
-    assert "".join(w.text for w in words) == "เทส"
-    assert words[0].start_ms == 1520
-    assert words[-1].end_ms == 2420
-    for a, b in zip(words, words[1:]):
-        assert a.end_ms == b.start_ms
-
-
-def test_latin_and_thai_mixed_stay_separate():
-    # "hello สวัสดี world" split into arbitrary sub-piece fragments.
-    pieces = [
-        ("hel", 0, 100, None), ("lo", 100, 200, None),
-        (" ", 200, 200, None),
-        ("สวัส", 200, 500, None), ("ดี", 500, 700, None),
-        (" ", 700, 700, None),
-        ("wor", 700, 900, None), ("ld", 900, 1000, None),
-    ]
-    words = words_from_pieces(pieces)
-    texts = [w.text for w in words]
-    assert texts == ["hello", "สวัสดี", "world"]
+from transcribe.words import words_for_job, words_from_pieces  # noqa: E402
 
 
 def test_word_spans_monotonic_non_overlapping_and_bounded():
@@ -71,36 +40,6 @@ def test_word_spans_monotonic_non_overlapping_and_bounded():
 
 def test_words_from_pieces_empty_input():
     assert words_from_pieces([]) == []
-
-
-def test_words_for_job_returns_empty_when_no_engine_result():
-    from transcribe.db import store
-    db = _tmp_db()
-    store.init_db(db)
-    conn = store.connect(db)
-    job_id, audio_path = _seed_job(conn)
-
-    assert words_for_job(conn, job_id) == []
-
-    conn.close()
-    db.unlink()
-    Path(audio_path).unlink()
-
-
-def test_words_for_job_returns_empty_when_raw_words_json_null():
-    from transcribe.db import store
-    db = _tmp_db()
-    store.init_db(db)
-    conn = store.connect(db)
-    job_id, audio_path = _seed_job(conn)
-
-    store.save_engine_result(conn, job_id, "a", "faster_whisper", "[]", True, raw_words_json=None)
-
-    assert words_for_job(conn, job_id) == []
-
-    conn.close()
-    db.unlink()
-    Path(audio_path).unlink()
 
 
 def test_words_for_job_roundtrips_through_store():

@@ -1,0 +1,54 @@
+{
+ "command": "cmd.marker.setsequenceinoutmarkeraroundselection.out",
+ "family": "gap-batch2",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Markers > Mark Selection",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ]
+   }
+  }
+ ],
+ "effect": [],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.in_ticks: \"-101606400000000000\" -> \"0\"",
+  ".fixture simple.out_ticks: \"-101606400000000000\" -> \"1524096000000\""
+ ],
+ "frames": {},
+ "seconds": 0.032,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:21:09",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\markers-mark-selection\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\markers-mark-selection\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\markers-mark-selection\\undo.prproj",
+  "sha256": {
+   "before": "c042a53396b50767a905c8b8d57c17c92856b8e2c3397c091120b6865b412b2e",
+   "after": "4812f946b9cf0da70eb0b6a21fc064ca81f56d199d03559f367cefd56c2be061",
+   "undo": "b97231aca911a12c51a3e520c7ff99c2f06565a22054f5fd2f2390e4ba682711"
+  },
+  "bytes": {
+   "before": 19263,
+   "after": 19273,
+   "undo": 19263
+  }
+ }
+}

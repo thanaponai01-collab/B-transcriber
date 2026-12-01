@@ -1,0 +1,121 @@
+{
+ "command": "cutdeck:set_transition_setting",
+ "family": "effect-controls-ui-audio",
+ "drive": {
+  "command": "set_transition_setting",
+  "args": {
+   "sequence": "fixture simple",
+   "track": "A1",
+   "at_ticks": "762048000000",
+   "setting": "Fade Shape",
+   "value": "Linear"
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "762048000000"
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Add Edit",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Apply Audio Transition",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "track",
+   "sequence": "fixture simple",
+   "track": "A1",
+   "start": null,
+   "end": null,
+   "fields": [
+    "transitions"
+   ],
+   "before": {
+    "transitions": [
+     {
+      "name": "Constant Power",
+      "match_name": "Constant Power",
+      "start": 2.966666666666667,
+      "end": 3.033333333333333,
+      "cut_at": 0.03333333333333333,
+      "outgoing": true,
+      "incoming": true,
+      "settings": {
+       "AudioChannelLayout": "[{\"channellabel\":100},{\"channellabel\":101}]"
+      }
+     }
+    ]
+   },
+   "after": {
+    "transitions": [
+     {
+      "name": "Custom Fade",
+      "match_name": "Custom Fade",
+      "start": 2.966666666666667,
+      "end": 3.033333333333333,
+      "cut_at": 0.03333333333333333,
+      "outgoing": true,
+      "incoming": true,
+      "settings": {
+       "AudioChannelLayout": "[{\"channellabel\":100},{\"channellabel\":101}]",
+       "FadeShapeType": "0"
+      }
+     }
+    ]
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "seconds": 7.594,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T01:51:32",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\effect-controls-ui-audio-transition-fade-shape\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\effect-controls-ui-audio-transition-fade-shape\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\effect-controls-ui-audio-transition-fade-shape\\undo.prproj",
+  "sha256": {
+   "before": "42ceaa28d1682e1c2b96f0ffe8ce66b8e016c13b8351cd994515ac3ec7c8f769",
+   "after": "de6539f09688b58403269ea595316ee0a0d4b5c949ad18ee03e9d0d13bb82619",
+   "undo": "b9fb84a46cb7da0d10186447f5ef338c21e150fe691e422da5a9ca2291fb74d2"
+  },
+  "bytes": {
+   "before": 19941,
+   "after": 19961,
+   "undo": 19952
+  }
+ }
+}

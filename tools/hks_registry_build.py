@@ -25,6 +25,7 @@ WHY = "memory/why-rules-broke-20261125.md"
 BANNER = f"GENERATED from {REGISTRY} by tools/hks_registry_build.py; do not edit."
 HANDOVER_TOOL = "premiere_hks_handover"
 GATES_CLI = "python -m cutdeck.hks_gates --prproj <saved .prproj> --sequence"
+PRIME_CLI = 'python -m cutdeck.hks_prime "<day folder>"'
 # Stage -> what proves it done, for the entry skill.
 DONE = {
     "day_setup": f"`{GATES_CLI} Editing` (the day's split sequence by its exact name; `Edit` on some "
@@ -107,6 +108,12 @@ def render_skill(reg, stage):
            f"# HKS {heading.lower()}: rules and do-confirm", "",
            f"The {len(rules)} active `{stage}` rules in [the registry](../../../{REGISTRY}/rules/). A gate id "
            "names the `hks_gates` check that measures the rule.", ""]
+    if stage == "day_setup":  # a tooling step, not a rule: it is not in the registry
+        out += ["## First: decode the day's footage once", "",
+                f"Before anything else, run `{PRIME_CLI}`. It fills the camera-cut, layout and clock "
+                "caches of every footage file from one decode (about 2 min for a 2 h file, 2.4x faster "
+                "than each step decoding on its own), so the later steps that read them start at once. "
+                "It prints `all cached` for a file already done.", "", "## Rules", ""]
     out += [rule_text(r) for r in rules]
     confirms = [r for r in rules if r["confirm"]]
     out += ["", "## Do–confirm", "",

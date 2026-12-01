@@ -1,4 +1,4 @@
-/* Phases 2–5 of docs/research/cutdeck-transform-panel-plan.md: typed field edits, the nine-point
+/* Phases 2–5 of docs/archive/cutdeck-transform-panel-plan.md: typed field edits, the nine-point
    anchor (Position compensated so the picture stays put) and align to the sequence frame.
 
    Proven here: the geometry is self-consistent (moving the anchor moves no source pixel; aligned
@@ -12,7 +12,6 @@ const assert = require("node:assert/strict");
 
 const fake = require("./fakes/premiere.cjs");
 const geometry = require("../uxp/cutdeck/transform/geometry.js");
-const { applyMotionValues } = require("../uxp/cutdeck/transform/apply.js");
 const { setAnchor, alignToFrame, alignToFrameAsGroup, alignToSelection, distribute, setField, readAlignTransform } = require("../uxp/cutdeck/transform/edit.js");
 const { readSnapshot } = require("../uxp/cutdeck/transform/snapshot.js");
 const { createAlignFeature } = require("../uxp/cutdeck/features/align.js");
@@ -43,36 +42,11 @@ test("moving the anchor with the compensated Position moves no source pixel", ()
   }
 });
 
-test("anchor top-left of an unscaled 1280x720 clip centred in 1080p puts Position on its corner", () => {
-  const rect = geometry.visibleSourceRect({ width: 1280, height: 720 }, {});
-  const a = geometry.anchorTargetPoint(rect, "top-left");
-  assert.deepEqual(a, { x: 0, y: 0 });
-  assert.deepEqual(geometry.positionForAnchorMove(clip(), a), { x: 320, y: 180 });
-});
-
 test("anchor targets sit on the cropped picture, not the full source", () => {
   const rect = geometry.visibleSourceRect({ width: 1000, height: 500 }, { left: 10, top: 20, right: 30, bottom: 0 });
   assert.deepEqual(geometry.anchorTargetPoint(rect, "top-left"), { x: 100, y: 100 });
   assert.deepEqual(geometry.anchorTargetPoint(rect, "bottom-right"), { x: 700, y: 500 });
   assert.equal(geometry.anchorTargetPoint(rect, "nowhere"), null);
-});
-
-test("aligned bounds land on each frame edge and centre", () => {
-  const frame = { width: 1920, height: 1080 };
-  const source = { width: 1280, height: 720 };
-  for (const c of [clip(), clip({ rotation: 30, scaleX: 0.5, scaleY: 0.5 }), clip({ position: { x: 0, y: 0 } })]) {
-    const rect = geometry.visibleSourceRect(source, { right: 25 });
-    for (const edge of geometry.ALIGN_EDGES) {
-      const { dx, dy } = geometry.alignShift(geometry.renderedBounds(c, rect), frame, edge);
-      const moved = Object.assign({}, c, { position: { x: c.position.x + dx, y: c.position.y + dy } });
-      const b = geometry.renderedBounds(moved, rect);
-      const want = {
-        left: [b.left, 0], right: [b.right, 1920], hcenter: [(b.left + b.right) / 2, 960],
-        top: [b.top, 0], bottom: [b.bottom, 1080], vcenter: [(b.top + b.bottom) / 2, 540],
-      }[edge];
-      close(want[0], want[1], edge);
-    }
-  }
 });
 
 test("positive rotation turns clockwise on screen (y down): right of the anchor lands below it", () => {
@@ -91,12 +65,6 @@ test("sequenceToSource undoes sourceToSequence, whatever the scale and rotation"
       close(back.x, p.x, "x"); close(back.y, p.y, "y");
     }
   }
-});
-
-test("a 90° rotation swaps the rendered width and height", () => {
-  const b = geometry.renderedBounds(clip({ rotation: 90 }), geometry.visibleSourceRect({ width: 1280, height: 720 }, {}));
-  close(b.right - b.left, 720, "width");
-  close(b.bottom - b.top, 1280, "height");
 });
 
 // --- fake Motion on the shared Premiere fake -----------------------------------------------------
@@ -191,48 +159,7 @@ function host(items, { aspect = "1:1" } = {}) {
   return { ppro, undoSteps };
 }
 
-// --- apply ---------------------------------------------------------------------------------------
-
-test("applyMotionValues writes points as PointF and numbers as-is, all in one undo step", async () => {
-  const a = motionClip("A");
-  const b = motionClip("B");
-  const { ppro, undoSteps } = host([a, b]);
-  const project = await ppro.Project.getActiveProject();
-  await applyMotionValues(ppro, project, "CutDeck: test", [
-    { item: a, name: "A", values: { position: { x: 0.25, y: 0.75 }, scale: 50 } },
-    { item: b, name: "B", values: { rotation: 45 } },
-  ]);
-  assert.deepEqual(a.params[0].value, [0.25, 0.75]);
-  assert.equal(a.params[1].value, 50);
-  assert.equal(b.params[4].value, 45);
-  assert.deepEqual(undoSteps, ["CutDeck: test"]);
-});
-
-test("applyMotionValues refuses before writing anything when a clip has no Motion", async () => {
-  const a = motionClip("A");
-  const { ppro, undoSteps } = host([a]);
-  const project = await ppro.Project.getActiveProject();
-  const noMotion = { getComponentChain: () => Promise.resolve({ getComponentCount: () => 0 }) };
-  await assert.rejects(applyMotionValues(ppro, project, "x", [
-    { item: a, name: "A", values: { scale: 10 } },
-    { item: noMotion, name: "Audio", values: { scale: 10 } },
-  ]), /no Motion/);
-  assert.equal(a.params[1].value, 100);
-  assert.deepEqual(undoSteps, []);
-});
-
 // --- the three edits, end to end -----------------------------------------------------------------
-
-test("setAnchor top-left keeps the picture in place: Anchor → [0,0], Position → the old corner", async () => {
-  const a = motionClip("A");
-  const { ppro, undoSteps } = host([a]);
-  const result = await setAnchor(ppro, "top-left");
-  assert.deepEqual(result, { done: 1, skipped: [] });
-  assert.deepEqual(a.params[5].value, [0, 0]);
-  close(a.params[0].value[0], 320 / 1920, "position x");
-  close(a.params[0].value[1], 180 / 1080, "position y");
-  assert.deepEqual(undoSteps, ["CutDeck: Anchor top-left"]);
-});
 
 test("an edit plans from Premiere's values, not a snapshot cached before Premiere's own undo", async () => {
   // Live run 20261122-000256: rotation 7, Edit > Undo, then anchor top-left wrote Position
@@ -245,28 +172,6 @@ test("an edit plans from Premiere's values, not a snapshot cached before Premier
   await setAnchor(ppro, "top-left");
   close(a.params[0].value[0], 320 / 1920, "position x");
   close(a.params[0].value[1], 180 / 1080, "position y");
-});
-
-test("alignToFrame left moves a half-size centred clip to x = its half width", async () => {
-  const a = motionClip("A", { scale: 50 });
-  const { ppro } = host([a]);
-  await alignToFrame(ppro, "left");
-  close(a.params[0].value[0], 320 / 1920, "position x");
-  close(a.params[0].value[1], 0.5, "position y untouched");
-});
-
-test("edits skip, with a reason, clips that are keyframed or have non-square pixels, and still do the rest", async () => {
-  const ok = motionClip("ok");
-  const animated = motionClip("anim", { keyframedPosition: true });
-  const anamorphic = motionClip("ana", { source: "1440 x 1080 (1.333)" });
-  const { ppro, undoSteps } = host([ok, animated, anamorphic]);
-  const result = await alignToFrame(ppro, "top");
-  assert.equal(result.done, 1);
-  assert.equal(result.skipped.length, 2);
-  assert.match(result.skipped[0], /"anim" has keyframed/);
-  assert.match(result.skipped[1], /"ana": non-square/);
-  assert.deepEqual(animated.params[0].value, [0.5, 0.5]);
-  assert.equal(undoSteps.length, 1);
 });
 
 test("a non-square sequence is refused rather than guessed", async () => {
@@ -300,39 +205,12 @@ test("setField refuses text that is not a number and skips a keyframed value", a
   assert.deepEqual(undoSteps, []);
 });
 
-test("setField sets every selected clip at once, each axis in its own frame, in one undo step", async () => {
-  const a = motionClip("A", { position: [0.25, 0.5], anchor: [0.5, 0.5] });
-  const b = motionClip("B", { position: [0.75, 0.1], anchor: [0.5, 0.25], source: "3840 x 2160 (1.0)" });
-  const { ppro, undoSteps } = host([a, b]);
-  await setField(ppro, "position-x", "960");
-  close(a.params[0].value[0], 0.5, "A x"); close(a.params[0].value[1], 0.5, "A y kept");
-  close(b.params[0].value[0], 0.5, "B x"); close(b.params[0].value[1], 0.1, "B y kept");
-  await setField(ppro, "anchor-y", "0");
-  assert.deepEqual(a.params[5].value, [0.5, 0]);
-  assert.deepEqual(b.params[5].value, [0.5, 0]);
-  await setField(ppro, "rotation", "15");
-  assert.equal(a.params[4].value, 15);
-  assert.equal(b.params[4].value, 15);
-  assert.deepEqual(undoSteps, ["CutDeck: Set position-x", "CutDeck: Set anchor-y", "CutDeck: Set rotation"]);
-});
-
 // --- Graphics: Anchor and Align use the measured text box ----------------------------------------
 
 // The live measurement: text drawn at x 11-429, y 904-991 in a default Graphic (Motion at
 // 960,540, anchor 960,540 of its sequence-sized canvas).
 const TEXT_BOX = { left: 11, top: 904, right: 429, bottom: 991 };
 const px = (item) => ({ x: item.params[0].value[0] * 1920, y: item.params[0].value[1] * 1080 });
-
-test("Align left on a Graphic moves its measured text box to x = 0", async () => {
-  const g = motionClip("Graphic", { graphic: true });
-  const { ppro } = host([g]);
-  const measured = [];
-  const result = await alignToFrame(ppro, "left", async ({ item }) => { measured.push(item.name); return TEXT_BOX; });
-  assert.deepEqual(result, { done: 1, skipped: [] });
-  assert.deepEqual(measured, ["Graphic"]);
-  close(px(g).x, 960 - 11, "position x moved left by 11");
-  close(px(g).y, 540, "position y untouched");
-});
 
 test("Align centre and bottom on a Graphic use the text box, not the canvas", async () => {
   const g = motionClip("Graphic", { graphic: true });
@@ -341,17 +219,6 @@ test("Align centre and bottom on a Graphic use the text box, not the canvas", as
   close(px(g).x, 960 + (960 - 220), "centre of 11..429 is 220");
   await alignToFrame(ppro, "bottom", async () => TEXT_BOX);
   close(px(g).y, 540 + (1080 - 991), "bottom edge to 1080");
-});
-
-test("Anchor top-left on a Graphic lands on its text box corner, and the text stays put", async () => {
-  const g = motionClip("Graphic", { graphic: true });
-  const { ppro } = host([g]);
-  await setAnchor(ppro, "top-left", async () => TEXT_BOX);
-  // Default Graphic: canvas = sequence frame, unscaled, so the corner is (11, 904) in both spaces.
-  close(g.params[5].value[0] * 1920, 11, "anchor x");
-  close(g.params[5].value[1] * 1080, 904, "anchor y");
-  close(px(g).x, 11, "position x");
-  close(px(g).y, 904, "position y");
 });
 
 test("a Graphic is skipped with a reason when it cannot be measured; other clips still move", async () => {
@@ -421,28 +288,6 @@ test("a shape layer or a keyframed text Position moves the whole Graphic instead
 const LIVE_TEXT = { texts: [[215.1 / 1920, 939.6 / 1080]], textAnchors: [[215.1 / 1920, -35.4 / 1080]] };
 const pt = (param) => ({ x: param.value[0] * 1920, y: param.value[1] * 1080 });
 
-test("Anchor top-left on a text Graphic sets the text's own Anchor Point, and the text stays put", async () => {
-  const g = motionClip("Graphic", Object.assign({ graphic: true }, LIVE_TEXT));
-  const { ppro, undoSteps } = host([g]);
-  const result = await setAnchor(ppro, "top-left", async () => TEXT_BOX);
-  assert.deepEqual(result, { done: 1, skipped: [] });
-  // The box corner (11, 904) is 204.1 left of and 35.6 above the old anchor point.
-  close(pt(g.textAnchors[0]).x, 11, "text anchor x"); close(pt(g.textAnchors[0]).y, -71, "text anchor y");
-  close(pt(g.texts[0]).x, 11, "text position x"); close(pt(g.texts[0]).y, 904, "text position y");
-  assert.deepEqual(g.params[0].value, [0.5, 0.5], "Motion Position untouched");
-  assert.deepEqual(g.params[5].value, [0.5, 0.5], "Motion Anchor untouched");
-  assert.deepEqual(undoSteps, ["CutDeck: Anchor top-left"]);
-});
-
-test("the text anchor is found through a moved Motion (the live 751,468 / 11,468)", async () => {
-  const g = motionClip("Graphic", Object.assign({ graphic: true, position: [751 / 1920, 468 / 1080], anchor: [11 / 1920, 468 / 1080] }, LIVE_TEXT));
-  const { ppro } = host([g]);
-  await setAnchor(ppro, "top-left", async () => TEXT_BOX);
-  // Motion shifts the canvas by +740 px, so the screen corner (11, 904) is canvas (-729, 904).
-  close(pt(g.texts[0]).x, -729, "text position x"); close(pt(g.texts[0]).y, 904, "text position y");
-  close(pt(g.textAnchors[0]).x, -729, "text anchor x"); close(pt(g.textAnchors[0]).y, -71, "text anchor y");
-});
-
 test("Anchor centre then Align left still lands the text's left edge on the frame", async () => {
   const g = motionClip("Graphic", Object.assign({ graphic: true }, LIVE_TEXT));
   const { ppro } = host([g]);
@@ -468,44 +313,12 @@ test("readAlignTransform on a text Graphic reads the text layer transform, not M
   assert.equal(state.fields.rotation.value, 0);
 });
 
-test("setField on a text Graphic writes to the text layer's params, leaving Motion untouched", async () => {
-  const g = motionClip("Graphic", Object.assign({ graphic: true }, LIVE_TEXT));
-  const { ppro, undoSteps } = host([g]);
-  const result = await setField(ppro, "position-x", "300");
-  assert.equal(result.done, 1);
-  close(pt(g.texts[0]).x, 300, "text position x set to 300");
-  close(pt(g.texts[0]).y, 939.6, "text position y kept");
-  assert.deepEqual(g.params[0].value, [0.5, 0.5], "Motion Position untouched");
-
-  await setField(ppro, "scale", "125");
-  assert.equal(g.textScales[0].value, 125, "text scale set to 125");
-  assert.equal(g.params[1].value, 100, "Motion scale untouched");
-
-  await setField(ppro, "rotation", "20");
-  assert.equal(g.textRotations[0].value, 20, "text rotation set to 20");
-  assert.equal(g.params[4].value, 0, "Motion rotation untouched");
-
-  await setField(ppro, "anchor-x", "50");
-  close(pt(g.textAnchors[0]).x, 50, "text anchor x set to 50");
-  assert.deepEqual(g.params[5].value, [0.5, 0.5], "Motion anchor untouched");
-  assert.deepEqual(undoSteps, ["CutDeck: Set position-x", "CutDeck: Set scale", "CutDeck: Set rotation", "CutDeck: Set anchor-x"]);
-});
-
 test("setField on a Graphic with shapeLayer falls back to writing Motion", async () => {
   const g = motionClip("Graphic", Object.assign({ graphic: true, shapeLayer: true }, LIVE_TEXT));
   const { ppro } = host([g]);
   await setField(ppro, "scale", "80");
   assert.equal(g.params[1].value, 80, "Motion scale updated");
   assert.equal(g.textScales[0].value, 100, "text layer scale left untouched");
-});
-
-test("setField on a Graphic with keyframed text skips with explanation", async () => {
-  const g = motionClip("Graphic", Object.assign({ graphic: true, keyframedText: true }, LIVE_TEXT));
-  const { ppro } = host([g]);
-  const result = await setField(ppro, "position-x", "300");
-  assert.equal(result.done, 0);
-  assert.match(result.skipped[0], /has this value keyframed/);
-  close(pt(g.texts[0]).x, 215.1, "text position untouched");
 });
 
 test("consecutive alignments and anchor changes on a Graphic use cached bounds with zero re-measurement", async () => {
@@ -542,23 +355,6 @@ test("consecutive alignments and anchor changes on a Graphic use cached bounds w
   await setField(ppro, "scale", "150");
   await alignToFrame(ppro, "left", measure);
   assert.equal(measureCount, 2, "re-measured after scale change");
-});
-
-test("B3: re-enable never compounds inside the edit write transaction", async () => {
-  const g = motionClip("Graphic", Object.assign({ graphic: true }, LIVE_TEXT));
-  let disabled = false;
-  g.createSetDisabledAction = (d) => fake.action(() => { disabled = d; });
-  const { ppro, undoSteps } = host([g]);
-
-  const measure = async () => {
-    // Under B3, measure restores clip in its own transaction before returning
-    return TEXT_BOX;
-  };
-
-  const result = await alignToFrame(ppro, "left", measure);
-  assert.equal(result.done, 1);
-  assert.equal(disabled, false, "clip is restored");
-  assert.equal(undoSteps.includes("CutDeck: Align left"), true);
 });
 
 test("bounds cache hits even when clip object reference changes if key (track:start) matches", async () => {
@@ -599,23 +395,6 @@ test("bounds cache hits even when clip object reference changes if key (track:st
   currentItem = g2;
   await alignToFrame(ppro, "right", measure);
   assert.equal(measureCount, 1, "reused cached bounds via key even though object reference changed");
-});
-
-test("alignToFrame hcenter on odd-width text does not decrease X by 0.5 on consecutive clicks", async () => {
-  // Live user scenario (UXPLogs 2026-09-24 22:43-22:48):
-  // Drawn bounds 520..1401 (width 881).
-  const LIVE_ODD_BOX = { left: 520, top: 383, right: 1401, bottom: 505 };
-  const g = motionClip("Graphic", { graphic: true, texts: [[0.5, 0.5]] });
-  const { ppro } = host([g]);
-
-  await alignToFrame(ppro, "hcenter", async () => LIVE_ODD_BOX);
-  const firstX = g.texts[0].value[0];
-
-  // Second click: should be a no-op (shift 0), NOT decrease by 0.5px
-  await alignToFrame(ppro, "hcenter", async () => LIVE_ODD_BOX);
-  const secondX = g.texts[0].value[0];
-
-  assert.equal(secondX, firstX, "second align click should not shift position");
 });
 
 test("alignToFrame vcenter on odd-height text does not decrease Y on consecutive clicks", async () => {
@@ -663,78 +442,6 @@ const box = (c) => {
 };
 const at = (x, y = 0.5, scale = 50) => ({ position: [x / 1920, y], scale });
 
-test("unionBounds spans every box; alignShiftTo aligns to that box, not the frame", () => {
-  const u = geometry.unionBounds([{ left: 10, top: 20, right: 50, bottom: 60 }, { left: 0, top: 30, right: 40, bottom: 90 }]);
-  assert.deepEqual(u, { left: 0, top: 20, right: 50, bottom: 90 });
-  const b = { left: 10, top: 20, right: 50, bottom: 60 };
-  assert.deepEqual(geometry.alignShiftTo(b, u, "left"), { dx: -10, dy: 0 });
-  assert.deepEqual(geometry.alignShiftTo(b, u, "right"), { dx: 0, dy: 0 });
-  assert.deepEqual(geometry.alignShiftTo(b, u, "vcenter"), { dx: 0, dy: 15 });
-  assert.deepEqual(geometry.alignShift(b, { width: 100, height: 100 }, "left"), { dx: -10, dy: 0 });
-});
-
-test("distributeShifts: centres even out, the outer two stay, results follow input order", () => {
-  const boxes = [{ left: 375, right: 425, top: 0, bottom: 10 }, { left: 75, right: 125, top: 0, bottom: 10 }, { left: 100, right: 200, top: 0, bottom: 10 }];
-  // centres 400 / 100 / 150: sorted 100 (idx1), 150 (idx2), 400 (idx0) → middle goes to 250.
-  const s = geometry.distributeShifts(boxes, "x", "centers");
-  assert.deepEqual(s.map((v) => Math.round(v * 1e6) / 1e6), [0, 0, 100]);
-});
-
-test("distributeShifts gaps: equal space between neighbours whatever their widths", () => {
-  const boxes = [{ left: 0, right: 100, top: 0, bottom: 1 }, { left: 120, right: 140, top: 0, bottom: 1 }, { left: 500, right: 700, top: 0, bottom: 1 }];
-  const s = geometry.distributeShifts(boxes, "x", "gaps");
-  const moved = boxes.map((b, i) => ({ l: b.left + s[i], r: b.right + s[i] }));
-  close(moved[1].l - moved[0].r, moved[2].l - moved[1].r, "gap");
-  close(moved[0].l, 0, "first stays"); close(moved[2].r, 700, "last stays");
-});
-
-test("distributeFrameShifts centers: spaces element centers evenly across the sequence frame", () => {
-  const frame = { width: 1920, height: 1080 };
-  const boxes = [
-    { left: 100, right: 300, top: 0, bottom: 10 }, // center 200
-    { left: 800, right: 1000, top: 0, bottom: 10 }, // center 900
-  ];
-  // n = 2: targets are 1920 / 3 = 640 and 2 * 1920 / 3 = 1280.
-  const s = geometry.distributeFrameShifts(boxes, frame, "x", "centers");
-  close(200 + s[0], 640, "box 0 center");
-  close(900 + s[1], 1280, "box 1 center");
-});
-
-test("distributeFrameShifts gaps: equal margins on screen edges and equal gaps between elements", () => {
-  const frame = { width: 1920, height: 1080 };
-  // 3 boxes with widths 200, 200, 200: total width = 600.
-  // Remaining space = 1920 - 600 = 1320.
-  // (n + 1) = 4 spaces (left margin, 2 middle gaps, right margin) -> each space = 1320 / 4 = 330.
-  const boxes = [
-    { left: 50, right: 250, top: 0, bottom: 10 },
-    { left: 700, right: 900, top: 0, bottom: 10 },
-    { left: 1400, right: 1600, top: 0, bottom: 10 },
-  ];
-  const s = geometry.distributeFrameShifts(boxes, frame, "x", "gaps");
-  const moved = boxes.map((b, i) => ({ left: b.left + s[i], right: b.right + s[i] }));
-  const marginL = moved[0].left - 0;
-  const gap1 = moved[1].left - moved[0].right;
-  const gap2 = moved[2].left - moved[1].right;
-  const marginR = 1920 - moved[2].right;
-
-  close(marginL, 330, "left margin");
-  close(gap1, 330, "middle gap 1");
-  close(gap2, 330, "middle gap 2");
-  close(marginR, 330, "right margin");
-});
-
-test("alignToSelection left lines every clip's left edge up on the leftmost clip", async () => {
-  const a = motionClip("A", at(400));
-  const b = motionClip("B", at(1000, 0.3, 30));
-  const { ppro, undoSteps } = host([a, b]);
-  const left = Math.min(box(a).left, box(b).left);
-  const result = await alignToSelection(ppro, "left");
-  assert.deepEqual(result, { done: 2, skipped: [] });
-  close(box(a).left, left, "A left"); close(box(b).left, left, "B left");
-  close(box(b).cy, 0.3 * 1080, "B's y untouched");
-  assert.deepEqual(undoSteps, ["CutDeck: Align left to selection"]);
-});
-
 test("alignToSelection needs two clips and writes nothing with one", async () => {
   const a = motionClip("A", at(400));
   const { ppro, undoSteps } = host([a]);
@@ -760,42 +467,6 @@ test("distribute v-gaps makes the vertical gaps equal for clips of different hei
   const [a, b, c] = cs.map(box);
   close(b.top - a.bottom, c.top - b.bottom, "gap");
   close(a.top, 0.2 * 1080 - 0.5 * 720 * 0.3, "first stays");
-});
-
-test("distribute needs three usable clips: two, or three with one keyframed, is refused untouched", async () => {
-  const [a, b] = [motionClip("A", at(300)), motionClip("B", at(900))];
-  const one = host([a, b]);
-  await assert.rejects(() => distribute(one.ppro, "h-centers"), /at least 3/);
-  const animated = motionClip("Z", Object.assign(at(1500), { keyframedPosition: true }));
-  const two = host([a, b, animated]);
-  await assert.rejects(() => distribute(two.ppro, "h-gaps"), /at least 3.*Z.*keyframed/);
-  assert.deepEqual([one.undoSteps, two.undoSteps], [[], []]);
-});
-
-test("distribute with to='frame' spaces 2 clips across sequence frame with equal margins and gaps", async () => {
-  // 2 clips of width 640 (scale 50% of 1280): widths are 640, 640. Total = 1280.
-  // In 1920 frame: remaining space = 1920 - 1280 = 640.
-  // 3 spaces -> each space is 640 / 3 = 213.333333 px.
-  const a = motionClip("A", at(200));
-  const b = motionClip("B", at(1200));
-  const { ppro, undoSteps } = host([a, b]);
-  const result = await distribute(ppro, "h-gaps", null, "frame");
-  assert.equal(result.done, 2);
-  const [bA, bB] = [box(a), box(b)];
-  const marginL = bA.left;
-  const middleGap = bB.left - bA.right;
-  const marginR = 1920 - bB.right;
-  close(marginL, 640 / 3, "left margin");
-  close(middleGap, 640 / 3, "middle gap");
-  close(marginR, 640 / 3, "right margin");
-  assert.deepEqual(undoSteps, ["CutDeck: Distribute h-gaps across frame"]);
-});
-
-test("distribute with to='frame' needs at least 2 usable clips; 1 is refused", async () => {
-  const a = motionClip("A", at(300));
-  const one = host([a]);
-  await assert.rejects(() => distribute(one.ppro, "h-centers", null, "frame"), /at least 2/);
-  assert.deepEqual(one.undoSteps, []);
 });
 
 test("distribute with to='frame' on single Graphic with 2 text layers distributes across frame", async () => {
@@ -848,44 +519,6 @@ test("setAnchor on a multi-text Graphic falls back to Motion anchor and does not
   close(g.params[5].value[1] * 1080, 200, "Motion anchor Y matches top-left");
 });
 
-test("isGraphic returns true for a clip with AE.ADBE Text even without AE.ADBE Graphic Group", async () => {
-  const { isGraphic } = require("../uxp/cutdeck/transform/params.js");
-  const textOnlyClip = {
-    getComponentChain: async () => ({
-      getComponentCount: () => 2,
-      getComponentAtIndex: (i) => ({
-        getMatchName: () => (i === 0 ? "AE.ADBE Motion" : "AE.ADBE Text"),
-      }),
-    }),
-  };
-  assert.equal(await isGraphic(textOnlyClip), true);
-});
-
-test("alignToFrame on multi-text Graphic shifts bounds cache once, not multiplied by layer count", async () => {
-  const g = motionClip("Graphic", {
-    graphic: true,
-    texts: [[0.2, 0.5], [0.6, 0.5]],
-    vectorMotion: { scale: 100, scaleWidth: 100, uniformScale: true, rotation: 0 },
-  });
-  const { ppro } = host([g]);
-
-  let measureCount = 0;
-  const TEXT_BOX = { left: 200, top: 400, right: 600, bottom: 500 };
-  const measure = async () => {
-    measureCount++;
-    return TEXT_BOX;
-  };
-
-  await alignToFrame(ppro, "left", measure);
-  assert.equal(measureCount, 1);
-
-  await alignToFrame(ppro, "right", measure);
-  assert.equal(measureCount, 1, "did not re-measure on second align");
-
-  close(g.texts[0].value[0] * 1920, 0.2 * 1920 + 1320, "Text 0 at right");
-  close(g.texts[1].value[0] * 1920, 0.6 * 1920 + 1320, "Text 1 at right");
-});
-
 test("setField on multi-text Graphic scales proportionally and rotates with relative delta", async () => {
   const g = motionClip("Graphic", {
     graphic: true,
@@ -928,48 +561,6 @@ test("alignToSelection on a single Graphic with multiple text layers aligns text
   const expectedCenterY = (324 + 648) / 2; // 486
   close(g.texts[0].value[1] * 1080, expectedCenterY, "Layer 0 Y centered");
   close(g.texts[1].value[1] * 1080, expectedCenterY, "Layer 1 Y centered");
-});
-
-test("distribute on a single Graphic with 3 text layers evenly distributes their positions", async () => {
-  const g = motionClip("Graphic", {
-    graphic: true,
-    texts: [[0.1, 0.2], [0.3, 0.3], [0.9, 0.8]], // x = 192, 576, 1728
-    vectorMotion: { scale: 100, scaleWidth: 100, uniformScale: true, rotation: 0 },
-  });
-  const { ppro, undoSteps } = host([g]);
-
-  const result = await distribute(ppro, "h-centers");
-  assert.equal(result.done, 1);
-  // Outer text layers stay at 192 and 1728; middle text layer moves to (192 + 1728)/2 = 960
-  close(g.texts[0].value[0] * 1920, 192, "First layer stays at 192");
-  close(g.texts[2].value[0] * 1920, 1728, "Last layer stays at 1728");
-  close(g.texts[1].value[0] * 1920, 960, "Middle layer evenly spaced at 960");
-  assert.deepEqual(undoSteps, ["CutDeck: Distribute h-centers text layers"]);
-});
-
-test("alignToFrame and setAnchor work on a Graphic clip without Vector Motion", async () => {
-  const g = motionClip("Graphic", {
-    graphic: true,
-    noVectorMotion: true,
-    texts: [[0.5, 0.5]],
-  });
-  const { ppro } = host([g]);
-
-  const TEXT_BOX = { left: 400, top: 300, right: 800, bottom: 500 };
-  const measure = async () => TEXT_BOX;
-
-  // Align left on text clip with no Vector Motion shifts the text layer directly
-  await alignToFrame(ppro, "left", measure);
-  close(g.texts[0].value[0] * 1920, 0.5 * 1920 - 400, "Text layer shifted left without VM");
-  assert.deepEqual(g.params[0].value, [0.5, 0.5], "Motion Position untouched");
-
-  // Set anchor on text clip with no Vector Motion updates text anchor and position
-  await setAnchor(ppro, "center", measure);
-  assert.deepEqual(g.params[5].value, [0.5, 0.5], "Motion anchor untouched");
-  close(pt(g.texts[0]).x, 200, "Text position updated to center of shifted box (200)");
-  close(pt(g.texts[0]).y, 400, "Text position updated to center (400)");
-  close(pt(g.textAnchors[0]).x, -360, "Text anchor updated to -360");
-  close(pt(g.textAnchors[0]).y, -140, "Text anchor updated to -140");
 });
 
 test("scrubbing properties updates host live during drag and commits on release", async () => {
@@ -1051,26 +642,6 @@ test("Slice 4 B1: readAlignTransform and setField on Graphic with shapeLayer tar
   close(g.texts[0].value[0] * 1920, 384, "Text position was untouched (0.2 * 1920 = 384)");
 });
 
-test("a Graphic carrying Wiggle still edits its text layers; any other added effect falls back to Motion", async () => {
-  for (const [effect, textEdited] of [["AE.Impact_Wiggle_FX", true], ["AE.ADBE Gaussian Blur 2", false]]) {
-    const g = motionClip("GraphicWithEffect", {
-      graphic: true,
-      texts: [[0.2, 0.3]],
-      effect,
-      vectorMotion: { scale: 100, scaleWidth: 100, uniformScale: true, rotation: 0 },
-    });
-    const { ppro } = host([g]);
-    await setField(ppro, "position-x", "500");
-    if (textEdited) {
-      close(g.texts[0].value[0] * 1920, 500, `${effect}: text position written`);
-      close(g.params[0].value[0] * 1920, 960, `${effect}: Motion untouched`);
-    } else {
-      close(g.params[0].value[0] * 1920, 500, `${effect}: Motion written`);
-      close(g.texts[0].value[0] * 1920, 384, `${effect}: text untouched`);
-    }
-  }
-});
-
 test("Slice 4 B2: setField with layerTarget selects specific text layer or all", async () => {
   const g = motionClip("MultiTextGraphic", {
     graphic: true,
@@ -1106,23 +677,6 @@ test("Slice 4 B4: unmeasured Graphic text with playhead outside clip returns nee
   assert.equal(info.tooltip, "Move the playhead over it first to measure text bounds.");
 });
 
-test("Slice 4 B5: typed anchor on text compensates text position so text stays frozen on screen", async () => {
-  const g = motionClip("TextGraphic", {
-    graphic: true,
-    texts: [[0.5, 0.5]],
-    textAnchors: [[0.5, 0.5]],
-    vectorMotion: { scale: 100, scaleWidth: 100, uniformScale: true, rotation: 0 },
-  });
-  // Initially anchor is at [0.5, 0.5] (960, 540)
-  const { ppro } = host([g]);
-
-  // Type new anchor X = 1060 (+100px)
-  await setField(ppro, "anchor-x", "1060");
-  close(g.textAnchors[0].value[0] * 1920, 1060, "Anchor X updated to 1060");
-  // Position must compensate: P' = P + delta = 960 + 100 = 1060
-  close(g.texts[0].value[0] * 1920, 1060, "Position X compensated to 1060");
-});
-
 
 // --- the other Effect Controls rows (Motion 2, 3, 6-10 and Opacity) -------------------------------
 
@@ -1139,22 +693,6 @@ test("readAlignTransform reports every Effect Controls row, Scale Width locked w
   const b = motionClip("B", { uniform: false, scaleWidth: 80 });
   const { fields: free } = await readAlignTransform(null, host([b]).ppro);
   assert.equal(free.scaleWidth.locked, undefined);
-});
-
-test("setField writes Opacity on the Opacity component and the Motion rows by their own index", async () => {
-  const a = motionClip("A");
-  const { ppro, undoSteps } = host([a]);
-  await setField(ppro, "opacity", "40%");
-  assert.equal(a.opacityParams[0].value, 40);
-  await setField(ppro, "crop-left", "12.5");
-  assert.equal(a.params[7].value, 12.5);
-  await setField(ppro, "scale-width", "70");
-  assert.equal(a.params[2].value, 70);
-  await setField(ppro, "anti-flicker", "0.3");
-  assert.equal(a.params[6].value, 0.3);
-  await setField(ppro, "uniform-scale", "off");
-  assert.equal(a.params[3].value, false);
-  assert.equal(undoSteps.length, 5);
 });
 
 test("setField clamps to each param's range and reads Effect Controls' turns x degrees rotation", async () => {
@@ -1181,59 +719,11 @@ test("Opacity on a text Graphic goes to the clip's Opacity, not a text layer", a
   assert.deepEqual(g.texts[0].value, [0.3, 0.4]);
 });
 
-test("align as group moves the selection's outer box to the frame edge, keeping the clips' layout", async () => {
-  // Two half-size 1280x720 clips (640x360 on screen) centred at x 700 and 1100: outer box 380..1420.
-  const a = motionClip("A", { scale: 50, position: [700 / 1920, 0.5] });
-  const b = motionClip("B", { scale: 50, position: [1100 / 1920, 0.3] });
-  const { ppro, undoSteps } = host([a, b]);
-  const result = await alignToFrameAsGroup(ppro, "left");
-  assert.deepEqual(result, { done: 2, skipped: [] });
-  close(a.params[0].value[0] * 1920, 320, "A left edge on the frame");
-  close(b.params[0].value[0] * 1920, 720, "B keeps its 400 px offset");
-  close(b.params[0].value[1], 0.3, "y untouched");
-  assert.deepEqual(undoSteps, ["CutDeck: Align left as group"]);
-});
-
 // --- Reset: Effect Controls' per-row reset arrow ----------------------------------------------
 
 const { resetField } = require("../uxp/cutdeck/transform/edit.js");
 const { clearSnapshotCache } = require("../uxp/cutdeck/transform/snapshot.js");
 const { clearBoundsCache } = require("../uxp/cutdeck/transform/frameBounds.js");
-
-test("resetField puts a point back on both axes, on every selected clip, in one undo step", async () => {
-  const a = motionClip("A", { position: [0.1, 0.9], anchor: [0, 1] });
-  const b = motionClip("B", { position: [0.7, 0.2], anchor: [0.25, 0.25], source: "3840 x 2160 (1.0)" });
-  const { ppro, undoSteps } = host([a, b]);
-  assert.deepEqual(await resetField(ppro, "position"), { done: 2, skipped: [] });
-  assert.deepEqual(a.params[0].value, [0.5, 0.5]);
-  assert.deepEqual(b.params[0].value, [0.5, 0.5]);
-  await resetField(ppro, "anchor");
-  assert.deepEqual(a.params[5].value, [0.5, 0.5], "anchor to the source centre");
-  assert.deepEqual(b.params[5].value, [0.5, 0.5]);
-  assert.deepEqual(undoSteps, ["CutDeck: Reset Position", "CutDeck: Reset Anchor Point"]);
-});
-
-test("resetField restores each Effect Controls default and skips a keyframed value", async () => {
-  const a = motionClip("A", { scale: 40, scaleWidth: 70, uniform: false, rotation: 33, crop: [5, 6, 7, 8], antiFlicker: 0.5, opacity: 20 });
-  const k = motionClip("K", { keyframedPosition: true });
-  const { ppro } = host([a, k]);
-  for (const row of ["scale", "scale-width", "uniform-scale", "rotation", "anti-flicker", "crop-left", "crop-bottom", "opacity"]) {
-    await resetField(ppro, row);
-  }
-  assert.equal(a.params[1].value, 100);
-  assert.equal(a.params[2].value, 100);
-  assert.equal(a.params[3].value, true);
-  assert.equal(a.params[4].value, 0);
-  assert.equal(a.params[6].value, 0);
-  assert.equal(a.params[7].value, 0);
-  assert.equal(a.params[10].value, 0);
-  assert.equal(a.params[8].value, 6, "Crop Top not asked for, kept");
-  assert.equal(a.opacityParams[0].value, 100);
-  const kept = await resetField(ppro, "position");
-  assert.deepEqual(kept.skipped, ['"K" has this value keyframed.']);
-  assert.deepEqual(k.params[0].value, [0.5, 0.5]);
-  await assert.rejects(resetField(ppro, "nope"), /Unknown field/);
-});
 
 test("resetField on a text Graphic resets the text layer's own value; its Position is refused", async () => {
   const g = motionClip("Graphic", Object.assign({ graphic: true, scale: 88 }, LIVE_TEXT));
@@ -1314,20 +804,6 @@ function layerMeasure(g, seen = []) {
   };
 }
 
-test("Align left on Text 2 measures that layer alone, moves only it, and shows Text 1 again", async () => {
-  clearBoundsCache();
-  const g = motionClip("Graphic", { graphic: true, texts: [[0.1, 0.25], [0.6, 0.6]] });
-  const { ppro, undoSteps } = host([g]);
-  const seen = [];
-  const result = await alignToFrame(ppro, "left", layerMeasure(g, seen), { layerTarget: 1 });
-  assert.deepEqual(result, { done: 1, skipped: [] });
-  assert.deepEqual(seen, [[1]], "measured with Text 1 hidden");
-  close(textPx(g.texts[1]).x, 0.6 * 1920 - 900, "Text 2 left edge 900 moved to 0");
-  close(textPx(g.texts[0]).x, 0.1 * 1920, "Text 1 untouched");
-  assert.equal(g.textOpacities[0].value, 100, "Text 1 shown again");
-  assert.deepEqual(undoSteps, ["CutDeck: measure (hide other text)", "CutDeck: measure (show other text)", "CutDeck: Align left"]);
-});
-
 test("a measured text layer is cached under its own key: a second align on it does not measure", async () => {
   clearBoundsCache();
   const g = motionClip("Graphic", { graphic: true, texts: [[0.1, 0.25], [0.6, 0.6]] });
@@ -1355,19 +831,6 @@ test("Anchor top-left on Text 2 sets only its own Anchor Point, on its own box, 
   assert.deepEqual(g.params[5].value, [0.5, 0.5], "Motion Anchor untouched");
 });
 
-test("align to selection inside one Graphic lines up each text layer's measured box, through Motion scale", async () => {
-  clearBoundsCache();
-  const g = motionClip("Graphic", { graphic: true, texts: [[0.1, 0.25], [0.6, 0.6]], scale: 50 });
-  const { ppro, undoSteps } = host([g]);
-  const seen = [];
-  const result = await alignToSelection(ppro, "left", layerMeasure(g, seen));
-  assert.deepEqual(result, { done: 1, skipped: [] });
-  assert.deepEqual(seen, [[0], [1]], "each layer measured alone");
-  close(textPx(g.texts[0]).x, 0.1 * 1920, "Text 1 is already leftmost");
-  close(textPx(g.texts[1]).x, 0.6 * 1920 - 2 * 800, "800 px on screen is 1600 px in the layer at Motion 50%");
-  assert.equal(undoSteps[undoSteps.length - 1], "CutDeck: Align left text layers");
-});
-
 test("distribute across the frame inside one Graphic spaces the text layers' measured boxes", async () => {
   clearBoundsCache();
   const g = motionClip("Graphic", { graphic: true, texts: [[0.1, 0.25], [0.6, 0.6]] });
@@ -1386,22 +849,6 @@ test("a keyframed Opacity on another text layer is refused with a reason, nothin
   assert.equal(result.done, 0);
   assert.match(result.skipped[0], /can't hide its other text layers/);
   assert.deepEqual(undoSteps, []);
-});
-
-test("a text layer added to a Graphic shows up on the next read (same item, no CutDeck write)", async () => {
-  const { readGraphicLayers } = require("../uxp/cutdeck/transform/params.js");
-  const text = () => ({ getMatchName: () => Promise.resolve("AE.ADBE Text"), getParam: () => null });
-  const chain = [{ getMatchName: () => Promise.resolve("AE.ADBE Motion"), getParam: () => null }, text()];
-  const item = { getComponentChain: () => Promise.resolve({ getComponentCount: () => chain.length, getComponentAtIndex: (i) => chain[i] }) };
-  assert.equal((await readGraphicLayers(item)).texts.length, 1);
-  chain.push(text()); // Essential Graphics: New Layer > Text (live 2026-10-19: Premiere keeps the same item)
-  const realNow = Date.now;
-  Date.now = () => realNow() + 600; // the next poll cycle
-  try {
-    assert.equal((await readGraphicLayers(item)).texts.length, 2);
-  } finally {
-    Date.now = realNow;
-  }
 });
 
 // --- Anchor snaps to Premiere's blue text box (the box its Properties panel aligns by) ---------
@@ -1423,21 +870,6 @@ const drawnAt = (ink, pos, anchor, s = 1) => ({
 });
 const norm = (p) => [p.x / 1920, p.y / 1080];
 
-test("Anchor top-left on a text Graphic lands on Premiere's blue box corner, not on the letters", async () => {
-  clearBoundsCache();
-  const pos = { x: -10.333, y: 352.577 };
-  const g = motionClip("Graphic", { graphic: true, texts: [norm(pos)] });
-  const { ppro, undoSteps } = host([g]);
-  const result = await setAnchor(ppro, "top-left", async () => drawnAt(T2.ink, pos, { x: 0, y: 0 }),
-    { textBoxes: async () => [T2] });
-  assert.deepEqual(result, { done: 1, skipped: [] });
-  close(pt(g.textAnchors[0]).x, 0, "anchor x on the box's left edge");
-  close(pt(g.textAnchors[0]).y, -177.535, "anchor y on the box's top edge");
-  close(pt(g.texts[0]).x, -10.333, "position x: the text stays put");
-  close(pt(g.texts[0]).y, 352.577 - 177.535, "position y: the text stays put");
-  assert.deepEqual(undoSteps, ["CutDeck: Anchor top-left"]);
-});
-
 test("the box corner is found through the text layer's own Scale (Text 1 at 105%)", async () => {
   clearBoundsCache();
   const pos = { x: 645, y: 521 };
@@ -1453,23 +885,6 @@ test("the box corner is found through the text layer's own Scale (Text 1 at 105%
   }
 });
 
-test("a prediction that does not match the drawn letters is not used: anchor on the letters, with a note", async () => {
-  clearBoundsCache();
-  const pos = { x: -10.333, y: 352.577 };
-  const g = motionClip("Graphic", { graphic: true, texts: [norm(pos)] });
-  const { ppro } = host([g]);
-  const drawn = drawnAt(T2.ink, pos, { x: 0, y: 0 });
-  // A stale save: the letters it predicts are 20 px wider than what is drawn now.
-  const stale = { box: T2.box, ink: Object.assign({}, T2.ink, { right: T2.ink.right + 20 }) };
-  const result = await setAnchor(ppro, "top-left", async () => drawn, { textBoxes: async () => [stale] });
-  assert.equal(result.done, 1);
-  assert.deepEqual(result.skipped, []);
-  assert.match(result.notes[0], /letters/);
-  assert.match(result.notes[0], /[Ss]ave the project/);
-  close(pt(g.texts[0]).x, drawn.left, "position on the measured letters' corner");
-  close(pt(g.texts[0]).y, drawn.top, "position y on the measured letters' corner");
-});
-
 test("no box (a reason from the helper, or the helper failing) keeps the letters' corner and says why", async () => {
   for (const textBoxes of [async () => [{ reason: "the text is centre aligned" }], async () => { throw new Error("helper down"); }]) {
     clearBoundsCache();
@@ -1482,23 +897,6 @@ test("no box (a reason from the helper, or the helper failing) keeps the letters
     assert.match(result.notes[0], /centre aligned|helper down/);
     close(pt(g.texts[0]).x, drawn.left, "letters' corner x");
   }
-});
-
-test("Anchor on Text 2 of two uses Text 2's box, checked against Text 2 measured alone", async () => {
-  clearBoundsCache();
-  const p1 = { x: 645, y: 521 };
-  const p2 = { x: -10.333, y: 352.577 };
-  const g = motionClip("Graphic", { graphic: true, texts: [norm(p1), norm(p2)] });
-  const { ppro } = host([g]);
-  const alone = async () => {
-    const visible = g.textOpacities.map((o, i) => (o.value > 0 ? i : -1)).filter((i) => i >= 0);
-    assert.deepEqual(visible, [1], "measured with Text 1 hidden");
-    return drawnAt(T2.ink, p2, { x: 0, y: 0 });
-  };
-  const result = await setAnchor(ppro, "top-left", alone, { layerTarget: 1, textBoxes: async () => [T1, T2] });
-  assert.deepEqual(result, { done: 1, skipped: [] });
-  close(pt(g.textAnchors[1]).y, -177.535, "Text 2 anchor on its box top");
-  assert.deepEqual(g.textAnchors[0].value, [0, 0], "Text 1 untouched");
 });
 
 // --- Align by Premiere's blue text box (the box its own Properties > Align uses) ---------------

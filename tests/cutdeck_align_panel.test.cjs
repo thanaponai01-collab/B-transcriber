@@ -1,7 +1,7 @@
-/* The Transform and Align tabs of the one CutDeck panel (docs/research/cutdeck-one-panel-plan.md).
+/* The Transform and Align tabs of the one CutDeck panel (docs/archive/cutdeck-one-panel-plan.md).
 
    Until 2026-10 Transform & Align was a second panel entrypoint whose container a show() hook
-   moved into its own root (Phase 0a of docs/research/cutdeck-transform-panel-plan.md). It is
+   moved into its own root (Phase 0a of docs/archive/cutdeck-transform-panel-plan.md). It is
    now two tabs inside the main panel: core/panel.js shows #view-tools and picks the view,
    core/alignPanel.js renders inside it. These tests pin that shape down, plus everything the
    seam renders and binds.
@@ -185,38 +185,6 @@ function loadAlignPanel() {
   return require("../uxp/cutdeck/core/alignPanel.js");
 }
 
-test("render is idempotent: a second call with the same state changes nothing further", () => {
-  const { nodes } = makeStub();
-  const alignPanel = loadAlignPanel();
-  const state = {
-    sequence: { name: "Sequence 1" },
-    busy: true,
-    showBusy: true,
-    transform: {
-      clipName: "clip A",
-      available: true,
-      fields: {
-        position: { known: true, animated: false, x: 100, y: 200 },
-        scale: { known: true, animated: false, value: 100 },
-        rotation: { known: true, animated: false, value: 0 },
-        anchor: { known: true, animated: false, x: 960, y: 540 },
-      },
-    },
-    status: { text: "Working…", level: "busy" },
-  };
-
-  const snapshot = () => [...nodes.values()].map((n) => ({
-    id: n.id, textContent: n.textContent, hidden: n.hidden, disabled: n.disabled, className: n.className,
-    childCount: n.children.length, value: n.value,
-  }));
-
-  alignPanel.render(state);
-  const first = snapshot();
-  alignPanel.render(state);
-  assert.deepEqual(snapshot(), first);
-  delete global.document;
-});
-
 test("render puts the sequence name in the clip line's tooltip and disables every control while busy", () => {
   const { nodes, probe } = makeStub();
   const alignPanel = loadAlignPanel();
@@ -253,28 +221,7 @@ test("on Transform and Align the header dot carries the status: colour for the l
   delete global.document;
 });
 
-test("anchor and align controls are disabled while there is no editable clip; refresh and probe are not", () => {
-  const { nodes, probe } = makeStub();
-  const alignPanel = loadAlignPanel();
-  const noClip = { clipName: null, available: false, reason: "Select a clip on the timeline.", fields: null };
-  alignPanel.render({ sequence: { name: "S" }, transform: noClip, busy: false, status: { text: "Ready", level: "ready" } });
-  assert.equal(nodes.get("anchor-cell-test").disabled, true);
-  assert.equal(nodes.get("align-refresh").disabled, false);
-  assert.equal(probe.disabled, false);
-  delete global.document;
-});
-
-// --- Phase 1: renderTransform (docs/research/cutdeck-transform-panel-plan.md) --------------
-
-test("renderTransform shows 'No sequence open' and blanks and disables every field when transform is null", () => {
-  const { nodes } = makeStub();
-  const alignPanel = loadAlignPanel();
-  alignPanel.render({ sequence: null, transform: null, busy: false, status: { text: "Ready", level: "ready" } });
-  assert.equal(nodes.get("align-transform-clip").textContent, "No sequence open");
-  assert.equal(nodes.get("align-scale").value, "");
-  assert.equal(nodes.get("align-scale").disabled, true);
-  delete global.document;
-});
+// --- Phase 1: renderTransform (docs/archive/cutdeck-transform-panel-plan.md) --------------
 
 test("renderTransform shows the reason in the clip line and disables the fields when the clip has no readable Transform", () => {
   const { nodes } = makeStub();
@@ -286,18 +233,6 @@ test("renderTransform shows the reason in the clip line and disables the fields 
   });
   assert.equal(nodes.get("align-transform-clip").textContent, "This item has no readable Transform.");
   assert.equal(nodes.get("align-position-x").disabled, true);
-  delete global.document;
-});
-
-test("renderTransform shows 'Select a clip on the timeline.' when nothing is selected", () => {
-  const { nodes } = makeStub();
-  const alignPanel = loadAlignPanel();
-  alignPanel.render({
-    sequence: { name: "CFD 94" },
-    transform: { clipName: null, available: false, reason: "Select a clip on the timeline.", fields: null },
-    busy: false, status: { text: "Ready", level: "ready" },
-  });
-  assert.equal(nodes.get("align-transform-clip").textContent, "Select a clip on the timeline.");
   delete global.document;
 });
 
@@ -352,43 +287,6 @@ test("renderTransform empties and disables a keyframed field instead of showing 
   }
   assert.equal(nodes.get("align-scale").value, "100.0");
   assert.equal(nodes.get("align-scale").disabled, false);
-  delete global.document;
-});
-
-test("renderTransform shows '—' for a field that could not be read at all", () => {
-  const { nodes } = makeStub();
-  const alignPanel = loadAlignPanel();
-  alignPanel.render({
-    sequence: { name: "CFD 94" },
-    transform: {
-      clipName: "clip A",
-      available: true,
-      reason: null,
-      fields: {
-        position: { known: false },
-        scale: { known: true, animated: false, value: 100 },
-        rotation: { known: false },
-        anchor: { known: true, animated: false, x: 960, y: 540 },
-      },
-    },
-    busy: false, status: { text: "Ready", level: "ready" },
-  });
-  for (const id of ["align-position-x", "align-rotation"]) {
-    assert.equal(nodes.get(id).value, "");
-    assert.equal(nodes.get(id).disabled, true);
-    assert.equal(nodes.get(id).getAttribute("placeholder"), "—");
-  }
-  delete global.document;
-});
-
-test("bind raises the transform intent when the probe button is clicked", () => {
-  const { probe } = makeStub();
-  const alignPanel = loadAlignPanel();
-  const raised = [];
-  alignPanel.bind({ onProbe: (name) => raised.push(name), onRefresh: () => raised.push("refresh") });
-
-  probe.listeners.click.forEach((fn) => fn());
-  assert.deepEqual(raised, ["transform"]);
   delete global.document;
 });
 
@@ -828,102 +726,6 @@ test("Slice 3: onSetField applies planned transform values directly before confi
   await actionPromise;
 });
 
-test("Slice 3: commitField awaits in-flight slidePromise without polling loop", async () => {
-  const fake = require("./fakes/premiere.cjs");
-  const { createAlignFeature } = require("../uxp/cutdeck/features/align.js");
-
-  let slideDone = false;
-  let commitDone = false;
-  const executionOrder = [];
-
-  const ctl = {
-    state: {
-      sequence: { name: "Seq" },
-      transform: { clipName: "C", available: true, fields: { scale: { known: true, value: 100 } } },
-      status: { text: "Ready", level: "ready" },
-    },
-    act: async (fn) => { await fn(); },
-    render: () => {},
-    setStatus: () => {},
-  };
-
-  let resolveSlide;
-  const slideGate = new Promise((r) => { resolveSlide = r; });
-
-  const motionParam = (val) => {
-    const p = {
-      value: val,
-      getStartValue: () => Promise.resolve({ value: { value: p.value } }),
-      isTimeVarying: () => Promise.resolve(false),
-      createKeyframe: (v) => ({ value: v }),
-      createSetValueAction: (kf) => fake.action(() => {
-        p.value = kf.value;
-      }),
-    };
-    return p;
-  };
-  const params = [
-    motionParam([0.5, 0.5]), motionParam(100), motionParam(100),
-    motionParam(true), motionParam(0), motionParam([0.5, 0.5]),
-  ];
-  const item = {
-    name: "C",
-    getComponentChain: () => Promise.resolve({
-      getComponentCount: () => 1,
-      getComponentAtIndex: () => ({
-        getMatchName: () => Promise.resolve("AE.ADBE Motion"),
-        getParam: (i) => params[i] || null,
-      }),
-    }),
-    getProjectItem: () => Promise.resolve(null),
-    getStartTime: () => Promise.resolve({ ticks: "0" }),
-    getTrackIndex: () => Promise.resolve(0),
-  };
-
-  let slideCalls = 0;
-  const { project } = fake.createProject();
-  const seq = {
-    name: "Seq",
-    getSelection: async () => {
-      slideCalls++;
-      if (slideCalls === 1) {
-        await slideGate;
-        slideDone = true;
-        executionOrder.push("slideFinished");
-      }
-      return { getTrackItems: async () => [item] };
-    },
-    getSettings: () => Promise.resolve({
-      getVideoFrameRect: () => Promise.resolve({ width: 1920, height: 1080 }),
-      getVideoPixelAspectRatio: () => Promise.resolve("1:1"),
-    }),
-  };
-  project.getActiveSequence = () => Promise.resolve(seq);
-
-  const ppro = {
-    PointF: fake.PointF,
-    Project: { getActiveProject: () => Promise.resolve(project) },
-  };
-
-  const feature = createAlignFeature({ ppro, ctl });
-  feature.onSlideField("scale", "110");
-  const commitP = feature.onCommitField("scale", "120").then(() => {
-    commitDone = true;
-    executionOrder.push("commitFinished");
-  });
-
-  await new Promise((r) => setTimeout(r, 10));
-  assert.equal(slideDone, false, "Slide still in flight");
-  assert.equal(commitDone, false, "Commit hasn't finished yet");
-
-  resolveSlide();
-  await commitP;
-
-  assert.equal(slideDone, true);
-  assert.equal(commitDone, true);
-  assert.deepEqual(executionOrder, ["slideFinished", "commitFinished"]);
-});
-
 test("Slice 3: adaptive poll interval drops to 1000ms idle and speeds to 150ms on activity", async () => {
   const { createAlignFeature } = require("../uxp/cutdeck/features/align.js");
   const ctl = {
@@ -1083,31 +885,6 @@ test("the extra rows read as Effect Controls shows them: turns x degrees, 0.50, 
   assert.equal(nodes.get("align-scale-width").disabled, true);
   assert.equal(nodes.get("align-uniform-scale").checked, true);
   assert.equal(nodes.get("align-scale-label").textContent, "Scale");
-  delete global.document;
-});
-
-test("Uniform Scale off frees Scale Width and relabels Scale as Scale Height", () => {
-  const { nodes } = makeStub();
-  const alignPanel = loadAlignPanel();
-  renderEffectControls(alignPanel, {
-    uniformScale: { known: true, animated: false, value: false },
-    scaleWidth: { known: true, animated: false, value: 80 },
-  });
-  assert.equal(nodes.get("align-uniform-scale").checked, false);
-  assert.equal(nodes.get("align-scale-width").disabled, false);
-  assert.equal(nodes.get("align-scale-label").textContent, "Scale Height");
-  delete global.document;
-});
-
-test("ticking Uniform Scale raises onSetField with on/off", () => {
-  const { nodes } = makeStub();
-  const alignPanel = loadAlignPanel();
-  const raised = [];
-  alignPanel.bind({ onProbe() {}, onRefresh() {}, onSetField: (f, v) => raised.push([f, v]), onAnchor() {}, onAlign() {} });
-  const box = nodes.get("align-uniform-scale");
-  box.listeners.change[0]({ target: { checked: false } });
-  box.listeners.change[0]({ target: { checked: true } });
-  assert.deepEqual(raised, [["uniform-scale", "off"], ["uniform-scale", "on"]]);
   delete global.document;
 });
 

@@ -1,12 +1,11 @@
 # Gold-set source videos (contamination guard)
 
-**Why this file exists** (HANDOFF_ONE_ENGINE.md §3.4): the gold set is a
+**Why this file exists** (docs/archive/HANDOFF_ONE_ENGINE.md §3.4): the gold set is a
 **test** set. The moment fine-tuning starts (Phase C), no clip in this
 directory — nor any clip from the **same source video** — may enter training
 data, even if the training clip covers a different time range. Silent
 contamination here would invalidate the regression gate without anyone
-noticing. Phase C's data-engine tooling (`tools/make_finetune_set.py`, not
-yet built — TODO_LEDGER) must read this file and refuse any training
+noticing. Any Phase C data-engine tooling must read this file and refuse any training
 candidate whose source matches a row below.
 
 Provenance was reconstructed from commit messages (`git log`), since no gold

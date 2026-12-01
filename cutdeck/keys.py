@@ -25,7 +25,6 @@ character (`0x8000004B` = "K"); smaller values are Premiere's own codes for spec
 from __future__ import annotations
 
 import ctypes
-from ctypes import wintypes
 from dataclasses import dataclass
 from pathlib import Path
 import os
@@ -33,7 +32,8 @@ import re
 import time
 import xml.etree.ElementTree as ET
 
-from cutdeck import screenshot
+from cutdeck import menu, screenshot
+from cutdeck.win_input import _KEYBDINPUT, _bring_to_front, _class, _send, _thread_info  # noqa: F401  (_KEYBDINPUT: premiere_ui)
 
 DEFAULTS = Path(r"C:\Program Files\Adobe\Adobe Premiere Pro 2027\Keyboard Shortcuts\en\Adobe Premiere Pro Defaults.kys")
 # Documents may live under OneDrive (it does on the user's PC, 2026-11-27): look in both.
@@ -141,21 +141,6 @@ def list_commands(query: str = "", path: Path | None = None) -> list[dict]:
 
 # --- pressing keys (Windows) ---------------------------------------------------------------------
 
-class _KEYBDINPUT(ctypes.Structure):
-    _fields_ = [("wVk", wintypes.WORD), ("wScan", wintypes.WORD), ("dwFlags", wintypes.DWORD),
-                ("time", wintypes.DWORD), ("dwExtraInfo", ctypes.c_size_t)]
-
-
-class _INPUT(ctypes.Structure):
-    class _U(ctypes.Union):
-        _fields_ = [("ki", _KEYBDINPUT), ("pad", ctypes.c_byte * 32)]
-    _anonymous_ = ("u",)
-    _fields_ = [("type", wintypes.DWORD), ("u", _U)]
-
-
-_EXTENDED = {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2E}
-
-
 def _vk_for(code: int) -> tuple[int, bool]:
     """Windows virtual key for a .kys code, and whether the character itself needs Shift."""
     if code in KEY_CODES:
@@ -172,37 +157,10 @@ def _vk_for(code: int) -> tuple[int, bool]:
     return scan & 0xFF, bool(scan & 0x100)
 
 
-def _send(vks_down: list[int]) -> None:
-    user32 = ctypes.windll.user32
-    events = []
-    for vk in vks_down + vks_down[::-1]:
-        up = len(events) >= len(vks_down)
-        flags = (0x0002 if up else 0) | (0x0001 if vk in _EXTENDED else 0)
-        events.append(_INPUT(type=1, ki=_KEYBDINPUT(vk, user32.MapVirtualKeyW(vk, 0), flags, 0, 0)))
-    array = (_INPUT * len(events))(*events)
-    if user32.SendInput(len(events), array, ctypes.sizeof(_INPUT)) != len(events):
-        raise RuntimeError("SendInput was blocked")
-
-
 def press(sc: Shortcut) -> None:
     vk, char_shift = _vk_for(sc.code)
     mods = [m for m, on in ((0x11, sc.ctrl), (0x10, sc.shift or char_shift), (0x12, sc.alt)) if on]
     _send(mods + [vk])
-
-
-def _bring_to_front(hwnd: int) -> bool:
-    user32 = ctypes.windll.user32
-    if user32.GetForegroundWindow() == hwnd:
-        return True
-    if user32.IsIconic(hwnd):
-        user32.ShowWindow(hwnd, 9)  # SW_RESTORE
-    _send([0x12])  # a lone Alt press lets this process set the foreground window
-    user32.SetForegroundWindow(hwnd)
-    for _ in range(20):
-        if user32.GetForegroundWindow() == hwnd:
-            return True
-        time.sleep(0.05)
-    return False
 
 
 def window_title(hwnd: int) -> str:
@@ -246,6 +204,34 @@ def press_command(command: str, settle_s: float = 0.5) -> dict:
             "note": "A pressed key is not proof: read the result back (premiere_read_timeline)."}
 
 
+FOCUS_SETTLE_S = 0.4  # the most run_focused waits for Window > Timelines > name to take focus
+FOCUS_STEADY_S = 0.03
+
+
+def focus_settled(timeout_s: float = FOCUS_SETTLE_S) -> float:
+    """Wait until Premiere's keyboard focus, after Window > Timelines > name, has left the main
+    window and sat on one panel window for FOCUS_STEADY_S; at most timeout_s. Live 2026-11-29
+    (27.0.0, 9 posts): focus went main window -> the timeline's own window within 0.08-0.13 s and
+    stayed there. Returns the seconds waited."""
+    hwnd = screenshot.premiere_window()
+
+    def on_main(focus) -> bool:
+        return focus == hwnd or (bool(focus) and _class(focus) == "Premiere Pro")
+
+    t0 = time.perf_counter()
+    left_main, last, since = False, None, t0
+    while (now := time.perf_counter()) - t0 < timeout_s:
+        info = _thread_info(hwnd)
+        focus = info.hwndFocus if info else None
+        left_main = left_main or on_main(focus)
+        if focus != last:
+            last, since = focus, now
+        elif left_main and focus and not on_main(focus) and now - since >= FOCUS_STEADY_S:
+            return now - t0
+        time.sleep(0.005)
+    return time.perf_counter() - t0
+
+
 async def run_focused(premiere, focus: str | None, sequence: str | None, action) -> dict:
     """Run `action()` (a blocking call that presses or posts the command) on the right sequence:
     open `sequence` (or keep the active one), focus the panel, check the active sequence did not
@@ -259,9 +245,8 @@ async def run_focused(premiere, focus: str | None, sequence: str | None, action)
         expected = (await premiere("read_sequence"))["name"]
     if expected is not None:
         # Window > Timelines > <name> focuses exactly that timeline, no key press (live 2026-11-21).
-        from cutdeck import menu
         await asyncio.to_thread(menu.invoke, f"Window > Timelines > {expected}", True)
-        await asyncio.sleep(0.4)
+        await asyncio.to_thread(focus_settled)  # was a fixed 0.4 s sleep (speed loop round 6)
         focused = {"focused": "timeline", "via": f"Window > Timelines > {expected}"}
     else:
         focused = await asyncio.to_thread(focus_panel, focus) if focus else None

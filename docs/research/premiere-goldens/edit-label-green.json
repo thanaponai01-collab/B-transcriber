@@ -1,0 +1,91 @@
+{
+ "command": "menu:Edit > Label > Green",
+ "family": "edit",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Edit > Label > Green",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ]
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 8,
+    "effects": []
+   },
+   "fields": [
+    "label"
+   ],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "seconds": 0.038,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-29T17:30:38",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\edit-label-green\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\edit-label-green\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\edit-label-green\\undo.prproj",
+  "sha256": {
+   "before": "560d03b8189dc1195ce90d00ead4824ddd925222919d7027e8d23533efc349aa",
+   "after": "502357aadc80134316cf841ffe5ef56ad29ce752c118b64d573017b81c7700c2",
+   "undo": "808393e01bb32b2dc3abdfcd2156ce932d50fbb04c2146d797bae1b6662c7414"
+  },
+  "bytes": {
+   "before": 19927,
+   "after": 19945,
+   "undo": 19941
+  }
+ }
+}
