@@ -45,6 +45,9 @@ SETTINGS = {  # name -> clean_speech arguments (driver defaults otherwise)
     "default": {},
     "fillers": {"kinds": ["filler"]},
     "cut_restarts": {"cut_restarts": True},
+    "oracle_planner": {},  # O1: the user's stumbles, as words, through word_cut.plan (no quiet gate)
+    "oracle_find": {},     # O2: the same findings through speech_clean.plan (today's placement)
+    "oracle_place": {},    # O3: today's findings, placed exactly
 }
 
 
@@ -165,7 +168,7 @@ def plan(entry: dict, prep: dict, setting: str) -> dict:
     from cutdeck.driver_commands import _retake_markers
     args = {"kinds": list(speech_clean.KINDS), "cut_restarts": False, "keep_ms": word_cut.KEEP_MS, **SETTINGS[setting]}
     code = hashlib.sha256(b"".join((ROOT / f).read_bytes() for f in PLAN_CODE)).hexdigest()[:12]
-    key = hashlib.sha256(json.dumps([entry, args, code, prep["job"]], sort_keys=True, ensure_ascii=False)
+    key = hashlib.sha256(json.dumps([entry, setting, args, code, prep["job"]], sort_keys=True, ensure_ascii=False)
                          .encode()).hexdigest()[:20]
     cache = OUT / "plans" / f"{key}.json"
     if cache.is_file():
@@ -178,8 +181,13 @@ def plan(entry: dict, prep: dict, setting: str) -> dict:
         raise SystemExit(f"{entry['source']}: starting sequence has untranscribed sources: {built['missing'][:3]}")
     words, tpf = built["word_objects"], int(tl["ticks_per_frame"])
     found = speech_clean.find(words, _retake_markers(), tuple(args["kinds"]), args["cut_restarts"])
-    planned = speech_clean.plan(words, found, tpf, int(tl["end_ticks"]), args["keep_ms"], built["level_at"])
     clips = built["clip_objects"]
+    if setting.startswith("oracle"):
+        out = oracle(setting, entry, prep, words, found, tpf, int(tl["end_ticks"]), built["level_at"], clips)
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+        return out
+    planned = speech_clean.plan(words, found, tpf, int(tl["end_ticks"]), args["keep_ms"], built["level_at"])
     tick_ms = lambda s: s * 1000  # noqa: E731  (at_s on the sequence, seconds)
     marks = []
     for f in planned["marked"]:
@@ -192,6 +200,53 @@ def plan(entry: dict, prep: dict, setting: str) -> dict:
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out
+
+
+def stumble_words(words, prep: dict, media: str) -> list[list[int] | None]:
+    """Per stumble, the (first, last) index of the base timeline words whose middle lies in its own
+    part, or None when it holds none."""
+    out = []
+    for r in (r for r in prep["removals"] if r["kind"] == "stumble"):
+        idx = [i for i, w in enumerate(words) if w.media == media
+               and any(a <= (w.src_start_ms + w.src_end_ms) / 2 <= b for a, b in r["own"])]
+        out.append([idx[0], idx[-1]] if idx else None)
+    return out
+
+
+def oracle(setting: str, entry: dict, prep: dict, words, found, tpf: int, end_ticks: int, level_at, clips) -> dict:
+    """Round 2's oracle plans (WORD_RULER.md), in source ms."""
+    from cutdeck import speech_clean, word_cut
+    media = entry["media"]
+    ranges = stumble_words(words, prep, media)
+    held = sum(r is not None for r in ranges)
+    if setting == "oracle_place":
+        stumbles = [r["own"] for r in prep["removals"] if r["kind"] == "stumble"]
+        cuts, marks = [], []
+        for f in found:
+            i, j = f["word_range"]
+            if words[i].media != media or words[j].media != media:
+                continue
+            span = (words[i].src_start_ms, words[j].src_end_ms)
+            if f["action"] != "cut":
+                marks.append((*span, f["kind"]))
+                continue
+            hit = [own for own in stumbles if any(a < span[1] and span[0] < b for a, b in own)]
+            cuts += [s for own in hit for s in own] if hit else [span]
+        return {"cuts": union(cuts), "marks": marks, "found": {"stumbles_with_timeline_words": held}}
+    findings = [{"kind": "oracle", "action": "cut", "word_range": r, "text": "-", "why": "oracle"}
+                for r in ranges if r is not None]
+    if setting == "oracle_planner":
+        frames = word_cut.plan(words, [{"word_range": f["word_range"], "text": "-"} for f in findings], tpf, end_ticks,
+                               word_cut.KEEP_MS, level_at)["cuts_frames"] if findings else []
+        return {"cuts": to_source(frames, clips, tpf, media), "marks": [],
+                "found": {"stumbles_with_timeline_words": held}}
+    planned = speech_clean.plan(words, findings, tpf, end_ticks, word_cut.KEEP_MS, level_at)
+    marks = []
+    for f in planned["marked"]:
+        a, b = f["at_s"]
+        marks += [(x, y, "oracle") for x, y in to_source([(int(a * TPS // tpf), -(-int(b * TPS) // tpf))], clips, tpf, media)]
+    return {"cuts": to_source(planned["cuts_frames"], clips, tpf, media), "marks": marks,
+            "found": {"stumbles_with_timeline_words": held, "marked_no_quiet": len(planned["marked"])}}
 
 
 # ---- scoring ----

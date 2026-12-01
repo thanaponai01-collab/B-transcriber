@@ -21,6 +21,7 @@ agent-cleaned sequence and a later user final) is scored with `cutdeck.edit_dist
 |---|---|---|---|---|
 | 2026-12-02 | Round 1: build the ruler; default vs fillers-only | P1/P2 exact on 24 sources; HKS heldout default 2.38 sum/min (0 wrong, 2.05 misses, 0.33 markers on kept time or a stumble), finds 1 of 111 stumbles; fillers-only separates only by markers | worked (ruler); clean_speech finds almost none of the user's removals | WORD_RULER.md round 1 |
 | 2026-12-02 | 1RaceClub in the ruler | 4.5-5 kept min per half (Shorts only): under the size line | not scorable yet | same; 33 long-form finals before 11-22 are untranscribed |
+| 2026-12-02 | Round 2: oracles on tune (O1 user's stumbles through word_cut.plan, O2 perfect finding + today's gate, O3 today's finding + perfect placement) | HKS sum B 3.67, O1 2.75 (but 1.96 wrong/min, joins heard 3.35), O2 4.97, O3 3.71; 76% of HKS stumbles hold a stored word | placement is the limit: the quiet-frame gate turns found stumbles into markers; word-edge cuts spill a median 240 ms into kept sound | WORD_RULER.md round 2 |
 
 ## Retry when
 

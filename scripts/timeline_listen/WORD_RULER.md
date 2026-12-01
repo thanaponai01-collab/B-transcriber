@@ -256,3 +256,59 @@ Next round takes the largest of: B minus O2 (finding), O2 minus O1 (the quiet-fr
 O3 (placement), on `sum`. Wrong if R1 fails (the scorer or plans are not deterministic).
 
 The 10x line stays round 1's amendment-2 baseline on HKS heldout: 0.24 per kept minute.
+
+### Result (2026-12-02): R1 pass; R2 half (misses pass, wrong cuts far over). Tune only, ruler-only.
+
+```bash
+python scripts/timeline_listen/word_ruler.py run --split tune --setting default --setting oracle_planner \
+  --setting oracle_find --setting oracle_place --out output/word_ruler/runs-r2.json
+```
+
+Fixed before the counted run: the plan cache key left out the setting name, so every oracle (no
+arguments) read the default's cached plan. Round 1 was not affected (its two settings had different
+arguments).
+
+- **R1**: B on tune matches round 1's amendment-2 rows exactly (0 rows differ).
+- **R2**: O1 misses 77 of 310 on HKS tune; 73 stumbles hold no base-timeline word, so 4 more are
+  words that reach past the removal (pass). O1's wrong cuts are not small: 190 runs, every one beside
+  a user removal, median 240 ms of kept sound (p90 520 ms). Cutting the user's stumbles at the stored
+  word edges removes about a quarter second more than the user did. Either the user cuts inside what
+  the store calls a word, or the word edges sit late or early by that much (not yet told apart).
+
+Oracle table, tune, per kept minute:
+
+| family | plan | wrong | misses | markers | sum | joins heard | stumbles missed (n) |
+|---|---|---|---|---|---|---|---|
+| hks | B (today) | 0.01 | 3.18 | 0.47 | 3.67 | 0 | 309 of 310 |
+| hks | O1 user's removals, planner, no gate | 1.96 | 0.79 | 0 | 2.75 | 3.35 | 77 |
+| hks | O2 perfect finding, today's placement | 0.04 | 2.84 | 2.09 | 4.97 | 0 | 276 |
+| hks | O3 today's finding, perfect placement | 0.09 | 3.17 | 0.44 | 3.71 | 1.75 | 308 |
+| 1raceclub (described) | B | 0 | 7.24 | 0.60 | 7.85 | 0 | 36 of 37 |
+| 1raceclub (described) | O1 | 1.41 | 3.82 | 0 | 5.23 | 2.41 | 19 |
+| 1raceclub (described) | O2 | 0.20 | 5.63 | 1.81 | 7.65 | 0 | 28 |
+| 1raceclub (described) | O3 | 0.20 | 7.24 | 0.60 | 8.05 | 4.43 | 36 |
+
+Gaps on `sum` (HKS tune): finding, B minus O2 = -1.30 (perfect finding alone makes it worse: the
+gate turns the found stumbles into markers); the quiet-frame gate, O2 minus O1 = +2.22; placement of
+today's findings, B minus O3 = -0.04 (today's findings almost never touch a user stumble, so placing
+them better changes nothing).
+
+What it says:
+
+- **The binding limit is placement, not finding.** With every stumble found, today's gate still
+  misses 276 of 310 (89%): the user's stumbles sit in speech with no quiet frame at a word edge.
+  Without the gate (O1), misses fall to 77, but the cuts land on stored word edges, which costs
+  1.96 wrong cuts and 3.35 joins in sound per minute. The guard (joins heard) rises, so O1 is not a
+  usable plan; it bounds what finding is worth.
+- **Finding is also near zero today** (O3: today's cut findings touch 2 of 310 stumbles), but it is
+  worth nothing until placement can cut inside speech.
+- **What the stored words hold**: 237 of 310 HKS tune stumbles (76%) and 17 of 37 1RaceClub
+  tune ones (46%) hold a base-timeline word. The rest are beyond any word-based finder from this
+  store (Thai CTC re-listening of those is a later round).
+
+Next (round 3): the largest gap is the gate (+2.22). Hypothesis to preregister: with no quiet
+frame, cut at the user-like edge, the lowest point of the level envelope within the word gap
+(sub-frame where a route exists), instead of marking. Pass if O2 with that placement lowers `sum`
+on tune without joins heard rising above B's. First, tell apart "the user cuts inside words" from
+"the word edges are off": compare the user's stumble edges with the envelope's nearest dip and with
+the stored word edges, on tune.

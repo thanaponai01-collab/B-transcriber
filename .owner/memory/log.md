@@ -29,3 +29,4 @@
 ## [2026-11-29] update | piece-edge-placement | branch pointers → merge commit 002516e (#199 merged)
 ## [2026-12-01] record | premiere-crash-after-command | new topic: crash ledger, replay passed twice, helper crash capture proven live
 ## [2026-12-02] record | clean-speech | new topic: word ruler round 1, P1/P2 exact, HKS scorable, 1RaceClub under the size line
+## [2026-12-02] update | clean-speech | round 2 oracles: placement (quiet-frame gate, word-edge spill) is the limit, not finding
