@@ -43,19 +43,20 @@ wrong: a WAV render settles it. Not run: the live `read_timeline` path and speed
 | Energy-only snaps on Engine A | 59.0% | 75.3% | 80.9 / 69.6 | 65 / 81 / 86% | 15 / 132 | −1.8 [−7.9, +4.4]; 27/22 |
 | CTC (sakares) + snap + tighten (tool before, fresh job) | 61.3% | 71.0% | 85.8 / 55.8 | 65 / 77 / 82% | 15 / 170 | −6.1 [−15.7, +2.1]; 18/28 |
 | **CTC (sakares) + snap (current pipeline)** | **67.2%** | **77.1%** | 85.1 / 68.8 | 67 / 83 / 87% | 15 / 105 | — |
+| **…and `tighten` on the edges word_align left at the engine's time (`fit_to_sound`, shipped)** | **67.5%** | **78.1%** | 85.1 / 71.0 | | | +1.0 (3 heldout ends) |
 | CTC (airesearch) + snap | 69.7% | 78.1% | 84.4 / 71.7 | 68 / 84 / 88% | 15 / 80 | +1.1 [−1.4, +4.0]; 13/11 |
 
 Tune is where the options were chosen; heldout was already seen by two earlier keep decisions
-(T2, T5). Per-edge confidence, 90% bars fitted on tune, checked on heldout. A bar is given only
+(T2, T5). Per-edge confidence, 90% bars fitted on tune, checked on heldout (refitted with `fit_to_sound`). A bar is given only
 to an edge with a pause beside it (100 ms of PAUSE-rule quiet within 300 ms outside the edge);
 22 of 274 matched marked edges get none (a word-gap gate left 55 without one).
 
 | Error bar | heldout coverage | mean bar | signal AUROC for "within one frame" |
 |---|---|---|---|
-| one constant bar | 98.8% | 165 ms | |
-| CTC margin (top-1 minus top-2 log-prob at the letter) × placement | 94.4% | 87 ms | 0.52 (no signal) |
-| **energy step across the edge × placement (snap / ctc / engine / collapsed)** | **93.3%** | **62 ms** | 0.88 |
-| same bars on a stale (tightened) transcript | 88.5% | 121 ms | |
+| one constant bar | 98.8% | 167 ms | |
+| CTC margin (top-1 minus top-2 log-prob at the letter) × placement | 94.5% | 85 ms | 0.52 (no signal) |
+| **energy step across the edge × placement (snap / ctc / tightened / collapsed)** | **93.3%** | **62 ms** | 0.88 |
+| same bars on a stale (tightened) transcript | 91.9% | 126 ms | |
 
 **Recommendation, from these numbers:** keep the current pipeline (CTC sakares + snaps), stop
 `tighten` from re-fitting CTC-timed words, re-time stale transcripts with CTC (no new ASR), and
@@ -108,16 +109,24 @@ word-span errors.
 - `word_align.retime_words` records `start_by` (snap / ctc / engine) and `end_by` (snap / engine).
 - `python -m transcribe.retime MEDIA`: CTC + snaps on a stored transcript's own words, same job;
   text, cues and corrections untouched; ~45 s per 1.5 h source. One model on the GPU: not while
-  a transcribe job runs. It writes the shared store, so Rough Cut and the HKS gates (which read
-  the same stored words, still through `tighten`) see the new times too.
+  a transcribe job runs. It writes the shared store, so every reader of the stored words sees the
+  new times. It skips a transcript word_align already placed (`--force` re-times it anyway).
+- A transcript word_align placed before it recorded `start_by` (jobs from 2026-11-24 until this
+  change) is still read as word_align's: its words moved off Engine A's cue starts, which the
+  engine result's `tokens_json` keeps (every earlier job has ≥ 90% of cue starts on a word start,
+  every later one ≤ 7%). Which edges it placed is not known, so every edge is tightened: the same
+  times as before this change.
 - `timeline_transcript.build` (`premiere_timeline_transcript`), additive fields: `start_err_ms` /
   `end_err_ms` on each line and on every word in the full file (with `start_by` / `end_by`), only
   beside a pause; `cut_err_ms` on each cut edge; `holes` (with `between_words` / `untimed_words`);
   per source `timing` ("ctc" or "tightened", the latter with the retime command).
-- Behaviour change: for a source whose words word_align placed (every transcript made from now
-  on, or re-timed), `build` no longer runs `tighten` over them. `cut_words`, `clean_speech`,
-  `keep_words`, `plan_pieces` and `split_pieces` read words through `build`, so they get these
-  times. Tests pass; not yet run live. `source_words` called directly (Rough Cut, HKS gates) is unchanged.
+- Behaviour change, one rule for every caller (`timeline_transcript.fit_to_sound`): on a
+  transcript made from now on, or re-timed, an edge word_align placed (start by snap or CTC, end
+  by snap) keeps its time; every other edge is tightened, as before. `build` (`cut_words`,
+  `clean_speech`, `keep_words`, `plan_pieces`, `split_pieces`) and Rough Cut read the same times.
+  The HKS gates read `source_words` without a level envelope: stored times, as before. Edges inside
+  running speech that word_align left at the engine's time are tightened as before; those it
+  placed are not measured. Tests pass; not yet run live.
 - Bars live in `cutdeck/edge_bars.json`, written by `python tools/timing_options.py fit`.
 - Gates: harness experiment on a copy of the store vs eval_run 13: every paired delta 0
   (CER_thai 0.0530, cue_BER 0.333, 0 overlaps), pass. pytest 1827 passed; node 849 passed.
