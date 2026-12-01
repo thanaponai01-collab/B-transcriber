@@ -1275,3 +1275,16 @@ removed particles (about 0.11 per kept minute).
 
 Verdict: on HKS no automatic rule found in rounds 7-17 reaches a usable risk for particles. The table is
 for the user's risk question; nothing is wired in.
+
+## Round 18 (restarts cut or marked, per family, 2026-12-02): written before any run
+
+Question (the brief's "restarts cut or marked, per family"): `clean_speech` marks restarts unless
+`cut_restarts`. Settings `default` and `cut_restarts` on tune, both families (1RaceClub described only,
+under its size line). Per family, per kept minute: wrong, misses, markers, sum, joins heard, and the
+restart findings that land on a user stumble (hit) or on kept speech (wrong).
+
+Lines: cutting restarts becomes the candidate for a family if its `sum` is lower than `default` by at
+least 0.10 per kept minute, its wrong cuts rise by at most 0.05, and joins heard do not rise. Then
+heldout once. Otherwise restarts stay marked.
+
+Wrong if: `default` does not reproduce round 2's B row (HKS 3.67).
