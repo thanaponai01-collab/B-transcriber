@@ -1307,3 +1307,21 @@ HKS: cutting restarts turns about 3 markers into 2 caught stumbles and 1 wrong c
 (sum -0.04, line -0.10): fail. 1RaceClub: the one restart cut is a wrong cut (it catches nothing).
 No heldout opened. This matches the owner's LV GP 2026 finding in `speech_clean.find`'s docstring (11 of 13
 restarts kept): restarts stay marked by default for both shows.
+
+## Round 19 (plan in source time or on the rough cut?, 2026-12-02): written before any run
+
+Question (the brief's): `clean_speech` finds on the rough cut's timeline words. Planning in source time
+would differ only where the rough cut changes what `find` sees: a finding whose words, or the line it is
+compared with, sit on two sides of a rough-cut join (two clips brought together by a removed silence).
+In source those may be more than `MAX_GAP_S` (1.5 s) apart, or have a removed stretch between them.
+
+Measure, tune, both families, all kinds (`cut_restarts` off): every `find` finding plus the next word
+after it; a finding **crosses a join** if those words come from more than one timeline clip. Report:
+findings, findings crossing a join, and of those how many have a source gap of at least 1.5 s
+(which source-time finding would not have made), and how many touch a user stumble.
+
+Lines: if findings crossing a join are at most 5% of findings, the two plans differ too little to
+matter and the rough cut stays (it is what the editor sees). If more, report which of them are hits and
+which wrong, and source time becomes the next round's contrast.
+
+Wrong if: the finding counts differ from round 18's `default` plan's `found` counts.
