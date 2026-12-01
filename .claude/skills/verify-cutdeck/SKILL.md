@@ -43,6 +43,11 @@ skill is the live check on top.
   `CutDeck verify (scratch)`. Read anything; write nothing else. Undo your own edits.
 - **Never export** (`export_sequence`) and never open, close or quit projects: the user does those.
 - Never save the project except as the first half of `launch --reload-panel`.
+- Some commands save the open project themselves: `cut_copy` and the commands built on it
+  (`cut_words`, `clean_speech`, `keep_words`; `uxp/cutdeck/timeline/nativeCut.js`), `make_subclip`,
+  `compile_sequence`, `paste_pieces`, `hks_handover`, the multicam commands (`cutdeck/multicam.py`), and
+  `build_sequence` with `save`. Run them only in a fixture copy or a copied project, never in the user's
+  open project: on 2026-12-01 a `cut_words` check wrote scratch work into a user's fresh task project.
 - Kill only what you started (cleanup does this by pid). Never kill Premiere or python by name.
 
 ## Launch
