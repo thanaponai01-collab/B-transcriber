@@ -100,7 +100,7 @@ async function findUncuttable(ppro, seq, inTicks, outTicks) {
         clip under it, so the kept pieces are the original clip, effects and all,
      4. remove everything now lying inside a cut (the fillers too),
      5. move every survivor left by what was removed before it. */
-async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) => fn(), { split_batch: splitBatchArg, reuse_fillers: reuseFillers } = {}) {
+async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) => fn(), { split_batch: splitBatchArg, reuse_fillers: reuseFillers, reuse_after_remove: reuseAfterRemove } = {}) {
   const splitBatch = splitBatchArg || SPLIT_BATCH;
   const note = (n) => `${cuts.length} cuts, ${n} actions`;
   const tick = (n) => ppro.TickTime.createWithTicks(n.toString());
@@ -285,6 +285,8 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
   seq = await read({ inPoint: false }, "remove");
   const inside = (c) => c.start > endNow || isInsideCut(c.start, c.end, cuts);
   let doomed = all(seq).filter(inside);
+  // Prototype (reuse_after_remove): the survivors' handles from this read are used for the moves.
+  const survivors = reuseAfterRemove ? { video: seq.video.filter((c) => !inside(c)), audio: seq.audio.filter((c) => !inside(c)) } : null;
   if (doomed.length) {
     steps += 1;
     const MT = ppro.Constants.MediaType;
@@ -301,7 +303,7 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
   }
 
   // 5. close the gaps, left to right so nothing lands on a piece not yet moved away.
-  seq = await read({ end: false, inPoint: false }, "gaps");
+  seq = survivors || await read({ end: false, inPoint: false }, "gaps");
   const fastShift = createFastShiftFor(cuts);
   // Live 2026-10-01: one transaction of 16,506 moves failed at action 13,845 with "script object is
   // no longer valid" (handles read minutes earlier). So the moves go in batches, each from a fresh

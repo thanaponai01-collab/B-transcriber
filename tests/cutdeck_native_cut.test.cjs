@@ -422,3 +422,9 @@ test("prototype reuse_fillers: a stale filler handle mid-razor falls back to a f
   await applyNativeCut(h.ppro, h.project, h.source, golden, "reuse-stale", { reuse_fillers: true, split_batch: 4 });
   assert.deepEqual(h.rowsOf(h.sequences.find((s) => s.name === "reuse-stale")), golden.after.map((x) => JSON.stringify(x)).sort());
 });
+
+test("prototype reuse_after_remove: moves use the pre-remove read's survivors and the cut is exact", async () => {
+  const h = fakeHost(golden.before);
+  await applyNativeCut(h.ppro, h.project, h.source, golden, "reuse-remove", { reuse_fillers: true, reuse_after_remove: true });
+  assert.deepEqual(h.rowsOf(h.sequences.find((s) => s.name === "reuse-remove")), golden.after.map((x) => JSON.stringify(x)).sort());
+});

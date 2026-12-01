@@ -352,7 +352,7 @@ COMMANDS: dict[str, Command] = {
         it quits: before a long-form cut, ask the user to save and restart Premiere. Needs the
         CutDeck panel open.
         """,
-        (("sequence_name", str), ("result_name", str), ("cuts", dict))),
+        (("sequence_name", str), ("result_name", str), ("cuts", dict), ("experiment", dict))),
     "create_sequence": Command(
         30, _create_sequence_arguments, "write",
         """
