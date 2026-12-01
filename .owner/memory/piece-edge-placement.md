@@ -1,7 +1,7 @@
 ---
 name: piece-edge-placement
 status: mixed
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Where should the planner put a piece's In and Out so they match the user's own cuts?
@@ -20,6 +20,8 @@ a frame), and about 10% of edges miss by more than 200 ms, mostly where the user
 
 | Date | Tried | Result | Verdict | Evidence |
 |---|---|---|---|---|
+| 2026-12-02 | Picture rule for HKS in-sound misses: do the user's edges sit on source shot changes? (ffmpeg scene scores, 10 HKS tune media, 9.6 h) | 1.4% of edges within a frame of a shot vs 0.8% chance; a snap-to-shot rule nets -0.1 to -1.7 pts, oracle under +1 pt | failed (the user does not cut on the picture) | `output/loop-20261202/r1/why/analysis_hks-tune.txt` |
+| 2026-12-02 | airesearch CTC checkpoint against the user's cuts (prereg `file:scripts/timeline_listen/prereg/edge-ctc-01.json`) | Closed before scoring: the swap moves about 10% of planned edges (7/76 HKS), so a true +2 pt effect would pass 28-39%; `retime --force` over aligned words keeps the old ends | not run (below the pass line's power) | `file:scripts/timeline_listen/prereg/edge-ctc-01.results.json` |
 | 2026-11-29 | Grow the edge ruler from 2 cuts (150 edges) to 10 cuts: transcribe 8 pre-CutDeck hand-cut sources into a worktree copy of the store | 864 edges; pad 60 vs 120 resolves on heldout +29.0 pts [+12.5, +38.5], 122 better / 4 worse | worked | `edge_ruler.py run --pads 60,120`, then `compare 120/0 60/0 --split heldout` |
 | 2026-11-29 | Pause before the In apart from the Out: In picked on tune from {0, 20, 30, 40, 50}, Out kept at 60 | Tune best 30 (In hits 121 → 152 of 222). Heldout scored once: 42.6% → 58.6% within a frame, +16.0 pts [+10.6, +20.0], 65 better / 0 worse. Out unchanged, planned In edges in sound 42 → 42 | worked | `edge_ruler.py run --pads 60:60,30:60 ...`, `compare 60/60/0 30/60/0`; `commit:002516e` |
 | 2026-11-29 | Out pause search {40, 50, 80, 100} against 60, In at 30 | Tune best 40, +0.9 pts (114 vs 110 of 222 Out hits); under the 2-point bar set first, so heldout not scored | failed | `edge_ruler.py run --pads 30:60,30:40,30:50,30:80,30:100` |
