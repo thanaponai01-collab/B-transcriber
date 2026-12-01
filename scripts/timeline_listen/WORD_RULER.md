@@ -696,3 +696,28 @@ stumbles are and the floor before any new finder (a user who cut the same source
 YouTube and Facebook finals of one HKS day, gives the self-agreement); (b) an agent judge over the
 transcript (the takes.py pattern), which can read a side remark as one; (c) CTC re-timing for the
 residue.
+
+## Round 8 (the floor, and what the stumbles are, 2026-12-02): written before any run
+
+Rounds 4, 6 and 7 failed, and round 7 found the user's stumbles almost never text-patterned. Before
+any new finder, two descriptive questions on the scored sources (tune and heldout together: nothing
+here scores a plan, so no contrast spends heldout):
+
+**Q1, the floor (the user's self-agreement on stumbles).** For each source, every other sequence in
+the same project that plays the file in chains holding at least 10 pieces (parked raw dropped, as in
+round 1) is a second cut. Its stumbles come from the same scope rule against the same base. Per pair:
+- **agreement**: the share of the final's stumbles the second cut also removes (half the sound or
+  more), and the reverse.
+- **derived or independent**: the share of all the second cut's piece edges that sit within one frame
+  of an edge of the final. 80% or more means a copy of one cut (the user's habit: split, YT, FB,
+  reels): its agreement says nothing about taste and is reported apart. Under 80% is a re-cut.
+- **floor**: the median agreement over re-cut pairs, per family. With no re-cut pair, the floor is
+  "not measurable from this set", and that is a question for the user.
+
+**Q2, what the stumbles are** (described with text, never used to scope): per family, the share of
+stumbles with no stored word overlapping them; with words but none whose middle lies inside (a clipped
+word: the user cut part of a word); size under 400 ms; text said again within 3 s after (any
+tokenization: the stumble's text found in the next 3 s of text); the 20 most common stumble texts.
+
+Wrong if: a final paired with itself does not give agreement 1 and 100% shared edges (the check runs
+first on every source).
