@@ -1126,3 +1126,28 @@ wrong cuts per right one, which an automatic cut cannot carry, but a marker coul
 the user's). Next, if pursued: more features of the same kind (pitch fall, the word's own length
 against the speaker's norm), or the same feature set as a **marker** rule with a risk-coverage curve,
 not a cut.
+
+## Round 15 (richer sound features for the particles, 2026-12-02): written before any run
+
+Hypothesis: round 14 showed removed particles are drawn out and follow a pause. Features that
+describe that against the speaker's own habits separate them past the lines: AUC 0.75 and precision
+at 25% recall 4x the base rate.
+
+Same population, words, CTC times and leave-one-day-out split as round 14 (HKS tune, 1,752
+instances). Features added to round 14's:
+- **dur_z**: the word's duration against the median duration of the same word on the same day (ratio).
+- **rate**: words per second in the 3 s around it (excluding the word).
+- **slope**: level over the word's last third minus its first third (dB; a falling, trailing particle).
+- **pause_next_ms**: the pause after it, capped at 2 s (round 14 had it; kept).
+- **again**: the same word said within the 3 s before it.
+- **cue_pos**: the word's position in its engine cue (0 = first, 1 = last).
+
+Models, both reported: **primary** `HistGradientBoostingClassifier` (sklearn defaults,
+random_state 0); logistic regression as in round 14. Lines (primary): AUC at least 0.75 and at least
+0.10 over word identity; precision at 25% recall at least 4x the base rate.
+
+If both lines pass, HKS heldout (4 days; CTC re-timing of their words first, one GPU run) is opened
+once for this model, trained on all of tune, with the same lines. A pass would make a **marker** rule
+the candidate (the cut/mark risk is the user's), not a cut.
+
+Wrong if: the round-14 logistic on round-14 features does not reproduce AUC 0.698 (the data moved).
