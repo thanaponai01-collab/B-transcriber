@@ -38,7 +38,8 @@ STUMBLE_MAX_MS = 4000  # a removal longer than this is a content choice, reporte
 SOUND_MIN_MS = 100     # a removal (or a wrong cut) with less sound than this is a pause
 HIT_SHARE = 0.5        # a stumble is found when the plan removes at least this share of its sound
 WORD_OVERLAP_MS = 20
-PARKED_GAP_MS = 60000  # an empty stretch this long on A1: what follows is parked raw
+PARKED_GAP_MS = 60000
+CTC_DIR: Path | None = None  # round 12: re-timed words (ctc_retime.py), read when set by --ctc  # an empty stretch this long on A1: what follows is parked raw
 PLAN_CODE = ("cutdeck/speech_clean.py", "cutdeck/word_cut.py", "cutdeck/timeline_transcript.py",
              "transcribe/config.yaml", "scripts/timeline_listen/word_ruler.py")
 SETTINGS = {  # name -> clean_speech arguments (driver defaults otherwise)
@@ -182,7 +183,8 @@ def plan(entry: dict, prep: dict, setting: str) -> dict:
     if setting == "oracle_place_judge_fs":
         return judge_plan(entry, prep, OUT / "r11" / "out")
     code = hashlib.sha256(b"".join((ROOT / f).read_bytes() for f in PLAN_CODE)).hexdigest()[:12]
-    key = hashlib.sha256(json.dumps([entry, setting, args, code, prep["job"]], sort_keys=True, ensure_ascii=False)
+    key = hashlib.sha256(json.dumps([entry, setting, args, code, prep["job"]] + ([str(CTC_DIR)] if CTC_DIR else []),
+                                    sort_keys=True, ensure_ascii=False)
                          .encode()).hexdigest()[:20]
     cache = OUT / "plans" / f"{key}.json"
     if cache.is_file():
@@ -373,6 +375,15 @@ def prepare(entry: dict, dbs: list[Path], levels: Path, projects: dict):
     got = lookup(entry["media"])
     if got is None:
         return None, "not transcribed in any --db"
+    if CTC_DIR is not None:
+        from dataclasses import replace
+        path = CTC_DIR / f"{judge_key(entry)}.json"
+        if not path.is_file():
+            return None, "no CTC re-timing for this source"
+        new = {(t, a, b): (c, d) for t, a, b, c, d in json.loads(path.read_text(encoding="utf-8"))}
+        words = [replace(w, start_ms=new[k][0], end_ms=new[k][1]) if (k := (w.text, w.start_ms, w.end_ms)) in new else w
+                 for w in got[1]]
+        found_cache[entry["media"]] = got = (got[0], sorted(words, key=lambda w: (w.start_ms, w.end_ms)), *got[2:])
     db = got[6]
     conn = store.connect(db)
     try:
@@ -708,6 +719,8 @@ def main() -> None:
         p.add_argument("--family")
         p.add_argument("--split")
         p.add_argument("--source", action="append", help="only these recording days")
+    for name in ("run", "edges"):
+        sub.choices[name].add_argument("--ctc", type=Path, help="re-timed words (round 12)")
     sub.choices["run"].add_argument("--setting", action="append", choices=sorted(SETTINGS))
     sub.choices["run"].add_argument("--out", type=Path, default=OUT / "runs.json")
     sub.choices["self"].add_argument("--plant", type=int, default=3)
@@ -723,6 +736,8 @@ def main() -> None:
                 if x["family"] == args.family and x["split"] == args.split]
         print(json.dumps(compare(rows, args.a, args.b, args.count), indent=1))
         return
+    global CTC_DIR
+    CTC_DIR = getattr(args, "ctc", None)
     entries = [e for e in json.loads(SET.read_text(encoding="utf-8"))["cuts"]
                if (not args.family or e["family"] == args.family) and (not args.split or e["split"] == args.split)
                and (not getattr(args, "source", None) or e["source"] in args.source)]
@@ -805,7 +820,7 @@ def main() -> None:
     if args.cmd == "edges":
         rep = {f"{fam}/{sp}": edges_report([r for r in rows if (r["family"], r["split"]) == (fam, sp)])
                for fam, sp in sorted({(r["family"], r["split"]) for r in rows})}
-        (OUT / "edges-r3.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+        (OUT / ("edges-r12-ctc.json" if CTC_DIR else "edges-r3.json")).write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
         print(json.dumps(rep, ensure_ascii=False, indent=1))
     if args.cmd == "run":
         args.out.parent.mkdir(parents=True, exist_ok=True)
