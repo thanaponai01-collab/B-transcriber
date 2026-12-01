@@ -22,7 +22,8 @@ def test_xml_tools_are_not_published_or_dispatched(tmp_path):
     from cutdeck.helper import Jobs
 
     async def scenario():
-        assert "rough_cut" not in COMMANDS
+        # `rough_cut` is the live-sequence command the messages below name; it takes no XML file.
+        assert not any("xml" in param[0] or "path" in param[0] for param in COMMANDS["rough_cut"].params)
         jobs = Jobs(tmp_path)
         with pytest.raises(ValueError, match="retired.*premiere_rough_cut"):
             await jobs.dispatch({"type": "submit_rough_cut", "sequence_xml": "unused.xml"})

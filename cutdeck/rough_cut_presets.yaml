@@ -1,0 +1,26 @@
+# Rough Cut presets: the one list the helper and the `rough_cut` command accept (the panel's
+# button always sends `aggressive`). The helper reads this file on every cut; `pp.py help
+# rough_cut` shows the list as it was when the helper started.
+# A preset is a name, a config overlay (keys laid over transcribe/config.yaml; null = none) and
+# what an agent needs to choose it. To add or tune one: write its overlay file, add the entry,
+# and run `python -m pytest tests/test_cutdeck_sound_guard.py tests/test_cutdeck_rough_cut_command.py`
+# (both run every entry here: no audible sound inside a cut, silence still removed). Put the
+# measured result in `evidence`; a preset with no measurement is not ready for agents.
+aggressive:
+  overlay: transcribe/config.aggressive_cut.yaml
+  description: Cuts every pause of 250 ms or more, keeping 40 ms before and 60 ms after each sound.
+  use_when: The default. Talking footage that should move fast (YouTube long form, Shorts sources).
+  evidence: >-
+    2026-10-12, 120 s of real news audio: 10.6 s removed against 5.2 s for standard, 0 audible
+    20 ms windows inside any cut. 2026-11-22, a 32 min range: 401 cuts, 428.5 s removed, no cut
+    under 150 ms (docs/rough-cut.md). Pause ruler round 1 (2026-12-01, the user's vertical 1RaceClub
+    hand cuts): 16.9 pause edits per kept minute on heldout against 23.8 for standard; most of what
+    is left is ~120 ms of pause the user removed (scripts/timeline_listen/PAUSE_RULER.md).
+standard:
+  overlay: null
+  description: Cuts only pauses of about half a second or more (transcribe/config.yaml as it is).
+  use_when: The speaker's pacing matters (interviews, emotional talk), or aggressive felt rushed.
+  evidence: >-
+    The pipeline's own VAD settings; the baseline the aggressive numbers are measured against.
+    Pause ruler round 1: 23.8 pause edits per kept minute on the vertical 1RaceClub heldout, against
+    16.9 for aggressive.

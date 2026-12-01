@@ -91,7 +91,8 @@ A static read of the 27.0.0 executable found its stored third-party allow-list (
 | Remove markers / add markers | `premiere_remove_markers` / `premiere_add_markers` | UXP | LIVE 2026-11-21 |
 | Save | `premiere_save_project` | UXP | LIVE 2026-11-21 |
 | New sequence from a preset; copy-and-cut; build a sequence | `premiere_create_sequence`, `_cut_copy`, `_build_sequence` | UXP | LIVE |
-| Rough cut, export | `premiere_rough_cut` + `_apply_cuts`, `_export_sequence` | UXP + helper | LIVE (agents never export on their own: user rule) |
+| Rough cut (silence off a range, on a copy; presets in `cutdeck/rough_cut_presets.yaml`; skill `rough-cut`) | `premiere_rough_cut` (one call; `apply: false` plans, then `_apply_cuts`) | UXP + helper job | LIVE 2026-12-01 |
+| Export | `premiere_export_sequence` | UXP | LIVE (agents never export on their own: user rule) |
 | Razor / Add Edit (at the playhead) | `premiere_menu_command` "Sequence > Add Edit" / "... to All Tracks" | Menu | LIVE 2026-11-21 |
 | Link / unlink, group | `premiere_menu_command` "Clip > Link"/"Clip > Unlink", "Clip > Group" | Menu | LIVE 2026-11-21 (link/unlink); group LIVE 2026-11-30 (saved project read-back; UXP sees no group) |
 | Ripple delete (selection) | `premiere_menu_command` "Edit > Ripple Delete" or `premiere_key_command` cmd.edit.rippledelete | Keys LIVE 2026-11-21 (Shift+Delete) | LIVE |

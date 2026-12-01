@@ -37,6 +37,7 @@ updated: 2026-12-01
 | 2026-12-01 | One socket per script instead of one per call | live 7.0 -> 4.0-5.1 ms per call; seconds over 5 days | failed (not worth the state) | ledger |
 | 2026-12-01 | Rewrite the 502 real calls into pp form (`tools/reach_rewrite.py`) | chars written 1.06x (floor), ~0.3 s per call | worked, small | ledger round 9 |
 | 2026-12-01 | Count look-then-act pairs across tool calls | 27 of 144 (19%); reads are orientation for the next decision | failed (no lever) | ledger round 11 |
+| 2026-12-01 | `rough_cut` composite: range read + helper job + apply in one pp call; presets as a data file | was ~4 calls of hand-written Python (no command since #277); live plan in 9 s, one call | worked (live, plan and full cut) | `docs/rough-cut.md`, runs `20261201-124708-rough-cut-command`, `20261201-130533-rough-cut-apply` |
 
 ## Retry when
 

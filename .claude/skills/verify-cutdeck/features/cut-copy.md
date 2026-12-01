@@ -13,7 +13,7 @@ state; the source is never edited and the copy opens when done. Rough Cut's appl
 ## How to get to it (user POV)
 
 - The CutDeck panel's Rough Cut, then apply.
-- Commands `premiere_cut_copy`, or `premiere_rough_cut` then `premiere_apply_cuts`.
+- Commands `premiere_cut_copy`, or `premiere_rough_cut` (one call; with `apply: false`, then `premiere_apply_cuts`).
 
 ## Driving it with cdv.py
 

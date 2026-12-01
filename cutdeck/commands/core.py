@@ -29,6 +29,9 @@ class Command:
     run: Callable[[dict, Premiere], Awaitable] | None = None
     # The ROUTES this command takes, its own and those of the commands it runs on the way.
     routes: tuple[str, ...] = ("uxp",)
+    # True: `run` also receives the helper's own dispatch, for a command that runs a helper job
+    # (prepare, start, status), as rough_cut does.
+    jobs: bool = False
 
 
 PIECE_SUFFIX = " (CutDeck piece)"  # the only sequences remove_piece deletes

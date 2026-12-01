@@ -589,6 +589,7 @@ yet Ctrl+Z and a Ctrl+Alt binding did nothing live (*Menu and keyboard routes*) 
 | `list_project` | uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-233204-close-gaps` |
 | `open_sequence` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-004515-timeline-listen` |
 | `remove_rough_cuts` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-165442-rough-cut-clean-memory` |
+| `rough_cut` | uxp | LIVE | 27.0.0.88 | 2026-12-01 | `output/verify-cutdeck/runs/20261201-124708-rough-cut-command`: `apply: false` on a copy of the scratch, `sequence` + `in_ticks`/`out_ticks` set and read back (0-45 s), 10 cuts / 26.4 s planned in 9 s (aggressive), 8 / 25.1 s (standard); a 150% clip and an unknown preset refused by name. Full default call (apply, speech protection) on a copied project, run `20261201-130533-rough-cut-apply`: 45 s of speech → copy 18.6 s, 10 cuts / 26.4 s, source still 45 s and one clip, `cuts_in_sound` 0 sound / 1 tail, transcripts mapped with no ASR pass, project saved, 7 s; a sequence with no In/Out refused ("Set valid timeline In/Out marks inside the sequence.") |
 | `remove_sequences` | uxp | LIVE | 27.0.0 | 2026-11-29 | `output/verify-cutdeck/runs/20261129-164354-remove-sequences` |
 | `set_playhead` | uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-224619-prove` |
 | `set_in_out` | uxp | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-232401-place-text-busy` |

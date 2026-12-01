@@ -9,7 +9,7 @@ files it under **CutDeck > Rough Cuts**, then opens it. Your original stays unto
 Split pieces' audio is unlinked from video. Large cuts may need more than five Undo steps.
 
 XML-file input and XML rewriting are retired. Use the panel or
-`Backend().premiere_rough_cut`. Before applying a newly analysed cut list, the panel checks
+`python pp.py rough_cut` (skill `rough-cut`). Before applying a newly analysed cut list, the panel checks
 that the source audio snapshot and sequence duration still match; a changed source
 requires a new analysis. See [the current architecture](../../docs/rough-cut.md).
 

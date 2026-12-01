@@ -28,6 +28,7 @@ from cutdeck.commands.core import Command, PIECE_SUFFIX, Premiere, _range_argume
 from cutdeck.commands.dialog import COMMANDS as _DIALOG
 from cutdeck.commands.hks import COMMANDS as _HKS
 from cutdeck.commands.pieces import COMMANDS as _PIECES, CLONE_BATCH, _PASTES_INTO  # noqa: F401 (tests)
+from cutdeck.commands.rough_cut import COMMANDS as _ROUGH_CUT
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND
 
 MAX_MARKERS = 5000
@@ -1438,6 +1439,7 @@ async def _keep_words(args: dict, premiere: Premiere) -> dict:
 
 
 HELPER_COMMANDS: dict[str, Command] = {
+    "rough_cut": _ROUGH_CUT["rough_cut"],
     "timeline_transcript": Command(
         300, _timeline_transcript_arguments, "read",
         """
