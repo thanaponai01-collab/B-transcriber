@@ -127,6 +127,13 @@ under the studio's room tone: 326 of 424 flags are cuts in pauses at -45 dB or q
 floor + 24 dB kept all 24 and cut the flags to 89 (29%), but it was found on these same edges: a
 lead for a preregistered round, not a result.
 
+**Held-out round `cut-in-sound-01` (2026-12-01, `output/cut-in-sound-01/`).** Preregistered before
+any held-out edge was seen (commit 5d4e97e7 on `eval/cut-in-sound-prereg`): 8 owner-cut HKS days,
+2,345 edges, 1,323 at floor + 6, a seeded sample of 400 judged blind (no levels on the pictures).
+**PASS** by its own line: recall 16/16, precision 16/48 at floor + 24 vs 16/394 at floor + 6. A blind
+re-judge agreed on 35 of 44 and still passes (13/13, 0.25). Fragile; see section 7 and
+`transcribe/eval/judge/prereg/cut-in-sound-01.results.json` (deviations listed there).
+
 ## 6. What was built
 
 - `word_align.retime_words` records `start_by` (snap / ctc / engine) and `end_by` (snap / engine).
@@ -162,12 +169,19 @@ lead for a preregistered round, not a result.
   suggests their errors reach 100–370 ms. Marking them needs a different Praat task (word
   boundaries inside phrases, not only pause edges).
 - Speed-changed clips other than 150% (one clip measured live), and reversed clips.
-- `clean_speech` and `keep_words` with the new times in live Premiere. `cut_words` ran live once
-  (run `20261201-122846-pr198-cut-words`): it removed the first เอ่อ (19.4-19.6 s, inside running
-  speech on job 126) into a copy and reported the one new cut in sound (`no_quiet` end 33.7 dB: the
-  filler runs into the next word).
-- A cut-in-sound flag that holds on the owner's cuts: F1 and F2 fail the HKS back-test (section 5);
-  test the floor + 24 dB line on cuts it was not found on.
+- The word-cutting commands are each proven live once on the new times, in a throwaway project copy
+  (they save the open project): `cut_words` (run `20261201-122846-pr198-cut-words`) removed the first
+  เอ่อ and reported the one new cut in sound (the filler runs into the next word); `keep_words` (run
+  `20261201-134724-pr198-clean-keep`) kept two lines with no cut in sound; `clean_speech` found one
+  standalone filler and skipped it, the same plan as the code before PR #198 (start 19.43 vs 19.44 s).
+  Not run with `apply` on material that has fillers it would cut.
+- Whether to change the cut-in-sound flag: round `cut-in-sound-01` (preregistered,
+  `transcribe/eval/judge/prereg/`) passed on 8 held-out owner HKS days. Floor + 24 dB kept 16 of 16
+  edges that clip voiced speech (Wilson 95% 0.81-1.00) and was right on 16 of 48 flags (0.22-0.47)
+  against 16 of 394 (0.04) at floor + 6. It is fragile: the lowest kept clip sits at 24.12 dB, two
+  UNSURE edges at 17.0 and 22.4 dB would make it fail if they were real, and 7 of the 8 days tuned
+  the +6 line and the floor clamp before. Not changed in code: it moves `cuts_in_sound`, which
+  `cut_words`, `keep_words` and Rough Cut report as their goal, so it is the owner's call.
 - Bars for collapsed words (2 tune edges: they get the global 165 ms) and for corrected cues whose
   words are shared out by character count (no bar: never measured).
 - Holes with a word on one side or none (216 / 87): not characterised.
