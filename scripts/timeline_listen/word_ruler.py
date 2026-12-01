@@ -38,6 +38,7 @@ STUMBLE_MAX_MS = 4000  # a removal longer than this is a content choice, reporte
 SOUND_MIN_MS = 100     # a removal (or a wrong cut) with less sound than this is a pause
 HIT_SHARE = 0.5        # a stumble is found when the plan removes at least this share of its sound
 WORD_OVERLAP_MS = 20
+PARKED_GAP_MS = 60000  # an empty stretch this long on A1: what follows is parked raw
 PLAN_CODE = ("cutdeck/speech_clean.py", "cutdeck/word_cut.py", "cutdeck/timeline_transcript.py",
              "transcribe/config.yaml", "scripts/timeline_listen/word_ruler.py")
 SETTINGS = {  # name -> clean_speech arguments (driver defaults otherwise)
@@ -122,6 +123,17 @@ def classify(rem: list[dict], over, words) -> list[dict]:
         r["kind"] = "pause" if snd < SOUND_MIN_MS else "stumble" if size <= STUMBLE_MAX_MS else "content"
         r["words"] = any(w[0] < b - WORD_OVERLAP_MS and w[1] > a + WORD_OVERLAP_MS for a, b in r["own"] for w in words)
     return rem
+
+
+def parked(sequence: dict) -> float:
+    """Timeline ms where the first stretch of PARKED_GAP_MS with no enabled clip on audio track 1
+    starts (after the first clip): what follows it is parked, not the cut (inf: none)."""
+    end = None
+    for c in sorted((c for c in sequence["audio_tracks"][0]["clips"] if not c["disabled"]), key=lambda c: c["start"]):
+        if end is not None and c["start"] * 1000 - end >= PARKED_GAP_MS:
+            return end
+        end = max(end or 0, c["end"] * 1000)
+    return float("inf")
 
 
 # ---- the plan's side ----
@@ -284,7 +296,7 @@ def prepare(entry: dict, dbs: list[Path], levels: Path, projects: dict):
     frame_ms = tpf / (TPS / 1000)
     duration = row.duration_ms
     whole = lambda p: duration and p[0] <= frame_ms and p[1] >= duration - frame_ms  # noqa: E731
-    pieces = [p for p in ordered_pieces(final, entry["media"], frame_ms) if not whole(p)]
+    pieces = [p for p in ordered_pieces(final, entry["media"], frame_ms) if not whole(p) and p[2] < parked(final)]
     if not pieces:
         return None, "no pieces of this source in the final"
     runs = chains(pieces, frame_ms)

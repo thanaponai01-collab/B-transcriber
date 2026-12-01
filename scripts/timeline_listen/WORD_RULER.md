@@ -95,3 +95,30 @@ quiet frames than a rough cut and so flatters the plan's placement.
 
 Frame grid: the base timeline uses the file's frame rate (prproj_reader gives no sequence rate);
 checked on one rough-cut base before scoring.
+
+### Amendment 1 (2026-12-02, after P1/P2 ran on the 10 hand-cut Shorts, before any plan was scored)
+
+Code changes before the first P1/P2 run: a removal is one gap even across a rough-cut join (it was
+split there), and P2's straddling plant. P1/P2 then passed on the 10 hand-cut Shorts sources (below).
+
+**Provenance from code history, not names.** `cut_words` first landed on 2026-11-22 (9cb9f338),
+`clean_speech` on 2026-11-25 (8716da16). A final saved before 2026-11-22 cannot hold a CutDeck word
+cut, so it qualifies. Other agent tools of that time (the story-pipeline skill, the Phase 2 XML
+export) are not ruled out by this: a question for the user. Every final saved on or after 2026-11-22
+is left out unless a project log names who cut it.
+
+**What is transcribed decides this round's set** (the store copies `output/word_ruler/store-*.db`;
+this round transcribes nothing):
+
+| family | sources | base | halves |
+|---|---|---|---|
+| `hks` | `pause_set.json`'s 14 files, 10 days (`1 YOUTUBE D1`, `D2` on 1003) | raw | `edge_set.json`'s |
+| `1raceclub` | `pause_set.json`'s 10 Shorts sources, 7 days | raw | `edge_set.json`'s |
+| `1raceclub` | 20261119 tiw `yt` (28.1 min kept), harvest copy | `… — CutDeck 601f9179` (the rough cut) | tune (no 1RaceClub long-form heldout day is transcribed) |
+
+The 33 other qualifying 1RaceClub long-form finals (Feb to Nov, 8-74 min each, one source file
+each) are not transcribed in either store. Transcribing them into the copy is the next step for this family.
+
+**Parked raw.** Pieces of the final that start after the first stretch of 60 s or more with no
+enabled clip on audio track 1 are dropped: HKS finals park the whole broadcast there
+(PAUSE_RULER.md's amendment). Applies to every family.
