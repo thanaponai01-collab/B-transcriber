@@ -36,7 +36,12 @@ KINDS = ("start", "end")
 
 
 def _sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """sha256 of the file; text files (.py, .json) with CRLF read as LF, so the lock holds on any
+    checkout (git rewrites line endings on Windows)."""
+    data = path.read_bytes()
+    if path.suffix in (".py", ".json"):
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def _lockbox_refs(manifest: dict) -> list[Path]:

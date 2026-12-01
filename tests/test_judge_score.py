@@ -74,3 +74,10 @@ def test_lock_refuses_a_changed_file(tmp_path, monkeypatch):
     f.write_text('{"moved": 1}')
     with pytest.raises(SystemExit, match="mismatch"):
         score.check_lock({})
+
+
+def test_lock_hash_does_not_depend_on_the_checkouts_line_endings(tmp_path):
+    lf, crlf = tmp_path / "lf.py", tmp_path / "crlf.py"
+    lf.write_bytes(b"a = 1\nb = 2\n")
+    crlf.write_bytes(b"a = 1\r\nb = 2\r\n")
+    assert score._sha(lf) == score._sha(crlf)
