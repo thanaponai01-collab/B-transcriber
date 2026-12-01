@@ -423,3 +423,41 @@ tell placements apart.
 The guard: as written ("joins heard must not rise"), any cut in sound fails it, because B scores 0
 by construction; the user's own cuts score 368 on HKS heldout. Proposed for round 4, not adopted
 here: joins heard per minute not above the user's own (P1) rate on the same sources. The user's to decide.
+
+## Round 4 (dip placement, 2026-12-02): written before any run
+
+Hypothesis: round 3 found the user's stumble edges at level dips (48% within a frame, chance 17%)
+and the stored word edges no better than chance. So a cut with no quiet frame should go to the
+lowest level near its target instead of becoming a marker. With every stumble found (O2's findings),
+that lowers `sum` without leaving the stumble half heard.
+
+Change (code, off by default): `word_cut.plan(..., dip_ms=0)`. When an edge's pause has no quiet
+frame, the edge moves to the frame boundary with the lowest level within `dip_ms` of its target,
+either way (round 3: dips sit inward of the user's starts and outward of its ends). This differs
+from 325c6820's dip, which searched only inward and only 2 frames. The edge's level is still
+reported in `no_quiet`. `speech_clean.plan(..., dip_ms=0)`: with `dip_ms` above 0, a finding whose
+edges have no quiet frame is cut on the dip, not marked or skipped. With 0, nothing changes (B must
+reproduce round 2 exactly).
+
+Settings: `oracle_find_dip<R>` (O2's findings, dip placement) and `default_dip<R>` (today's
+findings, dip placement), R in {60, 100, 160} ms; `identity` (the user's removals as the plan, for
+the guard's reference rate).
+
+Development on tune: R is the value with the lowest HKS tune `sum` for `oracle_find_dip` among those
+meeting the residue line. Pass lines for that R, HKS tune, paired bootstrap over days against
+`oracle_find` (O2):
+
+- **T1 sum**: lower, the 95% interval excludes 0.
+- **T2 residue**: at most 20% of its hits leave more than one frame of stumble sound.
+- **T3 wrong cuts**: per minute under O1's 1.96 (cutting at word edges with no gate).
+- **Guard**, two readings, both reported. Strict (the brief: joins heard must not rise against
+  B): expected to fail by construction, since B never cuts in sound. Relative (proposed, the user's
+  to adopt): joins heard per minute at most the user's own (`identity`) rate on the same days.
+
+If T1-T3 and the relative guard pass on tune, heldout HKS is opened once for this contrast
+(`oracle_find_dip<R>` against `oracle_find`), with the same lines. `default_dip<R>` against B is
+reported on tune only: today's findings touch 2 of 310 stumbles, so it can only add wrong cuts. It is
+not a default candidate this round. Every result is oracle-conditional (perfect finding) and ruler-only.
+
+Wrong if: B or O2 change on tune (the off switch is not off); T1 passes only through markers
+turning into misses (misses must not rise); or T2 fails (the 2026-11-22 failure again).
