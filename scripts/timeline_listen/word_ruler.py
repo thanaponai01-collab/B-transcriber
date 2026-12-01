@@ -236,9 +236,15 @@ def planted(prep: dict, n: int, seed: int = 0):
     if len(stumbles) < n or len(loud) < n:
         return None
     dropped = set(rng.sample(range(len(stumbles)), n))
-    extra = [((a + b) / 2 - 100, (a + b) / 2 + 100) for a, b in rng.sample(loud, n)]
-    return [s for k, s in enumerate(stumbles) if k not in dropped] + \
-        [r["span"] for r in prep["removals"] if r["kind"] != "stumble"] + extra
+    # One wrong cut straddles a rough-cut join when there is one with sound on both sides: it must
+    # still count once.
+    straddle = [(a - 100, b + 100) for a, b in minus(prep["region"], prep["base_keep"])
+                if sound_ms(over, [(a - 100, a)]) >= 60 and sound_ms(over, [(b, b + 100)]) >= 60
+                and total(intersect([(a - 100, a), (b, b + 100)], kept)) >= 200]
+    picks = rng.sample(loud, n - 1) + [straddle[0]] if straddle else rng.sample(loud, n)
+    extra = [s if s in straddle else ((s[0] + s[1]) / 2 - 100, (s[0] + s[1]) / 2 + 100) for s in picks]
+    return [s for k, own in enumerate(stumbles) if k not in dropped for s in own] + \
+        [s for r in prep["removals"] if r["kind"] != "stumble" for s in r["own"]] + extra
 
 
 # ---- loading ----
