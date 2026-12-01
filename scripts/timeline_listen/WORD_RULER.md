@@ -1429,3 +1429,43 @@ check and verify-cutdeck live.
 
 Wrong if: on the raw one-clip base (no rough cut) `source_gaps` changes any finding (one clip at
 speed 1: timeline gaps are source gaps).
+
+### Result (2026-12-02): PASS on tune and heldout. Default waits only on the live check.
+
+```bash
+python scripts/timeline_listen/word_ruler.py run --family hks --split tune --rough-cut aggressive \
+  --setting default --setting source_gaps --out output/word_ruler/r21/runs-rc.json
+python scripts/timeline_listen/word_ruler.py run --family hks --split tune \
+  --setting default --setting source_gaps --out output/word_ruler/r21/runs-raw.json      # the "wrong if" check
+python scripts/timeline_listen/word_ruler.py run --family hks --split heldout --rough-cut aggressive \
+  --setting default --setting source_gaps --out output/word_ruler/r21/runs-heldout-rc.json   # opened once
+```
+
+"Wrong if" check: on the raw one-clip base `source_gaps` changes nothing (271 findings, every count
+identical).
+
+| HKS, rough-cut base, per kept minute | setting | wrong | misses | markers | sum | joins heard | findings |
+|---|---|---|---|---|---|---|---|
+| tune (97.1 min) | default | 0.031 | 3.181 | 1.174 | 4.386 | 0.072 | 699 |
+| tune | source_gaps | **0.021** | 3.181 | **0.535** | **3.737** | **0.062** | **324** |
+| heldout (53.8 min) | default | 0 | 2.046 | 0.967 | 3.013 | 0.149 | 423 |
+| heldout | source_gaps | 0 | 2.046 | **0.409** | **2.455** | 0.149 | **243** |
+
+Tune: S1 (findings -375, line -300), S2 (misses equal, wrong down), S3 (markers 0.535, line 0.60) and the
+guard pass. Heldout: markers -58% (line -40%), misses and wrong unchanged, joins heard unchanged, and
+markers fall on every one of the 4 heldout days (17 to 11, 9 to 4, 11 to 4, 15 to 3). Findings by kind,
+heldout: repeats 43 to 16, restarts 202 to 50; fillers and near restarts are unchanged.
+
+What it is and is not: it removes CHECK markers the rough cut made for nothing (0.56 per kept minute on
+heldout, about 34 on a one-hour source); it finds no new stumble (misses do not move). Against the 10x
+line (0.24 on heldout) it closes 0.56 of the 2.77 between today's production score (3.01, rough-cut base)
+and the line.
+
+Tests: `tests/test_cutdeck_speech_clean.py` has a test for it (10 pass); mutation check: with
+`_source_gap` replaced by the timeline gap, that test fails (1 failed, 9 passed), restored and green.
+**Default not changed yet**: the brief requires verify-cutdeck live, and Premiere is down (it crashed
+at 01:09 in another session's `hks_status`; not relaunched). Next step when Premiere is up: flip
+`source_gaps` on in the `clean_speech` driver, prove it live on a copied project after a rough cut,
+record the PREMIERE_FACTS row.
+
+Answer to "plan in source time or on the rough cut": **find in source time, cut on the rough cut**.
