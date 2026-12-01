@@ -527,3 +527,48 @@ Hide All Caption Tracks change their check marks, because after Undo the re-adde
 Undo check counts the menu part (the baseline check does not). Next: measure which check marks follow
 the selection, by selecting and deselecting with nothing else changed, before deciding to leave them out
 of the Undo check.
+
+## Round 31 (coverage): the rest of GAP batch 7
+
+Written 2026-12-01 before running, with round 29's case drafts and predictions unchanged (round 29 above).
+The cases are in family `gap-batch8`: Redo, Remove Unused, Consolidate Duplicates, Generate Source
+Clips, Breakout to Mono, Mark Split > Video In, and the three toggles with a `restore` step. Pass: a
+recorded effect on the first copy, then the same effect and an empty Undo on four more fresh copies.
+Redo gets five runs because round 29 saw it work only once in two.
+
+Results (live 2026-12-01, run 20261201-102312-round31-gap8; one recording run, then four compare runs,
+each on a fresh copy):
+- Edit > Redo: RECORDED, then PASS 4/4. It puts back the marker the setup's Undo took away. Round 29's
+  miss on the second copy did not come back, and nothing here says why it happened.
+- Show Through Edits, Selection Follows Playhead, Copy Paste Includes Sequence Markers: RECORDED, then
+  PASS 4/4. Each turns its own check mark on and changes nothing saved; the restore turns it off.
+  The menu fake now holds these three and Redo (an Undo pushes onto a redo stack, any new change
+  clears it). Planted breaks: with Redo or a toggle turned into a no-op in the fake, the offline replay
+  fails on that case.
+- DID-NOTHING 5/5, checked against the raw saved XML: Consolidate Duplicates and Generate Source Clips
+  (only the save time and lines that move unchanged); Breakout to Mono and Mark Split > Video In (only a
+  `TrackItem` `Node` ID on the selected clip, `NextID` +1, which Undo keeps). Their cases moved to
+  family `gap-did-nothing`, and their pairs to `output/round31-held/` (no golden). A Node ID also
+  appears when a command does nothing to the clip, so the Node IDs that round 21's Clip > Group left are
+  no evidence that Group did anything.
+- Remove Unused: UNDO-INCOMPLETE again, now only from the menu part (Clip > Enable, Edit > Label > G,
+  Hide All Caption Tracks). Case moved to family `gap-undo-menu` until the check-mark question
+  (round 30) is measured.
+- LIVE-MODELLED 96 -> 100, DID-NOTHING 3 -> 7, GAP 489 -> 481. Offline replay: 124 pairs, 105 commands,
+  110 fake cases.
+
+Setbacks:
+- Premiere had crashed at 09:57 during another session's call (crash data in `output/premiere/crashes/`).
+  It was started again by opening a fixture copy, and the panel was loaded from UDT once the user had
+  been idle for 5 minutes.
+- The fixture's media lived in the deleted `premiere-coverage` worktree. Copies opened after that showed
+  Link Media and blocked, and four `fixture-copy` calls timed out. The fix: rebuild the two clips with
+  `fixture.ready_media` (byte-identical, sha256 checked) in this checkout's `output/verify-cutdeck/media`,
+  which the fixture's `RelativePath` (`..\media\...`) finds. The dialog ignored IDCANCEL, so it was
+  closed with one click on Cancel, after 5 minutes of no user input.
+- `close-fixture-copies` failed once, because a copy was not yet active within 10 s; it worked on the
+  retry.
+
+Improve the loop: `fixture-copy` should check the fixture media first (`ready_media`), because a missing
+clip turns every new copy into a blocking dialog. That is a tool change, for its own round.
+

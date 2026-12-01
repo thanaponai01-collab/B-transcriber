@@ -6,11 +6,11 @@
   "command_table_hash": "913fd2610eaf82177fc7f7d16cc7f539063b80d3c7041d1c8200550cf14f5b54"
  },
  "totals": {
-  "LIVE-MODELLED": 96,
+  "LIVE-MODELLED": 100,
   "LIVE": 15,
-  "DID-NOTHING": 3,
+  "DID-NOTHING": 7,
   "REFUSED-by-rule": 184,
-  "GAP": 489,
+  "GAP": 481,
   "lead-only": 975
  },
  "cutdeck_calls": {
@@ -2400,7 +2400,7 @@
   "cmd.clip.audiooptions.breakouttomono": {
    "display": "Breakout to Mono",
    "family": "clip",
-   "status": "GAP",
+   "status": "DID-NOTHING",
    "routes": {
     "menu": [
      {
@@ -2415,7 +2415,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "did nothing (5/5): Edit > Consolidate Duplicates, Edit > Generate Source Clips for Media, Clip > Audio Option"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -3931,6 +3933,7 @@
    "rebound": [],
    "facts": [
     "MENTION: Menu route, no input, round 21 batch",
+    "MENTION: Edit > Consolidate Duplicates, Edit > Generate Source Clips for Media, Clip > Audio Option",
     "UNPROVEN: Key `cmd.clip.group` / `ungroup` (Ctrl+G / Ctrl+Shift+G)"
    ],
    "usage": {
@@ -11295,7 +11298,7 @@
   "cmd.edit.redo": {
    "display": "Redo",
    "family": "edit",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -11324,18 +11327,36 @@
    "rebound": [],
    "facts": [
     "MENTION: Edit > Select All + Upgrade Caption to Graphic to clear captions",
-    "MENTION: Edit / Markers GAP batch 7, round 29 (menu route, no input)"
+    "MENTION: Edit / Markers GAP batch 7, round 29 (menu route, no input)",
+    "WORKS: Edit > Redo, Sequence > Show Through Edits, Sequence > Selection Follows Playhead, Markers"
    ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "select_clips",
+     "set_playhead",
+     "menu_command",
+     "menu_command",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 1,
+     "sequence": 1,
+     "fields": [
+      "markers"
+     ],
+     "timeline": 1
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.041,
+     "route": "menu_command"
+    },
+    "golden": "edit-redo-add-marker.json"
    },
    "proof": {
     "tier": null,
@@ -11705,6 +11726,7 @@
     "MENTION: `set_transform_field position-y` on a text Graphic (Motion Position 0.102, scale 200)",
     "MENTION: Edit > Select All + Upgrade Caption to Graphic to clear captions",
     "MENTION: View menu state, round 26 (menu route, no input)",
+    "MENTION: Edit > Redo, Sequence > Show Through Edits, Sequence > Selection Follows Playhead, Markers",
     "MENTION: Premiere's menu bar is a real Win32 menu",
     "WORKS: Menu: Edit > Undo / Redo",
     "MENTION: Menu, keys and window capture from the CutDeck **helper** process (hidden, started by Star",
@@ -21023,7 +21045,7 @@
   "cmd.marker.copypaste.includessequencemarkers": {
    "display": "Copy Paste Includes Sequence Markers",
    "family": "markers",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -21038,17 +21060,29 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "WORKS: Edit > Redo, Sequence > Show Through Edits, Sequence > Selection Follows Playhead, Markers"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.039,
+     "route": "menu_command"
+    },
+    "golden": "markers-copy-paste-includes-sequence-markers.json"
    },
    "proof": {
     "tier": null,
@@ -21717,7 +21751,7 @@
   "cmd.marker.setclipmarker.videoin": {
    "display": "Video In",
    "family": "markers",
-   "status": "GAP",
+   "status": "DID-NOTHING",
    "routes": {
     "menu": [
      {
@@ -21736,7 +21770,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "did nothing (5/5): Edit > Consolidate Duplicates, Edit > Generate Source Clips for Media, Clip > Audio Option"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -30134,7 +30170,7 @@
   "cmd.project.consolidateduplicates": {
    "display": "Consolidate Duplicates",
    "family": "edit",
-   "status": "GAP",
+   "status": "DID-NOTHING",
    "routes": {
     "menu": [
      {
@@ -30149,7 +30185,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "did nothing (5/5): Edit > Consolidate Duplicates, Edit > Generate Source Clips for Media, Clip > Audio Option"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -30649,7 +30687,7 @@
   "cmd.project.generatemasterclips": {
    "display": "Generate Source Clips for Media",
    "family": "edit",
-   "status": "GAP",
+   "status": "DID-NOTHING",
    "routes": {
     "menu": [
      {
@@ -30664,7 +30702,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "did nothing (5/5): Edit > Consolidate Duplicates, Edit > Generate Source Clips for Media, Clip > Audio Option"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -38928,7 +38968,7 @@
   "cmd.sequence.selectionfollowsplayhead": {
    "display": "Selection Follows Playhead",
    "family": "sequence",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -38952,17 +38992,29 @@
    "rebound": [
     "Ctrl+Alt+3"
    ],
-   "facts": [],
+   "facts": [
+    "WORKS: Edit > Redo, Sequence > Show Through Edits, Sequence > Selection Follows Playhead, Markers"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.033,
+     "route": "menu_command"
+    },
+    "golden": "sequence-selection-follows-playhead.json"
    },
    "proof": {
     "tier": null,
@@ -39120,7 +39172,7 @@
   "cmd.sequence.showthroughedits": {
    "display": "Show Through Edits",
    "family": "sequence",
-   "status": "GAP",
+   "status": "LIVE-MODELLED",
    "routes": {
     "menu": [
      {
@@ -39137,17 +39189,29 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "WORKS: Edit > Redo, Sequence > Show Through Edits, Sequence > Selection Follows Playhead, Markers"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
    },
    "model": {
-    "preconditions": null,
-    "effect": null,
-    "undo": null,
-    "cost": null,
-    "golden": null
+    "preconditions": [
+     "open_sequence",
+     "focus=None"
+    ],
+    "effect": {
+     "changes": 0,
+     "fields": [],
+     "timeline": 0
+    },
+    "undo": "restores all",
+    "cost": {
+     "seconds": 0.041,
+     "route": "menu_command"
+    },
+    "golden": "sequence-show-through-edits.json"
    },
    "proof": {
     "tier": null,
@@ -39771,7 +39835,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch"
+    "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch",
+    "MENTION: Edit > Redo, Sequence > Show Through Edits, Sequence > Selection Follows Playhead, Markers"
    ],
    "usage": {
     "calls": 0,

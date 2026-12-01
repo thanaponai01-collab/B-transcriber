@@ -1,0 +1,45 @@
+{
+ "command": "cmd.sequence.showthroughedits",
+ "family": "gap-batch8",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Sequence > Show Through Edits",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  }
+ ],
+ "effect": [],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "menu_effect": [
+  "+Sequence > Show Through Edits"
+ ],
+ "seconds": 0.041,
+ "premiere": "27.0.0.88",
+ "at": "2026-12-01T10:23:50",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\sequence-show-through-edits\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\sequence-show-through-edits\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\sequence-show-through-edits\\undo.prproj",
+  "sha256": {
+   "before": "b75ef1832396f03db10bb100a20bd3d8c6b55fee2f3ee1b0321400e931053abe",
+   "after": "de54e712d12b2535a537684d072560a90587d76e4ebab02623348854aea8b06c",
+   "undo": "180120e78f80d091098787ce19a5b0ff2c1965ee6a46f3a30a70de0ad0c65bee"
+  },
+  "bytes": {
+   "before": 19383,
+   "after": 19383,
+   "undo": 19383
+  }
+ }
+}

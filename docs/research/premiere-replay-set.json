@@ -5767,5 +5767,316 @@
     "focus": null
    }
   }
+ },
+ {
+  "id": "edit-redo-add-marker",
+  "family": "gap-batch8",
+  "command": "cmd.edit.redo",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Add Marker",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Undo",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Redo",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-remove-unused-after-clear",
+  "family": "gap-undo-menu",
+  "command": "cmd.project.removeunused",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence); Undo leaves the restored item selected, so 3 check marks differ (round 31)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture layered"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture layered",
+     "clips": [
+      "V2@0",
+      "A2@0"
+     ]
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Clear",
+     "sequence": "fixture layered",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Remove Unused",
+    "sequence": "fixture layered",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-consolidate-duplicates",
+  "family": "gap-did-nothing",
+  "command": "cmd.project.consolidateduplicates",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence); round 31: DID-NOTHING 5/5 live; raw XML before/after differs only in the save time and lines that moved unchanged (the fixture has no duplicate items)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Consolidate Duplicates",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-generate-source-clips",
+  "family": "gap-did-nothing",
+  "command": "cmd.project.generatemasterclips",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence); round 31: DID-NOTHING 5/5 live; raw XML before/after differs only in the save time and lines that moved unchanged (every fixture clip already has its source)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Generate Source Clips for Media",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "clip-breakout-to-mono",
+  "family": "gap-did-nothing",
+  "command": "cmd.clip.audiooptions.breakouttomono",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence); round 31: DID-NOTHING 5/5 live; raw XML only gains a TrackItem Node ID on the selected A1 clip (NextID +1, Undo keeps it), as Clip > Group did in round 21; no clip or item changes",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Audio Options > Breakout to Mono",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-mark-split-video-in",
+  "family": "gap-did-nothing",
+  "command": "cmd.marker.setclipmarker.videoin",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence); round 31: DID-NOTHING 5/5 live; raw XML only gains a TrackItem Node ID on the selected V1 clip (NextID +1, Undo keeps it); a Source Monitor command with no source clip loaded",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Mark Split > Video In",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "sequence-show-through-edits",
+  "family": "gap-batch8",
+  "command": "cmd.sequence.showthroughedits",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Show Through Edits",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Show Through Edits",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "sequence-selection-follows-playhead",
+  "family": "gap-batch8",
+  "command": "cmd.sequence.selectionfollowsplayhead",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Selection Follows Playhead",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Selection Follows Playhead",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "markers-copy-paste-includes-sequence-markers",
+  "family": "gap-batch8",
+  "command": "cmd.marker.copypaste.includessequencemarkers",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Copy Paste Includes Sequence Markers",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Copy Paste Includes Sequence Markers",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
  }
 ]

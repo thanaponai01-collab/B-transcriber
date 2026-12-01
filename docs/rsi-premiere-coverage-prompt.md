@@ -80,19 +80,24 @@ Done. Don't redo these.
 - GAP batch 7 (round 29, partial): Add Color Reference Marker modelled live; Linked Selection and
   Ripple Sequence Markers are Prefs keys, so REFUSED-by-rule. Live work stopped after 3 cases (the user
   was at the machine). LIVE-MODELLED -> 96, GAP -> 489, REFUSED-by-rule -> 184.
+- Round 30 (PR #275): the replay compares project items as a set.
+- The rest of batch 7 (round 31): Redo and three toggles (Show Through Edits, Selection Follows
+  Playhead, Copy Paste Includes Sequence Markers) modelled, 5/5 runs each. Consolidate Duplicates,
+  Generate Source Clips, Breakout to Mono and Mark Split > Video In did nothing, checked in the raw XML
+  (family gap-did-nothing). LIVE-MODELLED -> 100, DID-NOTHING -> 7, GAP -> 481.
 
 Open, in order.
-1. A tool round before the next batch: compare `list_project` items as a set (Remove Unused's Undo
-   re-adds its item last, save diff empty), and give a case on another sequence its own baseline. Then
-   re-run Remove Unused and Redo (1 of 2 runs worked) 5 times each, plus the unrun batch-7 cases
-   (rounds doc, round 29).
-2. The GAP queue: 489 commands, and 14 LIVE commands still without a model (most are view-only:
+1. A tool round before the next batch: `fixture-copy` checks the fixture media first
+   (`fixture.ready_media`), since a missing clip blocks every new copy on Link Media (round 31). Give a
+   case on another sequence its own baseline. Measure which check marks follow the selection, then
+   decide whether Remove Unused's Undo check leaves them out (family gap-undo-menu).
+2. The GAP queue: 481 commands, and 14 LIVE commands still without a model (most are view-only:
    Match Frame, Select All, next-edit navigation; or need a source clip: Overwrite). Take the next batch from the no-dialog Clip / Sequence / Edit /
    Markers menu items on the no-input menu route; record each in a replay family with its fake rule.
    A DID-NOTHING result is checked against the raw saved XML before it is believed (round 20:
    Frame Blending changed the save, the reader missed it).
-   Open from batches 2-3: Clip > Group did not reproduce (Node IDs in round 21, no change in round 22):
-   find what Group needs; Fit / Fill frame need media of another size. Arrange needs the reader to tell
+   Open from batches 2-3: Clip > Group did not reproduce (Node IDs in round 21, no change in round 22;
+   round 31 found that a command that does nothing to a clip adds a Node ID too): find what Group needs; Fit / Fill frame need media of another size. Arrange needs the reader to tell
    shapes apart (UNSEEN today).
    Window > <panel> items open or close panels, which changes the user's workspace layout: that is
    the user's call. Display Mode > Multi-Camera and the two waveform modes need a multicam sequence
