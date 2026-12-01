@@ -25,12 +25,12 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 ## Timeline (CutDeck)
 
-- [mixed] [Piece edge placement](piece-edge-placement.md) — 1RaceClub In pad 30 +16 pts; HKS edges follow another rule (3,188 edges), HKS pads fail heldout
+- [mixed] [Piece edge placement](piece-edge-placement.md) — In pad 30 +16 pts (1RaceClub); shot-change rule, CTC checkpoint, HKS pads all failed; ceiling unmeasured (re-cuts inherit edges)
 
 ## Rough Cut
 
 - [open] [Apply engines](rough-cut-apply-engines.md) — clone razor vs In/Out+Extract vs Add Edit+batch on 1,407 cuts; Add Edit failed (30-50x slower)
-- [open] [Rough Cut presets](rough-cut-presets.md) — pause ruler on the user's hand cuts; aggressive 16.9 vs standard 23.8 edits/min (vertical 1RaceClub); HKS not scorable yet
+- [open] [Rough Cut presets](rough-cut-presets.md) — aggressive 16.9 vs standard 23.8 edits/min (vertical 1RaceClub); smaller pads fail (over runs rise as fast as under fall)
 
 ## Measurement
 
