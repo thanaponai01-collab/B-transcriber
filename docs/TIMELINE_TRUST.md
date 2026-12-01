@@ -117,6 +117,16 @@ reaches over it: word-span errors, not cuts in speech. `yt` inherited F2 (7): 3 
 speech made by agent edits and kept (a held เอ่อ, between Mirror's syllables, โอเค); 4 are
 word-span errors.
 
+**Back-test on the owner's HKS cuts (2026-12-01, G: mounted; `output/backtest-20261201-hks/REPORT.md`).**
+The owner's finals of 20261124-26 (YT, FB, 1-min) against the agent-built states they came from;
+every flagged owner edge judged from a spectrogram of the source (rubric written first). F1: 24 of
+419 owner edges are audible clips of voiced speech (**6% precision**). F2: 6/66 on the stored times,
+5/42 after `transcribe.retime` (same within rater noise), and it catches only 5-6 of those 24.
+**The back-test fails.** F1's sound line (floor + 6 dB, floor the 5th percentile: -61 to -65 dB) sits
+under the studio's room tone: 326 of 424 flags are cuts in pauses at -45 dB or quieter. A line at
+floor + 24 dB kept all 24 and cut the flags to 89 (29%), but it was found on these same edges: a
+lead for a preregistered round, not a result.
+
 ## 6. What was built
 
 - `word_align.retime_words` records `start_by` (snap / ctc / engine) and `end_by` (snap / engine).
@@ -156,8 +166,8 @@ word-span errors.
   (run `20261201-122846-pr198-cut-words`): it removed the first เอ่อ (19.4-19.6 s, inside running
   speech on job 126) into a copy and reported the one new cut in sound (`no_quiet` end 33.7 dB: the
   filler runs into the next word).
-- A back-test on more of the owner's hand cuts (needs G: mounted or other cuts whose voice files
-  are online).
+- A cut-in-sound flag that holds on the owner's cuts: F1 and F2 fail the HKS back-test (section 5);
+  test the floor + 24 dB line on cuts it was not found on.
 - Bars for collapsed words (2 tune edges: they get the global 165 ms) and for corrected cues whose
   words are shared out by character count (no bar: never measured).
 - Holes with a word on one side or none (216 / 87): not characterised.
