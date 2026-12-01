@@ -20,7 +20,7 @@ pause of 100 ms or more: **edges inside running speech are not measured by anyon
 | Source time, `tighten` over CTC words | the tool re-fitted CTC-timed words to the level envelope | −6.1 points, all on ends (68.8% → 55.8%) |
 | Source time, CTC + snap itself | `causes.py` on the 61 misses | placement 54 (CTC 22, snap 22, snap broke a good CTC start 10), collisions 2 |
 | Text | marks with no word, VAD cuts | 5 of 279 (1.8%); wrong text: CER_thai 0.053 on the gold set (not split per edge) |
-| Mapping | Premiere's own render vs the mapping (below) | 0.07 ms after one constant 21.33 ms |
+| Mapping | Premiere's own render vs the mapping (below) | 0.0 ms on a WAV render (the 21.33 ms was the AAC export's); a 150% clip +4 ms |
 
 ## 2. Mapping round trip (`tools/mapping_roundtrip.py`)
 
@@ -29,8 +29,21 @@ cross-correlated against the owner's own render `yt las.mp4`: 812 clips checked 
 skipped), all at **+21.33 to +21.40 ms**, one constant: 1024 samples at 48 kHz, AAC priming.
 Removed, the residual is ≤ 0.07 ms (0.002 frame). If the constant belongs to Premiere's playback
 of AAC sources rather than to the render, every edge is 21 ms off and every bar under ~45 ms is
-wrong: a WAV render settles it. Not run: the live `read_timeline` path and speed-changed clips
-(Premiere was not open). The owner's projects (18 saved, 2026-11-10 on) have 0 reversed clips and
+wrong: a WAV render settles it.
+
+**Settled live (2026-12-01, run `output/verify-cutdeck/runs/20261201-122041-pr198-timeline-trust`,
+master 7799bff3, Premiere 27.0.0.88).** Scratch sequence, A2: two PCM WAV sources, one AAC
+(4-stream OBS .mp4) source, a cut through one source, and one clip at 150% speed, read with the
+live `read_timeline` and rendered by `export_sequence` with Premiere's "Waveform Audio 48kHz 16-bit"
+preset. `mapping_roundtrip.py`: every clip at normal speed at **0.0 ms, NCC 1.00, the AAC source
+included**, so the 21.33 ms belonged to the earlier render's AAC encode, not to Premiere's playback,
+and the mapping needs no offset. The 150% clip does not correlate by waveform (NCC 0.11: Premiere
+keeps the pitch, the tool resamples it), so it was checked by loudness envelope (10 ms window,
+source steps 1.5× the timeline's): peak 0.997 at **+4 ms** of timeline (0.12 frame).
+`timeline_transcript` on that sequence: both sources `timing: "ctc"` with no retime note (job 126
+new, with `start_by`; job 122 placed before word_align recorded it), 112 / 101 of 159 lines with
+start / end bars, 13 holes; the 150% clip's lines at 300 + source / 1.5 s (worst 0.33 ms, rounding
+of `start_s`) and its bars equal the 1× bars / 1.5 (14 of 14). The owner's projects (18 saved, 2026-11-10 on) have 0 reversed clips and
 0 nested speech clips; the only real speed change is a 29× race feed. Found:
 `timeline_from_prproj` infers speed 0.83–1.10 on 557 SFX clips with no speed tag (none speech).
 
@@ -138,13 +151,12 @@ word-span errors.
 - Edges inside running speech: no reference marks them, so they get no bar; the hole sample
   suggests their errors reach 100–370 ms. Marking them needs a different Praat task (word
   boundaries inside phrases, not only pause edges).
-- The live path (`read_timeline`), speed-changed clips (50/200/99%), and a WAV render that settles
-  whether the 21.33 ms belongs to the render or to Premiere's playback of AAC sources.
-- `premiere_timeline_transcript` and the word-cutting commands with the new times in live Premiere.
+- Speed-changed clips other than 150% (one clip measured live), and reversed clips.
+- The word-cutting commands (`cut_words`, `clean_speech`, `keep_words`) with the new times in live
+  Premiere (`timeline_transcript` itself is proven live, section 2).
 - A back-test on more of the owner's hand cuts (needs G: mounted or other cuts whose voice files
   are online).
 - Bars for collapsed words (2 tune edges: they get the global 165 ms) and for corrected cues whose
   words are shared out by character count (no bar: never measured).
 - Holes with a word on one side or none (216 / 87): not characterised.
 - Text errors per edge (no reference transcript on the timing clips).
-- The judge lock fails on a fresh checkout when git turns judge files to CRLF (core.autocrlf).
