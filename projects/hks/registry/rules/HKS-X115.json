@@ -1,0 +1,26 @@
+{
+ "id": "HKS-X115",
+ "aliases": [],
+ "title": "Film damage: every B-roll stretch, checked by its frame",
+ "text": "Film damage goes on every B-roll stretch of the cut: the whole hook (on a track under the title cards), full-screen inserts, the stills, and a box layout whose boxes are all inserts. Decide B-roll from each upper clip's own frame, not from the layout detector: on 20261201 hks_layout called full-screen chat screenshots (dark or grey pillars) studio, so the agent skipped them, and it skipped the hook because its track sat above the cards. Chain the user's FILM_DAMAGE2.mov over the whole stretch without gaps; real studio shots (J/L copies, held faces) get none. The user had to add the missed ones by hand.",
+ "source": {
+  "file": "projects/hks/registry/corrections/K78.json",
+  "heading": "K78"
+ },
+ "status": "active",
+ "superseded_by": null,
+ "confirmed": true,
+ "kind": "do_confirm",
+ "kind_source": "hks_correct",
+ "stage": "build",
+ "corrections": [
+  "K78"
+ ],
+ "gate": null,
+ "confirm": "Does every B-roll stretch, the hook included, carry film damage, and was each upper clip judged by its frame (timecodes of any left bare and why)?",
+ "probe": [
+  "you missed some but i already added,"
+ ],
+ "commit": null,
+ "added": "2026-12-01"
+}

@@ -1,0 +1,26 @@
+{
+ "id": "HKS-X116",
+ "aliases": [],
+ "title": "Finishing asked mid-cut goes on the user's own timeline",
+ "text": "When the user is cutting their own sequence and asks for a finishing layer (clock blur, film damage), it goes on that sequence, the one they have open, not on an agent draft. Read the active sequence first; if two readings are possible, ask before building. On 20261201 the user said 'add blur layer' while cutting 1 YOUTUBE D1; the agent started recompiling its own offline draft with blur layers and the user had to say 'no add on my timeline'.",
+ "source": {
+  "file": "projects/hks/registry/corrections/K79.json",
+  "heading": "K79"
+ },
+ "status": "active",
+ "superseded_by": null,
+ "confirmed": true,
+ "kind": "do_confirm",
+ "kind_source": "hks_correct",
+ "stage": "build",
+ "corrections": [
+  "K79"
+ ],
+ "gate": null,
+ "confirm": "Which sequence did each finishing request (blur, film damage) land on, and was it the one the user had open?",
+ "probe": [
+  "no add on my timeline"
+ ],
+ "commit": null,
+ "added": "2026-12-01"
+}
