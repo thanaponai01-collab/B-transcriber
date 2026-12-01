@@ -1,0 +1,15 @@
+{
+  "round": "pause-hks-01",
+  "scored": "2026-12-02",
+  "code": "commit bdbfb6a9: pause_ruler.cut_end drops HKS A1 pieces after the first 30 s timeline gap (HKS family only)",
+  "P0_no_drift": "pass: 20 of 20 1raceclub rows identical before and after",
+  "P1_identity": "pass: 14 of 14 HKS sources score 0/0",
+  "P2_planted": "pass on 10 sources (exactly 5 over, 5 under); 4 of the 1112 files have no room",
+  "P_kept_side": "pass: kept clips start at 0 s and span 16.7-19.7 min on every day; dropped raw 67-149 min per day",
+  "Size": "pass: tune 6 days, 108.9 scored min, 266 removed pauses; heldout 4 days, 72.5 min, 116 (1.0.3 words; the 1.0.1 words give far fewer removed pauses)",
+  "P3_tune_descriptive": {"aggressive": 9.41, "standard": 8.51, "per_day_standard_minus_aggressive": {"1001": -2.33, "1003": 0.63, "1020": 0.0, "1112": -3.93, "1117": -0.05, "1120": 0.29}},
+  "P3_heldout": {"per_day_standard_minus_aggressive": {"1002": -1.77, "1012": 0.76, "1109": -0.06, "1118": -0.56}, "mean": -0.41, "days_positive": 1, "aggressive_over_under": "117/15, 125/6, 140/15, 162/15", "standard_over_under": "75/26, 138/7, 133/21, 146/21"},
+  "verdict": "P0-P2, kept side and Size pass: the ruler now counts the user's HKS pause decisions. P3 fails: it cannot tell aggressive from standard on HKS (1 of 4 heldout days in the round-1 direction, mean -0.41).",
+  "what_it_shows": "On HKS both presets leave 6-10 pause edits per kept minute, and 85-95% of them are over runs: pauses the preset cuts that the user kept. The user's HKS taste keeps pauses Rough Cut removes; the 1raceclub direction (under runs dominate) is reversed.",
+  "evidence": "output/loop-20261202/r4/pause/ (p3_hks_tune.json, p3_hks_heldout.json, p0_before.json, p0_after.json, hks_listing.log)"
+}

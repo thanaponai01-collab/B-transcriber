@@ -141,3 +141,21 @@ Ruler faults the round's adversaries proved (fix before the next preregistered c
 - The panel's Rough Cut button always sends `aggressive`, so a new preset reaches the user only
   through an agent (`pp.py rough_cut preset=...`).
 
+## Round 3 (ruler round, 2026-12-02): HKS finals without the parked raw
+
+Prereg `prereg/pause-hks-01.json` with amendment 1 (written after the adversary review, before any
+preset was scored on HKS); result `prereg/pause-hks-01.results.json`. `cut_end` drops the HKS pieces
+that start after the pinned sequence's first A1 gap of 30 s or more (the raw broadcast parked after
+the cut). HKS only: two 1raceclub cuts hold a 30 s gap inside the cut.
+
+- P0: the 20 1raceclub rows are unchanged. P1: 14 of 14 HKS sources score 0. P2: 10 sources score
+  exactly 5 and 5 (four 1112 files have no room). Kept clips start at 0 s and span 16.7-19.7 min.
+- Size (1.0.3 words, store copy of `output/loop-20261201/r1/build/store.db`): tune 108.9 scored min,
+  266 removed pauses; heldout 72.5 min, 116. The 1.0.1 words in the main store give far fewer.
+- P3 fails: standard minus aggressive per heldout day -1.77, +0.76, -0.06, -0.56 (tune 2 of 6 days
+  positive). The ruler cannot tell the two presets apart on HKS.
+- What it shows: on HKS both presets leave 6-10 pause edits per kept minute, 85-95% of them over runs
+  (pauses the preset cuts that the user kept). The 1raceclub direction is reversed.
+
+HKS runs need `--db` with the 1.0.3 store copy; without it every HKS source prints SKIPPED and exits 0.
+
