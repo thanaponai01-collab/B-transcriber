@@ -48,6 +48,9 @@ SETTINGS = {  # name -> clean_speech arguments (driver defaults otherwise)
     "oracle_planner": {},  # O1: the user's stumbles, as words, through word_cut.plan (no quiet gate)
     "oracle_find": {},     # O2: the same findings through speech_clean.plan (today's placement)
     "oracle_place": {},    # O3: today's findings, placed exactly
+    "identity": {},        # round 4: the user's removals as the plan (the guard's reference rate)
+    **{f"oracle_find_dip{r}": {"dip_ms": r} for r in (60, 100, 160)},  # round 4: O2 with dip placement
+    **{f"default_dip{r}": {"dip_ms": r} for r in (60, 100, 160)},      # round 4: today's findings, dip placement
 }
 
 
@@ -167,6 +170,8 @@ def plan(entry: dict, prep: dict, setting: str) -> dict:
     from cutdeck import speech_clean, timeline_transcript as tt, word_cut
     from cutdeck.driver_commands import _retake_markers
     args = {"kinds": list(speech_clean.KINDS), "cut_restarts": False, "keep_ms": word_cut.KEEP_MS, **SETTINGS[setting]}
+    if setting == "identity":
+        return {"cuts": identity(prep), "marks": [], "found": {}}
     code = hashlib.sha256(b"".join((ROOT / f).read_bytes() for f in PLAN_CODE)).hexdigest()[:12]
     key = hashlib.sha256(json.dumps([entry, setting, args, code, prep["job"]], sort_keys=True, ensure_ascii=False)
                          .encode()).hexdigest()[:20]
@@ -183,11 +188,13 @@ def plan(entry: dict, prep: dict, setting: str) -> dict:
     found = speech_clean.find(words, _retake_markers(), tuple(args["kinds"]), args["cut_restarts"])
     clips = built["clip_objects"]
     if setting.startswith("oracle"):
-        out = oracle(setting, entry, prep, words, found, tpf, int(tl["end_ticks"]), built["level_at"], clips)
+        out = oracle(setting, entry, prep, words, found, tpf, int(tl["end_ticks"]), built["level_at"], clips,
+                     args.get("dip_ms", 0))
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
         return out
-    planned = speech_clean.plan(words, found, tpf, int(tl["end_ticks"]), args["keep_ms"], built["level_at"])
+    planned = speech_clean.plan(words, found, tpf, int(tl["end_ticks"]), args["keep_ms"], built["level_at"],
+                                args.get("dip_ms", 0))
     tick_ms = lambda s: s * 1000  # noqa: E731  (at_s on the sequence, seconds)
     marks = []
     for f in planned["marked"]:
@@ -213,7 +220,8 @@ def stumble_words(words, prep: dict, media: str) -> list[list[int] | None]:
     return out
 
 
-def oracle(setting: str, entry: dict, prep: dict, words, found, tpf: int, end_ticks: int, level_at, clips) -> dict:
+def oracle(setting: str, entry: dict, prep: dict, words, found, tpf: int, end_ticks: int, level_at, clips,
+           dip_ms: int = 0) -> dict:
     """Round 2's oracle plans (WORD_RULER.md), in source ms."""
     from cutdeck import speech_clean, word_cut
     media = entry["media"]
@@ -240,7 +248,7 @@ def oracle(setting: str, entry: dict, prep: dict, words, found, tpf: int, end_ti
                                word_cut.KEEP_MS, level_at)["cuts_frames"] if findings else []
         return {"cuts": to_source(frames, clips, tpf, media), "marks": [],
                 "found": {"stumbles_with_timeline_words": held}}
-    planned = speech_clean.plan(words, findings, tpf, end_ticks, word_cut.KEEP_MS, level_at)
+    planned = speech_clean.plan(words, findings, tpf, end_ticks, word_cut.KEEP_MS, level_at, dip_ms)
     marks = []
     for f in planned["marked"]:
         a, b = f["at_s"]

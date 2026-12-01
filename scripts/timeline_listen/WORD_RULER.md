@@ -461,3 +461,16 @@ not a default candidate this round. Every result is oracle-conditional (perfect 
 
 Wrong if: B or O2 change on tune (the off switch is not off); T1 passes only through markers
 turning into misses (misses must not rise); or T2 fails (the 2026-11-22 failure again).
+
+### Tune result and the R chosen (2026-12-02, written before heldout is opened)
+
+R = 160: the only value meeting T2 (45 of 230 hits, 19.6%; R 100: 21.2%, R 60: 22.7%), and the
+lowest tune `sum`. It is the edge of the grid tried, and T2 passes by 0.4 points. B and O2 reproduce
+round 3 exactly (0 differing fields); tests 30 pass. HKS tune, per kept minute,
+`oracle_find_dip160` against `oracle_find`, bootstrap over 6 days:
+
+- T1 sum 4.97 -> 1.99, -2.99 [-4.20, -1.55]: pass. Misses 2.84 -> 0.82 (fall, not rise).
+- T2 19.6%: pass. T3 wrong 1.16 [+1.12 over O2, 0.52 to 1.69] under 1.96: pass.
+- Guard: relative 2.65 joins heard per min against the user's own 9.86: pass. Strict (B: 0): fails, as expected.
+
+Heldout HKS is opened now, once, for `oracle_find_dip160` against `oracle_find`, same lines.
