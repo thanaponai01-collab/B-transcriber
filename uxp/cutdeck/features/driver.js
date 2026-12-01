@@ -101,13 +101,13 @@ function createDriver({ ppro, ctl, queueWaitMs = 30000, teardown = null }) {
      cuts_frames}) out of the copy with the Rough Cut engine (applyNativeCut: clone, per-item
      razor/remove/close-gap, read-back). Every synced layer, effect and disabled state of the source
      is kept; the source is not edited. The copy opens when done. */
-  async function cutCopy({ sequence_name: sequenceName, cuts, result_name: resultName }) {
+  async function cutCopy({ sequence_name: sequenceName, cuts, result_name: resultName, experiment = {} }) {
     const project = await activeProject(ppro);
     const matches = await sequencesNamed(project, sequenceName);
     if (matches.length !== 1) throw new Error(`Found ${matches.length} sequences named "${sequenceName}"; need exactly one.`);
     if ((await sequencesNamed(project, resultName)).length) throw new Error(`A sequence named "${resultName}" already exists.`);
     ctl.setStatus(`Cutting a copy of "${sequenceName}" for an outside request…`, "busy");
-    const r = await applyNativeCut(ppro, project, matches[0], cuts, resultName);
+    const r = await applyNativeCut(ppro, project, matches[0], cuts, resultName, experiment);
     return { cuts: r.cuts, removed_seconds: seconds(r.removedTicks), splits: r.splits, undo_steps: r.steps,
       name: r.name, elapsed_seconds: r.elapsedSeconds, timings: r.timings };
   }

@@ -207,8 +207,11 @@ def _cut_copy_arguments(args: dict, jobs) -> dict:
         raise ValueError("cuts_frames must be [[start, end], ...] whole frames, end after start")
     if any(b[0] < a[1] for a, b in zip(frames, frames[1:])):
         raise ValueError("cuts_frames must be sorted and must not overlap")
-    return {"sequence_name": source, "result_name": result_name,
-            "cuts": {"ticks_per_frame": str(cuts["ticks_per_frame"]), "cuts_frames": frames}}
+    out = {"sequence_name": source, "result_name": result_name,
+           "cuts": {"ticks_per_frame": str(cuts["ticks_per_frame"]), "cuts_frames": frames}}
+    if isinstance(args.get("experiment"), dict):  # prototype knobs (proto/rough-cut-10x)
+        out["experiment"] = args["experiment"]
+    return out
 
 
 def _create_sequence_arguments(args: dict, jobs) -> dict:
