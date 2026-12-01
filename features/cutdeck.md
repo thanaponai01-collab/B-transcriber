@@ -193,6 +193,12 @@
 - verify: Shorts rule check (issue 128)
 - status: proven 2026-11-23 offline on the saved 11-21 and 11-22 projects; no fresh trial on unseen Shorts yet
 
+## Premiere's crash data kept after a panel loss
+- what: When the CutDeck panel disconnects with a command in flight (Premiere crashed or the panel was reloaded mid-command), the helper keeps Premiere's own crash data before Premiere deletes it: its Sentry folder (polled 30 s for the dump), the tail of the two newest UXP logs and `lost.json` naming the commands in flight. Nothing to run: look in `output/premiere/crashes/<time>/` after a crash.
+- trace: `Jobs.disconnect` @ cutdeck/helper.py > `capture` @ cutdeck/crash_capture.py
+- verify: crash capture
+- status: proven 2026-12-01 live with a killed Premiere (no dump from a kill); a real crash's dump not caught yet
+
 ## The user's own edits between saves
 - what: Diff consecutive saves of one `.prproj` (auto-saves or manual), use successful helper commands to flag possible attribution on explicitly named sequences, and show the remaining changes as candidate manual edits; with `--corrections`, score the issue 129 trial (pass at half the spoken corrections found).
 - cli: `python -m cutdeck.save_diff <save>... --log output/premiere/premiere_commands.jsonl` @ cutdeck/save_diff.py :: --corrections, --json

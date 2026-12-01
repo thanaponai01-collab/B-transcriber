@@ -541,3 +541,70 @@ def test_pp_imports_where_stdout_is_not_a_console():
     done = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[1],
                           capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
+
+
+def _lose_the_panel_mid_call(jobs):
+    async def body(port):
+        ws, calls, task = await _driver(port, lambda c: None)  # never answers
+        pending = asyncio.create_task(Backend(port).premiere("read_sequence"))
+        while not calls:
+            await asyncio.sleep(0.01)
+        task.cancel()
+        await ws.close()
+        with pytest.raises(ValueError, match="disconnected before it answered"):
+            await pending
+
+    asyncio.run(_with_helper(jobs, body))
+
+
+def test_a_panel_lost_mid_command_keeps_premieres_crash_data(tmp_path, monkeypatch):
+    from cutdeck import crash_capture
+    db = tmp_path / "local/Temp/Adobe/Premiere Pro/27.0/SentryIO-db"
+    logs = tmp_path / "roaming/Adobe/Premiere Pro/Logs"
+    (db / "abc.run").mkdir(parents=True)
+    (db / "abc.run/__sentry-breadcrumb1").write_bytes(b"crumbs")
+    logs.mkdir(parents=True)
+    (logs / "UXPLogs_2026-11-30_23-17-20_1.log").write_bytes(b"x" * crash_capture.LOG_TAIL + b"placed at 180 ms")
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
+    monkeypatch.setenv("APPDATA", str(tmp_path / "roaming"))
+    monkeypatch.setattr(crash_capture, "premiere_running", lambda: False)
+    threads = []
+    jobs = Jobs(tmp_path / "jobs")
+    jobs.on_loss = lambda folder, commands: threads.append(crash_capture.capture(folder, commands, watch_s=2))
+    _lose_the_panel_mid_call(jobs)
+    # the dump lands after the panel is gone, and Premiere's reporter deletes it once uploaded
+    (db / "external").mkdir()
+    (db / "external/1.envelope.acr").write_bytes(b"MDMP")
+    threads[0].join(10)
+    (kept,) = (tmp_path / "jobs/crashes").iterdir()
+    assert (kept / "sentry/27.0/abc.run/__sentry-breadcrumb1").read_bytes() == b"crumbs"
+    assert (kept / "sentry/27.0/external/1.envelope.acr").read_bytes() == b"MDMP"
+    tail = (kept / "uxp/UXPLogs_2026-11-30_23-17-20_1.log").read_bytes()
+    assert tail.endswith(b"placed at 180 ms") and len(tail) == crash_capture.LOG_TAIL
+    note = json.loads((kept / "lost.json").read_text(encoding="utf-8"))
+    assert note["in_flight"] == ["read_sequence"] and note["premiere_running_after_watch"] is False
+
+
+def test_a_failed_capture_leaves_the_callers_error_alone(tmp_path):
+    def broken(folder, commands):
+        raise OSError("disk full")
+
+    jobs = Jobs(tmp_path)
+    jobs.on_loss = broken
+    _lose_the_panel_mid_call(jobs)
+
+
+def test_a_panel_closed_with_nothing_in_flight_captures_nothing(tmp_path):
+    seen = []
+
+    async def body(port):
+        ws, calls, task = await _driver(port, lambda c: {"ok": True, "result": {}})
+        await Backend(port).premiere("read_sequence")
+        task.cancel()
+        await ws.close()
+        await asyncio.sleep(0.2)
+
+    jobs = Jobs(tmp_path)
+    jobs.on_loss = lambda folder, commands: seen.append(commands)
+    asyncio.run(_with_helper(jobs, body))
+    assert seen == []
