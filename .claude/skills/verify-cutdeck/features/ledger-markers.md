@@ -63,16 +63,16 @@ Preconditions:
 ## Gotchas
 
 - `cmd.clear.in`: needs open_sequence, select_clips, set_playhead, menu_command, focus=None first.
-- `cmd.clear.inandout`: needs open_sequence, select_clips, set_playhead, menu_command, focus=None first.
+- `cmd.clear.inandout`: needs open_sequence, select_clips, set_playhead, menu_command, focus=None first; FACTS: MENTION: Source In/Out left on a clip carry into `place_media`.
 - `cmd.clear.out`: needs open_sequence, select_clips, set_playhead, menu_command, focus=None first.
-- `cmd.common.setin`: needs open_sequence, select_clips, set_playhead, focus=None first; FACTS: MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch; MENTION: Three-point overwrite: key `cmd.clip.overlay` (.) with the timeline focused, playhead 5.0,.
+- `cmd.common.setin`: needs open_sequence, select_clips, set_playhead, focus=None first; FACTS: MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch; MENTION: Three-point overwrite: key `cmd.clip.overlay` (.) with the timeline focused, playhead 5.0,; WORKS: Keys `cmd.common.setin` / `setout` (I / O), focus source, after menu Sequence > Match Fram.
 - `cmd.common.setout`: needs open_sequence, select_clips, set_playhead, focus=None first; FACTS: MENTION: Menu route, no input, round 21 batch.
 - `cmd.marker.clearmarker.all`: needs open_sequence, select_clips, set_playhead, menu_command, focus=None first; FACTS: MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch.
 - `cmd.marker.clearmarker.current`: needs open_sequence, select_clips, set_playhead, menu_command, focus=None first.
 - `cmd.marker.copypaste.includessequencemarkers`: needs open_sequence, focus=None first; FACTS: WORKS: Edit > Redo, Sequence > Show Through Edits, Sequence > Selection Follows Playhead, Markers.
 - `cmd.marker.setclipmarker.videoin`: returned and changed nothing in the runs FACTS records; FACTS: did nothing (5/5): Edit > Consolidate Duplicates, Edit > Generate Source Clips for Media, Clip > Audio Option.
 - `cmd.marker.setsequenceinoutmarkeraroundselection.out`: needs open_sequence, select_clips, focus=None first.
-- `cmd.marker.setsequenceinoutmarkeraroundtargetclip`: needs open_sequence, select_clips, set_playhead, focus=None first; FACTS: MENTION: Key route, round 23: models for LIVE commands; WORKS: `Markers > Mark Clip` (menu) at 19.0.
+- `cmd.marker.setsequenceinoutmarkeraroundtargetclip`: needs open_sequence, select_clips, set_playhead, focus=None first; FACTS: MENTION: Key route, round 23: models for LIVE commands; WORKS: `Markers > Mark Clip` (menu) at 19.0; WORKS: Key `cmd.marker.setsequenceinoutmarkeraroundtargetclip` (X).
 - `cmd.set.colorgrade.marker`: needs open_sequence, select_clips, set_playhead, focus=None first; FACTS: MENTION: Edit / Markers GAP batch 7, round 29 (menu route, no input).
 - `cmd.set.marker`: needs open_sequence, select_clips, set_playhead, focus=None first; FACTS: MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch; MENTION: Edit > Redo, Sequence > Show Through Edits, Sequence > Selection Follows Playhead, Markers.
 - `cmd.set.rangedmarker`: needs open_sequence, select_clips, set_playhead, focus=None first.

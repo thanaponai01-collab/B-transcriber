@@ -7,10 +7,10 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | Status | Commands |
 | --- | --- |
 | LIVE-MODELLED | 100 |
-| LIVE | 15 |
+| LIVE | 19 |
 | DID-NOTHING | 7 |
 | REFUSED-by-rule | 184 |
-| GAP | 481 |
+| GAP | 477 |
 | lead-only | 975 |
 | total | 1762 |
 
@@ -44,7 +44,7 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | `cmd.marker.add.1` |  | GAP | 0 | 0 | code 0xc0000032 |
 | `cmd.sequence.previewyellow` | Render Entire Work Area | GAP | 0 | 0 | Ctrl+Alt+Enter |
 | `cmd.timeline.togglelockaudiotracks` |  | GAP | 0 | 0 | Ctrl+Alt+Y |
-| `cmd.timeline.togglelockvideotracks` |  | GAP | 0 | 0 | Ctrl+Alt+T |
+| `cmd.timeline.togglelockvideotracks` |  | LIVE | 0 | 0 | Ctrl+Alt+T |
 | `cmd.titler.menu.templates` |  | GAP | 0 | 0 | Ctrl+J |
 | `cmd.tlnav.reveal.nested.sequence` |  | GAP | 0 | 0 | Ctrl+Shift+F |
 | `cmd.toggle.fullscreen.monitor` |  | GAP | 0 | 0 | code 0x10 |
