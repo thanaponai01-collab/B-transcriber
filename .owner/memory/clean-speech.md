@@ -35,6 +35,7 @@ agent-cleaned sequence and a later user final) is scored with `cutdeck.edit_dist
 | 2026-12-02 | Round 13: dip 160 (+ reach) placement on CTC-retimed words, perfect finding | residue 24.8-27.3% (stored words: 19.4-19.6%); wrong -0.3/min, misses +0.3/min | failed: CTC words are tighter, so word-based cuts leave more of the stumble; leftover is wordless sound, not mistiming | WORD_RULER.md round 13 |
 | 2026-12-02 | Round 14: do removed HKS particles (ครับ, ว่า, แบบ, ก็, เนี่ย, แล้ว) sound different? logistic, leave-one-day-out, CTC words | AUC 0.698 (identity only 0.605); precision 17.8% at 25% recall (base 5.3%); removed ones are drawn out (425 vs 233 ms) after a pause (139 vs 64 ms) | failed narrowly (lines 0.75 AUC, 4x base); sound carries some signal, text none: a marker rule, not a cut, is the candidate | WORD_RULER.md round 14 |
 | 2026-12-02 | Round 15: richer sound features (duration vs the day's norm, speech rate, level slope, repeats, cue place), logistic and boosted | boosted AUC 0.635, logistic 0.692 (round 14: 0.698) | failed: the particle sound signal plateaus near AUC 0.70 with 93 removals | WORD_RULER.md round 15 |
+| 2026-12-02 | Round 16: greedy CTC decode of stumble sound under no stored word (ctc_hear.py) | letters in 43.8% of stumble runs vs 66.7% of kept gaps; positive control 79.6% (line 80%) | mostly non-speech (provisional: control 0.4 pt short); what it hears is unwritten hesitations (อ่า, อือ) and dropped ครับ tails, ~0.2/kept min | WORD_RULER.md round 16 |
 
 ## Retry when
 

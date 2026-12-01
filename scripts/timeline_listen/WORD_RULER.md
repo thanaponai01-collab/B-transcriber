@@ -1202,3 +1202,32 @@ Lines:
 - Between the two: reported as mixed, with the decoded letters for the stumble runs.
 
 Wrong if: worded runs have letters less than 80% of the time (the decoder, not the sound, is deaf).
+
+### Result (2026-12-02): (n) by its line, but the "wrong if" trips by 0.4 points: provisional. Mostly not speech, with a telling remainder.
+
+```bash
+bash output/word_ruler/r16/wait_and_run.sh   # waits for a free GPU (about 11 min, another session's nbest decode), then:
+python scripts/timeline_listen/ctc_hear.py --model E:/Me/5.Claude/Transcriber_v2/models/wav2vec2-th-ctc.pt
+# -> output/word_ruler/r16/ctc_hear.json; GPU released after (nvidia-smi: no Python process)
+```
+
+| runs (HKS tune) | n | median | with letters |
+|---|---|---|---|
+| stumble, under no stored word | 80 | 170 ms | **43.8%** |
+| kept, under no stored word (control) | 183 | 220 ms | 66.7% |
+| worded (positive control) | 878 | 200 ms | **79.6%** (wrong-if line: 80%) |
+
+By size, stumble vs kept: 100-200 ms 34% vs 45%; 200-400 ms 46% vs 77%; 400 ms+ 89% vs 91% (9 and 35 runs).
+One tune day (20261020) has no such stumble run. (The per-source counts printed in the log add up across
+sources of the same day; the totals above are right.)
+
+Verdict: stumble sound under no word is **less** speech-like than the gaps the user keeps (-23 points),
+so line (n) holds: most of it is breath, lip noise or held sound, out of reach of any word finder. But
+the decoder heard only 79.6% of 200 ms slices of real words, 0.4 points under the preregistered 80%, so
+this verdict is provisional: a 200 ms greedy window is a weak ear.
+
+What it did hear in the 35 stumble runs with letters is telling: hesitation sounds the engine never
+wrote (อ่า x3, อือ, อ่อ, อะ, อ้า, อี, อิ) and dropped ครับ tails (ตะขับ, ตะคับ, ขับ, กับ, ับ). The filler
+rule only sees what the engine wrote, so these hesitations can never be found by text. That is a small
+share of the stumbles (35 runs over 10 sources, about 0.2 per kept minute), but it is the one source
+of fillers the text side has never had.
