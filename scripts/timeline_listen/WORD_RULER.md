@@ -625,3 +625,38 @@ asks to test) or anchoring the cut on the level envelope alone. Both are later r
 have now failed (4 and 6, with diagnostic round 5 between). The oracle table still offers new
 hypotheses (word re-timing; finding, where B 3.67 against O2+dip 1.99 is now the largest gap on tune),
 so the stop rule does not fire.
+
+## Round 7 (finding inside a line, 2026-12-02): written before any run
+
+Hypothesis: placement aside, `find` misses the user's stumbles because it compares whole engine
+lines (cues): a filler, a word said twice or a restart inside one line is never seen (round 1's read
+found "ตีหนึ่ง20นาที / ตีหนึ่ง20นาที" in one cue). A finder over words, inside and across lines, finds many
+more of them for few findings on kept time.
+
+Change (code, not wired into `clean_speech`): `speech_clean.find_words(words, kinds)`, same finding
+shape as `find`, every finding a cut:
+- **filler**: any word that is a hesitation sound (`FILLER`), anywhere in a line.
+- **repeat**: an n-gram of 1 to 4 words said exactly twice back to back (the gap under `MAX_GAP_S`);
+  the first copy is found. Three times or more is emphasis; one-letter runs and laughs are left, as
+  in `find`.
+- **restart**: 1 to 3 words whose text the following words' text starts with and carries on past
+  (a char prefix, so the engine's word splits do not matter), within `MAX_GAP_S`, and not a doubling
+  (the text twice: Thai reduplication). The first take is found.
+
+Setting `oracle_place_words`: `find_words`' findings placed perfectly, as O3 places today's:
+a finding touching a stumble cuts its own part; any other cuts its words' source span. O3
+(`oracle_place`) is the comparison: same placement, today's finding. Both are oracle-conditional
+on placement; ruler-only.
+
+Lines, HKS tune, per kept minute, paired bootstrap over days, `oracle_place_words` against O3:
+- **F1 misses**: lower by at least 0.5 per minute, the 95% interval excluding 0.
+- **F2 wrong**: higher by at most 0.5 per minute (a finding on kept time costs a wrong cut).
+- **F3 sum**: lower, the interval excluding 0.
+Reported per kind: stumbles touched, findings on kept time. Also: the share of tune stumbles each
+kind touches (what a text finder can reach at all).
+
+If F1 to F3 pass on tune, HKS heldout is opened once for this contrast (same lines). The scope rule
+is unchanged: the finder's text patterns are not used to pick the user's stumbles.
+
+Wrong if: O3 changes on tune (the finding code moved), or F1 passes through findings so broad
+that F2 fails (finding everything finds stumbles too).
