@@ -1,7 +1,7 @@
 ---
 name: measure-before-faster
 status: open
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # Is each HKS gate a valid stand-in for the user's post-edit distance?
@@ -21,6 +21,7 @@ The outcome needs only the saves: on this machine they are on F:\Me\Works, and `
 
 | Date | Tried | Result | Verdict | Evidence |
 |---|---|---|---|---|
+| 2026-12-01 | Round 1 Q2-Q5 on G: (15 finals, heldout 1002/1109/1118 opened once) | Every gate passes every real heldout final. Q3 kills: `same_frame_share` 6/9 (0.371 dose under its line), `source_repeats`, `draft_labels`, `body_range` 3/3, `near_miss_covers` unmeasured (dose reached on 0/15). No gate kills `dropped_context` (0/15); outcome sees it 15/15. Q4 inconclusive by rule (3 paired days of 6) | no gate validated, none removed; `draft_labels` passes as a process gate | `file:projects/hks/gates/prereg/round-01.results.json` |
 | 2026-11-30 | Round 1 Q1, HKS A/A (`tools/outcome_aa.py`) | 0.0 on all 83 saves whose `cut_hash` equals the final's, 14 days; Q2-Q5 wait on G: and the HKS transcripts | pass | `file:projects/hks/gates/evidence/round-01-q1-aa.json` |
 | 2026-11-30 | `tools/harvest.py --root G:\Me\Works --root E:\Me.Tasks`: caption gold (`cutdeck/caption_gold.py`) from every day's final | 172 clips, 520 cues from 17 folders (CFD 96-99, 1RaceClub, 2 others), 1075 dropped; rerun writes nothing; not in the gated set (agent-placed text, possible translations) | worked | PR #270 |
 | 2026-11-30 | `tools/harvest.py --root F:\Me\Works`: snapshot every HKS save, score each listed build | 11 drafts on 4 days, 13.2-32.2 edits/min, equal to `ruler_audit outcomes`; rerun adds nothing | worked | `python tools/harvest.py --list` |
@@ -31,5 +32,6 @@ The outcome needs only the saves: on this machine they are on F:\Me\Works, and `
 
 ## Retry when
 
-- On the machine with G: and the HKS transcripts: `ruler_audit challenge --root G:\Me\Works`, the backtest, then `table --outcomes`. Never run challenge here on F:: missing sources are skipped and every gate reads as killing nothing.
+- A round-2 prereg for `near_miss_covers` needs a dose the finals can reach (round 1's 20% of sound cuts was reached on 0 of 15 finals).
+- A gate for `dropped_context`: round 1 found none, and only the outcome sees it.
 - 6 source days have a draft and a final (round 1's minimum for the prediction question).
