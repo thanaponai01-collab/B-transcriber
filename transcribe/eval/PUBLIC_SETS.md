@@ -209,3 +209,22 @@ Order (stop at the first fail):
 
 Wrong if 2 or 3 fails. If both pass, the swap goes to the user as a decision (accuracy against 1.4× time,
 2 GB more VRAM, and Thai-script English terms that would need a fix), with these numbers.
+
+### Result (2026-12-01): fail at step 2, swap not supported
+
+1. Gold: unchanged from round 2 (no confirmed regression; every point estimate worse for Typhoon).
+2. FLEURS-th, numeral rule (`tools/tvspeech/numwords.py`), 1021 utterances: incumbent 0.0631 [0.0563, 0.0709],
+   Typhoon 0.0664 [0.0593, 0.0744]; Typhoon minus incumbent +0.0032 [+0.0006, +0.0060] by utterance,
+   [−0.0004, +0.0069] by sentence id. Upper end over +0.005: fail. Per utterance 341 better, 348 worse, 332 tied.
+   The rule cut the gap from +0.0256 to +0.0032.
+3, 4: not run (stopped at the first fail).
+
+Post hoc (not a pass line): the residual is split between utterances with a digit somewhere (+0.0053, 182
+characters; readings such as years differ from the rule's) and utterances with none (+0.0024, 220 characters).
+So it is not only a convention. The incumbent trained on FLEURS, which this line cannot separate from accuracy.
+
+What it says: on clean read speech the two engines are within about half a point once numerals are scored as
+words; Typhoon's lead is on in-the-wild audio (TVSpeech), where it also has a home advantage. Neither public set
+can settle the swap. Retry when: a rank-1 reference on the user's material exists (the HKS edge ruler run with
+both engines, step 3 here, is the cheapest; it needs about 80 minutes of GPU), and the user accepts the costs
+(1.4× time, about 2 GB more VRAM, Thai-script English terms).

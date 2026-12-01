@@ -20,6 +20,7 @@ FLEURS-th is in the incumbent's training data; GigaSpeech2 and CommonVoice are i
 | Date | Tried | Result | Verdict | Evidence |
 |---|---|---|---|---|
 | 2026-12-01 | Ingest VAD `vad_threshold` 0.35 → 0.20 / 0.10 / 0.02 on TVSpeech (spans checked to change) | tune 0.10 +0.0114 [+0.0025, +0.0172]; heldout +0.0019 [−0.0002, +0.0047], 6/9 better; deletion runs −3% on heldout; gold output identical | failed (a); VAD is a small share of the dropped speech | `file:transcribe/eval/PUBLIC_SETS.md` round 4, `output/loop-20261201/r6/` |
+| 2026-12-01 | Typhoon large-v3 retry, numerals scored as words on every side (`tools/tvspeech/numwords.py`) | FLEURS gap +0.0256 → +0.0032 [+0.0006, +0.0060]; 341 better / 348 worse; residual split between digit and no-digit utterances | failed non-inferiority (+0.005) at step 2 | `file:transcribe/eval/PUBLIC_SETS.md` round 5, `output/loop-20261201/r7/` |
 | 2026-12-01 | TVSpeech as a rank-2 ruler: A/A, MDE, reproduce a published number | A/A 0; MDE 0.004-0.008; Typhoon large-v3 6.04% vs published 6.32%; incumbent 0.149 [0.117, 0.181] | worked | `file:transcribe/eval/PUBLIC_SETS.md` round 1, `output/tvspeech/out/` |
 | 2026-12-01 | Typhoon large-v3 as Engine A (re-probe on the TVSpeech evidence; gold, then FLEURS adverse, then HKS edge ruler) | Gold: no confirmed regression, every point estimate worse, English terms written in Thai script. FLEURS: +0.026 [+0.021, +0.031] worse, a numeral convention (ties without digits). TVSpeech without digits still 0.124 vs 0.062. 1.4x slower, VRAM 4.8 → 7.0 GB | failed | `file:transcribe/eval/PUBLIC_SETS.md` round 2 |
 | 2026-12-01 | Engine VAD threshold 0.35 vs 0.20 / 0.10, picked on 9 TVSpeech tune videos | Both slightly worse (0.1379 → 0.1387 / 0.1384); deletion-run characters 4,089 in every arm. The knob was mostly inert: the engine windows on the ingest VAD spans (top-level `vad_threshold`), which were identical across arms | inconclusive (wrong knob) | `file:transcribe/eval/PUBLIC_SETS.md` round 3 |
@@ -28,7 +29,6 @@ FLEURS-th is in the incumbent's training data; GigaSpeech2 and CommonVoice are i
 
 - Dropped speech on TVSpeech: a fix aimed at decoder-side drops (segment filters, the hallucination filter on VAD silence, another engine). Done 2026-12-01: the ingest VAD alone gains at most about 0.011 on tune and failed heldout.
 
-- Typhoon: its numerals and Latin terms are put into the project's conventions before scoring (so the
-  comparison is on words), or the user's own material shows the incumbent dropping speech as on TVSpeech.
+- Typhoon: only on the user's material: the HKS edge ruler with both engines (round 5 step 3, about 80 min GPU), with the user's OK on 1.4× time, +2 GB VRAM and Thai-script English terms. Public sets cannot settle it (FLEURS within half a point once numerals are words; TVSpeech carries a home advantage).
 - GigaSpeech2 would add nothing clean for Typhoon (it is in its training data); for the incumbent alone it
   needs the account to accept the dataset's terms on Hugging Face.
