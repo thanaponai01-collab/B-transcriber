@@ -36,3 +36,4 @@
 ## [2026-12-02] update | clean-speech | round 6 failed: wordless reach leaves the dip's residue at 19.6%; 55% of the leftover lies under a neighbouring stored word
 ## [2026-12-02] update | clean-speech | round 7 failed: a word-level text finder touches 21 of 310 HKS tune stumbles with 930 findings; the stumbles are rarely text-patterned
 ## [2026-12-02] update | clean-speech | round 8: user self-agreement on stumbles ~78% (7 HKS re-cut pairs); HKS stumbles are mostly discourse particles (ครับ, ว่า, แบบ), not hesitations
+## [2026-12-02] update | clean-speech | round 9 failed: zero-shot agent judge finds 24.5% of HKS tune stumbles with 7% precision (+6.77 wrong cuts/min)

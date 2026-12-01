@@ -800,3 +800,42 @@ If F1 to F3 pass on tune, HKS heldout is opened once for this contrast, with the
 
 Wrong if: the judge returns text that is not an id in its input (it must select only); or F1 passes
 with F2 failing (deleting broadly).
+
+### Result (2026-12-02): FAIL on tune (F2, F3; the "wrong if" fires). No heldout opened.
+
+```bash
+python scripts/timeline_listen/word_ruler.py judge-export --split tune   # -> output/word_ruler/r9/in, manifest-tune.json
+# six Sonnet sub-agents, judge_brief.md, one per HKS day group and one for 1RaceClub -> output/word_ruler/r9/out
+python scripts/timeline_listen/word_ruler.py run --split tune --setting oracle_place --setting oracle_place_judge \
+  --out output/word_ruler/r9/runs-r9-tune.json
+```
+
+Every returned id is in its input (the ruler refuses any other). One judge reported that a scratch
+file it found already held ids from another source. It discarded it and rebuilt its list. Its output
+passes the id check.
+
+| HKS tune, per kept min | O3 (today's finding) | judge | change [95%] | line |
+|---|---|---|---|---|
+| misses | 3.17 | 2.41 | -0.76 [-1.11, -0.39] | at least -0.5: **pass** |
+| wrong | 0.09 | 6.86 | +6.77 [+5.86, +7.74] | at most +0.5: **fail** |
+| sum | 3.71 | 9.27 | +5.56 [+4.58, +6.71] | lower: **fail** |
+
+Recall: HKS 24.5% of stumbles found (O3: 0.6%), against round 8's floor of about 80%. Precision:
+of 1,113 judge groups inside scored time, 79 touch a stumble (7%); 666 wrong cuts. 1RaceClub tune
+(described): recall 8.1%, 3 of 69 groups on a stumble, 4.83 wrong per minute.
+
+Verdict: the judge does what the brief asks, and the brief is not what the user does. It finds far
+more of the user's particle stumbles than any rule did, but it deletes about 13 particles and
+fragments for each one the user removed. The user keeps most discourse particles in this broadcast
+material, so "one flowing sentence" (RC-1d, written for 1RaceClub talk) is not the HKS user's
+standard. The "wrong if" (F1 with F2 failing: deleting broadly) fires. A judge would need the user's
+own examples (few-shot from tune finals) or a risk-coverage line on a confidence it gives, and
+precision would have to rise about tenfold before F2 could pass.
+
+Where the loop stands (system rounds 4, 6, 7 and 9 failed; 3, 5 and 8 were diagnostic):
+- On HKS, the ruler's stumbles are mostly editorial tightening of broadcast speech, not the
+  disfluencies `clean_speech` targets. The family it was built for (1RaceClub talk) is not scorable:
+  its 33 long-form finals saved before 2026-11-22 are untranscribed.
+- Next: make 1RaceClub scorable (transcribe those sources into a store copy, one GPU model at a
+  time), then re-run the round-2 oracle table on it; or a few-shot judge on HKS. Both are open; the
+  first is a question of the user's scope (round 8's question) as much as a data step.

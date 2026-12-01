@@ -28,8 +28,11 @@ agent-cleaned sequence and a later user final) is scored with `cutdeck.edit_dist
 | 2026-12-02 | Round 6: widen each finding over wordless sound (`wordless_ms` 100/200/400, off by default) before the 160 ms dip | residue 19.4-19.8% on tune for every W (line 15%); nothing else moves. After the fact: 55% of the leftover lies under a neighbouring stored word, which a reach must stop at | failed; heldout not opened | WORD_RULER.md round 6 |
 | 2026-12-02 | Round 7: a word-level finder (`speech_clean.find_words`: fillers anywhere, n-grams said twice, char-prefix restarts), perfect placement | HKS tune: 930 findings touch 21 of 310 stumbles; misses -0.20/min, wrong +1.83/min, sum +1.19 | failed: the user's stumbles are rarely text-patterned disfluencies; not wired in | WORD_RULER.md round 7 |
 | 2026-12-02 | Round 8: the floor from the user's second cuts of a source (FB/Square vs YouTube), and what the stumbles hold | HKS re-cuts: 18 of 23 (78%) of the second cut's stumbles also removed in the final (7 pairs, median 0.89); HKS stumbles are mostly discourse particles (ครับ, ว่า, แบบ, ก็, เนี่ย), 9% said again; 1RaceClub's are half-phrases, 23% with no stored word | worked (diagnostic): misses have a floor near 80% recall; the next finder must tell a removed particle from a kept one | WORD_RULER.md round 8 |
+| 2026-12-02 | Round 9: an agent judge (6 Sonnet sub-agents, `judge_brief.md`, returns word ids only) on words within 5 s of kept time, perfect placement | HKS tune recall 24.5% (today 0.6%), but 7% precision: +6.77 wrong cuts/min, sum 3.71 -> 9.27 | failed: the RC-1d brief deletes ~13 particles per one the HKS user removes; needs the user's own examples or a confidence line | WORD_RULER.md round 9 |
 
 ## Retry when
+
+- Agent judge: with few-shot examples from the user's tune finals, or with a per-group confidence for a risk-coverage line; zero-shot RC-1d over-deletes 13:1 on HKS.
 
 - A text-pattern finder (line or word level): only after the stumbles are classified and the floor measured; on this set it reaches 7% of them.
 
