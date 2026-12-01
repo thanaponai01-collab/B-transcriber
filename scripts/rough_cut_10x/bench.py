@@ -279,7 +279,7 @@ def import_run(label: str, donor: str, seq_id: str) -> dict:
     settled = settle(p)
     t0 = time.time()
     err = None
-    with Trace(label, 1195) as tr:
+    with Trace(label, 0) as tr:
         try:
             r = call("import_sequences", path=str(Path(donor).resolve()), sequence_ids=[seq_id])
         except Exception as e:
@@ -287,7 +287,7 @@ def import_run(label: str, donor: str, seq_id: str) -> dict:
         time.sleep(3)
     t1 = time.time()
     after = call("list_project", depth=32)
-    out = {"label": label, "cuts": 1195, "route": "import", "settle_s": settled, "wall_s": round(t1 - t0 - 3, 2),
+    out = {"label": label, "route": "import", "settle_s": settled, "wall_s": round(t1 - t0 - 3, 2),
            **tr.summary(), "error": err, "result": r,
            "items_before": json.dumps(before).count('"name"'), "items_after": json.dumps(after).count('"name"')}
     (OUT / f"list-{label}.json").write_text(json.dumps({"before": before, "after": after}, indent=1), encoding="utf-8")
