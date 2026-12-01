@@ -160,3 +160,21 @@ of them, so the spans can be hiding speech.
 - Also reported, not gated: deletion-run and insertion-run characters, median span coverage per arm.
 - Wrong if: the tune bar fails, or (a), (b) or (c) fails. If 0.02 also fails to cut deletion runs, the VAD
   is ruled out as the cause of the dropped speech.
+
+### Result (2026-12-01): fail on (a), no change
+
+Span check (tune, ingest only): 0.20, 0.10 and 0.02 change the spans on 90%, 94% and 98% of utterances;
+median coverage 0.83 → 0.87 / 0.96 / 0.97. The knob took effect this time.
+Tune (9 videos, 249 utterances): 0.35 0.1379; 0.20 0.1355 (+0.0024 [−0.0033, +0.0052], 3 better, 3 worse);
+0.10 0.1265 (+0.0114 [+0.0025, +0.0172], 5 better, 1 worse); 0.02 0.1274 (+0.0105). Two videos carry 660 of
+the 0.10 arm's net 740 characters. Deletion-run characters 4,089 → 3,531 (−14%); insertion runs 357 → 482.
+0.10 cleared the 0.008 tune bar, so heldout was opened once.
+Heldout (9 videos, 321 utterances), 0.35 → 0.10: 0.1575 → 0.1556, +0.0019 [−0.0002, +0.0047], 6 better, 2 worse,
+1 tied. Deletion-run characters 8,285 → 8,005 (−3%); insertion runs 485 → 567. (a) fails: the interval holds 0.
+(b) gold harness: output byte-identical to production on all 4 clips; their spans already cover 95-99% of the
+audio, so the gold set cannot see this change. (c) not run, since (a) failed.
+
+What it says: the ingest VAD hides a little speech, and even near-total coverage (0.02) gains at most about
+0.011 on tune. Most of the incumbent's dropped speech on TVSpeech is lost inside the decoder, not before it.
+Retry when: a fix targets decoder-side drops (segment filters, the hallucination filter on VAD silence,
+or a different engine); a VAD change alone is not worth another round.
