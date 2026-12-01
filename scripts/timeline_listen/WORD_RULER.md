@@ -558,3 +558,35 @@ breath or a clipped onset, or the stored start sitting late on the sound). The 2
 it (`word_cut._wordless_reach`, `wordless_ms`, today used only by `plan_pieces`, off by default)
 before dip placement, preregistered against residue, wrong cuts and the guard on tune, with fresh
 heldout needed (round 4 spent HKS heldout on dip vs O2; a new contrast, dip+reach vs dip, may open it once).
+
+## Round 6 (reach over wordless sound, then the dip, 2026-12-02): written before any run
+
+Hypothesis: round 5 put 92% of the dip's leftover stumble sound outside the stored words' span,
+two thirds at the start. Widening each finding over the wordless sound touching it (no word between,
+at most 100 ms of quiet inside it, at most W ms in all, never within 30 ms of a neighbour word: the
+rule `word_cut._wordless_reach` already holds) before the cut is placed brings the residue under the
+line, at a small cost in wrong cuts.
+
+Change (code, off by default): `word_cut.plan(..., wordless_ms=0)` and `speech_clean.plan(...,
+wordless_ms=0)` widen each removal's word span by that reach on the sequence's own levels, before
+keep_ms, the quiet search and the dip. With 0, nothing changes.
+
+Settings: `oracle_find_dip160_reach<W>`, W in {100, 200, 400} ms (O2's findings, reach, dip 160);
+`default_dip160_reach<W>` (today's findings) on tune only.
+
+Development on tune: W is the value with the lowest HKS tune `sum` among those meeting T2. Lines for
+that W, HKS tune, bootstrap over days:
+
+- **T2 residue**: at most 15% of hits leave more than a frame of stumble sound (round 4's dip: 19.6%;
+  a margin, so the line is not passed by noise again).
+- **T1 sum** against `oracle_find_dip160`: not higher (point estimate at most 0).
+- **T3 wrong** per minute under O1's 1.96 (tune) / 1.13 (heldout).
+- **Guard**: relative (joins heard at most the user's own rate) and strict, both reported.
+
+If tune passes, HKS heldout is opened once for the new contrast `oracle_find_dip160_reach<W>`
+against `oracle_find_dip160`, lines T2 at most 20%, T1 and T3 as above. Every result is
+oracle-conditional (perfect finding) and ruler-only; nothing becomes a default this round.
+
+Wrong if: B, O2 or `oracle_find_dip160` change on tune (the off switch is not off); the residue
+falls only because hits turn into misses (misses must not rise against the dip alone); or the reach
+adds more wrong cuts per minute than it removes residue hits per minute.
