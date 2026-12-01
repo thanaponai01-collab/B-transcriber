@@ -30,7 +30,7 @@ import uuid
 
 from cutdeck.commands.core import command_entries, unknown_command
 from cutdeck.driver_commands import COMMANDS, MAX_MARKERS, PANEL_COMMANDS, prune_frames  # noqa: F401 (MAX_MARKERS: tests)
-from cutdeck import frame_bounds, sequence_model, text_box
+from cutdeck import crash_capture, frame_bounds, sequence_model, text_box
 from cutdeck.helper_protocol import PORT, VERSION
 from cutdeck.sequence_model import Sequence, check_reference_audio
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND, SequenceRefusal
@@ -228,7 +228,9 @@ class Jobs:
         self._last_poll: str | None = None  # the last logged hks_status poll answer, as JSON
         self.driver_commands: list[str] = []
         self.driver_lost_at: str | None = None  # local time the last panel disconnected
-        self.calls: dict[str, tuple[Client, asyncio.Future]] = {}
+        self.calls: dict[str, tuple[Client, asyncio.Future, str]] = {}
+        # Called with (folder, commands in flight) when the panel vanishes mid-command; set in main().
+        self.on_loss = None
 
     # Request type -> the method that answers it. Requests not listed here address an existing job
     # (`status`, `start`) and are answered at the end of `dispatch` once the job is found.
@@ -596,7 +598,7 @@ class Jobs:
             driver = self._check_driver(command)  # it may have gone while this call waited
             call_id = uuid.uuid4().hex
             future = asyncio.get_running_loop().create_future()
-            self.calls[call_id] = (driver, future)
+            self.calls[call_id] = (driver, future, command)
             driver.push({"call": call_id, "command": command, "args": args})
             try:
                 return await asyncio.wait_for(future, timeout)
@@ -634,9 +636,16 @@ class Jobs:
             self.driver, self.driver_commands = None, []
             self.driver_lost_at = datetime.now().strftime("%H:%M:%S")
             print(f"driver disconnected {self.driver_lost_at}", flush=True)
-        for driver, future in list(self.calls.values()):
+        lost = []
+        for driver, future, command in list(self.calls.values()):
             if driver is client and not future.done():
                 future.set_exception(ValueError("The CutDeck panel disconnected before it answered"))
+                lost.append(command)
+        if lost and self.on_loss:
+            try:  # evidence only: the callers above already have their answer
+                self.on_loss(self.directory / "crashes", lost)
+            except Exception as e:  # noqa: BLE001
+                print(f"crash capture: {e}", flush=True)
 
     async def _run(self, job):
         process = None
@@ -880,6 +889,7 @@ def main():
 
     async def run():
         jobs = Jobs(args.jobs_dir)
+        jobs.on_loss = crash_capture.capture
         try:
             server = await serve(jobs, args.port)
         except OSError as exc:
