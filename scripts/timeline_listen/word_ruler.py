@@ -383,7 +383,8 @@ def prepare(entry: dict, dbs: list[Path], levels: Path, projects: dict):
         new = {(t, a, b): (c, d) for t, a, b, c, d in json.loads(path.read_text(encoding="utf-8"))}
         words = [replace(w, start_ms=new[k][0], end_ms=new[k][1]) if (k := (w.text, w.start_ms, w.end_ms)) in new else w
                  for w in got[1]]
-        found_cache[entry["media"]] = got = (got[0], sorted(words, key=lambda w: (w.start_ms, w.end_ms)), *got[2:])
+        # Original order kept: CTC starts never go backwards, and the judges' ids index this order.
+        found_cache[entry["media"]] = got = (got[0], words, *got[2:])
     db = got[6]
     conn = store.connect(db)
     try:
