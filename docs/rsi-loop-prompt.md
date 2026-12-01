@@ -61,13 +61,13 @@ The metrics and SRTs are already digested. Start from the material underneath th
 
 ## How far to trust each ruler
 
-Check each ruler's current state yourself; these notes were true on 2026-11-30.
+Check each ruler's current state yourself; these notes were true on 2026-12-01.
 
 | What | Ruler | Known state |
 |---|---|---|
-| Timeline outcome | `cutdeck/edit_distance.py`; audit in `tools/ruler_audit.py`; method in `docs/MEASUREMENT.md`; preregistered lines in `projects/hks/gates/prereg/` | A/A 0.0 on 1RaceClub. HKS A/A, the build-to-build noise and the MDE all wait on `G:`, which was not mounted. |
-| Timeline gates | `hks_cut_check.py`, `shorts_check.py` (+ `tools/shorts_check_trial.py`), `scripts/timeline_listen/calibrate_edges.py`, gate registry `projects/hks/gates/registry.json` | Gates are surrogates. `visible_cuts_in_speech` was retired as circular. The Shorts check missed its pass line, and a missed feed name passes silently. |
-| Text | `python -m transcribe.eval.harness` (gold gate, paired bootstrap) | 4 short gold clips, about 2,200 Thai characters. Most real changes come back `unresolved`. No long-file gold. |
+| Timeline outcome | `cutdeck/edit_distance.py`; audit in `tools/ruler_audit.py`; method in `docs/MEASUREMENT.md`; preregistered lines in `projects/hks/gates/prereg/` | A/A 0.0 on 1RaceClub and on 14 HKS days. Per-day SD 6.25 edits/min (1.86 without the 1125 floor); two-group MDE 12.4 at 4 days, about 3.9 paired at 10. Only 4 HKS days have a draft and a final; no day has two builds, so build-to-build noise is unmeasured. |
+| Timeline gates | `hks_cut_check.py`, `shorts_check.py` (+ `tools/shorts_check_trial.py`), `scripts/timeline_listen/calibrate_edges.py`, gate registry `projects/hks/gates/registry.json` | Gates are surrogates. Round 1 (`round-01.results.json`): every gate passes the real heldout finals, none is validated (Q4 needs 6 paired days, has 3), and no gate catches dropped context. `visible_cuts_in_speech` was retired as circular. The Shorts check missed its pass line, and a missed feed name passes silently. The edge ruler (`scripts/timeline_listen/edge_ruler.py`, rank 1) scores In/Out edges within one frame: 1RaceClub and HKS are separate sets that never pool. |
+| Text | `python -m transcribe.eval.harness` (gold gate, paired bootstrap) | 4 short gold clips, about 2,200 Thai characters; `cer_thai` MDE about 0.029. Most real changes come back `unresolved`. No long-file gold. TVSpeech (rank 2, `transcribe/eval/PUBLIC_SETS.md`) has MDE 0.004-0.008 but is not the user's material. |
 | Timing | timing judge on branch `timing/judge` (`transcribe/eval/judge/`, `TRIALS.md`, `judge.lock`) | Reference is agent marks (rank 3). The user's Praat files in `E:/Me/5.Claude/timing-judge-labels` are unmarked. The older `transcribe.eval.timing` onset ruler was removed as circular. |
 
 Reference ranks. Say which rank every result rests on:
