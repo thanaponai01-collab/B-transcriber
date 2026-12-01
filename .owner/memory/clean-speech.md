@@ -23,8 +23,11 @@ agent-cleaned sequence and a later user final) is scored with `cutdeck.edit_dist
 | 2026-12-02 | 1RaceClub in the ruler | 4.5-5 kept min per half (Shorts only): under the size line | not scorable yet | same; 33 long-form finals before 11-22 are untranscribed |
 | 2026-12-02 | Round 2: oracles on tune (O1 user's stumbles through word_cut.plan, O2 perfect finding + today's gate, O3 today's finding + perfect placement) | HKS sum B 3.67, O1 2.75 (but 1.96 wrong/min, joins heard 3.35), O2 4.97, O3 3.71; 76% of HKS stumbles hold a stored word | placement is the limit: the quiet-frame gate turns found stumbles into markers; word-edge cuts spill a median 240 ms into kept sound | WORD_RULER.md round 2 |
 | 2026-12-02 | Round 3: where the user's stumble edges sit (620 HKS tune edges vs a shifted control) | 47.9% within a frame of the 100 ms level dip vs 16.8%; stored word edges no better than chance (120 vs 132 ms); O1's spill is the stored word start (130 ms early), not the planner; level-only matched join weak (rank 17/49) | worked (diagnostic): anchor cuts on level dips, not word edges; the old dip (325c6820, inward only, 2 frames) is not this | WORD_RULER.md round 3 |
+| 2026-12-02 | Round 4: with no quiet frame, cut on the lowest level within R ms either way (`dip_ms`, off by default), perfect finding | tune passes at R 160 (sum 4.97 -> 1.99); heldout sum 2.99 -> 1.28 but 21.5% of hits leave > 1 frame of stumble sound (line 20%) | failed (residue, the 2026-11-22 failure again); heldout spent for dip vs O2 | WORD_RULER.md round 4 |
 
 ## Retry when
+
+- Dip placement (`dip_ms`): when the residue's source is known (round 5: the findings' word span or the dip) and a fix brings it under 20% on tune; needs fresh heldout days.
 
 - 1RaceClub: transcribe the long-form finals' sources into a store copy (one file per day), then rescore.
 - 20261119 tiw (a rough cut + a hand final, both saved): its footage is gone from disk; rescore if it comes back.

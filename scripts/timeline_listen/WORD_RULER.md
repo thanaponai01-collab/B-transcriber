@@ -474,3 +474,37 @@ round 3 exactly (0 differing fields); tests 30 pass. HKS tune, per kept minute,
 - Guard: relative 2.65 joins heard per min against the user's own 9.86: pass. Strict (B: 0): fails, as expected.
 
 Heldout HKS is opened now, once, for `oracle_find_dip160` against `oracle_find`, same lines.
+
+### Heldout result (2026-12-02): FAIL on T2. Dip placement stays off. Oracle-conditional, ruler-only.
+
+```bash
+python scripts/timeline_listen/word_ruler.py run --split heldout --family hks --setting default --setting oracle_find \
+  --setting oracle_find_dip160 --setting oracle_planner --setting identity --out output/word_ruler/r4/runs-r4-heldout.json
+python scripts/timeline_listen/word_ruler.py compare oracle_find oracle_find_dip160 --family hks --split heldout \
+  --runs output/word_ruler/r4/runs-r4-heldout.json --count sum
+```
+
+HKS heldout, 4 days, 53.8 kept min, per kept minute:
+
+| plan | wrong | misses | markers | sum | joins heard | hits leaving > 1 frame |
+|---|---|---|---|---|---|---|
+| B (today) | 0 | 2.05 | 0.33 | 2.38 | 0 | 0 of 1 |
+| O2 perfect finding, today's gate | 0.02 | 1.77 | 1.21 | 2.99 | 0 | 3 of 16 (18.8%) |
+| **O2 + dip 160** | 0.69 | 0.60 | 0 | **1.28** | 1.47 | **17 of 79 (21.5%)** |
+| O1 word edges, no gate | 1.13 | 0.58 | 0 | 1.71 | 1.92 | 20 of 80 (25.0%) |
+| the user's own cut | 0 | 0 | 0 | 0 | 6.84 | 0 |
+
+- T1 sum: -1.71 [-2.17, -1.05]: pass. Misses -1.17 [-1.58, -0.78]: fall.
+- T3 wrong: 0.69 [+0.67 over O2, 0.43 to 1.17], under O1's (1.96 tune, 1.13 heldout): pass.
+- **T2 residue: 21.5%, over the 20% line: fail.** (Tune: 19.6%, a 0.4 point margin at the grid's edge.)
+- Guard: relative 1.47 against the user's 6.84: pass; strict (B 0): fail, as expected.
+
+Verdict: the round fails by its own "wrong if" (T2). A dip at 160 ms beats both the gate and the
+word edges on every count but residue. About one stumble in five it counts as found still leaves more
+than a frame of the stumble audible. That was the 2026-11-22 failure. Heldout is now spent for "dip
+placement against O2". The residue rate is near O1's (25%) and O2's (19%) too, so it may come from
+the findings' word span (the stored words cover only part of the stumble's sound), not from the dip.
+Round 5 tells these apart on tune before any new placement is tried.
+
+Oracle table now (sum per kept minute, HKS): tune B 3.67, O2 4.97, O2+dip 1.99, O1 2.75; heldout B
+2.38, O2+dip 1.28. The 10x line is 0.24 (HKS heldout). No system default changed this round.
