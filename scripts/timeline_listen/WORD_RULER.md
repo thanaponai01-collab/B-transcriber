@@ -1073,3 +1073,28 @@ What is left that is not blocked on the user: (1) whether the CTC model, decodin
 anything in the stumbles with no stored word (the brief's question; a GPU round); (2) whether the
 removed particles differ from the kept ones in sound (length, level, place in the breath), which would
 let an audio rule find what the text cannot (round 12). Both are diagnostics.
+
+## Round 14 (do removed particles sound different?, 2026-12-02): written before any run
+
+Question: round 12 closed text-based finding on HKS. If the particles the user removes (ครับ, ว่า,
+แบบ, ก็, เนี่ย, นะครับ, แล้ว) differ from the kept ones in sound or place, an audio rule could find
+them. Descriptive, HKS tune only, CTC-timed words (round 12; tighter around the sound).
+
+Population: every instance of those words whose middle lies in kept time (kept) or in a stumble's
+own part (removed), on the 10 HKS tune sources.
+
+Features (from the CTC word times and the 10 ms level envelope; no text beyond the word's identity):
+duration; mean and peak level minus the median level of the 2 s around it; pause before and after
+(to the neighbouring words); first or last word of its engine cue; the word identity (one-hot).
+
+Measure: a logistic regression, trained leave-one-day-out (each day scored by a model fitted on
+the other days), pooled out-of-fold scores:
+- **A1**: ROC AUC, against a model of the word identity alone (the base rate per word).
+- **A2**: precision at 25% recall, against the base rate (removed / all instances).
+
+Decision: an audio rule is worth a system round if A1 is at least 0.75 and at least 0.10 over the
+identity-only AUC, **and** A2 is at least 4x the base rate. Otherwise audio features over these words do
+not find what the user removes, and finding on HKS is closed for sound as well as text.
+
+Wrong if: removed and kept counts do not match the ruler's stumble and keep spans (checked by count
+per day).
