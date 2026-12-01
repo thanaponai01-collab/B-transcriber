@@ -49,6 +49,7 @@ SETTINGS = {  # name -> clean_speech arguments (driver defaults otherwise)
     "oracle_find": {},     # O2: the same findings through speech_clean.plan (today's placement)
     "oracle_place": {},    # O3: today's findings, placed exactly
     "oracle_place_words": {},  # round 7: speech_clean.find_words' findings, placed exactly
+    "oracle_place_judge": {},  # round 9: an agent judge's word ids, placed exactly
     "identity": {},        # round 4: the user's removals as the plan (the guard's reference rate)
     **{f"oracle_find_dip{r}": {"dip_ms": r} for r in (60, 100, 160)},  # round 4: O2 with dip placement
     **{f"default_dip{r}": {"dip_ms": r} for r in (60, 100, 160)},      # round 4: today's findings, dip placement
@@ -175,6 +176,8 @@ def plan(entry: dict, prep: dict, setting: str) -> dict:
     args = {"kinds": list(speech_clean.KINDS), "cut_restarts": False, "keep_ms": word_cut.KEEP_MS, **SETTINGS[setting]}
     if setting == "identity":
         return {"cuts": identity(prep), "marks": [], "found": {}}
+    if setting == "oracle_place_judge":
+        return judge_plan(entry, prep)
     code = hashlib.sha256(b"".join((ROOT / f).read_bytes() for f in PLAN_CODE)).hexdigest()[:12]
     key = hashlib.sha256(json.dumps([entry, setting, args, code, prep["job"]], sort_keys=True, ensure_ascii=False)
                          .encode()).hexdigest()[:20]
@@ -519,6 +522,62 @@ def residue_split(entry: dict, prep: dict, setting: str) -> list[dict]:
     return out
 
 
+# ---- round 9: the agent judge ----
+
+JUDGE = OUT / "r9"
+
+
+def judge_key(entry: dict) -> str:
+    return hashlib.sha256((entry["source"] + entry["media"]).encode("utf-8")).hexdigest()[:12]
+
+
+def judge_words(prep: dict) -> list:
+    """The judge's input: source words whose middle lies within 5 s of kept time, in order, with
+    their index in the sorted source words."""
+    sw = sorted(prep["source_words"], key=lambda w: w.start_ms)
+    near = [(a - 5000, b + 5000) for a, b in prep["keep"]]
+    return [(i, w) for i, w in enumerate(sw) if any(a <= (w.start_ms + w.end_ms) / 2 <= b for a, b in near)]
+
+
+def judge_export(entry: dict, prep: dict) -> Path:
+    lines, last = [], None
+    for i, w in judge_words(prep):
+        if last is not None and w.start_ms - last > 2000:
+            lines.append("[...]")
+        lines.append(f"{i}\t{w.text}")
+        last = w.end_ms
+    path = JUDGE / "in" / f"{judge_key(entry)}.txt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
+
+
+def judge_plan(entry: dict, prep: dict) -> dict:
+    """The judge's ids, grouped, placed as O3 places (round 9)."""
+    ids = json.loads((JUDGE / "out" / f"{judge_key(entry)}.json").read_text(encoding="utf-8"))
+    allowed = {i for i, _ in judge_words(prep)}
+    bad = [i for i in ids if i not in allowed]
+    if bad:
+        raise SystemExit(f"{entry['source']}: judge returned ids not in its input: {bad[:5]}")
+    sw = sorted(prep["source_words"], key=lambda w: w.start_ms)
+    groups: list[list[int]] = []
+    for i in sorted(set(ids)):
+        if groups and i == groups[-1][1] + 1:
+            groups[-1][1] = i
+        else:
+            groups.append([i, i])
+    stumbles = [r["own"] for r in prep["removals"] if r["kind"] == "stumble"]
+    cuts, on = [], 0
+    for a, b in groups:
+        span = (sw[a].start_ms, sw[b].end_ms)
+        hit = [own for own in stumbles if any(x < span[1] and span[0] < y for x, y in own)]
+        on += bool(hit)
+        cuts += [x for own in hit for x in own] if hit else [span]
+    in_scored = sum(any(x < sw[b].end_ms and sw[a].start_ms < y for x, y in prep["region"]) for a, b in groups)
+    return {"cuts": union(cuts), "marks": [], "found": {"judge_ids": len(set(ids)), "groups": len(groups),
+                                                        "groups_on_stumble": on, "groups_in_region": in_scored}}
+
+
 # ---- round 8: the floor and what the stumbles are ----
 
 def floor(entry: dict, prep: dict) -> dict:
@@ -602,7 +661,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("run", "self", "edges", "residue", "floor"):
+    for name in ("run", "self", "edges", "residue", "floor", "judge-export"):
         p = sub.add_parser(name)
         p.add_argument("--db", type=Path, action="append", help="store copies, first match wins")
         p.add_argument("--levels", type=Path, default=MAIN / "output" / "timeline_transcripts" / "levels")
@@ -631,6 +690,13 @@ def main() -> None:
         prep, why = prepare(e, dbs, args.levels, projects)
         if prep is None:
             print(e["source"], Path(e["media"]).name, "SKIPPED:", why, flush=True)
+            continue
+        if args.cmd == "judge-export":
+            path = judge_export(e, prep)
+            rows.append({"source": e["source"], "family": e["family"], "split": e["split"], "media": e["media"],
+                         "input": str(path), "output": str(JUDGE / "out" / path.name.replace(".txt", ".json")),
+                         "words": len(judge_words(prep))})
+            print(e["source"], Path(e["media"]).name, rows[-1]["words"], path.name, flush=True)
             continue
         if args.cmd == "floor":
             got = {"source": e["source"], "family": e["family"], "split": e["split"], "media": e["media"],
@@ -669,6 +735,9 @@ def main() -> None:
             rows.append(r)
             print(r["source"], Path(r["media"]).name, setting,
                   {k: r[k] for k in ("kept_min", "stumbles", "wrong", "misses", "markers", "joins_heard")}, flush=True)
+    if args.cmd == "judge-export":
+        (JUDGE / f"manifest-{args.split or 'all'}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1),
+                                                                    encoding="utf-8")
     if args.cmd == "floor":
         (OUT / "floor-r8.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
     if args.cmd == "residue":
