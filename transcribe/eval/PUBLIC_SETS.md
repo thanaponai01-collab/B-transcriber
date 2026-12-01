@@ -142,3 +142,89 @@ round does not rule VAD out; it shows only that `engines.faster_whisper.vad_thre
 ingest spans exist. The `config.yaml` comment saying ingest VAD never touches this engine is stale.
 Retry when: the same round with the top-level `vad_threshold` (the one that sets the spans), after checking
 that the stored spans change between arms.
+
+## Round 4 (system round, 2026-12-01): the ingest VAD threshold, pass line before any run
+
+Why: round 3 changed the engine's own `vad_threshold`, which is a near no-op when ingest spans exist.
+The spans come from the top-level `vad_threshold` (0.35). Checked before writing: in the production run
+(`A.db`, 570 utterances) the speech spans cover a median 86% of each utterance's audio, under 80% on 30%
+of them, so the spans can be hiding speech.
+
+- Options, picked on tune only: top-level `vad_threshold` 0.35 (production, the existing `A` run), 0.20,
+  0.10. Also 0.02 as a headroom probe: it is not a candidate to keep, it says how much any VAD change could
+  gain. Nothing else changes; `engines.faster_whisper.vad_threshold` stays 0.35.
+- Check before scoring: an arm counts only if its stored speech spans differ from production on at least
+  20% of tune utterances and its median coverage rises. An arm that fails this is reported as inert, not scored.
+- Split, tune bar and pass lines: as round 3 (same 9/9 video split; best kept option must beat 0.35 on tune
+  by at least 0.008 CER, else heldout stays closed; heldout lines (a), (b), (c) unchanged).
+- Also reported, not gated: deletion-run and insertion-run characters, median span coverage per arm.
+- Wrong if: the tune bar fails, or (a), (b) or (c) fails. If 0.02 also fails to cut deletion runs, the VAD
+  is ruled out as the cause of the dropped speech.
+
+### Result (2026-12-01): fail on (a), no change
+
+Span check (tune, ingest only): 0.20, 0.10 and 0.02 change the spans on 90%, 94% and 98% of utterances;
+median coverage 0.83 → 0.87 / 0.96 / 0.97. The knob took effect this time.
+Tune (9 videos, 249 utterances): 0.35 0.1379; 0.20 0.1355 (+0.0024 [−0.0033, +0.0052], 3 better, 3 worse);
+0.10 0.1265 (+0.0114 [+0.0025, +0.0172], 5 better, 1 worse); 0.02 0.1274 (+0.0105). Two videos carry 660 of
+the 0.10 arm's net 740 characters. Deletion-run characters 4,089 → 3,531 (−14%); insertion runs 357 → 482.
+0.10 cleared the 0.008 tune bar, so heldout was opened once.
+Heldout (9 videos, 321 utterances), 0.35 → 0.10: 0.1575 → 0.1556, +0.0019 [−0.0002, +0.0047], 6 better, 2 worse,
+1 tied. Deletion-run characters 8,285 → 8,005 (−3%); insertion runs 485 → 567. (a) fails: the interval holds 0.
+(b) gold harness: output byte-identical to production on all 4 clips; their spans already cover 95-99% of the
+audio, so the gold set cannot see this change. (c) not run, since (a) failed.
+
+What it says: the ingest VAD hides a little speech, and even near-total coverage (0.02) gains at most about
+0.011 on tune. Most of the incumbent's dropped speech on TVSpeech is lost inside the decoder, not before it.
+Retry when: a fix targets decoder-side drops (segment filters, the hallucination filter on VAD silence,
+or a different engine); a VAD change alone is not worth another round.
+
+## Round 5 (system round, 2026-12-01): Typhoon large-v3 retry with numerals scored as words, pass line before any run
+
+Why: round 2 failed at FLEURS on a numeral convention (Typhoon spells numbers out where FLEURS writes digits),
+and round 4 showed the incumbent's dropped speech is lost in the decoder, which an engine swap is the
+direct fix for. Nothing new is decoded for steps 1-2: the round 2 outputs are re-scored.
+
+- Numeral rule, applied the same way to the reference and to both engines' outputs before the round 1
+  scorer: Thai digits map to Arabic; every digit run (commas inside it dropped, a decimal point read as
+  "จุด") becomes Thai number words (`pythainlp.util.num_to_thaiword`). Nothing else changes.
+- Latin terms cannot be normalised: the project writes names and terms in Latin script, and Typhoon writes
+  them in Thai script (round 2, gold singapore clip). They are counted and reported, never scored away.
+- Seen before writing: on FLEURS utterances with no digit in the reference the engines tie
+  (+0.0010 [−0.0017, +0.0036]); on TVSpeech with no digit in either output the incumbent is 0.124 and Typhoon
+  0.062. Step 2's line is therefore set knowing roughly where it will land; it is weak evidence, and step 3
+  (the user's cuts) is the deciding line.
+
+Order (stop at the first fail):
+1. Gold, already run at 1.0.3 (round 2): no confirmed regression. Re-scored with the numeral rule, descriptive.
+2. FLEURS-th test, numeral rule, 1021 utterances. The incumbent trained on FLEURS, so the line is
+   non-inferiority: the upper end of the 95% interval of Typhoon minus incumbent is at most +0.005.
+   Bootstrap over utterances (primary) and sentence ids (sensitivity).
+3. Rank 1, the edge ruler on the 10 HKS days at 30:60, both engines at 1.0.3 in separate store copies (the
+   incumbent's is `r1/build/store.db`). An edge whose piece has no word under one engine is a miss for it.
+   Pass: the pooled change, Typhoon minus incumbent, has a 95% day-bootstrap lower bound of at least −3
+   points, and no more than 7 of the 10 days are worse.
+4. Descriptive: TVSpeech with the numeral rule; Thai-script English terms in Typhoon's HKS output; speech that
+   VAD heard and no cue covers on the HKS sources; RTF 0.105 → 0.148 and VRAM 4.8 → 7.0 GB (round 2).
+
+Wrong if 2 or 3 fails. If both pass, the swap goes to the user as a decision (accuracy against 1.4× time,
+2 GB more VRAM, and Thai-script English terms that would need a fix), with these numbers.
+
+### Result (2026-12-01): fail at step 2, swap not supported
+
+1. Gold: unchanged from round 2 (no confirmed regression; every point estimate worse for Typhoon).
+2. FLEURS-th, numeral rule (`tools/tvspeech/numwords.py`), 1021 utterances: incumbent 0.0631 [0.0563, 0.0709],
+   Typhoon 0.0664 [0.0593, 0.0744]; Typhoon minus incumbent +0.0032 [+0.0006, +0.0060] by utterance,
+   [−0.0004, +0.0069] by sentence id. Upper end over +0.005: fail. Per utterance 341 better, 348 worse, 332 tied.
+   The rule cut the gap from +0.0256 to +0.0032.
+3, 4: not run (stopped at the first fail).
+
+Post hoc (not a pass line): the residual is split between utterances with a digit somewhere (+0.0053, 182
+characters; readings such as years differ from the rule's) and utterances with none (+0.0024, 220 characters).
+So it is not only a convention. The incumbent trained on FLEURS, which this line cannot separate from accuracy.
+
+What it says: on clean read speech the two engines are within about half a point once numerals are scored as
+words; Typhoon's lead is on in-the-wild audio (TVSpeech), where it also has a home advantage. Neither public set
+can settle the swap. Retry when: a rank-1 reference on the user's material exists (the HKS edge ruler run with
+both engines, step 3 here, is the cheapest; it needs about 80 minutes of GPU), and the user accepts the costs
+(1.4× time, about 2 GB more VRAM, Thai-script English terms).

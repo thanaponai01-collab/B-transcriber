@@ -110,18 +110,18 @@ def range_from_ticks(sequence: Sequence, request: dict) -> tuple[int, int]:
     """Validate live sequence geometry against the analysed sequence using exact integers."""
     tick_num = sequence.ticks_per_frame
 
-    def frame(key):
+    def frame(key, on_grid=True):
         value = request.get(key)
         if not isinstance(value, str) or not value.isdigit() or len(value) > 24:
             raise ValueError(f"Missing or invalid {key}; refresh the timeline range")
         result, remainder = divmod(int(value), tick_num)
-        if remainder:
+        if remainder and on_grid:
             raise ValueError(f"{key} is not aligned to the sequence frame grid")
         return result
 
     duration = sequence.duration_frames
     start, end = frame("in_ticks"), frame("out_ticks")
-    req_end = frame("end_ticks")
+    req_end = frame("end_ticks", on_grid=False)
     tb = sequence.timebase
     max_pad_frames = max(30, int(tb.fps_num / tb.fps_den * 5))
     if abs(req_end - duration) > max_pad_frames:

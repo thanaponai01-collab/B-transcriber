@@ -1,0 +1,57 @@
+{
+  "round": 2,
+  "written": "2026-12-01",
+  "seen_before_writing": [
+    "Round 1 results on all 15 finals (round-01.results.json), including the 3 former heldout days 1002, 1109 and 1118: they are now tuning data.",
+    "near_miss_late: the near_miss_covers value equals the no-fault value on all 15 finals. A cover started 1-4 frames late over an A-roll cut makes the picture cut on the sound cut's frame, and hks_gates.near_miss_covers skips such cuts (left to same_frame_share). same_frame_share rises 0.03-0.13 per final and crosses its 0.46 line only where the final already sits near it (1012).",
+    "near_miss_early at the round 1 dose (20% of sound cuts) is reached on 0 of 15 finals: finals hold 7-26 covers on cuts. Shifting all of them early gives near_miss_covers 0.080-0.159 on every final, past the 0.06 line, so at that dose a kill is certain wherever covers exist.",
+    "dropped_context (16% of body seconds, rippled): no gate kills it on any of 15 finals; the outcome sees it on all 15 (median 3.3 edits/min)."
+  ],
+  "primary_outcome": {
+    "name": "edits per final body minute, agent build to the user's final save",
+    "code": "cutdeck/edit_distance.py distance().per_min",
+    "lower_is_better": true
+  },
+  "frozen_code": {
+    "cutdeck/edit_distance.py": "b10e644052b0e91ea64b108215b131ee9bf35fc5f572bc06958c0632e6969887",
+    "tools/hks_gates_mutate.py": "c2bc8fbc9ac76362012cab4483006371023040e5273a2f0c1ae85e21782d0444"
+  },
+  "second_lock": "Candidate gate code (a late-cover count, a dropped-context gate), any change to tools/ruler_audit.py doses, and registry.json lines are built and tuned on the 15 finals, then frozen in round-02b.json with its own lock, committed before any heldout day's files are read.",
+  "split": {
+    "unit": "source day; drafts of one day are one cluster",
+    "tune": "the 15 HKS finals read in round 1 (20261001-20261126)",
+    "heldout": "every HKS day edited after 2026-12-01 that has a final save; opened once, when 3 such days exist",
+    "prediction_heldout": "those of the heldout days that also have a handed-over draft in CutDeck/Drafts"
+  },
+  "questions": {
+    "Q1_late_covers": {
+      "ask": "Does a candidate gate catch covers started 1-4 frames late, which no current gate does?",
+      "measure": "ruler_audit challenge, fault near_miss_late, every cover on a cut shifted (the dose the finals allow)",
+      "pass": "the candidate passes every real heldout final and kills near_miss_late on every heldout final where at least 5 covers shift",
+      "wrong_if": "it fails a real heldout final, or misses near_miss_late on any such final"
+    },
+    "Q2_near_miss_reachable": {
+      "ask": "Does near_miss_covers kill early-shifted covers at a dose the finals can reach?",
+      "measure": "ruler_audit challenge, near_miss_early with every cover on a cut shifted; reached = at least 5 covers shifted",
+      "pass": "kill share >= 0.9 on reached heldout finals, and the gate passes every real heldout final",
+      "expected": "pass: at this dose the value sits past the line on all 15 tuning finals; only reachability and the real finals are open"
+    },
+    "Q3_dropped_context": {
+      "ask": "Does any candidate gate kill dropped_context at the 1125 dose without failing a real final?",
+      "measure": "ruler_audit challenge, fault dropped_context (16% of body seconds)",
+      "pass": "kill share >= 0.9 on heldout finals and the candidate passes every real heldout final",
+      "rule": "a candidate may not read the agent's own cut-choice signal (lv.QUIET envelope, the paper edit it built from); that is how visible_cuts_in_speech became circular"
+    },
+    "Q4_gate_predicts": {
+      "ask": "As round 1 Q4, on all paired days including the new ones",
+      "pass": "rho >= 0.3 and the day-bootstrap interval's lower end > 0",
+      "fail": "the interval's upper end < 0.3",
+      "minimum_data": "6 source days with pairs; fewer = inconclusive by rule"
+    }
+  },
+  "verdicts": {
+    "validated surrogate": "Q-kill pass and Q4 pass",
+    "kept as a control, not validated": "Q-kill pass, Q4 inconclusive",
+    "remove": "fails a real heldout final, or Q4 fails"
+  }
+}
