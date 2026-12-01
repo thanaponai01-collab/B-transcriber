@@ -363,8 +363,8 @@ def test_source_words_reads_the_store_and_its_corrections(tmp_path):
     store.create_correction(conn, job_id, 1, "ไปละ", "ไปแล้ว", "a")
     conn.execute("UPDATE job SET status='done', job_phase='written' WHERE id=?", (job_id,))
     conn.commit(); conn.close()
-    got_job, words, levels, gaps, note = tt.source_words(str(media), db)
-    assert got_job == job_id and levels is None and gaps == [] and note is None
+    got_job, words, levels, gaps, note, timing = tt.source_words(str(media), db)
+    assert got_job == job_id and levels is None and gaps == [] and note is None and timing is None
     assert [(w.text, w.corrected) for w in words] == [("สวัสดีครับ", False), ("ไป", True), ("แล้ว", True)]
     assert (words[1].start_ms, words[2].end_ms) == (3000, 3500)
     assert tt.source_words(str(media), db)[0] == job_id  # sha256 now comes from the index
@@ -514,7 +514,7 @@ def test_the_offline_cli_prints_the_warnings(monkeypatch, capsys):
     assert note in capsys.readouterr().out
 
 
-def _aligned_store(tmp_path, raw):
+def _aligned_store(tmp_path, raw, engine_cues=()):
     import json as _json
     from transcribe.db import store
     media = tmp_path / "a.wav"; media.write_bytes(b"not really audio")
@@ -523,7 +523,7 @@ def _aligned_store(tmp_path, raw):
     conn = store.connect(db)
     job_id = store.create_job(conn, store.create_media(conn, str(media)), "faster_whisper", "passthrough", "v1")
     store.create_token(conn, job_id, 0, "".join(w["text"] for w in raw), raw[0]["start_ms"], raw[-1]["end_ms"], "latin", None, "a")
-    store.save_engine_result(conn, job_id, "a", "faster_whisper", "[]", True, _json.dumps(raw))
+    store.save_engine_result(conn, job_id, "a", "faster_whisper", _json.dumps(list(engine_cues)), True, _json.dumps(raw))
     conn.execute("UPDATE job SET status='done', job_phase='written' WHERE id=?", (job_id,))
     conn.commit(); conn.close()
     return media, db
@@ -547,8 +547,39 @@ def test_words_word_align_placed_keep_their_times_and_get_bars(tmp_path, monkeyp
     assert (two.start_by, two.end_by, two.start_err_ms) == ("collapsed", "collapsed", 999)
     assert three.end_err_ms is None and four.start_err_ms is None  # inside running speech: not measured
     assert three.start_err_ms is not None and four.end_err_ms is not None
-    _, old, *_ = tt.source_words(str(media), db, tmp_path / "lv")  # other callers: as before
-    assert old[0].start_ms == 900 and old[0].start_err_ms is None
+    _, same, *_ = tt.source_words(str(media), db, tmp_path / "lv")  # every caller reads the same times
+    assert [(w.start_ms, w.end_ms) for w in same] == [(w.start_ms, w.end_ms) for w in words]
+    assert same[0].start_err_ms is None
+
+
+def test_an_edge_word_align_left_at_the_engines_time_is_fitted_to_the_sound(tmp_path, monkeypatch):
+    import numpy as np
+    raw = [{"text": " one", "start_ms": 1000, "end_ms": 1500, "start_by": "snap", "end_by": "engine"},
+           {"text": " two", "start_ms": 2000, "end_ms": 2400, "start_by": "ctc", "end_by": "snap"}]
+    media, db = _aligned_store(tmp_path, raw)
+    levels = np.full(400, -70.0, dtype=np.float32); levels[95:130] = -20.0; levels[195:240] = -20.0
+    monkeypatch.setattr(tt, "source_levels", lambda m, cache: levels)
+    _, (one, two), *_ = tt.source_words(str(media), db, tmp_path / "lv")
+    assert (one.start_ms, one.start_by) == (1000, "snap")         # placed by word_align: kept
+    assert (one.end_ms, one.end_by) == (1300, "tightened")        # the engine's end: fitted, as before word_align
+    assert (two.start_ms, two.end_ms) == (2000, 2400)
+
+
+def test_a_transcript_word_align_placed_before_it_recorded_how_reads_as_ctc(tmp_path, monkeypatch):
+    # Stored before word_align recorded start_by (jobs 112-125): its words moved off Engine A's
+    # cue starts, which tokens_json still holds. Times as before (every edge tightened, how unknown),
+    # no advice to re-time.
+    import numpy as np
+    raw = [{"text": " one", "start_ms": 1040, "end_ms": 1400}, {"text": " two", "start_ms": 1620, "end_ms": 1900}]
+    engine = [{"text": "one two", "start_ms": 1000, "end_ms": 1900}]
+    media, db = _aligned_store(tmp_path, raw, engine)
+    levels = np.full(400, -70.0, dtype=np.float32); levels[100:150] = -20.0; levels[160:200] = -20.0
+    monkeypatch.setattr(tt, "source_levels", lambda m, cache: levels)
+    found = tt.source_words(str(media), db, tmp_path / "lv", bars=True)
+    assert found[5] == "ctc"
+    assert [(w.start_ms, w.end_ms) for w in found[1]] == [(w.start_ms, w.end_ms) for w in tt.tighten(found[1], levels)]
+    from transcribe.retime import aligned
+    assert aligned(raw, engine) and not aligned(raw, [{"start_ms": 1040}, {"start_ms": 1620}])
 
 
 def test_a_transcript_word_align_never_placed_is_tightened_and_says_how_to_retime(tmp_path, monkeypatch):
@@ -557,8 +588,9 @@ def test_a_transcript_word_align_never_placed_is_tightened_and_says_how_to_retim
     media, db = _aligned_store(tmp_path, raw)
     monkeypatch.setattr(tt, "source_levels", lambda m, cache: np.full(400, -70.0, dtype=np.float32))
     monkeypatch.setattr(tt, "_bars", {"step_cuts": [5.0, 20.0], "fallback": 300, "bars": {"start|tightened": 205}})
-    _, words, *_ = tt.source_words(str(media), db, tmp_path / "lv", bars=True)
+    _, words, _, _, _, timing = tt.source_words(str(media), db, tmp_path / "lv", bars=True)
     assert (words[0].start_by, words[0].start_err_ms, words[0].end_err_ms) == ("tightened", 205, 300)
+    assert timing == "tightened"
     entry = tt._source_entry(str(media), 1, False, timing="tightened")
     assert entry["timing"] == "tightened" and "transcribe.retime" in entry["note"]
 
