@@ -47,6 +47,7 @@ SETTINGS = {  # name -> clean_speech arguments (driver defaults otherwise)
     "default": {},
     "fillers": {"kinds": ["filler"]},
     "cut_restarts": {"cut_restarts": True},
+    "source_gaps": {"source_gaps": True},  # round 21
     "oracle_planner": {},  # O1: the user's stumbles, as words, through word_cut.plan (no quiet gate)
     "oracle_find": {},     # O2: the same findings through speech_clean.plan (today's placement)
     "oracle_place": {},    # O3: today's findings, placed exactly
@@ -198,7 +199,8 @@ def plan(entry: dict, prep: dict, setting: str) -> dict:
     if built["missing"]:
         raise SystemExit(f"{entry['source']}: starting sequence has untranscribed sources: {built['missing'][:3]}")
     words, tpf = built["word_objects"], int(tl["ticks_per_frame"])
-    found = speech_clean.find(words, _retake_markers(), tuple(args["kinds"]), args["cut_restarts"])
+    found = speech_clean.find(words, _retake_markers(), tuple(args["kinds"]), args["cut_restarts"],
+                              args.get("source_gaps", False))
     clips = built["clip_objects"]
     if setting.startswith("oracle"):
         out = oracle(setting, entry, prep, words, found, tpf, int(tl["end_ticks"]), built["level_at"], clips,

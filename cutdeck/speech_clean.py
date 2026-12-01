@@ -70,10 +70,13 @@ def _starts_with_words(words, seg, t: str) -> bool:
 
 
 def find(words: list[TimelineWord], retake_markers: tuple[str, ...] = (), kinds=KINDS,
-         cut_restarts: bool = False) -> list[dict]:
+         cut_restarts: bool = False, source_gaps: bool = False) -> list[dict]:
     """Every finding, in timeline order: ``{kind, action ("cut"|"mark"), word_range, text, why}``.
     Restarts are marked unless ``cut_restarts``: on the owner's own finished edit (LV GP 2026, yt)
-    they kept 11 of 13 of them, so cutting them is not yet the safe default."""
+    they kept 11 of 13 of them, so cutting them is not yet the safe default. With ``source_gaps``
+    (off by default), the gap between two lines is measured in the source, so a pause the rough cut
+    removed does not bring two far-apart lines together (WORD_RULER.md round 21)."""
+    _gap = _source_gap if source_gaps else _timeline_gap
     segs = segments(words)
     texts = [_text(words, a, b) for a, b in segs]
     markers = [m for m in (_norm(x) for x in retake_markers) if m]
@@ -176,8 +179,17 @@ def find_words(words: list[TimelineWord], kinds=("filler", "repeat", "restart"))
     return sorted(found, key=lambda f: f["word_range"][0])
 
 
-def _gap(words, s1, s2) -> float:
+def _timeline_gap(words, s1, s2) -> float:
     return seconds(words[s2[0]].start - words[s1[1]].end)
+
+
+def _source_gap(words, s1, s2) -> float:
+    """Seconds between two lines in their source; lines from different media, or out of source
+    order, are never next to each other."""
+    a, b = words[s1[1]], words[s2[0]]
+    if a.media != b.media or a.src_start_ms is None or b.src_start_ms is None or b.src_start_ms < a.src_end_ms - 50:
+        return float("inf")
+    return max(b.src_start_ms - a.src_end_ms, 0) / 1000
 
 
 def plan(words: list[TimelineWord], findings: list[dict], tpf: int, end_ticks: int,
