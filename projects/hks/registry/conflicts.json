@@ -1256,6 +1256,150 @@
    ],
    "status": "open",
    "by": null
+  },
+  {
+   "pair": [
+    "HKS-X37",
+    "HKS-X115"
+   ],
+   "status": "cleared",
+   "by": "K78"
+  },
+  {
+   "pair": [
+    "HKS-X46",
+    "HKS-X115"
+   ],
+   "status": "cleared",
+   "by": "K78"
+  },
+  {
+   "pair": [
+    "HKS-X78",
+    "HKS-X115"
+   ],
+   "status": "cleared",
+   "by": "K78"
+  },
+  {
+   "pair": [
+    "HKS-16",
+    "HKS-X116"
+   ],
+   "status": "kept",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X13",
+    "HKS-X116"
+   ],
+   "status": "kept",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X69",
+    "HKS-X116"
+   ],
+   "status": "kept",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X76",
+    "HKS-X116"
+   ],
+   "status": "kept",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X88",
+    "HKS-X116"
+   ],
+   "status": "kept",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X110",
+    "HKS-X116"
+   ],
+   "status": "kept",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X116",
+    "M-3"
+   ],
+   "status": "kept",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X17",
+    "HKS-X116"
+   ],
+   "status": "cleared",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X29",
+    "HKS-X116"
+   ],
+   "status": "cleared",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X67",
+    "HKS-X116"
+   ],
+   "status": "cleared",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X102",
+    "HKS-X116"
+   ],
+   "status": "cleared",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X106",
+    "HKS-X116"
+   ],
+   "status": "cleared",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X108",
+    "HKS-X116"
+   ],
+   "status": "cleared",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X114",
+    "HKS-X116"
+   ],
+   "status": "cleared",
+   "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X115",
+    "HKS-X116"
+   ],
+   "status": "cleared",
+   "by": "K79"
   }
  ]
 }
