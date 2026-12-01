@@ -76,3 +76,29 @@ def test_a_stretch_played_twice_does_not_hide_the_bodys_removed_pause():
     region, keep, removed = pr.scored(pieces, WORDS, F)
     assert removed == 1 and keep == [(0, 1200), (1550, 2700)]
     assert pr.disagreements(region, keep, [(1250, 1500)], F)["under"] == 2  # the removed pause, kept at both ends
+
+
+def _seq(*clips):
+    """A1 clips as (media, src_in_s, src_out_s, tl_start_s)."""
+    return {"audio_tracks": [{"clips": [{"disabled": False, "media_path": m, "source_in": i, "source_out": o,
+                                         "start": t, "end": t + o - i} for m, i, o, t in clips]}]}
+
+
+def _cut_pieces(seq, media="m"):
+    end_ms = pr.cut_end(seq) * 1000  # as prepare() filters
+    return [p for p in pr.ordered_pieces(seq, media, F) if p[2] < end_ms]
+
+
+def test_a_parked_tail_after_a_long_gap_is_dropped():
+    cut = [("m", 0, 1.2, 0), ("m", 1.55, 2.7, 1.2)]
+    seq = _seq(*cut, ("m", 0, 4.8, 40.0))  # the raw parked 37.65 s after the cut ends
+    assert pr.scored(pr.ordered_pieces(seq, "m", F), WORDS, F)[2] == 0  # unfiltered, the parked raw wins
+    region, keep, removed = pr.scored(_cut_pieces(seq), WORDS, F)
+    assert removed == 1 and keep == [(0, 1200), (1550, 2700)]
+    assert _cut_pieces(_seq(*cut)) == pr.ordered_pieces(_seq(*cut), "m", F)  # no gap: unchanged
+    assert pr.cut_end(_seq(*cut)) == float("inf")
+
+
+def test_a_gap_another_source_fills_is_not_a_gap():
+    seq = _seq(("m", 0, 1.2, 0), ("o", 0, 40, 1.2), ("m", 1.55, 2.7, 41.2))
+    assert len(_cut_pieces(seq)) == 2 and pr.cut_end(seq) == float("inf")
