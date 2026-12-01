@@ -477,6 +477,36 @@ def edges_report(found: list[dict]) -> dict:
     return rep
 
 
+# ---- round 5: where the residue sits ----
+
+def residue_split(entry: dict, prep: dict, setting: str) -> list[dict]:
+    """Per stumble the plan counts as found but leaves more than a frame of sound on: the leftover
+    sound (ms) outside and inside the span of the stored words whose middle lies in it, and at its
+    start or end half (WORD_RULER.md round 5)."""
+    over, fm = prep["over"], prep["frame_ms"]
+    cuts = intersect(plan(entry, prep, setting)["cuts"], prep["region"])
+    out = []
+    for r in (r for r in prep["removals"] if r["kind"] == "stumble"):
+        if over is None or sound_ms(over, intersect(cuts, r["own"])) < HIT_SHARE * r["sound_ms"]:
+            continue
+        left = r["sound_ms"] - sound_ms(over, intersect(cuts, r["own"]))
+        if left <= fm:
+            continue
+        inw = [w for w in prep["source_words"] if any(a <= (w.start_ms + w.end_ms) / 2 <= b for a, b in r["own"])]
+        ws, we = (inw[0].start_ms, inw[-1].end_ms) if inw else (None, None)
+        mid = (r["own"][0][0] + r["own"][-1][1]) / 2
+        got = {"left_ms": left, "outside": 0.0, "inside": 0.0, "start_half": 0.0, "end_half": 0.0, "no_words": not inw}
+        for a, b in r["own"]:
+            for i in range(max(int(a // 10), 0), min(int(b // 10), len(over))):
+                t = i * 10 + 5
+                if over[i] <= 0 or any(x <= t < y for x, y in cuts):
+                    continue
+                got["inside" if inw and ws <= t <= we else "outside"] += 10
+                got["start_half" if t < mid else "end_half"] += 10
+        out.append(got)
+    return out
+
+
 # ---- comparing settings ----
 
 def compare(rows: list[dict], a: str, b: str, count: str, iters: int = 2000, seed: int = 0) -> dict:
@@ -502,7 +532,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("run", "self", "edges"):
+    for name in ("run", "self", "edges", "residue"):
         p = sub.add_parser(name)
         p.add_argument("--db", type=Path, action="append", help="store copies, first match wins")
         p.add_argument("--levels", type=Path, default=MAIN / "output" / "timeline_transcripts" / "levels")
@@ -532,6 +562,12 @@ def main() -> None:
         if prep is None:
             print(e["source"], Path(e["media"]).name, "SKIPPED:", why, flush=True)
             continue
+        if args.cmd == "residue":
+            for setting in ("oracle_find_dip160", "oracle_planner"):
+                rows += [{**x, "setting": setting, "family": e["family"], "split": e["split"], "source": e["source"]}
+                         for x in residue_split(e, prep, setting)]
+            print(e["source"], Path(e["media"]).name, "residue rows", len(rows), flush=True)
+            continue
         if args.cmd == "edges":
             got = edges(e, prep)
             got.update(family=e["family"], split=e["split"], source=e["source"])
@@ -555,6 +591,17 @@ def main() -> None:
             rows.append(r)
             print(r["source"], Path(r["media"]).name, setting,
                   {k: r[k] for k in ("kept_min", "stumbles", "wrong", "misses", "markers", "joins_heard")}, flush=True)
+    if args.cmd == "residue":
+        rep = {}
+        for fam, sp, st in sorted({(r["family"], r["split"], r["setting"]) for r in rows}):
+            xs = [r for r in rows if (r["family"], r["split"], r["setting"]) == (fam, sp, st)]
+            tot = sum(x["left_ms"] for x in xs)
+            rep[f"{fam}/{sp}/{st}"] = {"hits": len(xs), "left_ms": tot, "no_words": sum(x["no_words"] for x in xs),
+                                       **{k: round(sum(x[k] for x in xs) / tot, 3) if tot else None
+                                          for k in ("outside", "inside", "start_half", "end_half")},
+                                       "split_adds_up": abs(sum(x["outside"] + x["inside"] for x in xs) - tot) < 1}
+        (OUT / "residue-r5.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+        print(json.dumps(rep, indent=1))
     if args.cmd == "edges":
         rep = {f"{fam}/{sp}": edges_report([r for r in rows if (r["family"], r["split"]) == (fam, sp)])
                for fam, sp in sorted({(r["family"], r["split"]) for r in rows})}

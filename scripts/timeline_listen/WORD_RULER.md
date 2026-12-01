@@ -536,3 +536,25 @@ Decision rule (HKS tune, share of leftover ms):
 
 Wrong if: fewer than 20 residue hits on tune (too few to split), or the two shares do not add to the
 total leftover (the split is broken).
+
+### Result (2026-12-02): R1, the span. Tune only, ruler-only.
+
+```bash
+python scripts/timeline_listen/word_ruler.py residue --split tune   # -> output/word_ruler/residue-r5.json
+```
+
+| HKS tune | residue hits | leftover sound | outside the word span | inside | start half | end half |
+|---|---|---|---|---|---|---|
+| O2 + dip 160 | 45 | 8.56 s | **91.8%** | 8.2% | 66.2% | 33.8% |
+| O1 (word edges, no gate) | 57 | 11.50 s | **97.1%** | 2.9% | 70.6% | 29.4% |
+
+Every residue hit has stored words (no_words 0); the 45 hits match round 4's count; the split adds
+up. 1RaceClub tune has 1 residue hit per plan (described only).
+
+Verdict: **R1**. The dip is not what leaves the stumble audible: nine tenths of the leftover is sound
+next to the stored words that no word covers, mostly before them (two thirds at the start half: a
+breath or a clipped onset, or the stored start sitting late on the sound). The 2026-11-22 failure
+("said 3 -> 1") fits the same reading. Round 6 widens each finding over the wordless sound touching
+it (`word_cut._wordless_reach`, `wordless_ms`, today used only by `plan_pieces`, off by default)
+before dip placement, preregistered against residue, wrong cuts and the guard on tune, with fresh
+heldout needed (round 4 spent HKS heldout on dip vs O2; a new contrast, dip+reach vs dip, may open it once).
