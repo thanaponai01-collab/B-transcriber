@@ -1408,3 +1408,24 @@ Next (round 21), a system change this points straight at: `find` measures the ga
 the timeline. Measuring it in source time instead (each word's `src_start_ms`/`src_end_ms`, same media)
 should remove the 428 join-made findings and leave the real ones. Planning in source time for *finding*,
 on the rough cut for *cutting*, is the round-19 question's likely answer.
+
+## Round 21 (find's line gaps in source time, 2026-12-02): written before any run
+
+Hypothesis: round 20's 428 extra findings after a rough cut are lines brought within `MAX_GAP_S` by a
+removed pause. Change (off by default): `speech_clean.find(..., source_gaps=True)` measures the gap
+between two lines in source time (the words' `src_start_ms`/`src_end_ms`; lines from different media,
+or out of source order, are never one repeat or restart). Cutting stays on the rough cut.
+Ruler setting `source_gaps`.
+
+Tune, HKS, rough-cut base (`--rough-cut aggressive`), `source_gaps` against `default`:
+- **S1**: findings fall by at least 300 (of round 20's 699; raw base had 271).
+- **S2**: misses do not rise (at most 3.181 per kept min), wrong cuts do not rise (at most 0.031).
+- **S3**: markers at most 0.60 per kept min (raw base 0.474, rough cut 1.174).
+- **Guard**: joins heard at most round 20's `default` (0.072).
+If S1-S3 and the guard pass, HKS heldout (rough-cut base, simulated the same way) is opened once for
+`default` vs `source_gaps`, same lines scaled to heldout's own `default`: markers fall by at least 40%
+relative, misses and wrong do not rise. Then the default changes only after the tests, a mutation
+check and verify-cutdeck live.
+
+Wrong if: on the raw one-clip base (no rough cut) `source_gaps` changes any finding (one clip at
+speed 1: timeline gaps are source gaps).
