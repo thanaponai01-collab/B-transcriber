@@ -1,0 +1,45 @@
+{
+ "command": "cmd.marker.copypaste.includessequencemarkers",
+ "family": "gap-batch8",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Markers > Copy Paste Includes Sequence Markers",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  }
+ ],
+ "effect": [],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "menu_effect": [
+  "+Markers > Copy Paste Includes Sequence Markers"
+ ],
+ "seconds": 0.039,
+ "premiere": "27.0.0.88",
+ "at": "2026-12-01T10:23:58",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\markers-copy-paste-includes-sequence-markers\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\markers-copy-paste-includes-sequence-markers\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\markers-copy-paste-includes-sequence-markers\\undo.prproj",
+  "sha256": {
+   "before": "a921f151e18f1942958d086d65cbc150599d638ae2c85edc90af91dd841c1bcb",
+   "after": "090a7a28311295f367dbd3d3f84362cf74ff843bfb0750245dd729a2fdf1724a",
+   "undo": "50cd6cda12f0a95a522a5a37294e6bbdf9825036c6c6cd3b258bcb21c92d0d39"
+  },
+  "bytes": {
+   "before": 19384,
+   "after": 19384,
+   "undo": 19384
+  }
+ }
+}

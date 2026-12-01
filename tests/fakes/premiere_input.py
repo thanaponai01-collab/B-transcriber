@@ -26,7 +26,9 @@ so a command run without its precondition does nothing here too:
   at the playhead; Clear Markers: all of them; Mark In: the
   sequence In point, which the save diff does not read (only read_timeline does). Mark Out: the Out point
   one frame after the playhead; Mark Selection: In and Out around the selected clips; Clear In and Out.
-- Edit > Undo: restores the state before the last command that changed it.
+- Show Through Edits, Selection Follows Playhead, Copy Paste Includes Sequence Markers: flip their own
+  check mark and change nothing saved (round 31 goldens).
+- Edit > Undo: restores the state before the last command that changed it; Edit > Redo puts it back.
 A menu item with no measured rule raises: the fake never guesses. Key and Premiere UI routes are not
 faked here too: `keys.press` of a command's shortcut runs the command by name.
 """
@@ -47,6 +49,8 @@ LABELS = {"RED": 0, "PINK": 1, "Purple": 2, "DEEP PURPLE": 3, "Blue": 4, "LIGHT 
 FRAME = TICKS // 30
 VIEW_DEFAULTS = {"playback_resolution": 2, "scrubbing_resolution": 2, "paused_resolution": 1}  # fixture copy (round 26)
 RESOLUTION = {"Full": 1, "1/2": 2, "1/4": 4, "1/8": 8, "1/16": 16}
+TOGGLES = ("Sequence > Show Through Edits", "Sequence > Selection Follows Playhead",
+           "Markers > Copy Paste Includes Sequence Markers")  # off on the fixture (round 31)
 FRAME_LEFT, FRAME_TOP = 0.1388888955116272, 0.052083343267440796  # a new shape's Position after Align Left / Top (round 24)
 INTERPOLATION = {"Frame Sampling": None, "Frame Blending": 1, "Optical Flow": 2}  # saved TimeInterpolationType; Sampling is the default, saved as nothing (round 20)
 WM_COMMAND = 0x0111
@@ -76,8 +80,10 @@ class FakePremiere:
         self.layers: set[int] = set()  # the selected layers of the selected Graphic
         self.focus: str | None = None
         self.view = dict(VIEW_DEFAULTS)  # View-menu state saved on the sequence; no undo step holds it
+        self.toggles: set[str] = set()  # the TOGGLES checked: not saved, no undo step
         self.playhead = 0
         self.history: list = []
+        self.redo: list = []  # what Undo took back, for Edit > Redo
         self.unmodelled: list[str] = []
         self.by_id = {it["id"]: it["path"] for it in _menu_items()} | {999001: f"Window > Timelines > {name}"}
 
@@ -101,7 +107,7 @@ class FakePremiere:
     # --- what the measured rules change ----------------------------------------------------------
     def state(self) -> dict:
         return {"tracks": self.tracks, "transitions": self.transitions, "markers": self.markers, "subsequences": self.subsequences,
-                "view": self.view}
+                "view": self.view, "toggles": sorted(self.toggles)}
 
     def _link(self) -> int:
         self.next_link += 1
@@ -226,6 +232,7 @@ class FakePremiere:
         """Record an undo step when the model changed since `before` (a snapshot())."""
         if self.snapshot() != before:
             self.history.append(before)
+            self.redo.clear()
 
     def run(self, path: str) -> None:
         before = self.snapshot()
@@ -233,7 +240,13 @@ class FakePremiere:
             return  # focuses the timeline; changes nothing
         if path == "Edit > Undo":
             if self.history:
+                self.redo.append(self.snapshot())
                 self.restore(self.history.pop())
+            return
+        if path == "Edit > Redo":  # round 31 golden: re-applies the step the last Undo took back
+            if self.redo:
+                self.history.append(self.snapshot())
+                self.restore(self.redo.pop())
             return
         if path in ("Sequence > Add Edit", "Sequence > Add Edit to All Tracks"):
             self._cut_all(self.playhead, (self._selected_clips() or None) if path == "Sequence > Add Edit" else None)
@@ -319,6 +332,8 @@ class FakePremiere:
             self.view["paused_resolution"] = min(RESOLUTION[path.rpartition(" > ")[2]], 4)
         elif path.startswith("View > Display Mode > "):  # not saved; only the check mark shows it (round 26)
             self.view["display_mode"] = path.rpartition(" > ")[2]
+        elif path in TOGGLES:
+            self.toggles ^= {path}
         elif path == "Edit > Select All":
             if self.focus == "uif.window.Program Monitors":  # every layer of the graphic under the playhead (round 25)
                 self.layers = set(range(len(self._graphic()["fx"])))
@@ -484,13 +499,14 @@ def _markers(before: dict, after: dict) -> set[tuple]:
 
 
 def _checks(state: dict) -> list[str]:
-    """The View items the fake shows checked (snapshot.checked on the live menu)."""
+    """The menu items the fake shows checked (snapshot.checked on the live menu)."""
     names = {v: k for k, v in RESOLUTION.items()}
     view = state.get("view") or VIEW_DEFAULTS
     mode = view.get("display_mode", "Composite Video")
     return sorted([f"View > Playback Resolution > {names[view['playback_resolution']]}",
                    f"View > Paused Resolution > {names[view['paused_resolution']]}"]
-                  + ([] if mode == "Comparison View" else [f"View > Display Mode > {mode}"]))  # its item never shows checked (round 27)
+                  + ([] if mode == "Comparison View" else [f"View > Display Mode > {mode}"])  # its item never shows checked (round 27)
+                  + state.get("toggles", []))
 
 
 def golden_effect(golden: dict) -> set[tuple]:
