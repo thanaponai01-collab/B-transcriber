@@ -2,6 +2,7 @@
 events, the CPU lane, jobs that outlive the helper, and the panel as the Premiere driver.
 Every test talks to a real helper socket on an ephemeral port."""
 
+import sys
 import asyncio
 import json
 import time
@@ -530,3 +531,13 @@ def test_a_call_stuck_in_the_panel_fails_the_callers_behind_it_by_name(tmp_path,
         await ws.close()
 
     asyncio.run(_with_helper(Jobs(tmp_path), body))
+
+
+def test_pp_imports_where_stdout_is_not_a_console():
+    import subprocess
+    code = ("import io, contextlib, sys\n"
+            "with contextlib.redirect_stdout(io.StringIO()):\n    import pp\n"
+            "sys.stdout = None\nimport importlib; importlib.reload(pp)\n")
+    done = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[1],
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
