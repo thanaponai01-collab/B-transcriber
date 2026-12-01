@@ -112,6 +112,19 @@ def main() -> None:
     rep["per_word"] = {w: [int(sum(r["removed"] for r in rows if r["word"] == w)), sum(r["word"] == w for r in rows)] for w in WORDS}
     rep["feature_means_removed_vs_kept"] = {f: [round(float(X_full[y == 1, i].mean()), 1), round(float(X_full[y == 0, i].mean()), 1)]
                                             for i, f in enumerate(feats)}
+    # round 17: risk-coverage of round 14's model
+    r14 = scores["logistic_r14"]
+    idn = [x for x in json.loads((wr.OUT / "r13" / "runs-r13-tune.json").read_text(encoding="utf-8"))
+           if x["family"] == "hks" and x["setting"] == "identity"]
+    kept_min = sum(x["kept_min"] for x in idn)
+    order = np.argsort(-r14)
+    hits = np.cumsum(y[order])
+    curve = []
+    for k in range(1, len(y) + 1):
+        if k in (5, 10, 15, 20, 30, 40, 60, 80, 100, 150, 200, 300, 400, 600, 900, 1200) or k == len(y):
+            curve.append({"picks": k, "threshold": round(float(r14[order][k - 1]), 3), "coverage": round(float(hits[k - 1] / y.sum()), 3),
+                          "precision": round(float(hits[k - 1] / k), 3), "wrong_per_min": round(float((k - hits[k - 1]) / kept_min), 3)})
+    rep["curve_r14"] = {"kept_min": round(kept_min, 1), "auc": round(float(roc_auc_score(y, r14)), 3), "points": curve}
     out = wr.OUT / "r15" / "particles.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")

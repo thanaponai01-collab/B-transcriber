@@ -44,3 +44,4 @@
 ## [2026-12-02] update | clean-speech | round 14 failed narrowly: sound features separate removed HKS particles at AUC 0.70 (drawn out, after a pause); text alone could not
 ## [2026-12-02] update | clean-speech | round 15 failed: richer sound features do not beat AUC 0.70 for removed HKS particles
 ## [2026-12-02] update | clean-speech | round 16: wordless stumble sound is mostly non-speech; CTC hears unwritten hesitations (อ่า, อือ) and ครับ tails in some (~0.2/kept min)
+## [2026-12-02] update | clean-speech | round 17: particle sound model is neither a viable cut nor marker (precision 18% at 20% coverage)

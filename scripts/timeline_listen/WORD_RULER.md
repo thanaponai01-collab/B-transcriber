@@ -1249,3 +1249,29 @@ Lines:
 - Otherwise neither; the curve is still reported for the user's risk question.
 
 Wrong if: the scores do not reproduce round 14's AUC (0.698).
+
+### Result (2026-12-02): neither a cut nor a marker is viable. Round 14's AUC reproduces (0.698).
+
+```bash
+python scripts/timeline_listen/particle_sound.py --ctc output/word_ruler/r12/ctc   # curve_r14 in output/word_ruler/r17/particles.json
+```
+
+HKS tune, 97.1 kept min, 93 removed of 1,752 particle instances (0.96 removals per kept minute: the
+most any particle rule could ever take off the 3.18 misses per minute).
+
+| picks | coverage | precision | wrong picks per kept min |
+|---|---|---|---|
+| 15 | 6.5% | 40% | 0.09 |
+| 30 | 11.8% | 37% | 0.20 |
+| 60 | 17.2% | 27% | 0.45 |
+| 100 | 19.4% | 18% | 0.84 |
+| 150 | 26.9% | 17% | 1.29 |
+| 300 | 44.1% | 14% | 2.67 |
+
+Cut line (90% precision at 10% coverage): fails; the best precision anywhere is 40%. Marker line (33% at
+20% coverage): fails; at 20% coverage precision is about 18%. The one corner worth naming: the top 30
+picks are right 37% of the time and cost 0.2 wrong markers per kept minute, but they catch only 12% of the
+removed particles (about 0.11 per kept minute).
+
+Verdict: on HKS no automatic rule found in rounds 7-17 reaches a usable risk for particles. The table is
+for the user's risk question; nothing is wired in.
