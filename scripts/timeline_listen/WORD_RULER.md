@@ -1368,3 +1368,43 @@ of rounds 2, 4 and 18):
 
 Wrong if: `identity` changes (it uses no base), or any source's simulated rough cut keeps less than
 50% or more than 98% of its span (a broken simulation).
+
+### Result (2026-12-02): (h) holds; the plans are not equivalent. The rough-cut base becomes the ruler's base (HKS).
+
+```bash
+python scripts/timeline_listen/word_ruler.py run --split tune --rough-cut aggressive --setting identity \
+  --setting default --setting oracle_find --setting oracle_find_dip160 --out output/word_ruler/r20/runs-r20-tune.json
+```
+
+Checks: `identity` is unchanged (HKS 9.864 joins heard per min, 0 mistakes). The simulated rough cut keeps
+82-93% of each HKS source (232-1,456 pieces): within the 50-98% line. On 1RaceClub it keeps 31-33% of two
+sources (20260627, 20260712; their raw holds long stretches with no speech), so the "wrong if" fires for
+1RaceClub. Its rows below are void, and it was described-only anyway.
+
+| HKS tune, per kept minute | base | wrong | misses | markers | sum | joins heard | findings |
+|---|---|---|---|---|---|---|---|
+| B (today) | raw | 0.010 | 3.181 | 0.474 | 3.665 | 0 | 271 |
+| B (today) | rough cut | 0.031 | 3.181 | **1.174** | **4.386** | 0.072 | **699** |
+| O2 perfect finding | raw | 0.04 | 2.84 | 2.09 | 4.97 | 0 | |
+| O2 perfect finding | rough cut | 0.041 | 2.883 | **2.873** | 5.797 | 0.072 | |
+| O2 + dip 160 | raw | 1.16 | 0.82 | 0 | 1.99 | 2.65 | |
+| O2 + dip 160 | rough cut | 1.163 | 0.968 | 0 | 2.131 | 3.161 | |
+
+Findings by kind, B, raw to rough cut: filler 64 to 86, repeat 29 to 103, restart 50 to 370, near
+restart 128 to 140.
+
+- **(h) holds**: O2's markers rise 37% (the rough cut leaves fewer quiet frames: 203 of 234 found
+  stumbles are marked for no quiet frame), and B's findings rise 158%.
+- **Not equivalent**: B's sum moves +0.72 (line 0.10). O2+dip160 moves +0.14 (line 0.20) but its joins
+  heard rise 2.65 to 3.16. **From round 21 on, HKS is scored on the rough-cut base** (`--rough-cut
+  aggressive`), the order production runs in. Earlier rounds' raw-base numbers flattered `clean_speech`.
+- **What the rough cut does to today's clean-up**: every added finding is a marker or a wrong cut. Misses
+  do not move, so none of the 428 new findings lands on a user stumble. They are lines that sat more than
+  1.5 s apart in source and are brought within 1.5 s by the removed pause, then read as a restart or a
+  repeat. In production that is 0.7 extra CHECK markers per kept minute (about 40 on a one-hour HKS
+  source) that the editor must clear for nothing.
+
+Next (round 21), a system change this points straight at: `find` measures the gap between two lines on
+the timeline. Measuring it in source time instead (each word's `src_start_ms`/`src_end_ms`, same media)
+should remove the 428 join-made findings and leave the real ones. Planning in source time for *finding*,
+on the rough cut for *cutting*, is the round-19 question's likely answer.

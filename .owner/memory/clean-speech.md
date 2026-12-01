@@ -39,6 +39,7 @@ agent-cleaned sequence and a later user final) is scored with `cutdeck.edit_dist
 | 2026-12-02 | Round 17: risk-coverage curve of round 14's particle model as a cut or marker | best precision 40% (6.5% coverage); 18% at 20% coverage; particles are 0.96 removals/kept min of 3.18 misses | failed both lines (cut 90%@10%, marker 33%@20%); nothing wired in | WORD_RULER.md round 17 |
 | 2026-12-02 | Round 18: cut_restarts vs default (restarts marked), tune, both families | HKS sum 3.665 -> 3.624, wrong +0.011; 1RaceClub the one restart cut is wrong | failed (line -0.10): restarts stay marked by default for both shows | WORD_RULER.md round 18 |
 | 2026-12-02 | Round 19: source time vs rough cut (findings crossing a rough-cut join) | 0 of 295 findings cross a join: every tune base is a raw one-clip timeline | not measurable; the ruler has scored clean_speech BEFORE a rough cut, production runs it after; simulate rough_cut.analyze next | WORD_RULER.md round 19 |
+| 2026-12-02 | Round 20: ruler with a simulated aggressive Rough Cut before clean_speech (`--rough-cut`) | HKS B sum 3.67 -> 4.39, findings 271 -> 699 (restarts 50 -> 370), misses unchanged; O2 markers +37% | rough-cut base is now the ruler's HKS base; the rough cut makes find read lines brought together by removed pauses as restarts/repeats (0.7 useless CHECK markers per kept min) | WORD_RULER.md round 20 |
 
 ## Retry when
 

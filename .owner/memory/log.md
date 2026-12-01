@@ -47,3 +47,4 @@
 ## [2026-12-02] update | clean-speech | round 17: particle sound model is neither a viable cut nor marker (precision 18% at 20% coverage)
 ## [2026-12-02] update | clean-speech | round 18: cutting restarts barely helps on HKS and is wrong on 1RaceClub; restarts stay marked
 ## [2026-12-02] update | clean-speech | round 19: every scored tune base is a raw one-clip timeline, so the word ruler scores clean_speech before a rough cut (production runs it after)
+## [2026-12-02] update | clean-speech | round 20: after a rough cut, clean_speech finds 2.6x more (all markers or wrong: lines joined by removed pauses); ruler now scores on the rough-cut base
