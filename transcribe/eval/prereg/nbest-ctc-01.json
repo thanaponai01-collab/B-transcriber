@@ -20,5 +20,17 @@
   "pass": "heldout T2 CER change <= -0.0075 with a 95% video-bootstrap interval below 0 and at least 6 of 9 videos better; insertion runs (>= 3 chars) do not rise by more than 10%; T1 moves in the same direction",
   "regression_side_if_pass": "the gold harness (rank 1, 4 clips) must show no confirmed regression on any gated signal, including wer_latin (the CTC vocabulary cannot see Latin), before any engine change is proposed",
   "rank": "2 (public human-transcribed set, held-out videos; the picker is an independent model family)",
-  "wrong_if": "the tune bar fails (heldout stays closed); or the heldout change is above -0.0075, its interval reaches 0, or fewer than 6 of 9 videos improve"
+  "wrong_if": "the tune bar fails (heldout stays closed); or the heldout change is above -0.0075, its interval reaches 0, or fewer than 6 of 9 videos improve",
+  "amendment_1": {
+    "written": "2026-12-02, after the adversary review (output/loop-20261202/r5/adv/) and the CTC scoring of tune hypotheses (r5/ctc/scores.jsonl, no arm CER computed)",
+    "seen_added": "TVSpeech heldout was opened once before (PUBLIC_SETS.md round 4: base 0.1575 at 0.35, per-video split known). Tune oracle gain is carried by three videos (0.46, 0.26, 0.21 of it); two tune videos have no clean utterance.",
+    "scope": "both the tune bar and heldout are scored on the WHOLE set, seam utterances held at production text in both (the clean subset is reported, not used for decisions)",
+    "mde": "T2 whole-set tune MDE 0.0090 (beam 5 vs beam 1 noise model, t df=8; adversary p4.out); bars use 0.009",
+    "ctc_text": "each hypothesis: numerals_as_words (tools/tvspeech/numwords.py, as T2 scoring does), then spaces removed, then characters outside the checkpoint's vocabulary removed; ties on the combined score go to the lowest beam rank",
+    "airesearch_gap": "the airesearch vocabulary lacks ๆ (242 occurrences in 49 of 426 clean windows); its arm is reported with that stated",
+    "tune_bar": "the best arm beats base on tune whole-set T2 by at least 0.009, with more tune videos better than worse",
+    "pass": "heldout whole-set T2 change <= -0.009 with a 95% video-bootstrap interval below 0, more heldout videos better than worse, insertion runs and deletion runs (>= 3 chars) each not up by more than 10%; T1 in the same direction",
+    "heldout_capture": "the heldout top-5 decode records clip start/end and token ids per hypothesis",
+    "shipped_form_note": "a rank-k pick has no faster_whisper word timings; word_align would re-time it from text (CTC), which the pipeline already does"
+  }
 }
