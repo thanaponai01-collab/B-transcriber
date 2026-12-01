@@ -135,9 +135,9 @@ TASKS = [
         "pp": "python pp.py help set_param"}),
 ]
 BASELINE_CLIENT_LINES = 300  # helper_protocol + premiere_cli + ai_backend at master 1a5160ad (premiere_cli since deleted)
+MCP_CLIENT_LINES = 407  # helper_protocol + mcp_server + ai_backend at 95b8440d (mcp_server since deleted)
 CLIENT_FILES = {"baseline": ["cutdeck/helper_protocol.py", "cutdeck/premiere_cli.py", "cutdeck/ai_backend.py"],
-                "pp": ["cutdeck/helper_protocol.py", "pp.py"],
-                "mcp": ["cutdeck/helper_protocol.py", "cutdeck/mcp_server.py", "cutdeck/ai_backend.py"]}  # + the helper's _on_commands
+                "pp": ["cutdeck/helper_protocol.py", "pp.py"]}  # + the helper's _on_commands
 
 
 async def _fake_panel(stop: threading.Event) -> None:
@@ -292,7 +292,8 @@ def main() -> None:
                                   "chars_out": sum(r["chars_out"] for r in rows),
                                   "wall_s": sum(r["wall_s"] for r in rows),
                                   "ok": sum(r["ok"] for r in rows),
-                                  "client_lines": BASELINE_CLIENT_LINES if design == "baseline" else lines(CLIENT_FILES[design])}
+                                  "client_lines": {"baseline": BASELINE_CLIENT_LINES, "mcp": MCP_CLIENT_LINES}.get(
+                                      design) or lines(CLIENT_FILES[design])}
             finally:
                 stop.set()
                 helper.kill()

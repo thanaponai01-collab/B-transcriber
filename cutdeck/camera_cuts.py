@@ -29,7 +29,7 @@ Each file is decoded once at 320x180 at its full frame rate and cached under
     python -m cutdeck.camera_cuts <video> [--cache DIR]
 
 prints ``{"file", "fps", "cuts": [{"frame", "seconds", "kind", "start_frame", "end_frame"}, ...]}``;
-frame ``i`` shows at ``i / fps``. Agents reach it as the MCP job ``find_camera_cuts``.
+frame ``i`` shows at ``i / fps``. Agents reach it as the helper job ``camera_cuts`` (``Backend().camera_cuts``).
 """
 from __future__ import annotations
 

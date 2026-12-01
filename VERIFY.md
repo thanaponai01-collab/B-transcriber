@@ -191,7 +191,7 @@ Run them all with `python <verify-loop>/scripts/verify.py run`. Baseline (2026-0
 - fail-proof (2026-10-26, playback; tests/cutdeck_align_poll_rate.test.cjs): disabled the playhead-moved skip in `pollAlignTransform` (uxp/cutdeck/features/align.js); the no-reads-during-playback test went red; restored, 730/730 green. Not yet run in Premiere.
 
 ## Camera cuts (any footage)
-- path: cutdeck/camera_cuts.py (shared with cutdeck/hks_cutpoints.py), helper job `camera_cuts`, MCP `find_camera_cuts`
+- path: cutdeck/camera_cuts.py (shared with cutdeck/hks_cutpoints.py), helper job `camera_cuts`, `Backend().camera_cuts`
 - test: `python -m pytest tests/test_camera_cuts.py tests/test_camera_cuts_job.py tests/test_hks_cutpoints.py tests/test_analysis_cache.py -q -p no:cacheprovider`
 - fail-signal: AssertionError
 - fail-proof: dropped the `same_shot` test from `camera_frames`, the punch-in test went red; DISSOLVE_FIT 0.5 turned the pan/lighting test red and 0.02 the dissolve test; DISSOLVE_MAX_CORR 1.01 turned 8 tests red; removing the hard-cut check on fades turned test_a_hard_cut_to_black_is_one_change_not_also_a_fade red; removing the two-shots check on fades turned test_a_blink_to_black_on_one_shot_is_not_a_change red; each reverted, file identical to backup. Lowering FULL_FRAME to 0.01 stays green (the overlay test is also caught by `same_shot`)

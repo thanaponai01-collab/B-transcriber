@@ -94,7 +94,7 @@ Open, in order.
 
 ## Goal
 
-Any agent working through the CutDeck MCP server (`cutdeck/mcp_server.py`) should be able to
+Any agent working through the CutDeck helper (`python pp.py <command>`) should be able to
 do anything a person can do in Premiere Pro, and know exactly what each action changed.
 
 Don't build one command per menu item. Premiere already has one command system underneath
@@ -354,7 +354,7 @@ lead-only.
    generic command sets up its preconditions, checks what is in front of it before every
    step and stops at the first mismatch. It returns its diff with the answer.
 5. Prove: `node --test tests/*.cjs`, `python -m pytest`,
-   `tests/cutdeck_route_proof.test.cjs`, then a live run through the MCP tool with
+   `tests/cutdeck_route_proof.test.cjs`, then a live run through `pp.py` with
    `verify-cutdeck`.
 6. Record: the ledger rows, the golden diffs, the regenerated `features/` file,
    `PREMIERE_CONTROL_MAP`, and an `.owner/memory/` note (`owner-memory` skill) on what was

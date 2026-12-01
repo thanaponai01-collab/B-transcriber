@@ -8,8 +8,8 @@ frame cuts; the panel applies them to a **copy**, checks the result clip by clip
 files it under **CutDeck > Rough Cuts**, then opens it. Your original stays untouched.
 Split pieces' audio is unlinked from video. Large cuts may need more than five Undo steps.
 
-XML-file input and XML rewriting are retired. Use the panel or the MCP
-`premiere_rough_cut` tool. Before applying a newly analysed cut list, the panel checks
+XML-file input and XML rewriting are retired. Use the panel or
+`Backend().premiere_rough_cut`. Before applying a newly analysed cut list, the panel checks
 that the source audio snapshot and sequence duration still match; a changed source
 requires a new analysis. See [the current architecture](../../docs/rough-cut.md).
 

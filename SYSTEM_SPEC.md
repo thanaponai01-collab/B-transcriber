@@ -25,7 +25,7 @@ B-transcriber/
 ├── models/whisper-th-medium-ct2/   # CT2-converted Engine A checkpoint (local, untracked)
 ├── tests/                     # 184 tests, MockEngine-based (no GPU needed)
 ├── tools/                     # make_gold.py, HKS registry tools, Adobe API checks
-├── scripts/                   # export_job.py, start_cutdeck_mcp.py, timeline_listen/
+├── scripts/                   # export_job.py, timeline_listen/
 ├── cutdeck/                   # Part B: rough-cut planning + FCP7 XML export
 └── transcribe/                # the package
     ├── service.py             # unified transcription entry point (shared DB, sha256 cache)
@@ -60,7 +60,7 @@ Rule: `confidence=None` if the engine gives none — **never faked**.
 
 ### 2.1 Service & Review — `transcribe/service.py` and `transcribe/review.py`
 
-- **`service.py`** — The single transcription entry point for all frontends (CLI, Rough Cut, helper daemon, MCP). Wraps `pipeline.run.run_file_job`, anchors all callers to the shared database path (`store.resolve_db_path`), provides sha256 transcript caching, passes job glossaries into `EngineInput.bias_terms`, attaches `job_id`, and surfaces `coverage_gaps` and `review_flags` on the returned `Transcript`.
+- **`service.py`** — The single transcription entry point for all frontends (CLI, Rough Cut, helper daemon, `Backend` scripts). Wraps `pipeline.run.run_file_job`, anchors all callers to the shared database path (`store.resolve_db_path`), provides sha256 transcript caching, passes job glossaries into `EngineInput.bias_terms`, attaches `job_id`, and surfaces `coverage_gaps` and `review_flags` on the returned `Transcript`.
 - **`review.py`** — Review flags (`suspicion_reasons(cue) -> list[str]`). Evaluates cues for acoustic and lexical anomalies: short duration (<500 ms), high character density (>25 chars/sec), low recognition confidence (<0.8), unfamiliar Thai fragments outside PyThaiNLP corpus and colloquial atoms, and high compression ratio segments. Produces ranked `review_flags` prioritizing human inspection or targeted re-decode without generating text or inventing word timings.
 
 ---
@@ -242,8 +242,8 @@ tokens, highest weight × recency first.
 | `rules.py` | deterministic cut pass; two rough-cut modes via `cut.rough_cut_mode` (default `interval`: silence-interval subtraction + min-clip merge; opt-in `segment`: keeps built outward from segments, no merge/dissolve needed), plus word-level `filler_cuts` (on the Phase 1 word timeline, config-gated) and `repeat_cuts` (deterministic stutter/duplicate-word n-gram detector, segment-bounded, config-gated) — both apply identically in either mode |
 | `plan.py` | contiguous/exhaustive CutPlan, JSON round-trip, `cut_plan` store glue, CLI `python -m cutdeck.plan --job-id N` |
 | `preview.py` | ffmpeg concat-demuxer stream-copy render of a plan's KEEP spans — a fast, keyframe-imprecise sanity watch (labelled approximate in filename + CLI output), not a frame-accuracy check; `--reencode` for a slow frame-accurate render; CLI `python -m cutdeck.preview --job-id N [--reencode] --out preview.mp4` |
-| `timeline_transcript.py` | what a sequence says and where without listening again: each source's stored transcript (by sha256, `store.latest_transcript_job`) mapped through one audio track's clips in exact ticks (speed-aware), word edges fitted to the source's 10 ms level envelope, cuts with audible sound, untranscribed speech; MCP `premiere_timeline_transcript`; also feeds `rough_cut._mapped_transcript` (docs/TIMELINE_LISTEN.md) |
-| `word_cut.py` | plan frame cuts that remove phrases, each in the pause (nearest quiet frame, else the energy dip); MCP `premiere_cut_words` makes the copy with `cut_copy` and reads it back; `plan_pieces` (MCP `premiere_plan_pieces`) places a Short's piece edges in the source file's pauses; `keep_ranges` (MCP `premiere_keep_words`) keeps phrases in place on a `cut_copy` with every track |
+| `timeline_transcript.py` | what a sequence says and where without listening again: each source's stored transcript (by sha256, `store.latest_transcript_job`) mapped through one audio track's clips in exact ticks (speed-aware), word edges fitted to the source's 10 ms level envelope, cuts with audible sound, untranscribed speech; the command `timeline_transcript`; also feeds `rough_cut._mapped_transcript` (docs/TIMELINE_LISTEN.md) |
+| `word_cut.py` | plan frame cuts that remove phrases, each in the pause (nearest quiet frame, else the energy dip); the command `cut_words` makes the copy with `cut_copy` and reads it back; `plan_pieces` (the command `plan_pieces`) places a Short's piece edges in the source file's pauses; `keep_ranges` (the command `keep_words`) keeps phrases in place on a `cut_copy` with every track |
 | `sequence_mixdown.py` | thin `ingest()` → `build_cut_spans()` wrapper over a live sequence's own audio mixdown; superseded (issue #17/#20) by the since-retired `live_clip.py`; kept in place, currently unused |
 
 The retired ExtendScript/QE-DOM `in_place` mode (`jsx_export.py`, razor + reverse-

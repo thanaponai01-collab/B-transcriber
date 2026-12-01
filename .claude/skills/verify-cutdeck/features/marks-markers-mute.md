@@ -10,7 +10,7 @@ An agent sets a sequence's In/Out marks and adds and removes sequence markers.
 
 ## How to get to it (user POV)
 
-- MCP tools `premiere_set_in_out`, `premiere_add_markers`, `premiere_remove_markers`.
+- Commands `premiere_set_in_out`, `premiere_add_markers`, `premiere_remove_markers`.
 
 ## Driving it with cdv.py
 

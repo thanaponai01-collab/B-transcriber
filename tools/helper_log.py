@@ -6,7 +6,7 @@ calls, the time and the failures went.
     python tools/helper_log.py --who all            every caller (bench | poll | agent | all)
 
 Callers are split three ways: `bench` (the bench and stress scripts in BENCH), `poll` (no caller:
-the panel's own `hks_status` poll) and `agent` (everything else, MCP tools and inline scripts).
+the panel's own `hks_status` poll) and `agent` (everything else: pp.py and inline scripts).
 A helper command's panel calls are its children: by the `parent` id the helper logs, or, in older
 records without one, by the same caller and a time inside the parent's.
 

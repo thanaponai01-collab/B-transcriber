@@ -33,9 +33,9 @@
 ## Camera cuts in any footage
 - what: List the changes of shot of a footage file for any project: hard cuts, dissolves, fades through black and flashes through white; built for MGI's one-section-per-contestant split, lifted out of the HKS cut-point detector.
 - cli: `python -m cutdeck.camera_cuts <video> [--cache DIR]` @ cutdeck/camera_cuts.py :: main
-- mcp: `find_camera_cuts(media_path)` @ cutdeck/mcp_server.py, then get_job / get_result (paged)
-- trace: `find_camera_cuts` @ cutdeck/mcp_server.py > `camera_cuts` @ cutdeck/ai_backend.py > `_on_camera_cuts` @ cutdeck/helper.py > `detect_file` @ cutdeck/camera_cuts.py
-- needs: ffmpeg and ffprobe on PATH; for MCP, the helper running (it holds the CPU lane, so a Sync waits)
+- python: `Backend().camera_cuts(media_path)` @ cutdeck/ai_backend.py, then `status` / `result` (paged)
+- trace: `camera_cuts` @ cutdeck/ai_backend.py > `_on_camera_cuts` @ cutdeck/helper.py > `detect_file` @ cutdeck/camera_cuts.py
+- needs: ffmpeg and ffprobe on PATH; for `Backend`, the helper running (it holds the CPU lane, so a Sync waits)
 - effect: `{fps, cuts: [{frame, seconds, kind, start_frame, end_frame}]}`; caches the scan under %TEMP%/hks_cutpoints; changes nothing in Premiere
 - note: not changes of shot: punch-ins, pans, lighting changes, overlays, strobes on one shot. Not found: wipes, graphic stings, hard cuts inside a small picture-in-frame window. Hard-cut thresholds tuned on HKS; dissolve/fade/flash thresholds on synthetic clips, eyeballed on one 40-min variety show. About 4 min per 40 min of footage (25 fps)
 - verify: Camera cuts (any footage)
@@ -97,75 +97,74 @@
 - verify: CutDeck panel (UXP)
 - status: suspected: current behavior not re-proven after source drift; historical proof at commit 2ad7576 for the refusal path only (VERIFY.md live run 2026-09-28); success path on a real selection unproven
 
-## Agent tools (MCP)
-- what: Expose CutDeck to agents over MCP stdio: transcribe and `premiere_rough_cut` (the live sequence, no XML: panel read -> `prepare` -> `start`, then `premiere_apply_cuts`), job polling, and the `premiere_*` live commands.
-- cli: `python scripts/start_cutdeck_mcp.py` @ scripts/start_cutdeck_mcp.py :: cutdeck.mcp_server
-- cli: `python -m cutdeck.mcp_server` @ cutdeck/mcp_server.py :: --port
-- trace: `main` @ cutdeck/mcp_server.py > `create_server` @ cutdeck/mcp_server.py > `premiere` @ cutdeck/ai_backend.py > `_ask` @ cutdeck/ai_backend.py
-- needs: helper running; the panel open for `premiere_*` tools
+## Job calls from scripts (Backend)
+- what: Start and read CutDeck jobs from Python: `transcribe`, `camera_cuts` and `premiere_rough_cut` (the live sequence, no XML: panel read -> `prepare` -> `start`, then the `apply_cuts` command), `status` and paged `result`. Premiere commands go through `pp.py` or `Backend().premiere`.
+- python: `Backend()` @ cutdeck/ai_backend.py
+- trace: `premiere_rough_cut` @ cutdeck/ai_backend.py > `premiere` @ cutdeck/ai_backend.py > `_ask` @ cutdeck/ai_backend.py
+- needs: helper running; the panel open for `premiere_rough_cut` and Premiere commands
 - verify: CutDeck helper
-- status: traced: read all tool definitions in mcp_server.py and the helper's dispatch; server not started. `premiere_rough_cut` proven against a real helper with a stubbed panel read (tests/test_cutdeck_mcp_backend.py, 2026-10-07); not run against live Premiere
+- status: `premiere_rough_cut` proven against a real helper with a stubbed panel read (tests/test_cutdeck_mcp_backend.py, 2026-10-07); not run against live Premiere
 
-## Timeline transcript (MCP)
+## Timeline transcript (pp)
 - what: What a sequence says and where, without transcribing it again: each source file's transcript (made once by `transcribe`) mapped through one audio track's clips onto the timeline in exact ticks, word times tightened to the audio. Lines, phrase search, and every clip edge with audible sound at the cut (`cuts_in_sound`). Speed-changed clips are mapped. Works the same on a rough cut, a copy or a re-cut. Each file's transcript is the one `transcribe` last returned; a file with transcripts in both Thai and English gets a `warnings` line with the call that switches (also returned by cut by words, plan pieces and keep words).
-- mcp: `premiere_timeline_transcript(sequence?, track?, query?, from_ticks?, to_ticks?, offset, limit)`
+- pp: `timeline_transcript(sequence?, track?, query?, from_ticks?, to_ticks?, offset, limit)`
 - cli: `python -m cutdeck.timeline_transcript --prproj <file> --sequence <name>` @ cutdeck/timeline_transcript.py :: main (a saved project, no Premiere)
-- trace: `premiere_timeline_transcript` @ cutdeck/mcp_server.py > `_timeline_transcript` @ cutdeck/driver_commands.py > `read_timeline` (panel) > `build` @ cutdeck/timeline_transcript.py > `source_words` > `store.latest_transcript_job`
+- trace: `call` @ pp.py (timeline_transcript) > `_timeline_transcript` @ cutdeck/driver_commands.py > `read_timeline` (panel) > `build` @ cutdeck/timeline_transcript.py > `source_words` > `store.latest_transcript_job`
 - needs: helper and panel; each source transcribed once (`missing` lists the rest)
 - effect: `output/timeline_transcripts/<sequence>-<track>.json` (every line and word), level envelopes in `output/timeline_transcripts/levels/`
 - verify: Timeline transcript and cut by words
 - status: live-proven 2026-11-22 on Premiere 27.0 (docs/TIMELINE_LISTEN.md)
 
-## Cut by words (MCP)
+## Cut by words (pp)
 - what: Remove phrases (by their words, or a tick span) from a COPY of a sequence, each cut in the pauses around them, then read the copy back to prove the words are gone and no cut landed in speech.
-- mcp: `premiere_cut_words(result_name, remove, sequence?, track?, keep_ms=250)`
+- pp: `cut_words(result_name, remove, sequence?, track?, keep_ms=250)`
 - trace: `_cut_words` @ cutdeck/driver_commands.py > `plan` @ cutdeck/word_cut.py > `cut_copy` (panel) > `build` @ cutdeck/timeline_transcript.py
 - effect: a new sequence `result_name`; the source is never edited
 - verify: Timeline transcript and cut by words
 - status: live-proven 2026-11-22 on a scratch rough cut: 3 fillers removed, 0 new cuts in sound; phrases inside continuous speech are removed but their cuts are reported in sound (no pause to cut in)
 
-## Keep words on a copy (MCP)
+## Keep words on a copy (pp)
 - what: Keep only these phrases of a sequence, in its order, on a copy made by cut_copy (every track and layer kept); spans placed in the source's pauses; read back.
-- mcp: `premiere_keep_words(result_name, keep, sequence?, track?, pad_ms=60, pad_in_ms=30, wordless_ms=0)`
+- pp: `keep_words(result_name, keep, sequence?, track?, pad_ms=60, pad_in_ms=30, wordless_ms=0)`
 - trace: `_keep_words` @ cutdeck/driver_commands.py > `keep_ranges` @ cutdeck/word_cut.py > `cut_copy` (panel)
 - verify: Timeline transcript and cut by words
 - status: live-proven 2026-11-22 on a 7-track scratch: every track kept, 0 cuts in sound
 
-## Paste several pieces at once (MCP)
+## Paste several pieces at once (pp)
 - what: Pieces of a source sequence (yt, a rough cut, a split), in play order, into an existing sequence in place or into a new copy of a 9:16 template (a Short); the default for any copy of several pieces: every track, effect and Graphic kept, a fixed number of edits whatever the piece count, temporaries removed, saved before and after. The template's own clips stay where the Short doesn't cover them. paste_from refuses a third paste into one target without per_piece_reason, so a Short can't fall back to piece by piece silently.
-- mcp: `premiere_paste_pieces(source, target, pieces=[{from_ticks,to_ticks}], template="", at_ticks=0)`
+- pp: `paste_pieces(source, target, pieces=[{from_ticks,to_ticks}], template="", at_ticks=0)`
 - trace: `_paste_pieces` @ cutdeck/commands/pieces.py > `make_subsequence`, `cut_copy`, `_arrange` (4 build_sequence steps, clone `ranges`), `_paste_from`, `remove_piece`; guard `_paste_from_guarded`
 - verify: Derive a Short at fixed cost (VERIFY.md)
 - status: live-proven 2026-11-26 on a scratch project: 40 pieces in 47.5 s, 0 missing / 0 unexpected; edges render identical to paste-per-piece
 
-## Plan a Short by its words (MCP)
+## Plan a Short by its words (pp)
 - what: Give the phrases to keep, in order; each piece's In/Out is placed in the source file's own pauses around its words; returns items for premiere_build_sequence. Edits nothing.
-- mcp: `premiere_plan_pieces(keep, sequence?, track?, pad_ms=60, pad_in_ms=30, wordless_ms=0)`
+- pp: `plan_pieces(keep, sequence?, track?, pad_ms=60, pad_in_ms=30, wordless_ms=0)`
 - trace: `_plan_pieces` @ cutdeck/driver_commands.py > `plan_pieces` @ cutdeck/word_cut.py > `build` @ cutdeck/timeline_transcript.py
 - verify: Timeline transcript and cut by words
 - status: live-proven 2026-11-22: a reordered 3-piece Short built from its items read back with 0 cuts in sound
 
-## General Premiere control (MCP)
+## General Premiere control (pp)
 - what: Hand-level control of Premiere for agents. `premiere_read_timeline`, `premiere_list_project`, `premiere_open_sequence`, `premiere_set_playhead`, `premiere_set_in_out`, `premiere_select_clips`, `premiere_edit_clips` (move, trim, enable/disable, rename, remove, in one undo step), `premiere_place_media` (overwrite, insert, nest), `premiere_list_effects`, `premiere_add_effect`, `premiere_set_param` (any effect parameter or keyframe), `premiere_remove_markers`, `premiere_import_files`, `premiere_save_project` and `premiere_export_frame` (a PNG of a frame). Plus `premiere_screenshot`, a PNG of the whole Premiere window (no panel needed). Clips are addressed by id `V<n>@<start_ticks>`. Every route, and what UXP cannot reach (razor, link, targeting, undo): docs/PREMIERE_CONTROL_MAP.md.
-- trace: `premiere_edit_clips` (built from cutdeck/driver_commands.py) @ cutdeck/mcp_server.py > `premiere` @ cutdeck/ai_backend.py > `premiere` @ cutdeck/helper.py > `handle` @ uxp/cutdeck/features/driver.js > `editClips` @ uxp/cutdeck/timeline/control.js
-- trace: `premiere_screenshot` @ cutdeck/mcp_server.py > `premiere` @ cutdeck/helper.py > `capture` @ cutdeck/screenshot.py
+- trace: `call` @ pp.py (edit_clips, from cutdeck/driver_commands.py) > `premiere` @ cutdeck/helper.py > `handle` @ uxp/cutdeck/features/driver.js > `editClips` @ uxp/cutdeck/timeline/control.js
+- trace: `call` @ pp.py (screenshot) > `premiere` @ cutdeck/helper.py > `capture` @ cutdeck/screenshot.py
 - needs: helper running and the CutDeck panel open (reloaded, so it has timeline/control.js); `premiere_screenshot` needs the helper and Premiere not minimised, not the panel
 - verify: CutDeck panel (UXP); CutDeck helper
 - status: live-proven 2026-11-21 on Premiere 27.0.0: every tool ran through the helper on scratch sequences in a real project (docs/PREMIERE_FACTS.md *General control live pass*). The live pass found and fixed a double-shift on ripple removes and made place_media fail when nothing lands. Not run through an MCP client session itself (the same helper path was used).
 
-## Subclips and multicam (MCP)
+## Subclips and multicam (pp)
 - what: `premiere_make_subclip` makes a named subclip of an imported file between two source times (soft or hard boundaries, video and/or audio only). `premiere_create_multicam` builds a multicam source sequence from 2 to 16 camera files, synced by audio through Premiere's own Create Multi-Camera Source Sequence dialog, and can also make an edit sequence holding it. `premiere_multicam_cut` switches angles at given times on that edit sequence. All three save the project and read the result back from the save.
-- trace: `premiere_make_subclip` @ cutdeck/mcp_server.py > `_make_subclip` @ cutdeck/driver_commands.py > `addSubclip` @ uxp/cutdeck/timeline/control.js
-- trace: `premiere_create_multicam` @ cutdeck/mcp_server.py > `create_multicam` @ cutdeck/multicam.py > `multicam_dialog` @ cutdeck/premiere_ui.py; `finishMulticam` @ uxp/cutdeck/timeline/control.js
-- trace: `premiere_multicam_cut` @ cutdeck/mcp_server.py > `multicam_cut` @ cutdeck/multicam.py > `invoke` @ cutdeck/menu.py
+- trace: `call` @ pp.py (make_subclip) > `_make_subclip` @ cutdeck/driver_commands.py > `addSubclip` @ uxp/cutdeck/timeline/control.js
+- trace: `call` @ pp.py (create_multicam) > `create_multicam` @ cutdeck/multicam.py > `multicam_dialog` @ cutdeck/premiere_ui.py; `finishMulticam` @ uxp/cutdeck/timeline/control.js
+- trace: `call` @ pp.py (multicam_cut) > `multicam_cut` @ cutdeck/multicam.py > `invoke` @ cutdeck/menu.py
 - needs: helper running and the CutDeck panel open; create_multicam takes the keyboard briefly and needs the dialog's Synchronize Point left on Audio (it refuses otherwise); Premiere not minimised.
 - verify: CutDeck panel (UXP); CutDeck helper
 - status: live-proven 2026-11-30 on 27.0.0 in a scratch project (docs/PREMIERE_FACTS.md *Subclips*, *Multicam*). create_multicam imports the camera files again, so the project gets one more item per file.
 
-## Premiere menu and keyboard commands (MCP)
+## Premiere menu and keyboard commands (pp)
 - what: Run what the panel API cannot do. `premiere_list_menu` and `premiere_menu_command` run any Premiere menu item by its path, e.g. "Edit > Undo", "Sequence > Add Edit to All Tracks", "Clip > Unlink". `premiere_list_key_commands` and `premiere_key_command` press any bound shortcut from the user's .kys, e.g. cmd.edit.rippledelete. Timeline commands first focus the named timeline (Window > Timelines > name) and check the active sequence. Dialog items and quit/close/open/import/export/save-as items are refused.
-- trace: `premiere_menu_command` @ cutdeck/mcp_server.py > `premiere` @ cutdeck/helper.py > `run_focused` @ cutdeck/keys.py > `invoke` @ cutdeck/menu.py
-- trace: `premiere_key_command` @ cutdeck/mcp_server.py > `premiere` @ cutdeck/helper.py > `run_command` @ cutdeck/keys.py > `press_command` @ cutdeck/keys.py
+- trace: `call` @ pp.py (menu_command) > `premiere` @ cutdeck/helper.py > `run_focused` @ cutdeck/keys.py > `invoke` @ cutdeck/menu.py
+- trace: `call` @ pp.py (key_command) > `premiere` @ cutdeck/helper.py > `run_command` @ cutdeck/keys.py > `press_command` @ cutdeck/keys.py
 - needs: Premiere running on Windows, not minimised, and the helper running (it runs these). Timeline focus also needs the CutDeck panel (to open and check the sequence). Also `python pp.py menu_command path="Edit > Undo"`.
 - verify: CutDeck helper
 - status: live-proven 2026-11-21 on 27.0.0 through the MCP tools: razor via menu and via keys, Undo/Redo via menu, Link/Unlink, ripple delete via Shift+Delete, End via the Program Monitor, File > Exit refused. Ctrl+Z and a Ctrl+Alt binding did nothing as keys (use the menu). Re-run 2026-11-21 after moving into the helper: menu_command (Window > Timelines, Edit > Undo) and key_command (End via the Program Monitor) worked from the helper process.
@@ -213,9 +212,9 @@
 - verify: HKS episode pipeline (projects/hks/build-plan.md)
 - status: offline only (2026-11-23), on 8 tuning days with the holdout run once where a step allows it; no live build of a draft yet (it needs a copied project the user opens)
 
-## HKS handover gates (MCP + panel)
+## HKS handover gates (pp + panel)
 - what: The helper saves, reads the save, runs every HKS gate on a draft by its GUID, checks a written answer for every active do-confirm rule in projects/hks/registry/, copies the save into CutDeck/Drafts and stores a signed record keyed by GUID and cut hash. The panel's HKS Gates section shows every sequence as pass, fail (gate id and value) or ungated from those records only.
-- mcp: `premiere_hks_handover(sequence, body_from=0, show_end?, answers?, overrides?, by="agent")`, `premiere_hks_status(mark_baseline=false)`
+- pp: `hks_handover(sequence, body_from=0, show_end?, answers?, overrides?, by="agent")`, `hks_status(mark_baseline=false)`
 - cli: `python -m cutdeck.hks_handover --prproj <file> --sequence <guid|name> --from <s> [--answers <json>]` @ cutdeck/hks_handover.py (a saved project, no Premiere)
 - trace: `_hks_handover` @ cutdeck/commands/hks.py > `save_project` (panel) > `handover` @ cutdeck/hks_enforce.py > `run` @ cutdeck/hks_gates.py > `append` @ cutdeck/hks_gate_store.py; panel `features/hks.js` > `hks_status` > `status` @ cutdeck/hks_enforce.py
 - verify: HKS handover gates (VERIFY.md)

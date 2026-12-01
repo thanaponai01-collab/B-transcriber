@@ -63,8 +63,6 @@ The engine option alone would change nothing, because agents are *told* to use t
 - `docs/PREMIERE_CONTROL_MAP.md:43` "Cut frame ranges out of a sequence → `premiere_cut_copy`" becomes
   `premiere_cut`. Rows 59-60 lose "on a copy". `cut_copy` gets a row of its own: "a *new* sequence that is
   a cut of another".
-- `cutdeck/mcp_server.py` instructions (lines 44-52) say: silence → Rough Cut on a copy; any other cut →
-  on the sequence.
 - `cut_words` and `clean_speech` no longer need `result_name`. A `result_name` still means "cut a copy
   with this name", so old calls behave as before.
 - Rule files that name `cut_copy` for *deriving* (hks-build HKS-X17, projects/hks/rules.md:104,

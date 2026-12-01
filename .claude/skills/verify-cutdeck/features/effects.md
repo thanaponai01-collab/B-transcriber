@@ -11,7 +11,7 @@ it), each one undo step.
 
 ## How to get to it (user POV)
 
-- MCP tools `premiere_list_effects`, `premiere_add_effect`, `premiere_set_param`.
+- Commands `premiere_list_effects`, `premiere_add_effect`, `premiere_set_param`.
 - Read parameters with `premiere_read_timeline` `effects: "params"`.
 
 ## Driving it with cdv.py

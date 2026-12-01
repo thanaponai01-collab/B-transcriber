@@ -8,7 +8,7 @@ import pytest
 
 from cutdeck import driver_commands
 from cutdeck.ai_backend import Backend
-from cutdeck.mcp_server import create_server
+from cutdeck.helper import Jobs, serve
 
 DRIVER_JS = Path(__file__).resolve().parent.parent / "uxp" / "cutdeck" / "features" / "driver.js"
 
@@ -21,39 +21,21 @@ def test_panel_driver_offers_exactly_the_tabled_commands():
     assert sorted(json.loads(out)) == sorted(driver_commands.PANEL_COMMANDS)
 
 
-def test_every_command_is_an_agent_tool():
-    listed = {f"premiere_{name}" for name in driver_commands.COMMANDS}
-    assert listed <= set(Backend().capabilities()["tools"])
-    tools = asyncio.run(create_server(Backend()).list_tools())
-    assert listed <= {tool.name for tool in tools}
+def test_the_helper_lists_every_command_for_agents(tmp_path):
+    async def go():
+        server = await serve(Jobs(tmp_path), 0)
+        try:
+            return await Backend(server.sockets[0].getsockname()[1])._ask({"type": "commands"})
+        finally:
+            server.close()
+            await server.wait_closed()
+    listed = asyncio.run(go())["commands"]
+    assert set(listed) == set(driver_commands.COMMANDS)
+    assert all(entry["doc"] for entry in listed.values())
+    assert {entry["hint"] for entry in listed.values()} <= {"read", "write", "destructive", "outside"}
 
 
-def test_a_tool_sends_what_it_was_given_minus_unset_optionals():
-    class Recorder(Backend):
-        def __init__(self):
-            super().__init__(1)
-            self.calls = []
-
-        async def premiere(self, command, args=None):
-            self.calls.append((command, args))
-            return {}
-
-    backend = Recorder()
-    server = create_server(backend)
-    calls = [("premiere_set_in_out", {"in_ticks": "0"}),
-             ("premiere_menu_command", {"path": "Edit > Undo", "focus": None}),  # an explicit null focus is kept
-             ("premiere_read_timeline", {}),
-             ("premiere_build_sequence", {"project": "E:/a.prproj", "base": "b", "name": "n", "items": [],
-                                          "options": {"mark_whole": True}})]
-    for tool, args in calls:
-        asyncio.run(server.call_tool(tool, args))
-    assert backend.calls == [
-        ("set_in_out", {"in_ticks": "0"}),
-        ("menu_command", {"path": "Edit > Undo", "focus": None}),
-        ("read_timeline", {"effects": False}),
-        ("build_sequence", {"project": "E:/a.prproj", "base": "b", "name": "n", "items": [], "save": False,
-                            "options": {"mark_whole": True}}),
-    ]
+def test_build_sequence_takes_optional_fields_inside_options():
     merged = driver_commands.COMMANDS["build_sequence"].prepare(
         {"project": "E:/a.prproj", "base": "b", "name": "n",
          "items": [{"media": "D:/a.mp4", "in_ticks": "0", "out_ticks": "1", "at_ticks": "0", "v": 0}],

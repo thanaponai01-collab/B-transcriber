@@ -16,7 +16,7 @@ Link/Unlink, ripple delete of a selection, transport.
 
 ## How to get to it (user POV)
 
-- MCP tools `premiere_list_menu`, `premiere_menu_command`, `premiere_list_key_commands`, `premiere_key_command`.
+- Commands `premiere_list_menu`, `premiere_menu_command`, `premiere_list_key_commands`, `premiere_key_command`.
 - `python pp.py menu_command path="Edit > Undo"`.
 
 ## Driving it with cdv.py

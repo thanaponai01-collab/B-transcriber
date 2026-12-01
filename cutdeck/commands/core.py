@@ -18,11 +18,11 @@ class Command:
     timeout_s: int
     # (args the caller sent, job lookup) -> the arguments the command receives
     prepare: Callable[[dict, Callable[[str], dict]], dict]
-    # MCP hint: read (changes nothing), write, destructive, or outside (Adobe's own service)
+    # read (changes nothing), write, destructive, or outside (Adobe's own service); the helper's
+    # command log keeps only a read's result size
     hint: str
-    doc: str  # the premiere_<name> MCP tool's description
-    # The MCP tool's parameters: (name, type) or (name, type, default). A None argument whose
-    # default is None is left out, so the command sees it as not given.
+    doc: str  # the description `pp.py help <name>` shows
+    # The arguments the helper accepts: (name, type) or (name, type, default)
     params: tuple[tuple, ...]
     # None: the CutDeck panel runs it. Else the helper runs it (Win32 routes: menu, keys, window
     # pixels), with `premiere` for any panel command it needs on the way.

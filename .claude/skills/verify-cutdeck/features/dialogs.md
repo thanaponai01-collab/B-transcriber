@@ -10,7 +10,7 @@ Speed/Duration dialog, the only route to it (the user approved driving dialogs, 
 
 ## How to get to it (user POV)
 
-- MCP tools `premiere_set_speed` and `premiere_paste_attributes`.
+- Commands `premiere_set_speed` and `premiere_paste_attributes`.
 - `premiere_read_timeline` shows each clip's `speed` and `reversed`.
 
 ## Driving it with cdv.py

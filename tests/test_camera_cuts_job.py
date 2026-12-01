@@ -1,5 +1,5 @@
-"""find_camera_cuts: cutdeck/camera_cuts.py as a helper job on the CPU lane, reached over MCP
-(start, poll get_job, page get_result). A real helper socket and a real 6 s ffmpeg clip."""
+"""camera_cuts: cutdeck/camera_cuts.py as a helper job on the CPU lane, reached through Backend
+(start, poll status, page result). A real helper socket and a real 6 s ffmpeg clip."""
 import asyncio
 import functools
 import shutil
@@ -11,7 +11,6 @@ import pytest
 from cutdeck import camera_cuts, helper
 from cutdeck.ai_backend import Backend
 from cutdeck.helper import Jobs, serve
-from cutdeck.mcp_server import create_server
 
 ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None,
                             reason="ffmpeg not on PATH")
@@ -96,8 +95,3 @@ def test_a_scan_holds_the_cpu_lane_and_a_failure_is_reported(tmp_path, monkeypat
     asyncio.run(_test())
     assert helper  # the module under test
 
-
-def test_the_tool_is_listed():
-    assert "find_camera_cuts" in Backend(1).capabilities()["tools"]
-    tools = {t.name for t in asyncio.run(create_server(Backend(1)).list_tools())}
-    assert "find_camera_cuts" in tools
