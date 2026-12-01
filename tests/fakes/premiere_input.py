@@ -22,7 +22,8 @@ so a command run without its precondition does nothing here too:
   markers, Clear In / Out / Selected Marker, Make Subsequence (round 22 goldens).
 - Graphics and Titles > New Layer, Align (to Video Frame, as Group, to Selection) and Distribute on layer
   positions; Edit > Select All with the Program Monitor focused selects every layer (round 24-25 goldens).
-- Markers > Add Marker: a sequence marker at the playhead; Clear Markers: all of them; Mark In: the
+- Markers > Add Marker and Add Color Reference Marker (round 29 golden, type ColorGrade): a sequence marker
+  at the playhead; Clear Markers: all of them; Mark In: the
   sequence In point, which the save diff does not read (only read_timeline does). Mark Out: the Out point
   one frame after the playhead; Mark Selection: In and Out around the selected clips; Clear In and Out.
 - Edit > Undo: restores the state before the last command that changed it.
@@ -359,7 +360,7 @@ class FakePremiere:
             value = INTERPOLATION[path.rpartition(" > ")[2]]
             for _, c in self._selected_clips():
                 c.pop("time_interpolation", None) if value is None else c.update(time_interpolation=value)
-        elif path == "Markers > Add Marker":
+        elif path in ("Markers > Add Marker", "Markers > Add Color Reference Marker"):
             if self.playhead / TICKS not in self.markers:
                 self.markers.append(self.playhead / TICKS)
         elif path == "Markers > Clear Markers":

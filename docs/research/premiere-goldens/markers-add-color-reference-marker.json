@@ -1,0 +1,84 @@
+{
+ "command": "cmd.set.colorgrade.marker",
+ "family": "gap-batch7",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Markers > Add Color Reference Marker",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "254016000000"
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "sequence",
+   "sequence": "fixture simple",
+   "track": null,
+   "start": null,
+   "end": null,
+   "fields": [
+    "markers"
+   ],
+   "before": {
+    "markers": []
+   },
+   "after": {
+    "markers": [
+     {
+      "time": 1.0,
+      "type": "ColorGrade",
+      "name": null,
+      "comment": null
+     }
+    ]
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.markers: [] -> [{\"name\": \"\", \"start_ticks\": \"254016000000\", \"duration_ticks\": \"0\", \"comments\": \"\", \"type\": \"ColorGrade\", \"color_index\": 6}]"
+ ],
+ "frames": {},
+ "menu_effect": [],
+ "seconds": 0.047,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T23:42:34",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\markers-add-color-reference-marker\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\markers-add-color-reference-marker\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\markers-add-color-reference-marker\\undo.prproj",
+  "sha256": {
+   "before": "fe334726352c85f9dee8ac8daea3f3b0e382d5b5ec617060b6f8e3a466e37938",
+   "after": "51c79f7fd907add542c475e5d35fadea52990da797caae5b5f2c26caafc49779",
+   "undo": "33eab7cbe8c910b7ed0b953be7794aa367ff234f5cad3dddf7c718ab7f876074"
+  },
+  "bytes": {
+   "before": 19322,
+   "after": 19497,
+   "undo": 19321
+  }
+ }
+}

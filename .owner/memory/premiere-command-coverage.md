@@ -72,4 +72,5 @@ updated: 2026-11-30
 - 2026-11-30 (round 25): all graphics Align + Distribute modelled. Multi-layer select = Edit > Select All, focus program. Check a DID-NOTHING setup isn't already in the target state.
 - 2026-11-30 (round 26): read prefs/XML keys BEFORE toggling a View item; resolutions saved on the sequence (restore step, not Undo); prefs toggles refused. menu.items has `checked`.
 - 2026-11-30 (round 27): snapshot `menu` part (checked paths); goldens carry menu_effect. Restart the helper after menu.py changes (stale helper gave an empty part).
+- 2026-11-30 (round 29): Add Color Reference Marker modelled (96). Redo 1/2 (not reproducible: retry 5x and look for what differs). Remove Unused: Undo re-adds the item last in list_project (save diff empty), so compare project items as a set before retrying. Read prefs before toggling: Linked Selection and Ripple Sequence Markers are prefs keys (refused).
 - Next: GAP queue by family.

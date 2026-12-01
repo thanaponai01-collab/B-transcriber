@@ -55,6 +55,8 @@ USER_RULE_PATH = re.compile(r"^File > (Exit|Quit|Close|Open|Export|Save As|Save 
                             # the Prefs file (round 26): Monitor.DMRulers, FE.Prefs.Monitor.GuidesEnabled,
                             # kToggleDMSnapDecal, BE.Prefs.VolumeWaveformScaling, monitor.program.spatial.zoom.
                             r"|^View > (Show Rulers|Show Guides|Lock Guides|Snap in Program Monitor|Dynamic Audio Waveforms|Magnification >)"
+                            # Round 29: TL.PREFLinkedSelectionState, FE.Prefs.Timeline.SequenceMarker.Ripple.Mode.
+                            r"|^Sequence > Linked Selection$|^Markers > Ripple Sequence Markers$"
                             r"|^Window > Workspaces >|^Window > Mode > (Export|Import)"
                             r"|^Window > Projects >"  # makes another (the user's) project active
                             r"|^Help >|^Premiere > (Preferences|Keyboard Shortcuts|About)|^Edit > Preferences >"
