@@ -721,3 +721,48 @@ tokenization: the stumble's text found in the next 3 s of text); the 20 most com
 
 Wrong if: a final paired with itself does not give agreement 1 and 100% shared edges (the check runs
 first on every source).
+
+### Result (2026-12-02): the floor is roughly 80-90% on HKS (7 small pairs); the stumbles are discourse particles, not hesitations.
+
+```bash
+python scripts/timeline_listen/word_ruler.py floor    # -> output/word_ruler/floor-r8.json
+```
+
+Check: every final paired with itself gives 100% shared edges and full agreement in both directions (24 of 24).
+
+**Q1, the floor.** One direction is confounded, which the prereg did not foresee: a Facebook or Square
+cut is far shorter than the YouTube final, so it removes the final's stumbles as content (100% on
+every pair). The direction that carries taste is the second cut's own stumbles that the final also
+removes. Re-cut pairs (under 80% shared edges; "Copy 01" duplicates counted once):
+
+| family | re-cut pairs | the second cut's stumbles also removed in the final | median per pair |
+|---|---|---|---|
+| hks | 7 (1002 FB, 1002 Square, 1012 FB, 1020 Square, 1020 FB, 1117 Square, 1118 FB) | 18 of 23 (78%) | 0.89 |
+| 1raceclub | 1 (0627) | 7 of 7 | 1.0 |
+
+Derived copies (80% or more shared edges): 1001 FB (exactly 0.80), 1003, 1109, 1112 x2, 1117 FB,
+1120 FB; 1RaceClub 0706 x2, 0712. Caveat: the FB and Square cuts may start from the YouTube cut
+and drop only some of its edges, so even the re-cuts are not fully independent. 23 stumbles is small.
+Reading: when the user cuts the same stretch again, about 1 in 5 of its stumble removals differs.
+A finder cannot be held to more than about 80% recall on this family, and on misses alone the
+10x line (0.24/min, under a tenth of today's misses) is below the floor.
+
+**Q2, what the stumbles are** (all 24 sources):
+
+| family | stumbles | no stored word | a clipped word only | under 400 ms | said again within 3 s | median size |
+|---|---|---|---|---|---|---|
+| hks | 421 | 5.7% | 18.8% | 17.8% | 9.0% | 960 ms |
+| 1raceclub | 75 | 22.7% | 16.0% | 13.3% | 9.3% | 1300 ms |
+
+Most common HKS stumble texts: ครับ 14, ว่า 9, แบบ 9, นะครับ 5, ก็ 5, แล้ว 4, เนี่ย 4 (เอ่อ: 2).
+1RaceClub's are mostly half-phrases ("เพื่อที่จะ", "เนี่ยแน่นอนว่าอาจจะ", "คันเร่งอาจจะ").
+
+Verdict: on HKS, the user mostly removes **discourse particles and markers** (ครับ, ว่า, แบบ, ก็,
+เนี่ย), which `FILLER` does not hold (it holds only hesitation sounds), and only 9% are said again.
+These words are everywhere, and most are kept, so a text rule alone would cut too much (round 7's
+repeats: 670 findings, 12 on stumbles). Telling a removed particle from a kept one needs context: the
+agent judge (takes.py pattern: returns only word ids to delete) is the next hypothesis. On
+1RaceClub the stumbles are abandoned half-phrases (restarts in the user's sense), and a quarter have no
+stored word.
+
+8 rounds are done (the brief's stop rule); the user asked to keep looping until told to stop.

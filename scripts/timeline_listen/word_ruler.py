@@ -394,7 +394,7 @@ def prepare(entry: dict, dbs: list[Path], levels: Path, projects: dict):
     words = [(w.start_ms, w.end_ms) for w in got[1]]
     rem = classify(removals(region, keep, base_keep, frame_ms), over, words)
     return {"db": db, "job": got[0], "frame_ms": frame_ms, "region": region, "keep": keep, "base_keep": base_keep,
-            "over": over, "levels": got[2], "source_words": got[1], "removals": rem, "base_timeline": base_tl, "lookup": lambda m: lookup(m) and lookup(m)[:6],
+            "over": over, "levels": got[2], "final": final, "project": project, "duration": duration, "source_words": got[1], "removals": rem, "base_timeline": base_tl, "lookup": lambda m: lookup(m) and lookup(m)[:6],
             "pieces": len(pieces), "chains": len(runs)}, None
 
 
@@ -519,6 +519,64 @@ def residue_split(entry: dict, prep: dict, setting: str) -> list[dict]:
     return out
 
 
+# ---- round 8: the floor and what the stumbles are ----
+
+def floor(entry: dict, prep: dict) -> dict:
+    """Q1 of WORD_RULER.md round 8: the final's stumble agreement with every other sequence that cuts
+    the same file (chains of 10 pieces or more), and whether that one is a copy of the final."""
+    fm, over, media = prep["frame_ms"], prep["over"], entry["media"]
+    dur = prep["duration"]
+    mine = [r for r in prep["removals"] if r["kind"] == "stumble"]
+
+    def cut_of(seq):
+        whole = lambda q: dur and q[0] <= fm and q[1] >= dur - fm  # noqa: E731
+        pieces = [q for q in ordered_pieces(seq, media, fm) if not whole(q) and q[2] < parked(seq)]
+        runs = chains(pieces, fm)
+        if sum(len(r) for r in runs) < 10:
+            return None
+        region = union((r[0][0], r[-1][1]) for r in runs)
+        keep = union((q[0], q[1]) for r in runs for q in r)
+        edges = sorted(x for r in runs for q in r for x in (q[0], q[1]))
+        rem = classify(removals(region, keep, prep["base_keep"], fm), over, [])
+        return {"region": region, "removed": minus(region, keep), "edges": edges,
+                "stumbles": [r for r in rem if r["kind"] == "stumble"]}
+
+    def agree(a_st, b):  # share of a's stumbles inside b's region that b removes too
+        inside = [r for r in a_st if total(intersect(r["own"], b["region"])) >= total(r["own"]) - fm]
+        both = [r for r in inside if sound_ms(over, intersect(r["own"], b["removed"])) >= HIT_SHARE * r["sound_ms"]]
+        return len(both), len(inside)
+
+    ref = cut_of(prep["final"])
+    out = []
+    for seq in prep["project"]["sequences"]:
+        other = cut_of(seq)
+        if other is None or ref is None:
+            continue
+        shared = sum(any(abs(e - f) <= fm for f in ref["edges"]) for e in other["edges"])
+        f_in_o, f_n = agree(ref["stumbles"], other)
+        o_in_f, o_n = agree(other["stumbles"], ref)
+        out.append({"name": seq.get("name"), "self": seq["guid"] == entry["final_guid"],
+                    "pieces_edges": len(other["edges"]), "shared_edges": round(shared / len(other["edges"]), 3),
+                    "final_in_other": [f_in_o, f_n], "other_in_final": [o_in_f, o_n],
+                    "other_stumbles": len(other["stumbles"])})
+    return {"final_stumbles": len(mine), "pairs": out}
+
+
+def stumble_kinds(prep: dict) -> list[dict]:
+    """Q2 of WORD_RULER.md round 8: what each stumble holds (text described, never used to scope)."""
+    from cutdeck.timeline_transcript import _norm
+    sw = sorted(prep["source_words"], key=lambda w: w.start_ms)
+    out = []
+    for r in (r for r in prep["removals"] if r["kind"] == "stumble"):
+        a, b = r["own"][0][0], r["own"][-1][1]
+        inw = [w for w in sw if a <= (w.start_ms + w.end_ms) / 2 <= b]
+        text = _norm("".join(w.text for w in inw))
+        after = _norm("".join(w.text for w in sw if b <= w.start_ms < b + 3000))
+        out.append({"no_word": not r["words"], "clipped": bool(r["words"]) and not inw, "short": r["size_ms"] < 400,
+                    "said_again": len(text) >= 2 and text in after, "text": text, "size_ms": r["size_ms"]})
+    return out
+
+
 # ---- comparing settings ----
 
 def compare(rows: list[dict], a: str, b: str, count: str, iters: int = 2000, seed: int = 0) -> dict:
@@ -544,7 +602,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("run", "self", "edges", "residue"):
+    for name in ("run", "self", "edges", "residue", "floor"):
         p = sub.add_parser(name)
         p.add_argument("--db", type=Path, action="append", help="store copies, first match wins")
         p.add_argument("--levels", type=Path, default=MAIN / "output" / "timeline_transcripts" / "levels")
@@ -573,6 +631,14 @@ def main() -> None:
         prep, why = prepare(e, dbs, args.levels, projects)
         if prep is None:
             print(e["source"], Path(e["media"]).name, "SKIPPED:", why, flush=True)
+            continue
+        if args.cmd == "floor":
+            got = {"source": e["source"], "family": e["family"], "split": e["split"], "media": e["media"],
+                   **floor(e, prep), "kinds": stumble_kinds(prep)}
+            rows.append(got)
+            print(e["source"], Path(e["media"]).name, "final stumbles", got["final_stumbles"], flush=True)
+            for x in got["pairs"]:
+                print("   ", x, flush=True)
             continue
         if args.cmd == "residue":
             for setting in ("oracle_find_dip160", "oracle_planner"):
@@ -603,6 +669,8 @@ def main() -> None:
             rows.append(r)
             print(r["source"], Path(r["media"]).name, setting,
                   {k: r[k] for k in ("kept_min", "stumbles", "wrong", "misses", "markers", "joins_heard")}, flush=True)
+    if args.cmd == "floor":
+        (OUT / "floor-r8.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
     if args.cmd == "residue":
         rep = {}
         for fam, sp, st in sorted({(r["family"], r["split"], r["setting"]) for r in rows}):

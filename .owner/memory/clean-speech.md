@@ -27,6 +27,7 @@ agent-cleaned sequence and a later user final) is scored with `cutdeck.edit_dist
 | 2026-12-02 | Round 5: where round 4's leftover stumble sound sits (45 tune hits) | 91.8% lies outside the stored words' span (O1: 97.1%), two thirds at the stumble's start | worked (diagnostic): the residue is wordless sound beside the words, not the dip | WORD_RULER.md round 5 |
 | 2026-12-02 | Round 6: widen each finding over wordless sound (`wordless_ms` 100/200/400, off by default) before the 160 ms dip | residue 19.4-19.8% on tune for every W (line 15%); nothing else moves. After the fact: 55% of the leftover lies under a neighbouring stored word, which a reach must stop at | failed; heldout not opened | WORD_RULER.md round 6 |
 | 2026-12-02 | Round 7: a word-level finder (`speech_clean.find_words`: fillers anywhere, n-grams said twice, char-prefix restarts), perfect placement | HKS tune: 930 findings touch 21 of 310 stumbles; misses -0.20/min, wrong +1.83/min, sum +1.19 | failed: the user's stumbles are rarely text-patterned disfluencies; not wired in | WORD_RULER.md round 7 |
+| 2026-12-02 | Round 8: the floor from the user's second cuts of a source (FB/Square vs YouTube), and what the stumbles hold | HKS re-cuts: 18 of 23 (78%) of the second cut's stumbles also removed in the final (7 pairs, median 0.89); HKS stumbles are mostly discourse particles (ครับ, ว่า, แบบ, ก็, เนี่ย), 9% said again; 1RaceClub's are half-phrases, 23% with no stored word | worked (diagnostic): misses have a floor near 80% recall; the next finder must tell a removed particle from a kept one | WORD_RULER.md round 8 |
 
 ## Retry when
 
@@ -37,4 +38,4 @@ agent-cleaned sequence and a later user final) is scored with `cutdeck.edit_dist
 
 - 1RaceClub: transcribe the long-form finals' sources into a store copy (one file per day), then rescore.
 - 20261119 tiw (a rough cut + a hand final, both saved): its footage is gone from disk; rescore if it comes back.
-- The scope also holds breaths, laughs and side remarks: measure the floor (self-agreement) before reading misses as a target.
+- The floor is measured (round 8, ~78-89% on 7 small HKS pairs); remeasure when a day has an independent second cut.
