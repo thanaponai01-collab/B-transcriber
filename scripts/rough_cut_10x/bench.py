@@ -271,6 +271,34 @@ def run(label: str, exp: dict) -> dict:
     return out
 
 
+def import_run(label: str, donor: str, seq_id: str) -> dict:
+    """The conform prototype's live half: one import_sequences of an offline-compiled cut, traced like `run`."""
+    guard_copy()
+    before = call("list_project", depth=32)
+    p = premiere()
+    settled = settle(p)
+    t0 = time.time()
+    err = None
+    with Trace(label, 1195) as tr:
+        try:
+            r = call("import_sequences", path=str(Path(donor).resolve()), sequence_ids=[seq_id])
+        except Exception as e:
+            r, err = {}, str(e)[:500]
+        time.sleep(3)
+    t1 = time.time()
+    after = call("list_project", depth=32)
+    out = {"label": label, "cuts": 1195, "route": "import", "settle_s": settled, "wall_s": round(t1 - t0 - 3, 2),
+           **tr.summary(), "error": err, "result": r,
+           "items_before": json.dumps(before).count('"name"'), "items_after": json.dumps(after).count('"name"')}
+    (OUT / f"list-{label}.json").write_text(json.dumps({"before": before, "after": after}, indent=1), encoding="utf-8")
+    if not err:
+        out["saved"] = bool(call("save_project"))
+        shutil.copyfile(state()["current"], OUT / f"saved-{label}.prproj")
+    with open(OUT / "results.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(out) + "\n")
+    return out
+
+
 def trace(label: str, seconds: float) -> dict:
     with Trace(label, 0) as tr:
         time.sleep(seconds)
@@ -307,6 +335,8 @@ if __name__ == "__main__":
         print(json.dumps(restart(rest[0])))
     elif cmd == "run":
         print(json.dumps(run(rest[0], json.loads(rest[1]) if len(rest) > 1 else {})))
+    elif cmd == "import":
+        print(json.dumps(import_run(*rest[:3])))
     elif cmd == "trace":
         print(json.dumps(trace(rest[0], float(rest[1]))))
     elif cmd == "restore":
