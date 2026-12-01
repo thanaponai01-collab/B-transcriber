@@ -7,10 +7,10 @@
  },
  "totals": {
   "LIVE-MODELLED": 100,
-  "LIVE": 15,
+  "LIVE": 19,
   "DID-NOTHING": 7,
   "REFUSED-by-rule": 184,
-  "GAP": 481,
+  "GAP": 477,
   "lead-only": 975
  },
  "cutdeck_calls": {
@@ -2101,7 +2101,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Source In/Out left on a clip carry into `place_media`"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -3141,7 +3143,8 @@
    "rebound": [],
    "facts": [
     "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch",
-    "MENTION: View > Display Mode through the menu check marks, round 27"
+    "MENTION: View > Display Mode through the menu check marks, round 27",
+    "MENTION: Menu Clip > Group, V1's two halves selected with `select_clips`"
    ],
    "usage": {
     "calls": 0,
@@ -3903,7 +3906,7 @@
   "cmd.clip.group": {
    "display": "Group",
    "family": "clip",
-   "status": "GAP",
+   "status": "LIVE",
    "routes": {
     "menu": [
      {
@@ -3934,7 +3937,8 @@
    "facts": [
     "MENTION: Menu route, no input, round 21 batch",
     "MENTION: Edit > Consolidate Duplicates, Edit > Generate Source Clips for Media, Clip > Audio Option",
-    "UNPROVEN: Key `cmd.clip.group` / `ungroup` (Ctrl+G / Ctrl+Shift+G)"
+    "UNPROVEN: Key `cmd.clip.group` / `ungroup` (Ctrl+G / Ctrl+Shift+G)",
+    "WORKS: Menu Clip > Group, V1's two halves selected with `select_clips`"
    ],
    "usage": {
     "calls": 0,
@@ -4870,7 +4874,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    "WORKS: Three-point overwrite: key `cmd.clip.overlay` (.) with the timeline focused, playhead 5.0,"
+    "WORKS: Three-point overwrite: key `cmd.clip.overlay` (.) with the timeline focused, playhead 5.0,",
+    "FIXED: Key `cmd.clip.overlay` (.) on the Thai keyboard layout"
    ],
    "usage": {
     "calls": 0,
@@ -7817,7 +7822,8 @@
    "rebound": [],
    "facts": [
     "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch",
-    "MENTION: Three-point overwrite: key `cmd.clip.overlay` (.) with the timeline focused, playhead 5.0,"
+    "MENTION: Three-point overwrite: key `cmd.clip.overlay` (.) with the timeline focused, playhead 5.0,",
+    "WORKS: Keys `cmd.common.setin` / `setout` (I / O), focus source, after menu Sequence > Match Fram"
    ],
    "usage": {
     "calls": 0,
@@ -11731,6 +11737,9 @@
     "WORKS: Menu: Edit > Undo / Redo",
     "MENTION: Menu, keys and window capture from the CutDeck **helper** process (hidden, started by Star",
     "WORKS: ↳ Edit > Undo (`menu_command`) right after the import",
+    "WORKS: Key `cmd.edit.undo` (Ctrl+Z), focus timeline",
+    "CATCH: Blind Edit > Undo after a key that did nothing",
+    "MENTION: Key `cmd.marker.setsequenceinoutmarkeraroundtargetclip` (X)",
     "MENTION: `ClipProjectItem.createSubClipAction(name, start, end, hard, {takeVideo, takeAudio})`",
     "MENTION: Clip > Multi-Camera > [N] on a selected segment (after Sequence > Add Edit to All Tracks)",
     "MENTION: Graphics and Titles menu on a selected Graphic (`premiere_menu_command`, focus timeline)",
@@ -13813,6 +13822,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
+    "MENTION: Memory a cut keeps: project close and History States",
     "CLOSES THE ONE IN FRONT: File > Close Project (WM_COMMAND) with two projects open",
     "WORKS: Close an open fixture copy: `Window > Projects > <copy>.prproj` (WM_COMMAND), check the ac"
    ],
@@ -22228,7 +22238,8 @@
    "rebound": [],
    "facts": [
     "MENTION: Key route, round 23: models for LIVE commands",
-    "WORKS: `Markers > Mark Clip` (menu) at 19.0"
+    "WORKS: `Markers > Mark Clip` (menu) at 19.0",
+    "WORKS: Key `cmd.marker.setsequenceinoutmarkeraroundtargetclip` (X)"
    ],
    "usage": {
     "calls": 0,
@@ -37645,7 +37656,7 @@
   "cmd.sequence.extendselectededittoplayhead": {
    "display": "Extend Selected Edit to Playhead",
    "family": "sequence",
-   "status": "GAP",
+   "status": "LIVE",
    "routes": {
     "menu": [
      {
@@ -37668,7 +37679,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    "CATCH: Key `cmd.sequence.extendselectededittoplayhead` (E) after Trim Edit"
+    "CATCH: Key `cmd.sequence.extendselectededittoplayhead` (E) after Trim Edit",
+    "WORKS: Key `cmd.sequence.extendselectededittoplayhead` (E) after menu Sequence > Trim Edit"
    ],
    "usage": {
     "calls": 0,
@@ -37716,6 +37728,8 @@
    "rebound": [],
    "facts": [
     "MENTION: Control Surface command catalog (native C++ plugin, 26.5.2)",
+    "MENTION: Apply engine: In/Out + Extract (a whole cut list, back to front)",
+    "CATCH: Sequence > Extract and track targeting, sync lock, selection",
     "WORKS, MATCH: Extract: same range, menu Sequence > Extract vs `edit_clips` trims + B, C `move` −2 s"
    ],
    "usage": {
@@ -38301,7 +38315,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    "WORKS: `Sequence > Match Frame` (V2 clip selected, playhead 19.0)"
+    "WORKS: `Sequence > Match Frame` (V2 clip selected, playhead 19.0)",
+    "WORKS: Keys `cmd.common.setin` / `setout` (I / O), focus source, after menu Sequence > Match Fram"
    ],
    "usage": {
     "calls": 0,
@@ -45325,7 +45340,7 @@
   "cmd.timeline.togglelockvideotracks": {
    "display": null,
    "family": "timeline",
-   "status": "GAP",
+   "status": "LIVE",
    "routes": {
     "keys": [
      {
@@ -45341,7 +45356,8 @@
     "Ctrl+Alt+T"
    ],
    "facts": [
-    "CATCH: Key `cmd.timeline.togglelockvideotracks` (Ctrl+Alt+T)"
+    "CATCH: Key `cmd.timeline.togglelockvideotracks` (Ctrl+Alt+T)",
+    "WORKS: Key `cmd.timeline.togglelockvideotracks` (Ctrl+Alt+T)"
    ],
    "usage": {
     "calls": 0,
@@ -49509,7 +49525,7 @@
   "cmd.tools.01pointer": {
    "display": null,
    "family": "global",
-   "status": "GAP",
+   "status": "LIVE",
    "routes": {
     "keys": [
      {
@@ -49523,6 +49539,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
+    "WORKS: Key `cmd.tools.01pointer` (V)",
     "MENTION: Premiere UI route: typing into a text layer in the Program Monitor"
    ],
    "usage": {

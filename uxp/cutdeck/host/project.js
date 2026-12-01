@@ -27,7 +27,7 @@ function asBinLike(item) {
 // Runs `build` inside project.executeTransaction, wrapped in project.lockedAccess
 // when the host provides it, and throws whatever executeTransaction threw (or a generic
 // error) when it reports failure.
-function runTransaction(project, label, build) {
+function runTransaction(project, label, build, note = "") {
   if (!project) throw new Error("Open a Premiere project first.");
   let ok = false;
   let thrown = null;
@@ -55,7 +55,7 @@ function runTransaction(project, label, build) {
   }
   const t4 = Date.now();
   if (t4 - t0 > 500) {
-    console.log(`CutDeck slow transaction "${label}" ${t4 - t0} ms: lock wait ${t1 - t0}, ` +
+    console.log(`CutDeck slow transaction "${label}"${note ? ` [${note}]` : ""} ${t4 - t0} ms: lock wait ${t1 - t0}, ` +
       `until callback ${(t2 > t1 ? t2 : t1) - t1}, callback ${t3 - t2}, commit ${t4 - (t3 > t1 ? t3 : t1)}`);
   }
   if (!ok) throw thrown || new Error(`Could not complete "${label}".`);
