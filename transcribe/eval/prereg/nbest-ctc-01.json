@@ -1,0 +1,24 @@
+{
+  "round": "nbest-ctc-01",
+  "kind": "system prototype, offline (no engine code change unless it passes)",
+  "written": "2026-12-02",
+  "seen_before_writing": [
+    "TVSpeech tune (9 videos, 249 utterances) production CER T1 0.1379 [0.114, 0.189], T2 0.1093; A/A 0; tune MDE 0.0075 (output/loop-20261202/r0/text/aa_mde_tune.txt).",
+    "Top-5 beam oracle on tune (output/loop-20261202/r4/nbest/analysis.txt): whole set T2 0.1093 -> 0.0968 (-0.0125, a lower bound; 66 utterances held at production text because of window seams); clean subset of 183, -0.0196. Gain split 46% substitutions, 53% deletion runs.",
+    "Always taking beam rank k is worse for every k > 1; the median log-prob margin between hypothesis 1 and the oracle pick is 0.007 per token. The decoder's own score cannot pick."
+  ],
+  "hypothesis": "A Thai CTC acoustic model of a different family (wav2vec2, models/wav2vec2-th-ctc.pt and the airesearch one) can pick among the decoder's top-5 hypotheses per window better than beam rank 1.",
+  "arms_on_tune": {
+    "base": "beam rank 1 (production text)",
+    "ctc_s": "per window, the hypothesis maximising lambda * whisper avg log-prob + (1 - lambda) * CTC log-likelihood per audio frame (sakares checkpoint), lambda in {0, 0.5, 0.8}",
+    "ctc_a": "the same with the airesearch checkpoint"
+  },
+  "ctc_scoring": "the hypothesis text with characters outside the CTC vocabulary removed (Latin, digits, punctuation); the same removal for every hypothesis of a window; CTC loss of that text against the window's audio, total, divided by the window's frame count; a hypothesis whose Thai text is empty gets the empty-target CTC score",
+  "scope": "the 183 clean-subset utterances (windows independent) decide the tune pick; whole-set numbers reported beside, with the 66 seam utterances held at production text",
+  "selection_rule": "the arm (checkpoint, lambda) with the lowest T2 CER on tune; heldout opened only if it beats base on tune by at least 0.0075 (the tune MDE) with at least 6 of 9 tune videos not worse",
+  "heldout": "the 9 even-position TVSpeech videos (PUBLIC_SETS.md split), decoded once with top-5 hypotheses by the same script, the tune-chosen arm against base, opened once",
+  "pass": "heldout T2 CER change <= -0.0075 with a 95% video-bootstrap interval below 0 and at least 6 of 9 videos better; insertion runs (>= 3 chars) do not rise by more than 10%; T1 moves in the same direction",
+  "regression_side_if_pass": "the gold harness (rank 1, 4 clips) must show no confirmed regression on any gated signal, including wer_latin (the CTC vocabulary cannot see Latin), before any engine change is proposed",
+  "rank": "2 (public human-transcribed set, held-out videos; the picker is an independent model family)",
+  "wrong_if": "the tune bar fails (heldout stays closed); or the heldout change is above -0.0075, its interval reaches 0, or fewer than 6 of 9 videos improve"
+}
