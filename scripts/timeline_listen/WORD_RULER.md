@@ -870,3 +870,36 @@ Verdict: the family `clean_speech` was built for cannot be scored from old final
 recordings are deleted after editing. The outcome needs the user's label on 20261124-4 (and a final
 after `clean v11` on Qatar, if one was saved elsewhere). From here, 1RaceClub can only be scored on
 new days whose raw recording is kept until the final is saved.
+
+## Round 11 (a judge shown the user's own cuts, 2026-12-02): written before any run
+
+Hypothesis: round 9's zero-shot judge found 24.5% of HKS tune stumbles at 7% precision. It applied
+the RC-1d brief ("one flowing sentence"), not the HKS user's taste. Shown the user's own removals
+from other days, with the words the user kept around them, the same judge cuts far fewer kept
+particles: precision rises, and wrong cuts fall to near O3's.
+
+Split (inside tune; heldout stays closed): the examples come from HKS tune days **1001 and 1117**
+(the two largest, 145 stumbles). The judge is scored on the other HKS tune days: **1003, 1020, 1112
+(5 files), 1120**. The example days are never scored here.
+
+Examples: 40 stumbles drawn with seed 0 from the example days' stumbles that hold a stored word.
+Each is a snippet of the 15 stored words before and after it, the removed words in `[[ ]]`, every other
+word kept by the user. Plus one line of counts from the example days: how many of the commonest
+removed texts (ครับ, ว่า, แบบ, ก็, เนี่ย, นะครับ) the user removed against how many were kept near
+kept time. Brief: `judge_brief.md` plus a section saying "this editor's own choices, follow them, not a
+general rule" (`judge_brief_fewshot.md`, written before any run). Three Sonnet sub-agents (1003;
+1120; 1020 and 1112).
+
+Settings: `oracle_place_judge_fs` (these ids, placed as O3), against O3 and round 9's zero-shot
+`oracle_place_judge` on the same four days, per kept minute, bootstrap over days:
+- **F1 misses** lower than O3 by at least 0.5, the interval excluding 0.
+- **F2 wrong** higher than O3 by at most 0.5.
+- **F3 sum** lower than O3, the interval excluding 0.
+- **G precision** (groups on a stumble / groups in scored time) at least twice the zero-shot judge's
+  on the same days.
+
+If F1-F3 pass, HKS heldout is opened once for "few-shot judge against O3", with examples from all
+six tune days.
+
+Wrong if: an example snippet comes from a scored day; or precision rises only because the judge
+returns almost nothing (F1 failing with G passing is reported as "too cautious", not a pass).
