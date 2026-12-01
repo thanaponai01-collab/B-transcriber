@@ -140,3 +140,15 @@ def test_find_words_inside_a_line():
     assert got(["จังหวะ", "จังหวะพิษ"]) == [("restart", [0, 0])]
     assert got(["ดี", "ดี", "ดี"]) == []
     assert got(["สี", "สีสี"]) == []
+
+
+def test_source_gaps_ignore_a_pause_the_rough_cut_removed():
+    """Two lines 5 s apart in the source, made neighbours on the timeline by a removed pause: a repeat
+    on the timeline, not in the source (WORD_RULER.md round 21)."""
+    from dataclasses import replace
+    words = lines(("สังเกต ข้างหลัง", 0, 800), ("สังเกต ข้างหลัง", 1000, 1800))
+    moved = [w if i < 2 else replace(w, clip="A1@1", src_start_ms=w.src_start_ms + 5000, src_end_ms=w.src_end_ms + 5000)
+             for i, w in enumerate(words)]
+    assert kinds(speech_clean.find(moved)) == [("repeat", "cut", "สังเกตข้างหลัง")]
+    assert speech_clean.find(moved, source_gaps=True) == []
+    assert kinds(speech_clean.find(words, source_gaps=True)) == [("repeat", "cut", "สังเกตข้างหลัง")]
