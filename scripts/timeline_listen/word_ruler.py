@@ -39,6 +39,7 @@ SOUND_MIN_MS = 100     # a removal (or a wrong cut) with less sound than this is
 HIT_SHARE = 0.5        # a stumble is found when the plan removes at least this share of its sound
 WORD_OVERLAP_MS = 20
 PARKED_GAP_MS = 60000
+ROUGH_CUT: str | None = None  # round 20: a Rough Cut preset applied to the base before clean-up (--rough-cut)
 CTC_DIR: Path | None = None  # round 12: re-timed words (ctc_retime.py), read when set by --ctc  # an empty stretch this long on A1: what follows is parked raw
 PLAN_CODE = ("cutdeck/speech_clean.py", "cutdeck/word_cut.py", "cutdeck/timeline_transcript.py",
              "transcribe/config.yaml", "scripts/timeline_listen/word_ruler.py")
@@ -183,14 +184,15 @@ def plan(entry: dict, prep: dict, setting: str) -> dict:
     if setting == "oracle_place_judge_fs":
         return judge_plan(entry, prep, OUT / "r11" / "out")
     code = hashlib.sha256(b"".join((ROOT / f).read_bytes() for f in PLAN_CODE)).hexdigest()[:12]
-    key = hashlib.sha256(json.dumps([entry, setting, args, code, prep["job"]] + ([str(CTC_DIR)] if CTC_DIR else []),
+    key = hashlib.sha256(json.dumps([entry, setting, args, code, prep["job"]] + ([str(CTC_DIR)] if CTC_DIR else [])
+                                    + ([f"rough_cut:{ROUGH_CUT}:v1"] if ROUGH_CUT else []),
                                     sort_keys=True, ensure_ascii=False)
                          .encode()).hexdigest()[:20]
     cache = OUT / "plans" / f"{key}.json"
     if cache.is_file():
         got = json.loads(cache.read_text(encoding="utf-8"))
         return {k: [tuple(s) for s in v] if k in ("cuts", "marks") else v for k, v in got.items()}
-    tl = prep["base_timeline"]
+    tl = rough_cut_base(entry, prep) if ROUGH_CUT else prep["base_timeline"]
     found_by_media = prep["lookup"]
     built = tt.build(tl, track="A1", limit=1, keep_words=True, lookup=found_by_media)
     if built["missing"]:
@@ -218,6 +220,36 @@ def plan(entry: dict, prep: dict, setting: str) -> dict:
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out
+
+
+def rough_cut_base(entry: dict, prep: dict) -> dict:
+    """The one-clip base with Rough Cut's plan (preset ROUGH_CUT, production path through
+    pause_ruler.plan_cuts) applied: one clip per kept piece, back to back (WORD_RULER.md round 20)."""
+    import pause_ruler
+    tl = prep["base_timeline"]
+    clip = tl["tracks"][0]["clips"]
+    assert len(tl["tracks"]) == 1 and len(clip) == 1, "rough cut simulation needs a one-clip base"
+    clip, tpf = clip[0], int(tl["ticks_per_frame"])
+    lo, hi = int(clip["in_ticks"]) / pause_ruler.T, int(clip["out_ticks"]) / pause_ruler.T
+    cuts = pause_ruler.plan_cuts(entry, ROUGH_CUT, prep["db"], tpf, (lo, hi), prep["job"])
+    keep, at = [], lo
+    for a, b in sorted(cuts):
+        if a > at:
+            keep.append((at, a))
+        at = max(at, b)
+    if at < hi:
+        keep.append((at, hi))
+    clips, start = [], 0
+    for k, (a, b) in enumerate(keep):
+        fa, fb = round((a - lo) * pause_ruler.T / tpf), round((b - lo) * pause_ruler.T / tpf)
+        if fb <= fa:
+            continue
+        in_t = int(clip["in_ticks"]) + fa * tpf
+        clips.append({**clip, "id": f"A1@{k}", "start_ticks": str(start), "end_ticks": str(start + (fb - fa) * tpf),
+                      "in_ticks": str(in_t), "out_ticks": str(in_t + (fb - fa) * tpf)})
+        start += (fb - fa) * tpf
+    return {**tl, "name": f"raw + rough cut {ROUGH_CUT}", "end_ticks": str(start),
+            "tracks": [{**tl["tracks"][0], "clips": clips}]}
 
 
 def stumble_words(words, prep: dict, media: str) -> list[list[int] | None]:
@@ -724,6 +756,7 @@ def main() -> None:
         p.add_argument("--source", action="append", help="only these recording days")
     for name in ("run", "edges"):
         sub.choices[name].add_argument("--ctc", type=Path, help="re-timed words (round 12)")
+    sub.choices["run"].add_argument("--rough-cut", help="Rough Cut preset applied to the base first (round 20)")
     sub.choices["run"].add_argument("--setting", action="append", choices=sorted(SETTINGS))
     sub.choices["run"].add_argument("--out", type=Path, default=OUT / "runs.json")
     sub.choices["self"].add_argument("--plant", type=int, default=3)
@@ -741,6 +774,8 @@ def main() -> None:
         return
     global CTC_DIR
     CTC_DIR = getattr(args, "ctc", None)
+    global ROUGH_CUT
+    ROUGH_CUT = getattr(args, "rough_cut", None)
     entries = [e for e in json.loads(SET.read_text(encoding="utf-8"))["cuts"]
                if (not args.family or e["family"] == args.family) and (not args.split or e["split"] == args.split)
                and (not getattr(args, "source", None) or e["source"] in args.source)]

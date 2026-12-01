@@ -1348,3 +1348,23 @@ numbers differ from the ruler's in a direction this round cannot size.
 Next: simulate the rough cut offline (`cutdeck.rough_cut.analyze` with the show's preset on the one-clip
 sequence, VAD on the source) and score B and the oracles on the cut timeline. Then source time vs rough
 cut becomes a real contrast, and the ruler matches production order.
+
+## Round 20 (clean-up after a simulated rough cut, 2026-12-02): written before any run
+
+Round 19 found the ruler scores `clean_speech` on a raw one-clip base, while production runs it after a
+Rough Cut. Change (ruler only): `run --rough-cut aggressive` applies Rough Cut's plan to the one-clip base
+first (the production path, `pause_ruler.plan_cuts`: `rough_cut.analyze` on the source span, speech
+protected by the stored transcript, `aggressive`, the panel's preset), one clip per kept piece, then
+plans clean-up on that timeline. Settings on tune, both families: `default`, `oracle_find`,
+`oracle_find_dip160`, `identity`.
+
+Hypothesis (h): with pauses removed, fewer cuts find a quiet frame, so B and O2 keep fewer cuts and
+mark more, and repeats/restarts across shortened gaps appear. Lines, HKS tune, against the raw base (rows
+of rounds 2, 4 and 18):
+- (h) holds if O2's markers rise by at least 20% relative, or B's findings change by at least 10%.
+- Source time vs rough cut: if B's `sum` differs by at most 0.10 per kept minute and O2+dip160's by at
+  most 0.20, the two plans are equivalent for the ruler, and source time (what the ruler has used) stays;
+  else the rough-cut base becomes the ruler's base from here on.
+
+Wrong if: `identity` changes (it uses no base), or any source's simulated rough cut keeps less than
+50% or more than 98% of its span (a broken simulation).
