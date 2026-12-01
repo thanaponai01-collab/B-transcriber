@@ -25,7 +25,7 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 ## Timeline (CutDeck)
 
-- [mixed] [Piece edge placement](piece-edge-placement.md) — In pad 30 +16 pts (1RaceClub); shot-change rule, CTC checkpoint, HKS pads all failed; ceiling unmeasured (re-cuts inherit edges)
+- [mixed] [Piece edge placement](piece-edge-placement.md) — In pad 30 +16 pts (1RaceClub); shot-change rule and HKS pads failed, CTC swap unscored (moves ~10% of edges); ceiling unmeasured
 
 ## Rough Cut
 
@@ -33,6 +33,8 @@ What was tried on this system and what came of it. Read before starting a task; 
 - [open] [Rough Cut presets](rough-cut-presets.md) — aggressive 16.9 vs standard 23.8 edits/min (vertical 1RaceClub); smaller pads fail (over runs rise as fast as under fall)
 
 ## Measurement
+
+- [open] [Timing references](timing-references.md) — no user-made timing reference yet: Praat 1 point in 35 files; caption tracks hold no clean user re-timing (CFD99 ~5 cues)
 
 - [open] [Public Thai test sets](public-thai-test-sets.md) — TVSpeech rank-2 ruler (MDE 0.004-0.008); Typhoon large-v3 re-probe failed on FLEURS
 - [open] [Measure before faster](measure-before-faster.md) — post-edit distance is the outcome; gates are surrogates; HKS outcomes now in the outcome table (tools/harvest.py); round 1 (2026-12-01): no gate validated, none removed

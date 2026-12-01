@@ -32,7 +32,7 @@ a frame), and about 10% of edges miss by more than 200 ms, mostly where the user
 
 ## Retry when
 
-- Any pad, aligner or picture rule: first measure the ceiling from independent re-cuts (the user cutting the same words twice from scratch). Uniform settings have failed four times (Out pad, HKS pads, vertical Rough Cut pads, a CTC checkpoint), and the only user-vs-user data (21 re-decided HKS edges) agrees no better than the planner.
+- Any pad, aligner or picture rule: first measure the ceiling from independent re-cuts (the user cutting the same words twice from scratch). Uniform settings failed three times (Out pad, HKS pads, vertical Rough Cut pads); a CTC checkpoint swap was closed unscored because it moves only about 10% of planned edges. The only user-vs-user data (21 re-decided HKS edges, n about 20 and biased toward edges the user chose to change) agrees no better than the planner.
 
 - HKS Outs: about a quarter are planned more than 240 ms before the user's, who ran on into the next word or cut inside it. A pad cannot reach them; retry with an Out rule that reads the next word or the picture, or when a fresh hand-cut HKS day adds heldout.
 
