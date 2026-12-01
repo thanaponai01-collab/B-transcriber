@@ -77,9 +77,16 @@ Done. Don't redo these.
   and `menu:` rows merged into the command they duplicate (goldens carried across). Help, Preferences,
   Keyboard Shortcuts, About, Team Project and Edit in Audition / Photoshop are REFUSED-by-rule.
   GAP -> 493, REFUSED-by-rule -> 182.
+- GAP batch 7 (round 29, partial): Add Color Reference Marker modelled live; Linked Selection and
+  Ripple Sequence Markers are Prefs keys, so REFUSED-by-rule. Live work stopped after 3 cases (the user
+  was at the machine). LIVE-MODELLED -> 96, GAP -> 489, REFUSED-by-rule -> 184.
 
 Open, in order.
-1. The GAP queue: 493 commands, and 14 LIVE commands still without a model (most are view-only:
+1. A tool round before the next batch: compare `list_project` items as a set (Remove Unused's Undo
+   re-adds its item last, save diff empty), and give a case on another sequence its own baseline. Then
+   re-run Remove Unused and Redo (1 of 2 runs worked) 5 times each, plus the unrun batch-7 cases
+   (rounds doc, round 29).
+2. The GAP queue: 489 commands, and 14 LIVE commands still without a model (most are view-only:
    Match Frame, Select All, next-edit navigation; or need a source clip: Overwrite). Take the next batch from the no-dialog Clip / Sequence / Edit /
    Markers menu items on the no-input menu route; record each in a replay family with its fake rule.
    A DID-NOTHING result is checked against the raw saved XML before it is believed (round 20:
@@ -90,11 +97,11 @@ Open, in order.
    Window > <panel> items open or close panels, which changes the user's workspace layout: that is
    the user's call. Display Mode > Multi-Camera and the two waveform modes need a multicam sequence
    or source audio in the fixture.
-2. The user's choice, still open: whether to install the Control Surface plugin.
+3. The user's choice, still open: whether to install the Control Surface plugin.
 
 ## Goal
 
-Any agent working through the CutDeck MCP server (`cutdeck/mcp_server.py`) should be able to
+Any agent working through the CutDeck helper (`python pp.py <command>`) should be able to
 do anything a person can do in Premiere Pro, and know exactly what each action changed.
 
 Don't build one command per menu item. Premiere already has one command system underneath
@@ -354,7 +361,7 @@ lead-only.
    generic command sets up its preconditions, checks what is in front of it before every
    step and stops at the first mismatch. It returns its diff with the answer.
 5. Prove: `node --test tests/*.cjs`, `python -m pytest`,
-   `tests/cutdeck_route_proof.test.cjs`, then a live run through the MCP tool with
+   `tests/cutdeck_route_proof.test.cjs`, then a live run through `pp.py` with
    `verify-cutdeck`.
 6. Record: the ledger rows, the golden diffs, the regenerated `features/` file,
    `PREMIERE_CONTROL_MAP`, and an `.owner/memory/` note (`owner-memory` skill) on what was

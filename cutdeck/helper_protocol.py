@@ -11,7 +11,7 @@ import socket
 import struct
 import sys
 
-PORT = 7891
+PORT = int(os.environ.get("CUTDECK_PORT", 7891))  # another port: a second helper, as tools/reach_score.py runs
 VERSION = "cutdeck-7"  # premiere_transcript: clip transcript JSON for Premiere
 MAX_REPLY = 1 << 24  # the helper's MAX_MESSAGE, and Backend's max_size
 NOT_RUNNING = "CutDeck helper is not running on 127.0.0.1:{port}; start it with: python -m cutdeck.helper"

@@ -1,6 +1,6 @@
 # Premiere control map: what an agent can do in Premiere, and through which route
 
-Goal: an agent drives Premiere through the CutDeck MCP server (`cutdeck/mcp_server.py`) the way
+Goal: an agent drives Premiere through the CutDeck helper (`python pp.py <command>`) the way
 a person does by hand. This file lists every kind of control, the route that reaches it, the
 tool, and how far it is proven. API behaviour stays in [PREMIERE_FACTS.md](PREMIERE_FACTS.md);
 this file is the map. Last full pass: 2026-11-21, Premiere 27.0.0.
@@ -12,8 +12,8 @@ is named.
 
 ## Routes
 
-Every route has one way in: `Backend().premiere(command, args)` (or `python -m cutdeck.premiere_cli`,
-or the `premiere_<command>` MCP tool) asks the helper, and the helper runs the command from the one
+Every route has one way in: `python pp.py <command>` (or `Backend().premiere(command, args)`
+in a script) asks the helper, and the helper runs the command from the one
 table `cutdeck/driver_commands.py`. Panel commands go on to the CutDeck panel; the menu, keyboard and
 window-pixel commands run in the helper itself, which reaches the panel through
 the same table when it needs a sequence opened or read.

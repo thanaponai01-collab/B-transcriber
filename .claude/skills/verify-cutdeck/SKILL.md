@@ -1,6 +1,6 @@
 ---
 name: verify-cutdeck
-description: Drive the real CutDeck stack in live Adobe Premiere Pro (helper on ws://127.0.0.1:7891, UXP panel, the menu/keys/screenshot routes) to prove a Premiere command or panel feature works, with recorded evidence. Use after changing anything under cutdeck/ or uxp/cutdeck/, or when asked to show that a Premiere command, MCP tool or panel feature works for real, not just in tests.
+description: Drive the real CutDeck stack in live Adobe Premiere Pro (helper on ws://127.0.0.1:7891, UXP panel, the menu/keys/screenshot routes) to prove a Premiere command or panel feature works, with recorded evidence. Use after changing anything under cutdeck/ or uxp/cutdeck/, or when asked to show that a Premiere command or panel feature works for real, not just in tests.
 ---
 
 # Verify CutDeck in live Premiere
@@ -93,9 +93,8 @@ cdv.py shot <label> [--frame]     # Premiere window PNG; --frame adds the scratc
 cdv.py cleanup [--keep-helper]    # give Premiere back (see Cleanup)
 ```
 
-`call` takes any command name from `cutdeck/driver_commands.py` (the MCP tool name without
-`premiere_`) with its arguments as JSON. It sends the helper the same `premiere` request MCP tools,
-`premiere_cli` and `Backend().premiere` send, through the standard-library client in
+`call` takes any command name from `cutdeck/driver_commands.py` with its arguments as JSON.
+It sends the helper the same `premiere` request `pp.py` and `Backend().premiere` send, through the standard-library client in
 `cutdeck/helper_protocol.py` (tests hold its replies and errors equal to `Backend`'s). Handles to use:
 
 - Sequences by name: `"sequence": "CutDeck verify (scratch)"`.
@@ -169,7 +168,7 @@ per `call` (args, result or error, time), the `shot-*` PNGs, `cleanup.json`, and
 `docs/research/premiere-goldens/pairs/<case>/` instead, beside the goldens. `output/` is
 git-ignored. Proof standards:
 
-- Drive the user path: `call` goes through the helper exactly like an agent's MCP tool. Never
+- Drive the user path: `call` goes through the helper exactly like an agent's `pp.py` call. Never
   call panel internals or fakes.
 - Record the action AND the state after it: a `read_timeline` (or `inspect_selection`) after
   every edit, and the undo with a read back to the original.
@@ -197,6 +196,6 @@ Run it after every run, failed ones too.
 
 - `scripts/cdv.py`: the steps above (`--help` on any step).
 - `python -m cutdeck.live_check`: the panel/helper half of `doctor` on its own.
-- `python -m cutdeck.premiere_cli <command> [target]`: one command from a terminal, no evidence.
+- `python pp.py <command> [key=value ...]`: one command from a terminal, no evidence.
 - Route map and limits: `docs/PREMIERE_CONTROL_MAP.md`. Live API behaviour:
   `docs/PREMIERE_FACTS.md` (add a row for anything new you learn live).

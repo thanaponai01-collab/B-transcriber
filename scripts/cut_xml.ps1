@@ -1,2 +1,2 @@
-Write-Error "XML Rough Cut is retired. Use the CutDeck panel or the premiere_rough_cut MCP tool on the live sequence."
+Write-Error "XML Rough Cut is retired. Use the CutDeck panel or premiere_rough_cut on the live sequence."
 exit 1

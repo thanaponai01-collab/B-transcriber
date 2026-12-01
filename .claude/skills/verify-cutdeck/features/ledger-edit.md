@@ -92,7 +92,7 @@ Preconditions:
 
 ## Gotchas
 
-- `cmd.edit.clear`: needs open_sequence, select_clips, focus=None first; FACTS: MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch; CATCH: `Edit > Clear` with only the video half selected (`select_clips`).
+- `cmd.edit.clear`: needs open_sequence, select_clips, focus=None first; FACTS: MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch; MENTION: Edit / Markers GAP batch 7, round 29 (menu route, no input); CATCH: `Edit > Clear` with only the video half selected (`select_clips`).
 - `cmd.edit.copy`: FACTS: WORKS: `paste_from` (helper): Make Subsequence of a range → `select_clips` + Edit > Copy → `set_p; WORKS: Edit > Copy in one sequence, Edit > Paste in another (menu route); WORKS: Edit > Copy in an imported donor sequence, Edit > Paste in another, for a clip with a **ma; WORKS: Edit > Copy of a template Invert adjustment-layer pair, Edit > Paste past the end, `build_.
 - `cmd.edit.cut`: needs open_sequence, select_clips, focus=None first; FACTS: MENTION: Menu route, no input, round 21 batch.
 - `cmd.edit.label.10`: needs open_sequence, select_clips, focus=None first.

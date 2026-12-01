@@ -17,7 +17,7 @@ then follow the matching feature file. `C` below means
 
 ## Driving conventions
 
-- Every action is `C call <command> '<json>'`: the same helper path as the MCP tools.
+- Every action is `C call <command> '<json>'`: the same helper path as `pp.py`.
 - Name the sequence in every call that takes one: `"sequence": "CutDeck verify (scratch)"`.
   `inspect_selection` and `add_markers` take none and act on the ACTIVE sequence, so the
   scratch must be the open one (it is after `C scratch`).
@@ -40,7 +40,7 @@ then follow the matching feature file. `C` below means
 - [Transform of selected clips](./transform.md): read the selected clips' Motion values.
 - [Cut a copy (Rough Cut engine)](./cut-copy.md): frame ranges cut out of a copy of a sequence.
 - [Compile a sequence offline](./compile-sequence.md): a whole sequence from a spec, one import, one Undo.
-- [Ways in for agents and scripts](./entry-points.md): MCP tools, `premiere_cli`, `Backend().premiere`.
+- [Ways in for agents and scripts](./entry-points.md): `pp.py`, `Backend().premiere`.
 - [Effects and parameters](./effects.md): add an effect, set any parameter.
 - [Marks and markers](./marks-markers-mute.md): In/Out, sequence markers.
 - [Text Graphics](./text.md): place a text Graphic with your own text, edit text already on the timeline.

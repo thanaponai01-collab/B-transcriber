@@ -20,7 +20,7 @@ and settings, never its clips; it needs 2 video and 6 audio tracks.
 
 ``--check`` is the offline proof: the body runs without a gap or an overlap, every covered cut
 has a cover over it, and the bed plays from 0 to the end. ``--out`` writes the command's arguments
-for ``python -m cutdeck.premiere_cli compile_sequence req.json`` (or ``premiere_compile_sequence``).
+for ``python pp.py compile_sequence "$(cat req.json)"`` (or ``premiere_compile_sequence``).
 
     python -m cutdeck.hks_assemble "G:\\Me\\Works\\20261120 - โหนกระแส" --check [--out req.json]
 """

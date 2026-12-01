@@ -1,12 +1,12 @@
 """Local job service for CutDeck's processing tools: the one job owner, and the hub between
 its clients and Premiere (docs/archive/arch-design-helper-v2.md).
 
-The UXP panel and the MCP server (`cutdeck.ai_backend`) are both clients of this
+The UXP panel and scripts (`pp.py`, `cutdeck.ai_backend`) are all clients of this
 socket, so there is one job_id space. GPU jobs (rough cut, transcribe) run one at a time;
 Sync matching runs in its own CPU lane beside them.
 Jobs survive panel disconnection and a helper restart (each job's job.json in output/premiere).
 The client cannot choose commands. Panel jobs receive a unique job folder; the
-MCP `submit_*` verbs take local input files but only ever write inside the job folder.
+The `submit_*` verbs take local input files but only ever write inside the job folder.
 
 Protocol: a request may carry an `id`, echoed on its reply; requests on one connection are
 answered as they finish, not in order. `watch` pushes {"event": "job"} updates for one job.
@@ -28,8 +28,9 @@ import sys
 import time
 import uuid
 
+from cutdeck.commands.core import command_entries, unknown_command
 from cutdeck.driver_commands import COMMANDS, MAX_MARKERS, PANEL_COMMANDS, prune_frames  # noqa: F401 (MAX_MARKERS: tests)
-from cutdeck import frame_bounds, sequence_model, text_box
+from cutdeck import crash_capture, frame_bounds, sequence_model, text_box
 from cutdeck.helper_protocol import PORT, VERSION
 from cutdeck.sequence_model import Sequence, check_reference_audio
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND, SequenceRefusal
@@ -37,6 +38,9 @@ from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND, SequenceRefusal
 # One JSON line per event in the jobs folder: a "start" before a Premiere command runs, an "end"
 # (ok, result or error) after. A start with no end is a command that never finished.
 COMMAND_LOG = "premiere_commands.jsonl"
+# Longest wait in line for the panel: ~2x the longest panel call logged 2026-11-25..12-01 (cut_copy
+# 32.6 s of 9,944; p99 3 s), so a call stuck in the panel fails the callers behind it within a minute.
+LINE_WAIT_S = 60
 COMMAND_LOG_MAX = 10 * 2**20  # past this, the log moves to premiere_commands.jsonl.1 and starts again
 JOB_MAX_AGE_S = 30 * 24 * 3600  # job folders untouched this long are deleted when a helper starts
 # The `caller` a `premiere` request named (helper_protocol.caller). A context variable, so the panel
@@ -51,7 +55,7 @@ PARENT = contextvars.ContextVar("parent", default=None)
 POLL_LINES = contextvars.ContextVar("poll_lines", default=None)
 
 ROOT = Path(__file__).resolve().parent.parent
-MAX_MESSAGE = 1 << 24  # 16 MiB: the MCP client's limit too; a JSON sequence read can pass 64 KB
+MAX_MESSAGE = 1 << 24  # 16 MiB: Backend's limit too; a JSON sequence read can pass 64 KB
 TERMINAL_STATES = frozenset({"ready", "no_cuts", "failed", "interrupted"})
 RESTARTING = "CutDeck helper is restarting; try again in a moment"
 # Helper commands that never reach the panel, named in the no-panel refusal so an agent knows what it
@@ -217,10 +221,16 @@ class Jobs:
         self.stop = asyncio.Event()  # set once a `restart` reply has been sent
         self.watchers: dict[str, set[Client]] = {}
         self.driver: Client | None = None
+        # The panel runs one call at a time and refuses a second as "busy": calls wait their turn here,
+        # so a refusal means the user's own panel action, not another caller (or the panel's poll).
+        self.panel_turn = asyncio.Lock()
+        self.panel_holder: str | None = None
         self._last_poll: str | None = None  # the last logged hks_status poll answer, as JSON
         self.driver_commands: list[str] = []
         self.driver_lost_at: str | None = None  # local time the last panel disconnected
-        self.calls: dict[str, tuple[Client, asyncio.Future]] = {}
+        self.calls: dict[str, tuple[Client, asyncio.Future, str]] = {}
+        # Called with (folder, commands in flight) when the panel vanishes mid-command; set in main().
+        self.on_loss = None
 
     # Request type -> the method that answers it. Requests not listed here address an existing job
     # (`status`, `start`) and are answered at the end of `dispatch` once the job is found.
@@ -229,6 +239,7 @@ class Jobs:
         "restart": "_on_restart",
         "register_driver": "_on_register_driver",
         "premiere_status": "_on_premiere_status",
+        "commands": "_on_commands",
         "premiere": "_on_premiere",
         "watch": "_on_watch",
         "prepare": "_on_prepare",
@@ -295,6 +306,9 @@ class Jobs:
 
     async def _on_premiere_status(self, req: dict, client: Client | None) -> dict:
         return {"connected": self.driver is not None, "commands": list(self.driver_commands)}
+
+    async def _on_commands(self, req: dict, client: Client | None) -> dict:
+        return {"commands": command_entries(COMMANDS, req.get("names") or [])}
 
     async def _on_premiere(self, req: dict, client: Client | None) -> dict:
         caller = req.get("caller")
@@ -493,7 +507,10 @@ class Jobs:
                            "parent": PARENT.get(), "hint": spec.hint if spec else None, "args": args})
         try:
             if spec is None or not isinstance(args, dict):
-                raise ValueError(f"Unknown Premiere command; one of: {', '.join(COMMANDS)}")
+                raise ValueError(unknown_command(COMMANDS, command))
+            known = {p[0] for p in spec.params}
+            if "options" not in known and (extra := sorted(set(args) - known)):  # options: its keys ride on top
+                raise ValueError(f"{command} takes no {', '.join(extra)}; it takes: {', '.join(known) or 'nothing'}")
             if spec.run is None:
                 result = await self._call_driver(command, args)
                 if command == "export_frame" and isinstance(result, dict) and isinstance(result.get("path"), str):
@@ -563,7 +580,37 @@ class Jobs:
             print(f"command log: {e}", flush=True)
 
     async def _call_driver(self, command: str, args: dict):
-        """Forward one panel command to the panel and wait for its answer."""
+        """Forward one panel command to the panel, after any call already there, and wait for its
+        answer. The wait in line is capped (LINE_WAIT_S, or the command's timeout if shorter); a call
+        that gets its turn gets its whole timeout, so it is never sent with too little time left, or a
+        write could be applied and still reported as failed."""
+        self._check_driver(command)
+        args = COMMANDS[command].prepare(args, self._job)
+        timeout = COMMANDS[command].timeout_s
+        wait = min(timeout, LINE_WAIT_S)
+        try:
+            await asyncio.wait_for(self.panel_turn.acquire(), wait)
+        except asyncio.TimeoutError:
+            raise ValueError(f"The CutDeck panel was busy with {self.panel_holder} for {wait} s; {command} was "
+                             f"not sent") from None
+        self.panel_holder = command
+        try:
+            driver = self._check_driver(command)  # it may have gone while this call waited
+            call_id = uuid.uuid4().hex
+            future = asyncio.get_running_loop().create_future()
+            self.calls[call_id] = (driver, future, command)
+            driver.push({"call": call_id, "command": command, "args": args})
+            try:
+                return await asyncio.wait_for(future, timeout)
+            except asyncio.TimeoutError:
+                raise ValueError(f"The CutDeck panel did not finish {command} in time") from None
+            finally:
+                self.calls.pop(call_id, None)
+        finally:
+            self.panel_holder = None
+            self.panel_turn.release()
+
+    def _check_driver(self, command: str) -> Client:
         driver = self.driver
         if driver is None:
             since = f" since {self.driver_lost_at}" if self.driver_lost_at else ""
@@ -571,17 +618,7 @@ class Jobs:
                              f"(Window > UXP Plugins > CutDeck). These run without it: {', '.join(PANEL_FREE)}")
         if command not in self.driver_commands:
             raise ValueError(f"The connected panel does not offer {command}; update the panel")
-        args = COMMANDS[command].prepare(args, self._job)
-        call_id = uuid.uuid4().hex
-        future = asyncio.get_running_loop().create_future()
-        self.calls[call_id] = (driver, future)
-        driver.push({"call": call_id, "command": command, "args": args})
-        try:
-            return await asyncio.wait_for(future, COMMANDS[command].timeout_s)
-        except asyncio.TimeoutError:
-            raise ValueError(f"The CutDeck panel did not finish {command} in time") from None
-        finally:
-            self.calls.pop(call_id, None)
+        return driver
 
     def driver_reply(self, req: dict):
         entry = self.calls.get(req.get("call"))
@@ -599,9 +636,16 @@ class Jobs:
             self.driver, self.driver_commands = None, []
             self.driver_lost_at = datetime.now().strftime("%H:%M:%S")
             print(f"driver disconnected {self.driver_lost_at}", flush=True)
-        for driver, future in list(self.calls.values()):
+        lost = []
+        for driver, future, command in list(self.calls.values()):
             if driver is client and not future.done():
                 future.set_exception(ValueError("The CutDeck panel disconnected before it answered"))
+                lost.append(command)
+        if lost and self.on_loss:
+            try:  # evidence only: the callers above already have their answer
+                self.on_loss(self.directory / "crashes", lost)
+            except Exception as e:  # noqa: BLE001
+                print(f"crash capture: {e}", flush=True)
 
     async def _run(self, job):
         process = None
@@ -845,6 +889,7 @@ def main():
 
     async def run():
         jobs = Jobs(args.jobs_dir)
+        jobs.on_loss = crash_capture.capture
         try:
             server = await serve(jobs, args.port)
         except OSError as exc:

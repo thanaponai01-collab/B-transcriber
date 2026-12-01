@@ -1,9 +1,8 @@
-"""MCP-facing view of CutDeck's jobs; the jobs themselves live in the :7891 helper.
+"""Scripts' view of CutDeck's jobs; the jobs themselves live in the :7891 helper.
 
 `cutdeck.helper` owns every job (one job_id space, one GPU lane). This module
-only speaks to it over one-shot websocket exchanges, and keeps the two things MCP
-promises its agents: the published capabilities and the job-state vocabulary, plus
-paged transcript results. Live Premiere commands go through the same helper to the
+only speaks to it over one-shot websocket exchanges, and keeps the job-state vocabulary
+and paged results. Live Premiere commands go through the same helper to the
 CutDeck panel, which must be open (docs/archive/arch-design-helper-v2.md move 3).
 """
 from __future__ import annotations
@@ -17,8 +16,8 @@ from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# The helper's states, in MCP's published vocabulary. `interrupted` is a job that was
-# running when its helper stopped (read back from its job.json by a restarted helper).
+# The helper's states, in the vocabulary `status` and `result` return. `interrupted` is a job
+# that was running when its helper stopped (read back from its job.json by a restarted helper).
 MCP_STATE = {"prepared": "queued", "running": "running", "ready": "succeeded",
              "no_cuts": "succeeded", "failed": "failed", "interrupted": "interrupted"}
 _KIND = {"cut": "rough_cut", "transcribe": "transcribe", "camera_cuts": "camera_cuts"}
@@ -35,22 +34,6 @@ class Backend:
 
     def __init__(self, port: int = PORT):
         self.port = port
-
-    def capabilities(self) -> dict:
-        from cutdeck.driver_commands import COMMANDS  # here, not at import: a plain call needs none of it
-        return {
-            "version": "4", "tools": ["transcribe", "find_camera_cuts", "premiere_status", "premiere_rough_cut",
-                                      *(f"premiere_{name}" for name in COMMANDS)],
-            "live_premiere_control": True,
-            "live_premiere_requires": "The CutDeck panel open in Premiere (premiere_status says)",
-            "rough_cut_input": "Live Premiere sequence audio snapshot via premiere_rough_cut",
-            "rough_cut_output": ("Cut list: [start_frame, end_frame) spans on the sequence frame "
-                                 "grid plus ticks_per_frame; the CutDeck panel's Rough Cut applies "
-                                 "these natively. No XML is written."),
-            "transcript_timing": "Phrase cues in milliseconds relative to input media",
-            "job_states": ["queued", "running", "succeeded", "failed", "interrupted"],
-            "serial_processing": True,
-        }
 
     async def _ask(self, request: dict) -> dict:
         from websockets.asyncio.client import connect

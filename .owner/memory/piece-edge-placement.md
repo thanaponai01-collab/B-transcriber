@@ -1,7 +1,7 @@
 ---
 name: piece-edge-placement
 status: mixed
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 
 # Where should the planner put a piece's In and Out so they match the user's own cuts?
@@ -24,8 +24,12 @@ a frame), and about 10% of edges miss by more than 200 ms, mostly where the user
 | 2026-11-29 | Pause before the In apart from the Out: In picked on tune from {0, 20, 30, 40, 50}, Out kept at 60 | Tune best 30 (In hits 121 → 152 of 222). Heldout scored once: 42.6% → 58.6% within a frame, +16.0 pts [+10.6, +20.0], 65 better / 0 worse. Out unchanged, planned In edges in sound 42 → 42 | worked | `edge_ruler.py run --pads 60:60,30:60 ...`, `compare 60/60/0 30/60/0`; `commit:002516e` |
 | 2026-11-29 | Out pause search {40, 50, 80, 100} against 60, In at 30 | Tune best 40, +0.9 pts (114 vs 110 of 222 Out hits); under the 2-point bar set first, so heldout not scored | failed | `edge_ruler.py run --pads 30:60,30:40,30:50,30:80,30:100` |
 | 2026-11-29 | Live Premiere proof of `pad_in_ms` (plan_pieces through the helper, copy of the 20260713 project, 6 of the user's pieces) | Live planned Ins equal the offline ruler's on all 12 edges (30 and 60); within a frame of the user's 4/6 at 30 vs 2/6 at 60; built sequence read back equal (0 mismatches) | worked | `cdv.py call plan_pieces ... pad_in_ms`, run `20261129-093046-pad-in-30` (output/, not committed) |
+| 2026-12-01 | Grow the ruler with 10 HKS hand-cut days (14 sources re-decoded at 1.0.3 into a store copy); ruler fixes first: razor cuts merged, whole-file clips dropped, one edge per (file, side, time), window one frame at the source's rate | 3,188 unique HKS edges (tune 6 days, heldout 4). The 1RaceClub In-pad effect does not carry over: on HKS heldout, In 60 → 30 is -1.1 pts [-1.8, -0.4], 0 of 4 days better. HKS at 30:60: In 61-66%, Out 38-47% within a frame | HKS kept as a separate set | `commit:39829216`, EDGE_RULER.md round 4 |
+| 2026-12-01 | HKS pads: grid In {30,60,90,120} x Out {0,20,40,60} on HKS tune, best scored once on HKS heldout | Tune best 60:0, +4.2 pts. Heldout +1.1 [-0.2, +2.9], per day 0.0, -0.6, +0.8, +3.7. Out hits on heldout unchanged at Out 0, the only Out pad scored there (208 of 510 Outs moved; 30 gained a hit, 30 lost one) | failed | `commit:2b5731fd`, EDGE_RULER.md round 5 |
 
 ## Retry when
+
+- HKS Outs: about a quarter are planned more than 240 ms before the user's, who ran on into the next word or cut inside it. A pad cannot reach them; retry with an Out rule that reads the next word or the picture, or when a fresh hand-cut HKS day adds heldout.
 
 - Out pause: the set grows (HKS finals once G: is mounted, or more hand-cut days), so a 1-point
   change can resolve; or the Out rule changes shape (for example, by the length of the pause after

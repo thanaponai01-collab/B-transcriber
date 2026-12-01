@@ -15,7 +15,7 @@ is built this way.
 
 ## How to get to it (user POV)
 
-- MCP tool `premiere_compile_sequence`; `python -m cutdeck.premiere_cli compile_sequence req.json`.
+- Command `premiere_compile_sequence`; `python pp.py compile_sequence "$(cat req.json)"`.
 - HKS: `python -m cutdeck.hks_assemble <day> --check --out req.json`, then the line above.
 
 ## Driving it with cdv.py
