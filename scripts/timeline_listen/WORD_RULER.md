@@ -1231,3 +1231,21 @@ wrote (อ่า x3, อือ, อ่อ, อะ, อ้า, อี, อิ) an
 rule only sees what the engine wrote, so these hesitations can never be found by text. That is a small
 share of the stumbles (35 runs over 10 sources, about 0.2 per kept minute), but it is the one source
 of fillers the text side has never had.
+
+## Round 17 (risk-coverage curve for a particle marker, 2026-12-02): written before any run
+
+Question (the brief's "cut/mark line from a risk-coverage curve, not constants"): rounds 14-15 found
+one usable signal, round 14's logistic over sound and place (AUC 0.698). What would a cut or a marker
+built on it cost and win? The answer is a table for the user's risk question, not a default.
+
+Method: round 14's model and features exactly (logistic, leave-one-day-out, CTC words, HKS tune),
+out-of-fold scores. For every threshold: coverage (removed particles caught / all removed),
+precision, and wrong picks per kept minute (kept minutes: round 13's `identity` rows, HKS tune).
+
+Lines:
+- **Cut viable** if some threshold gives precision at least 90% with coverage at least 10%.
+- **Marker viable** if some threshold gives precision at least 33% (at most 2 wrong markers per right
+  one) with coverage at least 20%.
+- Otherwise neither; the curve is still reported for the user's risk question.
+
+Wrong if: the scores do not reproduce round 14's AUC (0.698).
