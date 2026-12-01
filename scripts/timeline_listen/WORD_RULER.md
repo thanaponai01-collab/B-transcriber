@@ -978,3 +978,46 @@ Not tested here: whether the CTC model hears words the engine dropped. A forced 
 text and cannot add words. That needs free CTC decoding of the no-word stumbles, a later round.
 
 Wrong if: the CTC run changes any word's text or order; or the run is not one model at a time.
+
+### Result (2026-12-02): (b) fails. The words were mistimed, but that is not why the finders miss.
+
+```bash
+bash output/word_ruler/r12/wait_and_run.sh   # waits for a free GPU, then:
+python scripts/timeline_listen/ctc_retime.py --family hks --split tune --model E:/Me/5.Claude/Transcriber_v2/models/wav2vec2-th-ctc.pt
+python scripts/timeline_listen/word_ruler.py edges --family hks --split tune --ctc output/word_ruler/r12/ctc
+python scripts/timeline_listen/word_ruler.py run --family hks --split tune --ctc output/word_ruler/r12/ctc \
+  --setting default --setting oracle_place --setting oracle_place_judge --out output/word_ruler/r12/runs-ctc-all.json
+```
+
+The run waited about 18 minutes for another session's GPU job (`rsi-20261202`'s retime arm) to end,
+then loaded one model per source and released it (nvidia-smi after: no Python process). Words re-timed:
+29,326 in the 10 sources' kept neighbourhoods; 97% of starts moved; text and order unchanged (asserted).
+Fixed during the round: the judges' allowed ids now come from the input file they read, not from the
+re-timed words (a moved word left the 5 s window and was refused).
+
+**M1, word edges against the user's edges** (HKS tune, 620 edges):
+
+| words | median abs offset, user / control | within one frame, user / control | margin |
+|---|---|---|---|
+| tightened (as stored) | 120 / 132 ms | 20.6% / 13.5% | +7.1 |
+| CTC re-timed | **70 / 108 ms** | **31.6% / 17.3%** | **+14.3** (line: 15) |
+
+**M2, the judges re-read with CTC words** (precision = judge groups on a stumble / groups in scored time):
+
+| judge | tightened words | CTC words |
+|---|---|---|
+| zero-shot, all HKS tune | 7.1% (recall 24.5%) | 6.7% (recall 23.2%) |
+| zero-shot, the 4 days | 6.4% | 5.9% |
+| few-shot, the 4 days | 6.8% (recall 10.9%) | 6.4% (recall 10.3%) |
+
+**M3**: B 3.67 -> 3.64 and O3 3.71 -> 3.68 sum/min on HKS tune (through times only, as expected).
+
+Decision: **(b) fails**: M1 misses its line by 0.7 points and precision does not double (it does not
+move). Reading (a) stands: on HKS the user's choice of which particle to remove is not readable from
+the transcript text, with any word timing. **Text-based finding on HKS is closed** (rounds 7, 9, 11, 12).
+
+What CTC does show: the HKS words were mistimed (its edges sit 50 ms nearer the user's cuts, and
+nearly half again as often within a frame). That matters for placement: round 6 found 55% of the
+dip's leftover sound under a neighbour word. A dip-plus-reach run on CTC words is the one untried
+placement contrast, but it only pays if something finds the stumbles. The brief's other question
+(does CTC hear words the engine dropped) is still open: a forced aligner cannot add words.

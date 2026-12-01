@@ -31,10 +31,11 @@ agent-cleaned sequence and a later user final) is scored with `cutdeck.edit_dist
 | 2026-12-02 | Round 9: an agent judge (6 Sonnet sub-agents, `judge_brief.md`, returns word ids only) on words within 5 s of kept time, perfect placement | HKS tune recall 24.5% (today 0.6%), but 7% precision: +6.77 wrong cuts/min, sum 3.71 -> 9.27 | failed: the RC-1d brief deletes ~13 particles per one the HKS user removes; needs the user's own examples or a confidence line | WORD_RULER.md round 9 |
 | 2026-12-02 | Round 10: make 1RaceClub long-form scorable (survey `survey_longform.py`), and list outcome-day pairs (`outcome_pairs.py`) | 31 qualifying projects; in all 31 the A1 camera/OBS recording is deleted (only downloaded clips remain); one clean_speech outcome candidate, 20261124-4 `yt clean speech (Claude)` vs `yt` at 0.49 edits/min, direction unconfirmed | not scorable: footage gone; outcome waits on the user's label | WORD_RULER.md round 10 |
 | 2026-12-02 | Round 11: the judge shown 40 of the user's own HKS removals and particle counts (examples 1001/1117, scored on 1003/1020/1112/1120) | groups 661 -> 265, recall 23.6% -> 10.9%, precision 6.4% -> 6.8%; wrong +2.55/min vs O3 | failed: examples make it cautious, not accurate; text alone cannot tell a removed particle from a kept one, or the stored word times are off | WORD_RULER.md round 11 |
+| 2026-12-02 | Round 12: CTC re-time (word_align, models/wav2vec2-th-ctc.pt) of the HKS tune words (stored as 'tightened', never CTC) | user edges within a frame of a word boundary 20.6% -> 31.6% (control 13.5% -> 17.3%), median 120 -> 70 ms; judges' precision unchanged (~6-7%) | failed (b): words were mistimed, but that is not why finders miss; text-based finding on HKS closed | WORD_RULER.md round 12 |
 
 ## Retry when
 
-- Agent judge: with few-shot examples from the user's tune finals, or with a per-group confidence for a risk-coverage line; zero-shot RC-1d over-deletes 13:1 on HKS; few-shot (round 11) only deletes less, precision unchanged (~7%). Retry only after the word times are re-checked (CTC).
+- Agent judge: with few-shot examples from the user's tune finals, or with a per-group confidence for a risk-coverage line; zero-shot RC-1d over-deletes 13:1 on HKS; few-shot (round 11) only deletes less, precision unchanged (~7%). Re-checked with CTC words (round 12): precision still ~6%. Closed on HKS.
 
 - A text-pattern finder (line or word level): only after the stumbles are classified and the floor measured; on this set it reaches 7% of them.
 

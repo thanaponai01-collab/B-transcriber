@@ -39,3 +39,4 @@
 ## [2026-12-02] update | clean-speech | round 9 failed: zero-shot agent judge finds 24.5% of HKS tune stumbles with 7% precision (+6.77 wrong cuts/min)
 ## [2026-12-02] update | clean-speech | round 10: 1RaceClub long-form not scorable (all 31 raw recordings deleted); one outcome candidate 20261124-4 awaits the user's label
 ## [2026-12-02] update | clean-speech | round 11 failed: a few-shot judge (user's own examples) deletes 60% less but precision stays ~7%
+## [2026-12-02] update | clean-speech | round 12: CTC re-timing moves HKS word edges 50 ms nearer the user's cuts, but judge precision stays ~6%; text-based finding on HKS closed

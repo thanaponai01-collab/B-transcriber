@@ -570,7 +570,9 @@ def judge_export(entry: dict, prep: dict) -> Path:
 def judge_plan(entry: dict, prep: dict, out_dir: Path = JUDGE / "out") -> dict:
     """The judge's ids, grouped, placed as O3 places (round 9)."""
     ids = json.loads((out_dir / f"{judge_key(entry)}.json").read_text(encoding="utf-8"))
-    allowed = {i for i, _ in judge_words(prep)}
+    # The ids the judge was shown: its input file (re-timed words can move a word out of the 5 s window).
+    shown = (JUDGE / "in" / f"{judge_key(entry)}.txt").read_text(encoding="utf-8").splitlines()
+    allowed = {int(x.split("\t")[0]) for x in shown if x and x != "[...]"}
     bad = [i for i in ids if i not in allowed]
     if bad:
         raise SystemExit(f"{entry['source']}: judge returned ids not in its input: {bad[:5]}")
