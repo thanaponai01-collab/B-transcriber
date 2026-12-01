@@ -119,3 +119,24 @@ def test_clean_speech_command_cuts_a_copy_marks_it_and_reads_it_back(monkeypatch
 def COMMANDS_PREPARE(args):
     from cutdeck.driver_commands import COMMANDS
     return COMMANDS["clean_speech"].prepare(args, None)
+
+
+def test_find_words_inside_a_line():
+    """WORD_RULER.md round 7: a filler, a phrase said twice and a restart inside one line are found;
+    three times (emphasis) and doubling (reduplication) are not."""
+    from types import SimpleNamespace as W
+    from cutdeck.speech_clean import find_words
+    tps = 254016000000
+
+    def ws(texts):
+        return [W(text=x, start=int(i * 0.3 * tps), end=int((i * 0.3 + 0.25) * tps), clip="c", cue=0)
+                for i, x in enumerate(texts)]
+
+    def got(texts):
+        return [(f["kind"], f["word_range"]) for f in find_words(ws(texts))]
+
+    assert got(["อืม", "ไป", "กัน"]) == [("filler", [0, 0])]
+    assert got(["ตีหนึ่ง", "20", "นาที", "ตีหนึ่ง", "20", "นาที", "แล้ว"]) == [("repeat", [0, 2])]
+    assert got(["จังหวะ", "จังหวะพิษ"]) == [("restart", [0, 0])]
+    assert got(["ดี", "ดี", "ดี"]) == []
+    assert got(["สี", "สีสี"]) == []

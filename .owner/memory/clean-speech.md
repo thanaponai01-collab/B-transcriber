@@ -26,8 +26,11 @@ agent-cleaned sequence and a later user final) is scored with `cutdeck.edit_dist
 | 2026-12-02 | Round 4: with no quiet frame, cut on the lowest level within R ms either way (`dip_ms`, off by default), perfect finding | tune passes at R 160 (sum 4.97 -> 1.99); heldout sum 2.99 -> 1.28 but 21.5% of hits leave > 1 frame of stumble sound (line 20%) | failed (residue, the 2026-11-22 failure again); heldout spent for dip vs O2 | WORD_RULER.md round 4 |
 | 2026-12-02 | Round 5: where round 4's leftover stumble sound sits (45 tune hits) | 91.8% lies outside the stored words' span (O1: 97.1%), two thirds at the stumble's start | worked (diagnostic): the residue is wordless sound beside the words, not the dip | WORD_RULER.md round 5 |
 | 2026-12-02 | Round 6: widen each finding over wordless sound (`wordless_ms` 100/200/400, off by default) before the 160 ms dip | residue 19.4-19.8% on tune for every W (line 15%); nothing else moves. After the fact: 55% of the leftover lies under a neighbouring stored word, which a reach must stop at | failed; heldout not opened | WORD_RULER.md round 6 |
+| 2026-12-02 | Round 7: a word-level finder (`speech_clean.find_words`: fillers anywhere, n-grams said twice, char-prefix restarts), perfect placement | HKS tune: 930 findings touch 21 of 310 stumbles; misses -0.20/min, wrong +1.83/min, sum +1.19 | failed: the user's stumbles are rarely text-patterned disfluencies; not wired in | WORD_RULER.md round 7 |
 
 ## Retry when
+
+- A text-pattern finder (line or word level): only after the stumbles are classified and the floor measured; on this set it reaches 7% of them.
 
 - Wordless reach before the dip: not without re-timed word edges (55% of the leftover is under a neighbour word).
 - Dip placement (`dip_ms`): when the residue's source is known (round 5: the words' span, 92% of it) and a fix brings it under 20% on tune; needs fresh heldout days.

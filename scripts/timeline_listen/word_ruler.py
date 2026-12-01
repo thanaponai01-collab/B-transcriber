@@ -48,6 +48,7 @@ SETTINGS = {  # name -> clean_speech arguments (driver defaults otherwise)
     "oracle_planner": {},  # O1: the user's stumbles, as words, through word_cut.plan (no quiet gate)
     "oracle_find": {},     # O2: the same findings through speech_clean.plan (today's placement)
     "oracle_place": {},    # O3: today's findings, placed exactly
+    "oracle_place_words": {},  # round 7: speech_clean.find_words' findings, placed exactly
     "identity": {},        # round 4: the user's removals as the plan (the guard's reference rate)
     **{f"oracle_find_dip{r}": {"dip_ms": r} for r in (60, 100, 160)},  # round 4: O2 with dip placement
     **{f"default_dip{r}": {"dip_ms": r} for r in (60, 100, 160)},      # round 4: today's findings, dip placement
@@ -229,9 +230,12 @@ def oracle(setting: str, entry: dict, prep: dict, words, found, tpf: int, end_ti
     media = entry["media"]
     ranges = stumble_words(words, prep, media)
     held = sum(r is not None for r in ranges)
-    if setting == "oracle_place":
+    if setting in ("oracle_place", "oracle_place_words"):
         stumbles = [r["own"] for r in prep["removals"] if r["kind"] == "stumble"]
         cuts, marks = [], []
+        kinds: dict = {}
+        if setting == "oracle_place_words":
+            found = speech_clean.find_words(words)
         for f in found:
             i, j = f["word_range"]
             if words[i].media != media or words[j].media != media:
@@ -242,7 +246,13 @@ def oracle(setting: str, entry: dict, prep: dict, words, found, tpf: int, end_ti
                 continue
             hit = [own for own in stumbles if any(a < span[1] and span[0] < b for a, b in own)]
             cuts += [s for own in hit for s in own] if hit else [span]
-        return {"cuts": union(cuts), "marks": marks, "found": {"stumbles_with_timeline_words": held}}
+            k = kinds.setdefault(f["kind"], {"n": 0, "on_stumble": 0, "touched": set()})
+            k["n"] += 1
+            k["on_stumble"] += bool(hit)
+            k["touched"].update(id(own) for own in hit)
+        by_kind = {name: {"n": k["n"], "on_stumble": k["on_stumble"], "stumbles_touched": len(k["touched"])}
+                   for name, k in kinds.items()}
+        return {"cuts": union(cuts), "marks": marks, "found": {"stumbles_with_timeline_words": held, "by_kind": by_kind}}
     findings = [{"kind": "oracle", "action": "cut", "word_range": r, "text": "-", "why": "oracle"}
                 for r in ranges if r is not None]
     if setting == "oracle_planner":

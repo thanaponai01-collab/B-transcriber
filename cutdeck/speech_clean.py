@@ -129,6 +129,53 @@ def find(words: list[TimelineWord], retake_markers: tuple[str, ...] = (), kinds=
     return found
 
 
+def find_words(words: list[TimelineWord], kinds=("filler", "repeat", "restart")) -> list[dict]:
+    """Findings over words, inside and across lines (WORD_RULER.md round 7; not wired into
+    `clean_speech`): a hesitation word anywhere, an n-gram of 1-4 words said exactly twice back to
+    back, a 1-3 word take the next words' text starts with and carries on past. Every one a cut of
+    the first copy, in `find`'s shape."""
+    t = [_norm(w.text) for w in words]
+    n_w, found, taken = len(words), [], set()
+
+    def gap(i, j):  # seconds between word i's end and word j's start
+        return seconds(words[j].start - words[i].end)
+
+    def add(kind, a, b, why):
+        if kind in kinds and not taken & set(range(a, b + 1)):
+            taken.update(range(a, b + 1))
+            found.append({"kind": kind, "action": "cut", "word_range": [a, b],
+                          "text": join_words(w.text for w in words[a:b + 1]), "why": why})
+
+    for i in range(n_w):
+        if t[i] and FILLER.match(t[i]):
+            add("filler", i, i, "hesitation sound")
+    for n in (4, 3, 2, 1):
+        for i in range(n_w - 2 * n + 1):
+            one, two = t[i:i + n], t[i + n:i + 2 * n]
+            said = "".join(one)
+            if not said or one != two or gap(i + n - 1, i + n) >= MAX_GAP_S:
+                continue
+            if _one_letter_run(said) or LAUGH.match(said) or FILLER.match(said):
+                continue
+            if t[i + 2 * n:i + 3 * n] == one or (i >= n and t[i - n:i] == one):
+                continue  # three times or more: emphasis
+            add("repeat", i, i + n - 1, "said twice in a row")
+    for n in (3, 2, 1):
+        for i in range(n_w - n):
+            said = "".join(t[i:i + n])
+            if len(said) < 2 or _one_letter_run(said) or LAUGH.match(said) or FILLER.match(said):
+                continue
+            if gap(i + n - 1, i + n) >= MAX_GAP_S:
+                continue
+            nxt, k = "", i + n
+            while k < n_w and len(nxt) <= len(said) and (k == i + n or gap(k - 1, k) < MAX_GAP_S):
+                nxt += t[k]
+                k += 1
+            if len(nxt) > len(said) and nxt.startswith(said) and not nxt.startswith(said + said):
+                add("restart", i, i + n - 1, "started, then said again and carried on")
+    return sorted(found, key=lambda f: f["word_range"][0])
+
+
 def _gap(words, s1, s2) -> float:
     return seconds(words[s2[0]].start - words[s1[1]].end)
 

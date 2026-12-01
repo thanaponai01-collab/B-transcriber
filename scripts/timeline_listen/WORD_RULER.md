@@ -660,3 +660,39 @@ is unchanged: the finder's text patterns are not used to pick the user's stumble
 
 Wrong if: O3 changes on tune (the finding code moved), or F1 passes through findings so broad
 that F2 fails (finding everything finds stumbles too).
+
+### Result (2026-12-02): FAIL on tune (F1, F2, F3). No heldout opened. `find_words` is not wired in.
+
+```bash
+python scripts/timeline_listen/word_ruler.py run --split tune --setting default --setting oracle_place \
+  --setting oracle_place_words --out output/word_ruler/r7/runs-r7-tune.json
+```
+
+O3 and B reproduce their earlier counts; the only differing field is O3's new `found.by_kind`.
+Tests 31 pass (with `test_find_words_inside_a_line`).
+
+HKS tune, per kept minute, `oracle_place_words` against O3 (6 days):
+
+| count | O3 (today's finding) | word finder | change [95%] | line |
+|---|---|---|---|---|
+| misses | 3.17 | 2.98 | -0.20 [-0.32, -0.06] | at least -0.5: **fail** |
+| wrong | 0.09 | 1.93 | +1.83 [+1.58, +2.22] | at most +0.5: **fail** |
+| sum | 3.71 | 4.90 | +1.19 [+0.81, +1.75] | lower: **fail** |
+
+What the finder finds (HKS tune, 310 stumbles): 115 fillers (2 on a stumble), 670 repeats (12), 145
+restarts (7). 930 findings touch 21 stumbles. 1RaceClub tune (described): 117 findings, 2 on a
+stumble. The "wrong if" fires as well: the findings are broad, and still find almost no stumbles.
+
+Verdict: the user's hand-cut stumbles in this set are almost never a filler, a back-to-back repeat or
+a restart in the stored words. The word-level finder reaches 7% of HKS tune stumbles (21 of 310),
+which is no more useful than today's 2. Most of its 670 "repeats" are the speaker's own repetitions
+the user kept. A text pattern over stored words is not where the missing stumbles are. Round 1
+already guessed that the scope holds breaths, side remarks and clipped words, and the floor (the user's
+self-agreement) is still unmeasured. So the misses count may not be a target at all.
+
+Three system rounds have failed (4, 6, 7). The stop rule ("two system rounds in a row fail and the
+oracle table offers no new hypothesis") is close. What the table still offers: (a) measure what the
+stumbles are and the floor before any new finder (a user who cut the same source twice, e.g. the
+YouTube and Facebook finals of one HKS day, gives the self-agreement); (b) an agent judge over the
+transcript (the takes.py pattern), which can read a side remark as one; (c) CTC re-timing for the
+residue.

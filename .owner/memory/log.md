@@ -34,3 +34,4 @@
 ## [2026-12-02] update | clean-speech | round 4 failed: dip placement 160 ms halves heldout sum (2.99 -> 1.28 under perfect finding) but leaves stumble sound on 21.5% of hits (line 20%)
 ## [2026-12-02] update | clean-speech | round 5: 92% of the dip's leftover stumble sound is wordless sound outside the stored words' span; round 6 widens findings over it
 ## [2026-12-02] update | clean-speech | round 6 failed: wordless reach leaves the dip's residue at 19.6%; 55% of the leftover lies under a neighbouring stored word
+## [2026-12-02] update | clean-speech | round 7 failed: a word-level text finder touches 21 of 310 HKS tune stumbles with 930 findings; the stumbles are rarely text-patterned
