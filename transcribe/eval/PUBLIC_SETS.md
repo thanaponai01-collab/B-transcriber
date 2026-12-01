@@ -178,3 +178,34 @@ What it says: the ingest VAD hides a little speech, and even near-total coverage
 0.011 on tune. Most of the incumbent's dropped speech on TVSpeech is lost inside the decoder, not before it.
 Retry when: a fix targets decoder-side drops (segment filters, the hallucination filter on VAD silence,
 or a different engine); a VAD change alone is not worth another round.
+
+## Round 5 (system round, 2026-12-01): Typhoon large-v3 retry with numerals scored as words, pass line before any run
+
+Why: round 2 failed at FLEURS on a numeral convention (Typhoon spells numbers out where FLEURS writes digits),
+and round 4 showed the incumbent's dropped speech is lost in the decoder, which an engine swap is the
+direct fix for. Nothing new is decoded for steps 1-2: the round 2 outputs are re-scored.
+
+- Numeral rule, applied the same way to the reference and to both engines' outputs before the round 1
+  scorer: Thai digits map to Arabic; every digit run (commas inside it dropped, a decimal point read as
+  "จุด") becomes Thai number words (`pythainlp.util.num_to_thaiword`). Nothing else changes.
+- Latin terms cannot be normalised: the project writes names and terms in Latin script, and Typhoon writes
+  them in Thai script (round 2, gold singapore clip). They are counted and reported, never scored away.
+- Seen before writing: on FLEURS utterances with no digit in the reference the engines tie
+  (+0.0010 [−0.0017, +0.0036]); on TVSpeech with no digit in either output the incumbent is 0.124 and Typhoon
+  0.062. Step 2's line is therefore set knowing roughly where it will land; it is weak evidence, and step 3
+  (the user's cuts) is the deciding line.
+
+Order (stop at the first fail):
+1. Gold, already run at 1.0.3 (round 2): no confirmed regression. Re-scored with the numeral rule, descriptive.
+2. FLEURS-th test, numeral rule, 1021 utterances. The incumbent trained on FLEURS, so the line is
+   non-inferiority: the upper end of the 95% interval of Typhoon minus incumbent is at most +0.005.
+   Bootstrap over utterances (primary) and sentence ids (sensitivity).
+3. Rank 1, the edge ruler on the 10 HKS days at 30:60, both engines at 1.0.3 in separate store copies (the
+   incumbent's is `r1/build/store.db`). An edge whose piece has no word under one engine is a miss for it.
+   Pass: the pooled change, Typhoon minus incumbent, has a 95% day-bootstrap lower bound of at least −3
+   points, and no more than 7 of the 10 days are worse.
+4. Descriptive: TVSpeech with the numeral rule; Thai-script English terms in Typhoon's HKS output; speech that
+   VAD heard and no cue covers on the HKS sources; RTF 0.105 → 0.148 and VRAM 4.8 → 7.0 GB (round 2).
+
+Wrong if 2 or 3 fails. If both pass, the swap goes to the user as a decision (accuracy against 1.4× time,
+2 GB more VRAM, and Thai-script English terms that would need a fix), with these numbers.
