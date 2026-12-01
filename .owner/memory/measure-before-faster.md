@@ -15,7 +15,7 @@ saves (the final against every save after the last edit), and 0.0 on 3 more wher
 outcome on every mutant), the per-draft outcome, and the A/A and MDE table. Round 1's pass lines
 are locked in `file:projects/hks/gates/prereg/round-01.json`. Full write-up: `file:docs/MEASUREMENT.md`.
 
-The outcome needs only the saves: on this machine they are on F:\Me\Works, and `file:tools/harvest.py` snapshots them and fills the `outcome` table (11 drafts, 13.2 to 32.2 edits per minute). The gates still need G:: the projects link media there, and the main `transcriber.db` holds HKS transcripts for all 17 HKS days (27 jobs, 1.0.1; checked 2026-12-01, the 2026-11-30 note that it held none was wrong). G: is mounted on this machine since 2026-11-30.
+The outcome needs only the saves: on this machine they are on G:\Me\Works (F:\Me\Works no longer exists, checked 2026-12-02; 1RaceClub saves are under E:\Me.Tasks), and `file:tools/harvest.py` snapshots them and fills the `outcome` table (11 drafts, 13.2 to 32.2 edits per minute). The gates still need G:: the projects link media there, and the main `transcriber.db` holds HKS transcripts for all 17 HKS days (27 jobs, 1.0.1; checked 2026-12-01, the 2026-11-30 note that it held none was wrong). G: is mounted on this machine since 2026-11-30.
 
 ## Tried
 

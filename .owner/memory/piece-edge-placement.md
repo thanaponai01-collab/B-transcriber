@@ -20,6 +20,7 @@ a frame), and about 10% of edges miss by more than 200 ms, mostly where the user
 
 | Date | Tried | Result | Verdict | Evidence |
 |---|---|---|---|---|
+| 2026-12-02 | Ceiling: the user's own edge repeatability across two of their cuts of the same source (prereg `file:scripts/timeline_listen/prereg/edge-ceiling-01.json`) | 96-98% of pairs are inherited edges (child sequences keep the parent's razor cuts); on the 19-21 edges the user re-decided, user vs user within a frame 30-45%, planner 33-75% on the same edges | unmeasured (needs independent re-cuts) | `file:scripts/timeline_listen/prereg/edge-ceiling-01.results.json` |
 | 2026-12-02 | Picture rule for HKS in-sound misses: do the user's edges sit on source shot changes? (ffmpeg scene scores, 10 HKS tune media, 9.6 h) | 1.4% of edges within a frame of a shot vs 0.8% chance; a snap-to-shot rule nets -0.1 to -1.7 pts, oracle under +1 pt | failed (the user does not cut on the picture) | `output/loop-20261202/r1/why/analysis_hks-tune.txt` |
 | 2026-12-02 | airesearch CTC checkpoint against the user's cuts (prereg `file:scripts/timeline_listen/prereg/edge-ctc-01.json`) | Closed before scoring: the swap moves about 10% of planned edges (7/76 HKS), so a true +2 pt effect would pass 28-39%; `retime --force` over aligned words keeps the old ends | not run (below the pass line's power) | `file:scripts/timeline_listen/prereg/edge-ctc-01.results.json` |
 | 2026-11-29 | Grow the edge ruler from 2 cuts (150 edges) to 10 cuts: transcribe 8 pre-CutDeck hand-cut sources into a worktree copy of the store | 864 edges; pad 60 vs 120 resolves on heldout +29.0 pts [+12.5, +38.5], 122 better / 4 worse | worked | `edge_ruler.py run --pads 60,120`, then `compare 120/0 60/0 --split heldout` |
@@ -30,6 +31,8 @@ a frame), and about 10% of edges miss by more than 200 ms, mostly where the user
 | 2026-12-01 | HKS pads: grid In {30,60,90,120} x Out {0,20,40,60} on HKS tune, best scored once on HKS heldout | Tune best 60:0, +4.2 pts. Heldout +1.1 [-0.2, +2.9], per day 0.0, -0.6, +0.8, +3.7. Out hits on heldout unchanged at Out 0, the only Out pad scored there (208 of 510 Outs moved; 30 gained a hit, 30 lost one) | failed | `commit:2b5731fd`, EDGE_RULER.md round 5 |
 
 ## Retry when
+
+- Any pad, aligner or picture rule: first measure the ceiling from independent re-cuts (the user cutting the same words twice from scratch). Uniform settings have failed four times (Out pad, HKS pads, vertical Rough Cut pads, a CTC checkpoint), and the only user-vs-user data (21 re-decided HKS edges) agrees no better than the planner.
 
 - HKS Outs: about a quarter are planned more than 240 ms before the user's, who ran on into the next word or cut inside it. A pad cannot reach them; retry with an Out rule that reads the next word or the picture, or when a fresh hand-cut HKS day adds heldout.
 

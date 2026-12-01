@@ -1,0 +1,13 @@
+{
+  "round": "edge-ceiling-01",
+  "scored": "2026-12-02",
+  "verdict": "unmeasured: the valid_if line is met only by inherited edges, which are not second decisions",
+  "found": "Every second user cut of a source derives from the first (YOUTUBE D1 -> FACEBOOK D1 -> SQUARE SELECT; tt -> tt d2) and inherits its razor edges to the millisecond: 271 of 290 1raceclub pairs and 792 of 813 HKS pairs are the same time in two sequences.",
+  "re_decided_only": {
+    "1raceclub": {"pairs": "10 In, 9 Out", "user_vs_user_1frame": "40% / 33%", "planner_same_edges": "75% / 33%", "median_abs_ms": 66},
+    "hks": {"pairs": "11 In, 10 Out", "user_vs_user_1frame": "45% / 30%", "planner_same_edges": "59% / 35%", "median_abs_ms": 80}
+  },
+  "reading": "Neither 'stop edge rounds' nor 'real target' is licensed. Where the user revisited an inherited edge, their two placements agree within a frame no more often than the planner hits them, but n is about 20 per family and the sample is biased toward edges the user chose to change.",
+  "needed": "independent re-cuts: the user cutting the same words twice from scratch (about 100 edges per family)",
+  "evidence": "output/loop-20261202/r3/ (pairs.json, summary.txt, stats_all.txt)"
+}
