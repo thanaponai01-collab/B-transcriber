@@ -903,3 +903,44 @@ six tune days.
 
 Wrong if: an example snippet comes from a scored day; or precision rises only because the judge
 returns almost nothing (F1 failing with G passing is reported as "too cautious", not a pass).
+
+### Result (2026-12-02): FAIL on all four lines. The examples make the judge cautious, not accurate.
+
+```bash
+python scripts/timeline_listen/word_ruler.py judge-examples --family hks --split tune --source hks-20261001 --source hks-20261117
+# three Sonnet sub-agents, judge_brief_fewshot.md + output/word_ruler/r11/examples.txt -> output/word_ruler/r11/out
+python scripts/timeline_listen/word_ruler.py run --family hks --split tune --source hks-20261003 --source hks-20261020 \
+  --source hks-20261112 --source hks-20261120 --setting oracle_place --setting oracle_place_judge \
+  --setting oracle_place_judge_fs --out output/word_ruler/r11/runs-r11.json
+```
+
+The example counts the judge saw (1001 + 1117): ครับ removed 33 / kept 250, ว่า 4 / 106, แบบ 6 / 41,
+ก็ 6 / 195, เนี่ย 2 / 38.
+
+HKS tune, 1003 + 1020 + 1112 + 1120 (60.8 kept min, 165 stumbles), per kept minute:
+
+| plan | wrong | misses | sum | recall | judge groups in scored time | on a stumble (precision) |
+|---|---|---|---|---|---|---|
+| O3 (today's finding) | 0.08 | 2.70 | 3.24 | 0.6% | - | - |
+| zero-shot judge (round 9) | 6.53 | 2.07 | 8.60 | 23.6% | 661 | 42 (6.4%) |
+| few-shot judge | 2.63 | 2.42 | 5.05 | 10.9% | 265 | 18 (6.8%) |
+
+Against O3: misses -0.28 [-0.55, -0.08] (F1 needs -0.5: **fail**); wrong +2.55 [+1.67, +3.75] (F2: **fail**);
+sum +1.81 [+1.06, +2.74] (F3: **fail**). Precision 6.8% against 6.4% (G needs 2x: **fail**).
+
+Verdict: the user's examples cut the judge's deletions by 60%, and its hits by about as much.
+Precision does not move. From the text, a judge cannot tell the particle the user removed from the
+ones the user kept: about 1 in 15 of its picks lands on a removal in both modes. Two readings, not
+told apart here:
+(a) the user's choice depends on how a word sounds (a stumbled ครับ, a breath), which the text does
+not hold;
+(b) the stored word times do not line up with the user's cuts (round 3: stored edges no better than
+chance; round 6: 55% of leftover stumble sound sits under a neighbour word), so a right pick can land
+beside the stumble. Example snippet 2 shows this: the removed "word" is จีน in the middle of a river's
+name, almost surely a mistimed word, not a choice.
+
+System rounds 9 and 11 have failed in a row (10 was a data round). What is left that is not blocked
+on the user: re-timing the stored words around stumbles with the Thai CTC aligner (one GPU model),
+which tests (b) and answers the brief's question of whether the CTC model hears what the engine
+drops. If (b) holds, every text finder (rounds 7, 9, 11) is scored against misplaced words and must
+be re-read.
