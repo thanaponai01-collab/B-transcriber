@@ -140,7 +140,7 @@ python scripts/timeline_listen/word_ruler.py compare fillers default --family hk
 ```
 
 - **P1**: 24 of 24 sources score 0 wrong, 0 misses with the user's own removals as the plan.
-- **P2**: 20 sources have room; each scores exactly 3 wrong and 3 misses. 4 have too few stumbles.
+- **P2**: 19 sources have room; each scores exactly 3 wrong and 3 misses. 5 have no room (0706 11-39-11, 1117, HKS 1112 files 2, 4, 5).
   `tests/test_word_ruler.py` covers a plan cut across a rough-cut join (one wrong cut, not two); with
   the join merge removed, that test fails.
 - **Mapping check** (not preregistered): on hks-20261012 each of the plan's 10 cuts, mapped back
@@ -177,21 +177,48 @@ separates two settings on misses. Round 2's oracles test that.
 | 1raceclub | tune | 0 | 7.25 | 2.01 | 9.26 | 0 | 1 of 37 |
 | 1raceclub | heldout | 0.22 | 8.49 | 1.56 | 10.27 | 0 | 0 of 38 |
 
-10x line (HKS heldout, if round 2 confirms): 3.70 / 10 = 0.37 per kept minute.
+10x line: superseded by amendment 2 below.
 
 What the numbers say:
 
 - `clean_speech` almost never removes what the user removed. On hks-20261012 it found 127 things:
   it cut 10, marked 46 and skipped 71 fillers that had no quiet frame. Across HKS, its markers sit on
   6 of the 419 missed stumbles (`missed_but_marked`). The rest mark lines the user kept.
-- Joins heard: 0, because the planner marks or skips anything with no quiet frame.
+- Joins heard: 0, because the planner marks or skips anything with no quiet frame. The guard is weak: the
+  user's own cut (P1's plan) scores 368 joins heard on HKS heldout, so "sound within 20 ms of an edge"
+  is not what a listener hears. It only shows that the plan never cuts in sound.
 - **The scope is wider than disfluency.** A read of 15 random HKS tune stumbles (1117) and 20
   1RaceClub ones (0808): real stumbles (a phrase said twice, "ตีหนึ่ง20นาที / ตีหนึ่ง20นาที", that
-  `clean_speech` missed because both copies are in one cue; "นะครับ", "เมื่อกี้"), but also sound
-  with no whole word (breath, a laugh, another speaker) and short side remarks. Stored words touch
+  `clean_speech` missed because both copies are in one cue; "นะครับ", "เมื่อกี้"), but also short side remarks,
+  and removals whose printed words were empty (guess: breath, a laugh, a clipped word; the sample
+  printed only words that start inside the removal, so a clipped word reads as empty). Stored words touch
   94% of HKS stumbles, 57% of 1RaceClub tune's. So "misses" overstates what clean-up should find, by
   an unmeasured share. The floor (the user's self-agreement on stumbles) is not measured yet.
 
 Caveats: HKS is a TV broadcast cut by the user, not the 1RaceClub talk `clean_speech` was built
 for. 1RaceClub's scorable long-form days are not transcribed yet (33 finals saved before 2026-11-22,
 one source file each). Raw bases have more quiet frames than a rough cut, which flatters placement.
+
+### Amendment 2 (2026-12-02, after heldout was read for P3; same contrast re-read, no new heldout spent)
+
+Markers were counted anywhere in a chain's source span. On HKS that span is most of the broadcast,
+and the user keeps 10-19 minutes of it: of 89 heldout markers, 18 touch time the user kept and 1
+touches a stumble; the rest sit in content the user dropped anyway. From here, **a marker counts
+when it touches time the user kept or a stumble's own part** (`markers`); the old count is
+`markers_in_region`. Both are reported. This changes `sum` and so the 10x line.
+
+| family | half | wrong /min | misses /min | markers /min (in region) | sum /min |
+|---|---|---|---|---|---|
+| hks | tune | 0.01 | 3.18 | 0.47 (1.95) | 3.67 |
+| hks | heldout | 0 | 2.05 | 0.33 (1.66) | 2.38 |
+| 1raceclub (described) | tune | 0 | 7.24 | 0.60 (2.01) | 7.85 |
+| 1raceclub (described) | heldout | 0.22 | 8.49 | 0.22 (1.56) | 8.93 |
+
+P3 under amendment 2, fillers against default, `sum`: HKS heldout +0.34 [+0.25, +0.42] (4 days), tune
++0.48 [+0.37, +0.58]: still a pass, still only through markers.
+
+**10x line: HKS heldout 2.38 / 10 = 0.24 per kept minute** (round 2 re-reads the baseline).
+
+Outcome days exist, unscored: the survey found agent-cleaned sequences followed by a user final on
+1RaceClub 20261126 (Qatar), 20261124-4 and 20261122-3, and on HKS 1123-1126. Which final came
+from which build is the user's to say (a question in the round report).

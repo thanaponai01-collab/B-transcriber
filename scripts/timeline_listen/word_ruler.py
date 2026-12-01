@@ -206,7 +206,10 @@ def score(prep: dict, cuts, marks) -> dict:
              and sound_ms(over, intersect([s], keep)) >= SOUND_MIN_MS]
     stumbles = [r for r in prep["removals"] if r["kind"] == "stumble"]
     missed = [r for r in stumbles if sound_ms(over, intersect(cuts, r["own"])) < HIT_SHARE * r["sound_ms"]]
-    marks_in = [m for m in marks if any(m[0] < b and a < m[1] for a, b in region)]
+    touches = lambda m, spans: any(m[0] < b and a < m[1] for a, b in spans)  # noqa: E731
+    marks_region = [m for m in marks if touches(m, region)]
+    # A marker counts where the user would look at it: on time they kept, or on a stumble (amendment 2).
+    marks_in = [m for m in marks_region if touches(m, keep) or touches(m, [s for r in stumbles for s in r["own"]])]
     on_stumble = sum(any(m[0] < r["span"][1] and r["span"][0] < m[1] for m in marks_in) for r in missed)
     heard = sum(any(region[i][0] < e < region[i][1] for i in range(len(region))) and loud_at(over, e)
                 for a, b in cuts for e in (a, b))
@@ -214,7 +217,7 @@ def score(prep: dict, cuts, marks) -> dict:
     per = lambda n: round(n / kept_min, 3) if kept_min else None  # noqa: E731
     return {"kept_min": round(kept_min, 3), "stumbles": len(stumbles),
             "stumbles_with_words": sum(r["words"] for r in stumbles), "content_removals": len(content),
-            "wrong": len(wrong), "misses": len(missed), "markers": len(marks_in), "missed_but_marked": on_stumble,
+            "wrong": len(wrong), "misses": len(missed), "markers": len(marks_in), "markers_in_region": len(marks_region), "missed_but_marked": on_stumble,
             "joins_heard": heard, "plan_cuts": len(cuts), "sum": len(wrong) + len(missed) + len(marks_in),
             "wrong_per_min": per(len(wrong)), "misses_per_min": per(len(missed)), "markers_per_min": per(len(marks_in)),
             "joins_heard_per_min": per(heard), "sum_per_min": per(len(wrong) + len(missed) + len(marks_in))}

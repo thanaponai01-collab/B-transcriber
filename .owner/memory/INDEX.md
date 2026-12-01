@@ -34,7 +34,7 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 ## Word clean-up (CutDeck)
 
-- [open] [clean_speech against the user's hand clean-up](clean-speech.md) — word ruler built 2026-12-02; default finds 1 of 111 HKS heldout stumbles, 0 wrong cuts; 1RaceClub not scorable yet
+- [open] [clean_speech against the user's hand clean-up](clean-speech.md) — word ruler built 2026-12-02; default finds 1 of 111 HKS heldout stumbles, 0 wrong cuts, 10x line 0.24/min; 1RaceClub not scorable yet
 
 ## Measurement
 
