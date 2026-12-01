@@ -134,7 +134,7 @@ def _gap(words, s1, s2) -> float:
 
 
 def plan(words: list[TimelineWord], findings: list[dict], tpf: int, end_ticks: int,
-         keep_ms: int = word_cut.KEEP_MS, level_at=None, dip_ms: int = 0) -> dict:
+         keep_ms: int = word_cut.KEEP_MS, level_at=None, dip_ms: int = 0, wordless_ms: int = 0) -> dict:
     """Frame cuts for `cut_copy` from the findings to cut, each checked on its own first: one with
     no quiet frame at an edge is marked instead (or, a filler, skipped). Returns ``cuts_frames``,
     ``cut`` / ``marked`` / ``skipped`` (findings, each with ``removed_s`` or ``at_s``). With ``dip_ms``
@@ -145,7 +145,8 @@ def plan(words: list[TimelineWord], findings: list[dict], tpf: int, end_ticks: i
         if f["action"] != "cut":
             marked.append({**f, "at_s": [seconds(words[i].start), seconds(words[j].end)]})
             continue
-        one = word_cut.plan(words, [{"word_range": [i, j], "text": f["text"]}], tpf, end_ticks, keep_ms, level_at, dip_ms)
+        one = word_cut.plan(words, [{"word_range": [i, j], "text": f["text"]}], tpf, end_ticks, keep_ms, level_at, dip_ms,
+                            wordless_ms)
         removal = one["removals"][0]
         if removal.get("no_quiet") and not dip_ms:
             entry = {**f, "at_s": [seconds(words[i].start), seconds(words[j].end)],
@@ -165,7 +166,7 @@ def plan(words: list[TimelineWord], findings: list[dict], tpf: int, end_ticks: i
         else:
             ranges.append([i, j])
     together = word_cut.plan(words, [{"word_range": r, "text": "-"} for r in ranges],
-                             tpf, end_ticks, keep_ms, level_at, dip_ms) if cut else {"cuts_frames": []}
+                             tpf, end_ticks, keep_ms, level_at, dip_ms, wordless_ms) if cut else {"cuts_frames": []}
     return {"cuts_frames": together["cuts_frames"], "cut": cut, "marked": marked, "skipped": skipped}
 
 

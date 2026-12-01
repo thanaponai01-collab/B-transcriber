@@ -590,3 +590,38 @@ oracle-conditional (perfect finding) and ruler-only; nothing becomes a default t
 Wrong if: B, O2 or `oracle_find_dip160` change on tune (the off switch is not off); the residue
 falls only because hits turn into misses (misses must not rise against the dip alone); or the reach
 adds more wrong cuts per minute than it removes residue hits per minute.
+
+### Result (2026-12-02): FAIL on tune (T2). No heldout opened. Reach stays off.
+
+```bash
+python scripts/timeline_listen/word_ruler.py run --split tune --setting default --setting oracle_find \
+  --setting oracle_find_dip160 --setting identity --setting oracle_find_dip160_reach100 \
+  --setting oracle_find_dip160_reach200 --setting oracle_find_dip160_reach400 --setting default_dip160_reach100 \
+  --setting default_dip160_reach200 --setting default_dip160_reach400 --out output/word_ruler/r6/runs-r6-tune.json
+```
+
+B, O2, `oracle_find_dip160` and `identity` reproduce round 4 exactly (0 differing fields); tests 30 pass.
+
+| HKS tune, per kept min | wrong | misses | sum | joins heard | hits leaving > 1 frame |
+|---|---|---|---|---|---|
+| O2 + dip 160 | 1.16 | 0.82 | 1.99 | 2.65 | 45 of 230 (19.6%) |
+| + reach 100 | 1.16 | 0.82 | 1.99 | 2.66 | 45 of 230 (19.6%) |
+| + reach 200 | 1.16 | 0.80 | 1.97 | 2.71 | 46 of 232 (19.8%) |
+| + reach 400 | 1.16 | 0.80 | 1.97 | 2.71 | 45 of 232 (19.4%) |
+
+T2 (at most 15%) fails for every W; T1 and T3 would pass, but the hypothesis was T2. With today's
+findings (`default_dip160_reach*`) nothing moves either (sum 3.71 against B's 3.67, all W).
+
+Why (looked at after the result, not preregistered): of the dip's leftover sound outside the
+stumble words' span on tune (7.86 s), **55% lies under a neighbouring stored word**: the user cut
+into a word the store places on the kept side (its middle lies outside the stumble). A reach over
+wordless sound must stop at that word, so it cannot take it. The other 45% has no word on it, yet the
+reach did not take it either; why is not known (more than 100 ms of quiet between it and the words,
+or the dip moving the edge back are guesses).
+
+Verdict: the residue is a word-boundary problem: the stored words cover the stumble's edges wrongly.
+The two ways at it are re-timing the words around a stumble (the Thai CTC aligner, which the brief
+asks to test) or anchoring the cut on the level envelope alone. Both are later rounds. Two system rounds
+have now failed (4 and 6, with diagnostic round 5 between). The oracle table still offers new
+hypotheses (word re-timing; finding, where B 3.67 against O2+dip 1.99 is now the largest gap on tune),
+so the stop rule does not fire.
