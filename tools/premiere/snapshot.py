@@ -113,6 +113,12 @@ def menu_change(a: list[str], b: list[str]) -> list[str]:
     return [f"-{p}" for p in a if p not in b] + [f"+{p}" for p in b if p not in a]
 
 
+def _project(project: dict, ignore: tuple[str, ...]) -> dict:
+    """The project part with its items as a set: Undo of Remove Unused re-adds an item last (round 29)."""
+    p = _strip(project, ignore)
+    return {**p, "items": sorted(p.get("items", []), key=lambda i: json.dumps(i, sort_keys=True))}
+
+
 def diff(before: dict, after: dict, ignore: tuple[str, ...] = ()) -> dict:
     """Everything that differs between two snapshots; every part empty means nothing changed.
     `ignore` drops more keys from the reads (VIEW, for a baseline check)."""
@@ -120,7 +126,7 @@ def diff(before: dict, after: dict, ignore: tuple[str, ...] = ()) -> dict:
               for k, v in before["frames"].items() if k in after["frames"]}
     return {
         "timeline": json_diff(_strip(before["timeline"], NOISE + ignore), _strip(after["timeline"], NOISE + ignore)),
-        "project": json_diff(_strip(before["project"], ignore), _strip(after["project"], ignore)),
+        "project": json_diff(_project(before["project"], ignore), _project(after["project"], ignore)),
         "prproj": effect(Path(before["prproj"]), Path(after["prproj"])),
         "frames": {k: v for k, v in frames.items() if v},
         "menu": [] if "menu" in ignore else menu_change(before.get("menu", []), after.get("menu", [])),
