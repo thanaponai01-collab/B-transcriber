@@ -142,3 +142,21 @@ round does not rule VAD out; it shows only that `engines.faster_whisper.vad_thre
 ingest spans exist. The `config.yaml` comment saying ingest VAD never touches this engine is stale.
 Retry when: the same round with the top-level `vad_threshold` (the one that sets the spans), after checking
 that the stored spans change between arms.
+
+## Round 4 (system round, 2026-12-01): the ingest VAD threshold, pass line before any run
+
+Why: round 3 changed the engine's own `vad_threshold`, which is a near no-op when ingest spans exist.
+The spans come from the top-level `vad_threshold` (0.35). Checked before writing: in the production run
+(`A.db`, 570 utterances) the speech spans cover a median 86% of each utterance's audio, under 80% on 30%
+of them, so the spans can be hiding speech.
+
+- Options, picked on tune only: top-level `vad_threshold` 0.35 (production, the existing `A` run), 0.20,
+  0.10. Also 0.02 as a headroom probe: it is not a candidate to keep, it says how much any VAD change could
+  gain. Nothing else changes; `engines.faster_whisper.vad_threshold` stays 0.35.
+- Check before scoring: an arm counts only if its stored speech spans differ from production on at least
+  20% of tune utterances and its median coverage rises. An arm that fails this is reported as inert, not scored.
+- Split, tune bar and pass lines: as round 3 (same 9/9 video split; best kept option must beat 0.35 on tune
+  by at least 0.008 CER, else heldout stays closed; heldout lines (a), (b), (c) unchanged).
+- Also reported, not gated: deletion-run and insertion-run characters, median span coverage per arm.
+- Wrong if: the tune bar fails, or (a), (b) or (c) fails. If 0.02 also fails to cut deletion runs, the VAD
+  is ruled out as the cause of the dropped speech.
