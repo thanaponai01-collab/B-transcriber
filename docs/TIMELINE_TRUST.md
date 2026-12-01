@@ -152,8 +152,10 @@ word-span errors.
   suggests their errors reach 100–370 ms. Marking them needs a different Praat task (word
   boundaries inside phrases, not only pause edges).
 - Speed-changed clips other than 150% (one clip measured live), and reversed clips.
-- The word-cutting commands (`cut_words`, `clean_speech`, `keep_words`) with the new times in live
-  Premiere (`timeline_transcript` itself is proven live, section 2).
+- `clean_speech` and `keep_words` with the new times in live Premiere. `cut_words` ran live once
+  (run `20261201-122846-pr198-cut-words`): it removed the first เอ่อ (19.4-19.6 s, inside running
+  speech on job 126) into a copy and reported the one new cut in sound (`no_quiet` end 33.7 dB: the
+  filler runs into the next word).
 - A back-test on more of the owner's hand cuts (needs G: mounted or other cuts whose voice files
   are online).
 - Bars for collapsed words (2 tune edges: they get the global 165 ms) and for corrected cues whose
