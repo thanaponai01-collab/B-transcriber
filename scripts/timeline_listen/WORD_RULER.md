@@ -1042,3 +1042,34 @@ after CTC re-timing of the heldout words (one more GPU run). Oracle-conditional:
 stumbles today (round 12), so no default changes either way.
 
 Wrong if: `identity` changes with CTC words (it must not: it uses no words).
+
+### Result (2026-12-02): FAIL on T2. CTC words make the residue worse, not better.
+
+```bash
+python scripts/timeline_listen/word_ruler.py run --family hks --split tune --ctc output/word_ruler/r12/ctc \
+  --setting oracle_find --setting oracle_find_dip160 --setting oracle_find_dip160_reach100 \
+  --setting oracle_find_dip160_reach200 --setting oracle_find_dip160_reach400 --setting identity \
+  --out output/word_ruler/r13/runs-r13-tune.json
+```
+
+`identity` is unchanged with CTC words (9.86 joins heard per min, 0 residue): the "wrong if" check passes.
+
+| HKS tune, per kept min | words | wrong | misses | sum | joins heard | hits leaving > 1 frame |
+|---|---|---|---|---|---|---|
+| O2 + dip 160 | stored | 1.16 | 0.82 | 1.99 | 2.65 | 45 of 230 (19.6%) |
+| O2 + dip 160 | CTC | 0.86 | 1.15 | 2.02 | 1.95 | 54 of 198 (27.3%) |
+| O2 + dip 160 + reach 400 | stored | 1.16 | 0.80 | 1.97 | 2.71 | 45 of 232 (19.4%) |
+| O2 + dip 160 + reach 400 | CTC | 0.91 | 1.11 | 2.02 | 2.07 | 50 of 202 (24.8%) |
+
+T2 (at most 15%) fails for every setting; T1 (sum at most 1.99) fails narrowly (2.02); T3 passes. No heldout opened.
+
+Verdict: CTC words are tighter around the sound. Cutting a stumble's words cuts less of the stumble: fewer
+wrong cuts (-0.3/min), more misses (+0.3/min), and more leftover sound on hits. The leftover is not a
+word-timing problem that CTC fixes. Round 5's "outside the words' span" is sound the user removes and no
+word holds (a breath, a lead-in), whichever aligner places the words. Placing on words, stored or CTC,
+dip or reach, stays near a 20-25% residue under perfect finding.
+
+What is left that is not blocked on the user: (1) whether the CTC model, decoding freely, hears
+anything in the stumbles with no stored word (the brief's question; a GPU round); (2) whether the
+removed particles differ from the kept ones in sound (length, level, place in the breath), which would
+let an audio rule find what the text cannot (round 12). Both are diagnostics.
