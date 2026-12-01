@@ -508,3 +508,31 @@ Round 5 tells these apart on tune before any new placement is tried.
 
 Oracle table now (sum per kept minute, HKS): tune B 3.67, O2 4.97, O2+dip 1.99, O1 2.75; heldout B
 2.38, O2+dip 1.28. The 10x line is 0.24 (HKS heldout). No system default changed this round.
+
+## Round 5 (where the residue sits, 2026-12-02): written before any run
+
+Round 4 failed on residue: 21.5% of `oracle_find_dip160`'s heldout hits leave more than a frame of
+stumble sound. O1 (word edges, no gate) leaves it on 25%, so the cause may be the findings' word
+span, not the dip. Descriptive, HKS tune only, no heldout, no code in the planner.
+
+For every tune stumble that `oracle_find_dip160` counts as found and leaves more than a frame of
+sound on, split the leftover sound (10 ms windows over the sound line, inside the stumble's own
+part and not cut) into:
+
+- **outside the span**: before the first or after the last stored word whose middle lies in the
+  stumble (sound no finding word covers: a breath, a clipped word, a word the engine dropped);
+- **inside the span**: between those words' outer edges (the cut edge landed inside the words: the dip
+  or keep_ms moved it inward).
+
+Also, the same split for O1 (`oracle_planner`) on its residue hits, and per side (leftover at the
+stumble's start or end).
+
+Decision rule (HKS tune, share of leftover ms):
+- **R1 the span**: 60% or more outside the span. Round 6 widens a finding over wordless sound
+  touching it (`word_cut._wordless_reach` exists, off by default) before dip placement.
+- **R2 the dip**: 60% or more inside the span. Round 6 limits the dip's direction (round 3: dips sit
+  inward of the user's starts, outward of its ends).
+- Otherwise mixed: round 6 takes the larger share.
+
+Wrong if: fewer than 20 residue hits on tune (too few to split), or the two shares do not add to the
+total leftover (the split is broken).
