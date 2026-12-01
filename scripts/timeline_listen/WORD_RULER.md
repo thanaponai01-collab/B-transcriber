@@ -1021,3 +1021,24 @@ nearly half again as often within a frame). That matters for placement: round 6 
 dip's leftover sound under a neighbour word. A dip-plus-reach run on CTC words is the one untried
 placement contrast, but it only pays if something finds the stumbles. The brief's other question
 (does CTC hear words the engine dropped) is still open: a forced aligner cannot add words.
+
+## Round 13 (dip and reach on CTC words, 2026-12-02): written before any run
+
+Hypothesis: round 6 found 55% of the dip's leftover stumble sound under a mistimed neighbour word,
+and round 12 found CTC re-timing moves the word edges 50 ms nearer the user's cuts. With CTC words,
+O2's findings (perfect finding) placed by the 160 ms dip, alone and with the wordless reach, leave the
+stumble audible less often.
+
+Settings on HKS tune with `--ctc output/word_ruler/r12/ctc`: `oracle_find`, `oracle_find_dip160`,
+`oracle_find_dip160_reach100/200/400`, `identity`. Same lines as round 6, against the same
+settings on stored words (round 6's rows):
+- **T2 residue**: the best of these leaves more than a frame of stumble sound on at most 15% of its
+  hits (stored words: 19.4% to 19.8%).
+- **T1 sum** not higher than `oracle_find_dip160` on stored words (1.99); **T3 wrong** under 1.96.
+- **Guard**: joins heard at most the user's own rate (relative) and strict, both reported.
+
+If T1 to T3 pass, HKS heldout is opened once for "dip on CTC words vs dip on stored words", same lines,
+after CTC re-timing of the heldout words (one more GPU run). Oracle-conditional: nothing finds these
+stumbles today (round 12), so no default changes either way.
+
+Wrong if: `identity` changes with CTC words (it must not: it uses no words).
