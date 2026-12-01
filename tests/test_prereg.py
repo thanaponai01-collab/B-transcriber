@@ -11,7 +11,8 @@ import pytest
 from tools.ruler_audit import text_sha
 
 ROOT = Path(__file__).resolve().parent.parent
-ROUNDS = sorted((ROOT / "projects/hks/gates/prereg").glob("round-*.json"))
+ROUNDS = sorted(p for p in (ROOT / "projects/hks/gates/prereg").glob("round-*.json")
+                if not p.name.endswith(".results.json"))
 
 
 @pytest.mark.parametrize("prereg", ROUNDS, ids=[p.stem for p in ROUNDS])

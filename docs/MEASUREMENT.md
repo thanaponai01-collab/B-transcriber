@@ -254,6 +254,14 @@ Only a gate that passes Q3 and Q4 is kept as a validated surrogate. A gate is re
 fails a real heldout final or fails Q4. Any other gate is "not validated". It keeps running with
 its current kind until you decide what a control that is not validated may do.
 
+**Round 1 result (2026-12-01, `projects/hks/gates/prereg/round-01.results.json`).** Every gate
+passes the 3 real heldout finals. On Q3, `same_frame_share` kills 6 of 9 heldout pairs and fails,
+as expected: the 0.371 dose sits under its line. `source_repeats`, `draft_labels` and `body_range`
+kill 3 of 3. `near_miss_covers` is unmeasured, because no final has enough covers to shift 20% of
+its sound cuts. No gate kills `dropped_context` on any of 15 finals, and the outcome sees it on all
+15. Q4 is inconclusive by rule, with 3 paired days. No gate is validated or removed; `draft_labels`
+passes as a process gate.
+
 ## Where your labelling time shrinks an MDE the most
 
 The MDE falls with the square root of the number of source days. Today the binding limit is the
