@@ -263,7 +263,7 @@ how far each item moves an MDE per minute of your time:
 1. **Give the gates their sources.** The outcome needs only the saves, and those are on
    F:\Me\Works on this machine; its numbers are in (above). The gates also read every source's
    transcript and levels. The projects link their media on G:, and this machine's database holds
-   no HKS transcript. `load_sources` skips a missing file, so `ruler_audit challenge --root
+   no HKS transcript (wrong: checked 2026-12-01, it holds all 17 HKS days). `load_sources` skips a missing file, so `ruler_audit challenge --root
    F:\Me\Works` run here measures every gate on no sources: zero kills, a false Q3 fail. The
    challenge, `backtest.json` and `table --outcomes` need G: resolving and the HKS transcripts.
 2. **Name your final for each agent build on the 1RaceClub days.** The 1121, 1122, 1124, and 1126
