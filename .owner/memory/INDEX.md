@@ -30,11 +30,11 @@ What was tried on this system and what came of it. Read before starting a task; 
 ## Rough Cut
 
 - [open] [Apply engines](rough-cut-apply-engines.md) — clone razor vs In/Out+Extract vs Add Edit+batch on 1,407 cuts; Add Edit failed (30-50x slower)
-- [open] [Rough Cut presets](rough-cut-presets.md) — aggressive 16.9 vs standard 23.8 edits/min (vertical 1RaceClub); smaller pads fail (over runs rise as fast as under fall)
+- [open] [Rough Cut presets](rough-cut-presets.md) — aggressive beats standard on vertical 1RaceClub; smaller pads fail; HKS now countable, presets not separable there
 
 ## Measurement
 
 - [open] [Timing references](timing-references.md) — no user-made timing reference yet: Praat 1 point in 35 files; caption tracks hold no clean user re-timing (CFD99 ~5 cues)
 
-- [open] [Public Thai test sets](public-thai-test-sets.md) — TVSpeech rank-2 ruler (MDE 0.004-0.008); Typhoon large-v3 re-probe failed on FLEURS
+- [open] [Public Thai test sets](public-thai-test-sets.md) — TVSpeech rank-2 ruler (MDE 0.004-0.008); Typhoon re-probe failed; decoder drops ruled out; CTC re-rank of top-5 -0.004, under the bar
 - [open] [Measure before faster](measure-before-faster.md) — post-edit distance is the outcome; gates are surrogates; HKS outcomes now in the outcome table (tools/harvest.py); round 1 (2026-12-01): no gate validated, none removed

@@ -32,6 +32,8 @@ a frame), and about 10% of edges miss by more than 200 ms, mostly where the user
 
 ## Retry when
 
+- First: the ruler's store words carry no `start_by`, so `fit_to_sound` tightens every planned edge, while a transcript made at master keeps CTC and snap edges (planned In moved on 13 of 24 edges of job 88). Re-score the master pads on words re-timed at master before trusting the starting line (`file:scripts/timeline_listen/EDGE_RULER.md` caveat).
+
 - Any pad, aligner or picture rule: first measure the ceiling from independent re-cuts (the user cutting the same words twice from scratch). Uniform settings failed three times (Out pad, HKS pads, vertical Rough Cut pads); a CTC checkpoint swap was closed unscored because it moves only about 10% of planned edges. The only user-vs-user data (21 re-decided HKS edges, n about 20 and biased toward edges the user chose to change) agrees no better than the planner.
 
 - HKS Outs: about a quarter are planned more than 240 ms before the user's, who ran on into the next word or cut inside it. A pad cannot reach them; retry with an Out rule that reads the next word or the picture, or when a fresh hand-cut HKS day adds heldout.

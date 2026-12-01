@@ -239,5 +239,5 @@ spelled out, spaces and out-of-vocabulary characters removed, ties to the lowest
 than rank 1 in every arm. The best, the airesearch checkpoint mixed half and half with Whisper's
 log-prob, gives 0.1093 to 0.1053 (-0.0040 [-0.0048, -0.0026], 6 videos better, 1 worse), with
 insertion runs 132 to 118. That is under the 0.009 tune bar (the T2 whole-set MDE), so heldout stayed
-closed. A candidate, not a change.
+closed. No change; the per-video signs (6 better, 1 worse, 2 same, best of six arms on the same nine videos) are not a resolved effect.
 

@@ -152,6 +152,7 @@ the cut). HKS only: two 1raceclub cuts hold a 30 s gap inside the cut.
   exactly 5 and 5 (four 1112 files have no room). Kept clips start at 0 s and span 16.7-19.7 min.
 - Size (1.0.3 words, store copy of `output/loop-20261201/r1/build/store.db`): tune 108.9 scored min,
   266 removed pauses; heldout 72.5 min, 116. The 1.0.1 words in the main store give far fewer.
+- Not validated: P1 cannot fail under any rule (it reads 0 with no rule and with the rule inverted), and removed pauses swing 53 to 116 per heldout half between the 1.0.1 and 1.0.3 words.
 - P3 fails: standard minus aggressive per heldout day -1.77, +0.76, -0.06, -0.56 (tune 2 of 6 days
   positive). The ruler cannot tell the two presets apart on HKS.
 - What it shows: on HKS both presets leave 6-10 pause edits per kept minute, 85-95% of them over runs
