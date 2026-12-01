@@ -1288,3 +1288,22 @@ least 0.10 per kept minute, its wrong cuts rise by at most 0.05, and joins heard
 heldout once. Otherwise restarts stay marked.
 
 Wrong if: `default` does not reproduce round 2's B row (HKS 3.67).
+
+### Result (2026-12-02): restarts stay marked, in both families. `default` reproduces round 2 (HKS 3.67).
+
+```bash
+python scripts/timeline_listen/word_ruler.py run --split tune --setting default --setting cut_restarts \
+  --out output/word_ruler/r18/runs-r18-tune.json
+```
+
+| tune, per kept minute | setting | wrong | misses | markers | sum | joins heard |
+|---|---|---|---|---|---|---|
+| HKS (97.1 min) | default | 0.010 | 3.181 | 0.474 | 3.665 | 0 |
+| HKS | cut_restarts | 0.021 | 3.161 | 0.443 | 3.624 | 0 |
+| 1RaceClub (5.0 min, described) | default | 0 | 7.245 | 0.604 | 7.849 | 0 |
+| 1RaceClub | cut_restarts | 0.201 | 7.245 | 0.402 | 7.849 | 0 |
+
+HKS: cutting restarts turns about 3 markers into 2 caught stumbles and 1 wrong cut over 97 minutes
+(sum -0.04, line -0.10): fail. 1RaceClub: the one restart cut is a wrong cut (it catches nothing).
+No heldout opened. This matches the owner's LV GP 2026 finding in `speech_clean.find`'s docstring (11 of 13
+restarts kept): restarts stay marked by default for both shows.
