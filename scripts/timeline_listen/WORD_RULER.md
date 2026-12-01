@@ -1176,3 +1176,29 @@ Verdict: on HKS, a removed particle is a slow, trailing one more often than chan
 all the sound says: about AUC 0.70 and 1 right pick in 6 at a quarter of the removals. With 93 removals
 in tune, a better model is not in reach of this data. Finding on HKS stays closed for an automatic cut;
 a marker at that precision is the user's call (round 14's question).
+
+## Round 16 (does the CTC model hear the wordless stumble sound?, 2026-12-02): written before any run
+
+Question (the brief's): rounds 5 and 13 found the sound left on hits lies outside every stored word.
+Is it speech the engine dropped (the CTC model, decoding freely, hears letters), or non-speech (breath,
+lip noise, a held sound) that no word finder could ever hold?
+
+Runs: contiguous 10 ms frames above `levels.QUIET`, at least 100 ms long, under no stored word
+(stored times, as the ruler uses them), in three places on HKS tune:
+- **stumble**: inside a stumble's own part;
+- **kept** (control): inside kept time;
+- **worded** (positive control): the same size of run, but under a stored word in kept time (one per
+  word, its middle 100-300 ms), so the decoder is known to hear words.
+
+Each run: greedy CTC decode (argmax per frame) of the run plus 500 ms each side, with the pipeline's
+CTC model (`models/wav2vec2-th-ctc.pt`, one model at a time, after the other session's GPU job ends);
+a run "has letters" if any frame inside it decodes to a non-blank letter.
+
+Lines:
+- (s) **speech the engine dropped**: stumble runs with letters at least 50%, and at least 20 points over
+  kept runs. Then a CTC-letters finder is the next round.
+- (n) **non-speech**: stumble runs with letters at most 10 points over kept runs. Then the wordless
+  stumble sound is out of reach of any word finder, and its placement is a sound-edge question only.
+- Between the two: reported as mixed, with the decoded letters for the stumble runs.
+
+Wrong if: worded runs have letters less than 80% of the time (the decoder, not the sound, is deaf).
