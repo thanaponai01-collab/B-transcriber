@@ -366,3 +366,60 @@ Decision rule (HKS tune, both edges pooled, then start and end apart):
 
 Wrong if: the control and the user's edges give the same shares on every count (the counts cannot
 tell placements apart), or P1 gives a residue above 0.
+
+### Result (2026-12-02): D1 and D2 hold, D3 does not. Tune only, ruler-only, no heldout opened.
+
+```bash
+python scripts/timeline_listen/word_ruler.py self --plant 3        # P1 with residue
+python scripts/timeline_listen/word_ruler.py run --split tune --setting default --setting oracle_planner \
+  --setting oracle_find --setting oracle_place --out output/word_ruler/r3/runs-r3-repro.json
+python scripts/timeline_listen/word_ruler.py edges --split tune    # -> output/word_ruler/edges-r3.json
+```
+
+- **Checks**: P1 passes on 24 of 24 sources with residue 0; P2 as in round 1. Round 2's 64 tune rows
+  reproduce with 0 differing fields (the new code changed the plan cache key, so every plan was
+  recomputed). No edges dropped.
+- **Residue** (new; stumble sound left on hits, HKS tune): O1 leaves 12.1 s on 57 of its 233 hits,
+  O2 0.72 s on 5 of 34, B and O3 none. Round 4 preregisters on it.
+
+HKS tune, 620 edges of 310 stumbles (user edge / shifted control):
+
+| count | both | start | end |
+|---|---|---|---|
+| within one frame of the 100 ms dip | **47.9% / 16.8%** | 41.0% / 13.9% | 54.8% / 19.7% |
+| level over the dip, median dB | **4.4 / 9.8** | 4.8 / 8.9 | 4.1 / 11.2 |
+| dip offset, median ms (+ = dip is outward) | -15 / -50 | -45 / -73 | +15 / -29 |
+| abs offset to the nearest stored word boundary, median ms | 120 / 132 | 180 / 147 | 80 / 121 |
+| signed word offset, median ms (+ = edge into the stumble) | +60 / +50 | +50 / +44 | +70 / +52 |
+| more than a frame inside a stored word | 60.8% / 71.1% | 73.5% / 72.6% | 48.1% / 69.7% |
+
+Matched join (level only): the user's pair ranks a median 17 of 49 (chance 25); 30.6% rank in
+the top 10 (chance 20%).
+
+O1 spill split (HKS tune, 236 stumbles with words; ms, + = O1 cut wider than the user): start
++120 = word edge +130, planner 0; end +40 = word edge +35, planner +10.
+
+1RaceClub tune (described, 74 edges): at the dip 33.8% / 20.3%, level over the dip 3.9 / 6.9 dB,
+join rank median 13, O1 spill at the start +33 (word edge +43).
+
+Decision:
+- **D1 holds**: user edges sit within one frame of the 100 ms dip 31 points more often than the
+  control (needed 15), and 5.4 dB nearer its level. On both sides.
+- **D2 holds as written** (|word offset| 120 ms, 61% inside a word), **but it does not separate**:
+  the control sits inside a word 71% of the time and is 132 ms from a boundary. Stored word edges say
+  almost nothing about where the user cuts. The spill split says the same from the other side: O1's
+  extra 120 ms at a stumble's start is the stored word start (130 ms early), not keep_ms or frame
+  rounding (0).
+- **D3 fails**: a level-only matched join is weak (rank 17 of 49).
+
+What it says: the user cuts at level dips, and the stored word edges are the wrong anchor. The
+dips sit inward of the user's start edges (45 ms median, toward the removed side) and slightly
+outward of its end edges (15 ms). That is not "always inward": 325c6820's dip searched only toward
+the dropped words, at most 2 frames. Round 4 may build a dip placement anchored on the envelope,
+not the word edge, with the residue count preregistered (the 2026-11-22 failure: a filler left
+half heard). Wrong-if check: the control differs from the user on every dip count, so the counts
+tell placements apart.
+
+The guard: as written ("joins heard must not rise"), any cut in sound fails it, because B scores 0
+by construction; the user's own cuts score 368 on HKS heldout. Proposed for round 4, not adopted
+here: joins heard per minute not above the user's own (P1) rate on the same sources. The user's to decide.

@@ -261,6 +261,8 @@ def score(prep: dict, cuts, marks) -> dict:
              and sound_ms(over, intersect([s], keep)) >= SOUND_MIN_MS]
     stumbles = [r for r in prep["removals"] if r["kind"] == "stumble"]
     missed = [r for r in stumbles if sound_ms(over, intersect(cuts, r["own"])) < HIT_SHARE * r["sound_ms"]]
+    # Round 3: the stumble sound a plan leaves on the stumbles it counts as found.
+    left = [r["sound_ms"] - sound_ms(over, intersect(cuts, r["own"])) for r in stumbles if r not in missed]
     touches = lambda m, spans: any(m[0] < b and a < m[1] for a, b in spans)  # noqa: E731
     marks_region = [m for m in marks if touches(m, region)]
     # A marker counts where the user would look at it: on time they kept, or on a stumble (amendment 2).
@@ -273,7 +275,8 @@ def score(prep: dict, cuts, marks) -> dict:
     return {"kept_min": round(kept_min, 3), "stumbles": len(stumbles),
             "stumbles_with_words": sum(r["words"] for r in stumbles), "content_removals": len(content),
             "wrong": len(wrong), "misses": len(missed), "markers": len(marks_in), "markers_in_region": len(marks_region), "missed_but_marked": on_stumble,
-            "joins_heard": heard, "plan_cuts": len(cuts), "sum": len(wrong) + len(missed) + len(marks_in),
+            "joins_heard": heard, "plan_cuts": len(cuts),
+            "residue_ms": sum(left), "residue_hits": sum(x > frame_ms for x in left), "sum": len(wrong) + len(missed) + len(marks_in),
             "wrong_per_min": per(len(wrong)), "misses_per_min": per(len(missed)), "markers_per_min": per(len(marks_in)),
             "joins_heard_per_min": per(heard), "sum_per_min": per(len(wrong) + len(missed) + len(marks_in))}
 
@@ -371,7 +374,7 @@ def prepare(entry: dict, dbs: list[Path], levels: Path, projects: dict):
     words = [(w.start_ms, w.end_ms) for w in got[1]]
     rem = classify(removals(region, keep, base_keep, frame_ms), over, words)
     return {"db": db, "job": got[0], "frame_ms": frame_ms, "region": region, "keep": keep, "base_keep": base_keep,
-            "over": over, "removals": rem, "base_timeline": base_tl, "lookup": lambda m: lookup(m) and lookup(m)[:6],
+            "over": over, "levels": got[2], "source_words": got[1], "removals": rem, "base_timeline": base_tl, "lookup": lambda m: lookup(m) and lookup(m)[:6],
             "pieces": len(pieces), "chains": len(runs)}, None
 
 
@@ -379,6 +382,91 @@ def row(entry: dict, prep: dict, setting: str, result: dict) -> dict:
     return {"source": entry["source"], "family": entry["family"], "split": entry["split"], "media": entry["media"],
             "db": str(prep["db"]), "transcript_job": prep["job"], "setting": setting, "pieces": prep["pieces"],
             "chains": prep["chains"], **result}
+
+
+# ---- round 3: where the user's stumble edges sit ----
+
+def edges(entry: dict, prep: dict, seed: int = 0) -> dict:
+    """Per stumble edge: offsets to the nearest stored word boundary and to the lowest level within
+    100 ms, for the user's edge and a shifted control; per stumble, the user's join rank by level
+    match, and O1's spill split (WORD_RULER.md round 3). Signed: positive = toward the removed side."""
+    import bisect
+    import numpy as np
+    rng = random.Random(seed)
+    lv, fm = prep["levels"], prep["frame_ms"]
+    sw = sorted(prep["source_words"], key=lambda w: w.start_ms)
+    bounds = sorted({x for w in sw for x in (w.start_ms, w.end_ms)})
+    out = {"edges": [], "joins": [], "spill": [], "dropped": 0}
+    if lv is None:
+        out["dropped"] = sum(r["kind"] == "stumble" for r in prep["removals"]) * 2
+        return out
+    lv = np.asarray(lv, dtype=float)
+
+    def at(ms):
+        i = int(ms // 10)
+        return float(lv[i]) if 0 <= i < len(lv) else None
+
+    def mean(a, b):
+        i, j = max(int(a // 10), 0), min(int(-(-b // 10)), len(lv))
+        return float(lv[i:j].mean()) if j > i else None
+
+    def measure(e, sign):
+        k = bisect.bisect_left(bounds, e)
+        near = min((bounds[x] for x in (k - 1, k) if 0 <= x < len(bounds)), key=lambda b: abs(e - b), default=None)
+        i, j = max(int((e - 100) // 10), 0), min(int((e + 100) // 10) + 1, len(lv))
+        m = i + int(np.argmin(lv[i:j]))
+        dip = m * 10 + 5
+        return {"word_off": None if near is None else sign * (e - near),
+                "inside": any(w.start_ms < e - fm and w.end_ms > e + fm for w in sw),
+                "dip_off": sign * (e - dip), "at_dip": abs(e - dip) <= fm, "db_over_dip": at(e) - float(lv[m])}
+
+    o1 = plan(entry, prep, "oracle_planner")["cuts"]
+    for r in (r for r in prep["removals"] if r["kind"] == "stumble"):
+        if len(r["own"]) != 1 or at(r["own"][0][0] - 100) is None or at(r["own"][0][1] + 100) is None:
+            out["dropped"] += 2
+            continue
+        a, b = r["own"][0]
+        for e, sign, side in ((a, 1, "start"), (b, -1, "end")):
+            shift = rng.uniform(60, 200) * rng.choice((-1, 1))
+            out["edges"].append({"side": side, "user": measure(e, sign), "control": measure(e + shift, sign)})
+        cost = lambda x, y: abs(mean(x - 20, x) - mean(y, y + 20))  # noqa: E731
+        mine = cost(a, b)
+        others = [cost(a + dx * fm, b + dy * fm) for dx in range(-3, 4) for dy in range(-3, 4) if (dx, dy) != (0, 0)]
+        out["joins"].append(1 + sum(c < mine for c in others))
+        inw = [w for w in sw if a <= (w.start_ms + w.end_ms) / 2 <= b]
+        hit = [s for s in o1 if s[0] < b and a < s[1]]
+        if inw and hit:
+            ws, we = inw[0].start_ms, inw[-1].end_ms
+            ps, pe = min(s[0] for s in hit), max(s[1] for s in hit)
+            out["spill"].append({"start": [a - ps, a - ws, ws - ps], "end": [pe - b, we - b, pe - we]})
+    return out
+
+
+def edges_report(found: list[dict]) -> dict:
+    """WORD_RULER.md round 3's counts over the sources given."""
+    import statistics as st
+    med = lambda xs: round(st.median(xs), 1) if xs else None  # noqa: E731
+    rep = {"sources": len(found), "dropped_edges": sum(f["dropped"] for f in found)}
+    allx = [x for f in found for x in f["edges"]]
+    for side in ("both", "start", "end"):
+        es = [x for x in allx if side == "both" or x["side"] == side]
+        row = {"n": len(es)}
+        for who in ("user", "control"):
+            ms = [x[who] for x in es]
+            wo = [m["word_off"] for m in ms if m["word_off"] is not None]
+            row[who] = {"word_off_median": med(wo), "word_off_abs_median": med([abs(v) for v in wo]),
+                        "inside_word_share": round(sum(m["inside"] for m in ms) / len(ms), 3) if ms else None,
+                        "at_dip_share": round(sum(m["at_dip"] for m in ms) / len(ms), 3) if ms else None,
+                        "dip_off_median": med([m["dip_off"] for m in ms]),
+                        "db_over_dip_median": med([m["db_over_dip"] for m in ms])}
+        rep[side] = row
+    joins = [j for f in found for j in f["joins"]]
+    rep["join_rank"] = {"n": len(joins), "median": med(joins), "share_top10": round(sum(j <= 10 for j in joins) / len(joins), 3) if joins else None}
+    sp = [x for f in found for x in f["spill"]]
+    rep["o1_spill"] = {side: {"n": len(sp), "planner_minus_user": med([x[side][0] for x in sp]),
+                              "word_edge_part": med([x[side][1] for x in sp]),
+                              "planner_part": med([x[side][2] for x in sp])} for side in ("start", "end")}
+    return rep
 
 
 # ---- comparing settings ----
@@ -406,7 +494,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("run", "self"):
+    for name in ("run", "self", "edges"):
         p = sub.add_parser(name)
         p.add_argument("--db", type=Path, action="append", help="store copies, first match wins")
         p.add_argument("--levels", type=Path, default=MAIN / "output" / "timeline_transcripts" / "levels")
@@ -436,15 +524,22 @@ def main() -> None:
         if prep is None:
             print(e["source"], Path(e["media"]).name, "SKIPPED:", why, flush=True)
             continue
+        if args.cmd == "edges":
+            got = edges(e, prep)
+            got.update(family=e["family"], split=e["split"], source=e["source"])
+            rows.append(got)
+            print(e["source"], Path(e["media"]).name, "edges", len(got["edges"]), "dropped", got["dropped"], flush=True)
+            continue
         if args.cmd == "self":
             exact = score(prep, identity(prep), [])
             cuts = planted(prep, args.plant)
             got = score(prep, cuts, []) if cuts is not None else None
-            ok = exact["wrong"] == exact["misses"] == 0 and (
+            ok = exact["wrong"] == exact["misses"] == exact["residue_ms"] == 0 and (
                 got is None or (got["wrong"], got["misses"]) == (args.plant, args.plant))
             print(e["source"], Path(e["media"]).name, "PASS" if ok else "FAIL", "identity", exact["wrong"], exact["misses"],
                   "planted", "no room" if got is None else (got["wrong"], got["misses"]),
-                  "stumbles", exact["stumbles"], "with words", exact["stumbles_with_words"], flush=True)
+                  "stumbles", exact["stumbles"], "with words", exact["stumbles_with_words"],
+                  "residue", exact["residue_ms"], flush=True)
             continue
         for setting in args.setting or ["default"]:
             p = plan(e, prep, setting)
@@ -452,6 +547,11 @@ def main() -> None:
             rows.append(r)
             print(r["source"], Path(r["media"]).name, setting,
                   {k: r[k] for k in ("kept_min", "stumbles", "wrong", "misses", "markers", "joins_heard")}, flush=True)
+    if args.cmd == "edges":
+        rep = {f"{fam}/{sp}": edges_report([r for r in rows if (r["family"], r["split"]) == (fam, sp)])
+               for fam, sp in sorted({(r["family"], r["split"]) for r in rows})}
+        (OUT / "edges-r3.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(json.dumps(rep, ensure_ascii=False, indent=1))
     if args.cmd == "run":
         args.out.parent.mkdir(parents=True, exist_ok=True)
         old = json.loads(args.out.read_text(encoding="utf-8")) if args.out.is_file() else []
