@@ -428,3 +428,9 @@ test("prototype reuse_after_remove: moves use the pre-remove read's survivors an
   await applyNativeCut(h.ppro, h.project, h.source, golden, "reuse-remove", { reuse_fillers: true, reuse_after_remove: true });
   assert.deepEqual(h.rowsOf(h.sequences.find((s) => s.name === "reuse-remove")), golden.after.map((x) => JSON.stringify(x)).sort());
 });
+
+test("prototype reuse_after_remove: a stale move handle falls back to a fresh read and the cut is exact", async () => {
+  const h = fakeHost(golden.before, { staleMoveCalls: new Set([4]) });
+  await applyNativeCut(h.ppro, h.project, h.source, golden, "reuse-remove-stale", { reuse_fillers: true, reuse_after_remove: true });
+  assert.deepEqual(h.rowsOf(h.sequences.find((s) => s.name === "reuse-remove-stale")), golden.after.map((x) => JSON.stringify(x)).sort());
+});

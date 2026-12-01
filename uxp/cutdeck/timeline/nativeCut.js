@@ -313,14 +313,19 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
   const moves = all(seq).map((c) => ({ key: `${lane(c)}|${c.start}`, start: c.start, by: fastShift(c.start) })).filter((m) => m.by > 0n)
     .sort((x, y) => (x.start < y.start ? -1 : x.start > y.start ? 1 : 0));
   let at = 0;
+  let fresh = null;
   while (at < moves.length) {
-    if (at > 0 || stalledReads > 0) seq = await read({ end: false, inPoint: false }, "gaps");
-    const fresh = new Map();
-    for (const c of all(seq)) {
-      const k = `${lane(c)}|${c.start}`;
-      const list = fresh.get(k);
-      if (list) list.push(c);
-      else fresh.set(k, [c]);
+    // Prototype (reuse_after_remove): moves are keyed by original start, so one map of the survivors
+    // serves every batch; a fresh read only after a stall.
+    if (!(reuseAfterRemove && fresh && stalledReads === 0)) {
+      if (at > 0 || stalledReads > 0) seq = await read({ end: false, inPoint: false }, "gaps");
+      fresh = new Map();
+      for (const c of all(seq)) {
+        const k = `${lane(c)}|${c.start}`;
+        const list = fresh.get(k);
+        if (list) list.push(c);
+        else fresh.set(k, [c]);
+      }
     }
     const batch = moves.slice(at, at + MOVE_BATCH);
     console.log(`CutDeck close gaps: starting batch ${at}..${at + batch.length} of ${moves.length} moves (${fresh.size} distinct positions on timeline)`);
