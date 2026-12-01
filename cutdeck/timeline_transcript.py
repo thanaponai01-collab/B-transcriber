@@ -493,6 +493,32 @@ def tighten(words: list[SourceWord], levels, rule: lv.Rule = lv.QUIET) -> list[S
     return out
 
 
+def fit_to_sound(words: list[SourceWord], levels, ctc: bool) -> list[SourceWord]:
+    """Word times fitted to the sound, the same for every caller. `tighten` fits each edge, except
+    that on a transcript word_align placed (``ctc``) an edge it placed itself (a start by "snap" or
+    "ctc", an end by "snap") keeps its time: tighten over those loses heldout points
+    (docs/TIMELINE_TRUST.md). An edge word_align left at the engine's time is tightened, as on a
+    transcript word_align never saw. Where a kept edge and a tightened neighbour overlap, the
+    kept edge wins. Each edge records how it was placed."""
+    tight = tighten(words, levels)
+    kept, out = [], []
+    for w, t in zip(words, tight):
+        ks, ke = ctc and w.start_by in ("snap", "ctc"), ctc and w.end_by == "snap"
+        fitted = "interpolated" if w.corrected and w.start_by is None else "tightened"
+        kept.append((ks, ke))
+        out.append(replace(t, start_ms=w.start_ms if ks else t.start_ms, end_ms=w.end_ms if ke else t.end_ms,
+                           start_by=w.start_by if ks else fitted, end_by=w.end_by if ke else fitted))
+    for k in range(1, len(out)):
+        a, b = out[k - 1], out[k]
+        if a.end_ms <= b.start_ms or a.end_ms - a.start_ms < COLLAPSED_MS or b.end_ms - b.start_ms < COLLAPSED_MS:
+            continue
+        if kept[k][0] and not kept[k - 1][1]:
+            out[k - 1] = replace(a, end_ms=max(b.start_ms, a.start_ms + 1))
+        elif kept[k - 1][1] and not kept[k][0]:
+            out[k] = replace(b, start_ms=min(a.end_ms, b.end_ms - 1))
+    return out
+
+
 # ── how sure each word edge is ──────────────────────────────────────────────
 # A word edge's error bar is the 90th percentile of |edge - marked sound edge| for edges placed
 # the same way, fitted on the timing judge's tune split (`python tools/timing_options.py
@@ -704,14 +730,14 @@ def media_sha256(path: str, db_path: Path) -> str:
 
 
 def source_words(media: str, db_path: Path, levels_dir: Path | None = None,
-                 bars: bool = False) -> tuple[int, list[SourceWord], object, list, str | None] | None:
+                 bars: bool = False) -> tuple[int, list[SourceWord], object, list, str | None, str | None] | None:
     """(transcript job id, word timeline, level envelope or None, untranscribed speech gaps, other-language note or
-    None) of the file's finished transcript that transcribe() last returned (`store.latest_transcript_job`), or
-    None when it has never been transcribed. With ``levels_dir``, word times are tightened to
-    the audio (`tighten`); the file's level envelope is cached there by sha256.
+    None, timing) of the file's finished transcript that transcribe() last returned (`store.latest_transcript_job`), or
+    None when it has never been transcribed. With ``levels_dir``, word times are fitted to the
+    audio (`fit_to_sound`); the file's level envelope is cached there by sha256. ``timing``: "ctc"
+    (word_align placed the words), "tightened" (engine times fitted to the sound) or None.
 
-    With ``bars``, words word_align placed keep its times (`tighten` over them loses 6 heldout
-    points within a frame, all on ends) and every word gets its placement and error bars."""
+    With ``bars``, every word gets its placement and error bars; the times are the same."""
     import json as _json
     from transcribe.words import words_for_job
     from transcribe.db import store
@@ -728,7 +754,7 @@ def source_words(media: str, db_path: Path, levels_dir: Path | None = None,
         words = source_word_list(words_for_job(conn, job.id), cues)
         result = store.get_engine_result(conn, job.id, "a")
         raw = _json.loads(result.raw_words_json) if result and result.raw_words_json else []
-        ctc = bars and aligned(raw)
+        ctc = aligned(raw, _json.loads(result.tokens_json) if result and result.tokens_json else [])
         if ctc:
             words = placed_words(words, raw)
         words = apply_corrections(words, {c.token_idx: c.corrected_text
@@ -747,13 +773,11 @@ def source_words(media: str, db_path: Path, levels_dir: Path | None = None,
             levels = source_levels(media, levels_dir / f"{sha}.npy")
         except (RuntimeError, OSError):
             levels = None  # undecodable audio: engine times, and no sound checks, for this file
-        if levels is not None and not ctc:
-            words = tighten(words, levels)
-            if bars:
-                words = [replace(w, start_by="tightened", end_by="tightened") for w in words]
+        if levels is not None:
+            words = fit_to_sound(words, levels, ctc)
     if bars:
         words = with_bars(words, levels)
-    return job.id, words, levels, gaps, note
+    return job.id, words, levels, gaps, note, "ctc" if ctc else "tightened" if levels is not None else None
 
 
 _LANGUAGES = {"thai": ("Thai", "th"), "latin": ("English", "en")}
@@ -807,7 +831,7 @@ def build(timeline: dict, *, track: str | None = None, query: str | None = None,
         lookup = lambda media: source_words(media, db, levels_dir, bars=True)  # noqa: E731
     tpf = int(timeline["ticks_per_frame"])
     track_id, clips, skipped = audio_clips(timeline, track)
-    words_by_media, levels_by_media, gaps_by_media, jobs, missing, notes = {}, {}, {}, {}, [], {}
+    words_by_media, levels_by_media, gaps_by_media, jobs, missing, notes, timing = {}, {}, {}, {}, [], {}, {}
     for media in dict.fromkeys(c.media for c in clips):
         if not Path(media).is_file():
             missing.append({"media": media, "reason": "file is missing or offline"})
@@ -824,9 +848,8 @@ def build(timeline: dict, *, track: str | None = None, query: str | None = None,
             gaps_by_media[media] = found[3]
         if len(found) > 4 and found[4]:
             notes[media] = found[4]
-    timing = {m: ("ctc" if any(w.start_by in ("snap", "ctc") for w in ws) else
-                  "tightened" if any(w.start_by == "tightened" for w in ws) else None)
-              for m, ws in words_by_media.items()}
+        if len(found) > 5:
+            timing[media] = found[5]
     holes_by_media = {m: word_holes(words_by_media[m], lv_) for m, lv_ in levels_by_media.items()}
     words = project(clips, words_by_media)
     cuts = edges(clips, words_by_media, tpf, levels_by_media=levels_by_media)

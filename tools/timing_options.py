@@ -114,10 +114,7 @@ def tool_view(pieces: list[dict], levels, ctc: bool, margins: list | None = None
              words_from_pieces([(p["text"], int(p["start_ms"]), int(p["end_ms"]), p.get("confidence")) for p in pieces])]
     m_start = {int(p["start_ms"]): m["start"] for p, m in zip(pieces, margins or []) if m}
     m_end = {int(p["end_ms"]): m["end"] for p, m in zip(pieces, margins or []) if m}
-    if ctc:
-        words = tt.placed_words(words, pieces)
-    else:
-        words = [tt.replace(w, start_by="tightened", end_by="tightened") for w in tt.tighten(words, levels)]
+    words = tt.fit_to_sound(tt.placed_words(words, pieces) if ctc else words, levels, ctc)
     gated = {(w.start_ms, w.end_ms): (w.start_err_ms is not None, w.end_err_ms is not None)
              for w in tt.with_bars(words, levels)}
     out = []

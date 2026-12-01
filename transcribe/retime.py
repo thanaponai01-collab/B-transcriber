@@ -20,9 +20,17 @@ logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def aligned(raw_words: list[dict]) -> bool:
-    """Were these stored words placed by word_align (it records ``start_by`` on each)?"""
-    return bool(raw_words) and all("start_by" in w for w in raw_words)
+def aligned(raw_words: list[dict], engine_cues: list[dict]) -> bool:
+    """Were these stored words placed by word_align? It records ``start_by`` on each. Before it
+    did, it still moved them off Engine A's cue starts (``engine_cues``, the engine result's
+    tokens_json): in the store, every job before word_align has at least 90% of its cue starts
+    on a word start, every job since at most 7%."""
+    if not raw_words:
+        return False
+    if all("start_by" in w for w in raw_words):
+        return True
+    starts = {w["start_ms"] for w in raw_words}
+    return bool(engine_cues) and sum(c["start_ms"] in starts for c in engine_cues) < len(engine_cues) / 2
 
 
 def retime(media_path: str, config: dict, db_path: Path | None = None, force: bool = False) -> dict:
@@ -40,7 +48,7 @@ def retime(media_path: str, config: dict, db_path: Path | None = None, force: bo
         words = json.loads(result.raw_words_json) if result and result.raw_words_json else []
         if not words:
             raise SystemExit(f"job {job.id} stored no word times to re-time")
-        if aligned(words) and not force:
+        if aligned(words, json.loads(result.tokens_json or "[]")) and not force:
             return {"job": job.id, "words": len(words), "retimed": False}
         cues = [SimpleNamespace(start_ms=t.start_ms, end_ms=t.end_ms) for t in store.get_tokens(conn, job.id)]
         audio, sr = ingest.load_audio(media_path)
