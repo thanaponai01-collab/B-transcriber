@@ -49,3 +49,4 @@
 ## [2026-12-02] update | clean-speech | round 19: every scored tune base is a raw one-clip timeline, so the word ruler scores clean_speech before a rough cut (production runs it after)
 ## [2026-12-02] update | clean-speech | round 20: after a rough cut, clean_speech finds 2.6x more (all markers or wrong: lines joined by removed pauses); ruler now scores on the rough-cut base
 ## [2026-12-02] update | clean-speech | round 21 passed: find in source time, cut on the rough cut (source_gaps) cuts CHECK markers 58% on heldout; default flip pending live verify
+## [2026-12-02] update | clean-speech | round 22: clean_speech source_gaps argument wired (off by default); live proof waits on Premiere

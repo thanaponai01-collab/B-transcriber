@@ -1469,3 +1469,17 @@ at 01:09 in another session's `hks_status`; not relaunched). Next step when Prem
 record the PREMIERE_FACTS row.
 
 Answer to "plan in source time or on the rough cut": **find in source time, cut on the rough cut**.
+
+## Round 22 (plumbing, 2026-12-02): `clean_speech source_gaps=true`, off by default, ready for the live proof
+
+No experiment: Premiere is still down (crashed 01:09 in another session; not relaunched), so the live
+proof round 21 needs cannot run. Prepared it instead: the `clean_speech` command takes
+`source_gaps` (bool, default false), passed to `speech_clean.find`. Help text says it is not yet proved
+live. `driver_commands.py` grows by 1 line. Its size test (`tests/test_command_file_size.py`, limit 1,690)
+already fails on master at 1,744 lines; this branch makes it 1,745. Pre-existing, not fixed here.
+Related tests pass (49).
+
+The live proof, when Premiere is up, on a copied project after a Rough Cut:
+`python pp.py clean_speech apply=false source_gaps=true` against `source_gaps=false` on the same
+sequence (CHECK counts drop, cut counts equal). Then `apply=true` makes the copy and reads back
+`new_cuts_in_sound` empty. Then the PREMIERE_FACTS row, then flip the default.
