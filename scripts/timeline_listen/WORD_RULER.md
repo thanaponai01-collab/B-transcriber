@@ -1151,3 +1151,28 @@ once for this model, trained on all of tune, with the same lines. A pass would m
 the candidate (the cut/mark risk is the user's), not a cut.
 
 Wrong if: the round-14 logistic on round-14 features does not reproduce AUC 0.698 (the data moved).
+
+### Result (2026-12-02): FAIL. Richer features add nothing; the sound signal plateaus near AUC 0.70.
+
+```bash
+python scripts/timeline_listen/particle_sound.py --ctc output/word_ruler/r12/ctc   # -> output/word_ruler/r15/particles.json
+```
+
+Round 14's logistic reproduces exactly (AUC 0.698, precision 17.8%): the "wrong if" check passes.
+
+| leave-one-day-out, 1,752 instances, 93 removed (base 5.3%) | AUC | precision at 25% recall |
+|---|---|---|
+| word identity only | 0.605 | 6.3% |
+| logistic, round-14 features | 0.698 | 17.8% |
+| logistic, round-15 features | 0.692 | 16.3% |
+| **boosted, round-15 features (primary)** | **0.635** | **13.0%** |
+
+New feature means, removed vs kept: duration against the day's median for that word 2.1 vs 1.3x; words
+per second around it 2.6 vs 3.2; level slope over the word -7.6 vs -4.7 dB; said again within 3 s 0.2
+vs 0.2; place in its cue 0.7 vs 0.5. Each points the same way as round 14 (slow, trailing, late in the
+line), so none adds new information. The boosted model overfits 93 positives across 10 days.
+
+Verdict: on HKS, a removed particle is a slow, trailing one more often than chance, but that is about
+all the sound says: about AUC 0.70 and 1 right pick in 6 at a quarter of the removals. With 93 removals
+in tune, a better model is not in reach of this data. Finding on HKS stays closed for an automatic cut;
+a marker at that precision is the user's call (round 14's question).
