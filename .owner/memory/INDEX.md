@@ -34,7 +34,7 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 ## Word clean-up (CutDeck)
 
-- [open] [clean_speech against the user's hand clean-up](clean-speech.md) — word ruler built 2026-12-02; default finds 1 of 111 HKS heldout stumbles, 0 wrong cuts, 10x line 0.24/min; 1RaceClub not scorable (raw recordings deleted); round 3: user cuts at level dips (48% vs 17%), not word edges; round 4 dip placement failed heldout on residue (21.5% > 20%); round 6 wordless reach did not lower it (stored word edges are the cause); round 7 word-level finder reaches 7% of stumbles; round 8: floor ~80%, HKS stumbles are discourse particles; round 9/11 agent judge (zero- or few-shot) stays at ~7% precision, also on CTC-retimed words (round 12): text finding on HKS closed
+- [open] [clean_speech against the user's hand clean-up](clean-speech.md) — word ruler built 2026-12-02; default finds 1 of 111 HKS heldout stumbles, 0 wrong cuts, 10x line 0.24/min; 1RaceClub not scorable (raw recordings deleted); round 3: user cuts at level dips (48% vs 17%), not word edges; round 4 dip placement failed heldout on residue (21.5% > 20%); round 6 wordless reach did not lower it (stored word edges are the cause); round 7 word-level finder reaches 7% of stumbles; round 8: floor ~80%, HKS stumbles are discourse particles; round 9/11 agent judge (zero- or few-shot) stays at ~7% precision, also on CTC-retimed words (round 12): text finding on HKS closed; round 14: removed particles are drawn out (AUC 0.70 from sound)
 
 ## Measurement
 

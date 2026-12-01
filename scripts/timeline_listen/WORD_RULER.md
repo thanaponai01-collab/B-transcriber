@@ -1098,3 +1098,31 @@ not find what the user removes, and finding on HKS is closed for sound as well a
 
 Wrong if: removed and kept counts do not match the ruler's stumble and keep spans (checked by count
 per day).
+
+### Result (2026-12-02): FAIL on both lines, narrowly. A real but weak sound signal: removed particles are drawn out.
+
+```bash
+python scripts/timeline_listen/particle_sound.py --ctc output/word_ruler/r12/ctc   # -> output/word_ruler/r14/particles.json
+```
+
+1,752 instances on 10 HKS tune sources (CTC words), 93 removed (base rate 5.3%). Per word, removed of
+all: ครับ 42/516, ว่า 7/257, แบบ 10/85, ก็ 14/512, เนี่ย 8/86, แล้ว 12/296 (นะครับ: none; the engine
+splits it). Counts come from the same stumble and keep spans the ruler scores; that the two halves add up
+per day was not checked separately.
+
+| leave-one-day-out | AUC | precision at 25% recall |
+|---|---|---|
+| word identity only | 0.605 | 6.3% |
+| identity + sound and place | **0.698** (line 0.75; +0.093, line +0.10) | **17.8%** (3.4x base; line 4x) |
+
+Removed vs kept (means): duration 425 vs 233 ms; pause before 139 vs 64 ms; pause after 135 vs 102 ms;
+mean level vs the 2 s around it -3.3 vs -0.5 dB; peak +12.2 vs +9.7 dB; last word of its cue 0.5 vs 0.3.
+
+Verdict: **fail as preregistered**, by a small margin on each line. But unlike text (round 12: precision
+did not move with any timing), sound carries part of the user's choice. The particles the user removes
+are drawn out (about twice as long), sit after a pause and end a cue: hesitation-shaped particles
+("ครับ..." said slowly before going on), not every ครับ. At 25% recall, 18% precision is still about 4
+wrong cuts per right one, which an automatic cut cannot carry, but a marker could (the risk line is
+the user's). Next, if pursued: more features of the same kind (pitch fall, the word's own length
+against the speaker's norm), or the same feature set as a **marker** rule with a risk-coverage curve,
+not a cut.

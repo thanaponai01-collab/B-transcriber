@@ -41,3 +41,4 @@
 ## [2026-12-02] update | clean-speech | round 11 failed: a few-shot judge (user's own examples) deletes 60% less but precision stays ~7%
 ## [2026-12-02] update | clean-speech | round 12: CTC re-timing moves HKS word edges 50 ms nearer the user's cuts, but judge precision stays ~6%; text-based finding on HKS closed
 ## [2026-12-02] update | clean-speech | round 13 failed: dip placement on CTC words leaves more stumble sound (25-27% of hits) than on stored words (19-20%)
+## [2026-12-02] update | clean-speech | round 14 failed narrowly: sound features separate removed HKS particles at AUC 0.70 (drawn out, after a pause); text alone could not
