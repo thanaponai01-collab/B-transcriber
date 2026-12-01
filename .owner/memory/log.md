@@ -28,3 +28,4 @@
 ## [2026-11-29] update | piece-edge-placement | In pad 30 proved live in Premiere (run 20261129-093046-pad-in-30)
 ## [2026-11-29] update | piece-edge-placement | branch pointers → merge commit 002516e (#199 merged)
 ## [2026-12-01] record | premiere-crash-after-command | new topic: crash ledger, replay passed twice, helper crash capture proven live
+## [2026-12-02] record | clean-speech | new topic: word ruler round 1, P1/P2 exact, HKS scorable, 1RaceClub under the size line

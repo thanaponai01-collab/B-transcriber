@@ -288,18 +288,6 @@
    "base": null,
    "base_guid": null,
    "why": "hand cut saved before cut_words existed (2026-11-22)"
-  },
-  {
-   "source": "20261119",
-   "family": "1raceclub",
-   "split": "tune",
-   "project": "E:/Me/5.Claude/Transcriber_v2/output/harvest/20261119 - tiw/20260130 RENAME template_1.9873da84489870ee.prproj",
-   "media": "E:\\Me\\2.Tasks\\20261119 - tiw\\1. FOOTAGE\\2026-11-19 20-02-41.mp4",
-   "final": "yt",
-   "final_guid": "17aa2c31-cbee-48f2-98c7-c5e043429bb5",
-   "base": "2026-11-19 20-02-41_Synced — CutDeck 601f9179",
-   "base_guid": "7056d579-fff9-4498-ad2e-19093f99a99e",
-   "why": "saved 2026-11-21, before cut_words existed; cut from the CutDeck rough cut"
   }
  ]
 }

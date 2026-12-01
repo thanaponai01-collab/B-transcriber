@@ -122,3 +122,76 @@ each) are not transcribed in either store. Transcribing them into the copy is th
 **Parked raw.** Pieces of the final that start after the first stretch of 60 s or more with no
 enabled clip on audio track 1 are dropped: HKS finals park the whole broadcast there
 (PAUSE_RULER.md's amendment). Applies to every family.
+
+The 20261119 tiw day was dropped before scoring: its footage is no longer on disk (`1. FOOTAGE`
+holds only stills), so it has no level envelope. Its rough cut and final are still in the harvest
+copy, if the file comes back.
+
+### Result (2026-12-02): pass on HKS; 1RaceClub under the size line (described only). Ruler-only.
+
+Stores: copies of the main store and `store-rsi-loop.db` in `output/word_ruler/` (the defaults).
+Levels: the main checkout's `output/timeline_transcripts/levels` cache (read; no file was decoded
+new).
+
+```bash
+python scripts/timeline_listen/word_ruler.py self --plant 3
+python scripts/timeline_listen/word_ruler.py run --setting default --setting fillers
+python scripts/timeline_listen/word_ruler.py compare fillers default --family hks --split heldout --count sum
+```
+
+- **P1**: 24 of 24 sources score 0 wrong, 0 misses with the user's own removals as the plan.
+- **P2**: 20 sources have room; each scores exactly 3 wrong and 3 misses. 4 have too few stumbles.
+  `tests/test_word_ruler.py` covers a plan cut across a rough-cut join (one wrong cut, not two); with
+  the join merge removed, that test fails.
+- **Mapping check** (not preregistered): on hks-20261012 each of the plan's 10 cuts, mapped back
+  to source time, holds exactly the words the planner found ("อืม", "ถูกต้องครับ"...).
+- **Size line**:
+
+| family | half | days | kept min | stumbles (with a stored word) | content removals | size line |
+|---|---|---|---|---|---|---|
+| hks | tune | 6 | 97.1 | 310 (293) | 326 | pass |
+| hks | heldout | 4 | 53.8 | 111 (104) | 144 | pass |
+| 1raceclub | tune | 4 | 5.0 | 37 (21) | 40 | fail (kept min) |
+| 1raceclub | heldout | 3 | 4.5 | 38 (37) | 48 | fail (kept min) |
+
+- **P3**, fillers against default, per kept minute, bootstrap over days:
+
+| family | half | count | fillers | default | default minus fillers [95%] |
+|---|---|---|---|---|---|
+| hks | heldout | sum | 2.05 | 3.70 | +1.66 [+0.98, +3.07] |
+| hks | heldout | misses | 2.05 | 2.05 | 0 [0, 0] |
+| hks | heldout | markers | 0 | 1.66 | +1.66 [+0.98, +3.07] |
+| hks | tune | sum | 3.18 | 5.14 | +1.96 [+1.47, +2.57] |
+| 1raceclub (described) | heldout | sum | 8.71 | 10.27 | +1.56 [+0.65, +4.44] |
+
+P3 passes as written, but only through the markers: fillers-only makes none. On misses the two
+settings are the same, because both miss almost everything. The ruler has not yet shown that it
+separates two settings on misses. Round 2's oracles test that.
+
+**The baseline, `clean_speech` defaults** (the round-2 table re-reads these numbers):
+
+| family | half | wrong /min | misses /min | markers /min | sum /min | joins heard | stumbles found |
+|---|---|---|---|---|---|---|---|
+| hks | tune | 0.01 | 3.18 | 1.95 | 5.14 | 0 | 1 of 310 |
+| hks | heldout | 0 | 2.05 | 1.66 | 3.70 | 0 | 1 of 111 |
+| 1raceclub | tune | 0 | 7.25 | 2.01 | 9.26 | 0 | 1 of 37 |
+| 1raceclub | heldout | 0.22 | 8.49 | 1.56 | 10.27 | 0 | 0 of 38 |
+
+10x line (HKS heldout, if round 2 confirms): 3.70 / 10 = 0.37 per kept minute.
+
+What the numbers say:
+
+- `clean_speech` almost never removes what the user removed. On hks-20261012 it found 127 things:
+  it cut 10, marked 46 and skipped 71 fillers that had no quiet frame. Across HKS, its markers sit on
+  6 of the 419 missed stumbles (`missed_but_marked`). The rest mark lines the user kept.
+- Joins heard: 0, because the planner marks or skips anything with no quiet frame.
+- **The scope is wider than disfluency.** A read of 15 random HKS tune stumbles (1117) and 20
+  1RaceClub ones (0808): real stumbles (a phrase said twice, "ตีหนึ่ง20นาที / ตีหนึ่ง20นาที", that
+  `clean_speech` missed because both copies are in one cue; "นะครับ", "เมื่อกี้"), but also sound
+  with no whole word (breath, a laugh, another speaker) and short side remarks. Stored words touch
+  94% of HKS stumbles, 57% of 1RaceClub tune's. So "misses" overstates what clean-up should find, by
+  an unmeasured share. The floor (the user's self-agreement on stumbles) is not measured yet.
+
+Caveats: HKS is a TV broadcast cut by the user, not the 1RaceClub talk `clean_speech` was built
+for. 1RaceClub's scorable long-form days are not transcribed yet (33 finals saved before 2026-11-22,
+one source file each). Raw bases have more quiet frames than a rough cut, which flatters placement.
