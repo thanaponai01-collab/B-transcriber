@@ -222,3 +222,37 @@ P3 under amendment 2, fillers against default, `sum`: HKS heldout +0.34 [+0.25, 
 Outcome days exist, unscored: the survey found agent-cleaned sequences followed by a user final on
 1RaceClub 20261126 (Qatar), 20261124-4 and 20261122-3, and on HKS 1123-1126. Which final came
 from which build is the user's to say (a question in the round report).
+
+## Round 2 (baseline and oracles, 2026-12-02): written before any run
+
+Question: is the gap between `clean_speech` and the user's hand clean-up in **finding** (which
+words) or in **placement** (where and whether the cut lands)? Four plans on each source, all mapped
+to source time and scored as in round 1 (amendment 2):
+
+- **B, baseline**: `clean_speech` defaults (round 1's `default`).
+- **O1, the user's removals through the real cut planner**: every stumble's words (base timeline
+  words whose middle lies in the stumble's own part) cut with `word_cut.plan` (keep_ms 250, quiet
+  frame search on), with no quiet-frame gate: a cut with no quiet frame is still cut. Stumbles with
+  no such word cannot be stated as words and stay misses.
+- **O2, perfect finding with today's placement**: the same findings through `speech_clean.plan`,
+  so a cut with no quiet frame becomes a marker, as today.
+- **O3, today's finding with perfect placement**: `speech_clean.find`'s findings whose action is
+  cut (whatever `plan` later does with them) are cut exactly: a finding whose words touch a stumble
+  cuts that stumble's own part; any other cuts its words' source span exactly. Findings marked by
+  kind stay markers.
+
+Read on **tune only** (heldout stays closed for the next contrast). Per family, per kept minute:
+wrong, misses, markers, sum, and joins heard. Also reported: the share of stumbles that hold a base
+timeline word (the most any word-based finder can reach).
+
+Pass lines:
+- **R1 determinism**: B on tune reproduces the round-1 amendment-2 table exactly.
+- **R2 oracle sanity**: O1's misses equal the stumbles with no word (to within the stumbles whose
+  words reach past the removal, counted and reported); O1 makes no more wrong cuts per minute than
+  the user's 4 s scope allows (it cuts only words inside stumbles, so wrong cuts are keep_ms and
+  frame rounding spilling into kept sound).
+
+Next round takes the largest of: B minus O2 (finding), O2 minus O1 (the quiet-frame gate), B minus
+O3 (placement), on `sum`. Wrong if R1 fails (the scorer or plans are not deterministic).
+
+The 10x line stays round 1's amendment-2 baseline on HKS heldout: 0.24 per kept minute.
