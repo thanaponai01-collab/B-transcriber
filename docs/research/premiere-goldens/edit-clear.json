@@ -1,0 +1,120 @@
+{
+ "command": "cmd.edit.clear",
+ "family": "gap-batch1",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Edit > Clear",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ]
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "removed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": null,
+   "fields": [],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  },
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": [],
+    "unlinked": true
+   },
+   "fields": [
+    "unlinked"
+   ],
+   "sequence": "fixture simple",
+   "track": "A1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.tracks[0].clips: [{\"id\": \"V1@0\", \"name\": \"verify-clip-1080x1920-30fps.mp4\", \"start_ticks\": \"0\", \"end_ticks\": \"1524096000000\", \"in_ticks\": \"0\", \"out_ticks\": \"1524096000000\", \"disabled\": false, \"speed\": 1, \"reversed\": false, \"adjustment_layer\": false, \"effects\": [{\"index\": 0, \"match_name\": \"AE.ADBE Opacity\", \"name\": \"Opacity\", \"params\": [{\"index\": 0, \"name\": \"Opacity\", \"value\": 100, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Blend Mode\", \"value\": 18, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Blend Mode\", \"value\": 0, \"keyframes\": 0}]}, {\"index\": 1, \"match_name\": \"AE.ADBE Motion\", \"name\": \"Motion\", \"params\": [{\"index\": 0, \"name\": \"Position\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 1, \"name\": \"Scale\", \"value\": 100, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Scale Width\", \"value\": 100, \"keyframes\": 0}, {\"index\": 3, \"name\": \" \", \"value\": true, \"keyframes\": 0}, {\"index\": 4, \"name\": \"Rotation\", \"value\": 0, \"keyframes\": 0}, {\"index\": 5, \"name\": \"Anchor Point\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 6, \"name\": \"Anti-flicker Filter\", \"value\": 0, \"keyframes\": 0}, {\"index\": 7, \"name\": \"Crop Left\", \"value\": 0, \"keyframes\": 0}, {\"index\": 8, \"name\": \"Crop Top\", \"value\": 0, \"keyframes\": 0}, {\"index\": 9, \"name\": \"Crop Right\", \"value\": 0, \"keyframes\": 0}, {\"index\": 10, \"name\": \"Crop Bottom\", \"value\": 0, \"keyframes\": 0}]}]}] -> []"
+ ],
+ "frames": {
+  "fixture simple@0": 1.0
+ },
+ "seconds": 0.033,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:18:21",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\edit-clear\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\edit-clear\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\edit-clear\\undo.prproj",
+  "sha256": {
+   "before": "b67968cd69884ff2a398734d303b3e208b194c457948ce7cacaf75bdaa288a19",
+   "after": "23bf2373a21d1ccd1e377a850aed1e9d4ef12507fc8abdcda8b82e91fb53ea61",
+   "undo": "e03e574e3beec2e939b0b2e55df3fd45d27867f5e8efd6dbd7dedd3bce8da119"
+  },
+  "bytes": {
+   "before": 19255,
+   "after": 19173,
+   "undo": 19257
+  }
+ }
+}

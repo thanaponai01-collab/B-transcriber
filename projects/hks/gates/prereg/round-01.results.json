@@ -1,0 +1,65 @@
+{
+  "round": 1,
+  "run": "2026-12-01",
+  "prereg_lock": "f0d238e8f561c8f77e3c100e030843c26e790eb8557c1d8b7824093e728612e1",
+  "commands": [
+    "python tools/ruler_audit.py challenge --root G:/Me/Works --out output/loop-20261201/gates-r01",
+    "python tools/ruler_audit.py outcomes --root G:/Me/Works --out output/loop-20261201/gates-r01",
+    "python tools/ruler_audit.py table --outcomes output/loop-20261201/gates-r01/outcomes.json"
+  ],
+  "inputs": {
+    "finals": "15 HKS finals from G:/Me/Works (14 days plus 1125, whose final is the agent v1 the user edited in place)",
+    "transcripts": "main transcriber.db (the frozen default; HKS jobs at pipeline 1.0.1)",
+    "levels": "output/timeline_transcripts/levels, present for every source",
+    "gap": "20261126 final: its media file is missing, so its gates ran on no sources. Tuning day; Q3 does not read it. The outcome needs no sources."
+  },
+  "Q1_outcome_aa": {"note": "not asked this run; the noop row reads 0.0 on all 15 finals"},
+  "Q2_outcome_dose": {
+    "result": "pass",
+    "detail": "outcome > 0 on 15 of 15 finals for every fault that changed the cut. uncovered_cuts@0.371 reads 0 on 1012 and 1110 because those finals already sit above that share (0.451, 0.373): the mutant exposed 0 cuts and equals the final.",
+    "outcome_median_per_min": {"uncovered_cuts@0.371": "see challenge.json", "dropped_context": 3.323, "cut_off_ends": 2.139}
+  },
+  "Q3_gate_kills": {
+    "heldout_finals": ["20261002", "20261109", "20261118"],
+    "every_gate_passes_every_real_heldout_final": true,
+    "kill_share_heldout": {
+      "same_frame_share": {"killed": 6, "pairs": 9, "result": "fail", "why": "the 0.371 dose sits under the 0.46 line on all 3 finals, as the prereg expected"},
+      "near_miss_covers": {"killed": 0, "pairs": 0, "result": "unmeasured", "why": "the dose (20% of sound cuts) was reached on 0 of 15 finals; only 11 to 23 covers can shift per final"},
+      "source_repeats": {"killed": 3, "pairs": 3, "result": "pass"},
+      "draft_labels": {"killed": 3, "pairs": 3, "result": "pass"},
+      "body_range": {"killed": 3, "pairs": 3, "result": "pass"}
+    },
+    "off_diagonal": {
+      "dropped_context": "no gate kills it on any of 15 finals; the outcome sees it on 15 of 15",
+      "cut_off_ends": "killed on 1 of 15 finals (1001, by same_frame_share and near_miss_covers); the outcome sees it on 15 of 15"
+    }
+  },
+  "Q4_gate_predicts": {
+    "result": "inconclusive by rule for every gate",
+    "why": "3 source days with pairs (1123, 1124, 1125; the 1126 draft has no backtest row); the prereg needs 6",
+    "rho_for_the_record": {
+      "same_frame_share": {"rho": -0.406, "ci_by_day": [-0.603, 0.3]},
+      "near_miss_covers": {"rho": -0.231, "ci_by_day": [-0.403, 0.219]},
+      "source_repeats": {"rho": null, "why": "constant on the paired drafts"},
+      "draft_labels": {"rho": 0.0, "ci_by_day": [-0.319, 0.115]},
+      "body_range": {"rho": null, "why": "not in backtest.json"}
+    },
+    "prediction_heldout": "no HKS day after 2026-11-29 exists yet"
+  },
+  "Q5_ruler_table": {
+    "same_frame_share": {"between_day_sd": 0.1178, "mde_14_days": 0.1247},
+    "near_miss_covers": {"between_day_sd": 0.0161, "mde_14_days": 0.0171},
+    "source_repeats": {"between_day_sd": 0.0, "mde_14_days": 0.0},
+    "draft_labels": {"between_day_sd": 0.0152, "mde_14_days": 0.016},
+    "outcome": {"noop": 0.0, "draft_values_per_min": "13.2 to 32.2 on 11 drafts (outcomes.json)"}
+  },
+  "verdicts": {
+    "same_frame_share": "not validated (fails Q3 at the 0.371 dose; passes every real heldout final; Q4 inconclusive)",
+    "near_miss_covers": "not validated (Q3 unmeasured at the draft dose; Q4 inconclusive)",
+    "source_repeats": "not validated (Q3 pass; Q4 inconclusive)",
+    "body_range": "not validated (Q3 pass; Q4 not measurable)",
+    "draft_labels": "process gate, Q3 pass",
+    "removed": "none"
+  },
+  "evidence": "E:/Me/5.Claude/Transcriber_v2/output/loop-20261201/gates-r01 (challenge.json, challenge.log, outcomes.json, table.json)"
+}

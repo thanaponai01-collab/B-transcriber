@@ -21,8 +21,8 @@ Proof that PR 2 changes nothing:
 - `hks_tighten --check` pooled edge P/R stays at 0.758 / 0.585.
 - `hks_cut_check` on the user's 20261124 D1 is unchanged: 182 cuts, 9 visible in speech, 13 same-frame, 6 holds.
 
-**Next experiment, not shipped:** `sweep_level_rule.py --need all --collar 20` asks `word_cut`'s
-own question. On the tuning days, grow +16 scores J 70.1 against +6 (ΔJ +25 to +40, CI from
+**Next experiment, not shipped:** a level-rule sweep at a 20 ms collar over all points asks
+`word_cut`'s own question. On the tuning days, grow +16 scores J 70.1 against +6 (ΔJ +25 to +40, CI from
 resampling days). All three held-out episodes have been looked at, so it needs a fresh one: an
 episode cut by the user alone, with no agent draft under it. The gain-invariant replacement for
 the clamp needs the same.
@@ -129,7 +129,7 @@ Today's rule misses 585 of 2,268 edges. Spectrograms of a sample from 20261120 a
 
 ### 5. Beyond HKS: 54 sources, 7 shows
 
-`python tools/measure_audio_condition.py --json output/audio_condition/sources.json` (read-only) measured every transcribed source still on disk plus one file each from คชาภา EP33, พุธทอล์ค 234 and CFD 97: 54 sources. Per-day edge scores come from `measure_middle_layer.py --days <day> --reach 40`, saved in `output/audio_condition/edges_<day>.json`. Both ran before PR 2, on the same floor (clamped p5) and the ffmpeg −35 dB rule.
+A read-only measure (`output/audio_condition/sources.json`) covered every transcribed source still on disk plus one file each from คชาภา EP33, พุธทอล์ค 234 and CFD 97: 54 sources. Per-day edge scores (reach 40 ms) are saved in `output/audio_condition/edges_<day>.json`. Both ran before PR 2, on the same floor (clamped p5) and the ffmpeg −35 dB rule.
 
 **The −35 dB rule fails on the loud HKS days.** Edges called quiet at ±40 ms, per tuning day:
 
@@ -182,7 +182,7 @@ Landing order: 1 → 2 → 3 → 5. PR 4 is independent and branches from trunk.
 ### PR 3. `hks_judge` off ffmpeg −35 dB
 
 - [ ] Depends on: PR 2
-- [ ] Files: `cutdeck/hks_judge.py`, `cutdeck/hks_tighten.py` (delete `silences`, `NOISE_DB` and `--quiet ffmpeg`), `tools/measure_middle_layer.py`
+- [ ] Files: `cutdeck/hks_judge.py`, `cutdeck/hks_tighten.py` (delete `silences`, `NOISE_DB` and `--quiet ffmpeg`)
 - [ ] Change: the last absolute cut rule moves to `levels.quiet_runs(…, PAUSE_DB)`.
 - [ ] Unit: the existing `hks_judge` tests pass.
 - [ ] Live: diff `hks_judge`'s output on the 8 tuning days against trunk. The PR body explains every pause that moved.

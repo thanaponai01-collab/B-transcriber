@@ -1,0 +1,45 @@
+{
+ "command": "cmd.sequence.selectionfollowsplayhead",
+ "family": "gap-batch8",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Sequence > Selection Follows Playhead",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  }
+ ],
+ "effect": [],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "menu_effect": [
+  "+Sequence > Selection Follows Playhead"
+ ],
+ "seconds": 0.033,
+ "premiere": "27.0.0.88",
+ "at": "2026-12-01T10:23:54",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\sequence-selection-follows-playhead\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\sequence-selection-follows-playhead\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\sequence-selection-follows-playhead\\undo.prproj",
+  "sha256": {
+   "before": "9420be5470cd7382a973e044efaaa28e74f74a9ce77b2ea777e490597bbd57bd",
+   "after": "7df3bd224acfff33cc4da21826ad06fb89b66f73bdaea7ba93bfd1cbdd9c2d14",
+   "undo": "4bb703dd1da4c69dac2b0045a05d1bbce3391dd64960ed43e66c30788f222261"
+  },
+  "bytes": {
+   "before": 19385,
+   "after": 19384,
+   "undo": 19384
+  }
+ }
+}

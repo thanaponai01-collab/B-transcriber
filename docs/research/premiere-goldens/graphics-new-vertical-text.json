@@ -1,0 +1,142 @@
+{
+ "command": "cmd.graphics.add.text.vertical",
+ "family": "gap-batch4",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Graphics and Titles > New Layer > Vertical Text",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "254016000000"
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "added",
+   "before": null,
+   "after": {
+    "name": "Graphic",
+    "start": 1.0,
+    "end": 6.0,
+    "source_in": 3600.0,
+    "source_out": 3605.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "effects": [
+     {
+      "name": "Text",
+      "match_name": "AE.ADBE Text",
+      "bypass": false,
+      "text": {
+       "text": "New Text Layer",
+       "font": "Prompt-Medium",
+       "size": 100.0,
+       "leading": 0.0,
+       "box_width": 0.0,
+       "alignment": "left",
+       "shadow": false,
+       "runs": [
+        {
+         "text": "New Text Layer",
+         "font": "Prompt-Medium",
+         "size": 100.0,
+         "tracking": 0.0,
+         "bold": false,
+         "italic": false,
+         "underline": false,
+         "fill": [
+          255,
+          255,
+          255
+         ],
+         "stroke": null,
+         "stroke_width": 4.0
+        }
+       ]
+      },
+      "params": {
+       "position": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "scale": {
+        "value": 100.0
+       },
+       "scale_width": {
+        "value": 100.0
+       },
+       "rotation": {
+        "value": 0.0
+       },
+       "opacity": {
+        "value": 100.0
+       },
+       "anchor": {
+        "value": [
+         0.0,
+         0.0
+        ]
+       }
+      }
+     }
+    ],
+    "unlinked": true
+   },
+   "fields": [],
+   "sequence": "fixture simple",
+   "track": "V2",
+   "start": 1.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.tracks[1].clips: [] -> [{\"id\": \"V2@254016000000\", \"name\": \"Graphic\", \"start_ticks\": \"254016000000\", \"end_ticks\": \"1524096000000\", \"in_ticks\": \"914457600000000\", \"out_ticks\": \"915727680000000\", \"disabled\": false, \"speed\": 1, \"reversed\": false, \"adjustment_layer\": false, \"effects\": [{\"index\": 0, \"match_name\": \"AE.ADBE Opacity\", \"name\": \"Opacity\", \"params\": [{\"index\": 0, \"name\": \"Opacity\", \"value\": 100, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Blend Mode\", \"value\": 18, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Blend Mode\", \"value\": 0, \"keyframes\": 0}]}, {\"index\": 1, \"match_name\": \"AE.ADBE Motion\", \"name\": \"Motion\", \"params\": [{\"index\": 0, \"name\": \"Position\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 1, \"name\": \"Scale\", \"value\": 100, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Scale Width\", \"value\": 100, \"keyframes\": 0}, {\"index\": 3, \"name\": \" \", \"value\": true, \"keyframes\": 0}, {\"index\": 4, \"name\": \"Rotation\", \"value\": 0, \"keyframes\": 0}, {\"index\": 5, \"name\": \"Anchor Point\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 6, \"name\": \"Anti-flicker Filter\", \"value\": 0, \"keyframes\": 0}, {\"index\": 7, \"name\": \"Crop Left\", \"value\": 0, \"keyframes\": 0}, {\"index\": 8, \"name\": \"Crop Top\", \"value\": 0, \"keyframes\": 0}, {\"index\": 9, \"name\": \"Crop Right\", \"value\": 0, \"keyframes\": 0}, {\"index\": 10, \"name\": \"Crop Bottom\", \"value\": 0, \"keyframes\": 0}]}, {\"index\": 2, \"match_name\": \"AE.ADBE Graphic Group\", \"name\": \"Vector Motion\", \"params\": [{\"index\": 0, \"name\": \"Position\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 1, \"name\": \"Scale\", \"value\": 100, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Scale Width\", \"value\": 100, \"keyframes\": 0}, {\"index\": 3, \"name\": \" \", \"value\": true, \"keyframes\": 0}, {\"index\": 4, \"name\": \"Rotation\", \"value\": 0, \"keyframes\": 0}, {\"index\": 5, \"name\": \"Anchor Point\", \"value\": [0.5, 0.5], \"keyframes\": 0}]}, {\"index\": 3, \"match_name\": \"AE.ADBE Text\", \"name\": \"Text\", \"params\": [{\"index\": 0, \"name\": \"Source Text\", \"value\": null, \"keyframes\": 0}, {\"index\": 1, \"name\": \"Transform\", \"value\": false, \"keyframes\": 0}, {\"index\": 2, \"name\": \"Position\", \"value\": [0.5, 0.5], \"keyframes\": 0}, {\"index\": 3, \"name\": \"Scale\", \"value\": 100, \"keyframes\": 0}, {\"index\": 4, \"name\": \"Horizontal Scale\", \"value\": 100, \"keyframes\": 0}, {\"index\": 5, \"name\": \" \", \"value\": true, \"keyframes\": 0}, {\"index\": 6, \"name\": \"Rotation\", \"value\": 0, \"keyframes\": 0}, {\"index\": 7, \"name\": \"Opacity\", \"value\": 100, \"keyframes\": 0}, {\"index\": 8, \"name\": \"Anchor Point\", \"value\": [0, 0], \"keyframes\": 0}, {\"index\": 9, \"name\": \"\", \"value\": false, \"keyframes\": 0}, {\"index\": 10, \"name\": \" \", \"value\": 0, \"keyframes\": 0}, {\"index\": 11, \"name\": \" \", \"value\": 0, \"keyframes\": 0}, {\"index\": 12, \"name\": \"start\", \"value\": -1, \"keyframes\": 0}, {\"index\": 13, \"name\": \"end\", \"value\": -1, \"keyframes\": 0}, {\"index\": 14, \"name\": \" \", \"value\": false, \"keyframes\": 0}, {\"index\": 15, \"name\": \" \", \"value\": false, \"keyframes\": 0}, {\"index\": 16, \"name\": \" \", \"value\": false, \"keyframes\": 0}, {\"index\": 17, \"name\": \" \", \"value\": false, \"keyframes\": 0}, {\"index\": 18, \"name\": \"Parent Width\", \"value\": 0, \"keyframes\": 0}, {\"index\": 19, \"name\": \"Parent Height\", \"value\": 0, \"keyframes\": 0}, {\"index\": 20, \"name\": \"Parent Rotation\", \"value\": 0, \"keyframes\": 0}, {\"index\": 21, \"name\": \" \", \"value\": false, \"keyframes\": 0}]}]}]"
+ ],
+ "frames": {},
+ "seconds": 0.032,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:55:14",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\graphics-new-vertical-text\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\graphics-new-vertical-text\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\graphics-new-vertical-text\\undo.prproj",
+  "sha256": {
+   "before": "77b601e3df949551dccfb906a9d998ed0f7281e84287787913cda610e2609204",
+   "after": "6e32d314c2813ea5db23e81b483e0943acbdf3cb7365f01e537610cf7f4f8070",
+   "undo": "a66acf1d7df1564825f7f447c4f7e3db93c82eeb14e89fb1dda4da2d4f82af0b"
+  },
+  "bytes": {
+   "before": 19242,
+   "after": 20024,
+   "undo": 19247
+  }
+ }
+}

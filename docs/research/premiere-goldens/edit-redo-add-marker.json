@@ -1,0 +1,100 @@
+{
+ "command": "cmd.edit.redo",
+ "family": "gap-batch8",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Edit > Redo",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "254016000000"
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Add Marker",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Undo",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "sequence",
+   "sequence": "fixture simple",
+   "track": null,
+   "start": null,
+   "end": null,
+   "fields": [
+    "markers"
+   ],
+   "before": {
+    "markers": []
+   },
+   "after": {
+    "markers": [
+     {
+      "time": 1.0,
+      "type": "Comment",
+      "name": null,
+      "comment": null
+     }
+    ]
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.markers: [] -> [{\"name\": \"\", \"start_ticks\": \"254016000000\", \"duration_ticks\": \"0\", \"comments\": \"\", \"type\": \"Comment\", \"color_index\": 0}]"
+ ],
+ "frames": {},
+ "menu_effect": [],
+ "seconds": 0.041,
+ "premiere": "27.0.0.88",
+ "at": "2026-12-01T10:23:26",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\edit-redo-add-marker\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\edit-redo-add-marker\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\edit-redo-add-marker\\undo.prproj",
+  "sha256": {
+   "before": "4a120f87a03ae8c5b16423fc12e0f3655c47d0ea64270bc29a0fae9f620eb93c",
+   "after": "520a3c93b07e33a56e39b4fbc1b5d690fe116d26c2c907e75cec96f75bd75544",
+   "undo": "ae2b65edfd5a07fc525414987f1c3dc5b7f937c6355ef82e74fb2411f638f03d"
+  },
+  "bytes": {
+   "before": 19306,
+   "after": 19479,
+   "undo": 19303
+  }
+ }
+}

@@ -1,10 +1,10 @@
-"""Drive Premiere's own UI as a person does, for what no API reaches: the Clip Speed/Duration,
-Nest and Paste Attributes dialogs, and typing into a text layer in the Program Monitor. The user approved driving
+"""Drive Premiere's own UI as a person does, for what no API reaches: the Clip Speed/Duration
+and Paste Attributes dialogs, and typing into a text layer in the Program Monitor. The user approved driving
 dialogs and typing (2026-11-21). Live-proven on Premiere 27.0.0 (PREMIERE_FACTS "Premiere UI
 route"):
 
-- Both dialogs are real Win32 dialogs (class #32770, titles "Clip speed / duration" and "Nested
-  Sequence Name") whose first field is a real Edit control, focused with its text selected.
+- The Speed dialog is a real Win32 dialog (class #32770, title "Clip speed / duration") whose
+  first field is a real Edit control, focused with its text selected.
   Everything else in them is drawn by Premiere, so the checkboxes are reached with Tab and read
   from pixels: the focus ring is RGB (64, 150, 243), and a ticked box is bright inside.
 - With the Selection tool picked (clicked in the Tools panel), double-clicking a text layer in the
@@ -20,17 +20,21 @@ from __future__ import annotations
 
 import asyncio
 import ctypes
+import functools
+import json
+import re
 import time
 from collections.abc import Callable
 from ctypes import wintypes
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageGrab
+from PIL import Image, ImageGrab, ImageOps
 
-from cutdeck import keys, menu, ocr, screenshot
+from cutdeck import keys, menu, screenshot
+from cutdeck.win_input import _class, _thread_info, send_input  # noqa: F401  (also used by keys.focus_settled)
 
-SPEED_TITLE, NEST_TITLE, PASTE_TITLE = "Clip speed / duration", "Nested Sequence Name", "Paste Attributes"
+SPEED_TITLE, PASTE_TITLE = "Clip speed / duration", "Paste Attributes"
 SPEED_SIZE = (488, 437)  # the dialog the offsets below were measured on (96 DPI)
 REVERSE_BOX, RIPPLE_BOX = (313, 91), (277, 351)  # checkbox centres inside the dialog window
 PASTE_SIZE = (402, 811)  # Paste Attributes at 96 DPI; its boxes are drawn by Premiere, read from pixels
@@ -59,9 +63,7 @@ class _INPUT(ctypes.Structure):
 
 
 def _send(events: list[_INPUT]) -> None:
-    array = (_INPUT * len(events))(*events)
-    if _user32().SendInput(len(events), array, ctypes.sizeof(_INPUT)) != len(events):
-        raise RuntimeError("SendInput was blocked")
+    send_input((_INPUT * len(events))(*events), len(events), ctypes.sizeof(_INPUT))
 
 
 def type_text(text: str) -> None:
@@ -105,12 +107,6 @@ def _rect(hwnd: int) -> tuple[int, int, int, int]:
     r = wintypes.RECT()
     _user32().GetWindowRect(hwnd, ctypes.byref(r))
     return r.left, r.top, r.right, r.bottom
-
-
-def _class(hwnd: int) -> str:
-    buf = ctypes.create_unicode_buffer(256)
-    _user32().GetClassNameW(hwnd, buf, 256)
-    return buf.value
 
 
 def _pid(hwnd: int) -> int:
@@ -170,18 +166,6 @@ def ring_at(image: Image.Image, x: int, y: int, r: int = 13) -> int:
 
 def ticked(image: Image.Image, x: int, y: int) -> bool:
     return float(np.asarray(image.convert("L")).astype(int)[y - 4:y + 5, x - 4:x + 5].mean()) > TICKED_MEAN
-
-
-class _GUITHREADINFO(ctypes.Structure):
-    _fields_ = [("cbSize", wintypes.DWORD), ("flags", wintypes.DWORD), ("hwndActive", wintypes.HWND),
-                ("hwndFocus", wintypes.HWND), ("hwndCapture", wintypes.HWND), ("hwndMenuOwner", wintypes.HWND),
-                ("hwndMoveSize", wintypes.HWND), ("hwndCaret", wintypes.HWND), ("rcCaret", wintypes.RECT)]
-
-
-def _thread_info(hwnd: int) -> _GUITHREADINFO | None:
-    info = _GUITHREADINFO(cbSize=ctypes.sizeof(_GUITHREADINFO))
-    thread = _user32().GetWindowThreadProcessId(hwnd, None)
-    return info if _user32().GetGUIThreadInfo(thread, ctypes.byref(info)) else None
 
 
 def _in_menu_mode(hwnd: int) -> bool:
@@ -286,28 +270,40 @@ async def set_speed(premiere, args: dict) -> dict:
             "note": "Clip ids change when a clip's length changes; read_timeline has the new ones. One Edit > Undo reverts it."}
 
 
-# --- Nest ----------------------------------------------------------------------------------------
+# --- Create Multi-Camera Source Sequence ---------------------------------------------------------
 
-def nest_dialog(name: str) -> None:
-    hwnd = open_dialog("Clip > Nest...", NEST_TITLE)
+MULTICAM_TITLE = "Create Multi-Camera Source Sequence"
+MULTICAM_SIZE = (406, 799)  # at 96 DPI, live 2026-11-30
+MULTICAM_AUDIO_RADIO = (44, 335)  # "Audio track channel": a chosen radio's centre reads ~104, others ~15
+MULTICAM_PROCESSED_BOX = (44, 481)  # "Move source clips to Processed Clips bin"
+
+
+def radio_chosen(image: Image.Image, x: int, y: int) -> bool:
+    """A Premiere radio button's centre: ~104 grey when chosen, ~15 when not (multicam dialog)."""
+    return float(np.asarray(image.convert("L"), dtype=float)[y - 2:y + 3, x - 2:x + 3].mean()) > 60
+
+
+def multicam_dialog(name: str) -> None:
+    """Open Clip > Create Multi-Camera Source Sequence... on the Project panel's selection, check from
+    pixels that the sync point is Audio and source clips are not moved (Premiere remembers the last
+    choice), type the name and press OK. Premiere names the result <first clip's name><name>."""
+    hwnd = open_dialog("Clip > Create Multi-Camera Source Sequence...", MULTICAM_TITLE)
     try:
-        _replace_field(hwnd, NEST_TITLE, name)
-        _confirm(hwnd, NEST_TITLE)
+        left, top, right, bottom = _rect(hwnd)
+        if (right - left, bottom - top) != MULTICAM_SIZE or _user32().GetDpiForWindow(hwnd) != 96:
+            raise RuntimeError(f"the multicam dialog is {right - left}x{bottom - top} at "
+                               f"{_user32().GetDpiForWindow(hwnd)} DPI, not the measured {MULTICAM_SIZE} at 96")
+        if not radio_chosen(grab(hwnd), *MULTICAM_AUDIO_RADIO):
+            raise RuntimeError('the multicam dialog\'s Synchronize Point is not "Audio track channel"; choose it once '
+                               "in the dialog by hand (Premiere remembers) and run again. Nothing was made")
+        if ticked(grab(hwnd), *MULTICAM_PROCESSED_BOX):
+            raise RuntimeError('"Move source clips to Processed Clips bin" is ticked; untick it once by hand and run again. '
+                               "Nothing was made")
+        _replace_field(hwnd, MULTICAM_TITLE, name)
+        _confirm(hwnd, MULTICAM_TITLE)
     except Exception:
-        close_dialog(hwnd, NEST_TITLE)
+        close_dialog(hwnd, MULTICAM_TITLE)
         raise
-
-
-async def nest_clips(premiere, args: dict) -> dict:
-    sequence = args.get("sequence")
-    await premiere("select_clips", {"sequence": sequence, "clips": args["clips"]})
-    result = await keys.run_focused(premiere, "timeline", sequence, lambda: nest_dialog(args["name"]) or {})
-    after = await premiere("read_timeline", {"sequence": result["sequence"]})
-    nested = [c for t in after.get("tracks", []) for c in t.get("clips", []) if c.get("name") == args["name"]]
-    if not nested:
-        raise RuntimeError(f'Nest ran but no clip named "{args["name"]}" is on the timeline; read it back')
-    return {"sequence": result["sequence"], "name": args["name"], "nested": nested,
-            "note": "One Edit > Undo removes the nest and its new sequence."}
 
 
 # --- Paste Attributes ----------------------------------------------------------------------------
@@ -368,6 +364,22 @@ def _bbox(mask: np.ndarray) -> tuple[int, int, int, int] | None:
     return (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1) if len(xs) else None
 
 
+def _stacked(boxes: list, gap: int = 30) -> set:
+    """Boxes (y0, x0, y1, x1) stacked within `gap` window px of each other, as one box per stack:
+    the lines of multi-line text, whose rows never overlap (live 2026-11-30)."""
+    out, stack, n = set(), None, 0
+    for b in sorted(boxes):
+        if stack and b[0] <= stack[2] + gap:
+            stack, n = (min(stack[0], b[0]), min(stack[1], b[1]), max(stack[2], b[2]), max(stack[3], b[3])), n + 1
+            continue
+        if n > 1:
+            out.add(stack)
+        stack, n = b, 1
+    if n > 1:
+        out.add(stack)
+    return out
+
+
 def locate_in_window(frame_on: Image.Image, frame_off: Image.Image, win_on: Image.Image,
                      win_off: Image.Image) -> dict:
     """Where the Program Monitor draws the text: the frame-space text box (frames with the clip on
@@ -391,6 +403,7 @@ def locate_in_window(frame_on: Image.Image, frame_off: Image.Image, win_on: Imag
         for g in hit:
             g.append(b)
     unions = {(min(b[0] for b in g), min(b[1] for b in g), max(b[2] for b in g), max(b[3] for b in g)) for g in groups if len(g) > 1}
+    unions |= _stacked(boxes)
     for y0, x0, y1, x1 in boxes + sorted(unions):
         if x1 <= x0 or y1 <= y0:
             continue
@@ -411,7 +424,11 @@ def locate_in_window(frame_on: Image.Image, frame_off: Image.Image, win_on: Imag
     if best is None:
         raise RuntimeError("Could not find the text in the Program Monitor: show the Program Monitor "
                            "with the sequence in view (Fit), and nothing covering it")
-    cx, cy = (text[0] + text[2]) / 2, (text[1] + text[3]) / 2
+    # Click a drawn letter nearest the centre: with two lines the centre is the gap between them,
+    # where a double-click does not open the text (live 2026-11-30).
+    ys, xs = np.nonzero(_changed(frame_on, frame_off, 16))
+    k = int(np.argmin((xs - (text[0] + text[2]) / 2) ** 2 + (ys - (text[1] + text[3]) / 2) ** 2))
+    cx, cy = float(xs[k]), float(ys[k])
     return {"text_box": text, "scale": best["scale"], "match": best["score"],
             "point": (round(best["origin"][0] + best["scale"] * cx), round(best["origin"][1] + best["scale"] * cy))}
 
@@ -428,6 +445,18 @@ def click(x: int, y: int) -> None:
     time.sleep(0.06)
     _send([_mouse(x, y, 0x0004)])
     time.sleep(0.4)
+
+
+def _click_main(x: int, y: int) -> None:
+    """Click a spot of Premiere's main window, refusing when another window covers it. A CutDeck panel
+    loaded by UXP Developer Tool floats over Effect Controls; clicks there landed on it while OCR read
+    the main window beneath (live 2026-11-30)."""
+    main = screenshot.premiere_window()
+    under = _user32().GetAncestor(_user32().WindowFromPoint(wintypes.POINT(x, y)), 2)  # GA_ROOT
+    if under != main:
+        raise RuntimeError(f"another window covers ({x}, {y}) over Premiere's main window (a floating panel?); "
+                           "nothing was clicked: move it off Effect Controls and the timeline")
+    click(x, y)
 
 
 def find_selection_tool(window: Image.Image) -> tuple[int, int]:
@@ -484,8 +513,13 @@ def type_into_text(point: tuple[int, int], text: str) -> dict:
 
 
 async def _frame(premiere, sequence: str, ticks: str) -> Image.Image:
-    shot = await premiere("export_frame", {"sequence": sequence, "ticks": ticks})
-    return Image.open(shot["path"]).convert("RGB")
+    shot = await premiere("export_frame", {"sequence": sequence, "ticks": ticks, "format": "png"})
+    path = Path(shot["path"])
+    try:
+        with Image.open(path) as im:
+            return im.convert("RGB")
+    finally:
+        path.unlink(missing_ok=True)
 
 
 async def edit_text(premiere, args: dict) -> dict:
@@ -511,18 +545,30 @@ async def edit_text(premiere, args: dict) -> dict:
     if not int(clip["start_ticks"]) <= int(at) < int(clip["end_ticks"]):
         raise ValueError(f"at_ticks {at} is outside {clip_id}")
     await premiere("set_playhead", {"sequence": seq, "ticks": at})
-    frame_on = await _frame(premiere, seq, at)
-    win_on = await asyncio.to_thread(window_when, _steady)
-    await premiere("edit_clips", {"sequence": seq, "edits": [{"clip": clip_id, "op": "disable"}]})
+    # A clip on a higher video track showing at `at` (a title Graphic, a full-frame still) takes the
+    # double-click (live 2026-11-30): off while the text is found and typed, then back on.
+    level = int(track[1:])
+    shown = await premiere("read_timeline", {"sequence": seq, "kind": "video", "from_ticks": at, "to_ticks": str(int(at) + 1)})
+    above = [c["id"] for t in shown["tracks"] if t["id"].startswith("V") and int(t["id"][1:]) > level
+             for c in t.get("clips", []) if int(c["start_ticks"]) <= int(at) < int(c["end_ticks"]) and not c.get("disabled")]
+    if above:
+        await premiere("edit_clips", {"sequence": seq, "edits": [{"clip": c, "op": "disable"} for c in above]})
     try:
-        frame_off = await _frame(premiere, seq, at)
-        win_off = await asyncio.to_thread(window_when, lambda a, b: _steady(a, b) and _moved(win_on, b) > 50)
+        frame_on = await _frame(premiere, seq, at)
+        win_on = await asyncio.to_thread(window_when, _steady)
+        await premiere("edit_clips", {"sequence": seq, "edits": [{"clip": clip_id, "op": "disable"}]})
+        try:
+            frame_off = await _frame(premiere, seq, at)
+            win_off = await asyncio.to_thread(window_when, lambda a, b: _steady(a, b) and _moved(win_on, b) > 50)
+        finally:
+            await premiere("edit_clips", {"sequence": seq, "edits": [{"clip": clip_id, "op": "enable"}]})
+        await asyncio.to_thread(window_when, lambda _, now: _moved(win_on, now) <= 50)
+        where = locate_in_window(frame_on, frame_off, win_on, win_off)
+        typed = await asyncio.to_thread(type_into_text, where["point"], text)
+        frame_after = await _frame(premiere, seq, at)
     finally:
-        await premiere("edit_clips", {"sequence": seq, "edits": [{"clip": clip_id, "op": "enable"}]})
-    await asyncio.to_thread(window_when, lambda _, now: _moved(win_on, now) <= 50)
-    where = locate_in_window(frame_on, frame_off, win_on, win_off)
-    typed = await asyncio.to_thread(type_into_text, where["point"], text)
-    frame_after = await _frame(premiere, seq, at)
+        if above:
+            await premiere("edit_clips", {"sequence": seq, "edits": [{"clip": c, "op": "enable"} for c in above]})
     changed = _changed(frame_on, frame_after, 16)
     x0, y0, x1, y1 = where["text_box"]
     pad = max(x1 - x0, y1 - y0)  # new text can be wider than the old
@@ -532,279 +578,414 @@ async def edit_text(premiere, args: dict) -> dict:
         raise RuntimeError("The frame did not change after typing; the text was not replaced (check premiere_export_frame)")
     return {"sequence": seq, "clip": clip_id, "text": text, "at_ticks": at, "monitor_scale": round(where["scale"], 4),
             "changed_px_near_text": int(changed[inside].sum()), "changed_px_elsewhere": int(changed[~inside].sum()),
-            **typed, "note": "History: Disable, Enable, then the text edit. One Edit > Undo reverts the text."}
+            **typed, "covering_clips": above,
+            "note": ("History: Disable, Enable, then the text edit. One Edit > Undo reverts the text." if not above else
+                     "History: Disable covering clips, Disable, Enable, the text edit, Enable covering clips. "
+                     "Undo walks back one step at a time: five Edit > Undo restore the old text with every clip on.")}
 
 
-# --- text style by the Properties panel's Linked style ---------------------------------------------
-# Live 2026-11-27 (PREMIERE_FACTS "Linked style"): clicking a "Text (...)" row in Effect Controls
-# picks that layer; the Properties panel's Linked style dropdown then applies a style item to that
-# layer only, and setting it back to None unlinks it, keeping the look. The dropdown opens a popup
-# window of its own (class "DroverLord - Window Class", title "OS_PopupWindow"), which PrintWindow of the main
-# window does not show; it is read through its own handle. All text is found by OCR (cutdeck/ocr.py).
+# --- A selected transition's own settings in Effect Controls -------------------------------------
+# UXP has no handle to a transition (PREMIERE_FACTS "getTrackItems(TRANSITION) entries"), so its own
+# settings are set as a person does: select it on the timeline, click the value in Effect Controls,
+# type, Enter (PREMIERE_FACTS "Effect Controls, transition selected, own setting"). The transition is
+# found from pixels: the playhead parked inside it gives its column, the clip under it, selected by
+# UXP, gives its track row. Effect Controls rows are found by their labels with Windows OCR.
 
-SELECTED_ROW_GREY = 40  # Effect Controls row band: picked ~47, others ~29
-
-
-def _words(lines: list[dict]):
-    for line in lines:
-        yield from ((line, w) for w in line["words"])
+PLAYHEAD_RGB = (64, 150, 243)  # the timeline playhead line (also a focused panel's border: hence the diff)
 
 
-def effect_text_rows(lines: list[dict], layers: int) -> list[tuple[int, int]]:
-    """The centres of the "Text" words of the Effect Controls' text layer rows, top first (chain
-    order): the "Text" words between its "Graphics" and "Video" headers, just right of them (not the
-    Properties panel's "Mask with Text" beside them), at one x."""
-    graphics = [line for line in lines if line["text"] == "Graphics"]
-    video = [line for line in lines if line["text"] == "Video"]
-    pairs = [(g, v) for g in graphics for v in video if abs(g["box"][0] - v["box"][0]) <= 10 and v["box"][1] > g["box"][3]]
-    found = []
-    for g, v in pairs:
-        words = [w["box"] for line, w in _words(lines) if w["text"] == "Text"
-                 and g["box"][3] < w["box"][1] < v["box"][1] and 0 < w["box"][0] - g["box"][0] < 120]
-        if words and all(abs(b[0] - words[0][0]) <= 6 for b in words):
-            found = sorted((((b[0] + b[2]) // 2, (b[1] + b[3]) // 2) for b in words), key=lambda p: p[1])
-            break
-    if len(found) != layers:
-        raise RuntimeError(f"Effect Controls shows {len(found)} text layer rows, not the clip's {layers}: show "
-                           "Effect Controls with every text layer row in view and folded; nothing was clicked")
-    return found
+def _blue(image: Image.Image) -> np.ndarray:
+    a = np.asarray(image.convert("RGB")).astype(int)
+    return (np.abs(a - np.array(PLAYHEAD_RGB)).max(axis=2) <= 3)
 
 
-def panel_edges(image: Image.Image, x0: int, x1: int) -> list[int]:
-    """The rows where a panel ends between x0 and x1: Premiere draws the gap between panels black
-    (0), the panels 29 and a dropdown box 14 (live 2026-11-27)."""
-    grey = np.asarray(image.convert("L"))[:, x0:x1]
-    return [int(y) for y in np.nonzero(grey.max(axis=1) < 6)[0]]
+def playhead_column(away: Image.Image, inside: Image.Image) -> tuple[int, int, int]:
+    """The timeline playhead's x and its line's top and bottom y, from two window images taken with
+    the playhead elsewhere and then inside the transition: the column that gained the most blue."""
+    gained = _blue(inside) & ~_blue(away)
+    counts = gained.sum(axis=0)
+    x = int(counts.argmax())
+    if counts[x] < 100:
+        raise RuntimeError("could not see the timeline playhead move (is the timeline panel in view?); nothing was clicked")
+    rows = np.flatnonzero(gained[:, x])
+    return x, int(rows.min()), int(rows.max())
 
 
-def dropdown_under(lines: list[dict], heading: str, edges: list[int]) -> tuple[int, int] | None:
-    """The centre of the line under `heading` (a dropdown's current value) if no panel edge lies
-    between them, else None: with the heading at a panel's bottom, the line under it is another
-    panel's (live 2026-11-27: the Libraries tab)."""
-    top = next((line for line in lines if line["text"].endswith(heading)), None)
-    if top is None:
-        return None
-    x0, _, _, y1 = top["box"]
-    below = [line for line in lines if 0 < line["box"][1] - y1 < 60 and line["box"][0] >= x0]
-    if not below:
-        return None
-    b = min(below, key=lambda line: line["box"][1])["box"]
-    if any(y1 < y < b[3] for y in edges):
-        return None
-    return (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+def track_band(before: Image.Image, selected: Image.Image, x: int, top: int, bottom: int) -> tuple[int, int]:
+    """The y span of the clip that turned selected: the rows between the playhead line's top and
+    bottom that changed most across the window (the transition drawn over the clip near the
+    playhead does not change when the clip is selected, so its own columns tell nothing)."""
+    a = np.asarray(before.convert("RGB")).astype(int)[top:bottom]
+    b = np.asarray(selected.convert("RGB")).astype(int)[top:bottom]
+    changed = (np.abs(a - b).max(axis=2) > 24)
+    changed[:, max(0, x - 2):x + 3] = False  # the playhead line itself
+    rows = np.flatnonzero(changed.sum(axis=1) >= 20)
+    if not len(rows):
+        raise RuntimeError("selecting the clip under the transition changed nothing in the timeline; nothing was clicked")
+    runs = np.split(rows, np.flatnonzero(np.diff(rows) > 2) + 1)
+    run = max(runs, key=len)
+    return top + int(run.min()), top + int(run.max())
 
 
-def _dropdown(image: Image.Image, lines: list[dict], heading: str = "Linked style") -> tuple[int, int] | None:
-    top = next((line for line in lines if line["text"].endswith(heading)), None)
-    return top and dropdown_under(lines, heading, panel_edges(image, top["box"][0], top["box"][0] + 300))
-
-
-def _plain(s: str) -> str:
-    return " ".join("".join(c for c in s.lower() if c.isalnum() or c == " ").split())
-
-
-def popup_row(lines: list[dict], name: str, least: float = 85) -> tuple[int, int]:
-    """The centre of the popup row that reads `name` (an icon before it reads as junk like "n:")."""
-    from rapidfuzz import fuzz
-    scored = []
-    for line in lines:
-        texts = [line["text"], " ".join(w["text"] for w in line["words"][1:])]
-        score = max(fuzz.ratio(_plain(name), _plain(t)) for t in texts)
-        b = line["box"]
-        scored.append((score, ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)))
-    good = [s for s in scored if s[0] >= least]
-    if len(good) != 1:
-        raise RuntimeError(f'the Linked style list has no row reading "{name}"' if not good
-                           else f'the Linked style list has {len(good)} rows like "{name}"')
-    return good[0][1]
-
-
-def wheel(x: int, y: int, clicks: int) -> None:
-    """Turn the mouse wheel at (x, y) screen pixels; a negative `clicks` scrolls down. The pointer
-    moves there first: a wheel sent with the move did not scroll Premiere's panel (live 2026-11-27)."""
-    _send([_mouse(x, y, 0)])
-    time.sleep(0.3)
-    event = _mouse(x, y, 0x0800)  # MOUSEEVENTF_WHEEL
-    event.mi.mouseData = (120 * clicks) & 0xFFFFFFFF
-    _send([event])
-    time.sleep(0.3)
-
-
-def _front(hwnd: int) -> None:
-    """Premiere's own window must be in front (a hover tooltip of Premiere's counts)."""
-    front = _user32().GetForegroundWindow()
-    if not front or _pid(front) != _pid(hwnd):
-        raise RuntimeError("Premiere is no longer in front; nothing more was clicked")
-
-
-def _popup(hwnd: int, timeout_s: float = 2.0) -> int:
-    """The dropdown popup that a click opened: Premiere's own foreground window other than its main one."""
-    end = time.monotonic() + timeout_s
-    while time.monotonic() < end:
-        front = _user32().GetForegroundWindow()
-        if front and front != hwnd and _pid(front) == _pid(hwnd) and keys.window_title(front) == "OS_PopupWindow":
-            time.sleep(0.3)
-            return front
-        time.sleep(0.1)
-    raise RuntimeError("the Linked style dropdown did not open")
-
-
-def _linked_style(hwnd: int) -> tuple[tuple[int, int], list[dict]]:
-    """The Linked style dropdown in window pixels, scrolling the Properties panel down to it. The
-    panel goes back to its top when a layer is picked (live 2026-11-27)."""
-    margin = None
-    for _ in range(12):
-        image = window_when(_steady, 2.0)  # the panel redraws after a layer is picked
-        lines = ocr.read(image)
-        at = _dropdown(image, lines)
-        if at:
-            return at, lines
-        if margin is None:
-            # The wheel turns on the panel's left margin, at a section heading's chevron: over a
-            # slider or number it would change the value.
-            heading = next((line for line in lines if line["text"].endswith(("Linked style", "Align and Transform", "Appearance"))), None)
-            if heading is None:
-                time.sleep(0.5)
-                continue
-            margin = (heading["box"][0] + 2, (heading["box"][1] + heading["box"][3]) // 2)
-        left, top, _, _ = _rect(hwnd)
-        _front(hwnd)
-        wheel(left + margin[0], top + margin[1], -10)
-    raise RuntimeError("the Properties panel shows no Linked style: open Window > Properties")
-
-
-def _choose(hwnd: int, at: tuple[int, int], name: str) -> None:
-    """Open the Linked style dropdown at `at` (window pixels) and pick the row reading `name`."""
-    left, top, _, _ = _rect(hwnd)
-    _front(hwnd)
-    click(left + at[0], top + at[1])
-    popup = _popup(hwnd)
+def _number(text: str) -> float | None:
+    """A number Effect Controls shows; OCR reads its "%" as "%" or " 96" (live 2026-11-30)."""
     try:
-        row = popup_row(ocr.read(screenshot.window_pixels(popup)), name)
-    except Exception:
-        if _user32().GetForegroundWindow() == popup:
-            press(VK_ESCAPE)
-        raise
-    if _user32().GetForegroundWindow() != popup:
-        raise RuntimeError("the Linked style list closed before its row was clicked")
-    pleft, ptop, _, _ = _rect(popup)
-    click(pleft + row[0], ptop + row[1])
-    time.sleep(0.8)
+        return float(re.sub(r"(\s*%|\s96)$", "", text.replace(",", "").strip()))
+    except ValueError:
+        return None
 
 
-def _reads(hwnd: int, name: str) -> bool:
-    from rapidfuzz import fuzz
-    image = window_image()
-    lines = ocr.read(image)
-    at = _dropdown(image, lines)
-    shown = next((line for line in lines if at and line["box"][0] <= at[0] <= line["box"][2]
-                  and line["box"][1] <= at[1] <= line["box"][3]), None)
-    return bool(shown) and max(fuzz.ratio(_plain(name), _plain(t)) for t in
-                               (shown["text"], " ".join(w["text"] for w in shown["words"][1:]))) >= 85
+def _strip_glyphs(words: list[str]) -> list[str]:
+    """OCR reads a checkbox as "O" and a dropdown's chevron as "v": one-character words at a line's end."""
+    while words and len(words[-1]) == 1:
+        words = words[:-1]
+    return words
 
 
-def link_style(layer: int, layers: int, name: str) -> dict:
-    """Pick text layer `layer` (0-based, chain order) in Effect Controls and set its Linked style to
-    the style item `name` (blocking). The clip must be the selected one."""
-    hwnd = screenshot.premiere_window()
-    if not keys._bring_to_front(hwnd):
-        raise RuntimeError("Premiere could not be brought to the front; nothing was clicked")
-    time.sleep(0.2)
-    if _in_menu_mode(hwnd):
+def _span(words: list[dict]) -> tuple:
+    boxes = [w["box"] for w in words]
+    return boxes[0][0], min(b[1] for b in boxes), boxes[-1][2], max(b[3] for b in boxes)
+
+
+def _label_line(lines: list[dict], label: str) -> dict:
+    """The OCR line that ends with `label` (glyphs after it ignored), its box cut to the label's words.
+    A label OCR joins with its value ("Alignment: Center at...", "Duration 00:00:00:02": a transition's
+    own rows, live 2026-11-30) matches at the line's start, a colon after it ignored; `rest` is the
+    value's words."""
+    want = label.casefold().split()
+    n = len(want)
+    hits = []
+    for l in lines:
+        kept = _strip_glyphs([w["text"] for w in l["words"]])
+        said = [w.casefold().rstrip(":") for w in kept]
+        if said[-n:] == want:
+            hits.append({**l, "box": _span(l["words"][len(kept) - n:len(kept)]), "rest": []})
+        elif said[:n] == want:
+            hits.append({**l, "box": _span(l["words"][:n]), "rest": l["words"][n:]})
+    if len(hits) != 1:
+        raise RuntimeError(f"Effect Controls shows {len(hits)} rows labelled {label!r} (open its group and scroll it "
+                           "into view); nothing was typed")
+    return hits[0]
+
+
+def _right_of(lines: list[dict], row: dict) -> list[dict]:
+    """The value right of a label: the rest of its own OCR line, then the lines beside it."""
+    cy = (row["box"][1] + row["box"][3]) / 2
+    own = [{"text": " ".join(w["text"] for w in row["rest"]), "box": _span(row["rest"])}] if row["rest"] else []
+    return own + sorted((l for l in lines if l["box"][0] > row["box"][2] and abs((l["box"][1] + l["box"][3]) / 2 - cy) <= 5),
+                        key=lambda l: l["box"][0])
+
+
+GLYPHS = Path(__file__).with_name("timecode_glyphs.json")  # built by tools/premiere/timecode_glyphs.py
+TIMECODE = re.compile(r"\d{2}:\d{2}:\d{2}:\d{2}")
+GLYPH_SLOTS = (0, 6, 15, 21, 30, 36, 45, 51)  # x of each digit from the first ink column: 6 px digits, 3 px colons
+GLYPH_W = 6
+
+
+def timecode_strip(image: Image.Image, label_box) -> Image.Image:
+    """The strip right of a timecode row's label (Duration), where its blue digits are drawn."""
+    return image.crop((label_box[2], label_box[1] - 4, label_box[2] + 72, label_box[3] + 4))
+
+
+def timecode_glyphs(strip: Image.Image) -> list[np.ndarray]:
+    """The 8 digit cells of a `dd:dd:dd:dd` strip, as blue ink (blue minus red, 0-255)."""
+    a = np.asarray(strip.convert("RGB")).astype(int)[:, :72]
+    ink = np.clip(a[:, :, 2] - a[:, :, 0], 0, 255)
+    cols = np.where((ink > 40).any(axis=0))[0]
+    if not len(cols) or cols[0] + GLYPH_SLOTS[-1] + GLYPH_W > ink.shape[1]:
+        raise RuntimeError("no timecode drawn right of the label; nothing was typed")
+    return [ink[:, cols[0] + x:cols[0] + x + GLYPH_W] for x in GLYPH_SLOTS]
+
+
+@functools.cache
+def _glyphs() -> tuple[dict[str, np.ndarray], float]:
+    data = json.loads(GLYPHS.read_text(encoding="utf-8"))
+    return {d: np.array(g) for d, g in data["digits"].items()}, data["worst_in_class"]
+
+
+def read_timecode(strip: Image.Image) -> str:
+    """The timecode Effect Controls draws in `strip`, digit by digit against Premiere's own glyphs.
+    Windows OCR drops every dd:dd:dd:dd string (live 2026-11-30), so this reads pixels."""
+    means, worst = _glyphs()
+    digits = ""
+    for cell in timecode_glyphs(strip):
+        far = {d: float(((cell - m) ** 2).sum()) if cell.shape == m.shape else float("inf") for d, m in means.items()}
+        best = min(far, key=far.get)
+        if far[best] > 4 * worst:
+            raise RuntimeError("the strip right of the label does not hold Premiere's timecode digits")
+        digits += best
+    return ":".join(digits[i:i + 2] for i in range(0, 8, 2))
+
+
+def timecode_row(label_box) -> dict:
+    """A timecode row read from the window now: its value and the box to click."""
+    strip = timecode_strip(window_image(), label_box)
+    a = np.asarray(strip.convert("RGB")).astype(int)
+    x0 = label_box[2] + int(np.where((np.clip(a[:, :, 2] - a[:, :, 0], 0, 255) > 40).any(axis=0))[0][0])
+    return {"value": read_timecode(strip), "value_box": (x0, label_box[1], x0 + GLYPH_SLOTS[-1] + GLYPH_W, label_box[3])}
+
+def setting_row(lines: list[dict], label: str) -> dict:
+    """The Effect Controls row whose label is `label`: its label box and the number shown right of it."""
+    row = _label_line(lines, label)
+    beside = _right_of(lines, row)
+    values = [l for l in beside if _number(l["text"]) is not None]
+    if not values:
+        raise RuntimeError(f"no number right of {label!r} in Effect Controls (read {[l['text'] for l in beside]}; a dropdown "
+                           "takes the option's name, a checkbox true or false); nothing was typed")
+    return {"label": row["box"], "value": _number(values[0]["text"]), "value_box": values[0]["box"]}
+
+
+def dropdown_row(lines: list[dict], label: str) -> dict:
+    """The Effect Controls row `label` as a dropdown: the text it shows (often cut short with "...")."""
+    row = _label_line(lines, label)
+    shown = [l for l in _right_of(lines, row) if _number(l["text"]) is None]
+    if not shown:
+        raise RuntimeError(f"no dropdown text right of {label!r} in Effect Controls; nothing was clicked")
+    return {"label": row["box"], "value": shown[0]["text"], "value_box": shown[0]["box"]}
+
+
+def shows(shown: str, option: str) -> bool:
+    """Whether a dropdown showing `shown` holds `option`. Premiere cuts long names short ("Cross Dis...",
+    which OCR may read as "Cross Dis— v", the chevron as "v"). Spaces are ignored: OCR read "Center at
+    Cut" as "Centerat Cut" (live 2026-11-30)."""
+    option = re.sub(r"\s+", "", option).casefold()
+    for text in {shown, " ".join(_strip_glyphs(shown.split()))}:
+        text = re.sub(r"\s+", "", text).casefold()
+        head = re.sub(r"(\.{1,3}|…|—|–)$", "", text)
+        if (option == text) if head == text else (bool(head) and option.startswith(head)):
+            return True
+    return False
+
+
+FITTED_MOVE = 300  # px the playhead moves across a whole sequence fitted to the timeline, at least (~650 at 1294 px wide)
+CHECKBOX = 12 # an Effect Controls checkbox: a 12x12 light outline right of its label (live 2026-11-29)
+
+
+def checkbox_at(image: Image.Image, label_box) -> tuple[int, int]:
+    """The centre of the checkbox right of the label `label_box`: the first pair of light vertical
+    edges CHECKBOX - 1 apart within 80 px of the label's right end."""
+    g = np.asarray(image.convert("L")).astype(int)
+    cy = (label_box[1] + label_box[3]) // 2
+    band = g[cy - 7:cy + 8, label_box[2] + 2:label_box[2] + 82] > 150
+    edge = band.sum(axis=0) >= 8
+    for x in range(len(edge) - CHECKBOX + 1):
+        if edge[x] and edge[x + CHECKBOX - 1]:
+            return label_box[2] + 2 + x + CHECKBOX // 2, cy
+    raise RuntimeError("no checkbox right of the label in Effect Controls; nothing was clicked")
+
+
+def box_ticked(image: Image.Image, centre: tuple[int, int]) -> bool:
+    """A checkbox's state from its inside (the 8x8 inside the outline)."""
+    x, y = centre
+    return float(np.asarray(image.convert("L")).astype(int)[y - 4:y + 4, x - 4:x + 4].mean()) > TICKED_MEAN
+
+
+def _centre(box) -> tuple[int, int]:
+    return (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+
+
+def _ocr_window() -> tuple[list[dict], tuple[int, int]]:
+    from cutdeck import ocr
+    left, top, _, _ = _rect(screenshot.premiere_window())
+    return ocr.read(window_image()), (left, top)
+
+
+def _ocr_near(label_box) -> list[dict]:
+    """OCR of the panel around a row, in window pixels. Windows OCR missed a row's short number in
+    the whole window ("50") and read it in a crop of Effect Controls (live 2026-11-30)."""
+    from cutdeck import ocr
+    x0, y0, _, y1 = label_box
+    box = (max(0, x0 - 20), max(0, y0 - 130), x0 + 400, y1 + 10)
+    return ocr.read(window_image().crop(box), (box[0], box[1]))
+
+
+def collapsed_groups(lines: list[dict]) -> list[dict]:
+    """Effect Controls groups below the transition's Alignment row that are closed: OCR reads the
+    twirl as ">" ("> Transition Timing"; "v ..." once open). A ">" before a stopwatch ("> t) Ease In")
+    opens a value graph, not a group (live 2026-11-30)."""
+    anchor = next((l for l in lines if l["text"].startswith("Alignment")), None)
+    if anchor is None:  # was a bare StopIteration, which asyncio turns into an unrelated error (helper fake, 2026-11-30)
+        raise RuntimeError("Effect Controls no longer shows the transition (no Alignment row); nothing was typed")
+    anchor = anchor["box"]
+    return [l for l in lines if l["words"][0]["text"] == ">" and len(l["words"]) > 1 and len(l["words"][1]["text"]) > 2
+            and l["box"][1] > anchor[3] and anchor[0] - 150 < l["box"][0] < anchor[2] + 150]
+
+
+def _show_row(lines: list[dict], origin: tuple[int, int], label: str) -> list[dict]:
+    """The window's OCR lines with the row `label` in view, opening closed groups one by one until it
+    shows. Opening a group is view state: the save does not change (live 2026-11-30)."""
+    for _ in range(6):
+        if _shows_label(lines, label):
+            return lines
+        closed = collapsed_groups(lines)
+        if not closed:
+            return lines
+        twirl = closed[0]["words"][0]["box"]
+        _click_main(origin[0] + (twirl[0] + twirl[2]) // 2, origin[1] + (twirl[1] + twirl[3]) // 2)
+        time.sleep(0.6)
+        lines = _ocr_window()[0]
+    return lines
+
+
+def _shows_label(lines: list[dict], label: str) -> bool:
+    """Whether a row `label` shows; two rows with it still refuse (in _label_line)."""
+    try:
+        _label_line(lines, label)
+    except RuntimeError as e:
+        if " 0 rows" not in str(e):
+            raise
+        return False
+    return True
+
+
+def number_row(label_box) -> dict:
+    """The number right of a row's label, read from a crop of just that strip at three scales; a value
+    counts only when two reads agree. Whole-window OCR missed "50" and "0.0 %" and read "100.0 %" as
+    "1000 96"; each scale alone misread one of the three, two agreeing never did (live 2026-11-30)."""
+    from cutdeck import ocr
+    x0, y0, y1 = label_box[2] + 8, label_box[1] - 6, label_box[3] + 6
+    strip = window_image().crop((x0, y0, x0 + 260, y1)).convert("RGB")  # an audio transition's value sits ~175 px right of its label
+    reads = []
+    for k in (2, 3, 4):
+        pad = ImageOps.expand(strip.resize((strip.width * k, strip.height * k), Image.LANCZOS), border=30, fill=(0, 0, 0))
+        line = next((l for l in sorted(ocr.read(pad), key=lambda l: l["box"][0]) if _number(l["text"]) is not None), None)
+        if line:
+            b = [(v - 30) // k for v in line["box"]]
+            reads.append((_number(line["text"]), (x0 + b[0], y0 + b[1], x0 + b[2], y0 + b[3])))
+    agreed = [r for r in reads if sum(o[0] == r[0] for o in reads) >= 2]
+    if not agreed:
+        raise RuntimeError(f"no number right of the label in Effect Controls (reads {[r[0] for r in reads]}; a dropdown "
+                           "takes the option's name, a checkbox true or false); nothing was typed")
+    return {"value": agreed[0][0], "value_box": agreed[0][1]}
+
+
+def _number_row(lines: list[dict], origin: tuple[int, int], label: str, value: float) -> dict:
+    box = _label_line(lines, label)["box"]
+    before = number_row(box)
+    cx, cy = _centre(before["value_box"])
+    _click_main(origin[0] + cx, origin[1] + cy)
+    press(VK_CONTROL, VK_A)
+    type_text(f"{value:g}")
+    press(VK_RETURN)
+    after = _read_back(lambda: number_row(box)["value"], label)
+    return {"before": before["value"], "after": after, "ok": abs(after - value) <= 0.05}
+
+
+def _read_back(read, label: str, wait_s: float = 3.0):
+    """The row's value once Effect Controls shows it again: a change can redraw the panel (Fade Value
+    renames a Constant Power to Custom Fade, live 2026-11-30), and a read too soon sees no value."""
+    end = time.monotonic() + wait_s
+    while True:
+        time.sleep(0.4)
+        try:
+            return read()
+        except RuntimeError:
+            if time.monotonic() > end:
+                raise RuntimeError(f"{label!r} was typed but Effect Controls shows no value to read back; "
+                                   "check it, and Edit > Undo if it is wrong") from None
+
+
+def _timecode(lines: list[dict], origin: tuple[int, int], label: str, value: str) -> dict:
+    box = _label_line(lines, label)["box"]
+    before = timecode_row(box)
+    cx, cy = _centre(before["value_box"])
+    _click_main(origin[0] + cx, origin[1] + cy)
+    press(VK_CONTROL, VK_A)
+    type_text(value)
+    press(VK_RETURN)
+    after = _read_back(lambda: timecode_row(_label_line(_ocr_near(box), label)["box"])["value"], label)
+    return {"before": before["value"], "after": after, "ok": after == value}
+
+
+def _checkbox(lines: list[dict], origin: tuple[int, int], label: str, value: bool) -> dict:
+    centre = checkbox_at(window_image(), _label_line(lines, label)["box"])
+    before = box_ticked(window_image(), centre)
+    if before != value:
+        _click_main(origin[0] + centre[0], origin[1] + centre[1])
+        time.sleep(0.3)
+    after = box_ticked(window_image(), centre)
+    return {"before": before, "after": after, "ok": after == value}
+
+
+def _dropdown(lines: list[dict], origin: tuple[int, int], label: str, value: str) -> dict:
+    from cutdeck import ocr
+    before = dropdown_row(lines, label)
+    if shows(before["value"], value):
+        return {"before": before["value"], "after": before["value"], "ok": True}
+    main = screenshot.premiere_window()
+    cx, cy = _centre(before["value_box"])
+    _click_main(origin[0] + cx, origin[1] + cy)
+    popup = _user32().GetForegroundWindow()
+    if popup == main or _pid(popup) != _pid(main):
+        raise RuntimeError(f"clicking {label!r} opened no list; nothing was picked")
+    options = ocr.read(grab(popup))  # a popup is its own window: PrintWindow of the main one misses it
+    hit = [o for o in options if o["text"].strip().casefold() == value.strip().casefold()]
+    if len(hit) != 1:
         press(VK_ESCAPE)
-        time.sleep(0.2)
-    left, top, _, _ = _rect(hwnd)
-    rows = effect_text_rows(ocr.read(window_image()), layers)
-    x, y = rows[layer]
-    _front(hwnd)
-    click(left + x, top + y)
-    grey = np.asarray(window_image().convert("L")).astype(int)
-    band = lambda p: float(grey[p[1] - 6:p[1] + 6, p[0] + 90:p[0] + 290].mean())  # noqa: E731
-    if band(rows[layer]) < SELECTED_ROW_GREY or any(band(p) >= SELECTED_ROW_GREY for k, p in enumerate(rows) if k != layer):
-        raise RuntimeError(f"text layer {layer}'s Effect Controls row did not become the picked one; nothing more was clicked")
-    at, _ = _linked_style(hwnd)
-    _choose(hwnd, at, name)
-    if not _reads(hwnd, name):
-        raise RuntimeError(f'Linked style does not read "{name}" after picking it')
-    return {"row": rows[layer]}
+        time.sleep(0.3)
+        raise RuntimeError(f"{label!r} lists {[o['text'] for o in options]}, not {value!r}; nothing was picked")
+    px, py, _, _ = _rect(popup)
+    click(px + _centre(hit[0]["box"])[0], py + _centre(hit[0]["box"])[1])
+    time.sleep(0.4)
+    after = dropdown_row(_ocr_window()[0], label)["value"]
+    return {"before": before["value"], "after": after, "ok": shows(after, value)}
 
 
-def unlink_style(name: str) -> None:
-    """Set the picked layer's Linked style back to None (blocking); the look stays."""
-    hwnd = screenshot.premiere_window()
-    if not keys._bring_to_front(hwnd):
-        raise RuntimeError("Premiere could not be brought to the front; nothing was clicked")
-    time.sleep(0.2)
-    at, _ = _linked_style(hwnd)
-    _choose(hwnd, at, "None")
-    if not _reads(hwnd, "None"):
-        raise RuntimeError(f'Linked style still reads "{name}"; the layer is linked to it')
+async def set_transition_setting(premiere, args: dict) -> dict:
+    """Select the transition on `track` that covers `at_ticks`, then set its Effect Controls row
+    `setting` to `value` (a number, a dropdown option's name, or true/false for a checkbox), and
+    read the row back."""
+    seq, track, at, label, value = args.get("sequence"), args["track"], args["at_ticks"], args["setting"], args["value"]
+    tl = await premiere("read_timeline", {"sequence": seq, "tracks": [track]})
+    seq = tl["name"]
+    row = next(t for t in tl["tracks"] if t["id"] == track)
+    if not row.get("transitions"):
+        raise ValueError(f"{track} has no transition (read_timeline counts them; the saved .prproj has their times)")
+    clip = next((c for c in row["clips"] if int(c["start_ticks"]) <= int(at) <= int(c["end_ticks"])), None)
+    if clip is None:
+        raise ValueError(f"no clip on {track} at {at} ticks: a transition sits on a clip's edge")
+    away = "0" if int(at) > int(tl["end_ticks"]) // 2 else tl["end_ticks"]
 
-
-def _decoded(blob: bytes):
-    from cutdeck import text_document
+    def fit() -> dict:
+        press(0xDC)  # \ : zoom the timeline to the whole sequence
+        time.sleep(0.4)
+        return {}
+    await premiere("select_clips", {"sequence": seq, "clips": []})
+    for _ in range(2):  # `\` toggles: on a timeline already fitted it zooms back out (live 2026-11-29)
+        await keys.run_focused(premiere, "timeline", seq, fit)
+        await premiere("set_playhead", {"sequence": seq, "ticks": away})
+        img_away = await asyncio.to_thread(window_when, _steady)
+        await premiere("set_playhead", {"sequence": seq, "ticks": at})
+        img_at = await asyncio.to_thread(window_when, _steady)
+        x, top, bottom = playhead_column(img_away, img_at)
+        if abs(x - playhead_column(img_at, img_away)[0]) >= FITTED_MOVE * abs(int(at) - int(away)) / int(tl["end_ticks"]):
+            break
+    else:
+        raise RuntimeError("the timeline would not zoom to the whole sequence (\\); nothing was clicked")
+    await premiere("select_clips", {"sequence": seq, "clips": [clip["id"]]})
+    img_sel = await asyncio.to_thread(window_when, _steady)
     try:
-        return text_document.decode(blob)
-    except text_document.UnmappedField:
-        return blob
-
-
-async def restyle_text(premiere, args: dict) -> dict:
-    """Restyle one text layer of a Graphic on the timeline as Premiere does: through a text style.
-    The saved project gives the layer's Source Text; the asked changes are written as a style
-    (cutdeck/text_style.py), imported, linked to the layer and unlinked again (the look stays), and
-    the style's bin removed. The saved project is then read back: the layer must hold exactly the
-    asked look, and every other layer what it held before."""
-    import tempfile
-    import uuid
-    from cutdeck import text_style
-    sequence, clip_id, layer, changes = args.get("sequence"), args["clip"], args["layer"], args["styles"]
-    seq = (await premiere("open_sequence", {"sequence": sequence}))["name"] if sequence else (await premiere("read_sequence"))["name"]
-    track = clip_id.split("@")[0]
-    found = [c for t in (await premiere("read_timeline", {"sequence": seq, "tracks": [track], "effects": "names"}))["tracks"]
-             for c in t.get("clips", []) if c["id"] == clip_id]
-    if not found:
-        raise ValueError(f"No clip {clip_id} in {seq} (see premiere_read_timeline)")
-    layers = sum(1 for e in found[0].get("effects", []) if e.get("match_name") == "AE.ADBE Text")
-    if layers == 0:
-        raise ValueError(f"{clip_id} has no Premiere text layer (an After Effects template or not a Graphic)")
-    if layer >= layers:
-        raise ValueError(f"{clip_id} has {layers} text layers (0 to {layers - 1}); layer {layer} is not one")
-    items = (await premiere("list_project", {"depth": 1})).get("items", [])
-    stale = [it["name"] for it in items if it.get("name", "").startswith("CutDeck restyle ")]
-    if stale:
-        raise ValueError(f"the project still holds {stale} from an earlier restyle: set any layer linked to it back to "
-                         "Linked style None, remove it with premiere_remove_style_bin, then run again")
-    path = (await premiere("save_project", {}))["path"].removeprefix("\\?\\")
-    before = [text_style.layer_blob(path, seq, clip_id, k) for k in range(layers)]
-    want = text_style.restyled_layer(before[layer], changes)
-    name = f"CutDeck restyle {uuid.uuid4().hex[:6]}"
-    style = text_style.write_style(want, name, Path(tempfile.gettempdir()) / f"{name}.prtextstyle")
-    await premiere("import_files", {"paths": [str(style)]})
-    try:
-        await premiere("select_clips", {"sequence": seq, "clips": [clip_id]})
-    except Exception:
-        await premiere("remove_style_bin", {"name": style.name})
+        y0, y1 = track_band(img_at, img_sel, x, top, bottom)
+    except RuntimeError:
+        import tempfile
+        for tag, im in (("away", img_away), ("at", img_at), ("selected", img_sel)):
+            im.save(Path(tempfile.gettempdir()) / f"cutdeck-transition-{tag}.png")
         raise
-    try:
-        picked = await asyncio.to_thread(link_style, layer, layers, name)
-        await asyncio.to_thread(unlink_style, name)
-    except Exception as exc:
-        raise RuntimeError(f"{exc}. The style {name!r} is still in the project (bin {style.name!r}): if text layer {layer}'s "
-                           "Linked style shows it, set that to None (or Edit > Undo), then premiere_remove_style_bin") from exc
-    removed = (await premiere("remove_style_bin", {"name": style.name}))["removed"]
-    await premiere("save_project", {})
-    after = [text_style.layer_blob(path, seq, clip_id, k) for k in range(layers)]
-    got = _decoded(after[layer])
-    wrong = text_style.mismatches(got, want, changes) if isinstance(got, dict) else ["the whole layer (no longer decodes)"]
-    if wrong:
-        raise RuntimeError(f"text layer {layer} does not hold the asked look after the restyle (differs in {wrong}); "
-                           "four Edit > Undo steps revert it")
-    moved = [k for k in range(layers) if k != layer and text_style._canonical(_decoded(after[k])) != text_style._canonical(_decoded(before[k]))]
-    if moved:
-        raise RuntimeError(f"text layers {moved} changed too; four Edit > Undo steps revert the restyle")
-    return {"sequence": seq, "clip": clip_id, "layer": layer, "layers": layers, "styles": changes,
-            "style_removed": removed, "effect_controls_row": picked["row"],
-            "note": "Read back from the saved project: the layer holds exactly the asked look, its text and the other "
-                    "layers unchanged. The project was saved before and after. Undo takes four Edit > Undo steps "
-                    "(style removal, unlink, link, import)."}
+    left, top_w, _, _ = _rect(screenshot.premiere_window())
+    point = (left + x + 3, top_w + y0 + round(0.7 * (y1 - y0)))
+
+    def select_and_set() -> dict:
+        _click_main(*point)
+        lines, origin = _ocr_window()
+        if not any(l["text"].startswith("Alignment") for l in lines):
+            raise RuntimeError("the click did not select a transition (Effect Controls shows no Alignment row); nothing was typed")
+        lines = _show_row(lines, origin, label)
+        kind = (_checkbox if isinstance(value, bool) else _number_row if not isinstance(value, str)
+                else _timecode if TIMECODE.fullmatch(value) else _dropdown)
+        return kind(lines, origin, label, value)
+    result = await keys.run_focused(premiere, None, seq, select_and_set)
+    if not result["ok"]:
+        raise RuntimeError(f"{label} reads {result['after']!r} after setting {value!r}; check Effect Controls")
+    return {"sequence": seq, "track": track, "at_ticks": at, "setting": label, "before": result["before"],
+            "after": result["after"], "clicked": point,
+            "note": "Effect Controls shows numbers to one decimal and long option names cut short; the saved .prproj holds the value. One Edit > Undo reverts it."}

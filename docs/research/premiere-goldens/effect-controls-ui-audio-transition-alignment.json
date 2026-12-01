@@ -1,0 +1,120 @@
+{
+ "command": "cutdeck:set_transition_setting",
+ "family": "effect-controls-ui-audio",
+ "drive": {
+  "command": "set_transition_setting",
+  "args": {
+   "sequence": "fixture simple",
+   "track": "A1",
+   "at_ticks": "762048000000",
+   "setting": "Alignment",
+   "value": "Start at Cut"
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "762048000000"
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Add Edit",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Apply Audio Transition",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "track",
+   "sequence": "fixture simple",
+   "track": "A1",
+   "start": null,
+   "end": null,
+   "fields": [
+    "transitions"
+   ],
+   "before": {
+    "transitions": [
+     {
+      "name": "Constant Power",
+      "match_name": "Constant Power",
+      "start": 2.966666666666667,
+      "end": 3.033333333333333,
+      "cut_at": 0.03333333333333333,
+      "outgoing": true,
+      "incoming": true,
+      "settings": {
+       "AudioChannelLayout": "[{\"channellabel\":100},{\"channellabel\":101}]"
+      }
+     }
+    ]
+   },
+   "after": {
+    "transitions": [
+     {
+      "name": "Constant Power",
+      "match_name": "Constant Power",
+      "start": 3.0,
+      "end": 3.066666666666667,
+      "cut_at": 0.0,
+      "outgoing": true,
+      "incoming": true,
+      "settings": {
+       "AudioChannelLayout": "[{\"channellabel\":100},{\"channellabel\":101}]"
+      }
+     }
+    ]
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "seconds": 6.134,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T01:51:09",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\effect-controls-ui-audio-transition-alignment\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\effect-controls-ui-audio-transition-alignment\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\effect-controls-ui-audio-transition-alignment\\undo.prproj",
+  "sha256": {
+   "before": "724509660af75bde0d3d03c4a9f6801723645ee0163c481d4fb9a7909af88c91",
+   "after": "b4268400ab74f54cef6e00985c191af3ec12381b2562eabdd8d33d279aa7e5e6",
+   "undo": "3385eff7e736dbf3095470c98c958ffe1dbd6aad8fe9dfd3be41d968c102634a"
+  },
+  "bytes": {
+   "before": 19741,
+   "after": 19934,
+   "undo": 19952
+  }
+ }
+}

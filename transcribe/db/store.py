@@ -540,36 +540,11 @@ def create_correction(
     return cur.lastrowid
 
 
-def delete_correction(conn: sqlite3.Connection, job_id: int, token_idx: int) -> None:
-    conn.execute(
-        "DELETE FROM correction WHERE job_id = ? AND token_idx = ?",
-        (job_id, token_idx),
-    )
-    conn.commit()
-
-
 def get_corrections(conn: sqlite3.Connection, job_id: int) -> list[CorrectionRow]:
     rows = conn.execute(
         "SELECT * FROM correction WHERE job_id = ? ORDER BY token_idx", (job_id,)
     ).fetchall()
     return [CorrectionRow(**dict(r)) for r in rows]
-
-
-def get_all_corrections(conn: sqlite3.Connection) -> list[CorrectionRow]:
-    rows = conn.execute("SELECT * FROM correction ORDER BY created_at").fetchall()
-    return [CorrectionRow(**dict(r)) for r in rows]
-
-
-def get_correction_counts(conn: sqlite3.Connection) -> list[tuple[str, str, int]]:
-    """Return (term, source_engine, count).
-
-    `term` is the minimal promotable span; rows without
-    a span fall back to the full corrected cue."""
-    rows = conn.execute(
-        "SELECT COALESCE(corrected_span, corrected_text) AS term, source_engine, COUNT(*) AS n "
-        "FROM correction GROUP BY term, source_engine"
-    ).fetchall()
-    return [(r["term"], r["source_engine"], r["n"]) for r in rows]
 
 
 def bulk_create_speech_spans(conn: sqlite3.Connection, job_id: int, spans: list[dict]) -> None:
@@ -590,14 +565,6 @@ def get_speech_spans(conn: sqlite3.Connection, job_id: int) -> list[SpeechSpanRo
 
 def delete_speech_spans(conn: sqlite3.Connection, job_id: int) -> None:
     conn.execute("DELETE FROM speech_span WHERE job_id = ?", (job_id,))
-    conn.commit()
-
-
-def purge_job_transcript_data(conn: sqlite3.Connection, job_id: int) -> None:
-    """Drop a job's per-run bulk rows (tokens, speech spans, engine results) but
-    keep the media/job rows, so cut_plan rows referencing the job stay valid."""
-    for table in ("token", "speech_span", "engine_result"):
-        conn.execute(f"DELETE FROM {table} WHERE job_id = ?", (job_id,))
     conn.commit()
 
 
@@ -715,11 +682,6 @@ def get_bias_term_weights(conn: sqlite3.Connection) -> dict[str, float]:
     return {r.term: r.weight for r in get_bias_terms(conn)}
 
 
-def delete_bias_term(conn: sqlite3.Connection, term: str) -> None:
-    conn.execute("DELETE FROM bias_term WHERE term = ?", (term,))
-    conn.commit()
-
-
 _EVAL_RUN_COLUMNS = (
     "config_hash", "wer", "boundary_error_rate", "cer_thai", "wer_latin",
     "kind", "pipeline_version", "engine_pair", "bias_hash", "is_experiment",
@@ -809,3 +771,33 @@ def get_last_passing_eval(
 def list_eval_runs(conn: sqlite3.Connection) -> list[EvalRunRow]:
     rows = conn.execute("SELECT * FROM eval_run ORDER BY ran_at DESC").fetchall()
     return [_eval_row(row) for row in rows]
+
+
+_OUTCOME_KEY = ("build_sha256", "build_sequence", "final_sha256", "final_sequence", "scorer_sha256")
+_OUTCOME_COLUMNS = ("project", "day", *_OUTCOME_KEY, "per_min", "edits", "body_min", "dialogue_edges",
+                    "cover_edges", "moves", "build_pieces", "final_pieces")
+
+
+def has_outcome(conn: sqlite3.Connection, **key: str) -> bool:
+    where = " AND ".join(f"{k} = ?" for k in _OUTCOME_KEY)
+    return conn.execute(f"SELECT 1 FROM outcome WHERE {where}",
+                        tuple(key[k] for k in _OUTCOME_KEY)).fetchone() is not None
+
+
+def add_outcome(conn: sqlite3.Connection, **row) -> bool:
+    """Insert one scored pair; False when that pair was already scored by the same code."""
+    with conn:
+        cur = conn.execute(
+            f"INSERT OR IGNORE INTO outcome ({', '.join(_OUTCOME_COLUMNS)}) "
+            f"VALUES ({', '.join('?' * len(_OUTCOME_COLUMNS))})",
+            tuple(row[c] for c in _OUTCOME_COLUMNS),
+        )
+    return cur.rowcount == 1
+
+
+def list_outcomes(conn: sqlite3.Connection, project: Optional[str] = None) -> list[dict]:
+    rows = conn.execute(
+        "SELECT * FROM outcome WHERE ? IS NULL OR project = ? ORDER BY project, day, build_sequence, id",
+        (project, project),
+    ).fetchall()
+    return [dict(r) for r in rows]

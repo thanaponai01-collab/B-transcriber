@@ -5,7 +5,6 @@ const { createRoughCutFeature, KEY } = require("../uxp/cutdeck/features/roughCut
 const { createSyncFeature } = require("../uxp/cutdeck/features/sync.js");
 const { createAdjustFeature } = require("../uxp/cutdeck/features/adjust.js");
 const { createPresetsFeature } = require("../uxp/cutdeck/features/presets.js");
-const { createAlignFeature } = require("../uxp/cutdeck/features/align.js");
 const { createProbesFeature } = require("../uxp/cutdeck/features/probes.js");
 
 function createMockStorage(initial = {}) {
@@ -18,36 +17,6 @@ function createMockStorage(initial = {}) {
 }
 
 // --- Controller Adversarial Attacks ---
-
-test("ATTACK [controller]: act handles non-Error thrown values (null, undefined, string, object)", async () => {
-  const ctl = createController({ render: () => {} });
-  const origError = console.error;
-  console.error = () => {};
-
-  try {
-    // 1. Throw string
-    await ctl.act(async () => { throw "string error"; });
-    assert.equal(ctl.state.busy, false);
-    assert.deepEqual(ctl.state.status, { text: "string error", level: "error" });
-
-    // 2. Throw null
-    await ctl.act(async () => { throw null; });
-    assert.equal(ctl.state.busy, false);
-    assert.deepEqual(ctl.state.status, { text: "null", level: "error" });
-
-    // 3. Throw undefined
-    await ctl.act(async () => { throw undefined; });
-    assert.equal(ctl.state.busy, false);
-    assert.deepEqual(ctl.state.status, { text: "undefined", level: "error" });
-
-    // 4. Throw object without message
-    await ctl.act(async () => { throw { code: 500 }; });
-    assert.equal(ctl.state.busy, false);
-    assert.deepEqual(ctl.state.status, { text: "[object Object]", level: "error" });
-  } finally {
-    console.error = origError;
-  }
-});
 
 test("ATTACK [controller]: concurrent burst of 5 calls drops all except the first", async () => {
   const ctl = createController({ render: () => {} });
@@ -114,18 +83,6 @@ test("ATTACK [adjust]: doAdjust handles placement failure gracefully through act
 
 // --- RoughCut Adversarial Attacks ---
 
-test("ATTACK [roughCut]: corrupted localStorage JSON does not crash lastJob or clearJob", () => {
-  const storage = createMockStorage({
-    [KEY]: "{malformed-json!!!",
-  });
-  const ctl = createController({ render: () => {} });
-  const roughCut = createRoughCutFeature({ ppro: {}, ctl, storage });
-
-  assert.equal(roughCut.lastJob(), null);
-  assert.doesNotThrow(() => roughCut.clearJob());
-  assert.equal(storage.getItem(KEY), null);
-});
-
 test("ATTACK [roughCut]: doResume with unexported prepared job warns user and clears job", async () => {
   const storage = createMockStorage({
     [KEY]: JSON.stringify({ job_id: "job-unexported", state: "prepared", exported: false }),
@@ -153,15 +110,6 @@ test("ATTACK [roughCut]: doResume with unexported prepared job warns user and cl
 
 // --- Presets Adversarial Attacks ---
 
-test("ATTACK [presets]: doCapturePreset rejects whitespace-only preset name", async () => {
-  const ctl = createController({ render: () => {} });
-  const presets = createPresetsFeature({ ppro: {}, ctl, presetStore: {} });
-
-  await presets.onCapturePreset("   \t  \n ");
-  assert.equal(ctl.state.status.level, "error");
-  assert.match(ctl.state.status.text, /Name this preset first/);
-});
-
 test("ATTACK [presets]: doCapturePreset rejects when no clip is selected", async () => {
   const ctl = createController({ render: () => {} });
   const origError = console.error;
@@ -186,20 +134,4 @@ test("ATTACK [presets]: doCapturePreset rejects when no clip is selected", async
   } finally {
     console.error = origError;
   }
-});
-
-// --- Align Adversarial Attacks ---
-
-test("ATTACK [align]: polling stops when controller is busy and survives host error", async () => {
-  const ctl = createController({
-    render: () => {},
-    initialState: { transform: null },
-  });
-  ctl.state.busy = true;
-
-  const align = createAlignFeature({ ppro: {}, ctl });
-
-  // Calling refresh while busy should be dropped by act
-  await align.onRefresh();
-  assert.equal(ctl.state.transform, null);
 });

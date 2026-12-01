@@ -1,0 +1,92 @@
+{
+ "command": "cmd.marker.clearmarker.all",
+ "family": "gap-batch1",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Markers > Clear Markers",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "254016000000"
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Add Marker",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "sequence",
+   "sequence": "fixture simple",
+   "track": null,
+   "start": null,
+   "end": null,
+   "fields": [
+    "markers"
+   ],
+   "before": {
+    "markers": [
+     {
+      "time": 1.0,
+      "type": "Comment",
+      "name": null,
+      "comment": null
+     }
+    ]
+   },
+   "after": {
+    "markers": []
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.markers: [{\"name\": \"\", \"start_ticks\": \"254016000000\", \"duration_ticks\": \"0\", \"comments\": \"\", \"type\": \"Comment\", \"color_index\": 0}] -> []"
+ ],
+ "frames": {},
+ "seconds": 0.031,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:18:39",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\markers-clear-markers\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\markers-clear-markers\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\markers-clear-markers\\undo.prproj",
+  "sha256": {
+   "before": "45378c90a3c39467bfbbbca6c7cbf2db3265f46eed82e3687e8a00a621a43b3a",
+   "after": "ad8ad99760086a15918afc0ac77b60b0830bc361e1480a9d8086807150dc72f7",
+   "undo": "53952b745a060c6a38cfb989dac9f989ec63c881a8290010aeffda24add6e8d2"
+  },
+  "bytes": {
+   "before": 19439,
+   "after": 19259,
+   "undo": 19439
+  }
+ }
+}

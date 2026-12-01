@@ -1,0 +1,152 @@
+{
+ "command": "cmd.clip.linkaudioandvideo",
+ "family": "gap-batch3",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Clip > Link",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0",
+     "A1@0"
+    ]
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Unlink",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0",
+     "A1@0"
+    ]
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": [],
+    "unlinked": true
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "fields": [
+    "unlinked"
+   ],
+   "sequence": "fixture simple",
+   "track": "A1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  },
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": [],
+    "unlinked": true
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "fields": [
+    "unlinked"
+   ],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "seconds": 0.032,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:22:33",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\clip-link-after-unlink\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\clip-link-after-unlink\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\clip-link-after-unlink\\undo.prproj",
+  "sha256": {
+   "before": "460b96fcb73ed45fab263951fdd86312942d4153a195896f83d3a77f0d1049ca",
+   "after": "3a4eb51b5ebfab67b6ac90e26ed7d58e24c51b09c197c8f5250eae6ada8fe4d3",
+   "undo": "58b737ea4813407ce9f0c8e831b4a2351474515e2ba20a46ee6a0ff5561cf130"
+  },
+  "bytes": {
+   "before": 19242,
+   "after": 19294,
+   "undo": 19262
+  }
+ }
+}

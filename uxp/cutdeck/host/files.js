@@ -24,17 +24,19 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // these bytes, not a size that held for a few polls, say the file is complete.
 const PNG_END = [0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82];
 
-// True once the `size`-byte file at `path` ends with PNG_END. Reads only those 8 bytes; a read
-// that throws counts as not yet.
-async function pngWritten(path, size) {
+// True once the `size`-byte file at `path` ends with `expectedBytes`. Reads only those trailing
+// bytes; a read that throws counts as not yet.
+async function tailMatches(path, size, expectedBytes) {
+  const need = expectedBytes.length;
+  if (size < need) return false;
   const fs = require("fs");
   let fd = null;
   try {
     fd = await fs.open(path, "r");
-    const buffer = new ArrayBuffer(8);
-    const { bytesRead } = await fs.read(fd, buffer, 0, 8, size - 8);
+    const buffer = new ArrayBuffer(need);
+    const { bytesRead } = await fs.read(fd, buffer, 0, need, size - need);
     const tail = new Uint8Array(buffer);
-    return bytesRead === 8 && PNG_END.every((b, i) => tail[i] === b);
+    return bytesRead === need && expectedBytes.every((b, i) => tail[i] === b);
   } catch (_) {
     return false;
   } finally {
@@ -42,6 +44,15 @@ async function pngWritten(path, size) {
       try { await fs.close(fd); } catch (_) { /* the answer is already known */ }
     }
   }
+}
+
+function pngWritten(path, size) {
+  return tailMatches(path, size, PNG_END);
+}
+
+// A JPEG ends with the EOI marker 0xFF 0xD9.
+function jpgWritten(path, size) {
+  return tailMatches(path, size, [0xff, 0xd9]);
 }
 
 // Waits until `name` exists with the same non-zero size on `stablePolls` polls in a row, and
@@ -61,4 +72,4 @@ async function waitForFile(folder, name, { timeoutMs = 10000, intervalMs = 20, s
   throw new Error(`Premiere did not finish saving "${name}" in time.`);
 }
 
-module.exports = { fileSize, pngWritten, sleep, waitForFile };
+module.exports = { fileSize, pngWritten, jpgWritten, sleep, waitForFile };

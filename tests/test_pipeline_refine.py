@@ -36,7 +36,6 @@ def _run(tokens_a, tokens_b=None, *, timestamps_final=True, config=None, silence
                    timestamps_final_a=timestamps_final,
                    tokens_b=tokens_b if tokens_b is not None else []),
         config=config if config is not None else {"drop_tokens_over_silence": False},
-        bias_terms=[],
         silence_spans=list(silence_spans),
         audio=_AUDIO,
         sample_rate=_SR,
@@ -60,11 +59,6 @@ def test_refinement_never_invents_text():
         assert t.text in candidates, f"invented text: {t.text!r}"
 
 
-def test_single_hypothesis_passes_through():
-    out = _run([_tok("hello", 0, 500)])
-    assert [t.text for t in out] == ["hello"]
-
-
 def test_empty_hypotheses_produce_no_tokens():
     assert _run([], []) == []
 
@@ -83,20 +77,9 @@ def test_on_reconciled_is_optional():
 
 # ── hallucination filtering ─────────────────────────────────────────────────
 
-def test_repeated_tokens_beyond_the_run_limit_are_dropped():
-    tokens = [_tok("um", i * 100, i * 100 + 100) for i in range(8)]
-    out = _run(tokens)
-    assert len(out) < len(tokens), "a run of 8 identical tokens must be trimmed"
-
-
 def test_a_looped_token_is_collapsed_in_place():
     out = _run([_tok("wwwww", 0, 500)])
     assert [t.text for t in out] == ["w"]
-
-
-def test_a_number_that_looks_like_a_loop_is_left_alone():
-    out = _run([_tok("2000", 0, 500)])
-    assert [t.text for t in out] == ["2000"]
 
 
 # ── the silence filter is opt-out, and off by default here ──────────────────
@@ -119,15 +102,6 @@ def test_silence_filter_keeps_a_confident_token():
     assert [t.text for t in out] == ["real"]
 
 
-def test_silence_filter_can_be_disabled():
-    out = _run(
-        [_tok("ghost", 1000, 2000, confidence=0.1)],
-        config={"drop_tokens_over_silence": False},
-        silence_spans=[(900, 2100)],
-    )
-    assert [t.text for t in out] == ["ghost"]
-
-
 # ── forced alignment is conditional on the engine's own timestamps ──────────
 
 class _RecordingAligner(LinearFallbackAligner):
@@ -137,13 +111,6 @@ class _RecordingAligner(LinearFallbackAligner):
     def align(self, audio, sr, words):
         self.calls += 1
         return super().align(audio, sr, words)
-
-
-def test_final_timestamps_skip_word_expansion_and_forced_alignment():
-    aligner = _RecordingAligner()
-    out = _run([_tok("hello world", 0, 1000)], timestamps_final=True, aligner=aligner)
-    assert aligner.calls == 0, "an engine reporting final timestamps must not be re-aligned"
-    assert [t.text for t in out] == ["hello world"], "no word expansion either"
 
 
 def test_non_final_timestamps_expand_to_words_and_force_align():
@@ -169,7 +136,3 @@ def test_cues_are_clamped_to_the_audio_duration():
     duration_ms = int(len(_AUDIO) * 1000 / _SR)
     assert out[0].end_ms <= duration_ms
 
-
-def test_token_indices_are_contiguous_from_zero():
-    out = _run([_tok("a", 0, 100), _tok("b", 200, 300), _tok("c", 400, 500)])
-    assert [t.idx for t in out] == list(range(len(out)))

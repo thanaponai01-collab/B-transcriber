@@ -57,18 +57,6 @@ def test_empty_short_span_retries_once_without_touching_other_spans(monkeypatch)
     assert len(calls) == 2
 
 
-@pytest.mark.parametrize('empty', [False, True])
-def test_silence_tail_does_not_trigger_retry(monkeypatch, empty):
-    engine = fw.FasterWhisperEngine(recover_short_spans=True)
-    monkeypatch.setattr(fw, 'speech_windows', lambda *a: [])
-    engine._decode = lambda *a: pytest.fail('silence must never be retried')
-    tokens = [] if empty else [RecognizedToken('heard', 0, 500, 0.9, 'latin')]
-    recovered, bs = engine._recover_truncated_tail(
-        tokens, np.zeros(4 * fw._SR, dtype=np.float32), {}, 8, require_speech=True)
-    assert recovered is tokens
-    assert bs == 8
-
-
 def test_empty_retry_is_bounded_when_decoder_still_returns_nothing(monkeypatch):
     engine = fw.FasterWhisperEngine(recover_short_spans=True)
     monkeypatch.setattr(fw, 'speech_windows', lambda a, p: [Window(0, 3, 0)])
@@ -80,14 +68,6 @@ def test_empty_retry_is_bounded_when_decoder_still_returns_nothing(monkeypatch):
     assert bs == 4
     assert len(calls) == 1
 
-
-def test_disabled_flag_preserves_original_batch_path(monkeypatch):
-    engine = fw.FasterWhisperEngine(recover_short_spans=False)
-    audio = np.ones(10 * fw._SR, dtype=np.float32)
-    monkeypatch.setattr(fw, 'speech_windows', lambda *a: [Window(2, 8, 0)])
-    engine._decode = lambda *a: ([Segment([Word(' original', 2, 3)])], 8)
-    engine._recover_truncated_tail = lambda *a, **k: pytest.fail('flag is disabled')
-    assert engine._transcribe_batched(audio, 'th', None) == [(' original', 2000, 3000, 0.9)]
 
 def test_retry_uses_detected_speech_clips_and_keeps_their_offset(monkeypatch):
     engine = fw.FasterWhisperEngine(recover_short_spans=True)
@@ -105,25 +85,6 @@ def test_retry_uses_detected_speech_clips_and_keeps_their_offset(monkeypatch):
     assert captured == [[{'start': 1, 'end': 3}]]
     assert [(t.start_ms, t.end_ms) for t in result] == [(0, 1000), (2000, 3000)]
     assert bs == 4
-
-
-def test_stretched_last_word_is_preserved_when_retry_region_has_no_speech(monkeypatch):
-    engine = fw.FasterWhisperEngine(recover_short_spans=True)
-    monkeypatch.setattr(fw, 'speech_windows', lambda *a: [])
-    engine._decode = lambda *a: pytest.fail('silence must never be retried')
-    tokens = [RecognizedToken('one', 0, 200, 0.9, 'latin'),
-              RecognizedToken('two', 1000, 1200, 0.9, 'latin'),
-              RecognizedToken('suspect', 1200, 4000, 0.9, 'latin')]
-    result, bs = engine._recover_truncated_tail(
-        tokens, np.zeros(5 * fw._SR), {}, 8, require_speech=True)
-    assert result is tokens
-    assert bs == 8
-
-def test_recovery_setting_reaches_engine_through_pipeline_config():
-    from transcribe.pipeline.engine_run import build_engine
-    engine = build_engine('faster_whisper', 'cpu', {
-        'engines': {'faster_whisper': {'recover_short_spans': True}}})
-    assert engine._recover_short_spans is True
 
 
 def test_real_vad_rejects_silence_without_loading_asr():

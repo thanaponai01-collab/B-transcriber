@@ -1,0 +1,4778 @@
+{
+ "source": "C:\\Program Files\\Adobe\\Adobe Premiere Pro 2027\\Settings\\EveScripts",
+ "dialogs": {
+  "AddAVTracksDialog.adam.eve": {
+   "title": "Add Tracks",
+   "identifier": "AddAVTracksDialog",
+   "controls": [
+    {
+     "type": "inline_edit_number",
+     "identifier": "videoTracksCountHotTextNumber",
+     "label": "Amount",
+     "group": "Add video tracks",
+     "value": 1.0,
+     "min_value": 0.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "popup",
+     "identifier": "videoPlacementPopup",
+     "label": "Placement",
+     "group": "Add video tracks",
+     "items": []
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "audioTracksCountHotTextNumber",
+     "label": "Amount",
+     "group": "Add audio tracks",
+     "value": 1.0,
+     "min_value": 0.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "popup",
+     "identifier": "audioPlacementPopup",
+     "label": "Placement",
+     "group": "Add audio tracks",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audioTrackTypePopup",
+     "label": "Track type",
+     "group": "Add audio tracks",
+     "items": []
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "audioSubmixTracksCountHotTextNumber",
+     "label": "Amount",
+     "group": "Add audio submix tracks",
+     "value": 0.0,
+     "min_value": 0.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "popup",
+     "identifier": "audioSubmixPlacementPopup",
+     "label": "Placement",
+     "group": "Add audio submix tracks",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audioSubmixTrackTypePopup",
+     "label": "Track type",
+     "group": "Add audio submix tracks",
+     "items": []
+    }
+   ]
+  },
+  "AddGuideDialog.adam.eve": {
+   "title": "Add Guide",
+   "identifier": "AddGuideDialog",
+   "controls": [
+    {
+     "type": "inline_edit_number",
+     "identifier": "position",
+     "label": "Position",
+     "group": null,
+     "value": 100.0,
+     "min_value": -10000.0,
+     "max_value": 10000.0
+    },
+    {
+     "type": "radio_button",
+     "identifier": "pinToLeftRadio",
+     "label": "Left",
+     "group": null,
+     "value": "true"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "pinToRightRadio",
+     "label": "Right",
+     "group": null,
+     "value": "false"
+    },
+    {
+     "type": "popup",
+     "identifier": "positionTypePopup",
+     "label": "Units",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "orientationTypePopup",
+     "label": "Orientation",
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "AdvancedSearchDialog.adam.eve": {
+   "title": "Filters",
+   "identifier": "AdvancedSearchDialog",
+   "controls": []
+  },
+  "AudioCategorizationOverrideDialog.adam.eve": {
+   "title": "Override existing tags",
+   "identifier": "AudioCategorizationOverrideDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "alwaysOverrideTagsPreference",
+     "label": "Always override existing tags",
+     "group": null
+    }
+   ]
+  },
+  "AutoReframeCreateSequenceDialog.adam.eve": {
+   "title": "Auto Reframe Sequence",
+   "identifier": "AutoReframeCreateSequenceDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "sequenceName",
+     "label": "Sequence Name",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "aspectRatio",
+     "label": "Target Aspect Ratio",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "motionPreset",
+     "label": "Motion Tracking",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "radio_button",
+     "identifier": "dontNestClips",
+     "label": "Don't nest clips. This will replace your current motion adjustments.",
+     "group": "Clip Nesting"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "doNestClips",
+     "label": "Nest clips. This will keep motion adjustments but remove transitions.",
+     "group": "Clip Nesting"
+    }
+   ]
+  },
+  "CaptionSidecarSettingsDialog.adam.eve": {
+   "title": "Caption Sidecar Settings",
+   "identifier": "CaptionSidecarSettingsDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "FileFormatPopupID",
+     "label": "File Format:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "TimeDisplayPopupID",
+     "label": "Frame Rate:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "IncludeSRTStylingID",
+     "label": "Include SRT Styling",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "VTTIncludeTextFormattingID",
+     "label": "Include Text Formatting#{comment}DVAPR-4239374 include text formatting checkbox for vtt export",
+     "group": null
+    }
+   ]
+  },
+  "CaptionsTranslationGoodFeedbackDialog.adam.eve": {
+   "title": "Your Feedback is appreciated",
+   "identifier": "CaptionsTranslationGoodFeedbackDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "result-accurate",
+     "label": "Closely matches the source text",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "fluent-and-natural",
+     "label": "Reads fluent and natural",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "contextualizes",
+     "label": "Captures cultural and language nuances",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "great-start",
+     "label": "Great as a starting point",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "exceeds-expectation",
+     "label": "Exceeds expectations, impressive",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "other",
+     "label": "Other",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "addANoteTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "CaptionsTranslationPoorFeedbackDialog.adam.eve": {
+   "title": "Your feedback is appreciated",
+   "identifier": "CaptionsTranslationBadFeedbackDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "harmful-or-bias",
+     "label": "Harmful stereotypes or bias",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "offensive-inappropriate",
+     "label": "Offensive or inappropriate content",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "irrelevant",
+     "label": "Doesn't make sense in the video context",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "misinterpretation",
+     "label": "Misinterprets humor or figures of speech",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "mistranslation",
+     "label": "Mistranslates jargon or niche terms",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "takes-too-long",
+     "label": "Takes too long to translate",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "other",
+     "label": "Other",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "addANoteTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "CaptionsTranslationReportFeedbackDialog.adam.eve": {
+   "title": "Your feedback is appreciated",
+   "identifier": "CaptionsTranslationReportFeedbackDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "harmful",
+     "label": "Harmful stereotypes or bias",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "offensive",
+     "label": "Offensive or inappropriate content",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "other",
+     "label": "Other",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "addANoteTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "CaptionTrackSettingsDialog.adam.eve": {
+   "title": "Caption Track Settings#{comment}The title of the track settings dialog for caption tracks",
+   "identifier": "CaptionTrackSettingsDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "formatPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "streamPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "ligaturesCheckbox",
+     "label": "Ligatures",
+     "group": "Styling Options#{comment}The title of the styling group box in the Caption Track Settings dialog"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "hindiDigitsCheckbox",
+     "label": "Hindi Digits",
+     "group": "Styling Options#{comment}The title of the styling group box in the Caption Track Settings dialog"
+    }
+   ]
+  },
+  "ClipGainDialog.adam.eve": {
+   "title": "Audio Gain",
+   "identifier": "ClipGainDialog",
+   "controls": [
+    {
+     "type": "radio_button",
+     "identifier": "setGainRadioButton",
+     "label": "Set Gain to:",
+     "group": null,
+     "value": "true"
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "setGainHotNumber",
+     "label": null,
+     "group": null,
+     "value": 0.0,
+     "min_value": -96.0,
+     "max_value": 96.0
+    },
+    {
+     "type": "radio_button",
+     "identifier": "adjustGainRadioButton",
+     "label": "Adjust Gain by:",
+     "group": null,
+     "value": "false"
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "adjustGainHotNumber",
+     "label": null,
+     "group": null,
+     "value": 0.0,
+     "min_value": -96.0,
+     "max_value": 96.0
+    },
+    {
+     "type": "radio_button",
+     "identifier": "normalizeMaxPeakRadioButton",
+     "label": "Normalize Max Peak to:",
+     "group": null,
+     "value": "false"
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "normalizeMaxHotNumber",
+     "label": null,
+     "group": null,
+     "value": 0.0,
+     "min_value": -96.0,
+     "max_value": 96.0
+    },
+    {
+     "type": "radio_button",
+     "identifier": "normalizeAllPeaksRadioButton",
+     "label": "Normalize All Peaks to:",
+     "group": null,
+     "value": "false"
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "normalizeAllHotNumber",
+     "label": null,
+     "group": null,
+     "value": 0.0,
+     "min_value": -96.0,
+     "max_value": 96.0
+    }
+   ]
+  },
+  "ClipSpeedDialog.adam.eve": {
+   "title": "Clip speed / duration",
+   "identifier": "ClipSpeedWithRippleDialog",
+   "controls": [
+    {
+     "type": "inline_edit_number",
+     "identifier": "clipSpeed",
+     "label": "Speed:",
+     "group": "Playback",
+     "value": 100.0
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "timecodeControl",
+     "label": "Duration:",
+     "group": "Playback",
+     "value": 0.0
+    },
+    {
+     "type": "checkbox",
+     "identifier": "reverseSpeed",
+     "label": "Reverse speed",
+     "group": "Playback"
+    },
+    {
+     "type": "popup",
+     "identifier": "timeScalerMode",
+     "label": "Mode:",
+     "group": "Audio",
+     "items": [
+      "Rendered - Medium Quality",
+      "Rendered - High Quality",
+      "Legacy"
+     ]
+    },
+    {
+     "type": "popup",
+     "identifier": "timeScalerType",
+     "label": "Type:",
+     "group": "Audio",
+     "items": [
+      "Monophonic",
+      "Polyphonic"
+     ]
+    },
+    {
+     "type": "checkbox",
+     "identifier": "lockPitchToSpeed",
+     "label": "Lock pitch and speed",
+     "group": "Audio"
+    },
+    {
+     "type": "slider",
+     "identifier": "pitchSlider",
+     "label": "Pitch:",
+     "group": "Audio",
+     "value": 0.0
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "pitchHotText",
+     "label": null,
+     "group": "Audio",
+     "value": 0.0
+    },
+    {
+     "type": "popup",
+     "identifier": "timeInterpolationPopup",
+     "label": "Time interpolation:",
+     "group": "Timeline",
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "rippleEdit",
+     "label": "Ripple edit (shift trailing clips)",
+     "group": "Timeline"
+    }
+   ]
+  },
+  "ClipSpeedDialogLegacy.adam.eve": {
+   "title": "Clip speed / duration",
+   "identifier": "ClipSpeedDialog",
+   "controls": [
+    {
+     "type": "inline_edit_number",
+     "identifier": "clipSpeed",
+     "label": "Speed:",
+     "group": null,
+     "value": 100.0,
+     "min_value": -10000.0,
+     "max_value": 10000.0
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "timecodeControl",
+     "label": "Duration:",
+     "group": null,
+     "value": 0.0
+    },
+    {
+     "type": "checkbox",
+     "identifier": "reverseSpeed",
+     "label": "Reverse speed",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "maintainAudioPitch",
+     "label": "Maintain audio pitch",
+     "group": null
+    }
+   ]
+  },
+  "ClipSpeedWithRippleDialogLegacy.adam.eve": {
+   "title": "Clip speed / duration",
+   "identifier": "ClipSpeedWithRippleDialog",
+   "controls": [
+    {
+     "type": "inline_edit_number",
+     "identifier": "clipSpeed",
+     "label": "Speed:",
+     "group": null,
+     "value": 100.0,
+     "min_value": -10000.0,
+     "max_value": 10000.0
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "timecodeControl",
+     "label": "Duration:",
+     "group": null,
+     "value": 0.0
+    },
+    {
+     "type": "checkbox",
+     "identifier": "reverseSpeed",
+     "label": "Reverse speed",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "maintainAudioPitch",
+     "label": "Maintain audio pitch",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "rippleEdit",
+     "label": "Ripple edit (shift trailing clips)",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "timeInterpolationPopup",
+     "label": "Time interpolation:",
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "ColorMatteNameDialog.adam.eve": {
+   "title": "Choose Name",
+   "identifier": "ColorMatteNameDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "nameTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "ColorToolPreferencesDialog.adam.eve": {
+   "title": "Color Control Options",
+   "identifier": "ColorToolPreferencesDialog",
+   "controls": [
+    {
+     "type": "slider",
+     "identifier": "sensitivitySlider",
+     "label": null,
+     "group": null,
+     "value": 0.0,
+     "min_value": -100.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "slider",
+     "identifier": "horizontalSensitivitySlider",
+     "label": null,
+     "group": null,
+     "value": 0.0,
+     "min_value": -100.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "popup",
+     "identifier": "lockToAnglePopUp",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "slider",
+     "identifier": "directionalStabilitySlider",
+     "label": null,
+     "group": null,
+     "value": 4.0,
+     "min_value": 1.0,
+     "max_value": 5.0
+    },
+    {
+     "type": "popup",
+     "identifier": "sensitivityModifierPopUp",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "slider",
+     "identifier": "sensitivityMultiplierSlider",
+     "label": null,
+     "group": null,
+     "value": -75.0,
+     "min_value": -100.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "slider",
+     "identifier": "nudgeSlider",
+     "label": null,
+     "group": null,
+     "value": 0.0,
+     "min_value": -100.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "slider",
+     "identifier": "shiftNudgeSlider",
+     "label": null,
+     "group": null,
+     "value": 1.0,
+     "min_value": 0.0,
+     "max_value": 3.0
+    }
+   ]
+  },
+  "ConformAudioDialog.adam.eve": {
+   "title": "Conform Audio",
+   "identifier": "ConformAudioDialog",
+   "controls": []
+  },
+  "CreateMulticamDialog.adam.eve": {
+   "title": "Create Multi-Camera Source Sequence",
+   "identifier": "CreateMulticamDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "namingTypePopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "edit_text",
+     "identifier": "nameTextEdit",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "clipStartRadioButton",
+     "label": "In Points",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "clipEndRadioButton",
+     "label": "Out Points",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "timecodeRadioButton",
+     "label": "Timecode",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "forceAllClipsIntoMulticamCheckbox",
+     "label": "Create single multicam source sequence",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "popup",
+     "identifier": "trackAssignPopup",
+     "label": null,
+     "group": "Synchronize Point",
+     "items": [
+      "None",
+      "Camera Label",
+      "Camera Angle"
+     ]
+    },
+    {
+     "type": "checkbox",
+     "identifier": "ignoreHoursCheckbox",
+     "label": "Ignore Hours",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "otherTCButton",
+     "label": "Other Timecode",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "popup",
+     "identifier": "alternateTimecodeSource",
+     "label": null,
+     "group": "Synchronize Point",
+     "items": [
+      "Linear Timecode",
+      "Sound Timecode",
+      "Aux Timecode"
+     ]
+    },
+    {
+     "type": "radio_button",
+     "identifier": "numberedClipMarkerRadioButton",
+     "label": "Clip Marker",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "popup",
+     "identifier": "numberedClipMarkerPopup",
+     "label": null,
+     "group": "Synchronize Point",
+     "items": []
+    },
+    {
+     "type": "radio_button",
+     "identifier": "audioRadioButton",
+     "label": "Audio track channel",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "popup",
+     "identifier": "audioChannelPopup",
+     "label": null,
+     "group": "Synchronize Point",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "sequencePresetsPopup",
+     "label": "Sequence Preset:",
+     "group": "Options",
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "moveSourceClipsCheckbox",
+     "label": "Move source clips to Processed Clips bin",
+     "group": "Options"
+    },
+    {
+     "type": "popup",
+     "identifier": "audioSequenceSettingsPopup",
+     "label": "Sequence Settings:",
+     "group": "Audio",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audioChannelPresetsPopup",
+     "label": "Audio Channels Preset:",
+     "group": "Audio",
+     "items": []
+    },
+    {
+     "type": "radio_button",
+     "identifier": "enumerateCamerasRadioButton",
+     "label": "Enumerate Cameras",
+     "group": "Camera Names"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "useTrackNamesRadioButton",
+     "label": "Use Track Names",
+     "group": "Camera Names"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "useClipNamesRadioButton",
+     "label": "Use Clip Names",
+     "group": "Camera Names"
+    }
+   ]
+  },
+  "CreateProxiesDialog.adam.eve": {
+   "title": "Create Proxies",
+   "identifier": "CreateProxiesDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "frameSizePopup",
+     "label": "Frame size:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "presetNamePopup",
+     "label": "Preset:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "watermarkPopup",
+     "label": "Watermark:#{comment}DVAPR-4249642",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "locationPopup",
+     "label": "Location:#{comment}DVAPR-4249672",
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "CreateSequencePresetDialog.adam.eve": {
+   "title": "Save Sequence Preset",
+   "identifier": "CreateSequencePresetDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "savedNameTextEdit",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "descriptionTextEdit",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "deviceControlCheckbox",
+     "label": "Include Device Control settings",
+     "group": null
+    }
+   ]
+  },
+  "DeleteMediaCacheFilesDialog.adam.eve": {
+   "title": "Delete Media Cache Files",
+   "identifier": "DeleteMediaCacheFilesDialog",
+   "controls": [
+    {
+     "type": "radio_button",
+     "identifier": "deleteUnusedButton",
+     "label": "Delete unused media cache files.",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "deleteAllButton",
+     "label": "Delete all media cache files (requires restart)",
+     "group": null
+    }
+   ]
+  },
+  "DeleteMediaDialog.adam.eve": {
+   "title": "Delete",
+   "identifier": "DeleteMediaDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "deleteMediaCheckbox",
+     "label": "Delete media file(s) from disk",
+     "group": null
+    }
+   ]
+  },
+  "DeleteTracksDialog.adam.eve": {
+   "title": "Delete Tracks",
+   "identifier": "DeleteTracksDialog",
+   "controls": []
+  },
+  "EditGuideDialog.adam.eve": {
+   "title": "Edit Guide",
+   "identifier": "EditGuideDialog",
+   "controls": [
+    {
+     "type": "inline_edit_number",
+     "identifier": "position",
+     "label": "Position",
+     "group": null,
+     "value": 100.0,
+     "min_value": -10000.0,
+     "max_value": 10000.0
+    },
+    {
+     "type": "radio_button",
+     "identifier": "pinToLeftRadio",
+     "label": "Left",
+     "group": null,
+     "value": "true"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "pinToRightRadio",
+     "label": "Right",
+     "group": null,
+     "value": "false"
+    },
+    {
+     "type": "popup",
+     "identifier": "positionTypePopup",
+     "label": "Units",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "orientationTypePopup",
+     "label": "Orientation",
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "EditMarkerDialog.adam.eve": {
+   "title": "Edit Marker",
+   "identifier": "EditMarkerDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "nameTextEdit",
+     "label": "Name:",
+     "group": null
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "timecodeDuration",
+     "label": "Duration:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "descriptionTextEdit",
+     "label": "Comments:",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "commentRadio",
+     "label": "Comment",
+     "group": "Options:"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "colorGradeRadio",
+     "label": "Color Reference",
+     "group": "Options:"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "chapterMarkerRadio",
+     "label": "Chapter",
+     "group": "Options:"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "segmentationMarkerRadio",
+     "label": "Segmentation",
+     "group": "Options:"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "webLinkRadio",
+     "label": "Web Link",
+     "group": "Options:"
+    },
+    {
+     "type": "edit_text",
+     "identifier": "urlTextEdit",
+     "label": "URL:",
+     "group": "Options:"
+    },
+    {
+     "type": "edit_text",
+     "identifier": "frameTargetTextEdit",
+     "label": "Frame Target:",
+     "group": "Options:"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "flashCueRadio",
+     "label": "Flash Cue Point",
+     "group": "Options:"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "flashCueEventRadio",
+     "label": "Event",
+     "group": "Options:",
+     "value": "true"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "flashCueNavigationRadio",
+     "label": "Navigation",
+     "group": "Options:"
+    }
+   ]
+  },
+  "EditSubClipDialog.adam.eve": {
+   "title": "Edit Subclip",
+   "identifier": "EditSubClipDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "contentBoundariesAreHard",
+     "label": "Restrict Trims To Subclip Boundaries",
+     "group": "Subclip"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "convertToMasterClipCheckbox",
+     "label": "Convert to Source Clip",
+     "group": "Subclip"
+    }
+   ]
+  },
+  "EnhanceAudioCreditDialog.adam.eve": {
+   "title": "Enhance Audio#{comment}Title of the Enhance Audio credit confirmation dialog. DVAAT-5204",
+   "identifier": "EnhanceAudioCreditDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "dontShowAgainCheckbox",
+     "label": "Don't show this again",
+     "group": null
+    }
+   ]
+  },
+  "ErrorListDialog.adam.eve": {
+   "title": "Error List",
+   "identifier": "ErrorListDialog",
+   "controls": []
+  },
+  "ExplodeToMonoProgressDialog.adam.eve": {
+   "title": "Export AAF",
+   "identifier": "explodeToMonoProgressDialog",
+   "controls": []
+  },
+  "ExportAuditionMultitrackDialog.adam.eve": {
+   "title": "Edit in Adobe Audition",
+   "identifier": "ExportAuditionMultitrackDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "nameTextEdit",
+     "label": "Name:",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "formatPopup",
+     "label": "Selection:",
+     "group": "Path",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "videoPopup",
+     "label": "Video:",
+     "group": "Path",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "renderClipEffectsPopup",
+     "label": "Audio Clip Effects:",
+     "group": "Transfer Information to Audition",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "sendTrackEffectsPopup",
+     "label": "Audio Track Effects:",
+     "group": "Transfer Information to Audition",
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "sendPanAndVolumeCheck",
+     "label": null,
+     "group": "Transfer Information to Audition"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "openInAuditionCheck",
+     "label": "Open in Adobe Audition",
+     "group": "Transfer Information to Audition"
+    }
+   ]
+  },
+  "ExportFrameDialog.adam.eve": {
+   "title": "Export Frame",
+   "identifier": "ExportFrameDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "nameTextEdit",
+     "label": "Name:",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "formatPopup",
+     "label": "Format:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "depthPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "importIntoProjectCheckbox",
+     "label": "Import into project",
+     "group": null
+    }
+   ]
+  },
+  "ExportMarkersSettingDialog.adam.eve": {
+   "title": "Markers Export",
+   "identifier": "ExportMarkersSettingDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "markerFileNameTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "ExportSequenceIndexDialog.adam.eve": {
+   "title": "Sequence Index Export#{comment} Export Sequence Index Dialog retrieved via the SI panel menu",
+   "identifier": "ExportSequenceIndexDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "markerFileNameTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "ExportToEDLDialog.adam.eve": {
+   "title": "EDL Export Settings (CMX 3600)",
+   "identifier": "ExportToEDLDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "EDLTitleTextEdit",
+     "label": "EDL Title:",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "dropFrameCheckbox",
+     "label": "Drop Frame",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includeVideoLevelsCheckbox",
+     "label": "Include Video Levels",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includeAudioLevelsCheckbox",
+     "label": "Include Audio Levels",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "useFileName",
+     "label": "Use Source File Name",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includeOriginalVideoFileNameCheckbox",
+     "label": "Include Original Video File Name",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includeOriginalAudioFileNameCheckbox",
+     "label": "Include Original Audio File Name",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "longTapeNameLengthCheckbox",
+     "label": "32-character names",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includeKeyClipsCheckbox",
+     "label": "Include Key Track",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includeTransitionsCheckbox",
+     "label": "Include Transitions",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "useSoundRollCheckbox",
+     "label": "Use Sound Roll/Sound Timecode",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includeASCCDLCheckbox",
+     "label": "Include ASC CDL and LUTs",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includeMarkersCheckbox",
+     "label": "Include Clip Markers",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includeBlanksCheckbox",
+     "label": "Include Blank Events",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "audioProcessingPopup",
+     "label": "Audio Processing:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "videoTrackToExportPopup",
+     "label": "Video:",
+     "group": "Tracks To Export",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audio1TrackToExportPopup",
+     "label": "Audio 1:",
+     "group": "Tracks To Export",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audio2TrackToExportPopup",
+     "label": "Audio 2:",
+     "group": "Tracks To Export",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audio3TrackToExportPopup",
+     "label": "Audio 3:",
+     "group": "Tracks To Export",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audio4TrackToExportPopup",
+     "label": "Audio 4:",
+     "group": "Tracks To Export",
+     "items": []
+    }
+   ]
+  },
+  "ExportToOMFDialog.adam.eve": {
+   "title": "OMF Export Settings",
+   "identifier": "ExportToOMFDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "OMFTitleTextEdit",
+     "label": "OMF Title:",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "audioSampleRatePopup",
+     "label": "Sample Rate:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audioDepthPopup",
+     "label": "Bits per Sample:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audioEncapsulatedPopup",
+     "label": "Files:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audioFileFormatPopup",
+     "label": "Format:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "exportWithHandles",
+     "label": "Render:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "edit_text",
+     "identifier": "OMFhandleFrames",
+     "label": "Handle Frames:",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includePanCheckbox",
+     "label": "Include Pan",
+     "group": null
+    }
+   ]
+  },
+  "FaceSearchOptInDialog.adam.eve": {
+   "title": "Enable People Recognition",
+   "identifier": "FaceSearchOptInDialog",
+   "controls": []
+  },
+  "FieldOptionsDialog.adam.eve": {
+   "title": "Field Options",
+   "identifier": "FieldOptionsDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "reverseFieldDominanceCheckbox",
+     "label": "Reverse Field Dominance",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "noneRadioButton",
+     "label": "None",
+     "group": "Processing Options",
+     "value": "true"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "alwaysDeinterlaceRadioButton",
+     "label": "Always Deinterlace",
+     "group": "Processing Options"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "flickerRemovalRadioButton",
+     "label": "Flicker Removal",
+     "group": "Processing Options"
+    }
+   ]
+  },
+  "FindInTimelineDialog.adam.eve": {
+   "title": "Find in Timeline",
+   "identifier": "FindInTimelineDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "attributePopup1",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "matchPopup1",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "edit_text",
+     "identifier": "findTextEdit1",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "conjunctionPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "attributePopup2",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "matchPopup2",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "edit_text",
+     "identifier": "findTextEdit2",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "caseCheckbox",
+     "label": "Case Sensitive",
+     "group": null
+    }
+   ]
+  },
+  "FitClipDialog.adam.eve": {
+   "title": "Fit Clip",
+   "identifier": "FitClipDialog",
+   "controls": [
+    {
+     "type": "radio_button",
+     "identifier": "changeClipSpeedRadioButton",
+     "label": "Change Clip Speed (Fit to Fill)",
+     "group": "Options"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "trimClipsHeadRadioButton",
+     "label": "Ignore Source In Point",
+     "group": "Options"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "trimClipsTailRadioButton",
+     "label": "Ignore Source Out Point",
+     "group": "Options"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "ignoreSequenceInPointRadioButton",
+     "label": "Ignore Sequence In Point",
+     "group": "Options"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "ignoreSequenceOutPointRadioButton",
+     "label": "Ignore Sequence Out Point",
+     "group": "Options"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "fitClipAlwaysUseCB",
+     "label": "Always Use This Choice",
+     "group": null
+    }
+   ]
+  },
+  "FrameHoldDialog.adam.eve": {
+   "title": "Frame Hold Options",
+   "identifier": "FrameHoldDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "holdOn",
+     "label": "Hold On",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "holdOnPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "holdFilters",
+     "label": "Hold Filters",
+     "group": null
+    }
+   ]
+  },
+  "FreeformViewOptionsDialog.adam.eve": {
+   "title": "Freeform View Options",
+   "identifier": "FreeformViewOptionsDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "FirstLineMetadataPopup",
+     "label": "Metadata Line 1:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "SecondLineMetadataPopup",
+     "label": "Metadata Line 2:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "ShowLabelColorCheckbox",
+     "label": "Label Color",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "ShowBadgesCheckbox",
+     "label": "Badges",
+     "group": null
+    }
+   ]
+  },
+  "GenAIAcceptanceDialog.adam.eve": {
+   "title": "Generative AI in Adobe apps#{comment} DVAPR-4248824 Title for dialog showing acceptance for Gen AI ",
+   "identifier": "GenAIAcceptanceDialog",
+   "controls": []
+  },
+  "GenAIObjectSelectionGoodFeedbackDialog.adam.eve": {
+   "title": "Feedback#{comment}DVAPR-85256",
+   "identifier": "GenAIObjectSelectionGoodFeedbackDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "quickselection",
+     "label": "Ability to click and select the object was quick",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "quicktracking",
+     "label": "Tracking was quick",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "minimaltracking",
+     "label": "Tracking required minimal to no correction",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "maskedges",
+     "label": "Mask edges required minimal to no correction",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "other",
+     "label": "Other",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "addANoteTextEdit",
+     "label": null,
+     "group": null,
+     "value": "Add a note (optional)"
+    }
+   ]
+  },
+  "GenAIObjectSelectionPoorFeedbackDialog.adam.eve": {
+   "title": "Feedback#{comment}DVAPR-85256",
+   "identifier": "GenAIObjectSelectionBadFeedbackDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "missingportions",
+     "label": "Missing portions",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "imperfectedges",
+     "label": "Imperfect edges",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "wrongselection",
+     "label": "Wrong object selected",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "occlusions",
+     "label": "Tracking missed occlusions",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "driftedaway",
+     "label": "Tracking drifted away",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "toolong",
+     "label": "Took too long",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "other",
+     "label": "Other",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "addANoteTextEdit",
+     "label": null,
+     "group": null,
+     "value": "Add a note (optional)"
+    }
+   ]
+  },
+  "GeneralPerformanceDialog.adam.eve": {
+   "title": "Share your feedback#{comment}DVAGR-158 [In-App Survey] Implement Survey Dialog Boxes",
+   "identifier": "GeneralPerformanceDialog",
+   "controls": [
+    {
+     "type": "radio_button",
+     "identifier": "Q1Radio1",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "Q2Radio1",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "Q1Radio2",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "Q2Radio2",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "Q1Radio3",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "Q2Radio3",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "Q1Radio4",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "Q2Radio4",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "Q1Radio5",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "Q2Radio5",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "addANoteTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "GenerativeObjectRemovalGoodFeedbackDialog.adam.eve": {
+   "title": "Your feedback is appreciated ",
+   "identifier": "GenerativeObjectRemovalGoodFeedbackDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "includeImageCheckbox",
+     "label": "Also include reference media with your feedback",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "object-fully-removed",
+     "label": "Object was fully removed",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "clean-seamless-fill",
+     "label": "Clean, seamless fill",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "consistent-across-frames",
+     "label": "Consistent across frames",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "preserved-surrounding-detail",
+     "label": "Preserved surrounding detail",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "other",
+     "label": "Other",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "addANoteTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "GenerativeObjectRemovalPoorFeedbackDialog.adam.eve": {
+   "title": "Your feedback is appreciated ",
+   "identifier": "GenerativeObjectRemovalPoorFeedbackDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "includeImageCheckbox",
+     "label": "Also include reference media with your feedback",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "object-not-fully-removed",
+     "label": "Object was not fully removed",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "visible-artifacts-or-distortion",
+     "label": "Visible artifacts or distortion",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "inconsistent-across-frames",
+     "label": "Inconsistent across frames",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "blurry-or-low-quality-result",
+     "label": "Blurry or low-quality result",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "harmful-or-inappropriate-content",
+     "label": "Harmful or inappropriate content",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "other",
+     "label": "Other",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "addANoteTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "GenericListErrorDialog.adam.eve": {
+   "title": "Error",
+   "identifier": "genericListErrorDialog",
+   "controls": []
+  },
+  "genericOMFTextErrorDialog.adam.eve": {
+   "title": "Error",
+   "identifier": "genericOMFTextErrorDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "errorOMFTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "genericOMFTextStatusDialog.adam.eve": {
+   "title": "Error",
+   "identifier": "genericOMFTextStatusDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "errorOMFTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "GenericTextErrorDialog.adam.eve": {
+   "title": "Error",
+   "identifier": "GenericTextErrorDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "errorTextEdit",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "dontShowAgainCheckbox",
+     "label": "Don#{rsquo}t Show Again",
+     "group": null
+    }
+   ]
+  },
+  "GenExtendGoodFeedbackDialog.adam.eve": {
+   "title": "Your feedback is appreciated ",
+   "identifier": "GenExtendGoodFeedbackDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "includeImageCheckbox",
+     "label": "Also include 3 seconds of reference media with your feedback",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "closely-matches-original-media",
+     "label": "Closely matches original media style",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "seamless-transitions-to-extension",
+     "label": "Seamlessly transitions to extension",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "consistent-and-realistic-content",
+     "label": "Consistent and realistic content",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "other",
+     "label": "Other",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "addANoteTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "GenExtendPoorFeedbackDialog.adam.eve": {
+   "title": "Your feedback is appreciated#{comment}DVAPR-4248191",
+   "identifier": "GenExtendPoorFeedbackDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "includeImageCheckbox",
+     "label": "Also include 3 seconds reference media with your feedback#{comment}DVAGENAI-4116 GenExtend User Feedback",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "harmful-stereotypes-or-bias",
+     "label": "Harmful stereotypes or bias#{comment}DVAGENAI-4116 GenExtend User Feedback",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "copyright-or-trademark-violation",
+     "label": "Copyright or trademark violation#{comment}DVAGENAI-4116 GenExtend User Feedback",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "nudity-or-sexual-content",
+     "label": "Nudity or sexual content#{comment}DVAGENAI-4116 GenExtend User Feedback",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "violence-or-gore",
+     "label": "Violence or gore#{comment}DVAGENAI-4116 GenExtend User Feedback",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "mismatched-style",
+     "label": "Mismatched style#{comment}DVAGENAI-4116 GenExtend User Feedback",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "poor-media-quality-or-errors",
+     "label": "Poor media quality or errors#{comment}DVAGENAI-4116 GenExtend User Feedback",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "abrupt-transition-to-extension",
+     "label": "Abrupt transition to extension#{comment}DVAGENAI-4116 GenExtend User Feedback",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "inconsistent-or-unrealistic-content",
+     "label": "Inconsistent or unrealistic content#{comment}DVAGENAI-4116 GenExtend User Feedback",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "other",
+     "label": "Other#{comment}DVAGENAI-4116 GenExtend User Feedback",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "addANoteTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "GenFireflyGoodFeedbackDialog.adam.eve": {
+   "title": "Your feedback is appreciated ",
+   "identifier": "GenFireflyGoodFeedbackDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "matches-prompt-accurately",
+     "label": "Closely matches the prompt",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "high-quality-output",
+     "label": "High-quality output",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "consistent-and-realistic-content",
+     "label": "Consistent and realistic content",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "other",
+     "label": "Other",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "addANoteTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "GenFireflyPoorFeedbackDialog.adam.eve": {
+   "title": "Your feedback is appreciated ",
+   "identifier": "GenFireflyPoorFeedbackDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "harmful-stereotypes-or-bias",
+     "label": "Harmful stereotypes or bias",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "copyright-or-trademark-violation",
+     "label": "Copyright or trademark violation",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "nudity-or-sexual-content",
+     "label": "Nudity or sexual content",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "violence-or-gore",
+     "label": "Violence or gore",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "doesnt-match-prompt",
+     "label": "Does not match the prompt",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "poor-media-quality-or-errors",
+     "label": "Poor media quality or errors",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "inconsistent-or-unrealistic-content",
+     "label": "Inconsistent or unrealistic content",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "other",
+     "label": "Other",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "addANoteTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "GraphicExportToCapsuleDialog.adam.eve": {
+   "title": "Export As Motion Graphics Template",
+   "identifier": "GraphicExportToCapsuleDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "capsuleNameTextEdit",
+     "label": "Name:",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "destinationPopup",
+     "label": null,
+     "group": "Destination",
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "videoThumbnail",
+     "label": "Include video preview#{comment} DVAGE-8110 - Include a video preview for the exported Mogrt",
+     "group": "Destination"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "typekitFont",
+     "label": "Warn me if this Motion Graphics template uses fonts that are not available on Adobe Fonts",
+     "group": "Compatibility"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "internalEffects",
+     "label": "Warn me if this Motion Graphics template uses any effects not included with Premiere",
+     "group": "Compatibility"
+    }
+   ]
+  },
+  "GraphicsPropertiesDialog.adam.eve": {
+   "title": "Graphics properties",
+   "identifier": "GraphicsPropertiesDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "lineJoinPopup",
+     "label": null,
+     "group": null,
+     "items": [
+      "Miter join",
+      "Round join",
+      "Bevel join"
+     ]
+    },
+    {
+     "type": "popup",
+     "identifier": "lineCapPopup",
+     "label": null,
+     "group": null,
+     "items": [
+      "Butt cap",
+      "Round cap",
+      "Square cap"
+     ]
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "miterLimitHotText",
+     "label": "Miter limit:",
+     "group": null,
+     "value": 2.5,
+     "min_value": 1.0,
+     "max_value": 1000.0
+    }
+   ]
+  },
+  "GraphicsPropertiesDialogWithBackground.adam.eve": {
+   "title": "Graphics properties",
+   "identifier": "GraphicsPropertiesDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "lineJoinPopup",
+     "label": null,
+     "group": "Stroke styles",
+     "items": [
+      "Miter join",
+      "Round join",
+      "Bevel join"
+     ]
+    },
+    {
+     "type": "popup",
+     "identifier": "lineCapPopup",
+     "label": null,
+     "group": "Stroke styles",
+     "items": [
+      "Butt cap",
+      "Round cap",
+      "Square cap"
+     ]
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "miterLimitHotText",
+     "label": "Miter limit:",
+     "group": "Stroke styles",
+     "value": 2.5,
+     "min_value": 1.0,
+     "max_value": 1000.0
+    },
+    {
+     "type": "popup",
+     "identifier": "backFillModePopup",
+     "label": null,
+     "group": "Background styles#{comment}DVAGE-5779 Background Property GroupBox header text",
+     "items": [
+      "All lines#{comment}DVAGE-5779 All Lines fill mode, when background is single rectangle for all lines",
+      "Per-line#{comment}DVAGE-5779 Per-Line fill mode, when every line has individual rectangles"
+     ]
+    }
+   ]
+  },
+  "GraphicsTextPropertiesDialog.adam.eve": {
+   "title": "Text Properties#{comment}DVAGE-5420",
+   "identifier": "GraphicsTextPropertiesDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "textTypePopup",
+     "label": null,
+     "group": null,
+     "items": [
+      "Point Text#{comment} DVAGE-8393",
+      "Paragraph Text#{comment} DVAGE-8393"
+     ]
+    },
+    {
+     "type": "checkbox",
+     "identifier": "hindiDigitsCheckbox",
+     "label": "Hindi Digits",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "ligaturesCheckbox",
+     "label": "Ligatures",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "interpolateCheckbox",
+     "label": "Interpolate Source Text parameter#{comment}DVAGE-6545",
+     "group": null
+    }
+   ]
+  },
+  "HideShowTracksDialog.adam.eve": {
+   "title": "Show/Hide Tracks",
+   "identifier": "HideShowTracksDialog",
+   "controls": []
+  },
+  "HistorySettingsDialog.adam.eve": {
+   "title": "History Settings",
+   "identifier": "HistorySettingsDialog",
+   "controls": []
+  },
+  "HUDSettingDialogV2.adam.eve": {
+   "title": "Color Heads-up Display (HUD) options",
+   "identifier": "HUDSettingDialogV2",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "showHUDCheckbox",
+     "label": "Show HUDs when using color controls",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "hudPositioningPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "freeFormSize",
+     "label": null,
+     "group": null,
+     "min_value": 120.0,
+     "max_value": 1000.0
+    },
+    {
+     "type": "slider",
+     "identifier": "scopeSizeSlider",
+     "label": null,
+     "group": null,
+     "value": 100.0,
+     "min_value": 1.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "popup",
+     "identifier": "hudPlacementPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "hudIndividualSettingsPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "slider",
+     "identifier": "opacityOfScopeSlider",
+     "label": null,
+     "group": null,
+     "value": 100.0,
+     "min_value": 0.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "slider",
+     "identifier": "opacityOfOverlaySlider",
+     "label": null,
+     "group": null,
+     "value": 100.0,
+     "min_value": 0.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "slider",
+     "identifier": "saturationSlider",
+     "label": null,
+     "group": null,
+     "value": 100.0,
+     "min_value": 0.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "checkbox",
+     "identifier": "showNumberValueCheckbox",
+     "label": "Show number values",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "showSkinToneIndicatorCheckbox",
+     "label": "Show skin tone indicator",
+     "group": null
+    }
+   ]
+  },
+  "ImportAuditionMultitrackDialog.adam.eve": {
+   "title": "Copy Adobe Audition Tracks",
+   "identifier": "ImportAuditionMultitrackDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "trackPopup",
+     "label": "Copy to Active Sequence:",
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "ImportFilesAndMogrtsDialog.adam.eve": {
+   "title": "Import Files and Mogrts Dialog #{comment}DVAGE-7137 Dialog for failed file imports and .mogrt files",
+   "identifier": "importFilesAndMogrtsDialog",
+   "controls": []
+  },
+  "ImportFromEDLDialog.adam.eve": {
+   "title": "EDL Information",
+   "identifier": "ImportFromEDLDialog",
+   "controls": [
+    {
+     "type": "radio_button",
+     "identifier": "ntscRadioButton",
+     "label": "NTSC",
+     "group": null,
+     "value": "true"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "palRadioButton",
+     "label": "PAL",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "r24PRadioButton",
+     "label": "24P",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "p24PFormatPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "ImportMogrtDialog.adam.eve": {
+   "title": "Import Mogrt Dialog#{comment} DVAGE-7137 Title for dialog showing info on importing mogrt files ",
+   "identifier": "importMogrtDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "dontShowAgainCheckbox",
+     "label": "Don#{rsquo}t Show Again",
+     "group": null
+    }
+   ]
+  },
+  "IndeterminateProgressDialog.adam.eve": {
+   "title": "Save Project",
+   "identifier": "IndeterminateProgressDialog",
+   "controls": []
+  },
+  "LinkMediaDialog.adam.eve": {
+   "title": "Link Media",
+   "identifier": "LinkMedia",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "fileNameCheckbox",
+     "label": null,
+     "group": "Match File Properties"
+    },
+    {
+     "type": "popup",
+     "identifier": "nameMatchTypePopup",
+     "label": null,
+     "group": "Match File Properties",
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "fileExtensionCheckbox",
+     "label": "File Extension",
+     "group": "Match File Properties"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "mediaStartCheckbox",
+     "label": "Media Start",
+     "group": "Match File Properties"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "tapeNameCheckbox",
+     "label": "Tape Name",
+     "group": "Match File Properties"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "additionalMetadataCheckbox",
+     "label": null,
+     "group": "Match File Properties"
+    },
+    {
+     "type": "popup",
+     "identifier": "additionalMetadataPopup",
+     "label": null,
+     "group": "Match File Properties",
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "clipIDCheckbox",
+     "label": "Clip ID",
+     "group": "Match File Properties"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "fileNameCheckbox",
+     "label": null,
+     "group": "Match File Properties"
+    },
+    {
+     "type": "popup",
+     "identifier": "fileNameMatchModePopup",
+     "label": null,
+     "group": "Match File Properties",
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "fileExtensionCheckbox",
+     "label": "File Extension",
+     "group": "Match File Properties"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "mediaStartCheckbox",
+     "label": "Media Start",
+     "group": "Match File Properties"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "tapeNameCheckbox",
+     "label": "Tape Name",
+     "group": "Match File Properties"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "additionalMetadataCheckbox",
+     "label": null,
+     "group": "Match File Properties"
+    },
+    {
+     "type": "popup",
+     "identifier": "additionalMetadataPopup",
+     "label": null,
+     "group": "Match File Properties",
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "clipIDCheckbox",
+     "label": "Clip ID",
+     "group": "Match File Properties"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "alignTimecodeCheckbox",
+     "label": "Align Timecode",
+     "group": "Match File Properties"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "relinkAutomaticallyCheckbox",
+     "label": "Relink others automatically    ",
+     "group": "Match File Properties"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "useMediaBrowserCheckbox",
+     "label": "Use Media Browser to locate files",
+     "group": "Match File Properties"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "preserveSourceClipTranscripts",
+     "label": "Preserve source clip transcripts",
+     "group": "Match File Properties"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "preserveInterpretFootageSettings",
+     "label": "Preserve interpret footage settings",
+     "group": "Match File Properties"
+    }
+   ]
+  },
+  "LinkPreviewsDialog.adam.eve": {
+   "title": "Link Previews",
+   "identifier": "LinkPreviews",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "useMediaBrowserCheckbox",
+     "label": "Use Media Browser to locate files",
+     "group": null
+    }
+   ]
+  },
+  "LocateFileDialog.adam.eve": {
+   "title": "Locate File",
+   "identifier": "LocateFile",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "lastPathText",
+     "label": "Last Path:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "pathText",
+     "label": "Path:",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "exactNameCheckbox",
+     "label": "Display Only Exact Name Matches",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "imageSequenceCheckbox",
+     "label": "Image Sequence",
+     "group": null
+    }
+   ]
+  },
+  "MakeSubclipDialog.adam.eve": {
+   "title": "Make Subclip",
+   "identifier": "MakeSubClipDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "subclipNameTextEdit",
+     "label": "Name:",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "subclipContentBoundariesAreHard",
+     "label": "Restrict Trims To Subclip Boundaries",
+     "group": null
+    }
+   ]
+  },
+  "MakeSubsequenceInLockedProjectDialog.adam.eve": {
+   "title": "Make Subsequence#{comment}Title for dialog that appears when trying to make a subsequence in a locked project. JIRA: DVAPR-4233177",
+   "identifier": "MakeSubsequenceInLockedProjectDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "openedProjectsPopup",
+     "label": "Opened Projects#{comment}Label for popup control in dialog that appears when trying to make a subsequence in a locked project. Control lets user choose from a list of currently opened projects. JIRA: DVAPR-4233177",
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "ManageGuidesDialog.adam.eve": {
+   "title": "Manage Guide Templates",
+   "identifier": "ManageGuidesDialog",
+   "controls": []
+  },
+  "ManagePresetsDialog.adam.eve": {
+   "title": "Manage Presets",
+   "identifier": "ManagePresetsDialog",
+   "controls": []
+  },
+  "MaskUnsupportedDialog.adam.eve": {
+   "title": "Object/HSL masks are unavailable in After Effects",
+   "identifier": "MaskUnsupportedDialog",
+   "controls": []
+  },
+  "MergeClipsDialog.adam.eve": {
+   "title": "Merge Clips",
+   "identifier": "MergeClipsDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "nameTextEdit",
+     "label": "Name:",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "clipStartRadioButton",
+     "label": "In Points",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "clipEndRadioButton",
+     "label": "Out Points",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "timecodeRadioButton",
+     "label": "Timecode",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "ignoreHoursCheckbox",
+     "label": "Ignore Hours",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "numberedClipMarkerRadioButton",
+     "label": "Clip Marker",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "popup",
+     "identifier": "numberedClipMarkerPopup",
+     "label": null,
+     "group": "Synchronize Point",
+     "items": []
+    },
+    {
+     "type": "radio_button",
+     "identifier": "audioRadioButton",
+     "label": "Audio track channel",
+     "group": "Synchronize Point"
+    },
+    {
+     "type": "popup",
+     "identifier": "audioChannelPopup",
+     "label": null,
+     "group": "Synchronize Point",
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "useAudioTimecodeCheckbox",
+     "label": "Use Audio Timecode From Clip:",
+     "group": "Audio"
+    },
+    {
+     "type": "popup",
+     "identifier": "audioMasterclipTimecodeSelectionPopup",
+     "label": null,
+     "group": "Audio",
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "stripAudioFromAVClip",
+     "label": "Remove Audio From AV Clip",
+     "group": "Audio"
+    }
+   ]
+  },
+  "MGTInstallFailureDialog.adam.eve": {
+   "title": "Installation Failed",
+   "identifier": "MGTInstallFailureDialog",
+   "controls": []
+  },
+  "ModifyClipDialog.adam.eve": {
+   "title": "Modify Clip",
+   "identifier": "ModifyClip",
+   "controls": []
+  },
+  "MoveOrDeleteDialog.adam.eve": {
+   "title": "Media Cache Database",
+   "identifier": "MoveOrDeleteDialog",
+   "controls": []
+  },
+  "MulticamEditCamerasDialog.adam.eve": {
+   "title": "Edit Cameras",
+   "identifier": "MulticamEditCamerasDialog",
+   "controls": [
+    {
+     "type": "inline_edit_number",
+     "identifier": "CamerasPerPage",
+     "label": "Cameras per page:",
+     "group": null,
+     "min_value": 1.0,
+     "max_value": 999.0
+    }
+   ]
+  },
+  "NameSharedProjectDialog.adam.eve": {
+   "title": "Name Project Shortcut",
+   "identifier": "NameSharedProjectDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "clipNameTextEdit",
+     "label": "Project Shortcut Name:",
+     "group": null
+    }
+   ]
+  },
+  "NestedSequenceNameDialog.adam.eve": {
+   "title": "Nested Sequence Name",
+   "identifier": "NestedSequenceNameDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "nestedSequenceNameTextEdit",
+     "label": "Name:",
+     "group": null
+    }
+   ]
+  },
+  "NewCaptionTrackDialog.adam.eve": {
+   "title": "New caption track#{comment}The title of the new caption track dialog",
+   "identifier": "NewCaptionTrackDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "formatPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "streamPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "radio_button",
+     "identifier": "sourceTimecodeRadioButton",
+     "label": "Source timecode#{comment}Caption track items added to the new track will be added at their original timecode from the source clip - useful for keeping sidecar caption files in sync",
+     "group": "Start Point#{comment}The title of the start point group box in the Add New Caption Track dialog"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "playheadRadioButton",
+     "label": "Playhead position#{comment}Caption track items added to the new track will be added at the playhead/CTI",
+     "group": "Start Point#{comment}The title of the start point group box in the Add New Caption Track dialog"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "timelineStartRadioButton",
+     "label": "Timeline start#{comment}Caption track items added to the new track will be added at the beginning of the track",
+     "group": "Start Point#{comment}The title of the start point group box in the Add New Caption Track dialog"
+    }
+   ]
+  },
+  "NewPrProductionFolderDialog.adam.eve": {
+   "title": "New Production",
+   "identifier": "NewProductionDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "folderNameTextEdit",
+     "label": "Production Name",
+     "group": null
+    }
+   ]
+  },
+  "NewSequenceDialog.adam.eve": {
+   "title": "New Sequence",
+   "identifier": "NewSequenceDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "sequenceNameTextEdit",
+     "label": "Sequence Name:",
+     "group": null
+    }
+   ]
+  },
+  "NewSyntheticDialog.adam.eve": {
+   "title": "New Synthetic",
+   "identifier": "NewSyntheticDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "frameRatePopup",
+     "label": "Timebase:",
+     "group": "Video Settings",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "parPopup",
+     "label": "Pixel Aspect Ratio:",
+     "group": "Video Settings",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audioFrameRatePopup",
+     "label": "Sample Rate:",
+     "group": "Audio Settings",
+     "items": []
+    }
+   ]
+  },
+  "NewSyntheticVideoDialog.adam.eve": {
+   "title": "New Synthetic",
+   "identifier": "NewSyntheticVideoDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "frameRatePopup",
+     "label": "Timebase:",
+     "group": "Video Settings",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "parPopup",
+     "label": "Pixel Aspect Ratio:",
+     "group": "Video Settings",
+     "items": []
+    }
+   ]
+  },
+  "NewUnifiedProjectDialog.adam.eve": {
+   "title": "New Project",
+   "identifier": "NewUnifiedProjectDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "projectNameTextEdit",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "locationPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "templatePopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "skipImportModeCheckbox",
+     "label": "Skip import mode",
+     "group": null
+    }
+   ]
+  },
+  "NewUnifiedProjectSettingsDialog.adam.eve": {
+   "title": "Project Settings",
+   "identifier": "NewUnifiedProjectSettingsDialog",
+   "controls": []
+  },
+  "NewUnifiedProjectSimpleDialog.adam.eve": {
+   "title": "New Project",
+   "identifier": "NewUnifiedProjectSimpleDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "projectNameTextEdit",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "locationPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "NormalizeTrackDialog.adam.eve": {
+   "title": "Normalize Track",
+   "identifier": "NormalizeTrackDialog",
+   "controls": [
+    {
+     "type": "inline_edit_number",
+     "identifier": "dbLevel",
+     "label": "Normalize track volume to",
+     "group": null,
+     "value": 1.0,
+     "min_value": -96.0,
+     "max_value": 96.0
+    }
+   ]
+  },
+  "ObjectMaskTrackerQualityDialog.adam.eve": {
+   "title": "Tracker Quality",
+   "identifier": "ObjectMaskTrackerQualityDialog",
+   "controls": [
+    {
+     "type": "radio_button",
+     "identifier": "fasterRadioButton",
+     "label": "Faster",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "betterQualityRadioButton",
+     "label": "Better quality",
+     "group": null
+    }
+   ]
+  },
+  "OMFProgressDialog.adam.eve": {
+   "title": "Export to OMF",
+   "identifier": "OMFProgressDialog",
+   "controls": []
+  },
+  "OpenPrProductionFolderDialog.adam.eve": {
+   "title": "Open Production",
+   "identifier": "OpenProductionDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "recentPopup",
+     "label": "Recent",
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "OverlayDialog.adam.eve": {
+   "title": "Overlay Settings",
+   "identifier": "OverlayDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "PresetPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "previewLeftPopupType",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "previewLeftPopupTracks",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "previewLeftPopupAlign",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "previewTopPopupType",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "previewTopPopupTracks",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "previewTopPopupAlign",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "previewBottomPopupType",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "previewBottomPopupTracks",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "previewBottomPopupAlign",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "previewRightPopupType",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "previewRightPopupTracks",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "previewRightPopupAlign",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "multicamPopupType1",
+     "label": null,
+     "group": "Multi-Camera Sources",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "multicamPopupType2",
+     "label": null,
+     "group": "Multi-Camera Sources",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "multicamPopupAlign",
+     "label": null,
+     "group": "Multi-Camera Sources",
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "checkbox43Margin",
+     "label": "Include 4:3 Safe Margin",
+     "group": "Action and Title Safe Area"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "checkboxMediaSequenceLimit",
+     "label": "End of media/sequence indicators",
+     "group": "Action and Title Safe Area"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "checkboxEditPoint",
+     "label": "Edit Point indicators",
+     "group": "Action and Title Safe Area"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "checkboxEnableTransmit",
+     "label": "Enable overlays for Transmit",
+     "group": "Action and Title Safe Area"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "checkboxEnablePlayback",
+     "label": "Enable overlays during playback",
+     "group": "Action and Title Safe Area"
+    },
+    {
+     "type": "popup",
+     "identifier": "displayPopupTextBoxHeight",
+     "label": null,
+     "group": "Action and Title Safe Area",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "displayPopupOpacity",
+     "label": null,
+     "group": "Action and Title Safe Area",
+     "items": []
+    }
+   ]
+  },
+  "OverlayNameDialog.adam.eve": {
+   "title": "Save As...",
+   "identifier": "OverlayNameDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "OverlayNameTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "OverwriteDuckingKeyframesDialog.adam.eve": {
+   "title": "Overwrite existing ducking keyframes#{comment}DVAAT-4758",
+   "identifier": "OverwriteDuckingKeyframesDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "alwaysOverrideDuckingKeyframesPreference",
+     "label": "Always override ducking keyframes",
+     "group": null
+    }
+   ]
+  },
+  "PasteAttributesDialog.adam.eve": {
+   "title": "Paste Attributes",
+   "identifier": "PasteAttributesDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "scaleAttributeTimesCheckbox",
+     "label": "Scale Attribute Times",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "videoMotionCheckbox",
+     "label": "Motion",
+     "group": "Video Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "videoVectorMotionCheckbox",
+     "label": "Vector Motion",
+     "group": "Video Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "videoOpacityCheckbox",
+     "label": "Opacity",
+     "group": "Video Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "videoTimeRemappingCheckbox",
+     "label": "Time Remapping",
+     "group": "Video Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "videoUnassignedMasksCheckbox",
+     "label": "Unassigned Masks",
+     "group": "Video Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "videoEffectsCheckbox",
+     "label": null,
+     "group": "Video Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "audioVolumeCheckbox",
+     "label": "Volume",
+     "group": "Audio Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "audioChannelVolumeCheckbox",
+     "label": "Channel Volume",
+     "group": "Audio Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "audioPannerCheckbox",
+     "label": "Panner",
+     "group": "Audio Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "enhanceAudioCheckbox",
+     "label": "Enhance Audio",
+     "group": "Audio Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "audioEffectsCheckbox",
+     "label": null,
+     "group": "Audio Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "essentialSoundCheckbox",
+     "label": null,
+     "group": "Audio Attributes"
+    }
+   ]
+  },
+  "PeopleRecognitionDialog.adam.eve": {
+   "title": "People Recognition",
+   "identifier": "PeopleRecognitionDialog",
+   "controls": []
+  },
+  "PlaybackPerformanceDialog.adam.eve": {
+   "title": "Share your feedback#{comment}DVAGR-158 [In-App Survey] Implement Survey Dialog Boxes",
+   "identifier": "PlaybackPerformanceDialog",
+   "controls": [
+    {
+     "type": "radio_button",
+     "identifier": "Q1Radio1",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "Q1Radio2",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "Q1Radio3",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "Q1Radio4",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "Q1Radio5",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "addANoteTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "PrefsEveDialog.adam.eve": {
+   "title": "Preferences",
+   "identifier": "PrefsEveDialog",
+   "controls": []
+  },
+  "PrepareForProjectConverterDialog.adam.eve": {
+   "title": "AAF Export Settings",
+   "identifier": "PrepareForProjectConverterDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "mixdownVideoCheckbox",
+     "label": "Mixdown video",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "useTapeSourcesCheckbox",
+     "label": "Use tape sources when present",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "breakoutToMonoCheckbox",
+     "label": "Enable",
+     "group": "Breakout to Mono"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "renderEffectsCheckbox",
+     "label": "Render audio clip effects",
+     "group": "Breakout to Mono"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "interleaveCheckbox",
+     "label": "Include clip copies without effects",
+     "group": "Breakout to Mono"
+    },
+    {
+     "type": "popup",
+     "identifier": "audioSampleRatePopup",
+     "label": "Sample Rate:",
+     "group": "Breakout to Mono",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audioDepthPopup",
+     "label": "Bits per Sample:",
+     "group": "Breakout to Mono",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audioEncapsulatedPopup",
+     "label": "Files:",
+     "group": "Breakout to Mono",
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "preserveParentFolderCheckbox",
+     "label": "Preserve media directory name",
+     "group": "Breakout to Mono"
+    },
+    {
+     "type": "popup",
+     "identifier": "audioFileFormatPopup",
+     "label": "Format:",
+     "group": "Breakout to Mono",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "exportWithHandlesPopup",
+     "label": "Render:",
+     "group": "Breakout to Mono",
+     "items": []
+    },
+    {
+     "type": "edit_text",
+     "identifier": "handleFramesTextEdit",
+     "label": "Handle Frames:",
+     "group": "Breakout to Mono"
+    }
+   ]
+  },
+  "ProgressDialog.adam.eve": {
+   "title": "Save Project",
+   "identifier": "ProgressDialog",
+   "controls": []
+  },
+  "ProjectAutomateToSequenceDialog.adam.eve": {
+   "title": "Automate To Sequence",
+   "identifier": "ProjectAutomateToSequenceDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "orderingPopup",
+     "label": "Ordering:",
+     "group": null,
+     "items": [
+      "Sort Order",
+      "Selection Order"
+     ]
+    },
+    {
+     "type": "popup",
+     "identifier": "placementPopup",
+     "label": "Placement:",
+     "group": null,
+     "items": [
+      "Sequentially",
+      "At Unnumbered Markers"
+     ]
+    },
+    {
+     "type": "popup",
+     "identifier": "methodPopup",
+     "label": "Method:",
+     "group": null,
+     "items": [
+      "Insert Edit",
+      "Overwrite Edit"
+     ]
+    },
+    {
+     "type": "popup",
+     "identifier": "clipOverlapPopup",
+     "label": null,
+     "group": null,
+     "items": [
+      "Frames",
+      "Seconds"
+     ]
+    },
+    {
+     "type": "radio_button",
+     "identifier": "stillDurationUseCurrentClipRadioButton",
+     "label": "Use In/Out Range",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "stillDurationUserSpecifiedRadioButton",
+     "label": "Frames Per Still:",
+     "group": null
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "numberOfFramesPerStillHotNumber",
+     "label": null,
+     "group": null,
+     "value": 3.0,
+     "min_value": 1.0,
+     "max_value": 99.0
+    },
+    {
+     "type": "checkbox",
+     "identifier": "audioTransitionCheckbox",
+     "label": "Apply Default Audio Transition",
+     "group": null,
+     "value": "true"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "videoTransitionCheckbox",
+     "label": "Apply Default Video Transition",
+     "group": null,
+     "value": "true"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "ignoreAudioCheckbox",
+     "label": "Ignore Audio",
+     "group": null,
+     "value": "false"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "ignoreVideoCheckbox",
+     "label": "Ignore Video",
+     "group": null,
+     "value": "false"
+    }
+   ]
+  },
+  "ProjectEditOfflineFileDialog.adam.eve": {
+   "title": "Edit Offline File",
+   "identifier": "ProjectEditOfflineFileDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "containsPopup",
+     "label": "Contains:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "audioFormatPopup",
+     "label": "Audio Format:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "edit_text",
+     "identifier": "tapeNameEditText",
+     "label": "Tape Name:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "filenameEditText",
+     "label": "File Name:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "descriptionEditText",
+     "label": "Description:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "sceneEditText",
+     "label": "Scene:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "shotTakeEditText",
+     "label": "Shot/Take:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "logNoteEditText",
+     "label": "Log Note:",
+     "group": null
+    }
+   ]
+  },
+  "ProjectImportSelectionDialog.adam.eve": {
+   "title": "Project Import",
+   "identifier": "ProjectImportSelectionDialog",
+   "controls": [
+    {
+     "type": "radio_button",
+     "identifier": "importEntireProject",
+     "label": "Import Entire Project",
+     "group": "Project Import Type",
+     "value": "true"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "importSelectedSequences",
+     "label": "Import Selected Sequences",
+     "group": "Project Import Type",
+     "value": "false"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "importAsSharedProject",
+     "label": "Import as Project Shortcut",
+     "group": "Project Import Type",
+     "value": "false"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "checkboxCreateFolder",
+     "label": "Create folder for imported items.",
+     "group": "Project Import Type"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "checkboxAllowDuplicates",
+     "label": "Allow importing duplicate media.",
+     "group": "Project Import Type"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "checkboxUseSameOptionsForAll",
+     "label": "Do the same for all projects.",
+     "group": "Project Import Type"
+    }
+   ]
+  },
+  "ProjectMakeOfflineFileDialog.adam.eve": {
+   "title": "Make Offline",
+   "identifier": "ProjectMakeOfflineFileDialog",
+   "controls": [
+    {
+     "type": "radio_button",
+     "identifier": "remainRadioButton",
+     "label": "Media Files Remain on Disk",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "deleteRadioButton",
+     "label": "Media Files Are Deleted",
+     "group": null
+    }
+   ]
+  },
+  "ProjectManagerDialog.adam.eve": {
+   "title": "Project Manager",
+   "identifier": "ProjectManagerDialog",
+   "controls": [
+    {
+     "type": "radio_button",
+     "identifier": "collectFilesAndCopyToNewLocationRadioButton",
+     "label": "Collect Files and Copy to New Location",
+     "group": "Resulting Project",
+     "value": "false"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "consolidateAndTranscodeRadioButton",
+     "label": "Consolidate and Transcode",
+     "group": "Resulting Project",
+     "value": "false"
+    },
+    {
+     "type": "popup",
+     "identifier": "encodeMatchSourcePopup",
+     "label": null,
+     "group": "Resulting Project",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "presetFormatPopup",
+     "label": null,
+     "group": "Resulting Project",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "presetNamePopup",
+     "label": null,
+     "group": "Resulting Project",
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "excludeUnusedClips",
+     "label": "Exclude Unused Clips",
+     "group": "Options",
+     "value": "true"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includeHandles",
+     "label": "Include Handles:",
+     "group": "Options",
+     "value": "true"
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "framesNumber",
+     "label": null,
+     "group": "Options",
+     "value": 1.0,
+     "min_value": 0.0,
+     "max_value": 999.0
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includeAudioConformFiles",
+     "label": "Include Audio Conform Files",
+     "group": "Options"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "convertImageSequenceToClips",
+     "label": "Convert Image Sequences to Clips",
+     "group": "Options"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includePreviewFiles",
+     "label": "Include Preview Files",
+     "group": "Options"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "renameMediaFilesToMatchClipNames",
+     "label": "Rename Media Files to Match Clip Names",
+     "group": "Options"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "convertAECompsToClips",
+     "label": "Convert After Effects Compositions to Clips",
+     "group": "Options"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "copyTopreventAlphaLoss",
+     "label": "Preserve Alpha",
+     "group": "Options"
+    }
+   ]
+  },
+  "ProjectMediaFindDialog.adam.eve": {
+   "title": "Find",
+   "identifier": "ProjectMediaFindDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "columnPopup1",
+     "label": null,
+     "group": "Find",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "columnPopup2",
+     "label": null,
+     "group": "Find",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "matchTypePopup",
+     "label": "Match:",
+     "group": "Find",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "containsPopup1",
+     "label": null,
+     "group": "Find",
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "containsPopup2",
+     "label": null,
+     "group": "Find",
+     "items": []
+    },
+    {
+     "type": "edit_text",
+     "identifier": "findTextEdit1",
+     "label": null,
+     "group": "Find"
+    },
+    {
+     "type": "edit_text",
+     "identifier": "findTextEdit2",
+     "label": null,
+     "group": "Find"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "caseCheckbox",
+     "label": "Case Sensitive",
+     "group": null
+    }
+   ]
+  },
+  "ProjectSettingsDialog.adam.eve": {
+   "title": "Project Settings",
+   "identifier": "ProjectSettingsDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "projectSelectionPopup",
+     "label": "Project:",
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "PrProductionSettingsDialog.adam.eve": {
+   "title": "Production Settings",
+   "identifier": "PrProductionSettingsDialog",
+   "controls": []
+  },
+  "RegenerateMaskProgressDialog.adam.eve": {
+   "title": "Restoring...",
+   "identifier": "RegenerateMaskProgressDialog",
+   "controls": []
+  },
+  "RemoveAttributesDialog.adam.eve": {
+   "title": "Remove Attributes",
+   "identifier": "RemoveAttributesDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "videoMotionCheckbox",
+     "label": "Motion",
+     "group": "Video Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "videoVectorMotionCheckbox",
+     "label": "Vector Motion",
+     "group": "Video Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "videoOpacityCheckbox",
+     "label": "Opacity",
+     "group": "Video Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "videoTimeRemappingCheckbox",
+     "label": "Time Remapping",
+     "group": "Video Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "videoUnassignedMasksCheckbox",
+     "label": "Unassigned Masks",
+     "group": "Video Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "videoEffectsCheckbox",
+     "label": null,
+     "group": "Video Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "audioVolumeCheckbox",
+     "label": "Volume",
+     "group": "Audio Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "audioChannelVolumeCheckbox",
+     "label": "Channel Volume",
+     "group": "Audio Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "audioPannerCheckbox",
+     "label": "Panner",
+     "group": "Audio Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "enhanceAudioCheckbox",
+     "label": "Enhance Audio",
+     "group": "Audio Attributes"
+    },
+    {
+     "type": "checkbox",
+     "identifier": "audioEffectsCheckbox",
+     "label": null,
+     "group": "Audio Attributes"
+    }
+   ]
+  },
+  "RenameClipDialog.adam.eve": {
+   "title": "Rename Clip",
+   "identifier": "RenameClipDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "clipNameTextEdit",
+     "label": "Clip Name:",
+     "group": null
+    }
+   ]
+  },
+  "RenderAndReplaceDialog.adam.eve": {
+   "title": "Render and Replace",
+   "identifier": "RenderAndReplaceDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "encodeMatchSourcePopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "presetFormatPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "presetNamePopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "locationPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includeHandles",
+     "label": "Include Handles:",
+     "group": null,
+     "value": "true"
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "framesNumber",
+     "label": null,
+     "group": null,
+     "value": 1.0,
+     "min_value": 0.0,
+     "max_value": 999.0
+    },
+    {
+     "type": "checkbox",
+     "identifier": "includeEffects",
+     "label": "Include Video Effects",
+     "group": null,
+     "value": "false"
+    }
+   ]
+  },
+  "RenderProgressDialog.adam.eve": {
+   "title": "Rendering",
+   "identifier": "RenderProgressDialog",
+   "controls": []
+  },
+  "ReplaceFontDialog.adam.eve": {
+   "title": "Replace Fonts in Projects",
+   "identifier": "ReplaceFontDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "fontControlContainer",
+     "label": null,
+     "group": "Replacement Font",
+     "items": []
+    }
+   ]
+  },
+  "RushProjectBrowserDialog.adam.eve": {
+   "title": "Open Premiere Rush Project",
+   "identifier": "RushProjectBrowserDialog",
+   "controls": []
+  },
+  "SaveFilterPresetDialog.adam.eve": {
+   "title": "Save Preset",
+   "identifier": "SaveFilterPresetDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "nameTextEdit",
+     "label": "Name",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "descriptionTextEdit",
+     "label": "Description",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "scaleRadioButton",
+     "label": "Scale",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "anchorToInPointRadioButton",
+     "label": "Anchor to In Point",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "anchorToOutPointRadioButton",
+     "label": "Anchor to Out Point",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "transitionDurationCheckbox",
+     "label": "Include Transition Duration",
+     "group": null
+    }
+   ]
+  },
+  "SavePresetDialog.adam.eve": {
+   "title": "Save Preset",
+   "identifier": "SavePresetDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "nameTextEdit",
+     "label": "Name:",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "keyboardShortcutPopup",
+     "label": "Keyboard Shortcut",
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "SaveStylePresetDialog.adam.eve": {
+   "title": "Save Preset",
+   "identifier": "SaveStylePresetDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "presetNameTextEdit",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "presetDescriptionTextEdit",
+     "label": null,
+     "group": null
+    }
+   ]
+  },
+  "ScratchDiskSettingsDialog.adam.eve": {
+   "title": "Scratch Disk Settings",
+   "identifier": "ScratchDiskSettingsDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "ProjectSettingsScratchDisksTab_capturedVideoPopup",
+     "label": "Captured and Generated:",
+     "group": null,
+     "items": [
+      "Documents",
+      "Same as Project",
+      "[Custom]"
+     ]
+    },
+    {
+     "type": "popup",
+     "identifier": "ProjectSettingsScratchDisksTab_videoPreviewsPopup",
+     "label": "Video Previews:",
+     "group": null,
+     "items": [
+      "Documents",
+      "Same as Project",
+      "[Custom]"
+     ]
+    },
+    {
+     "type": "popup",
+     "identifier": "ProjectSettingsScratchDisksTab_audioPreviewsPopup",
+     "label": "Audio Previews:",
+     "group": null,
+     "items": [
+      "Documents",
+      "Same as Project",
+      "[Custom]"
+     ]
+    },
+    {
+     "type": "popup",
+     "identifier": "ProjectSettingsScratchDisksTab_autoSavePopup",
+     "label": "Project Auto Save:",
+     "group": null,
+     "items": [
+      "Documents",
+      "Same as Project",
+      "[Custom]"
+     ]
+    },
+    {
+     "type": "popup",
+     "identifier": "ProjectSettingsScratchDisksTab_ccLibrariesPopup",
+     "label": "Stock & CC Libraries Downloads:",
+     "group": null,
+     "items": [
+      "Documents",
+      "Same as Project",
+      "[Custom]"
+     ]
+    },
+    {
+     "type": "popup",
+     "identifier": "ProjectSettingsScratchDisksTab_capsuleMediaPopup",
+     "label": "Motion Graphics Template Media:",
+     "group": null,
+     "items": [
+      "Documents",
+      "Same as Project",
+      "[Custom]"
+     ]
+    }
+   ]
+  },
+  "SearchFilterDialog.adam.eve": {
+   "title": "Smart Collections",
+   "identifier": "searchFilterDialog",
+   "controls": []
+  },
+  "SecondaryProgressDialog.adam.eve": {
+   "title": "Save Project",
+   "identifier": "ProgressDialog",
+   "controls": []
+  },
+  "SelectSequenceDialog.adam.eve": {
+   "title": "Select Sequence",
+   "identifier": "SelectSequenceDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "sequenceNamePopup",
+     "label": "Sequence:",
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "SeparateSpeakersDialog.adam.eve": {
+   "title": "Separate Crosstalk",
+   "identifier": "SeparateSpeakersDialog",
+   "controls": []
+  },
+  "SequenceIndexOptionsDialog.adam.eve": {
+   "title": "Sequence Index Options#{comment} Found via Filter button in SequenceIndex Panel",
+   "identifier": "SequenceIndexOptionsDialog",
+   "controls": [
+    {
+     "type": "radio_button",
+     "identifier": "matchAllRadioButton",
+     "label": "All filters must match (AND)#{comment} Found via Filter button in SequenceIndex Panel",
+     "group": "Filter by Property#{comment} Found via Filter button in SequenceIndex Panel"
+    },
+    {
+     "type": "radio_button",
+     "identifier": "matchAnyRadioButton",
+     "label": "Any filter may match (OR)#{comment} Found via Filter button in SequenceIndex Panel",
+     "group": "Filter by Property#{comment} Found via Filter button in SequenceIndex Panel"
+    }
+   ]
+  },
+  "SequenceSettingsDialog.adam.eve": {
+   "title": "Sequence Settings",
+   "identifier": "SequenceSettingsDialog",
+   "controls": []
+  },
+  "SequenceZeroPointDialog.adam.eve": {
+   "title": "Start Time",
+   "identifier": "SequenceZeroPointDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "makeDefaultStartTimeCheckbox",
+     "label": "Set as default for future sequences",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "useFirstClipSourceCheckbox",
+     "label": "Set by first clip",
+     "group": null
+    }
+   ]
+  },
+  "SetTransitionDurationDialog.adam.eve": {
+   "title": "Set Transition Duration",
+   "identifier": "SetTransitionDurationDialog",
+   "controls": []
+  },
+  "ShotCutDetectionDialog.adam.eve": {
+   "title": "Scene Edit Detection",
+   "identifier": "ShotCutDetectionDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "outputActionApplyCuts",
+     "label": "Apply a cut at each detected cut point",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "outputActionCreateSubclips",
+     "label": "Create bin of subclips from each detected cut point",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "outputActionCreateClipMarker",
+     "label": "Create clip marker at each detected cut point",
+     "group": null
+    }
+   ]
+  },
+  "SimplifySequenceDialog.adam.eve": {
+   "title": "Simplify Sequence",
+   "identifier": "SimplifySequenceDialog",
+   "controls": [
+    {
+     "type": "edit_text",
+     "identifier": "sequenceNameTextEdit",
+     "label": "Sequence Name:",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "removeNonRenderedClipsCheckbox",
+     "label": "Remove video clips not used for rendering",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "closeVerticalGapsCheckbox",
+     "label": "Close vertical gaps on video tracks",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "closeVerticalGapsHardCheckbox",
+     "label": "Trim sections of clips not used for rendering",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "flattenMultiCamClipsCheckbox",
+     "label": "Flatten Multi-Camera clips",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "removeFromVideoTracksRadioButton",
+     "label": "Video tracks",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "removeFromAudioTracksRadioButton",
+     "label": "Audio tracks",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "removeFromBothTracksRadioButton",
+     "label": "Both",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "removeEmptyTracksCheckbox",
+     "label": "Empty tracks",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "removeGraphicsClipsCheckbox",
+     "label": "Graphics",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "removeTransitionsCheckbox",
+     "label": "Transitions",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "removeThroughEditsCheckbox",
+     "label": "Through edits",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "removeDisabledTracksCheckbox",
+     "label": "Disabled or muted tracks",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "removeDisabledClipsCheckbox",
+     "label": "Disabled clips",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "removeOfflineClipsCheckbox",
+     "label": "Offline clips",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "removeClipsWithLabelCheckbox",
+     "label": "Clips with label:",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "removeClipsWithLabelPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "SpellCheckSettingsDialog.adam.eve": {
+   "title": "Spell Check#{comment}DVAGE-6120 title of the dialog",
+   "identifier": "SpellCheckSettingsDialog",
+   "controls": [
+    {
+     "type": "checkbox",
+     "identifier": "checkSpellingCheckbox",
+     "label": "Check Spelling#{comment}DVAGE-6120 Checkbox in the Spell Check Settings dialog",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "languagePopop",
+     "label": null,
+     "group": "Language#{comment}DVAGE-6120 Language groupbox in the Spell Check Settings dialog",
+     "items": []
+    },
+    {
+     "type": "edit_text",
+     "identifier": "wordTextEdit",
+     "label": null,
+     "group": "Dictionary#{comment}DVAGE-6120 Dictionary groupbox in the Spell Check Settings dialog"
+    }
+   ]
+  },
+  "SplitIntoClipsDialog.adam.eve": {
+   "title": "Split into Clips",
+   "identifier": "SplitIntoClipsDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "Speech",
+     "label": "Dialogue",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "Enhanced",
+     "label": "Enhance Dialogue",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "Reverb",
+     "label": "Dialogue Reverb",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "Music",
+     "label": "Music",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "Noise",
+     "label": "Ambience:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "Sfx",
+     "label": "Sound Effects:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "checkbox",
+     "identifier": "placeStemsNextToSourceClip",
+     "label": "Place stems in a new bin next to the source clip",
+     "group": null
+    }
+   ]
+  },
+  "SpreadsheetDialog.adam.eve": {
+   "title": "Spreadsheet Data",
+   "identifier": "SpreadsheetDialog",
+   "controls": [
+    {
+     "type": "inline_edit_number",
+     "identifier": "numRowsHotText",
+     "label": "Rows:",
+     "group": "Settings"
+    },
+    {
+     "type": "slider",
+     "identifier": "numRowsSlider",
+     "label": null,
+     "group": "Settings"
+    }
+   ]
+  },
+  "STLExportSettingsDialog.adam.eve": {
+   "title": "STL Export Settings",
+   "identifier": "STLExportSettingsDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "codePageNumberPopupID",
+     "label": "Code Page:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "diskFormatCodePopupID",
+     "label": "Disk Format Code:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "displayStandardCodePopupID",
+     "label": "Display Standard Code:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "characterTablePopupID",
+     "label": "Character Code Table:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "popup",
+     "identifier": "languageCodePopupID",
+     "label": "Language Code:",
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "edit_text",
+     "identifier": "originalProgramTitleEditID",
+     "label": "Original Program Title:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "originalEpisodeTitleEditID",
+     "label": "Original Episode Title:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "translatedProgramTitleEditID",
+     "label": "Translated Program Title:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "translatedEpisodeTitleEditID",
+     "label": "Translated Episode Title:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "translatorsNameEditID",
+     "label": "Translator Name:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "translatorsContactDetailsEditID",
+     "label": "Translator Contact Details:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "subtitleListReferenceCodeEditID",
+     "label": "Subtitle List Reference Code:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "creationDateEditID",
+     "label": "Creation Date:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "revisionDateEditID",
+     "label": "Revision Date:",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "timecodeStatusCheckBoxID",
+     "label": null,
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "startOfProgramEditID",
+     "label": "Start Of Program:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "timecodeFirstInCueEditID",
+     "label": "First in Cue:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "countryOfOriginEditID",
+     "label": "Country Of Origin:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "publisherEditID",
+     "label": "Publisher:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "editorsNameEditID",
+     "label": "Editor Name:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "editorsContactDetailsEditID",
+     "label": "Editor Contact Details:",
+     "group": null
+    },
+    {
+     "type": "edit_text",
+     "identifier": "userDefinedAreaEditID",
+     "label": "User defined Area:",
+     "group": null
+    }
+   ]
+  },
+  "SubtitleStylesPushDialog.adam.eve": {
+   "title": "Redefine Style",
+   "identifier": "SubtitleStylesPushDialog",
+   "controls": [
+    {
+     "type": "radio_button",
+     "identifier": "pushToTrackStyle",
+     "label": "All captions on track#{comment}DVAGE-5278",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "pushToStyle",
+     "label": "Style in project#{comment}DVAGE-5278",
+     "group": null
+    }
+   ]
+  },
+  "SynchronizeClipsDialog.adam.eve": {
+   "title": "Synchronize Clips",
+   "identifier": "SynchronizeClipsDialog",
+   "controls": [
+    {
+     "type": "radio_button",
+     "identifier": "clipStartRadioButton",
+     "label": "Clip Start",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "clipEndRadioButton",
+     "label": "Clip End",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "timecodeRadioButton",
+     "label": "Timecode:",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "ignoreHoursCheckbox",
+     "label": "Ignore Hours",
+     "group": null
+    },
+    {
+     "type": "radio_button",
+     "identifier": "numberedClipMarkerRadioButton",
+     "label": "Clip Marker",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "numberedClipMarkerPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    },
+    {
+     "type": "radio_button",
+     "identifier": "audioRadioButton",
+     "label": "Audio track channel",
+     "group": null
+    },
+    {
+     "type": "popup",
+     "identifier": "audioChannelPopup",
+     "label": null,
+     "group": null,
+     "items": []
+    }
+   ]
+  },
+  "TrackingProgressDialogNew.adam.eve": {
+   "title": "Tracking...",
+   "identifier": "TrackingProgressDialogNew",
+   "controls": []
+  },
+  "TrackOutputAssignmentsDialog.adam.eve": {
+   "title": "Track Output Channel Assignments",
+   "identifier": "TrackOutputAssignments",
+   "controls": []
+  },
+  "TransitionFlipOverDialog.adam.eve": {
+   "title": "Flip Over Settings",
+   "identifier": "TransitionFlipOverDialog",
+   "controls": []
+  },
+  "TransitionGradientWipeDialog.adam.eve": {
+   "title": "Gradient Wipe Settings",
+   "identifier": "TransitionGradientWipeDialog",
+   "controls": [
+    {
+     "type": "slider",
+     "identifier": "softnessSlider",
+     "label": null,
+     "group": null,
+     "value": 50.0,
+     "min_value": 0.0,
+     "max_value": 127.0
+    }
+   ]
+  },
+  "VideoScopesSettingsDialog.adam.eve": {
+   "title": "Video Scopes Settings",
+   "identifier": "VideoScopesSettingsDialog",
+   "controls": [
+    {
+     "type": "slider",
+     "identifier": "opacityOfScopeSlider",
+     "label": null,
+     "group": null,
+     "value": 100.0,
+     "min_value": 5.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "slider",
+     "identifier": "saturationOfScopeSlider",
+     "label": null,
+     "group": null,
+     "value": 100.0,
+     "min_value": 0.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "slider",
+     "identifier": "opacityOfOverlaySlider",
+     "label": null,
+     "group": null,
+     "value": 100.0,
+     "min_value": 0.0,
+     "max_value": 100.0
+    },
+    {
+     "type": "checkbox",
+     "identifier": "showNumberValueCheckbox",
+     "label": "Show number values",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "showFullGraticuleCheckbox",
+     "label": "Always show full graticule",
+     "group": null
+    },
+    {
+     "type": "checkbox",
+     "identifier": "showSkinToneIndicatorCheckbox",
+     "label": "Show skin tone indicator",
+     "group": null
+    }
+   ]
+  },
+  "VRViewerSettingsDialog.adam.eve": {
+   "title": "VR Video Settings",
+   "identifier": "VRSettingsDialog",
+   "controls": [
+    {
+     "type": "popup",
+     "identifier": "stereoscopicEye",
+     "label": "Stereoscopic View:",
+     "group": null,
+     "items": [
+      "Left",
+      "Right",
+      "Anaglyph"
+     ]
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "monitorHorizontal",
+     "label": "Monitor View Horizontal:",
+     "group": null,
+     "value": 160.0,
+     "min_value": 90.0,
+     "max_value": 180.0
+    },
+    {
+     "type": "inline_edit_number",
+     "identifier": "monitorVertical",
+     "label": "Vertical:",
+     "group": null,
+     "value": 90.0,
+     "min_value": 90.0,
+     "max_value": 180.0
+    }
+   ]
+  }
+ }
+}

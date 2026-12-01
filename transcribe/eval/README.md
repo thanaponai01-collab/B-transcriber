@@ -134,3 +134,12 @@ python -m transcribe.eval.harness --config config.yaml --db transcriber.db
 
 Results are printed and written to the `eval_run` table
 (`cer_thai`, `wer_latin`, `boundary_error_rate`, `wer`).
+
+To see what the errors are, write each clip's output cues with `--dump-hyp DIR` and sort the
+`cer_thai` errors by cause (speech never decoded, numbers written as digits, Latin script, or a word
+skipped inside a cue):
+
+```bash
+python -m transcribe.eval.harness --experiment --dump-hyp out/hyp
+python -m transcribe.eval.errors out/hyp
+```

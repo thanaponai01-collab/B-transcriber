@@ -1,0 +1,45 @@
+{
+ "about": "The standing Premiere verify fixture, built by tools/premiere/fixture.py build and compared by fixture.py check. Each clip is compared on the fields it names; effects must be present (the chain may hold more). Tracks without clips are not compared.",
+ "status": "predicted from earlier live runs (Graphic 4.9 s: run 20261121-230511-mogrttext 16-place_text-ppro; reader output of verify-scratch.prproj); not yet built live. The first live build confirms or corrects it.",
+ "preset": "C:/Program Files/Adobe/Adobe Premiere Pro 2027/Settings/SequencePresets/Social/Social Media Portrait 9x16 30 fps.sqpreset",
+ "text_template": "C:/Program Files/Adobe/Adobe Premiere Pro 2027/Essential Graphics/Basic Title.mogrt",
+ "text": "fixture text",
+ "media": [
+  {
+   "path": "output/verify-cutdeck/media/verify-clip-1080x1920-30fps.mp4",
+   "sha256": "fda47bc236c692a131b79fb025ba17bcff72d045cc2e923f1c39628ee747e2d2",
+   "ffmpeg_version": "8.1.1-essentials_build-www.gyan.dev",
+   "ffmpeg": ["-f", "lavfi", "-i", "testsrc2=size=1080x1920:rate=30", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000", "-t", "6", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac"]
+  },
+  {
+   "path": "output/verify-cutdeck/media/fixture-clip-2-1080x1920-30fps.mp4",
+   "sha256": "510804f38d11f54e2b07108d903aabc67b278f25625e11e31de009b07ebd4816",
+   "ffmpeg_version": "8.1.1-essentials_build-www.gyan.dev",
+   "ffmpeg": ["-f", "lavfi", "-i", "testsrc=size=1080x1920:rate=30", "-f", "lavfi", "-i", "sine=frequency=880:sample_rate=48000", "-t", "3", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac"]
+  }
+ ],
+ "sequences": {
+  "fixture simple": {
+   "V1": [{"source": "verify-clip-1080x1920-30fps.mp4", "duration": 6.0}],
+   "A1": [{"source": "verify-clip-1080x1920-30fps.mp4", "duration": 6.0}]
+  },
+  "fixture layered": {
+   "V1": [{"source": "verify-clip-1080x1920-30fps.mp4", "duration": 6.0}],
+   "V2": [{"source": "fixture-clip-2-1080x1920-30fps.mp4", "duration": 3.0}],
+   "V3": [{"duration": 4.9, "effects": ["AE.ADBE Text"], "text": "fixture text"}],
+   "V4": [{"source": "verify-clip-1080x1920-30fps.mp4", "duration": 6.0, "effects": ["AE.ADBE Tint"]}],
+   "A1": [{"source": "verify-clip-1080x1920-30fps.mp4", "duration": 6.0}],
+   "A2": [{"source": "fixture-clip-2-1080x1920-30fps.mp4", "duration": 3.0}],
+   "A4": [{"source": "verify-clip-1080x1920-30fps.mp4", "duration": 6.0}]
+  },
+  "fixture nest": {
+   "V1": [{"source": "fixture simple", "duration": 6.0}],
+   "A1": [{"source": "fixture simple", "duration": 6.0}]
+  }
+ },
+ "not_built": [
+  {"part": "fixture layered: captions", "reason": "the only LIVE route, srt_subtitles, is a premiere_ui route (drag from the Project panel and the New caption track dialog): needs the input queue. prproj_reader also reads no caption tracks, so check could not compare them."},
+  {"part": "nest of a selection (Clip > Nest...)", "reason": "a Premiere UI dialog route with no LIVE row (PREMIERE_CONTROL_MAP: Nest a selection, GAP): needs the input queue. fixture nest nests a whole sequence with place_media nest instead."},
+  {"part": "fixture multicam", "reason": "GAP: no route (PREMIERE_CONTROL_MAP: Nest a selection, multicam, subclip)."}
+ ]
+}

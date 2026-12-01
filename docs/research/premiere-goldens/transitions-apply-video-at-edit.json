@@ -1,0 +1,201 @@
+{
+ "command": "cmd.sequence.applydefaultvideotransition",
+ "family": "transitions",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Sequence > Apply Video Transition",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "762048000000"
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Add Edit",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  }
+ ],
+ "effect": [
+  {
+   "kind": "track",
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": null,
+   "end": null,
+   "fields": [
+    "transitions"
+   ],
+   "before": {
+    "transitions": null
+   },
+   "after": {
+    "transitions": [
+     {
+      "name": "Cross Dissolve",
+      "match_name": "AE.AE_Impact_Dissolve",
+      "start": 2.5,
+      "end": 3.5,
+      "cut_at": 0.5,
+      "outgoing": true,
+      "incoming": true,
+      "params": {
+       "Error occurred": {
+        "value": false
+       },
+       "Transition Timing": {
+        "value": false
+       },
+       "Start": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "End": {
+        "value": 100.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Visual Curve Editor": {
+        "value": false
+       },
+       "Ease In": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Ease Out": {
+        "value": 34.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Type": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         3.0
+        ]
+       },
+       "Focus Amount": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         100.0
+        ]
+       },
+       "Focus Position": {
+        "value": [
+         0.5,
+         0.5
+        ]
+       },
+       "Invert Focus": {
+        "value": false
+       },
+       "_ Overlay Mode": {
+        "value": 0.0,
+        "range": [
+         0.0,
+         2.0
+        ]
+       },
+       "_ Overlay Info": {
+        "value": false
+       },
+       "_ Applied Version": {
+        "value": 270002.0,
+        "range": [
+         0.0,
+         999999.0
+        ]
+       },
+       "_ Source B Layer": {
+        "value": 4294967293.0
+       },
+       "_ Overlay Enabled": {
+        "value": false
+       },
+       "_ Sequence Width": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Height": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       },
+       "_ Sequence Pixel Ratio": {
+        "value": -1.0,
+        "range": [
+         -1.0,
+         1000000000.0
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.tracks[0].transitions: null -> 1"
+ ],
+ "frames": {},
+ "seconds": 0.024,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-29T20:57:40",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\transitions-apply-video-at-edit\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\transitions-apply-video-at-edit\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\transitions-apply-video-at-edit\\undo.prproj",
+  "sha256": {
+   "before": "17602452e7738816653dca99df2d588d37c997b9bc1977c21ca5070c541b8e39",
+   "after": "abd0eb8717978e420305c33d1a99701e983ce8d4c175b0928098da29f8654b7c",
+   "undo": "06dcf492cad61a5a3aae25923b6f51c1076a936edd7e5782608d4fded5682ea5"
+  },
+  "bytes": {
+   "before": 19667,
+   "after": 20697,
+   "undo": 19669
+  }
+ }
+}

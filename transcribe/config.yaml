@@ -1,6 +1,6 @@
 # Engine choices — determined by eval harness bootstrapping
 # Engine A: Thai specialist (Thonburian Whisper lineage)
-# Engine B: multilingual generalist (Whisper large-v3) — the code-switch slot.
+# Engine B: the code-switch slot.
 #           Real second hypothesis ⇒ cross-engine agreement is a live confidence
 #           signal. It's off (passthrough) because every candidate tried so far
 #           has been rejected:
@@ -27,50 +27,13 @@
 #           see TODO_LEDGER.) Don't re-try without new evidence.
 #           Adapter code removed 2026-11-28 (git history keeps it).
 #
-#           whisper_multi (Whisper large-v3) — genuinely Thai-capable (~100
-#           languages incl. Thai), architecturally the right decorrelated
-#           candidate — but REJECTED on this probe too: CER_thai regressed
-#           0.2323 vs 0.1451 (~60% relative), WER_latin regressed 1.0903 vs
-#           1.0452, BER unchanged (0.8616 vs 0.8592). Root cause (diagnosed,
-#           not a mystery): on every real A/B disagreement instrumented (11/11
-#           on a sample clip), BOTH the LLM reconciler and _script_fallback
-#           picked Engine A — the LLM shows a suspicious 100% positional bias
-#           under the current (stale, pre-phrase-cue) prompt, and
-#           _script_fallback degrades to pure same-script routing because
-#           whisper_multi correctly reports confidence=None (never faked) so
-#           its confidence-tiebreak never fires. Engine B's only route into
-#           the output is un-reconciled solo tokens, which dilute rather than
-#           correct. See TODO_LEDGER for the full diagnosis and next steps
-#           (prompt fix, position-randomization test, fallback tiebreak).
-#           NOT evidence the architecture can't work — evidence the current
-#           prompt/model/fallback combination doesn't yet make it work.
+#           whisper_multi (Whisper large-v3) — REJECTED: CER_thai regressed 0.2323
+#           vs 0.1451. Adapter code removed 2026-11-29 (git history keeps it).
 #
-#           qwen3_asr (Qwen3-ASR-1.7B, LLM-decoder ASR) — 2026-08-05: an
-#           initial probe was a false negative (adapter bug: one whole-clip
-#           token at a placeholder 0,0ms timestamp couldn't align against
-#           Engine A's real per-cue timestamps in align_hyp.py, so B was a
-#           silent no-op — see TODO_LEDGER.md). Fixed via
-#           internal VAD chunking (real per-span timestamps,
-#           timestamps_final=True). Re-probed: CER_thai unchanged (0.1415,
-#           no dilution), BER improved (0.8169→0.8056), but WER_latin stayed
-#           flat (1.0452) — doesn't clear the "BER AND WER_latin both
-#           improve" activation bar. NOT a rejection like the three above:
-#           zero regression, real (if small) improvement, blocked mainly by
-#           the same _script_fallback confidence=None bias diagnosed for
-#           whisper_multi. Next lever: fix that tiebreak (§4.3 in
-#           docs/archive/HANDOFF_CEILING_BREAK.md), then re-probe. See TODO_LEDGER.md
-#           "Qwen3-ASR internal VAD chunking fix" for full numbers.
-#
-#           qwen3_asr as ENGINE A (HANDOFF_ONE_ENGINE §4 item 4, 2026-08-05):
-#           tried as the sole engine on the grown 8-clip corpus, not just
-#           Engine B. REJECTED — wer_latin 0.9615, BER 0.8866, cue_BER 0.8237
-#           all CONFIRMED regressions (95% CI excludes baseline). cue_BER is
-#           the standout failure: cue_count_delta=-187 vs th-medium's +11 —
-#           its max_span_s=8.0-capped internal VAD produces far coarser cues
-#           than th-medium's phrase-cue granularity, exactly the risk the
-#           handoff itself flagged in advance ("this may disqualify it on
-#           cue_BER alone, which is itself a valid verdict"). See
-#           TODO_LEDGER.md "HANDOFF_ONE_ENGINE Phase B" for the full table.
+#           qwen3_asr (Qwen3-ASR-1.7B) — not activated as Engine B (WER_latin flat),
+#           rejected as Engine A (cue_BER). Adapter code removed 2026-11-29 (git
+#           history keeps it). whisper_thai (same checkpoint via HF transformers)
+#           went with it. See TODO_LEDGER.md for the numbers.
 # language (not set here on purpose: setting it changes every stored transcript's cache identity):
 #   th (the default when absent), en for English-language audio, auto (FasterWhisperEngine picks
 #   Thai or English per file from its decode confidence). Usually given per job instead:
@@ -139,10 +102,11 @@ engines:
     bias_prompt_budget: 200
     batch_size: 8                                # BatchedInferencePipeline parallel batch (3.1);
                                                  # auto-halves on CUDA OOM. Raise with int8_float16 headroom.
-    # This engine is whole-file (prefers_whole_file=True), so ingest.py's VAD never
-    # touches this audio — these mirror the top-level ingest.vad_threshold /
-    # vad_min_silence_ms values and feed the engine's own VAD pass (run in
-    # _transcribe_batched via _vad_speech_spans) instead of faster-whisper's
+    # The pipeline passes ingest's speech spans (top-level vad_threshold /
+    # vad_min_silence_ms), and the engine windows on those. These two values feed the
+    # engine's own VAD pass (audio/windows.py _vad_speech_spans) only when no spans are
+    # passed, so changing them alone barely moves a pipeline run (2026-12-01, round 5 in
+    # transcribe/eval/PUBLIC_SETS.md). They replace faster-whisper's
     # defaults (threshold=0.5, min_silence_duration_ms=2000), which were clipping
     # soft trailing speech and Thai sentence-final particles (ครับ/ค่ะ). Speech runs
     # longer than ~25s with no pause near that boundary (faster-whisper's own
@@ -155,21 +119,6 @@ engines:
     # (CER_thai .1683, WER_latin .8761, BER .5696, cue_BER .3684), no overlaps.
     # One retry at most; false restores the previous decode/recovery behavior.
     recover_short_spans: true
-  # Engine B candidate — not active (engine_b: passthrough above). LLM-decoder
-  # ASR, the code-switch-wall priority candidate per docs/archive/HANDOFF_CEILING_BREAK.md
-  # §6/4.1. Requires `qwen-asr` (see requirements.txt, commented out) — install
-  # before setting engine_b: qwen3_asr and probing with --experiment.
-  qwen3_asr:
-    model_id: Qwen/Qwen3-ASR-1.7B
-    max_inference_batch_size: 8
-    max_new_tokens: 256
-    # 2026-08-xx: capped well under faster_whisper's 25s _LONG_SPAN_SAFE_S —
-    # a real-disagreement instrumentation pass found every _script_fallback
-    # disagreement was Engine A's ~2-5s phrase cue vs one Qwen3-ASR token
-    # spanning up to 25s of multi-sentence speech, never a comparable
-    # head-to-head. See
-    # TODO_LEDGER.md "Qwen3-ASR span-granularity fix".
-    max_span_s: 8.0
 
 # docs/archive/HANDOFF_ONE_ENGINE.md §6 (Phase D) — N-best self-ensemble: pseudo-Engine-B is
 # a SECOND decode pass through Engine A's own already-loaded residency instead
@@ -323,12 +272,6 @@ thai_atoms:
 regression_tolerance: 0.02
 regression_abs_floor: 0.005
 
-# Flywheel
-flywheel:
-  min_occurrences: 3       # corrections needed before a term enters the bias index
-  stale_engine_weight: 0.2 # weight for corrections from engines no longer active
-  bias_prompt_budget: 200  # GAP-5: max tokens packed into an engine's initial_prompt
-
 # CutDeck rough-cut system (Part B) — config consumed by the cutdeck/ package.
 # Present now so Phase 0 (timebase + VAD persistence) has a home; the deterministic
 # rules pass turns on after the first eval baseline.
@@ -381,29 +324,6 @@ segment:
   gap_ms: 700               # token gap larger than this starts a new segment
   vad_silence_ms: 500       # VAD silence between tokens that forces a split
 
-# Phase 3 — LLM reconciler tiebreak on A/B disagreements. Local-only: calls a
-# model served by `ollama serve`, never an external API. Off by default —
-# reconcile._pick() falls back to _script_fallback whenever llm_enabled is
-# false, Ollama isn't running, or the model isn't pulled (any exception from
-# llm_reconcile.make_llm_fn's callable is caught there). Requires
-# `ollama pull <model>` once, and `ollama serve` running locally, before
-# enabling.
-#
-# PROBED 2026-07-16 (Ollama running, qwen2.5:3b-instruct, engine_b=
-# whisper_multi so real disagreements existed) in two rounds:
-#   Round 1 (stale prompt, fixed ta=slot-0 mapping): LLM picked Engine A on
-#   11/11 real disagreements — positional bias, not judgment.
-#   Round 2 (llm_reconcile.py fixed: phrase-cue-aware prompt + per-call
-#   position randomization, see docs/ENGINES.md): the degenerate lock-in
-#   is confirmed gone (7/11 A, 4/11 B on re-instrumentation) — but corpus
-#   CER_thai got WORSE (0.3505 vs round 1's 0.2323 vs 0.1451 baseline). This
-#   is the fix correctly exposing a model-quality problem, not a new bug:
-#   qwen2.5:3b-instruct's judgment on real disagreements isn't good enough to
-#   beat the (accidental, round-1) heuristic of always trusting the stronger
-#   engine. The wiring/prompt/bias defects are fixed and should not be
-#   revisited; what remains is whether a bigger local model (qwen2.5:7b-
-#   instruct?) or a richer prompt (few-shot examples, surrounding context)
-#   can do genuinely better than always-trust-Engine-A. See TODO_LEDGER.md.
 # The one database every tool shares (eval baselines, bias terms, corrections,
 # jobs). Relative paths resolve against the repo root, never the CWD.
 store:
@@ -411,7 +331,7 @@ store:
 
 # Word alignment (transcribe/pipeline/word_align.py): after Engine A unloads, a Thai CTC model
 # re-times each word start, and each end before a pause (and so the cues), against the audio.
-# Text is unchanged. Checked with `python -m transcribe.eval.timing` on clean speech.
+# Text is unchanged.
 word_align:
   enabled: true
   model: models/wav2vec2-th-ctc.pt   # sakares/wav2vec2-large-xlsr-thai-demo as a torchaudio checkpoint (requirements.txt)
@@ -428,13 +348,6 @@ word_align:
 # harness run shows speech_coverage_miss drops with no gated regression.
 coverage_guard:
   enabled: false
-
-reconciler:
-  llm_enabled: false
-  ollama:
-    host: http://localhost:11434
-    model: qwen2.5:3b-instruct
-    timeout_s: 30   # first call after Ollama has unloaded the model can take >10s to reload
 
 # Gold clips whose reference cues are not subtitle-sized, so cue_boundary_error_rate
 # can't measure segmentation on them. Excluded from that metric only (by sample stem);

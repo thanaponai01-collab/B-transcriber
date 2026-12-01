@@ -1,0 +1,67 @@
+{
+ "command": "cmd.clear.in",
+ "family": "gap-batch3",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Markers > Clear In",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "254016000000"
+   }
+  },
+  {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Mark In",
+    "sequence": "fixture simple",
+    "focus": null
+   },
+   "undo": true
+  }
+ ],
+ "effect": [],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.in_ticks: \"254016000000\" -> \"-101606400000000000\""
+ ],
+ "frames": {},
+ "seconds": 0.03,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:23:15",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\markers-clear-in\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\markers-clear-in\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\markers-clear-in\\undo.prproj",
+  "sha256": {
+   "before": "968f2d4fc36820e8e6aad5bb23580d29b03643214f23d0c0ddf34b253d71b341",
+   "after": "507c1cedf5dd0a61cca94f3f53401bc297a9bae11f8152a931d4e0c5f220ea17",
+   "undo": "56bc59f5bf0212059ea0c14044273564d99e5bf449833782d07f3c201c1df0a5"
+  },
+  "bytes": {
+   "before": 19481,
+   "after": 19483,
+   "undo": 19481
+  }
+ }
+}
