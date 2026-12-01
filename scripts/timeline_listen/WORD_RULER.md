@@ -1325,3 +1325,26 @@ matter and the rough cut stays (it is what the editor sees). If more, report whi
 which wrong, and source time becomes the next round's contrast.
 
 Wrong if: the finding counts differ from round 18's `default` plan's `found` counts.
+
+### Result (2026-12-02): not measurable on these days. Every scored tune base is a raw one-clip timeline.
+
+```bash
+# inline script, output/word_ruler/r19/joins.json
+```
+
+The "wrong if" check passes: finding counts match round 18's `default` plans on all 16 tune sources.
+0 of 271 HKS findings and 0 of 24 1RaceClub findings cross a join, because there is no join: every
+tune source's starting sequence has one clip on A1 (checked on all 16). Round 1 chose this for raw
+days and warned that it "flatters the plan's placement". So the ruler has so far scored
+`clean_speech` **before** a rough cut, while production runs it **after** one.
+
+What that means for the source-time vs rough-cut question: on this data, rough-cut planning *is*
+source-time planning, so the two cannot be told apart, and every number in rounds 2-18 is a
+source-time number. The rough cut changes two things `find` and `plan` depend on: it shortens gaps
+(so lines more than 1.5 s apart in source can become a repeat or restart on the timeline), and it removes
+pauses (fewer quiet frames at word edges, so more cuts turn into markers). Both make the production
+numbers differ from the ruler's in a direction this round cannot size.
+
+Next: simulate the rough cut offline (`cutdeck.rough_cut.analyze` with the show's preset on the one-clip
+sequence, VAD on the source) and score B and the oracles on the cut timeline. Then source time vs rough
+cut becomes a real contrast, and the ruler matches production order.
