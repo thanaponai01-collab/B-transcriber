@@ -28,6 +28,7 @@ import sys
 import time
 import uuid
 
+from cutdeck.commands.core import command_entries, unknown_command
 from cutdeck.driver_commands import COMMANDS, MAX_MARKERS, PANEL_COMMANDS, prune_frames  # noqa: F401 (MAX_MARKERS: tests)
 from cutdeck import frame_bounds, sequence_model, text_box
 from cutdeck.helper_protocol import PORT, VERSION
@@ -37,6 +38,9 @@ from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND, SequenceRefusal
 # One JSON line per event in the jobs folder: a "start" before a Premiere command runs, an "end"
 # (ok, result or error) after. A start with no end is a command that never finished.
 COMMAND_LOG = "premiere_commands.jsonl"
+# Longest wait in line for the panel: ~2x the longest panel call logged 2026-11-25..12-01 (cut_copy
+# 32.6 s of 9,944; p99 3 s), so a call stuck in the panel fails the callers behind it within a minute.
+LINE_WAIT_S = 60
 COMMAND_LOG_MAX = 10 * 2**20  # past this, the log moves to premiere_commands.jsonl.1 and starts again
 JOB_MAX_AGE_S = 30 * 24 * 3600  # job folders untouched this long are deleted when a helper starts
 # The `caller` a `premiere` request named (helper_protocol.caller). A context variable, so the panel
@@ -217,6 +221,10 @@ class Jobs:
         self.stop = asyncio.Event()  # set once a `restart` reply has been sent
         self.watchers: dict[str, set[Client]] = {}
         self.driver: Client | None = None
+        # The panel runs one call at a time and refuses a second as "busy": calls wait their turn here,
+        # so a refusal means the user's own panel action, not another caller (or the panel's poll).
+        self.panel_turn = asyncio.Lock()
+        self.panel_holder: str | None = None
         self._last_poll: str | None = None  # the last logged hks_status poll answer, as JSON
         self.driver_commands: list[str] = []
         self.driver_lost_at: str | None = None  # local time the last panel disconnected
@@ -229,6 +237,7 @@ class Jobs:
         "restart": "_on_restart",
         "register_driver": "_on_register_driver",
         "premiere_status": "_on_premiere_status",
+        "commands": "_on_commands",
         "premiere": "_on_premiere",
         "watch": "_on_watch",
         "prepare": "_on_prepare",
@@ -295,6 +304,9 @@ class Jobs:
 
     async def _on_premiere_status(self, req: dict, client: Client | None) -> dict:
         return {"connected": self.driver is not None, "commands": list(self.driver_commands)}
+
+    async def _on_commands(self, req: dict, client: Client | None) -> dict:
+        return {"commands": command_entries(COMMANDS, req.get("names") or [])}
 
     async def _on_premiere(self, req: dict, client: Client | None) -> dict:
         caller = req.get("caller")
@@ -493,7 +505,10 @@ class Jobs:
                            "parent": PARENT.get(), "hint": spec.hint if spec else None, "args": args})
         try:
             if spec is None or not isinstance(args, dict):
-                raise ValueError(f"Unknown Premiere command; one of: {', '.join(COMMANDS)}")
+                raise ValueError(unknown_command(COMMANDS, command))
+            known = {p[0] for p in spec.params}
+            if "options" not in known and (extra := sorted(set(args) - known)):  # options: its keys ride on top
+                raise ValueError(f"{command} takes no {', '.join(extra)}; it takes: {', '.join(known) or 'nothing'}")
             if spec.run is None:
                 result = await self._call_driver(command, args)
                 if command == "export_frame" and isinstance(result, dict) and isinstance(result.get("path"), str):
@@ -563,7 +578,37 @@ class Jobs:
             print(f"command log: {e}", flush=True)
 
     async def _call_driver(self, command: str, args: dict):
-        """Forward one panel command to the panel and wait for its answer."""
+        """Forward one panel command to the panel, after any call already there, and wait for its
+        answer. The wait in line is capped (LINE_WAIT_S, or the command's timeout if shorter); a call
+        that gets its turn gets its whole timeout, so it is never sent with too little time left, or a
+        write could be applied and still reported as failed."""
+        self._check_driver(command)
+        args = COMMANDS[command].prepare(args, self._job)
+        timeout = COMMANDS[command].timeout_s
+        wait = min(timeout, LINE_WAIT_S)
+        try:
+            await asyncio.wait_for(self.panel_turn.acquire(), wait)
+        except asyncio.TimeoutError:
+            raise ValueError(f"The CutDeck panel was busy with {self.panel_holder} for {wait} s; {command} was "
+                             f"not sent") from None
+        self.panel_holder = command
+        try:
+            driver = self._check_driver(command)  # it may have gone while this call waited
+            call_id = uuid.uuid4().hex
+            future = asyncio.get_running_loop().create_future()
+            self.calls[call_id] = (driver, future)
+            driver.push({"call": call_id, "command": command, "args": args})
+            try:
+                return await asyncio.wait_for(future, timeout)
+            except asyncio.TimeoutError:
+                raise ValueError(f"The CutDeck panel did not finish {command} in time") from None
+            finally:
+                self.calls.pop(call_id, None)
+        finally:
+            self.panel_holder = None
+            self.panel_turn.release()
+
+    def _check_driver(self, command: str) -> Client:
         driver = self.driver
         if driver is None:
             since = f" since {self.driver_lost_at}" if self.driver_lost_at else ""
@@ -571,17 +616,7 @@ class Jobs:
                              f"(Window > UXP Plugins > CutDeck). These run without it: {', '.join(PANEL_FREE)}")
         if command not in self.driver_commands:
             raise ValueError(f"The connected panel does not offer {command}; update the panel")
-        args = COMMANDS[command].prepare(args, self._job)
-        call_id = uuid.uuid4().hex
-        future = asyncio.get_running_loop().create_future()
-        self.calls[call_id] = (driver, future)
-        driver.push({"call": call_id, "command": command, "args": args})
-        try:
-            return await asyncio.wait_for(future, COMMANDS[command].timeout_s)
-        except asyncio.TimeoutError:
-            raise ValueError(f"The CutDeck panel did not finish {command} in time") from None
-        finally:
-            self.calls.pop(call_id, None)
+        return driver
 
     def driver_reply(self, req: dict):
         entry = self.calls.get(req.get("call"))

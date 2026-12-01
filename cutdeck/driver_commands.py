@@ -1,4 +1,4 @@
-"""The one table of Premiere commands. Every way in (MCP tools, `python -m cutdeck.premiere_cli`,
+"""The one table of Premiere commands. Every way in (MCP tools, `pp.py`,
 `Backend().premiere` in a script) runs a command from here through the helper.
 
 The rule every panel command keeps: it runs as one Premiere transaction, or on a copy of the
@@ -7,7 +7,7 @@ sequence, and returns what it changed. Nothing here edits the user's original in
 A new command is one entry here: its timeout, argument check, MCP hint, MCP description and
 parameters. A panel command also needs its handler in `uxp/cutdeck/features/driver.js` (the panel
 registers its handler names); a helper command has `run` instead. The helper's dispatch,
-the MCP tools, `premiere_cli` and `ai_backend.capabilities` all read this table;
+the MCP tools, `pp.py` and `ai_backend.capabilities` all read this table;
 `tests/test_cutdeck_driver_commands.py` fails if the panel drifts from it. A command family that
 has moved out (cutdeck/commands/<family>.py, shared code in cutdeck/commands/core.py) keeps its
 code and entries there; this table still names every command, in order.
@@ -284,8 +284,7 @@ COMMANDS: dict[str, Command] = {
         slower), so ask the user to save and restart Premiere before a long-form cut. Delete test
         copies with remove_rough_cuts. Needs the CutDeck panel open.
         """,
-        (("job_id", str),),
-        cli_target=("job_id", lambda target: {"job_id": target})),
+        (("job_id", str),)),
     "add_markers": Command(
         120, _marker_arguments, "write",
         """
@@ -293,17 +292,14 @@ COMMANDS: dict[str, Command] = {
         {start_s, duration_s (default 0), name, comment}, times in seconds from the sequence
         start. Needs the CutDeck panel open.
         """,
-        (("markers", list[dict]),),
-        cli_target=("JSON file", lambda target: {
-                               "markers": json.loads(Path(target).read_text(encoding="utf-8"))})),
+        (("markers", list[dict]),)),
     "run_probe": Command(
         300, _run_probe_arguments, "read",
         """
         Run a diagnostic probe in Premiere (timing, motion, effect, transform,
         keyframe, alcreate, nativecut). Needs the CutDeck panel open.
         """,
-        (("probe", str),),
-        cli_target=("probe_name", lambda target: {"probe": target})),
+        (("probe", str),)),
     "inspect_selection": Command(
         30, _no_arguments, "read",
         """
@@ -332,8 +328,7 @@ COMMANDS: dict[str, Command] = {
         by -X, lift [X, X+e). With into and steps, items may be []. Returns placed counts and
         every item off by more than one frame.
         """,
-        (("project", str), ("base", str), ("name", str), ("items", list[dict]), ("save", bool, False), ("options", dict | None, None)),
-        cli_target=("JSON file", lambda target: json.loads(Path(target).read_text(encoding="utf-8")))),
+        (("project", str), ("base", str), ("name", str), ("items", list[dict]), ("save", bool, False), ("options", dict | None, None))),
     "reload_panel": Command(
         30, _no_arguments, "write",
         """
@@ -383,8 +378,7 @@ COMMANDS: dict[str, Command] = {
         (queue several with start=false, then start on the last). Check the file itself before
         relying on it. Needs the CutDeck panel open.
         """,
-        (("output_file", str), ("preset_file", str), ("queue", str, "premiere"), ("sequence_name", str | None, None), ("start", bool, True)),
-        cli_target=("JSON file", lambda target: json.loads(Path(target).read_text(encoding="utf-8")))),
+        (("output_file", str), ("preset_file", str), ("queue", str, "premiere"), ("sequence_name", str | None, None), ("start", bool, True))),
 }
 
 
@@ -761,8 +755,7 @@ CONTROL_COMMANDS: dict[str, Command] = {
         """
         Open the sequence named `sequence` in the timeline and make it active.
         """,
-        (("sequence", str),),
-        cli_target=("sequence name", lambda target: {"sequence": target})),
+        (("sequence", str),)),
     "remove_rough_cuts": Command(
         120, _remove_rough_cuts_arguments, "destructive",
         """
@@ -786,8 +779,7 @@ CONTROL_COMMANDS: dict[str, Command] = {
         """
         Move the playhead to `ticks` (a tick string). Returns where it landed.
         """,
-        (("ticks", str), ("sequence", str | None, None)),
-        cli_target=("ticks", lambda target: {"ticks": target})),
+        (("ticks", str), ("sequence", str | None, None))),
     "set_in_out": Command(
         30, _set_in_out_arguments, "write",
         """
@@ -1567,7 +1559,6 @@ HELPER_COMMANDS: dict[str, Command] = {
         (quit, close, open, export, save-as) or bound only to keys CutDeck cannot press.
         """,
         (("query", str, ""),),
-        cli_target=("query", lambda target: {"query": target}),
         run=_list_key_commands, routes=("keys",)),
     "key_command": Command(
         60, _key_command_arguments, "destructive",
@@ -1584,7 +1575,6 @@ HELPER_COMMANDS: dict[str, Command] = {
         keyboard for about a second.
         """,
         (("command", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
-        cli_target=("command", lambda target: {"command": target}),
         run=lambda args, premiere: keys.run_command(premiere, args["command"], args["focus"], args["sequence"]),
         routes=("keys", "menu", "uxp")),
     "list_menu": Command(
@@ -1596,7 +1586,6 @@ HELPER_COMMANDS: dict[str, Command] = {
         export/save-as/help.
         """,
         (("query", str, ""),),
-        cli_target=("query", lambda target: {"query": target}),
         run=_list_menu, routes=("menu",)),
     "set_speed": Command(
         90, _set_speed_arguments, "destructive",
@@ -1720,7 +1709,6 @@ HELPER_COMMANDS: dict[str, Command] = {
         first. A posted command is not proof: read the result back.
         """,
         (("path", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
-        cli_target=("menu path", lambda target: {"path": target}),
         run=lambda args, premiere: keys.run_focused(premiere, args["focus"], args["sequence"],
                                                     lambda: menu.invoke(args["path"])),
         routes=("menu", "keys", "uxp")),
@@ -1741,9 +1729,9 @@ HELPER_COMMANDS: dict[str, Command] = {
         """,
         (("seed_sequence", str), ("name", str), ("items", list[dict]), ("src", str | None, None),
          ("save", bool, False), ("open", bool, False)),
-        cli_target=("JSON file", lambda target: json.loads(Path(target).read_text(encoding="utf-8"))),
         run=lambda args, premiere: _compile_sequence(premiere, args),
         routes=("uxp",)),
 }
 COMMANDS.update(HELPER_COMMANDS)
 PANEL_COMMANDS = [name for name, command in COMMANDS.items() if command.run is None]
+

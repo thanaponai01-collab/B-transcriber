@@ -165,8 +165,12 @@ Full rules: `transcribe/eval/README.md` and `STYLE_GUIDE.md`.
 ## CutDeck (Premiere)
 
 - **Helper** `python -m cutdeck.helper` on `ws://127.0.0.1:7891` runs ASR jobs and
-  the routes outside UXP (menu, keys, Premiere UI). Agents reach Premiere through the MCP server
-  `cutdeck/mcp_server.py`; every route in is listed in `docs/PREMIERE_CONTROL_MAP.md`.
+  the routes outside UXP (menu, keys, Premiere UI). Every route in is listed in
+  `docs/PREMIERE_CONTROL_MAP.md`.
+- **Commands**: run any one with `python pp.py <command> key=value ...` from the repo root
+  (`-q EXPR` prints part of the result `r`); in Python, `from pp import pp` then
+  `pp.read_timeline(sequence=...)`. `python pp.py help` lists every command; `python pp.py help
+  <command>` gives its arguments.
 - **Panel** `uxp/cutdeck/` (UXP) calls the helper through `core/rpc.js`. Rule 2 applies to every route.
 - **Offline project reads**: `cutdeck/prproj_reader.py` reads a saved `.prproj`.
 - **HKS pipeline**: the `cutdeck/hks_*.py` modules build โหนกระแส episodes. The plan and

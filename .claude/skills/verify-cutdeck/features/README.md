@@ -40,7 +40,7 @@ then follow the matching feature file. `C` below means
 - [Transform of selected clips](./transform.md): read the selected clips' Motion values.
 - [Cut a copy (Rough Cut engine)](./cut-copy.md): frame ranges cut out of a copy of a sequence.
 - [Compile a sequence offline](./compile-sequence.md): a whole sequence from a spec, one import, one Undo.
-- [Ways in for agents and scripts](./entry-points.md): MCP tools, `premiere_cli`, `Backend().premiere`.
+- [Ways in for agents and scripts](./entry-points.md): MCP tools, `pp.py`, `Backend().premiere`.
 - [Effects and parameters](./effects.md): add an effect, set any parameter.
 - [Marks and markers](./marks-markers-mute.md): In/Out, sequence markers.
 - [Text Graphics](./text.md): place a text Graphic with your own text, edit text already on the timeline.

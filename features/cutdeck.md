@@ -43,8 +43,8 @@
 
 ## Topic Cut (partly built)
 - what: Split a finished host-and-guests recording (live news) into one clip per topic, each starting where the host asks a new question. Today: markers at the topic starts on a duplicate sequence; no razor cuts and no panel button yet.
-- cli: `python -m cutdeck.premiere_cli add_markers <markers.json>` @ cutdeck/premiere_cli.py :: add_markers
-- trace: `main` @ cutdeck/premiere_cli.py > `premiere` @ cutdeck/ai_backend.py > `_ask` @ cutdeck/ai_backend.py
+- cli: `python pp.py add_markers markers="$(cat markers.json)"` @ pp.py :: main
+- trace: `main` @ pp.py > `call` @ pp.py > `ask` @ cutdeck/helper_protocol.py
 - needs: helper running and the CutDeck panel open on the duplicate sequence; a markers.json of `{start_s, name, comment}` built from the transcript (the topic judgement is done by reading it, not by code)
 - effect: Comment markers on the active sequence, one undo step
 - note: building blocks with no entry point of their own yet: `classify_frame` @ cutdeck/topic_layout.py (clip or studio layout), `host_turns` @ cutdeck/topic_speakers.py (host or guest voice). Design and findings: projects/hks/design-topic-cut.md; answer key: tests/data/topic_cut_starts_hks290969.json
@@ -78,7 +78,7 @@
 - click: `#keyframeprobe` @ uxp/cutdeck/index.html
 - click: `#alcreateprobe` @ uxp/cutdeck/index.html
 - click: `#nativecutprobe` @ uxp/cutdeck/index.html
-- click: `#captiontimingprobe` @ uxp/cutdeck/index.html (also `python -m cutdeck.premiere_cli run_probe captiontiming`; read by tools/srt_roundtrip.py)
+- click: `#captiontimingprobe` @ uxp/cutdeck/index.html (also `python pp.py run_probe probe=captiontiming`; read by tools/srt_roundtrip.py)
 - trace: `bindTabs` @ uxp/cutdeck/core/panel.js > `onTab` @ uxp/cutdeck/main.js
 - note: `alcreate` and `nativecut` probes edit the project (they say so in their tooltips); the others are read-only
 - verify: CutDeck panel (UXP)
@@ -166,15 +166,15 @@
 - what: Run what the panel API cannot do. `premiere_list_menu` and `premiere_menu_command` run any Premiere menu item by its path, e.g. "Edit > Undo", "Sequence > Add Edit to All Tracks", "Clip > Unlink". `premiere_list_key_commands` and `premiere_key_command` press any bound shortcut from the user's .kys, e.g. cmd.edit.rippledelete. Timeline commands first focus the named timeline (Window > Timelines > name) and check the active sequence. Dialog items and quit/close/open/import/export/save-as items are refused.
 - trace: `premiere_menu_command` @ cutdeck/mcp_server.py > `premiere` @ cutdeck/helper.py > `run_focused` @ cutdeck/keys.py > `invoke` @ cutdeck/menu.py
 - trace: `premiere_key_command` @ cutdeck/mcp_server.py > `premiere` @ cutdeck/helper.py > `run_command` @ cutdeck/keys.py > `press_command` @ cutdeck/keys.py
-- needs: Premiere running on Windows, not minimised, and the helper running (it runs these). Timeline focus also needs the CutDeck panel (to open and check the sequence). Also `python -m cutdeck.premiere_cli menu_command "Edit > Undo"`.
+- needs: Premiere running on Windows, not minimised, and the helper running (it runs these). Timeline focus also needs the CutDeck panel (to open and check the sequence). Also `python pp.py menu_command path="Edit > Undo"`.
 - verify: CutDeck helper
 - status: live-proven 2026-11-21 on 27.0.0 through the MCP tools: razor via menu and via keys, Undo/Redo via menu, Link/Unlink, ripple delete via Shift+Delete, End via the Program Monitor, File > Exit refused. Ctrl+Z and a Ctrl+Alt binding did nothing as keys (use the menu). Re-run 2026-11-21 after moving into the helper: menu_command (Window > Timelines, Edit > Undo) and key_command (End via the Program Monitor) worked from the helper process.
 
 ## Live Premiere CLI
 - what: Send one live command (status, read_sequence, apply_cuts, add_markers, run_probe, inspect_selection) to the panel through the helper.
-- cli: `python -m cutdeck.premiere_cli <command>` @ cutdeck/premiere_cli.py :: --port
+- cli: `python pp.py <command>` @ pp.py :: main
 - cli: `python -m cutdeck.live_check` @ cutdeck/live_check.py :: main
-- trace: `main` @ cutdeck/premiere_cli.py > `premiere` @ cutdeck/ai_backend.py > `_ask` @ cutdeck/ai_backend.py
+- trace: `main` @ pp.py > `call` @ pp.py > `ask` @ cutdeck/helper_protocol.py
 - verify: CutDeck helper
 - status: suspected: current behavior not re-proven after source drift; historical proof at commit 2ad7576 for `--help` (lists the ten commands); live commands need Premiere + panel and were not run this session
 

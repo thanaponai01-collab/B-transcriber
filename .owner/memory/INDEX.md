@@ -11,6 +11,10 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 - [open] [Where a command's wait goes](cutdeck-command-speed.md) — reads -43%, transcripts -36%, select -75%, menu -68%; frame batching not worth it
 
+## Command reach
+
+- [open] [How agents reach a command](command-reach.md) — MCP unused; 2.29 s floor per tool call; pp.py one way in; helper queues panel calls (busy 7/8 -> 0)
+
 ## Premiere command coverage
 
 - [open] [Internal command layer](premiere-command-coverage.md) — menus/dialogs are plain .eve text; .kys lists all 1,516 commands; LIVE-MODELLED 5; UXP sees transitions as nulls; idle clock counts own keys

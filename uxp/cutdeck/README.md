@@ -14,8 +14,8 @@ that the source audio snapshot and sequence duration still match; a changed sour
 requires a new analysis. See [the current architecture](../../docs/rough-cut.md).
 
 While the panel is open it is also the helper's **Premiere driver**: MCP agents
-(`premiere_*` tools) and scripts (`python -m cutdeck.premiere_cli status | read_sequence |
-apply_cuts <job_id> | add_markers <file.json>`) reach Premiere through it, with a fixed
+(`premiere_*` tools) and scripts (`python pp.py read_sequence |
+apply_cuts job_id=<id> | add_markers markers="$(cat file.json)"`) reach Premiere through it, with a fixed
 command list. A command is refused while the panel is busy with your own action.
 
 ## First-time setup

@@ -95,7 +95,7 @@ cdv.py cleanup [--keep-helper]    # give Premiere back (see Cleanup)
 
 `call` takes any command name from `cutdeck/driver_commands.py` (the MCP tool name without
 `premiere_`) with its arguments as JSON. It sends the helper the same `premiere` request MCP tools,
-`premiere_cli` and `Backend().premiere` send, through the standard-library client in
+`pp.py` and `Backend().premiere` send, through the standard-library client in
 `cutdeck/helper_protocol.py` (tests hold its replies and errors equal to `Backend`'s). Handles to use:
 
 - Sequences by name: `"sequence": "CutDeck verify (scratch)"`.
@@ -197,6 +197,6 @@ Run it after every run, failed ones too.
 
 - `scripts/cdv.py`: the steps above (`--help` on any step).
 - `python -m cutdeck.live_check`: the panel/helper half of `doctor` on its own.
-- `python -m cutdeck.premiere_cli <command> [target]`: one command from a terminal, no evidence.
+- `python pp.py <command> [key=value ...]`: one command from a terminal, no evidence.
 - Route map and limits: `docs/PREMIERE_CONTROL_MAP.md`. Live API behaviour:
   `docs/PREMIERE_FACTS.md` (add a row for anything new you learn live).
