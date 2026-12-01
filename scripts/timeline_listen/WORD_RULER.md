@@ -766,3 +766,37 @@ agent judge (takes.py pattern: returns only word ids to delete) is the next hypo
 stored word.
 
 8 rounds are done (the brief's stop rule); the user asked to keep looping until told to stop.
+
+## Round 9 (an agent judge, 2026-12-02): written before any run
+
+Hypothesis: round 8 found HKS stumbles to be mostly discourse particles (ครับ, ว่า, แบบ, ก็, เนี่ย) and
+1RaceClub's to be abandoned half-phrases. Which particle goes and which stays depends on context, so
+a language-model judge reading the transcript, returning only word ids to delete (the takes.py
+pattern: it selects, never writes text), finds far more of them than any text rule, for few cuts on
+kept time.
+
+Input to the judge, per tune source: the stored source words whose middle lies within 5 s of time
+the user kept, in order, one per line as `id<TAB>text`, with a `[...]` line where more than 2 s of
+source passes between two lines. Stumbles (at most 4 s between two kept pieces) sit inside this, and
+nothing marks them. This reveals which content the user kept, so the result is conditional on
+content selection as well as placement; ruler-only.
+
+The judge: one sub-agent per group of sources (Claude Sonnet, the same brief for each, written once
+in `scripts/timeline_listen/judge_brief.md` before any run). It is told the show (a Thai TV news talk
+show, or a Thai F1 YouTube talk) and the goal (RC-1d: one flowing sentence, no fillers, no
+restarts, no repeats, no left-over fragments, keep every point made, keep emphasis on purpose), and
+returns a JSON list of ids. No examples from the user's cuts are shown.
+
+Setting `oracle_place_judge`: the judge's ids, consecutive ids grouped, placed perfectly as O3
+places (touching a stumble: its own part; otherwise its words' span). Against O3 on HKS tune, per
+kept minute, bootstrap over days, the round 7 lines:
+- **F1 misses** lower by at least 0.5, the interval excluding 0.
+- **F2 wrong** higher by at most 0.5.
+- **F3 sum** lower, the interval excluding 0.
+Also reported: recall (stumbles found / stumbles), against round 8's floor (about 0.8), and
+precision (judge groups on a stumble / groups touching scored time).
+
+If F1 to F3 pass on tune, HKS heldout is opened once for this contrast, with the same judge brief.
+
+Wrong if: the judge returns text that is not an id in its input (it must select only); or F1 passes
+with F2 failing (deleting broadly).
