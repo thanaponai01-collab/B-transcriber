@@ -839,3 +839,34 @@ Where the loop stands (system rounds 4, 6, 7 and 9 failed; 3, 5 and 8 were diagn
 - Next: make 1RaceClub scorable (transcribe those sources into a store copy, one GPU model at a
   time), then re-run the round-2 oracle table on it; or a few-shot judge on HKS. Both are open; the
   first is a question of the user's scope (round 8's question) as much as a data step.
+
+## Round 10 (a 1RaceClub pilot, 2026-12-02): data round, no plan scored
+
+Plan (advisor, after round 9): before transcribing the 1RaceClub long-form finals, list them with a
+content-blind rule, check their footage exists and the GPU is free, then transcribe 4-5 days per
+half into a store copy with a kill line. And build a one-glance table for the user to label the outcome days.
+
+### Result: 1RaceClub long-form is not scorable (the footage is gone); one clean_speech outcome candidate.
+
+```bash
+python scripts/timeline_listen/survey_longform.py         # -> output/word_ruler/r10/survey.json
+python scripts/timeline_listen/outcome_pairs.py <projects> # -> output/word_ruler/r10/outcome_pairs.md
+```
+
+- **Survey** (projects saved before 2026-11-22, no CutDeck sequence, a final keeping 8 min or more
+  of one source in 20 pieces or more): 31 projects (one more, 20260603 tiw monaco, does not parse).
+  **In all 31, the source the final plays on A1 (the OBS / camera recording) is no longer on
+  disk.** `1. FOOTAGE` holds only downloaded clips. No levels, no transcription: the kill line is hit
+  before any GPU work. The GPU was free (1.5 GB, no compute process); nothing was run on it.
+- **Outcome-day table** (unconfirmed: which sequence is an agent build and which the user's final
+  is the user's to say). The only `clean_speech` pair is 1RaceClub 20261124-4:
+  `yt clean speech (Claude)` (875 pieces) and `yt` (873), 0.49 edits per minute apart over 28.7 min,
+  100% shared edges; `yt clean speech v2 (Claude)` is 0.70 from the first. The piece counts suggest
+  `yt` was the base the clean copies were made from, not a later final. The Qatar day (20261126 - Teng) holds
+  `clean v10`/`v11 (Claude)` and the rough cut, and no user final among sequences of 20+ pieces. The
+  HKS 1123-1126 rows are paper-edit builds (`agent v1`...`v7`), not `clean_speech`.
+
+Verdict: the family `clean_speech` was built for cannot be scored from old finals, because the raw
+recordings are deleted after editing. The outcome needs the user's label on 20261124-4 (and a final
+after `clean v11` on Qatar, if one was saved elsewhere). From here, 1RaceClub can only be scored on
+new days whose raw recording is kept until the final is saved.
