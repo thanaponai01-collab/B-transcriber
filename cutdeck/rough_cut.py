@@ -101,7 +101,7 @@ def analysis_ingest_kwargs(raw_config: dict) -> dict:
     cfg = CutConfig.from_yaml(raw_config)
     return dict(**ingest_settings(raw_config), sound_guard_db=cfg.sound_guard_db,
                 sound_guard_tail_db=cfg.sound_guard_tail_db,
-                sound_guard_min_ms=cfg.sound_guard_min_ms)
+                sound_guard_min_ms=cfg.sound_guard_min_ms, vad_lanes=32)
 
 
 # A source never transcribed is transcribed whole (once, for every later tool) when the cut uses

@@ -181,8 +181,8 @@ test("scale: 432 cuts across a 5-track synced clip — exact result, no long clo
   // reads now skip paths, flags are read only under a cut, the copy is not pre-read.
   console.log(`scale test host reads: ${h.hostReads}`);
   assert.deepEqual(Object.keys(r.timings).sort(), ["close gaps", "copy sequence", "file in bin", "make razor fillers", "move markers", "name copy", "open copy", "read source",
-    "read-back", "reads", "reads gaps", "reads razor", "reads remove", "remove cut pieces", "save project", "split at cut edges", "total", "trim razor fillers"]);
-  // 2026-10-01: split and close-gaps run in 3,000-action batches, each from a fresh read (48,445 here).
+    "read-back", "reads", "reads razor", "reads remove", "remove cut pieces", "save project", "split at cut edges", "total", "trim razor fillers"]);
+  // Split and close-gaps run in 3,000-action batches; since 2026-12-01 they share one read each.
   assert.ok(h.hostReads < 50000, `host reads ${h.hostReads}`);
 });
 
@@ -403,34 +403,20 @@ for (const stage of ["split", "move"]) {
   });
 }
 
-test("prototype reuse_fillers: small razor batches reuse the filler handles and the cut is still exact", async () => {
-  const len = 45000;
-  const rows = [["video", 0, 0, len, 0], ...[0, 1, 2, 3].map((t) => ["audio", t, 0, len, 0])];
-  const cuts_frames = Array.from({ length: 432 }, (_, i) => [100 * i + 50, 100 * i + 60 + (i % 7)]);
-  const exact = fakeHost(rows);
-  await applyNativeCut(exact.ppro, exact.project, exact.source, { cuts_frames, ticks_per_frame: golden.ticks_per_frame }, "a");
-  const h = fakeHost(rows);
-  const r = await applyNativeCut(h.ppro, h.project, h.source, { cuts_frames, ticks_per_frame: golden.ticks_per_frame }, "b",
-    { reuse_fillers: true, split_batch: 500 });
-  assert.deepEqual(h.rowsOf(h.sequences.find((s) => s.name === "b")), exact.rowsOf(exact.sequences.find((s) => s.name === "a")));
-  assert.ok(r.timings["reads razor"] < 1, "one razor read");
-  assert.ok(h.hostReads < exact.hostReads, `host reads ${h.hostReads} vs ${exact.hostReads}`);
-});
-
-test("prototype reuse_fillers: a stale filler handle mid-razor falls back to a fresh read and the cut is exact", async () => {
+test("razor: a stale filler handle mid-batch falls back to a fresh read and the cut is exact", async () => {
   const h = fakeHost(golden.before, { staleCloneCalls: new Set([15 + 8]) });
-  await applyNativeCut(h.ppro, h.project, h.source, golden, "reuse-stale", { reuse_fillers: true, split_batch: 4 });
+  await applyNativeCut(h.ppro, h.project, h.source, golden, "reuse-stale");
   assert.deepEqual(h.rowsOf(h.sequences.find((s) => s.name === "reuse-stale")), golden.after.map((x) => JSON.stringify(x)).sort());
 });
 
-test("prototype reuse_after_remove: moves use the pre-remove read's survivors and the cut is exact", async () => {
+test("close gaps: moves use the pre-remove read's survivors and the cut is exact", async () => {
   const h = fakeHost(golden.before);
-  await applyNativeCut(h.ppro, h.project, h.source, golden, "reuse-remove", { reuse_fillers: true, reuse_after_remove: true });
+  await applyNativeCut(h.ppro, h.project, h.source, golden, "reuse-remove");
   assert.deepEqual(h.rowsOf(h.sequences.find((s) => s.name === "reuse-remove")), golden.after.map((x) => JSON.stringify(x)).sort());
 });
 
-test("prototype reuse_after_remove: a stale move handle falls back to a fresh read and the cut is exact", async () => {
+test("close gaps: a stale move handle falls back to a fresh read and the cut is exact", async () => {
   const h = fakeHost(golden.before, { staleMoveCalls: new Set([4]) });
-  await applyNativeCut(h.ppro, h.project, h.source, golden, "reuse-remove-stale", { reuse_fillers: true, reuse_after_remove: true });
+  await applyNativeCut(h.ppro, h.project, h.source, golden, "reuse-remove-stale");
   assert.deepEqual(h.rowsOf(h.sequences.find((s) => s.name === "reuse-remove-stale")), golden.after.map((x) => JSON.stringify(x)).sort());
 });

@@ -187,13 +187,77 @@ def _load_silero():
         return model, utils[0]
 
 
+_VAD_WIN = 512           # Silero's window at 16 kHz
+_VAD_LANE_UNIT = 12800   # lane edges on the 512-sample grid (lcm with the 20 ms guard grid)
+_VAD_WARM_WINDOWS = 4096  # 131 s of audio before each lane: the LSTM state forgets slowly
+
+
+def _vad_probs_batched(model, audio: np.ndarray, sr: int, lanes: int) -> np.ndarray:
+    """Silero's per-window speech probabilities, the file split into `lanes` ranges run as one batch.
+
+    Each lane starts `_VAD_WARM_WINDOWS` windows before its range and drops those outputs, so its
+    state matches a straight pass. Measured 2026-12-01 (32 lanes, one process): the cut lists of two
+    long jobs (f223c349, 583e212f) were identical to the straight pass, and a 2 h analysis took about
+    24 s instead of 57 s, of which VAD had been 83%: one batched call costs about what one window does."""
+    import torch
+    total = len(audio)
+    per = -(-total // lanes)
+    lane = max(_VAD_LANE_UNIT, -(-per // _VAD_LANE_UNIT) * _VAD_LANE_UNIT)
+    plans = []
+    for s0 in range(0, total, lane):
+        end = min(s0 + lane, total)
+        ws = max(0, s0 - _VAD_WARM_WINDOWS * _VAD_WIN)
+        plans.append((s0, ws, -(-(end - ws) // _VAD_WIN)))
+    steps = max(nw for _, _, nw in plans)
+    out = np.zeros((len(plans), steps), dtype=np.float32)
+    x = np.zeros((len(plans), _VAD_WIN), dtype=np.float32)
+    model.reset_states()
+    with torch.no_grad():
+        for k in range(steps):
+            for i, (_, ws, _) in enumerate(plans):
+                w = audio[ws + k * _VAD_WIN: ws + (k + 1) * _VAD_WIN]  # zeros past the end, as Silero pads
+                x[i, :len(w)] = w
+                x[i, len(w):] = 0.0
+            out[:, k] = model(torch.from_numpy(x), sr).reshape(-1).numpy()
+    return np.concatenate([out[i, (s0 - ws) // _VAD_WIN:nw] for i, (s0, ws, nw) in enumerate(plans)])
+
+
+class _ReplayProbs:
+    """Stands in for the Silero model inside get_speech_timestamps: returns precomputed probabilities."""
+
+    def __init__(self, probs: np.ndarray):
+        self.probs, self.i = probs, 0
+
+    def reset_states(self):
+        self.i = 0
+
+    def __call__(self, chunk, sr):
+        p = self.probs[self.i]
+        self.i += 1
+        return _Prob(float(p))
+
+
+class _Prob:
+    def __init__(self, v: float):
+        self.v = v
+
+    def item(self) -> float:
+        return self.v
+
+
 def _vad_chunks(audio: np.ndarray, sr: int,
                 threshold: float = 0.5,
                 min_speech_ms: int = 250,
-                min_silence_ms: int = 300) -> list[tuple[int, int]]:
+                min_silence_ms: int = 300,
+                lanes: int = 0) -> list[tuple[int, int]]:
     try:
         import torch
         model, get_speech_ts = _load_silero()
+        if lanes > 1:
+            try:
+                model = _ReplayProbs(_vad_probs_batched(model, audio, sr, lanes))
+            except Exception as e:  # the straight pass below still gives the same spans, only slower
+                logger.warning("Batched VAD failed (%s); running the straight pass", e)
         speech_timestamps = get_speech_ts(
             torch.from_numpy(audio), model, sampling_rate=sr,
             threshold=threshold,
@@ -387,7 +451,8 @@ def ingest(path: str, denoise: bool = True,
            chunk_overlap_ms: int = 0,
            sound_guard_db: float | None = None,
            sound_guard_tail_db: float = 6.0,
-           sound_guard_min_ms: int = 100) -> IngestResult:
+           sound_guard_min_ms: int = 100,
+           vad_lanes: int = 0) -> IngestResult:
     """
     `audio`/`sr`: pass a pre-decoded array to avoid re-decoding. `materialize_chunks=False` skips chunk cutting entirely. `chunk_overlap_ms`
     (>0) makes adjacent chunks overlap so stitch.py can dedupe seam words.
@@ -399,6 +464,9 @@ def ingest(path: str, denoise: bool = True,
     `sound_guard_db` (off when None): after VAD and the RMS gate, every run of audio at
     least this many dB above the file's noise floor is added to the speech segments
     (`sound_runs`), judged on the pre-denoise audio.
+
+    `vad_lanes` > 1 runs Silero over that many ranges of the file as one batch
+    (`_vad_probs_batched`); 0 is the straight pass the transcription pipeline uses.
     """
     logger.info("Ingesting: %s", path)
     if audio is None:
@@ -413,6 +481,7 @@ def ingest(path: str, denoise: bool = True,
         threshold=vad_threshold,
         min_speech_ms=vad_min_speech_ms,
         min_silence_ms=vad_min_silence_ms,
+        lanes=vad_lanes,
     )
     logger.info("VAD found %d speech segments", len(segments))
 

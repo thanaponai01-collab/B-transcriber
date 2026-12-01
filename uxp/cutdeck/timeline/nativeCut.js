@@ -100,8 +100,7 @@ async function findUncuttable(ppro, seq, inTicks, outTicks) {
         clip under it, so the kept pieces are the original clip, effects and all,
      4. remove everything now lying inside a cut (the fillers too),
      5. move every survivor left by what was removed before it. */
-async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) => fn(), { split_batch: splitBatchArg, reuse_fillers: reuseFillers, reuse_after_remove: reuseAfterRemove } = {}) {
-  const splitBatch = splitBatchArg || SPLIT_BATCH;
+async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) => fn()) {
   const note = (n) => `${cuts.length} cuts, ${n} actions`;
   const tick = (n) => ppro.TickTime.createWithTicks(n.toString());
   const editor = () => ppro.SequenceEditor.getEditor(copy);
@@ -237,41 +236,29 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
   // copy held every filler one frame long at park), so a filler missing from a read, or read at
   // another length, is read again, as close gaps and the read-back do.
   const badFiller = (s) => [...sourceOf.keys()].find((key) => { const f = fillerIn(s, key); return !f || f.end - f.start !== tpf; });
-  let fillers = new Map();
+  // Every batch clones the same filler per lane, so one read serves them all; a stalled batch
+  // reads again (live 2026-12-01, 1,195 cuts: a read before each batch cost 14 of 49 s).
+  let fillers = null;
   for (let from = 0; from < cutAt.length;) {
-    // Prototype (reuse_fillers): the razor only needs each lane's filler handle, so later batches
-    // reuse the handles of the first read and read again only after a batch stalls.
-    if (reuseFillers && fillers.size && stalledReads === 0) {
-      const res = tx("split at cut edges", cutAt.slice(from, from + splitBatch).map(([key, p]) => {
-        const f = fillers.get(key);
-        const dt = tick(p - f.start);
-        return Object.assign((ed) => (ed || editor()).createCloneTrackItemAction(f.item, dt, 0, 0, false, false),
-          { what: `${key.replace("|", " track ")}, reused filler, edge at ${Number(p) / Number(TICKS_PER_SECOND)}s` });
-      }), { allowPartial: true });
-      steps += res.steps;
-      from += advance("split at cut edges", res, from, cutAt.length);
-      continue;
-    }
-    seq = await read({ inPoint: false }, "razor");
-    for (let attempt = 1; attempt <= STALE_READ_RETRIES && badFiller(seq); attempt++) {
-      console.log(`CutDeck split at cut edges: razor filler on ${badFiller(seq).replace("|", " track ")} missing or not one frame in the read; fresh read ${attempt} of ${STALE_READ_RETRIES}`);
-      await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+    if (!fillers || stalledReads > 0) {
       seq = await read({ inPoint: false }, "razor");
-    }
-    fillers = new Map();
-    const want = (key) => {
-      if (!fillers.has(key)) {
+      for (let attempt = 1; attempt <= STALE_READ_RETRIES && badFiller(seq); attempt++) {
+        console.log(`CutDeck split at cut edges: razor filler on ${badFiller(seq).replace("|", " track ")} missing or not one frame in the read; fresh read ${attempt} of ${STALE_READ_RETRIES}`);
+        await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+        seq = await read({ inPoint: false }, "razor");
+      }
+      fillers = new Map();
+      for (const key of edges.keys()) {
         const f = fillerIn(seq, key);
         if (!f) throw new Error(`razor filler on ${key.replace("|", " track ")} is missing from ${STALE_READ_RETRIES + 1} reads`);
         if (f.end - f.start !== tpf) throw new Error(`razor filler on ${key.replace("|", " track ")} is ${f.end - f.start} ticks long in ${STALE_READ_RETRIES + 1} reads, not one frame (${tpf})`);
         if (f.start % tpf !== 0n) throw new Error(`razor filler on ${key.replace("|", " track ")} sits ${f.start % tpf} ticks off a frame after aligning`);
         fillers.set(key, f);
       }
-      return fillers.get(key);
-    };
-    if (reuseFillers) for (const key of edges.keys()) want(key);
-    const razor = cutAt.slice(from, from + splitBatch).map(([key, p]) => {
-      const f = want(key);
+      seq = null;
+    }
+    const razor = cutAt.slice(from, from + SPLIT_BATCH).map(([key, p]) => {
+      const f = fillers.get(key);
       const dt = tick(p - f.start);
       return Object.assign((ed) => (ed || editor()).createCloneTrackItemAction(f.item, dt, 0, 0, false, false),
         { what: `${key.replace("|", " track ")}, filler from ${f.path || "no media"}, edge at ${Number(p) / Number(TICKS_PER_SECOND)}s, offset ${p - f.start}` });
@@ -285,8 +272,8 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
   seq = await read({ inPoint: false }, "remove");
   const inside = (c) => c.start > endNow || isInsideCut(c.start, c.end, cuts);
   let doomed = all(seq).filter(inside);
-  // Prototype (reuse_after_remove): the survivors' handles from this read are used for the moves.
-  const survivors = reuseAfterRemove ? { video: seq.video.filter((c) => !inside(c)), audio: seq.audio.filter((c) => !inside(c)) } : null;
+  // The survivors' handles from this read serve the moves (live 2026-12-01: no re-read needed).
+  const survivors = { video: seq.video.filter((c) => !inside(c)), audio: seq.audio.filter((c) => !inside(c)) };
   if (doomed.length) {
     steps += 1;
     const MT = ppro.Constants.MediaType;
@@ -303,11 +290,12 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
   }
 
   // 5. close the gaps, left to right so nothing lands on a piece not yet moved away.
-  seq = survivors || await read({ end: false, inPoint: false }, "gaps");
+  seq = survivors;
   const fastShift = createFastShiftFor(cuts);
   // Live 2026-10-01: one transaction of 16,506 moves failed at action 13,845 with "script object is
-  // no longer valid" (handles read minutes earlier). So the moves go in batches, each from a fresh
-  // read. A piece not yet moved still sits at its original start, so it is found by lane + start.
+  // no longer valid" (handles read minutes earlier). So the moves go in batches. Moves are keyed by
+  // original start, so one map of the survivors serves every batch; a stalled batch reads again, and
+  // a piece not yet moved still sits at its original start, so it is found by lane + start.
   // Live 2026-10-06: handles can still go stale mid-batch (e.g. action 179 of 3000). allowPartial
   // commits what succeeded so far, then the next iteration re-reads for fresh handles.
   const moves = all(seq).map((c) => ({ key: `${lane(c)}|${c.start}`, start: c.start, by: fastShift(c.start) })).filter((m) => m.by > 0n)
@@ -315,10 +303,8 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
   let at = 0;
   let fresh = null;
   while (at < moves.length) {
-    // Prototype (reuse_after_remove): moves are keyed by original start, so one map of the survivors
-    // serves every batch; a fresh read only after a stall.
-    if (!(reuseAfterRemove && fresh && stalledReads === 0)) {
-      if (at > 0 || stalledReads > 0) seq = await read({ end: false, inPoint: false }, "gaps");
+    if (!fresh || stalledReads > 0) {
+      if (stalledReads > 0) seq = await read({ end: false, inPoint: false }, "gaps");
       fresh = new Map();
       for (const c of all(seq)) {
         const k = `${lane(c)}|${c.start}`;
@@ -385,7 +371,7 @@ async function moveMarkers(ppro, project, seq, cuts) {
 }
 
 /* The whole Route A: copy, plan, apply, verify, open. Throws before any edit on a refusal. */
-async function applyNativeCut(ppro, project, source, cutsJson, resultName, exp = {}) {
+async function applyNativeCut(ppro, project, source, cutsJson, resultName) {
   if (cutsJson.source_sequence) {
     const { assertSourceAudioUnchanged } = require("../workflow.js");
     await assertSourceAudioUnchanged(ppro, source, cutsJson.source_sequence);
@@ -445,7 +431,7 @@ async function applyNativeCut(ppro, project, source, cutsJson, resultName, exp =
     const plan = planCutApply(items, cuts);
     let steps, actual, problems;
     try {
-      steps = await applyPlan(ppro, project, copy, items, cuts, toTicks(await copy.getTimebase()), timed, exp);
+      steps = await applyPlan(ppro, project, copy, items, cuts, toTicks(await copy.getTimebase()), timed);
       steps += await timed("move markers", () => moveMarkers(ppro, project, copy, cuts));
       // Live 2026-10-27: right after the last close-gaps batch the read-back was short 370 clips, all
       // "missing" — the same short read close gaps retries. Only a read with nothing but missing
@@ -474,7 +460,7 @@ async function applyNativeCut(ppro, project, source, cutsJson, resultName, exp =
     }
     const splits = plan.edits.filter((e) => e.op === "split").length;
     timings.total = (Date.now() - callStarted) / 1000; // the rest of total is untimed steps
-    console.log(`CutDeck rough cut timings (s) [${cuts.length} cuts${Object.keys(exp).length ? `, experiment ${JSON.stringify(exp)}` : ""}]: ${JSON.stringify(timings)}`);
+    console.log(`CutDeck rough cut timings (s) [${cuts.length} cuts]: ${JSON.stringify(timings)}`);
     return { cuts: cuts.length, removedTicks: plan.removedTicks, splits, steps, name: resultName, elapsedSeconds, timings, saved };
   } catch (error) {
     // A half-cut copy must not pass for the result, nor collide with the next attempt's name.
