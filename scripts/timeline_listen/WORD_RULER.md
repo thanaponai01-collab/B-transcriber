@@ -312,3 +312,57 @@ frame, cut at the user-like edge, the lowest point of the level envelope within 
 on tune without joins heard rising above B's. First, tell apart "the user cuts inside words" from
 "the word edges are off": compare the user's stumble edges with the envelope's nearest dip and with
 the stored word edges, on tune.
+
+## Round 3 (where the user cuts a stumble, 2026-12-02): written before any run
+
+Round 2 named the quiet-frame gate as the largest gap (O2 minus O1 = +2.22 sum/min, HKS tune) and
+sketched a dip placement for round 4. That idea was already tried once: 325c6820 (2026-11-22)
+moved a cut with no quiet frame up to 2 frames inward to the quietest frame, and dropped it after a
+live run left part of a removed filler behind ("said 3 -> 1") and removed no cut in sound. Before
+building it again, this round measures where the user's own stumble edges sit. It changes no
+planner code. It is descriptive, tune only, and opens no heldout.
+
+Population: every HKS tune stumble (round 1's scope rule), both edges: the start and the end of its
+own part. 1RaceClub tune is reported alongside but decides nothing (under the size line). Edges
+that fall on a rough-cut join or outside the level envelope are dropped and counted.
+
+Per edge, in source ms, from the stored words of the base's transcript job and the 10 ms level
+envelope (dB):
+
+- **word offset**: the user edge minus the nearest stored word boundary (any word start or end),
+  signed so that positive means toward the removed side (into the stumble). Also: the share of edges
+  that sit more than one frame inside a stored word (a word that spans the edge by more than one
+  frame on both sides).
+- **dip offset**: the user edge minus the lowest envelope point within 100 ms of it, same sign;
+  and the edge's level minus that lowest level, in dB.
+- **control**: the same two counts for the same edges moved by a seeded uniform shift of 60 to 200
+  ms either way (one draw per edge, seed 0). "At a dip" means more often than a cut placed nearby
+  by chance.
+- **matched join** (a level-only stand-in; no audio is decoded): per stumble, the level just
+  before the start edge against the level just after the end edge (|dB difference|, 20 ms means),
+  for the user's pair and for the 48 pairs with each edge moved by -3 to +3 frames (excluding 0,0).
+  Reported: the user's pair's rank among the 49 (1 = best matched).
+- **O1 spill split**: per stumble with words, O1's planner edge (round 2's oracle_planner, as
+  stored) minus the user edge, split into (stored word edge minus user edge) and (planner edge minus
+  stored word edge: keep_ms, frame rounding, quiet search).
+
+Also added to the scorer, so round 4 can preregister on it (P1 identity must give 0): **residue**,
+the stumble sound a plan leaves on stumbles it counts as found (ms in all, and the hits with more
+than one frame of sound left). Round 2's rows must reproduce exactly apart from the new fields.
+
+Decision rule (HKS tune, both edges pooled, then start and end apart):
+
+- **D1, the user cuts at level dips**: the share of user edges within one frame of the 100 ms dip
+  is at least 15 points over the control's share, and the median edge level over the dip is under
+  the control's. Then round 4 may build a dip placement, in the direction the signed offsets show,
+  and must preregister the residue count with its own pass line.
+- **D2, the stored word edges are off**: the median |word offset| is over one frame and over a
+  third of edges sit inside a stored word. Then word edge placement, not the gate, is part of the
+  gap (CTC re-timing is a candidate for a later round).
+- **D3, the user's joins are matched**: the median rank of the user's pair is at most 10 of 49
+  (chance: 25). Then a matched-point join is a candidate (level-only; spectral match needs decoded
+  audio, a later round).
+- None of D1 to D3: the dip is not built. Round 4 takes the next gap in the oracle table.
+
+Wrong if: the control and the user's edges give the same shares on every count (the counts cannot
+tell placements apart), or P1 gives a residue above 0.
