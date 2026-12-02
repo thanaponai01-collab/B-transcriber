@@ -105,7 +105,7 @@ and measure on the gold set. Scripts and outputs are in
 names Whisper got wrong at weight 8. The Russell and Hamilton misses (ราเซล ×3, แฮมบริตัน) stay at every
 weight, because the CTC hears the same sounds. It is not safe either. On audio with no glossary term
 (15 min of HKS talk, CFD gold clips, silence gaps, the music bed) weight 16 writes names out of music and
-room tone ("นอริส นอริส กาสลี่"), and weight 32 also inside unrelated speech. Weight 8 adds none there.
+gap audio ("นอริส นอริส กาสลี่"), and weight 32 also inside unrelated speech. Weight 8 adds none there.
 Both checkpoints have Thai labels only, so this path cannot write a Latin name. No sherpa-onnx model has
 hotwords, Thai and Latin together.
 `.owner/memory/acoustic-hotwords.md` has the numbers.

@@ -9,7 +9,6 @@ Preregs: transcribe/eval/prereg/ctc-hotwords-01.json (the F1 window sweep) and c
     python -m transcribe.eval.ctc_hotwords sweep E.npz --out R.json                    # CPU, the 01 arms
     python -m transcribe.eval.ctc_hotwords null  E.npz [E2.npz ...] --out N.json       # CPU, the 02 arms
 
-`emit --set window` without --segments cuts the F1 window into the cues of its base.db, as round 01 did.
 pyctcdecode is not a project dependency: it pins numpy<2. Install it outside site-packages with
 `pip install --no-deps --target DIR pyctcdecode==0.5.0 pygtrie` and put DIR on PYTHONPATH.
 """
@@ -23,12 +22,11 @@ from pathlib import Path
 import numpy as np
 
 WIN = Path("output/timeline_listen/glossary")
-# The 21-term list of docs/ENGINES.md "Name glossaries make the model invent speech" (run.py).
-GLOSSARY = ["แม็กซ์", "เวอร์สแตปเปน", "รัสเซล", "นอริส", "แม็คลาเรน", "อัลไพน์", "เมอร์เซเดส", "เรดบูล",
-            "เฟอร์รารี่", "แฮมิลตัน", "เลอแคลร์", "แอนโทเนลลี", "กาสลี่", "โคลาปินโต", "เซสชัน", "อินไซด์",
-            "เอาท์ไซด์", "วิทยุ", "เวรกรรม", "MVP", "F1"]
-NAMES = GLOSSARY[:14]
-COMMON = GLOSSARY[14:19]
+NAMES = ["แม็กซ์", "เวอร์สแตปเปน", "รัสเซล", "นอริส", "แม็คลาเรน", "อัลไพน์", "เมอร์เซเดส", "เรดบูล",
+         "เฟอร์รารี่", "แฮมิลตัน", "เลอแคลร์", "แอนโทเนลลี", "กาสลี่", "โคลาปินโต"]
+COMMON = ["เซสชัน", "อินไซด์", "เอาท์ไซด์", "วิทยุ", "เวรกรรม"]
+GLOSSARY = NAMES + COMMON + ["MVP", "F1"]
+SPECIAL_BASE = 0xE000
 PAD_MS = 250
 WEIGHTS = (1.0, 2.0, 4.0, 8.0)
 BEAMS = (20, 50, 100)
@@ -48,7 +46,6 @@ def _db_cues(db: Path, lo: int = 0, hi: int = 1 << 62) -> list[tuple[int, int, s
 
 
 def freeze() -> dict[str, list[dict]]:
-    """Every null set of prereg 02, plus the F1 window of round 01, as segments with a fixed pad."""
     import soundfile as sf
     seg = lambda wav, s, e, text, pad: {"wav": str(wav), "start_ms": s, "end_ms": e, "text": text, "pad_ms": pad}
     sets = {"window": [seg(WIN / "win.wav", s, e, t, PAD_MS) for s, e, t in _db_cues(WIN / "base.db")]}
@@ -104,14 +101,14 @@ def load(path: Path) -> tuple[dict, list[np.ndarray]]:
 def decoder(meta: dict, width: int):
     from pyctcdecode import build_ctcdecoder
     # Index order is the model's; the head is narrower than the tokenizer (<s>, </s> come last and
-    # have no output). Specials other than the blank become private-use characters, stripped later.
-    labels = ["" if i == meta["blank"] else " " if l == "|" else chr(0xE000 + i) if len(l) > 1 else l
+    # have no output).
+    labels = ["" if i == meta["blank"] else " " if l == "|" else chr(SPECIAL_BASE + i) if len(l) > 1 else l
               for i, l in enumerate(meta["labels"][:width])]
     return build_ctcdecoder(labels)
 
 
 def clean(text: str) -> str:
-    return "".join(ch for ch in text if not 0xE000 <= ord(ch) < 0xF000)
+    return "".join(ch for ch in text if not SPECIAL_BASE <= ord(ch) < SPECIAL_BASE + 0x1000)
 
 
 def greedy(meta: dict, lp: np.ndarray) -> str:
@@ -177,7 +174,8 @@ def sweep(path: Path, out: Path) -> None:
 
 
 def _top(dec, lp: np.ndarray, hot: list[str], weight: float) -> tuple[str, float]:
-    beam = dec.decode_beams(lp, beam_width=NULL_BEAM, hotwords=hot if weight else None, hotword_weight=weight)[0]
+    beam = dec.decode_beams(lp, beam_width=NULL_BEAM, hotwords=hot if weight else None, hotword_weight=weight,
+                            prune_history=True)[0]
     return clean(beam[0]), float(beam[3])
 
 
@@ -189,8 +187,7 @@ def _partial(arm: str, w0: str) -> list[str]:
     return [g for g in NAMES if g not in arm and any(g[:k] in arm and g[:k] not in w0 for k in range(3, len(g)))]
 
 
-def null(path: Path) -> dict:
-    """Prereg 02: names a hotword adds over the weight-0 decode of the same segment."""
+def invented_names(path: Path) -> dict:
     meta, lps = load(path)
     hot = in_vocab(meta)
     dec = decoder(meta, lps[0].shape[1])
@@ -250,7 +247,7 @@ def main() -> None:
     elif a.cmd == "sweep":
         sweep(a.npz, a.out)
     else:
-        reports = {p.stem: null(p) for p in a.npz}
+        reports = {p.stem: invented_names(p) for p in a.npz}
         a.out.write_text(json.dumps(reports, ensure_ascii=False, indent=1), encoding="utf-8")
         for name, r in reports.items():
             print(name, r["segments"], "segments", r["seconds"], "s", "w0 names", r["w0_names"],
