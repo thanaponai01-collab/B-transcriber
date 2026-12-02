@@ -1667,3 +1667,7 @@ Next (prereg's "use" rule: restarts are not the main kind, so look at why the re
 judge for 1RaceClub asides and abandoned phrases (the takes.py pattern, word ids out), which failed on
 HKS particles (rounds 9-12) because particle choice is not in the text; asides are in the text. It
 needs more than this one 7-minute pass: the user's finished day as tune.
+
+User answer (2026-12-02, after round 26): line-start เอ่อ that has no quiet frame may be cut, "as long as the
+words still understand or hear the same without" it. The line is the next word left whole and heard the same:
+no clipped syllable, no click. Round 27 tests cutting skipped line-start fillers at the word edge under that guard.

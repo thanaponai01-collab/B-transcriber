@@ -21,6 +21,7 @@ User answers (2026-12-02):
 - Risk for an automatic cut: a cut is fine if the sentence still says the same thing to a listener
   (meaning kept). A wrong cut is one that changes or loses the sentence's sense, not just any cut the user didn't make.
 - Score against the user's own finals, not principle 1d.
+- Line-start เอ่อ with no quiet frame (2026-12-02): cut it, as long as the words after it are still heard and understood the same without the เอ่อ.
 
 ## Tried
 
