@@ -5,8 +5,9 @@ python scripts/timeline_listen/pause_ruler.py self [--plant 10] [--db STORE ...]
 python scripts/timeline_listen/pause_ruler.py compare A B --family 1raceclub --split heldout
 
 The set is `pause_set.json`: the user's hand cuts of `edge_set.json`, each with the one finished
-sequence pinned. The user's pieces of the source on audio track 1, in timeline order, are compared
-in source time with Rough Cut's plan for the same span (cutdeck.rough_cut.analyze on a one-clip
+sequence pinned. The user's pieces of the source on audio track 1, in timeline order (for HKS only
+those before the track's first gap of 30 s or more: the raw parked after the cut), are compared in
+source time with Rough Cut's plan for the same span (cutdeck.rough_cut.analyze on a one-clip
 sequence, speech protection on, from the stored transcript only). Only pause time is scored; see
 PAUSE_RULER.md for the rules and the pass lines. `--db` may be given more than once: a source is read from the first store that has
 its transcript, and a source no store has is skipped (this tool never transcribes). Plans are
@@ -35,6 +36,7 @@ OUT = ROOT / "output" / "pause_ruler"
 T = TICKS_PER_S // 1000  # ticks per ms
 WORD_OVERLAP_MS = 20  # a removed span "holds a word" when a word reaches this far into it
 MARGIN_MS = 2000  # source analysed beyond the first and last piece
+PARK_GAP_S = 30  # an A1 gap this long ends the cut: what follows is parked raw (prereg/pause-hks-01.json)
 ANALYSIS_CODE = ("cutdeck/rough_cut.py", "cutdeck/rules.py", "cutdeck/sequence_mixdown.py", "cutdeck/contracts.py",
                  "cutdeck/audio_extract.py", "transcribe/pipeline/ingest.py", "transcribe/config.yaml")
 
@@ -98,6 +100,14 @@ def ordered_pieces(sequence: dict, media: str, frame_ms: float) -> list[tuple[fl
         else:
             run.append((i0, i1, t0, t1))
     return run
+
+
+def cut_end(sequence: dict) -> float:
+    """Timeline start (s) of the first enabled A1 clip, of any media, after the first gap of PARK_GAP_S or
+    more between clips; clips from there on are parked raw, not the cut. Infinity when no such gap.
+    Applied to HKS only: 1raceclub cuts hold such gaps inside the cut (0706, 1117)."""
+    clips = sorted((c for c in sequence["audio_tracks"][0]["clips"] if not c["disabled"]), key=lambda c: c["start"])
+    return next((b["start"] for a, b in zip(clips, clips[1:]) if b["start"] - a["end"] >= PARK_GAP_S), float("inf"))
 
 
 def scored(pieces, words, frame_ms: float) -> tuple[list, list, int]:
@@ -228,8 +238,9 @@ def prepare(entry: dict, dbs: list[Path], levels: Path, projects: dict):
     if len(named) != 1:
         return None, f"no sequence {entry['sequence']!r} with guid {entry['guid']}"
     frame_ms = tpf / T
+    end_ms = cut_end(named[0]) * 1000 if entry["family"] == "hks" else float("inf")  # 1raceclub cuts hold 30 s gaps
     pieces = [p for p in ordered_pieces(named[0], entry["media"], frame_ms)  # the whole file is no choice (edge_ruler)
-              if not (duration and p[0] <= frame_ms and p[1] >= duration - frame_ms)]
+              if p[2] < end_ms and not (duration and p[0] <= frame_ms and p[1] >= duration - frame_ms)]
     if not pieces:
         return None, "no pieces of this source"
     region, keep, removed = scored(pieces, words, frame_ms)

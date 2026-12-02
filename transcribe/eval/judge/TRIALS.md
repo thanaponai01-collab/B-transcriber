@@ -114,6 +114,7 @@ Within-1-frame share of all marked edges (starts + ends); delta = paired, CI = 9
 | T8 | Low-frequency rumble makes Whisper misplace or miss words (missing text 7, no edge matched 13) | zero-phase 80 Hz high-pass on Engine A's input only (Whisper re-run) | 70.5 → 69.4 (−1.1, CI −3.6…+1.5; 14/11) | CER_thai 0.0530 → 0.0562 (Δ CI 0…+0.0082, UNRESOLVED); cue_BER 0.333 → 0.302 | **reverted** (CER worse, no timing gain; code removed) |
 | T9 | VAD cuts (6 tune misses): a lower engine VAD threshold keeps soft onsets | `engines.faster_whisper.vad_threshold: 0.25` (Whisper re-run) | 70.5 → 70.5 (0.0; 2/0) | CER: pending | no timing gain |
 | T10 | VAD cuts: shorter minimum silence splits windows at real pauses | `vad_min_silence_ms: 300` (Whisper re-run) | 70.5 → 70.5 (0.0; 0/0) | CER: pending | no timing gain |
+| T12 | (2026-12-02) The airesearch checkpoint, scored against the user's own cuts on the edge ruler (rank 1), not agent marks | prereg `scripts/timeline_listen/prereg/edge-ctc-01.json` | closed before scoring: the swap moves about 10% of planned edges; `retime --force` over aligned words keeps the old ends | not run | **not run** (below the pass line's power) |
 | T11 | Beam width: a narrower beam changes word boundaries little and is faster | `beam_size: 3` (Whisper re-run) | 70.5 → 70.8 (+0.4, CI −1.6…+2.2; 9/4) | CER: pending; speed: pending | no timing gain |
 
 T1-T7: text identical (`same_text: true`), so CER is unchanged by construction. The kept

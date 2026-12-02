@@ -1,0 +1,23 @@
+{
+  "round": "pause-02",
+  "scored": "2026-12-02",
+  "how": "Two adversaries attacking the prereg each ran the five tune arms (overlays built as full copies of transcribe/config.aggressive_cut.yaml with only the named keys changed). Their runs agree; calibration reproduced round 1 exactly (aggressive 19.745, standard 24.531 on tune).",
+  "tune": {
+    "aggressive": {"over": 41, "under": 58, "edits_per_min": 19.7, "disagreement_ms": 14433},
+    "p20_30": {"over": 60, "under": 40, "edits_per_min": 19.9, "base_minus_arm": [-0.2, -2.4, 4.3], "disagreement_ms": 14965},
+    "p10_15": {"over": 71, "under": 33, "edits_per_min": 20.7, "base_minus_arm": [-1.0, -4.0, 4.9], "disagreement_ms": 16390},
+    "p0_0": {"over": 82, "under": 28, "edits_per_min": 21.9, "base_minus_arm": [-2.2, -6.5, 4.3], "disagreement_ms": 17226},
+    "p20_30_t149": {"over": 75, "under": 38, "edits_per_min": 22.5, "base_minus_arm": [-2.8, -6.9, 4.3], "disagreement_ms": 15830}
+  },
+  "per_day": "only 0712 improves under smaller pads (34 -> 27 runs); 0627 and 0808 get worse; 1117 scores 2 runs in every arm",
+  "verdict": "failed at the tune gate (no arm beats aggressive by 2.0 edits/min); heldout not opened",
+  "why": "smaller pads trade under runs for over runs about one for one: the user keeps about 120 ms of sound around words as often as they trim it, so a uniform pad cannot match them",
+  "prereg_faults_found_after": [
+    "with 3 heldout days the bootstrap interval is [worst day, best day]: the pass line is a 3-of-3 sign test with no size floor (a 0.5/min gain passes; null false-pass about 1 in 8)",
+    "run count can rise as a plan gets closer to the user (a padded cut scores 2 runs where no cut scores 1); disagreement time should be reported beside the count",
+    "the 150 ms minimum-cut rule is tested for aggressive only; p20_30_t149 makes 44 of 480 cuts under 150 ms",
+    "the panel's Rough Cut button always sends aggressive (onCutPreset has no caller): a new preset reaches the user only through an agent",
+    "PAUSE_RULER.md's run command has no --split, so it scores heldout"
+  ],
+  "evidence": "output/loop-20261202/r1/adv_a/ (tune_runs.json, arms.log, probes.out), output/loop-20261202/r1/adv_b/"
+}

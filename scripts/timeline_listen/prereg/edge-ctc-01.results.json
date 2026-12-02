@@ -1,0 +1,15 @@
+{
+  "round": "edge-ctc-01",
+  "closed": "2026-12-02",
+  "verdict": "not scored: stopped before any arm was scored, because the adversary showed the expected effect sits below what the pass line can detect, and the arm build as written did not test the hypothesis",
+  "findings_proved": [
+    "retime --force over already-aligned words is not a from-scratch re-time: airesearch over sakares-placed words keeps sakares ends (96 of 109 differing ends on job 88 equal the stored sakares end). Both arms must start from the engine's own word times (engine_result raw words).",
+    "The base arm writes start_by labels, so fit_to_sound no longer tightens edges: planned In differs on 13/24 edges of job 88 against the label-less master store. The round-0 starting line, its MDE and the pads belong to a path neither arm takes.",
+    "A checkpoint change reaches few planned edges: where both arms snap, word starts are identical; planned edges differing between arms are 7/76 (HKS 20261112), 2/47 (job 88), 14/48 (job 130).",
+    "Power at the pass line (simulation with the real day sizes): a true +2 pt effect passes 28-39%, +3 pts 64-94%, no effect at most 2%.",
+    "The gold-harness cue_boundary_error_rate guard cannot fail: its tolerance is 300 ms and retime writes no cues.",
+    "The tune gate alone passes a pad-only change on HKS (30:60 -> 40:40 +2.4, 60:0 +4.2); only heldout stops it (round 5: 60:0 +1.1 on heldout)."
+  ],
+  "retry_when": "a rule moves most planned edges (not ~10%) or the reference grows (more hand-cut days); build both arms from engine words, report the share of planned edges that differ, and freeze the arm builder in the prereg",
+  "evidence": "output/loop-20261202/r2/adv/ (probes and logs)"
+}
