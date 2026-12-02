@@ -51,6 +51,7 @@ User answers (2026-12-02):
 | 2026-12-02 | Round 22: clean_speech command takes source_gaps (default false), ready for the live proof | 49 related tests pass; driver_commands.py size test already failing on master (1,744 > 1,690) | plumbing; live proof pending Premiere | WORD_RULER.md round 22 |
 | 2026-12-02 | Round 23: live proof of source_gaps on a 1RaceClub Rough Cut copy (in-process branch code, live helper, copied project + store) | same 20 cuts, CHECK 15 -> 12, apply on copy: new_cuts_in_sound [] | passed; source_gaps is the clean_speech default | WORD_RULER.md round 23; PREMIERE_FACTS "Clean speech in source time" |
 | 2026-12-02 | Round 24: ruler with particles neutral (user's rule, `--particles-neutral`) | 39/310 tune and 11/111 heldout stumbles are particle-only; heldout driver default sum 2.455 -> 2.250, misses 1.841; new 10x line 0.218 | measured (prediction 0.5-1.0/min missed: 0.40) | WORD_RULER.md round 24 |
+| 2026-12-02 | Round 25: first outcome reading, user's hand pass (~7 min) over CutDeck's clean on 1RaceClub 20261130-4 | edit_distance 9.31 -> 7.27 per final min (64 -> 50 edits, 22% saved); 0 CutDeck cuts undone; user removed 24 more spans (all <= 4.5 s) | descriptive, not prereg; one day, partial | WORD_RULER.md round 25; output/word_ruler/r22live/proj |
 
 ## Retry when
 

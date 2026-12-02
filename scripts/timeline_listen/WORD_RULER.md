@@ -1589,3 +1589,40 @@ no detectable word pattern.
 
 Ideal point: 0 / 0 / 0 / 0, one call, no trip back. Today: 0 wrong, 1.84 misses, 0.41 markers, 0.15
 joins heard per kept min (heldout, ruler-only), one call.
+
+## Round 25 (first outcome reading: the user's hand pass over CutDeck's output, 2026-12-02): descriptive, NOT preregistered
+
+Written after looking: another session (d006a062) worked with the user in round 23's copied project
+(`output/word_ruler/r22live/proj/`). The user renamed CutDeck's output `r22 clean source_gaps` to
+`... mine` and cleaned its first ~7.4 min by hand; that session then made `... mine finished` (an agent
+pass, not the user's). No hypothesis was written first, so nothing here passes or fails; it is the
+first number on the brief's outcome scale. Build = Premiere's auto-save at 09:54 (CutDeck's output,
+before any hand edit: 23 removed spans from the rough cut, the 20 planned cuts). User = `mine` in the
+10:19 save. Range = the user's part only (build timeline 0 to 443.3 s, the last hand removal).
+
+```bash
+python -m cutdeck.edit_distance "<auto-save 09-54>.prproj" "r22 clean source_gaps" \
+  "output/word_ruler/r22live/proj/r22 clean_speech copy.prproj" "r22 clean source_gaps mine" --build-to 443.3 --final-to 412.7
+# and the same from the rough cut "2026-12-01 21-40-29_Synced — CutDeck 34faea04" (--build-to 450.6)
+```
+
+| 1RaceClub 20261130-4, user's part (6.9 final min) | edits | per final min |
+|---|---|---|
+| rough cut → user's pass | 64 | 9.31 |
+| CutDeck clean (driver default) → user's pass | **50** | **7.27** |
+
+- CutDeck's clean saved 14 of 64 edits (22%) in this part. Range edges are matched by hand to about 2 s.
+- **No CutDeck cut was undone**: the user's pass adds nothing back (0 added spans), so 0 wrong cuts on
+  the 7 cuts in this part.
+- The user removed 24 more spans (0.51 min, 3.5 per final minute), all at most 4.5 s: stumbles in size.
+  Per the other session's notes (memory `clean-up-cut-rules`): restarts, off-mic asides, and เอ่อ
+  glued to the next word.
+- CutDeck's 2 CHECK markers in this part: the restart สตริน (43 s) was cut by the user; เพื่อ (327 s)
+  was kept.
+
+Ruler vs outcome: the ruler on this family (rounds 1-2) could not score 1RaceClub long-form for lack of
+kept raw. This day gives one. Misses dominate here as on HKS: the user's 24 removals against CutDeck's 7
+cuts. It is one day, 7 minutes, and one user pass; the brief's outcome needs the user's final save.
+
+Next: score the rest of this day when the user's final is saved, and take the user's 24 removals here as
+the first 1RaceClub tune set for a finder (restarts and glued เอ่อ first).
