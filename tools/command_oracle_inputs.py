@@ -131,35 +131,35 @@ def seeds(f: dict) -> dict:
 
 
 def pool(f: dict) -> list:
-    return [None, True, False, 0, -1, 1, 2, 33, 2001, 1.5, 0.05, "", " ", "x", "V1", "A1", "V1@0", "V9@" + T, "0",
+    return [None, True, False, 0, -1, 1, 2, 16, 17, 32, 33, 50, 51, 200, 201, 500, 501, 1000, 1001, 2000, 2001, 1.5, 0.05, "", " ", "x", "V1", "A1", "V1@0", "V9@" + T, "0",
             "-5", T, "jpg", "names", "timeline", "Edit > Undo", "Sequence > Add Tracks...", [], ["x"], ["V1@0"],
             ["V1", "A2"], [1, 2], [0.5, 0.5], [0.1, 0.2, 0.3, 1], [[0, 1]], {}, {"0": "t"}, {"video": [0]},
             "relative/file.mp4", f["proj.prproj"], f["preset.epr"], f["preset.sqpreset"], f["subs.srt"],
             f["cam1.mp4"], f["title.mogrt"], f["new.prproj"], "C:/no/such/file.prproj", "C:/no/such/x.mp4"]
 
 
+def _variants(value, values: list, depth: int = 0):
+    """Every one-place change inside `value`: each key dropped or set to each pool value, inside
+    nested objects and the first item of a list of objects, and each list cut to its limits."""
+    if isinstance(value, dict):
+        for k, v in value.items():
+            yield {x: y for x, y in value.items() if x != k}
+            for p in values:
+                yield {**value, k: p}
+            if depth < 4 and k != "fields":
+                for w in _variants(v, values, depth + 1):
+                    yield {**value, k: w}
+    elif isinstance(value, list) and value:
+        for n in (1, 2, 16, 17, 50, 51, 200, 201, 500, 501, 5000, 5001):  # length limits and one past each
+            yield (value * n)[:n]
+        if isinstance(value[0], dict):
+            for w in _variants(value[0], values, depth + 1):
+                yield [w, *value[1:]]
+
+
 def mutations(args: dict, values: list):
     yield {**args, "unknown_key": 1}
-    for k, v in args.items():
-        yield {x: y for x, y in args.items() if x != k}
-        for p in values:
-            yield {**args, k: p}
-        if isinstance(v, list) and v and isinstance(v[0], dict):
-            for kk in v[0]:
-                yield {**args, k: [{x: y for x, y in v[0].items() if x != kk}, *v[1:]]}
-                for p in values:
-                    yield {**args, k: [{**v[0], kk: p}, *v[1:]]}
-        if isinstance(v, list) and v:  # length limits: 50, 200, 500, MAX 5000 and one past each
-            for n in (1, 2, 16, 17, 50, 51, 200, 201, 500, 501, 5000, 5001):
-                yield {**args, k: (v * n)[:n]}
-        if isinstance(v, dict) and k != "fields":
-            for kk, vv in v.items():
-                for p in values:
-                    yield {**args, k: {**v, kk: p}}
-                if isinstance(vv, list) and vv and isinstance(vv[0], dict):  # e.g. options.restyle[0].enabled
-                    for kkk in vv[0]:
-                        for p in values:
-                            yield {**args, k: {**v, kk: [{**vv[0], kkk: p}, *vv[1:]]}}
+    yield from _variants(args, values)
 
 
 def main() -> int:

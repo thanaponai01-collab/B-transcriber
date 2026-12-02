@@ -57,6 +57,7 @@ def main() -> int:
     ap.add_argument("inputs", type=Path, nargs="+")
     ap.add_argument("--jobs", type=Path)
     ap.add_argument("--sample", type=int, default=0)
+    ap.add_argument("--line", nargs="*", default=[], help="only these file:line sites, e.g. cutdeck/driver_commands.py:165")
     args = ap.parse_args()
     base = args.base.resolve()
     inputs = command_oracle.read_inputs(args.inputs)
@@ -71,6 +72,8 @@ def main() -> int:
                  and (f.name.endswith("_arguments") or f.name in HELPERS)}
         all_sites += [(rel, i, node.lineno, type(node).__name__, qual)
                       for i, (node, qual) in enumerate(sites(tree, funcs))]
+    if args.line:
+        all_sites = [s for s in all_sites if f"{s[0]}:{s[2]}" in args.line]
     chosen = random.Random(0).sample(all_sites, args.sample) if args.sample else all_sites
     out = []
     with tempfile.TemporaryDirectory(prefix="oracle-mut-") as tmp:
