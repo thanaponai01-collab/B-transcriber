@@ -54,3 +54,4 @@
 ## [2026-12-02] decision | clean-speech | user: particles neutral (keep or cut), automatic cut OK when the sentence keeps its meaning, score against the user's finals
 ## [2026-12-02] update | clean-speech | round 24: particles neutral removes 0.40 misses/min (tune); heldout default 2.25, new 10x line 0.218; misses still 82% of the gap
 ## [2026-12-02] update | clean-speech | round 25: first outcome reading (1RaceClub 20261130-4, user's 7-min hand pass): CutDeck clean saves 22% of edits, 0 cuts undone, misses dominate
+## [2026-12-02] update | clean-speech | round 26: 1RaceClub hand removals are asides/abandoned phrases (16/24), not restarts; 2 skipped line-start fillers were cut by the user

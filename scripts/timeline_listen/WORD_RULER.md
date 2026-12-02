@@ -1642,3 +1642,28 @@ Wrong if (for the predictions, not a system): the 24 spans do not map to source 
 Use: if restarts are the largest kind and clean_speech already finds them (marked), the next round tests
 `cut_restarts` for 1RaceClub on this day; if it does not find them, the next round looks at why
 (source_gaps, line rules, word edges).
+
+### Result (2026-12-02): words are there (19 of 24), but the removals are mostly asides and abandoned phrases, not restarts. 2 of 3 predictions hold.
+
+Script: `r26.py` (scratch) over round 25's diff; rows in `output/word_ruler/r26-removals.json`.
+
+| what the user removed (24 spans, 7.4 min) | n | found by clean_speech |
+|---|---|---|
+| asides and abandoned phrases ("where are you / โอเค", "ลูกกี้ถามทีมว่า...", "ยิงดูตอนดึกดึกอีกยิ่งง่วงไปใหญ่", "ก่อนจะพูดถึง / ไอ้โค้งแรก ... / เรื่องสนามนะ", "โอเคมา / ตัวนอกตัวนะ") | 16 | 2, only as the edge of a CutDeck filler cut the user widened (หืม → +"โค้งหกอ่ะ", เอ่อ → +"ก็มีรูปอยู่") |
+| no stored word (breath, noise, 0.03-1.0 s) | 5 | 1 (the same widened cut) |
+| filler เอ่อ at a line start | 2 | 2, both **skipped** by CutDeck (no quiet frame to cut on) |
+| restart (the same start said again) | 1 | 1, marked (สตริน) |
+
+Predictions: words held 19 of 24 (line 18: holds); clean_speech overlaps 6 (line 4: missed, because widened
+cuts and skipped fillers count as overlaps); restarts the largest kind (missed: 1 of 24).
+
+Reading: on this 1RaceClub day the misses are mostly meaning-level: talk to someone off mic, a tired
+aside, a section intro dropped and started again. Round 8 described 1RaceClub stumbles the same way
+(abandoned half-phrases). No line rule in `speech_clean` sees them: they are not repeats of the next line.
+Two cheaper gaps: line-start เอ่อ that CutDeck finds but skips for lack of a quiet frame (the user cut
+both), and the user widening a CutDeck filler cut to take the aside around it.
+
+Next (prereg's "use" rule: restarts are not the main kind, so look at why the rest is missed): an agent
+judge for 1RaceClub asides and abandoned phrases (the takes.py pattern, word ids out), which failed on
+HKS particles (rounds 9-12) because particle choice is not in the text; asides are in the text. It
+needs more than this one 7-minute pass: the user's finished day as tune.
