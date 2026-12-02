@@ -1,24 +1,78 @@
 {
-  "round": "ctc-hotwords-01",
-  "scored": "2026-12-03",
-  "greedy": {
-    "sakares": {"chars": 2624, "chars_per_word": 3.9, "glossary_names": 0},
-    "airesearch": {"chars": 2645, "chars_per_word": 3.6, "glossary_names": 0}
+ "round": "ctc-hotwords-01",
+ "scored": "2026-12-03",
+ "greedy": {
+  "sakares": {
+   "chars": 2624,
+   "chars_per_word": 3.9,
+   "glossary_names": 0
   },
-  "arms_with_any_added_name": {
-    "airesearch b20 w4": {"changed_cues": 2, "added": {"แม็กซ์": 1}},
-    "airesearch b20 w8": {"changed_cues": 5, "added": {"แม็กซ์": 2, "รัสเซล": 1, "เซสชัน": 1}, "chars_vs_w0": 0.0004, "agreement_vs_w0": 0.9982},
-    "airesearch b50/b100 w4": {"changed_cues": 1, "added": {"แม็กซ์": 1}},
-    "airesearch b50/b100 w8": {"changed_cues": 4, "added": {"แม็กซ์": 2, "รัสเซล": 1, "เซสชัน": 1}, "chars_vs_w0": 0.0008, "agreement_vs_w0": 0.9983},
-    "sakares": "no arm adds a glossary name; at most 5 cues change by one character"
+  "airesearch": {
+   "chars": 2645,
+   "chars_per_word": 3.6,
+   "glossary_names": 0
+  }
+ },
+ "arms_with_any_added_name": {
+  "airesearch b20 w4": {
+   "changed_cues": 2,
+   "added": {
+    "แม็กซ์": 1
+   }
   },
-  "hand_judgement_best_arm": {
-    "cue 42": "recovered: Whisper เซ็ตชัน, arm เซสชัน",
-    "cue 95": "recovered: Whisper 'รัส เซลล์', arm รัสเซล",
-    "cue 51": "neither: Whisper already has แม็กซ์ (CTC w0 had แมกซ์)",
-    "cue 86": "invented under the prereg rule: Whisper 'กี่ คดี ไว้ ได้ พี่' has no name; CTC w0 heard เม็ก at the end, so it may be a real พี่แม็ก that Whisper dropped"
+  "airesearch b20 w8": {
+   "changed_cues": 5,
+   "added": {
+    "แม็กซ์": 2,
+    "รัสเซล": 1,
+    "เซสชัน": 1
+   },
+   "chars_vs_w0": 0.0004,
+   "agreement_vs_w0": 0.9982
   },
-  "whisper_name_misses_in_window": ["cue 26 ราเซล", "cue 88 ราเซล", "cue 90 ราเซล", "cue 100 รัสเซีย", "cue 116 รัสเซลล์", "cue 51 แฮมบริตัน", "cue 25 เซ็นชั่น"],
-  "fixed_by_any_arm": 0,
-  "verdict": "failed: recovered 2 < 3 with invented 1. The safety half held (no arm invents speech; chars within 0.1%); the usefulness half failed. Path B stopped at its gate: the only Thai sherpa-onnx model (GigaSpeech2 zipformer) has no Latin or digit token."
+  "airesearch b50/b100 w4": {
+   "changed_cues": 1,
+   "added": {
+    "แม็กซ์": 1
+   }
+  },
+  "airesearch b50/b100 w8": {
+   "changed_cues": 4,
+   "added": {
+    "แม็กซ์": 2,
+    "รัสเซล": 1,
+    "เซสชัน": 1
+   },
+   "chars_vs_w0": 0.0008,
+   "agreement_vs_w0": 0.9983
+  },
+  "sakares": "no arm adds a glossary name; at most 5 cues change by one character"
+ },
+ "hand_judgement_best_arm": {
+  "cue 42": "recovered: Whisper เซ็ตชัน, arm เซสชัน",
+  "cue 95": "recovered: Whisper 'รัส เซลล์', arm รัสเซล",
+  "cue 51": "neither: Whisper already has แม็กซ์ (CTC w0 had แมกซ์)",
+  "cue 86": "invented under the prereg rule: Whisper 'กี่ คดี ไว้ ได้ พี่' has no name; CTC w0 heard เม็ก at the end, so it may be a real พี่แม็ก that Whisper dropped"
+ },
+ "whisper_name_misses_in_window": [
+  "cue 25 เซ็นชั่น",
+  "cue 26 ราเซล",
+  "cue 42 เซ็ตชัน",
+  "cue 51 แฮมบริตัน",
+  "cue 88 ราเซล",
+  "cue 90 ราเซล",
+  "cue 95 รัส เซลล์",
+  "cue 100 รัสเซีย",
+  "cue 116 รัสเซลล์",
+  "(found by hand from the cue list; not exhaustive)"
+ ],
+ "verdict": "failed: recovered 2 < 3 with invented 1. Up to weight 16 each arm invents at most one name and no run of speech; the Russell and Hamilton misses are what the speaker said, not mishearing. Path B stopped at its gate: sherpa-onnx hotwords exist only for transducer, funasr_nano and qwen3_asr models; the Thai transducer has no Latin or digit token, funasr_nano has no Thai, Qwen3-ASR was removed for transliteration.",
+ "fixed_by_best_arm": "2 of 9 (cues 42, 95: names the CTC had split across a word gap)",
+ "posthoc_exploratory": {
+  "note": "beam 50, weights 16 and 32, run after the verdict; not part of the pass line",
+  "airesearch w16": "7 cues change; adds แฮมิลตัน at cue 55 (Whisper แฮร์, CTC w0 'แฮ มิ ตัน')",
+  "sakares w16": "5 cues change; fixes cue 25 เซสชัน; invents รัสเซล at cue 87 (Whisper 'แม็ก ที หนึ่ง')",
+  "w32": "33-38 cues change, text degrades (เรดบู, นอราเซล, รัสเซฟ์)",
+  "unchanged at every weight": "cues 26, 51, 88, 90, 100: the CTC hears ราดเซ ล / ราราเซล / ละ เซล / แฮม ปริตัล, the sounds Whisper wrote"
+ }
 }

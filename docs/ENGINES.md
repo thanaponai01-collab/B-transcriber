@@ -101,10 +101,11 @@ and measure on the gold set. Scripts and outputs are in
 `output/timeline_listen/glossary/`.
 
 **Hotwords grounded in the audio do not fix names either (2026-12-03, issue 302).** CTC beam search
-(pyctcdecode) with the same glossary as hotwords, over the Thai wav2vec2 CTC models, invents nothing.
-On this window text stays 99.8% identical and character count moves by at most 0.1%. But it fixes 0 of
-the 7 names Whisper got wrong (ราเซล ×3, แฮมบริตัน, ...), because the speaker says them that way and the
-model hears them that way. The sherpa-onnx route has no Thai model with Latin tokens.
+(pyctcdecode) with the same glossary as hotwords, over the Thai wav2vec2 CTC models, invents no run of
+speech up to weight 16 (at most one name per arm; text 99.8% unchanged). It fixes 2 of the 9+ names
+Whisper got wrong. The Russell and Hamilton misses (ราเซล ×3, แฮมบริตัน) stay at every weight, because
+the CTC hears the same sounds. Weight 32 corrupts text. No sherpa-onnx model has hotwords, Thai and Latin
+together.
 `.owner/memory/acoustic-hotwords.md` has the numbers.
 
 **English audio needs `language: en` (2026-11-22).** The pipeline hard-coded Thai as the decode
