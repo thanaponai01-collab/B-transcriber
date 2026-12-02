@@ -36,7 +36,8 @@ least 95% flagged, and every miss read by hand.
 | Run | Sample | Flagged | Misses read |
 |---|---|---|---|
 | 1 | seed 0, 150 | 146 | 500/501-item lists and build_sequence `restyle`: no input reached them |
-| 3 | seed 0, 150, after inputs added for run 1 | 148 | camera 17; a key three levels deep |
+| 2 | seed 0, 150, after inputs added for run 1 | 147 | multicam_cut 500→501 changed only the message (wording was not yet a difference); restyle needed a key two levels deep |
+| 3 | seed 0, 150, after inputs added for run 2 | 148 | camera 17; a key three levels deep |
 | 4 | seed 7, 150, held out | 145 | 2 equivalent (a bool default that is only type-checked); 200/201-char names; positions past -1..2 |
 | 5 | seed 23, 150, held out | 148 | 1 equivalent (`keep_ms` of an internal call, never returned); apply_cuts saw one job only |
 
