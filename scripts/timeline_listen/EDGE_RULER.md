@@ -207,3 +207,13 @@ The HKS halves are labelled `hks-tune` and `hks-heldout`; `run` prints one summa
 `output/loop-20261201/r1/build/store.db` (levels in `.../r1/build/levels`); pass both with `--db` and
 `--levels`. Against the main `transcriber.db` the HKS sources resolve to their 1.0.1 jobs, which predate
 CTC re-timing, and the numbers above would not reproduce.
+
+## Caveat (2026-12-02): the ruler's words may take a path production no longer takes
+
+The store words the ruler reads (`output/loop-20261201/r1/build/store.db`, and the older 1RaceClub
+jobs) carry no `start_by` label, so `fit_to_sound` tightens every planned edge. A transcript made at
+master writes `start_by` (`transcribe/pipeline/word_align.py`), and then CTC and snap edges are kept:
+on job 88, planned In moved on 13 of 24 edges when only the labels differed
+(`output/loop-20261202/r2/adv/p8_plan.py`). The starting line and the In-pad 30 result were measured
+on the label-less path. Next ruler check: score the master pads on words re-timed at master, and
+compare with the label-less line.

@@ -121,3 +121,42 @@ sign (6 of 7 days overall), not much more.
 Caveats: 3 heldout days make a
 coarse bootstrap; 0712 and 0713 were recorded the same day and sit in different halves (as in
 EDGE_RULER.md).
+
+## Round 2 (system round, 2026-12-02): smaller pads for vertical 1RaceClub, failed on tune
+
+Prereg `prereg/pause-02.json` (written before any score); result `prereg/pause-02.results.json`.
+Arms were full copies of `transcribe/config.aggressive_cut.yaml` with only the pads (and in one arm
+`cut.min_silence_ms`) changed. Tune, pause edits per kept minute: aggressive 19.7, pads 20/30 19.9,
+10/15 20.7, 0/0 21.9, 20/30 with a 150 ms threshold 22.5. Under runs fall 58 to 28 from aggressive to
+0/0, but over runs rise 41 to 82: the user keeps about as much sound around words as they trim. No arm
+cleared the 2.0 edits/min tune gate, so heldout stayed closed.
+
+Ruler faults the round's adversaries proved (fix before the next preregistered contrast):
+
+- With 3 heldout days the day bootstrap's interval is [worst day, best day]: write the pass line as
+  a day-sign rule plus a minimum effect, not "the interval excludes 0".
+- A padded cut scores two runs where no cut scores one; report disagreement time beside the count.
+- `run` with no `--split` scores heldout; always pass `--split tune` while developing.
+- Only `aggressive` is tested for no cut under 150 ms; a new preset needs the same check.
+- The panel's Rough Cut button always sends `aggressive`, so a new preset reaches the user only
+  through an agent (`pp.py rough_cut preset=...`).
+
+## Round 3 (ruler round, 2026-12-02): HKS finals without the parked raw
+
+Prereg `prereg/pause-hks-01.json` with amendment 1 (written after the adversary review, before any
+preset was scored on HKS); result `prereg/pause-hks-01.results.json`. `cut_end` drops the HKS pieces
+that start after the pinned sequence's first A1 gap of 30 s or more (the raw broadcast parked after
+the cut). HKS only: two 1raceclub cuts hold a 30 s gap inside the cut.
+
+- P0: the 20 1raceclub rows are unchanged. P1: 14 of 14 HKS sources score 0. P2: 10 sources score
+  exactly 5 and 5 (four 1112 files have no room). Kept clips start at 0 s and span 16.7-19.7 min.
+- Size (1.0.3 words, store copy of `output/loop-20261201/r1/build/store.db`): tune 108.9 scored min,
+  266 removed pauses; heldout 72.5 min, 116. The 1.0.1 words in the main store give far fewer.
+- Not validated: P1 cannot fail under any rule (it reads 0 with no rule and with the rule inverted), and removed pauses swing 53 to 116 per heldout half between the 1.0.1 and 1.0.3 words.
+- P3 fails: standard minus aggressive per heldout day -1.77, +0.76, -0.06, -0.56 (tune 2 of 6 days
+  positive). The ruler cannot tell the two presets apart on HKS.
+- What it shows: on HKS both presets leave 6-10 pause edits per kept minute, 85-95% of them over runs
+  (pauses the preset cuts that the user kept). The 1raceclub direction is reversed.
+
+HKS runs need `--db` with the 1.0.3 store copy; without it every HKS source prints SKIPPED and exits 0.
+
