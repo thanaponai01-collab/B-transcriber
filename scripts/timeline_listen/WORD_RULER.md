@@ -1671,3 +1671,24 @@ needs more than this one 7-minute pass: the user's finished day as tune.
 User answer (2026-12-02, after round 26): line-start เอ่อ that has no quiet frame may be cut, "as long as the
 words still understand or hear the same without" it. The line is the next word left whole and heard the same:
 no clipped syllable, no click. Round 27 tests cutting skipped line-start fillers at the word edge under that guard.
+
+## Round 27 (cut a filler with no quiet frame at the word edge, 2026-12-02): written before any run
+
+Hypothesis: the user cuts fillers CutDeck skips for lack of a quiet frame (round 26: both on 1RaceClub,
+and the user's answer above). Change (off by default): `speech_clean.plan(..., filler_edges=True)` cuts
+such a filler (whole line or line start: the only fillers `find` reports) at its word boundary, the frame
+`word_cut` already computes, instead of skipping it. No dip search (round 4's residue). Ruler setting
+`filler_edges` = `source_gaps` + this.
+
+Tune, HKS, rough-cut base, `filler_edges` against `source_gaps` (the driver default), particles neutral:
+- **F1**: misses fall (any amount; HKS fillers are few).
+- **F2 (next word heard the same)**: wrong cuts rise by at most 0.02 per kept minute (a cut that eats more
+  than a frame of kept sound counts as wrong), and of the stumbles newly hit at most 20% leave more than a
+  frame of stumble sound (round 4's residue line).
+- **Guard**: joins heard rise by at most the number of newly cut fillers per kept minute (a cut on a word
+  edge in sound is heard by the ruler's definition; the user accepted that when the words sound the same).
+If F1, F2 and the guard pass: HKS heldout once, same lines. Also, described: does the new plan cut the 2
+line-start เอ่อ the user cut on 1RaceClub 20261130-4 (round 26)?
+
+Wrong if: `filler_edges` changes anything other than fillers that `source_gaps` skipped (cut counts of
+other kinds or markers move).
