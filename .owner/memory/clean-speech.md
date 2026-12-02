@@ -15,6 +15,13 @@ text). Counts per kept minute, per family: wrong cuts, misses, markers. Rounds:
 `file:scripts/timeline_listen/WORD_RULER.md`. Every number is ruler-only until an outcome day (an
 agent-cleaned sequence and a later user final) is scored with `cutdeck.edit_distance`.
 
+User answers (2026-12-02):
+- Particles (ครับ, แบบ, ก็...): context decides. Keeping them is fine; sometimes they can be deleted. So a
+  particle is neutral: the user removing one is not a miss, CutDeck removing one is not a wrong cut.
+- Risk for an automatic cut: a cut is fine if the sentence still says the same thing to a listener
+  (meaning kept). A wrong cut is one that changes or loses the sentence's sense, not just any cut the user didn't make.
+- Score against the user's own finals, not principle 1d.
+
 ## Tried
 
 | Date | Tried | Result | Verdict | Evidence |

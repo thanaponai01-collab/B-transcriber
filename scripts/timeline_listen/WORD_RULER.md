@@ -1521,3 +1521,16 @@ Ideal point (HKS heldout, ruler-only, from round 21): markers 0.967 → 0.409 pe
 This day is the first new 1RaceClub long-form day with its raw kept: when the user saves a final from it,
 it is a candidate outcome day (`cutdeck.edit_distance` from a cleaned copy to the final), if the user agrees
 to be handed a cleaned copy.
+
+## User answers (2026-12-02, after round 23)
+
+- **Particles** (ครับ, แบบ, ก็...): "it depends on the context; keeping them is fine, but sometimes they can
+  also be deleted". The ruler treats a particle as neutral from now on: a user-removed particle is not a miss,
+  a CutDeck-removed particle is not a wrong cut. Rounds 14-17 (particle sound) scored them as misses; that
+  share of the HKS miss count is not a miss under this answer.
+- **Risk accepted for an automatic cut**: "you can cut if it all saves for context of that sentence to
+  understand the same". The line is meaning kept, not a precision constant: a cut is wrong only if the
+  sentence no longer says the same thing. Restart first takes and repeats fit this; a cut inside content does not.
+- **Reference**: score against the user's finals (not principle 1d).
+
+Next round re-scores the round-21 default under these rules (particles neutral), written before the run.
