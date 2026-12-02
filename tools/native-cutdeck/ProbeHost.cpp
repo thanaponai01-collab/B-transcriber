@@ -41,6 +41,7 @@ std::wstring pipePath;
 std::map<std::string, int> acquisitions;  // "<suite>#<version>" -> outstanding count
 std::map<std::string, const void*> registrations;
 int liveStrings = 0, lists = 0;
+int emptyDisposals = 0;                  // DisposeString calls on a string the host never filled
 std::vector<std::string> calls;          // host functions the plugin called, with their arguments
 std::map<std::string, SPErr> faults;     // host function name -> error it returns
 DWORD hostThread = 0;
@@ -66,7 +67,9 @@ SPErr allocate(const ADOBESDK_UTF8Char* text, ADOBESDK_String* out) {
 }
 SPErr give(const std::string& text, ADOBESDK_String* out) { return allocate(reinterpret_cast<const ADOBESDK_UTF8Char*>(text.c_str()), out); }
 SPErr dispose(const ADOBESDK_String* value) {
-    if (value->opaque[0]) { delete reinterpret_cast<std::string*>(value->opaque[0]); --liveStrings; }
+    if (!value->opaque[0]) { ++emptyDisposals; return kSPNoError; }
+    delete reinterpret_cast<std::string*>(value->opaque[0]);
+    --liveStrings;
     return kSPNoError;
 }
 SPErr copyString(const ADOBESDK_String* value, ADOBESDK_UTF8Char* out, uint32_t* count) {
@@ -302,6 +305,7 @@ void installFakes(SPBasicSuite& basic) {
 void clean() {
     check(offThread == 0, std::to_string(offThread) + " SDK calls ran off the host thread");
     check(liveStrings == 0, std::to_string(liveStrings) + " SDK strings leaked");
+    check(emptyDisposals == 0, std::to_string(emptyDisposals) + " strings the host never filled were disposed");
     check(lists == 0, "suite list leaked");
     for (const auto& entry : acquisitions) check(entry.second == 0, "suite acquisitions unbalanced for " + entry.first);
 }
@@ -415,6 +419,7 @@ void verbs(Plugin& p) {
          {"\"commandName\":\"Label \xE0\xB8\x81\"", R"(xx\u000a\"\\"})"}, {"GetCommand(9)"}},
         {R"({"id":"a4","verb":"cmd.run","args":{"context":"global","command":"cmd.sequence.razorateditline.all"}})",
          {R"("status":"dispatched")", R"("commandName":"Add Edit to All Tracks")"}, {"ExecuteCommand(global,cmd.sequence.razorateditline.all)"}},
+        {R"({"id":"a6","verb":"host.info","timeout_ms":99999})", {R"("id":"a6")"}, {"GetAppMode"}},
         {R"({"id":"a5","verb":"cmd.run","args":{"context":"global","command":"cmd.edit.undo"}})",
          {R"("status":"dispatched")"}, {"ExecuteCommand(global,cmd.edit.undo)"}},
         {R"({"id":"m1","verb":"mixer.list"})",
@@ -494,8 +499,10 @@ void errors(Plugin& p) {
 
     faults["GetMarkerCount"] = kSPBadParameterError;
     faults["ExecuteCommand"] = kSPUnimplementedError;
+    faults["GetMenuValue"] = kSPBadParameterError;
     const std::string markerReply = p.call(R"({"id":"s1","verb":"marker.list"})");
     const std::string run = p.call(R"({"id":"s2","verb":"cmd.run","args":{"context":"global","command":"cmd.edit.undo"}})");
+    expectError(p.call(R"({"id":"s3","verb":"lumetri.get","args":{"menu":"creative.look"}})"), "sdk_error", "GetMenuValue failure");
     faults.clear();
     expectError(markerReply, "sdk_error", "marker.list");
     check(contains(markerReply, "\"sdk\":" + std::to_string(kSPBadParameterError)), "SDK error code lost: " + markerReply);

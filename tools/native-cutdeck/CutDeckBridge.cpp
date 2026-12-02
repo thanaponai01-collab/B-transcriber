@@ -85,12 +85,17 @@ void must(SPErr error, const char* function) {
     if (error != kSPNoError) throw Failure{"sdk_error", std::string(function) + " failed", error};
 }
 
+// A string the host never filled stays all zero. The live host has only been seen disposing filled ones.
+void dispose(ADOBESDK_String& value) {
+    if (value.opaque[0] || value.opaque[1]) strings->DisposeString(&value);
+}
+
 struct HostString {
     ADOBESDK_String value{};
     HostString() = default;
     HostString(const HostString&) = delete;
     HostString& operator=(const HostString&) = delete;
-    ~HostString() { strings->DisposeString(&value); }
+    ~HostString() { dispose(value); }
     std::string utf8() const {
         uint32_t size = 256;
         std::vector<ADOBESDK_UTF8Char> buffer(size);
@@ -109,7 +114,7 @@ struct SdkString {
     explicit SdkString(const std::string& text) { must(makeString(text.c_str(), &value), "AllocateFromUTF8"); }
     SdkString(const SdkString&) = delete;
     SdkString& operator=(const SdkString&) = delete;
-    ~SdkString() { strings->DisposeString(&value); }
+    ~SdkString() { dispose(value); }
 };
 
 // The host suites and refs one connection holds. A family whose suite or ref failed stays null,
@@ -745,9 +750,8 @@ private:
         for (const auto& entry : job->request.args)
             if (!accepts(*verb, entry.first))
                 return reply(id, Failure{"bad_request", verb->name + std::string(" takes no argument ") + entry.first, std::nullopt});
-        const int64_t timeout = job->request.timeoutMs.value_or(kDefaultTimeoutMs);
-        if (timeout < 1 || timeout > kMaxTimeoutMs)
-            return reply(id, Failure{"bad_request", "timeout_ms must be 1 to " + std::to_string(kMaxTimeoutMs), std::nullopt});
+        const int64_t timeout = std::min(job->request.timeoutMs.value_or(kDefaultTimeoutMs), kMaxTimeoutMs);
+        if (timeout < 1) return reply(id, Failure{"bad_request", "timeout_ms must be at least 1", std::nullopt});
         job->verb = verb;
         std::unique_lock<std::mutex> lock(mutex);
         if (stopping) return reply(id, Failure{"shutting_down", "the bridge is disconnecting", std::nullopt});

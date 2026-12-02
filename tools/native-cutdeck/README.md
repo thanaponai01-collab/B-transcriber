@@ -40,7 +40,8 @@ Request, one line of UTF-8 JSON:
 - `id` and `verb` are strings and are required.
 - `args` is optional. It is a flat object. Each value is a string, an integer, a number or a
   boolean.
-- `timeout_ms` is optional. The default is 2000 and the range is 1 to 30000.
+- `timeout_ms` is optional. The default is 2000. A value above 30000 is clamped to 30000, and a
+  value below 1 is refused.
 - The parser refuses anything else: nested values, `null`, unknown or repeated keys, and trailing
   bytes. A line longer than 65536 bytes is refused, and the connection stays open.
 
@@ -208,8 +209,11 @@ the `verify-cutdeck` skill, and keep the evidence under `output/native-cutdeck/l
 
 - [ ] Install with a receipt, restart Premiere, and add **CutDeck Bridge** in **Preferences >
   Control Surface**.
-- [ ] Read `%TEMP%\CutDeckBridge\lifecycle-<pid>.jsonl`. Record the HostSuite version and every
-  `*_ref` stage error. Each must be 0.
+- [ ] Read `%TEMP%\CutDeckBridge\lifecycle-<pid>.jsonl`. The `acquire_host_suite` line holds the
+  HostSuite version in its `error` field when the acquire succeeded. Record it. Every `*_ref`
+  stage error must be 0.
+- [ ] Provoke one host error that has a string out-parameter, such as `lumetri.get` with an unknown
+  menu ID. Premiere must stay up. The plugin skips disposing a string the host never filled.
 - [ ] `host.info`: every suite is `true`. Record `appMode`.
 - [ ] Page `cmd.list` through the whole table and save it. Record the 27.0 IDs of Add Edit, Add
   Edit to All Tracks, Undo and Redo.
