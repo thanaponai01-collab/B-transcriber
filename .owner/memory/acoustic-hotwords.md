@@ -8,30 +8,34 @@ updated: 2026-12-03
 
 ## What we know
 
-They are safe at moderate weights but fix little. CTC beam search with hotwords (weight up to 16) changes
-at most 7 of 130 cues and moves character count by 0.1%. In this window Whisper misspells at least 9 names.
-The preregistered best arm fixed 2, both names the CTC had split across a word gap (เซ ส ชั่น, ราส เซล).
-The Russell and Hamilton misses stay at every weight up to 32, because the CTC hears the same sounds Whisper
-wrote ("ราดเซ ล", "ราราเซล", "ละ เซล", "แฮม ปริตัล"). Those are spellings of what the speaker said, so they
-need a reviewed substitution list after decoding (`file:docs/ENGINES.md`). Weight 32 starts corrupting text:
-33-38 cues change, with partial names like "เรดบู" and "นอราเซล".
-Both Thai CTC checkpoints and the only Thai sherpa-onnx transducer have no Latin, so none can move
-`wer_latin` or Latin term recall.
+They are neither safe nor useful on the Thai CTC models. On audio with no glossary term, weight 16 writes
+names out of music and room tone ("นอริส นอริส กาสลี่", เลอแคลร์ from a breath), and weight 32 also inside
+unrelated speech: the repeated-name failure of the Whisper glossary. Weight 8 adds no name on 1,026 s of
+null audio, but on the F1 window it fixes only 2 of Whisper's 9+ name misses and invents 1. The Russell
+and Hamilton misses stay at every weight up to 32, because the CTC hears the same sounds Whisper wrote
+("ราดเซ ล", "ราราเซล", "ละ เซล", "แฮม ปริตัล"); those need a reviewed substitution list after decoding
+(`file:docs/ENGINES.md`). Even at weight 0 the CTC writes Thai-looking text over music ("สัังทำำทำทำ").
+A hotword scores only as one whole `|`-delimited word (`(?<!\S)w(?!\S)` plus a prefix trie), and the CTC
+emits only 60-73% of the word breaks pythainlp finds, so names it splits ("จอ์จละ เซล") never match.
+A hotword path beats the acoustic path by up to its weight per name: the cheapest invented name cost
+10.2 nats, the real recoveries 3-4. Both Thai CTC checkpoints have no Latin letter or digit, so this
+path cannot move `wer_latin` or Latin term recall at any weight.
 
 ## Tried
 
 | Date | Tried | Result | Verdict | Evidence |
 |---|---|---|---|---|
-| 2026-12-03 | Path A: pyctcdecode 0.5.0 beam search with hotwords over both Thai wav2vec2 CTC checkpoints. Window: the 15-min F1 glossary window, cut into its 130 Whisper cues. Arms: 19 in-vocabulary glossary terms, beam {20, 50, 100} x weight {0, 1, 2, 4, 8}, no KenLM. Pass line set first (`file:transcribe/eval/prereg/ctc-hotwords-01.json`): invented <= 1, chars within 5%, recovered >= 3 | Word gaps every 3.6-3.9 chars, so hotwords can match. Greedy output has 0 glossary names. Best arm (airesearch, beam 20, weight 8) changes 5 cues: recovered 2 (เซ็ตชัน -> เซสชัน, "รัส เซลล์" -> รัสเซล), invented 1 (แม็กซ์ where the CTC heard เม็ก and Whisper wrote nothing), chars +0.04%, agreement 0.998. The sakares checkpoint adds no name in any arm | failed (recovered 2 < 3) | `file:tools/ctc_hotwords.py`, `file:transcribe/eval/prereg/ctc-hotwords-01.results.json`, `output/ctc_hotwords_302/` |
+| 2026-12-03 | Path A: pyctcdecode 0.5.0 beam search with hotwords over both Thai wav2vec2 CTC checkpoints. Window: the 15-min F1 glossary window, cut into its 130 Whisper cues. Arms: 19 in-vocabulary glossary terms, beam {20, 50, 100} x weight {0, 1, 2, 4, 8}, no KenLM. Pass line set first (`file:transcribe/eval/prereg/ctc-hotwords-01.json`): invented <= 1, chars within 5%, recovered >= 3 | Word gaps every 3.6-3.9 chars, so hotwords can match. Greedy output has 0 glossary names. Best arm (airesearch, beam 20, weight 8) changes 5 cues: recovered 2 (เซ็ตชัน -> เซสชัน, "รัส เซลล์" -> รัสเซล), invented 1 (แม็กซ์ where the CTC heard เม็ก and Whisper wrote nothing), chars +0.04%, agreement 0.998. The sakares checkpoint adds no name in any arm | failed (recovered 2 < 3) | `file:transcribe/eval/ctc_hotwords.py`, `file:transcribe/eval/prereg/ctc-hotwords-01.results.json`, `output/ctc_hotwords_302/` |
 | 2026-12-03 | Post-hoc, exploratory (beam 50, weight 16 and 32), plus the CTC text at every Whisper name-miss cue | Weight 16: airesearch adds แฮมิลตัน at cue 55 (Whisper "แฮร์", CTC w0 "แฮ มิ ตัน", maybe a real Hamilton Whisper lost); sakares fixes เซ็นชั่น -> เซสชัน and invents รัสเซล at cue 87 (Whisper "แม็ก ที หนึ่ง"). Weight 32: 33-38 cues change, text degrades. Cues 26, 88, 90, 100 and 51 stay wrong at every weight | cause supported: acoustics, not the weight cap | `output/ctc_hotwords_302/posthoc_cues.txt` |
 | 2026-12-03 | Path B: sherpa-onnx hotwords. All 563 assets of its `asr-models` release listed; hotwords exist only for `from_transducer`, `from_funasr_nano` and `from_qwen3_asr` | The one Thai transducer (GigaSpeech2 zipformer, `yfyeung/icefall-asr-gigaspeech2-th-zipformer-2024-06-20`) has 2,000 BPE tokens with no Latin letter or digit. funasr_nano has no Thai. Qwen3-ASR was removed for writing loanwords in Thai script. The multilingual CTC models (omnilingual-asr, dolphin) get no hotwords in sherpa-onnx | failed at the gate; no download, no adapter | `data/lang_bpe_2000/tokens.txt` of that repo; `sherpa_onnx/offline_recognizer.py` factory signatures |
+| 2026-12-03 | Premise probes a-d before any sweep (prereg `file:transcribe/eval/prereg/ctc-hotwords-02.json`). a: label sets. b: hotword matching on real cues. c: both checkpoints, beam 50, weights 0/8/16/32 on null audio with 0 glossary terms in its text: 15 min of HKS talk (408 cues), CFD gold Short1-3 (65 reference cues), 22 silence gaps, the music bed (12 x 5 s). d: installs on Python 3.13.4 | a: 73/72 labels, Thai plus [UNK] [PAD] <s> </s>; no Latin, no digit. c: w8 adds 0 names on every null set; w16 adds 9 names in 3 music pieces (sakares) and 'นอริส นอริส' in a silence gap (airesearch); w32 adds names in music, gaps and one HKS speech cue; cheapest invented name 10.2 nats. d: pyctcdecode 0.5.0 and sherpa-onnx 2.0.3 install with --no-deps --target; kenlm 0.2.0 builds only from re-cythonized master against a copied pyconfig.h (this Python's header defines Py_GIL_DISABLED; sysconfig says 0); kenlm.Model scores an ARPA. No lmplz binary, so no Thai LM was built | premise false: hotword safety is a weight bound, not a property of CTC | `file:transcribe/eval/ctc_hotwords.py`, `file:transcribe/eval/prereg/ctc-hotwords-02.results.json`, `output/ctc_hotwords_302/null-02.json` |
 
 ## Retry when
 
-- Pair a Thai-capable CTC model that has Latin characters (sherpa-onnx `omnilingual-asr-1600-languages` or `dolphin` CTC, after checking its tokens and its Thai CER) with pyctcdecode hotwords. That could move Latin recall, the real gap (#95). It is the only untried combination here.
-- A KenLM wheel builds on Python 3.13 for Windows and a Thai word-level LM is at hand. This round tested hotwords alone.
+- Pair a Thai-capable CTC model that has Latin characters (sherpa-onnx `omnilingual-asr-1600-languages` or `dolphin` CTC, after checking its tokens and its Thai CER) with pyctcdecode hotwords. That could move Latin recall, the real gap (#95). It is the only untried combination here. Run the null sets of ctc-hotwords-02 on it first: the weight bound found there is a property of the decoder, not of the Thai model.
+- A Thai word-level LM is at hand, segmented as the CTC emits `|` (newmm keeps 92% of its breaks but finds 27-40% more) with every hotword added to the unigrams as one unit (newmm splits รัสเซล; an out-of-vocabulary unit costs -10). kenlm now builds here (see d); lmplz does not.
 - Cue 55 (a Hamilton Whisper may have lost) is worth a listen if anyone revisits name proposals from the CTC.
 
 <!-- Index line in INDEX.md, under 150 characters:
-- [failed] [Acoustic hotwords](acoustic-hotwords.md) — CTC hotwords safe but fix 2 of 9+ name misses (same sounds heard); sherpa-onnx has no Thai+Latin hotword model
+- [failed] [Acoustic hotwords](acoustic-hotwords.md) — CTC hotwords invent names from music/silence at w16, fix 2 of 9+ at w8; Thai-only labels
 -->

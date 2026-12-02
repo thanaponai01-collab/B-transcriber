@@ -59,3 +59,4 @@
 ## [2026-12-02] update | clean-speech | round 27 failed: cutting no-quiet fillers at the word edge adds wrong cuts and heard joins on HKS (user keeps 44/45); per-show question asked
 ## [2026-11-28] record | text-repair-after-decode | new topic: blind text repair of English terms after decoding, recall up, invention line failed
 ## [2026-12-03] record | acoustic-hotwords | issue 302: pyctcdecode hotwords over Thai CTC safe but fix 2 of 9+ name misses (CTC hears the same sounds); sherpa-onnx has no Thai+Latin hotword model
+## [2026-12-03] update | acoustic-hotwords | probe c (prereg ctc-hotwords-02): hotwords invent names from music and silence at weight 16, none at 8; premise of issue 302 false

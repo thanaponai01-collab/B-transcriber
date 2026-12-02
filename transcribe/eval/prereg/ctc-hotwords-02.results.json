@@ -1,0 +1,27 @@
+{
+ "round": "ctc-hotwords-02",
+ "scored": "2026-12-03",
+ "command": "python -m transcribe.eval.ctc_hotwords null <npz...> --out output/ctc_hotwords_302/null-02.json (segments: output/ctc_hotwords_302/segments-02.json)",
+ "null_sets": {"hks": "408 segments, 823.3 s", "cfd": "65 segments, 104.2 s", "gaps": "22 segments, 38.5 s", "music": "12 segments, 60.0 s"},
+ "control": "every null set has 0 glossary terms in its Whisper text or reference and 0 in the weight-0 CTC decode, for both checkpoints",
+ "added_names": {
+  "sakares (production)": {
+   "w8": {"hks": 0, "cfd": 0, "gaps": 0, "music": 0},
+   "w16": {"hks": 0, "cfd": 0, "gaps": 0, "music": "9 in 3 of 12 pieces (นอริส x8, กาสลี่ x1)"},
+   "w32": {"hks": 0, "cfd": 0, "gaps": 0, "music": "13 in 5 pieces, plus 14 common words"}
+  },
+  "airesearch": {
+   "w8": {"hks": 0, "cfd": 0, "gaps": 0, "music": 0},
+   "w16": {"hks": 0, "cfd": 0, "gaps": "2 in 1 of 22 gaps ('นอริส นอริส' from room tone)", "music": 1},
+   "w32": {"hks": "1 (นอริส inside unrelated speech)", "cfd": 0, "gaps": "4 in 2 gaps (เลอแคลร์ from a 'หัว' breath)", "music": "16 in 8 pieces"}
+  }
+ },
+ "changed_segments_hks": {"sakares": {"w8": 3, "w16": 15, "w32": 93}, "airesearch": {"w8": 2, "w16": 10, "w32": 60}},
+ "nats_given_up": {
+  "null-set names": "10.2 to 128.8 nats (cheapest: airesearch music w16, 10.19)",
+  "F1 window names, airesearch w8": "3.17, 4.02, 7.63 (two recoveries and one invention per round 01)",
+  "meaning": "a hotword path beats the acoustic path by up to weight x names in the segment; nothing in the decoder ties a name to the frames it covers"
+ },
+ "verdict": "premise false. CTC hotword search invents names out of music and silence at weight 16 and out of unrelated speech at weight 32, as repeated name runs (นอริส นอริส กาสลี่), the same failure the Whisper glossary showed. At weight 8 no null set gains a name, so the safety is a weight bound, not a property of CTC.",
+ "next": "no sweep on these checkpoints: probe a already rules out Latin output (labels are Thai only), and weight 8, the only safe weight, recovered 2 names on the F1 window (round 01)."
+}
