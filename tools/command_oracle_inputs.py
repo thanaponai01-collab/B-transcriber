@@ -133,7 +133,7 @@ def seeds(f: dict) -> dict:
 def pool(f: dict) -> list:
     return [None, True, False, 0, -1, 1, 2, 16, 17, 32, 33, 50, 51, 200, 201, 500, 501, 1000, 1001, 2000, 2001, 1.5, 0.05, "", " ", "x", "V1", "A1", "V1@0", "V9@" + T, "0",
             "-5", T, "jpg", "names", "timeline", "Edit > Undo", "Sequence > Add Tracks...", [], ["x"], ["V1@0"],
-            ["V1", "A2"], [1, 2], [0.5, 0.5], [0.1, 0.2, 0.3, 1], [[0, 1]], {}, {"0": "t"}, {"video": [0]},
+            ["V1", "A2"], [1, 2], [0.5, 0.5], [0.1, 0.2, 0.3, 1], [[0, 1]], [-1.5, 0], [2.5, 0], [-1, 2], "x" * 200, "x" * 201, {}, {"0": "t"}, {"video": [0]},
             "relative/file.mp4", f["proj.prproj"], f["preset.epr"], f["preset.sqpreset"], f["subs.srt"],
             f["cam1.mp4"], f["title.mogrt"], f["new.prproj"], "C:/no/such/file.prproj", "C:/no/such/x.mp4"]
 
