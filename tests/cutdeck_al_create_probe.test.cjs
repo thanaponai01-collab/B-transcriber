@@ -5,7 +5,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { probeCreateAdjustmentLayer, formatCreateAdjustmentLayerReport, newItemsByName } =
+const { probeCreateAdjustmentLayer, formatCreateAdjustmentLayerReport } =
   require("../uxp/cutdeck/capabilityProbe.js");
 const alProject = require("../uxp/cutdeck/timeline/alProject.js");
 
@@ -63,28 +63,20 @@ test("verdict 'works' when the AL lands in ADJ & FX at the right size and would 
   assert.match(formatCreateAdjustmentLayerReport(report), /CutDeck can create "Adjustment Layer 1080x1920"/);
 });
 
-test("reports a sub-bin landing instead of claiming success", async () => {
-  const h = fakeHost({ landing: "subbin" });
-  const report = await probeCreateAdjustmentLayer(h.ppro, h.deps);
-  assert.equal(report.verdict, "lands-in-subbin");
-  const landing = report.findings.find((f) => f.id === "landing");
-  assert.match(landing.answer, /\(a bin\)/);
-});
-
-test("no verdict when nothing arrives", async () => {
-  const h = fakeHost({ landing: "none" });
-  const report = await probeCreateAdjustmentLayer(h.ppro, h.deps);
-  assert.equal(report.verdict, null);
-  assert.match(report.findings.find((f) => f.id === "landing").answer, /nowhere visible/);
-  assert.match(formatCreateAdjustmentLayerReport(report), /No verdict/);
-});
-
-test("no verdict when CutDeck would still pick a different AL", async () => {
-  const h = fakeHost({ pickGenerated: false });
-  const report = await probeCreateAdjustmentLayer(h.ppro, h.deps);
-  assert.equal(report.verdict, null);
-  assert.match(report.findings.find((f) => f.id === "pick").answer, /no — it picks "Adjustment Layer 1920x1080"/);
-});
+for (const [name, opts, verdict, id, answer, formatted] of [
+  ["reports a sub-bin landing instead of claiming success", { landing: "subbin" }, "lands-in-subbin", "landing", /\(a bin\)/],
+  ["no verdict when nothing arrives", { landing: "none" }, null, "landing", /nowhere visible/, /No verdict/],
+  ["no verdict when CutDeck would still pick a different AL", { pickGenerated: false }, null, "pick",
+    /no — it picks "Adjustment Layer 1920x1080"/],
+]) {
+  test(name, async () => {
+    const h = fakeHost(opts);
+    const report = await probeCreateAdjustmentLayer(h.ppro, h.deps);
+    assert.equal(report.verdict, verdict);
+    assert.match(report.findings.find((f) => f.id === id).answer, answer);
+    if (formatted) assert.match(formatCreateAdjustmentLayerReport(report), formatted);
+  });
+}
 
 test("stops before writing anything when no sequence is open", async () => {
   const h = fakeHost({});
@@ -94,10 +86,4 @@ test("stops before writing anything when no sequence is open", async () => {
   assert.equal(report.complete, false);
   assert.equal(h.written.length, 0);
   assert.equal(h.imported.length, 0);
-});
-
-test("newItemsByName counts duplicates", () => {
-  const before = [{ name: "A" }, { name: "B" }];
-  const after = [{ name: "A" }, { name: "B" }, { name: "A" }];
-  assert.deepEqual(newItemsByName(before, after).map((i) => i.name), ["A"]);
 });

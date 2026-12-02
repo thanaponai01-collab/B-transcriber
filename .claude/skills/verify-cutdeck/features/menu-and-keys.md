@@ -16,8 +16,8 @@ Link/Unlink, ripple delete of a selection, transport.
 
 ## How to get to it (user POV)
 
-- MCP tools `premiere_list_menu`, `premiere_menu_command`, `premiere_list_key_commands`, `premiere_key_command`.
-- `python -m cutdeck.premiere_cli menu_command "Edit > Undo"`.
+- Commands `premiere_list_menu`, `premiere_menu_command`, `premiere_list_key_commands`, `premiere_key_command`.
+- `python pp.py menu_command path="Edit > Undo"`.
 
 ## Driving it with cdv.py
 
@@ -38,6 +38,8 @@ list, razor (`V1@762048000000` and `A1@762048000000` added), undo, End key, both
 
 - A posted menu item or pressed key is not proof: always read the result back.
 - Never use the Timelines shortcut (Shift+3) to focus: pressed again it cycles to the next sequence.
-- Ctrl+Z and Ctrl+Alt bindings did nothing as keys; use the menu for Undo.
+- Ctrl+Z and Ctrl+Alt bindings work as keys (re-run 2026-11-30); still prefer the menu for Undo (no focus step).
+- Read back before a blind Undo: if a key did nothing, Undo reverts the edit before it.
+- Source In/Out set by key stay on the clip and shorten the next `scratch` placement: Match Frame, then Markers > Clear In and Out with focus `source`.
 - The menu's enabled flag can be stale (Redo read disabled, then ran).
 - Key presses take the keyboard for about a second; the user typing at that moment interferes.

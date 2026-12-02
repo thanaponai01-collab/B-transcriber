@@ -21,15 +21,16 @@ function fakeFolder(nativePath, children = {}) {
 
 const temp = fakeFolder("C:\\Temp\\PluginData");
 let projectFolder = null;
-// The panel's require('fs'): each read gives the next listed last-8-bytes (the last one repeats).
+// The panel's require('fs'): each read gives the next listed tail bytes (the last one repeats).
 const PNG_END = [0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82];
-let tails = [PNG_END];
+const JPG_END = [0xff, 0xd9];
+let tails = [JPG_END];
 let tailReads = 0;
 const stubs = {
   fs: {
     open: async (path) => path,
     read: async (fd, buffer, offset, length) => {
-      new Uint8Array(buffer).set(tails[Math.min(tailReads++, tails.length - 1)]);
+      new Uint8Array(buffer).set(tails[Math.min(tailReads++, tails.length - 1)].slice(0, length));
       return { bytesRead: length, buffer };
     },
     close: async () => {},
@@ -64,8 +65,8 @@ function fakePpro(projectPath) {
     Project: { getActiveProject: async () => project },
     TickTime: { createWithTicks: (t) => ({ ticks: t }) },
     Exporter: {
-      exportSequenceFrame: async (seq, at, file, dir) => {
-        writes.push({ file, dir });
+      exportSequenceFrame: async (seq, at, file, dir, width, height) => {
+        writes.push({ file, dir, width, height });
         const folder = [temp, projectFolder, projectFolder && projectFolder.children.CutDeck,
           projectFolder && projectFolder.children.CutDeck && projectFolder.children.CutDeck.children.Frames]
           .find((f) => f && f.nativePath === dir);
@@ -77,33 +78,50 @@ function fakePpro(projectPath) {
   return { ppro, writes };
 }
 
-test("export_frame: a saved project's frame goes to CutDeck\\Frames beside the .prproj", async () => {
+test("export_frame: default writes .jpg to CutDeck\\Frames beside the .prproj and waits for EOI", async () => {
   projectFolder = fakeFolder("E:\\Show\\PREMIERE PRO");
+  tails = [[0x00, 0x00], JPG_END];
+  tailReads = 0;
   const { ppro, writes } = fakePpro("E:\\Show\\PREMIERE PRO\\show.prproj");
   const out = await controlHandlers(ppro).export_frame({ ticks: "0" });
   assert.equal(writes[0].dir, "E:\\Show\\PREMIERE PRO\\CutDeck\\Frames");
-  assert.match(out.path, /^E:\\Show\\PREMIERE PRO\\CutDeck\\Frames\\cutdeck-frame-\d+\.png$/);
+  assert.equal(writes[0].width, 1080);
+  assert.equal(writes[0].height, 1920);
+  assert.match(out.path, /^E:\\Show\\PREMIERE PRO\\CutDeck\\Frames\\cutdeck-frame-\d+\.jpg$/);
+  assert.equal(out.format, "jpg");
   assert.equal(out.bytes, 2048);
-  // the folder is made once and reused
-  await controlHandlers(ppro).export_frame({ ticks: "0" });
+  assert.equal(tailReads, 2);
+  // the folder is made once and reused, and back-to-back calls get strictly increasing timestamps
+  tails = [JPG_END];
+  tailReads = 0;
+  const out2 = await controlHandlers(ppro).export_frame({ ticks: "0" });
   assert.equal(writes[1].dir, writes[0].dir);
+  const ts1 = Number(/cutdeck-frame-(\d+)\.jpg$/.exec(out.path)[1]);
+  const ts2 = Number(/cutdeck-frame-(\d+)\.jpg$/.exec(out2.path)[1]);
+  assert.ok(ts2 > ts1, `expected strictly increasing stamp (${ts2} > ${ts1})`);
 });
 
-test("export_frame: an unsaved project still uses the temp folder", async () => {
-  projectFolder = null;
-  const { ppro, writes } = fakePpro("");
-  const out = await controlHandlers(ppro).export_frame({ ticks: "0" });
-  assert.equal(writes[0].dir, "C:\\Temp\\PluginData");
-  assert.match(out.path, /^C:\\Temp\\PluginData\\cutdeck-frame-\d+\.png$/);
-});
-
-test("export_frame: a frame whose size has settled is not returned until it ends with IEND", async () => {
+test("export_frame: format 'png' writes .png and waits until it ends with IEND", async () => {
   projectFolder = null;
   tails = [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], PNG_END];
   tailReads = 0;
   const { ppro } = fakePpro("");
-  const out = await controlHandlers(ppro).export_frame({ ticks: "0" });
+  const out = await controlHandlers(ppro).export_frame({ ticks: "0", format: "png" });
+  assert.match(out.path, /^C:\\Temp\\PluginData\\cutdeck-frame-\d+\.png$/);
+  assert.equal(out.format, "png");
   assert.equal(out.bytes, 2048);
   assert.equal(tailReads, 3);
-  tails = [PNG_END];
+  tails = [JPG_END];
+});
+
+test("export_frame: scale computes even dimensions and passes them to exportSequenceFrame", async () => {
+  projectFolder = null;
+  tails = [JPG_END];
+  tailReads = 0;
+  const { ppro, writes } = fakePpro("");
+  const out = await controlHandlers(ppro).export_frame({ ticks: "0", scale: 0.5 });
+  assert.equal(writes[0].width, 540);
+  assert.equal(writes[0].height, 960);
+  assert.equal(out.width, 540);
+  assert.equal(out.height, 960);
 });

@@ -58,10 +58,11 @@
    "kind": "warning",
    "direction": "max",
    "line": null,
-   "status": "kept",
-   "evidence": "user finals list 4-27 each; a list to look at, never a line (rules.md mistake 5)",
+   "status": "retired",
+   "evidence": "user finals list 4-27 each; a list to look at, never a line (rules.md mistake 5). Retired 2026-11-29: it reads the same lv.QUIET envelope the agent uses to choose its cut points (timeline_transcript cuts_in_sound, hks_tighten), so it cannot catch a pause the agent misjudged; and it does not separate drafts (5-27) from finals (4-27) (docs/MEASUREMENT.md).",
    "code": "cutdeck/hks_cut_check.py",
-   "added": "2026-11-25"
+   "added": "2026-11-25",
+   "retired": "2026-11-29"
   },
   "unsafe_holds": {
    "mistake": "a J/L hold shows someone talking without their sound (hks_cut_check list)",

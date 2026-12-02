@@ -18,16 +18,12 @@ def test_shared_modules_are_independent_of_xml():
 
 
 def test_xml_tools_are_not_published_or_dispatched(tmp_path):
-    from cutdeck.ai_backend import Backend
+    from cutdeck.driver_commands import COMMANDS
     from cutdeck.helper import Jobs
-    from cutdeck.mcp_server import create_server
 
     async def scenario():
-        backend = Backend(1)
-        names = {tool.name for tool in await create_server(backend).list_tools()}
-        assert "rough_cut" not in names
-        assert "premiere_rough_cut" in names
-        assert "rough_cut" not in backend.capabilities()["tools"]
+        # `rough_cut` is the live-sequence command the messages below name; it takes no XML file.
+        assert not any("xml" in param[0] or "path" in param[0] for param in COMMANDS["rough_cut"].params)
         jobs = Jobs(tmp_path)
         with pytest.raises(ValueError, match="retired.*premiere_rough_cut"):
             await jobs.dispatch({"type": "submit_rough_cut", "sequence_xml": "unused.xml"})

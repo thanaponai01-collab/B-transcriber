@@ -1,0 +1,30 @@
+{
+  "round": "edge-ctc-01",
+  "written": "2026-12-02",
+  "seen_before_writing": [
+    "Edge ruler starting line at master (30:60), output/loop-20261202/r0/timeline/edge_starting_line.txt: within one frame In/Out, 1raceclub tune 68.7/49.8, heldout 73.1/47.0; HKS tune 61.3/37.6, heldout 65.5/46.5; A/A byte-identical.",
+    "Timing judge (rank 3, agent marks) TRIALS.md T2: airesearch CTC checkpoint tune +3.3 [+0.4, +6.5], heldout +0.4 [-2.1, +3.0]; cut-trust: airesearch + snap 78.1% vs 77.1%, +1.1 [-1.4, +4.0]. Never scored against the user's cuts.",
+    "Edge misses on tune: HKS In 425 (84% late, 43% within 100 ms), 1raceclub In 64 (72% within 100 ms)."
+  ],
+  "hypothesis": "Re-timing the stored words with the airesearch Thai CTC checkpoint (models/wav2vec2-th-ctc-airesearch.pt) instead of the sakares one (models/wav2vec2-th-ctc.pt), everything else at master, puts more planned In/Out edges within one frame of the user's own cuts.",
+  "ruler": "scripts/timeline_listen/edge_ruler.py, share of In and Out edges within one frame of the user's edge at the master pads (30:60), both sides pooled within a family",
+  "reference_rank": 1,
+  "families": "1raceclub (edge_set.json halves) and HKS (hks-tune / hks-heldout); scored separately, never pooled",
+  "arms": {
+    "base": "every source's stored words re-timed with python -m transcribe.retime --force at master config (sakares checkpoint), into store copy A",
+    "air": "the same with word_align model models/wav2vec2-th-ctc-airesearch.pt, into store copy B; nothing else differs"
+  },
+  "aa": "base re-timed twice must give identical word times (else the noise floor is reported and the gate below is raised by it)",
+  "tune_gate": "per family, air minus base on tune >= +2.0 points pooled, with at most one tune day worse. A family failing the gate is not opened on heldout.",
+  "heldout": "per family that passed the gate, opened once: air minus base, paired by day. Commands always carry --split.",
+  "pass": "on at least one family: heldout gain >= +2.0 points AND no heldout day worse (a day-sign rule plus a floor, since a 3-4 day bootstrap interval is only [worst day, best day]); and no regression in the gold harness cue_boundary_error_rate beyond its tolerance (text is unchanged by construction; checked identical).",
+  "report_beside": "In and Out separately; median absolute edge error in ms; per-day hits; the rank-3 judge number for air vs base, not gated",
+  "mde": "HKS paired about 1.5-3 points (round 5 interval half-width 1.6 at 4 days); 1raceclub about 5 points at 3 days",
+  "wrong_if": "both families fail the tune gate; or the heldout gain of every opened family is under +2.0 or any heldout day is worse",
+  "frozen_code": {
+    "scripts/timeline_listen/edge_ruler.py": "ec0e01e75712d22445a76dc0e5e33b41791883e273598691629ca449fd0110b7",
+    "scripts/timeline_listen/edge_set.json": "525d5e7b5ccbd3a9b8fe2b435d0e00c6461a6ce5d30bb33035e0ede215e78a8d",
+    "transcribe/pipeline/word_align.py": "0fe41a54b7084b47db9ad6295c3617ed9d5723466bdb6f8b5661036664545e1d",
+    "transcribe/retime.py": "9662b3ab2703fa295592637c8e927b681818d46a6360a3ffe532268d39d0b018"
+  }
+}

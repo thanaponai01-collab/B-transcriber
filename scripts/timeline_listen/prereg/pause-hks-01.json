@@ -1,0 +1,36 @@
+{
+  "round": "pause-hks-01",
+  "kind": "ruler round (no system change)",
+  "written": "2026-12-02",
+  "seen_before_writing": [
+    "PAUSE_RULER.md amendment: HKS pinned finals (1 YOUTUBE D1, D2 on 1003) park the raw broadcast on A1 after the cut (1118: cut 0-1118 s, raw from 2132 s in four 10-29 min pieces); 12 of 14 HKS sources scored 0 removed pauses, two scored 1.",
+    "On the 11 HKS drafts, 21% of the user's cuts inside a build piece remove pauses under hks_tighten's 0.6 s (output/loop-20261202/r1/why_split/table.log).",
+    "No HKS pause number has been scored for any preset."
+  ],
+  "hypothesis": "Scoring only A1 clips before the first timeline gap of 30 s or more on A1 (all media, after the first clip) separates the user's cut from the parked raw, and makes the pause ruler count the user's HKS pause decisions exactly.",
+  "rule": "in pause_ruler.ordered_pieces' caller, for the pinned sequence: sort every enabled A1 clip by start; the cut ends at the first gap between one clip's end and the next clip's start of 30 s or more; clips starting after it are dropped. Applies to every family; a 1raceclub sequence with no such gap is unchanged (checked: its numbers must not move).",
+  "pass": {
+    "P0_no_drift": "every 1raceclub source scores exactly as before the change (aggressive and standard rows identical)",
+    "P1_identity": "the user's own keep mask as the plan scores 0 runs on every HKS source",
+    "P2_planted": "every HKS source with room for 5 plants scores exactly 5 over and 5 under",
+    "P_dropped_is_raw": "on every HKS source the dropped clips are at least 5 min long in total or absent, and none of the kept clips starts after a 30 s gap; listed per source",
+    "Size": "HKS tune (6 days) and heldout (4 days) each have at least 5 scored minutes and 50 removed pauses",
+    "P3_resolution": "aggressive vs standard on HKS heldout, opened once: all 4 heldout days have the same sign and the mean paired difference is at least 2 pause edits/min (a day-sign rule plus a floor; the day bootstrap at 4 days is only [worst, best]). Disagreement time is reported beside the count."
+  },
+  "wrong_if": "P0, P1 or P2 miss by any run; or Size fails (HKS unscorable at this set size); or P3 fails (the ruler cannot tell the presets apart on HKS, and that is the result, not a reason to change the rule)",
+  "commands_always_carry": "--family hks --split tune|heldout",
+  "frozen_code": {
+    "scripts/timeline_listen/pause_set.json": "ac4623e3245f74f7ea00c6ab008182e3379e5f90aecd85d18c6741d6f4a021d5",
+    "transcribe/config.aggressive_cut.yaml": "afb56ddccb6962bf01d78e1fdd36d03784d2d513d1534dd86248737091d3b61b",
+    "cutdeck/rough_cut_presets.yaml": "18bab4cb77a4ac0ba3b8c5b22de71bc8b7a0fcef0fd633b726141fa8112084ad"
+  },
+  "amendment_1": {
+    "written": "2026-12-02, after the adversary review (output/loop-20261202/r4/adv/) and before any preset was scored on HKS",
+    "seen": "the adversary ran prepare/self/plant (no presets) on every half: HKS heldout removed pauses 20/5/18/10 (1002/1012/1109/1118), 53 total; tune 116 (63 from 1117, 4 from 1020). All 10 pinned HKS sequences start the cut at 0 s and their first A1 gap of 5 s or more is the cut's end.",
+    "rule": "the 30 s-gap rule applies to the HKS family only: 1raceclub 20260706 and 20261117 have 30 s gaps inside the cut",
+    "P0_no_drift": "1raceclub rows identical before and after (the rule does not apply there)",
+    "P_kept_side": "per HKS source: kept clips start at 0 s, span at least 10 min of timeline, and end at the sequence's first 30 s gap; dropped clips all start after it",
+    "Size": "per half: at least 50 removed pauses and 5 scored minutes, and every HKS source of the half is scored (0 SKIPPED; 10 sources tune... as pause_set.json lists them). Commands carry --db and --levels explicitly.",
+    "P3_resolution": "statistic: per heldout day, standard minus aggressive pause edits per kept minute; pass if all 4 days are positive (standard worse, the direction round 1 found on 1raceclub) and their mean is at least 2.0. Over and under runs and disagreement time are reported per day beside it. Because HKS has only 5-20 removed pauses per heldout day, P3 mostly reads over runs; say so with the result."
+  }
+}

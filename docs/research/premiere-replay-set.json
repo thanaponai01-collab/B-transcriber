@@ -1,0 +1,6082 @@
+[
+ {
+  "id": "effect-controls-add-effect-tint",
+  "family": "effect-controls",
+  "command": "cutdeck:add_effect",
+  "sequence": "fixture simple",
+  "why": "verify-cutdeck features/effects.md, proven 2026-11-22",
+  "drive": {
+   "command": "add_effect",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "effect": "AE.ADBE Tint"
+   }
+  }
+ },
+ {
+  "id": "effect-controls-set-param-tint-amount",
+  "family": "effect-controls",
+  "command": "cutdeck:set_param",
+  "sequence": "fixture simple",
+  "why": "features/effects.md: Tint param 2 is Amount to Tint, default 100",
+  "setup": [
+   {
+    "command": "add_effect",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "effect": "AE.ADBE Tint"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_param",
+   "args": {
+    "sequence": "fixture simple",
+    "clip": "V1@0",
+    "component": "AE.ADBE Tint",
+    "param": 2,
+    "value": 50
+   }
+  }
+ },
+ {
+  "id": "effect-controls-add-transition-cross-dissolve",
+  "family": "effect-controls",
+  "command": "cutdeck:add_transition",
+  "sequence": "fixture simple",
+  "why": "FACTS route proof add_transition LIVE 2026-11-29; match name from features/effects.md",
+  "drive": {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "transition": "AE.ADBE Cross Dissolve New"
+   }
+  }
+ },
+ {
+  "id": "sequence-add-edit",
+  "family": "sequence",
+  "command": "cmd.sequence.razorateditline",
+  "sequence": "fixture simple",
+  "why": "FACTS line 429 WORKS; playhead 3 s (254016000000 ticks per second); no-input: open_sequence first, then the menu item with focus null (5/5 live 2026-11-29, foreground unchanged); selection cleared before Add Edit (it cuts selected clips only, when any)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Add Edit",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-green",
+  "family": "edit",
+  "command": "menu:Edit > Label > Green",
+  "unseen_by": "read_timeline (no labels); the save may hold it",
+  "sequence": "fixture simple",
+  "why": "FACTS line 423 WORKS (read_timeline has no label; the save may); no-input: open_sequence first, then the menu item with focus null (5/5 live 2026-11-29, foreground unchanged)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > Green",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "effect-controls-set-transition-duration",
+  "family": "effect-controls",
+  "command": "cutdeck:set_transition",
+  "sequence": "fixture simple",
+  "why": "in-place transition change: remove + add in one transaction (premierepro.txt:735,737)",
+  "setup": [
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.ADBE Cross Dissolve New"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "transition": "AE.ADBE Cross Dissolve New",
+    "duration_ticks": "127008000000"
+   }
+  }
+ },
+ {
+  "id": "transitions-apply-audio-at-edit",
+  "family": "transitions",
+  "command": "cmd.sequence.applydefaultaudiotransition",
+  "sequence": "fixture simple",
+  "why": "grid 2026-11-29 (output/coverage/apply-transition-grid/report.json): no-input menu route after open_sequence; nothing selected: one default audio transition at the edit nearest the playhead (3 s); selection cleared before Add Edit (it cuts selected clips only, when any)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Apply Audio Transition",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "transitions-apply-video-at-edit",
+  "family": "transitions",
+  "command": "cmd.sequence.applydefaultvideotransition",
+  "sequence": "fixture simple",
+  "why": "grid 2026-11-29 (output/coverage/apply-transition-grid/report.json): no-input menu route after open_sequence; nothing selected: one default video transition at the edit nearest the playhead (3 s); selection cleared before Add Edit (it cuts selected clips only, when any)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Apply Video Transition",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "transitions-apply-default-to-selection",
+  "family": "transitions",
+  "command": "cmd.sequence.applydefaulttransitions",
+  "sequence": "fixture simple",
+  "why": "grid 2026-11-29 (output/coverage/apply-transition-grid/report.json): no-input menu route after open_sequence; all four halves selected: default video and audio transitions on every edge of the selection; nothing selected does nothing; selection cleared before Add Edit (it cuts selected clips only, when any)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "V1@762048000000",
+      "A1@0",
+      "A1@762048000000"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Apply Default Transitions to Selection",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "effect-controls-ui-transition-ease-in",
+  "family": "effect-controls-ui",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "FACTS 'Effect Controls, transition selected, own setting' WORKS 2026-11-29: Ease In 34 -> 50, one-value save diff; UXP has no transition handle, so this is the only in-place route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.AE_Impact_Dissolve"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "V1",
+    "at_ticks": "1397088000000",
+    "setting": "Ease In",
+    "value": 50
+   }
+  }
+ },
+ {
+  "id": "effect-controls-ui-transition-invert-focus",
+  "family": "effect-controls-ui",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "FACTS 'set_transition_setting, checkbox row' (round 7): Invert Focus False -> True by a click on its box, read back from the box's pixels",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.AE_Impact_Dissolve"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "V1",
+    "at_ticks": "1397088000000",
+    "setting": "Invert Focus",
+    "value": true
+   }
+  }
+ },
+ {
+  "id": "effect-controls-ui-transition-type",
+  "family": "effect-controls-ui",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "FACTS 'set_transition_setting, dropdown row' (round 7): Type lists Cross Dissolve, Film Dissolve, Natural Dissolve, Shadow Dissolve; picked by name from the popup, read back by OCR",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.AE_Impact_Dissolve"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "V1",
+    "at_ticks": "1397088000000",
+    "setting": "Type",
+    "value": "Film Dissolve"
+   }
+  }
+ },
+ {
+  "id": "effect-controls-ui-audio-transition-alignment",
+  "family": "effect-controls-ui-audio",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 8 (2026-11-30): a Constant Power on A1 at the 3 s edit (golden transitions-apply-audio-at-edit); Effect Controls lists Alignment (Center at Cut, Start at Cut, End at Cut, Custom Start), Fade Shape (Linear, Cosine), Fade Value",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Apply Audio Transition",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "A1",
+    "at_ticks": "762048000000",
+    "setting": "Alignment",
+    "value": "Start at Cut"
+   }
+  }
+ },
+ {
+  "id": "effect-controls-ui-audio-transition-fade-value",
+  "family": "effect-controls-ui-audio",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 8 (2026-11-30): a Constant Power on A1 at the 3 s edit (golden transitions-apply-audio-at-edit); Effect Controls lists Alignment (Center at Cut, Start at Cut, End at Cut, Custom Start), Fade Shape (Linear, Cosine), Fade Value",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Apply Audio Transition",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "A1",
+    "at_ticks": "762048000000",
+    "setting": "Fade Value",
+    "value": 50
+   }
+  }
+ },
+ {
+  "id": "effect-controls-ui-audio-transition-fade-shape",
+  "family": "effect-controls-ui-audio",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 8 (2026-11-30): a Constant Power on A1 at the 3 s edit (golden transitions-apply-audio-at-edit); Effect Controls lists Alignment (Center at Cut, Start at Cut, End at Cut, Custom Start), Fade Shape (Linear, Cosine), Fade Value",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Apply Audio Transition",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "A1",
+    "at_ticks": "762048000000",
+    "setting": "Fade Shape",
+    "value": "Linear"
+   }
+  }
+ },
+ {
+  "id": "transitions-single-sided-tail",
+  "family": "transitions-single-sided",
+  "command": "cutdeck:add_transition",
+  "sequence": "fixture simple",
+  "why": "round 9 (user, 2026-11-30): a transition on each of two touching clips, not one shared across the cut; FACTS setForceSingleSided row proved the head only",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ],
+    "transition": "AE.AE_Impact_Dissolve",
+    "single_sided": true
+   }
+  }
+ },
+ {
+  "id": "transitions-single-sided-head",
+  "family": "transitions-single-sided",
+  "command": "cutdeck:add_transition",
+  "sequence": "fixture simple",
+  "why": "round 9 (user, 2026-11-30): a transition on each of two touching clips, not one shared across the cut; FACTS setForceSingleSided row proved the head only",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@762048000000"
+    ],
+    "transition": "AE.AE_Impact_Dissolve",
+    "at_start": true,
+    "single_sided": true
+   }
+  }
+ },
+ {
+  "id": "transitions-single-sided-both",
+  "family": "transitions-single-sided",
+  "command": "cutdeck:add_transition",
+  "sequence": "fixture simple",
+  "why": "round 9 (user, 2026-11-30): a transition on each of two touching clips, not one shared across the cut; FACTS setForceSingleSided row proved the head only",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.AE_Impact_Dissolve",
+     "single_sided": true
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@762048000000"
+    ],
+    "transition": "AE.AE_Impact_Dissolve",
+    "at_start": true,
+    "single_sided": true
+   }
+  }
+ },
+ {
+  "id": "transitions-single-sided-chain-tails-first",
+  "family": "transitions-single-sided",
+  "command": "cutdeck:add_transition",
+  "sequence": "fixture simple",
+  "why": "user 2026-11-30: many touching text clips, each with its own transition at both ends; 0.5 s single-sided on three clips cut at 2 s and 4 s; frames inside each transition",
+  "frame_ticks": [
+   "444528000000",
+   "571536000000",
+   "952560000000",
+   "1079568000000"
+  ],
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "1016064000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "transition": "AE.AE_Impact_Dissolve",
+     "single_sided": true,
+     "duration_ticks": "127008000000",
+     "clips": [
+      "V1@0",
+      "V1@508032000000"
+     ]
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "transition": "AE.AE_Impact_Dissolve",
+    "single_sided": true,
+    "duration_ticks": "127008000000",
+    "clips": [
+     "V1@508032000000",
+     "V1@1016064000000"
+    ],
+    "at_start": true
+   }
+  }
+ },
+ {
+  "id": "transitions-single-sided-chain-heads-first",
+  "family": "transitions-single-sided",
+  "command": "cutdeck:add_transition",
+  "sequence": "fixture simple",
+  "why": "user 2026-11-30: many touching text clips, each with its own transition at both ends; 0.5 s single-sided on three clips cut at 2 s and 4 s; frames inside each transition",
+  "frame_ticks": [
+   "444528000000",
+   "571536000000",
+   "952560000000",
+   "1079568000000"
+  ],
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "1016064000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "transition": "AE.AE_Impact_Dissolve",
+     "single_sided": true,
+     "duration_ticks": "127008000000",
+     "clips": [
+      "V1@508032000000",
+      "V1@1016064000000"
+     ],
+     "at_start": true
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "add_transition",
+   "args": {
+    "sequence": "fixture simple",
+    "transition": "AE.AE_Impact_Dissolve",
+    "single_sided": true,
+    "duration_ticks": "127008000000",
+    "clips": [
+     "V1@0",
+     "V1@508032000000"
+    ]
+   }
+  }
+ },
+ {
+  "id": "effect-controls-ui-transition-duration",
+  "family": "effect-controls-ui-duration",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 10 (2026-11-30): Duration read back from Premiere's timecode glyphs (cutdeck/timecode_glyphs.json); OCR drops timecodes",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.AE_Impact_Dissolve",
+     "duration_ticks": "84672000000"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "V1",
+    "at_ticks": "762048000000",
+    "setting": "Duration",
+    "value": "00:00:00:20"
+   }
+  }
+ },
+ {
+  "id": "effect-controls-ui-audio-transition-duration",
+  "family": "effect-controls-ui-duration",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 10 (2026-11-30): Duration read back from Premiere's timecode glyphs (cutdeck/timecode_glyphs.json); OCR drops timecodes",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Apply Audio Transition",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "A1",
+    "at_ticks": "762048000000",
+    "setting": "Duration",
+    "value": "00:00:00:10"
+   }
+  }
+ },
+ {
+  "id": "effect-controls-ui-transition-start",
+  "family": "effect-controls-ui-groups",
+  "command": "cutdeck:set_transition_setting",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 12 (2026-11-30): Start sits in the closed 'Transition Timing' group; the command opens it (view state, the save does not change)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_transition",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "transition": "AE.AE_Impact_Dissolve"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_transition_setting",
+   "args": {
+    "sequence": "fixture simple",
+    "track": "V1",
+    "at_ticks": "1397088000000",
+    "setting": "Start",
+    "value": 20
+   }
+  }
+ },
+ {
+  "id": "effect-controls-set-param-uniform-scale",
+  "family": "effect-controls-types",
+  "command": "cutdeck:set_param",
+  "sequence": "fixture simple",
+  "why": "round 13 (2026-11-30): set_param on a value type FACTS had OPEN: checkbox (Motion Uniform Scale, row 225)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "set_param",
+   "args": {
+    "sequence": "fixture simple",
+    "clip": "V1@0",
+    "component": "AE.ADBE Motion",
+    "param": 3,
+    "value": false
+   }
+  }
+ },
+ {
+  "id": "effect-controls-set-param-repeat-edge-pixels",
+  "family": "effect-controls-types",
+  "command": "cutdeck:set_param",
+  "sequence": "fixture simple",
+  "why": "round 13 (2026-11-30): set_param on a value type FACTS had OPEN: checkbox (Gaussian Blur Repeat Edge Pixels)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_effect",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "effect": "AE.ADBE Gaussian Blur 2"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_param",
+   "args": {
+    "sequence": "fixture simple",
+    "clip": "V1@0",
+    "component": "AE.ADBE Gaussian Blur 2",
+    "param": 2,
+    "value": false
+   }
+  }
+ },
+ {
+  "id": "effect-controls-set-param-blur-dimensions",
+  "family": "effect-controls-types",
+  "command": "cutdeck:set_param",
+  "sequence": "fixture simple",
+  "why": "round 13 (2026-11-30): set_param on a value type FACTS had OPEN: dropdown index (Gaussian Blur Blur Dimensions 0 -> 1, row 228)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_effect",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "effect": "AE.ADBE Gaussian Blur 2"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_param",
+   "args": {
+    "sequence": "fixture simple",
+    "clip": "V1@0",
+    "component": "AE.ADBE Gaussian Blur 2",
+    "param": 1,
+    "value": 1
+   }
+  }
+ },
+ {
+  "id": "effect-controls-set-param-tint-map-black-to",
+  "family": "effect-controls-colour",
+  "command": "cutdeck:set_param",
+  "sequence": "fixture simple",
+  "why": "round 14 (2026-11-30): a colour param through new ppro.Color (premierepro-27.0.0.d.ts:1108-1118)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_effect",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "effect": "AE.ADBE Tint"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_param",
+   "args": {
+    "sequence": "fixture simple",
+    "clip": "V1@0",
+    "component": "AE.ADBE Tint",
+    "param": 0,
+    "value": [
+     1,
+     0,
+     0,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "id": "effect-controls-set-param-tint-map-white-to",
+  "family": "effect-controls-colour",
+  "command": "cutdeck:set_param",
+  "sequence": "fixture simple",
+  "why": "round 14 (2026-11-30): a colour param through new ppro.Color (premierepro-27.0.0.d.ts:1108-1118)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "add_effect",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ],
+     "effect": "AE.ADBE Tint"
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "set_param",
+   "args": {
+    "sequence": "fixture simple",
+    "clip": "V1@0",
+    "component": "AE.ADBE Tint",
+    "param": 1,
+    "value": [
+     1,
+     0.5,
+     0,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "id": "dialog-add-tracks",
+  "family": "dialogs",
+  "command": "cmd.sequence.addtracks",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 15 (2026-11-30): premiere_dialog fills Sequence > Add Tracks... from its template (AddAVTracksDialog.adam.eve)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "dialog",
+   "args": {
+    "path": "Sequence > Add Tracks...",
+    "fields": {
+     "Add video tracks > Amount": 2,
+     "Add audio tracks > Amount": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "dialog-add-tracks-placement",
+  "family": "dialogs",
+  "command": "cmd.sequence.addtracks",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 16 (2026-11-30): premiere_dialog sets a popup (Placement) in Sequence > Add Tracks...",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "dialog",
+   "args": {
+    "path": "Sequence > Add Tracks...",
+    "fields": {
+     "Add video tracks > Amount": 1,
+     "Add video tracks > Placement": "Before First Track",
+     "Add audio tracks > Amount": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "dialog-clip-speed",
+  "family": "dialogs",
+  "command": "cmd.clip.speed",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 16 (2026-11-30): premiere_dialog sets a number and checkboxes in Clip > Speed/Duration... (Ripple stays off, as the user left it)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "dialog",
+   "args": {
+    "path": "Clip > Speed/Duration...",
+    "sequence": "fixture simple",
+    "fields": {
+     "Speed": 50,
+     "Reverse speed": true,
+     "Ripple edit (shift trailing clips)": false
+    }
+   }
+  }
+ },
+ {
+  "id": "clip-enable",
+  "family": "gap-batch1",
+  "command": "cmd.clip.enable",
+  "sequence": "fixture simple",
+  "why": "round 20 (2026-11-30): GAP command on the no-input menu route (focus null, as Edit > Label > Green)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Enable",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-clear",
+  "family": "gap-batch1",
+  "command": "cmd.edit.clear",
+  "sequence": "fixture simple",
+  "why": "round 20 (2026-11-30): GAP command on the no-input menu route (focus null, as Edit > Label > Green)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Clear",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-blue",
+  "family": "gap-batch1",
+  "command": "menu:Edit > Label > Blue",
+  "sequence": "fixture simple",
+  "why": "round 20 (2026-11-30): GAP command on the no-input menu route (focus null, as Edit > Label > Green)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > Blue",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-light-green",
+  "family": "gap-batch1",
+  "command": "menu:Edit > Label > LIGHT GREEN",
+  "sequence": "fixture simple",
+  "why": "round 20 (2026-11-30): GAP command on the no-input menu route (focus null, as Edit > Label > Green)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > LIGHT GREEN",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-add-marker",
+  "family": "gap-batch1",
+  "command": "cmd.set.marker",
+  "sequence": "fixture simple",
+  "why": "round 20 (2026-11-30): GAP command on the no-input menu route (focus null, as Edit > Label > Green)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Add Marker",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-clear-markers",
+  "family": "gap-batch1",
+  "command": "cmd.marker.clearmarker.all",
+  "sequence": "fixture simple",
+  "why": "round 20 (2026-11-30): GAP command on the no-input menu route (focus null, as Edit > Label > Green)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Add Marker",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Clear Markers",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-mark-in",
+  "family": "gap-batch1",
+  "command": "cmd.common.setin",
+  "sequence": "fixture simple",
+  "why": "round 20 (2026-11-30): GAP command on the no-input menu route (focus null, as Edit > Label > Green)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Mark In",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "clip-frame-blending",
+  "family": "gap-batch1",
+  "command": "cmd.clip.frameblend",
+  "sequence": "fixture simple",
+  "why": "round 20 (2026-11-30): GAP command on the no-input menu route (focus null, as Edit > Label > Green)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Video Options > Time Interpolation > Frame Blending",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "clip-optical-flow",
+  "family": "gap-batch1",
+  "command": "cmd.clip.opticalflow",
+  "sequence": "fixture simple",
+  "why": "round 20 (2026-11-30): GAP command on the no-input menu route (focus null, as Edit > Label > Green)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Video Options > Time Interpolation > Optical Flow",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "clip-frame-sampling-after-blending",
+  "family": "gap-batch1",
+  "command": "cmd.clip.framesample",
+  "sequence": "fixture simple",
+  "why": "round 20 (2026-11-30): GAP command on the no-input menu route (focus null, as Edit > Label > Green)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Clip > Video Options > Time Interpolation > Frame Blending",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Video Options > Time Interpolation > Frame Sampling",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-purple",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > Purple",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > Purple",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-yellow",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > Yellow",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > Yellow",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-red",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > RED",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > RED",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-orange",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > ORANGE",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > ORANGE",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-pink",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > PINK",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > PINK",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-grey",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > GREY",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > GREY",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-cyan",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > CYAN",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > CYAN",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-light-blue",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > LIGHT BLUE",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > LIGHT BLUE",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-deep-purple",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > DEEP PURPLE",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > DEEP PURPLE",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-teal",
+  "family": "gap-batch2",
+  "command": "cmd.edit.label.10",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > Teal",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-b",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > B",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > B",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-g",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > G",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence); G is label 14, the fixture clip's own, so Blue is set first",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Label > Blue",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > G",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-label-r",
+  "family": "gap-batch2",
+  "command": "menu:Edit > Label > R",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Label > R",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-mark-out",
+  "family": "gap-batch2",
+  "command": "cmd.common.setout",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Mark Out",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-mark-selection",
+  "family": "gap-batch2",
+  "command": "cmd.marker.setsequenceinoutmarkeraroundselection.out",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Mark Selection",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-clear-in-and-out",
+  "family": "gap-batch2",
+  "command": "cmd.clear.inandout",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark In",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Clear In and Out",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-cut",
+  "family": "gap-batch2",
+  "command": "cmd.edit.cut",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Cut",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "clip-group",
+  "family": "gap-unseen",
+  "command": "cmd.clip.group",
+  "sequence": "fixture simple",
+  "why": "round 21 (2026-11-30): GAP command on the no-input menu route (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Group",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "unseen_by": "prproj_reader: Clip > Group adds a TrackItem Node ID to each grouped clip (raw XML, round 21) and nothing names the group; not read"
+ },
+ {
+  "id": "clip-link-after-unlink",
+  "family": "gap-batch3",
+  "command": "cmd.clip.linkaudioandvideo",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Clip > Unlink",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Link",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "clip-add-frame-hold",
+  "family": "gap-batch3",
+  "command": "cmd.clip.videooptions.addframehold",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Video Options > Add Frame Hold",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "clip-insert-frame-hold-segment",
+  "family": "gap-batch3",
+  "command": "cmd.clip.videooptions.insertframeholdsegment",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Video Options > Insert Frame Hold Segment",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-ripple-delete",
+  "family": "gap-batch3",
+  "command": "cmd.edit.rippledelete",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Ripple Delete",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "sequence-lift",
+  "family": "gap-batch3",
+  "command": "cmd.sequence.lift",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark In",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark Out",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Lift",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "sequence-extract",
+  "family": "gap-batch3",
+  "command": "cmd.sequence.extract",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark In",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark Out",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Extract",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "sequence-add-edit-to-all-tracks",
+  "family": "gap-batch3",
+  "command": "cmd.sequence.razorateditline.all",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Add Edit to All Tracks",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-add-range-marker-to-in-and-out",
+  "family": "gap-batch3",
+  "command": "cmd.set.rangedmarker.inandout",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark In",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark Out",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Add Range Marker to In and Out",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-add-range-marker",
+  "family": "gap-batch3",
+  "command": "cmd.set.rangedmarker",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Add Range Marker",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-clear-in",
+  "family": "gap-batch3",
+  "command": "cmd.clear.in",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark In",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Clear In",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-clear-out",
+  "family": "gap-batch3",
+  "command": "cmd.clear.out",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Mark Out",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Clear Out",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-clear-selected-marker",
+  "family": "gap-batch3",
+  "command": "cmd.marker.clearmarker.current",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Add Marker",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Clear Selected Marker",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "clip-ungroup",
+  "family": "gap-unseen",
+  "command": "cmd.clip.ungroup",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Clip > Group",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Ungroup",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "unseen_by": "round 22: the setup's Clip > Group left the raw XML unchanged this time (round 21 it added Node IDs), so Ungroup had nothing to undo; Group is not reproducible yet"
+ },
+ {
+  "id": "edit-paste-at-end",
+  "family": "gap-batch3",
+  "command": "cmd.edit.paste",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Copy",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "1524096000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Paste",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-paste-insert",
+  "family": "gap-batch3",
+  "command": "cmd.edit.pasteinsert",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Copy",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "762048000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Paste Insert",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "sequence-make-subsequence",
+  "family": "gap-batch3",
+  "command": "cmd.sequence.makesubsequence",
+  "sequence": "fixture simple",
+  "why": "round 22 (2026-11-30): menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0",
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Make Subsequence",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "keys-increase-clip-volume",
+  "family": "keys-batch1",
+  "command": "cmd.sequence.increaseclipvolume",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 23 (2026-11-30): key route (input queue), modelling a LIVE command",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "key_command",
+   "args": {
+    "command": "cmd.sequence.increaseclipvolume",
+    "sequence": "fixture simple"
+   }
+  }
+ },
+ {
+  "id": "keys-decrease-clip-volume",
+  "family": "keys-batch1",
+  "command": "cmd.sequence.decreaseclipvolume",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 23 (2026-11-30): key route (input queue), modelling a LIVE command",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "key_command",
+   "args": {
+    "command": "cmd.sequence.decreaseclipvolume",
+    "sequence": "fixture simple"
+   }
+  }
+ },
+ {
+  "id": "keys-slide-right-one",
+  "family": "keys-batch1",
+  "command": "cmd.timeline.slide.right.one",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 23 (2026-11-30): key route (input queue), modelling a LIVE command",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "1016064000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@508032000000",
+      "A1@508032000000"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "key_command",
+   "args": {
+    "command": "cmd.timeline.slide.right.one",
+    "sequence": "fixture simple"
+   }
+  }
+ },
+ {
+  "id": "keys-slip-left-one",
+  "family": "keys-batch1",
+  "command": "cmd.timeline.slip.left.one",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 23 (2026-11-30): key route (input queue), modelling a LIVE command",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "1016064000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Add Edit",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@508032000000",
+      "A1@508032000000"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "key_command",
+   "args": {
+    "command": "cmd.timeline.slip.left.one",
+    "sequence": "fixture simple"
+   }
+  }
+ },
+ {
+  "id": "keys-ripple-trim-next-edit-to-playhead",
+  "family": "keys-batch1",
+  "command": "cmd.sequence.rippletrimnextedittoplayhead",
+  "sequence": "fixture simple",
+  "input": true,
+  "why": "round 23 (2026-11-30): key route (input queue), modelling a LIVE command",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "508032000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "key_command",
+   "args": {
+    "command": "cmd.sequence.rippletrimnextedittoplayhead",
+    "sequence": "fixture simple"
+   }
+  }
+ },
+ {
+  "id": "markers-mark-clip",
+  "family": "keys-batch1",
+  "command": "cmd.marker.setsequenceinoutmarkeraroundtargetclip",
+  "sequence": "fixture simple",
+  "why": "round 23 (2026-11-30): menu route, no input",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Mark Clip",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-new-text",
+  "family": "gap-batch4",
+  "command": "cmd.graphics.add.text",
+  "sequence": "fixture simple",
+  "why": "round 24 (2026-11-30): Graphics and Titles / File > New on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > New Layer > Text",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-new-vertical-text",
+  "family": "gap-batch4",
+  "command": "cmd.graphics.add.text.vertical",
+  "sequence": "fixture simple",
+  "why": "round 24 (2026-11-30): Graphics and Titles / File > New on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > New Layer > Vertical Text",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-new-rectangle",
+  "family": "gap-batch4",
+  "command": "cmd.graphics.add.shape.rectangle",
+  "sequence": "fixture simple",
+  "why": "round 24 (2026-11-30): Graphics and Titles / File > New on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > New Layer > Rectangle",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-new-ellipse",
+  "family": "gap-batch4",
+  "command": "cmd.graphics.add.shape.ellipse",
+  "sequence": "fixture simple",
+  "why": "round 24 (2026-11-30): Graphics and Titles / File > New on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > New Layer > Ellipse",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-new-polygon",
+  "family": "gap-batch4",
+  "command": "cmd.graphics.add.shape.polygon",
+  "sequence": "fixture simple",
+  "why": "round 24 (2026-11-30): Graphics and Titles / File > New on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > New Layer > Polygon",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-frame-left",
+  "family": "gap-batch4",
+  "command": "cmd.graphics.alignment.horizontal.left",
+  "sequence": "fixture simple",
+  "why": "round 24 (2026-11-30): Graphics and Titles / File > New on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame > Left",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-frame-top",
+  "family": "gap-batch4",
+  "command": "cmd.graphics.alignment.vertical.top",
+  "sequence": "fixture simple",
+  "why": "round 24 (2026-11-30): Graphics and Titles / File > New on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame > Top",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-arrange-send-to-back",
+  "family": "gap-unseen",
+  "command": "cmd.graphics.move.graphic.layer.to.bottom",
+  "sequence": "fixture simple",
+  "why": "round 24 (2026-11-30): Graphics and Titles / File > New on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Arrange > Send to Back",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "unseen_by": "prproj_reader: Arrange > Send to Back swaps the graphic's two Shape components (raw XML: component IDs and InstanceName Shape 01/02 swap); both read as the same Shape effect, so the order change is not seen"
+ },
+ {
+  "id": "graphics-align-frame-right",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.alignment.horizontal.right",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame > Right",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-frame-center-horizontally",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.alignment.horizontal.center",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame > Center Horizontally",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-frame-center-vertically",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.alignment.vertical.center",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame > Center Vertically",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-frame-bottom",
+  "family": "gap-batch5",
+  "command": "cmd.graphics.alignment.vertical.bottom",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame > Bottom",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "graphics-align-frame-group-left",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.horz.min.asGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Right",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Bottom",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame as Group > Left",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-selection-left",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.horz.min.ofGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Selection > Left",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-frame-group-right",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.horz.max.asGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame as Group > Right",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-selection-right",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.horz.max.ofGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Selection > Right",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-frame-group-center-horizontally",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.horz.mid.asGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame as Group > Center Horizontally",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-selection-center-horizontally",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.horz.mid.ofGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Selection > Center Horizontally",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-frame-group-top",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.vert.min.asGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Right",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Bottom",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame as Group > Top",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-selection-top",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.vert.min.ofGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Selection > Top",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-frame-group-bottom",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.vert.max.asGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame as Group > Bottom",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-selection-bottom",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.vert.max.ofGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Selection > Bottom",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-frame-group-center-vertically",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.vert.mid.asGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Video Frame as Group > Center Vertically",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-align-selection-center-vertically",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.align.vert.mid.ofGrp",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Align to Selection > Center Vertically",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-distribute-horizontally",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.distribute.horizontal.center",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Right",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Polygon",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Distribute > Distribute Horizontally",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-distribute-vertically",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.distribute.vertical.center",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Bottom",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Polygon",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Distribute > Distribute Vertically",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-distribute-space-horizontally",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.distribute.horizontal.space",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Right",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Polygon",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Left",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Distribute > Distribute Space Horizontally",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "graphics-distribute-space-vertically",
+  "family": "gap-batch5-select",
+  "command": "cmd.graphics.distribute.vertical.space",
+  "sequence": "fixture simple",
+  "why": "round 25 (2026-11-30): Graphics and Titles align / distribute on the no-input menu route",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Rectangle",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Ellipse",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Bottom",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > New Layer > Polygon",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Graphics and Titles > Align to Video Frame > Top",
+     "sequence": "fixture simple",
+     "focus": null
+    },
+    "undo": true
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Select All",
+     "sequence": "fixture simple",
+     "focus": "program"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Graphics and Titles > Distribute > Distribute Space Vertically",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "input": true
+ },
+ {
+  "id": "view-playback-resolution-full",
+  "family": "view-batch1",
+  "command": "cmd.monitor.playback.resolution.full",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Playback Resolution > Full",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Playback Resolution > 1/2",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-playback-resolution-1-4",
+  "family": "view-batch1",
+  "command": "cmd.monitor.playback.resolution.quarter",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Playback Resolution > 1/4",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Playback Resolution > 1/2",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-playback-resolution-1-8",
+  "family": "view-batch1",
+  "command": "cmd.monitor.playback.resolution.eighth",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Playback Resolution > 1/8",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Playback Resolution > 1/2",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-playback-resolution-1-16",
+  "family": "view-batch1",
+  "command": "cmd.monitor.playback.resolution.sixteenth",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Playback Resolution > 1/16",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Playback Resolution > 1/2",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-paused-resolution-1-2",
+  "family": "view-batch1",
+  "command": "cmd.monitor.paused.resolution.half",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Paused Resolution > 1/2",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Paused Resolution > Full",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-paused-resolution-1-4",
+  "family": "view-batch1",
+  "command": "cmd.monitor.paused.resolution.quarter",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Paused Resolution > 1/4",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Paused Resolution > Full",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-paused-resolution-1-8",
+  "family": "view-batch1",
+  "command": "cmd.monitor.paused.resolution.eighth",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Paused Resolution > 1/8",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Paused Resolution > Full",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-paused-resolution-1-16",
+  "family": "view-batch1",
+  "command": "cmd.monitor.paused.resolution.sixteenth",
+  "sequence": "fixture simple",
+  "why": "round 26 (2026-11-30): view state saved on the sequence; restored to the value read before, not Undo",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Paused Resolution > 1/16",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Paused Resolution > Full",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-display-mode-alpha",
+  "family": "view-batch1",
+  "command": "cmd.monitor.output.alpha",
+  "sequence": "fixture simple",
+  "why": "round 27 (2026-11-30): Display Mode is not saved; the snapshot's menu part reads its check mark",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Display Mode > Alpha",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Display Mode > Composite Video",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-display-mode-red",
+  "family": "view-batch1",
+  "command": "cmd.monitor.output.red",
+  "sequence": "fixture simple",
+  "why": "round 27 (2026-11-30): Display Mode is not saved; the snapshot's menu part reads its check mark",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Display Mode > Red",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Display Mode > Composite Video",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-display-mode-green",
+  "family": "view-batch1",
+  "command": "cmd.monitor.output.green",
+  "sequence": "fixture simple",
+  "why": "round 27 (2026-11-30): Display Mode is not saved; the snapshot's menu part reads its check mark",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Display Mode > Green",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Display Mode > Composite Video",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-display-mode-blue",
+  "family": "view-batch1",
+  "command": "cmd.monitor.output.blue",
+  "sequence": "fixture simple",
+  "why": "round 27 (2026-11-30): Display Mode is not saved; the snapshot's menu part reads its check mark",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Display Mode > Blue",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Display Mode > Composite Video",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "view-display-mode-comparison-view",
+  "family": "view-batch1",
+  "command": "cmd.monitor.split.screen",
+  "sequence": "fixture simple",
+  "why": "round 27 (2026-11-30): Display Mode is not saved; the snapshot's menu part reads its check mark",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "View > Display Mode > Comparison View",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "View > Display Mode > Composite Video",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "markers-add-color-reference-marker",
+  "family": "gap-batch7",
+  "command": "cmd.set.colorgrade.marker",
+  "sequence": "fixture simple",
+  "why": "round 29 (2026-11-30): GAP batch 7, menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Add Color Reference Marker",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-redo-add-marker",
+  "family": "gap-batch8",
+  "command": "cmd.edit.redo",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": []
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Add Marker",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Undo",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Redo",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-remove-unused-after-clear",
+  "family": "gap-undo-menu",
+  "command": "cmd.project.removeunused",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence); Undo leaves the restored item selected, so 3 check marks differ (round 31)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture layered"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture layered",
+     "clips": [
+      "V2@0",
+      "A2@0"
+     ]
+    }
+   },
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Edit > Clear",
+     "sequence": "fixture layered",
+     "focus": null
+    },
+    "undo": true
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Remove Unused",
+    "sequence": "fixture layered",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-consolidate-duplicates",
+  "family": "gap-did-nothing",
+  "command": "cmd.project.consolidateduplicates",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence); round 31: DID-NOTHING 5/5 live; raw XML before/after differs only in the save time and lines that moved unchanged (the fixture has no duplicate items)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Consolidate Duplicates",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "edit-generate-source-clips",
+  "family": "gap-did-nothing",
+  "command": "cmd.project.generatemasterclips",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence); round 31: DID-NOTHING 5/5 live; raw XML before/after differs only in the save time and lines that moved unchanged (every fixture clip already has its source)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Edit > Generate Source Clips for Media",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "clip-breakout-to-mono",
+  "family": "gap-did-nothing",
+  "command": "cmd.clip.audiooptions.breakouttomono",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence); round 31: DID-NOTHING 5/5 live; raw XML only gains a TrackItem Node ID on the selected A1 clip (NextID +1, Undo keeps it), as Clip > Group did in round 21; no clip or item changes",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "A1@0"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Clip > Audio Options > Breakout to Mono",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "markers-mark-split-video-in",
+  "family": "gap-did-nothing",
+  "command": "cmd.marker.setclipmarker.videoin",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence); round 31: DID-NOTHING 5/5 live; raw XML only gains a TrackItem Node ID on the selected V1 clip (NextID +1, Undo keeps it); a Source Monitor command with no source clip loaded",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   },
+   {
+    "command": "select_clips",
+    "args": {
+     "sequence": "fixture simple",
+     "clips": [
+      "V1@0"
+     ]
+    }
+   },
+   {
+    "command": "set_playhead",
+    "args": {
+     "sequence": "fixture simple",
+     "ticks": "254016000000"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Mark Split > Video In",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  }
+ },
+ {
+  "id": "sequence-show-through-edits",
+  "family": "gap-batch8",
+  "command": "cmd.sequence.showthroughedits",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Show Through Edits",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Show Through Edits",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "sequence-selection-follows-playhead",
+  "family": "gap-batch8",
+  "command": "cmd.sequence.selectionfollowsplayhead",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Sequence > Selection Follows Playhead",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Sequence > Selection Follows Playhead",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ },
+ {
+  "id": "markers-copy-paste-includes-sequence-markers",
+  "family": "gap-batch8",
+  "command": "cmd.marker.copypaste.includessequencemarkers",
+  "sequence": "fixture simple",
+  "why": "round 31 (2026-12-01): the rest of GAP batch 7, menu route, no input (focus null after open_sequence)",
+  "setup": [
+   {
+    "command": "open_sequence",
+    "args": {
+     "sequence": "fixture simple"
+    }
+   }
+  ],
+  "drive": {
+   "command": "menu_command",
+   "args": {
+    "path": "Markers > Copy Paste Includes Sequence Markers",
+    "sequence": "fixture simple",
+    "focus": null
+   }
+  },
+  "restore": [
+   {
+    "command": "menu_command",
+    "args": {
+     "path": "Markers > Copy Paste Includes Sequence Markers",
+     "sequence": "fixture simple",
+     "focus": null
+    }
+   }
+  ]
+ }
+]

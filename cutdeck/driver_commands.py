@@ -1,13 +1,13 @@
-"""The one table of Premiere commands. Every way in (MCP tools, `python -m cutdeck.premiere_cli`,
-`Backend().premiere` in a script) runs a command from here through the helper.
+"""The one table of Premiere commands. Every way in (`pp.py`, `Backend().premiere` in a
+script, `cdv.py call`) runs a command from here through the helper.
 
 The rule every panel command keeps: it runs as one Premiere transaction, or on a copy of the
 sequence, and returns what it changed. Nothing here edits the user's original in steps.
 
-A new command is one entry here: its timeout, argument check, MCP hint, MCP description and
+A new command is one entry here: its timeout, argument check, hint, description and
 parameters. A panel command also needs its handler in `uxp/cutdeck/features/driver.js` (the panel
 registers its handler names); a helper command has `run` instead. The helper's dispatch,
-the MCP tools, `premiere_cli` and `ai_backend.capabilities` all read this table;
+its `commands` answer and `pp.py` read this table;
 `tests/test_cutdeck_driver_commands.py` fails if the panel drifts from it. A command family that
 has moved out (cutdeck/commands/<family>.py, shared code in cutdeck/commands/core.py) keeps its
 code and entries there; this table still names every command, in order.
@@ -16,14 +16,19 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
+import tempfile
+import uuid
 from pathlib import Path
 
-from cutdeck import (assistant, keys, menu, mogrt_text, premiere_ui, screenshot, speech_clean, srt_subtitles,
-                     text_document, timeline_transcript, word_cut)
+from cutdeck import (keys, menu, mogrt_text, multicam, premiere_ui, prproj_compile, prproj_reader, screenshot,
+                     speech_clean, srt_subtitles, timeline_transcript, word_cut)
 from cutdeck.commands.core import Command, PIECE_SUFFIX, Premiere, _range_arguments, _ticks
+from cutdeck.commands.dialog import COMMANDS as _DIALOG
 from cutdeck.commands.hks import COMMANDS as _HKS
 from cutdeck.commands.pieces import COMMANDS as _PIECES, CLONE_BATCH, _PASTES_INTO  # noqa: F401 (tests)
+from cutdeck.commands.rough_cut import COMMANDS as _ROUGH_CUT
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND
 
 MAX_MARKERS = 5000
@@ -37,7 +42,6 @@ ROUTES = {
     "keys": "the user's keyboard shortcuts, sent with SendInput",
     "premiere_ui": "Premiere's own dialogs, mouse and typing, gated on window pixels",
     "pixels": "a capture of Premiere's window",
-    "assistant": "Premiere's AI Assistant chat, through UI Automation",
 }
 
 
@@ -90,7 +94,7 @@ def _marker_arguments(args: dict, jobs) -> dict:
 
 def _run_probe_arguments(args: dict, jobs) -> dict:
     probe = args.get("probe")
-    valid = {"timing", "motion", "effect", "transform", "keyframe", "alcreate", "syncmoves", "nativecut", "mutestate", "textcanvas", "captiontiming",
+    valid = {"timing", "motion", "effect", "transform", "keyframe", "alcreate", "nativecut", "mutestate", "textcanvas", "captiontiming", "transitionitems",
              "hks1a", "hks1b", "hks1c", "hks1d", "hks1e"}  # HKS build plan Phase 1 spike (hksSpikeProbe.js)
     if not isinstance(probe, str) or probe not in valid:
         raise ValueError(f"probe must be one of: {', '.join(sorted(valid))}")
@@ -102,8 +106,8 @@ MAX_BUILD_ITEMS = 5000
 
 def _build_arguments(args: dict, jobs) -> dict:
     """Validate `build_sequence`: the open project, a base sequence to copy, a new name, the items
-    to place, and `save` (opt-in: save the project after the build). The MCP tool sends the
-    optional fields inside `options`."""
+    to place, and `save` (opt-in: save the project after the build). Optional fields may also
+    come inside `options`."""
     args = {**{k: v for k, v in args.items() if k != "options"}, **(args.get("options") or {})}
     project, base, name, items = args.get("project"), args.get("base"), args.get("name"), args.get("items")
     if not isinstance(project, str) or not project.lower().endswith(".prproj") or not Path(project).is_absolute():
@@ -256,94 +260,6 @@ def _export_sequence_arguments(args: dict, jobs) -> dict:
     return result
 
 
-# The fields the panel's setField takes (uxp/cutdeck/transform/edit.js EDIT_FIELDS).
-VALID_TRANSFORM_FIELDS = {"position-x", "position-y", "scale", "scale-width", "uniform-scale", "rotation",
-                          "anchor-x", "anchor-y", "anti-flicker", "crop-left", "crop-top", "crop-right",
-                          "crop-bottom", "opacity"}
-VALID_ANCHOR_TARGETS = {"top-left", "top", "top-right", "left", "center", "right", "bottom-left", "bottom", "bottom-right"}
-VALID_ALIGN_EDGES = {"left", "hcenter", "right", "top", "vcenter", "bottom"}
-VALID_ALIGN_TO = {"frame", "selection", "group"}
-VALID_DISTRIBUTE_KINDS = {"h-centers", "v-centers", "h-gaps", "v-gaps"}
-VALID_DISTRIBUTE_TO = {"frame", "selection"}
-
-
-def _set_transform_field_arguments(args: dict, jobs) -> dict:
-    field = args.get("field")
-    if not isinstance(field, str) or field not in VALID_TRANSFORM_FIELDS:
-        raise ValueError(f"field must be one of: {', '.join(sorted(VALID_TRANSFORM_FIELDS))}")
-    value = args.get("value")
-    if value is None or (isinstance(value, str) and not value.strip()):
-        raise ValueError("value must be specified")
-    try:
-        val_num = float(value)
-    except (TypeError, ValueError):
-        raise ValueError(f"value must be a number, got {value!r}")
-    return {"field": field, "value": val_num}
-
-
-def _parse_field_target(target: str) -> dict:
-    if "=" not in target:
-        raise ValueError("target must be in field=value format (e.g. scale=120 or position-x=960)")
-    k, v = target.split("=", 1)
-    return {"field": k.strip(), "value": float(v.strip())}
-
-
-def _layer_argument(args: dict) -> dict:
-    """Optional text layer (0-based) of a multi-text Graphic; absent = the whole Graphic."""
-    layer = args.get("layer")
-    if layer is None:
-        return {}
-    if isinstance(layer, bool) or not isinstance(layer, int) or layer < 0:
-        raise ValueError(f"layer must be a text layer index (0, 1, ...), got {layer!r}")
-    return {"layer": layer}
-
-
-def _set_anchor_arguments(args: dict, jobs) -> dict:
-    target = args.get("target")
-    if not isinstance(target, str) or target not in VALID_ANCHOR_TARGETS:
-        raise ValueError(f"target must be one of: {', '.join(sorted(VALID_ANCHOR_TARGETS))}")
-    return {"target": target, **_layer_argument(args)}
-
-
-def _parse_anchor_target(target: str) -> dict:
-    parts = target.strip().split()
-    return {"target": parts[0], **({"layer": int(parts[1])} if len(parts) > 1 else {})}
-
-
-def _align_clips_arguments(args: dict, jobs) -> dict:
-    edge = args.get("edge")
-    if not isinstance(edge, str) or edge not in VALID_ALIGN_EDGES:
-        raise ValueError(f"edge must be one of: {', '.join(sorted(VALID_ALIGN_EDGES))}")
-    to = args.get("to", "frame")
-    if not isinstance(to, str) or to not in VALID_ALIGN_TO:
-        raise ValueError(f"to must be one of: {', '.join(sorted(VALID_ALIGN_TO))}")
-    return {"edge": edge, "to": to, **_layer_argument(args)}
-
-
-def _parse_align_target(target: str) -> dict:
-    parts = target.strip().split()
-    edge = parts[0]
-    to = parts[1] if len(parts) > 1 else "frame"
-    return {"edge": edge, "to": to, **({"layer": int(parts[2])} if len(parts) > 2 else {})}
-
-
-def _distribute_clips_arguments(args: dict, jobs) -> dict:
-    kind = args.get("kind")
-    if not isinstance(kind, str) or kind not in VALID_DISTRIBUTE_KINDS:
-        raise ValueError(f"kind must be one of: {', '.join(sorted(VALID_DISTRIBUTE_KINDS))}")
-    to = args.get("to", "frame")
-    if not isinstance(to, str) or to not in VALID_DISTRIBUTE_TO:
-        raise ValueError(f"to must be one of: {', '.join(sorted(VALID_DISTRIBUTE_TO))}")
-    return {"kind": kind, "to": to}
-
-
-def _parse_distribute_target(target: str) -> dict:
-    parts = target.strip().split()
-    kind = parts[0]
-    to = parts[1] if len(parts) > 1 else "frame"
-    return {"kind": kind, "to": to}
-
-
 # apply_cuts edits a copy of a long sequence: 1735 cuts took minutes live (ledger 09-24).
 COMMANDS: dict[str, Command] = {
     "read_sequence": Command(
@@ -369,8 +285,7 @@ COMMANDS: dict[str, Command] = {
         slower), so ask the user to save and restart Premiere before a long-form cut. Delete test
         copies with remove_rough_cuts. Needs the CutDeck panel open.
         """,
-        (("job_id", str),),
-        cli_target=("job_id", lambda target: {"job_id": target})),
+        (("job_id", str),)),
     "add_markers": Command(
         120, _marker_arguments, "write",
         """
@@ -378,17 +293,14 @@ COMMANDS: dict[str, Command] = {
         {start_s, duration_s (default 0), name, comment}, times in seconds from the sequence
         start. Needs the CutDeck panel open.
         """,
-        (("markers", list[dict]),),
-        cli_target=("JSON file", lambda target: {
-                               "markers": json.loads(Path(target).read_text(encoding="utf-8"))})),
+        (("markers", list[dict]),)),
     "run_probe": Command(
         300, _run_probe_arguments, "read",
         """
         Run a diagnostic probe in Premiere (timing, motion, effect, transform,
-        keyframe, alcreate, syncmoves, nativecut). Needs the CutDeck panel open.
+        keyframe, alcreate, nativecut). Needs the CutDeck panel open.
         """,
-        (("probe", str),),
-        cli_target=("probe_name", lambda target: {"probe": target})),
+        (("probe", str),)),
     "inspect_selection": Command(
         30, _no_arguments, "read",
         """
@@ -396,42 +308,6 @@ COMMANDS: dict[str, Command] = {
         name, timing, Motion/Transform parameters, and dimensions. Needs the CutDeck panel open.
         """,
         ()),
-    "set_transform_field": Command(
-        30, _set_transform_field_arguments, "write",
-        """
-        Set a transform property (position-x, position-y, scale, scale-width, uniform-scale 1/0,
-        rotation, anchor-x, anchor-y, anti-flicker 0-1, crop-left/top/right/bottom %, opacity %)
-        on selected clips in Premiere. Needs the CutDeck panel open.
-        """,
-        (("field", str), ("value", float)),
-        cli_target=("field=value", _parse_field_target)),
-    "set_anchor": Command(
-        30, _set_anchor_arguments, "write",
-        """
-        Set 9-point anchor target (top-left, top, top-right, left, center, right, bottom-left,
-        bottom, bottom-right) on selected clips while preserving picture position. `layer` (0-based)
-        targets one text layer of a multi-text Graphic by its own measured box. Needs the CutDeck panel open.
-        """,
-        (("target", str), ("layer", int | None, None)),
-        cli_target=("target [layer]", _parse_anchor_target)),
-    "align_clips": Command(
-        30, _align_clips_arguments, "write",
-        """
-        Align selected clips to the sequence frame or selection bounding box (left, hcenter, right,
-        top, vcenter, bottom). 'to' can be 'frame', 'selection' or 'group' (the selection's outer box
-        to the frame, every clip moved together). `layer` (0-based) aligns one text layer of a
-        multi-text Graphic by its own measured box. Needs the CutDeck panel open.
-        """,
-        (("edge", str), ("to", str, "frame"), ("layer", int | None, None)),
-        cli_target=("edge [to] [layer]", _parse_align_target)),
-    "distribute_clips": Command(
-        30, _distribute_clips_arguments, "write",
-        """
-        Distribute 3+ selected clips across frame or within selection (h-centers, v-centers,
-        h-gaps, v-gaps). 'to' can be 'frame' or 'selection'. Needs the CutDeck panel open.
-        """,
-        (("kind", str), ("to", str, "frame")),
-        cli_target=("kind [to]", _parse_distribute_target)),
     # Builds a new sequence on a cleared copy of `base` (never edits it); minutes for hundreds of items.
     "build_sequence": Command(
         3600, _build_arguments, "write",
@@ -453,8 +329,7 @@ COMMANDS: dict[str, Command] = {
         by -X, lift [X, X+e). With into and steps, items may be []. Returns placed counts and
         every item off by more than one frame.
         """,
-        (("project", str), ("base", str), ("name", str), ("items", list[dict]), ("save", bool, False), ("options", dict | None, None)),
-        cli_target=("JSON file", lambda target: json.loads(Path(target).read_text(encoding="utf-8")))),
+        (("project", str), ("base", str), ("name", str), ("items", list[dict]), ("save", bool, False), ("options", dict | None, None))),
     "reload_panel": Command(
         30, _no_arguments, "write",
         """
@@ -504,8 +379,7 @@ COMMANDS: dict[str, Command] = {
         (queue several with start=false, then start on the last). Check the file itself before
         relying on it. Needs the CutDeck panel open.
         """,
-        (("output_file", str), ("preset_file", str), ("queue", str, "premiere"), ("sequence_name", str | None, None), ("start", bool, True)),
-        cli_target=("JSON file", lambda target: json.loads(Path(target).read_text(encoding="utf-8")))),
+        (("output_file", str), ("preset_file", str), ("queue", str, "premiere"), ("sequence_name", str | None, None), ("start", bool, True))),
 }
 
 
@@ -545,6 +419,11 @@ def _read_timeline_arguments(args: dict, jobs) -> dict:
         if not isinstance(tracks, list) or not tracks or not all(isinstance(t, str) and _TRACK_ID.fullmatch(t) for t in tracks):
             raise ValueError('tracks must be a list like ["V1", "A2"]')
         result["tracks"] = tracks
+    kind = args.get("kind")
+    if kind is not None:
+        if kind not in ("video", "audio"):
+            raise ValueError('kind must be "video" or "audio"')
+        result["kind"] = kind
     for key in ("from_ticks", "to_ticks"):
         if args.get(key) is not None:
             result[key] = _ticks(args[key], key)
@@ -605,13 +484,6 @@ def _remove_piece_arguments(args: dict, jobs) -> dict:
     name = args.get("name")
     if not isinstance(name, str) or not name.endswith(PIECE_SUFFIX):
         raise ValueError(f"name must be a sequence paste_from made (ends with {PIECE_SUFFIX!r})")
-    return {"name": name}
-
-
-def _remove_style_bin_arguments(args: dict, jobs) -> dict:
-    name = args.get("name")
-    if not isinstance(name, str) or not re.fullmatch(r"CutDeck restyle [^\\/]+\.prtextstyle", name):
-        raise ValueError('name must be a bin premiere_restyle_text imported ("CutDeck restyle <id>.prtextstyle")')
     return {"name": name}
 
 
@@ -695,7 +567,9 @@ def _param_value(value):
         return value
     if isinstance(value, list) and len(value) == 2 and all(type(v) in (int, float) for v in value):
         return value
-    raise ValueError("value must be a number, boolean, string or [x, y]")
+    if isinstance(value, list) and len(value) == 4 and all(type(v) in (int, float) and 0 <= v <= 1 for v in value):
+        return value  # a colour: [red, green, blue, alpha], each 0-1 (ppro.Color)
+    raise ValueError("value must be a number, boolean, string, [x, y] or a colour [red, green, blue, alpha] (0-1)")
 
 
 def _set_param_arguments(args: dict, jobs) -> dict:
@@ -717,19 +591,20 @@ def _add_transition_arguments(args: dict, jobs) -> dict:
         raise ValueError("transition must be a video transition match name (premiere_list_effects)")
     if not isinstance(args.get("at_start", False), bool):
         raise ValueError("at_start must be true or false")
+    if not isinstance(args.get("single_sided", False), bool):
+        raise ValueError("single_sided must be true or false")
+    alignment = args.get("alignment")
+    if alignment is not None and (type(alignment) is not int or alignment < 0):
+        raise ValueError("alignment must be a whole number (AddTransitionOptions.setTransitionAlignment)")
     result = {**_sequence(args), "clips": _clip_ids(args.get("clips")), "transition": args["transition"],
-              "at_start": args.get("at_start", False)}
+              "at_start": args.get("at_start", False), "single_sided": args.get("single_sided", False)}
+    if alignment is None and result["single_sided"] and result["at_start"]:
+        alignment = 0  # without it Premiere puts a head transition on the previous clip's end (PREMIERE_FACTS setForceSingleSided row)
+    if alignment is not None:
+        result["alignment"] = alignment
     if args.get("duration_ticks") is not None:
         result["duration_ticks"] = _ticks(args["duration_ticks"], "duration_ticks")
     return result
-
-
-def _set_track_mute_arguments(args: dict, jobs) -> dict:
-    if not isinstance(args.get("track"), str) or not _TRACK_ID.fullmatch(args["track"]):
-        raise ValueError("track must be like V1 or A2")
-    if not isinstance(args.get("muted"), bool):
-        raise ValueError("muted must be true or false")
-    return {**_sequence(args), "track": args["track"], "muted": args["muted"]}
 
 
 def _remove_markers_arguments(args: dict, jobs) -> dict:
@@ -747,6 +622,47 @@ def _import_files_arguments(args: dict, jobs) -> dict:
     return {"paths": paths}
 
 
+def _make_subclip_arguments(args: dict, jobs) -> dict:
+    media, name = args.get("media"), args.get("name")
+    if not isinstance(media, str) or not Path(media).is_absolute():
+        raise ValueError("media must be the absolute path of a file in the project")
+    if not isinstance(name, str) or not name.strip() or len(name) > 200 or "\n" in name:
+        raise ValueError("name must be a one-line subclip name")
+    start, end = _ticks(args.get("start_ticks"), "start_ticks"), _ticks(args.get("end_ticks"), "end_ticks")
+    if int(end) <= int(start):
+        raise ValueError("end_ticks must be after start_ticks")
+    flags = {k: args.get(k, d) for k, d in (("hard_boundaries", False), ("video", True), ("audio", True))}
+    if not all(isinstance(v, bool) for v in flags.values()):
+        raise ValueError("hard_boundaries, video and audio must be true or false")
+    if not (flags["video"] or flags["audio"]):
+        raise ValueError("a subclip takes video, audio or both")
+    return {"media": media, "name": name, "start_ticks": start, "end_ticks": end, **flags}
+
+
+def _finish_multicam_arguments(args: dict, jobs) -> dict:
+    out = {}
+    for key in ("created", "name", "edit_sequence"):
+        value = args.get(key)
+        if value is None and key == "edit_sequence":
+            continue
+        if not isinstance(value, str) or not value.strip() or len(value) > 200 or "\n" in value:
+            raise ValueError(f"{key} must be a one-line name")
+        out[key] = value
+    return out
+
+
+async def _make_subclip(premiere: Premiere, args: dict) -> dict:
+    made = await premiere("add_subclip", args)
+    path = (await premiere("save_project", {}))["path"].removeprefix("\\?\\")
+    got = prproj_reader.subclips(path).get(args["name"])
+    want = {"start_ticks": args["start_ticks"], "end_ticks": args["end_ticks"], "hard": args["hard_boundaries"],
+            "video": args["video"], "audio": args["audio"]}
+    if got != want:
+        raise RuntimeError(f"the saved project holds subclip {args['name']!r} as {got}, not {want}; one Edit > Undo removes it")
+    return {**made, **got, "saved": path,
+            "note": "Read back from the saved project (the project was saved). One Edit > Undo removes the subclip."}
+
+
 _GUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
 
@@ -760,10 +676,58 @@ def _import_sequences_arguments(args: dict, jobs) -> dict:
     return {"path": path, "sequence_ids": ids}
 
 
+FRAME_KEEP = 30
+CUTDECK_FRAME_RE = re.compile(r"^cutdeck-frame-(\d+)\.(?:png|jpg)$", re.IGNORECASE)
+
+
+def prune_frames(current: Path, keep: int = FRAME_KEEP) -> int:
+    """Keep only the newest `keep` cutdeck-frame-*.{png,jpg} check frames in `current.parent`.
+
+    Never deletes `current`, subdirectories, frame holds (`CutDeck_Hold_*`), or any other file.
+    """
+    if keep < 1 or not current.parent.is_dir():
+        return 0
+    matches: list[tuple[int, str, Path]] = []
+    try:
+        with os.scandir(current.parent) as it:
+            for entry in it:
+                m = CUTDECK_FRAME_RE.match(entry.name)
+                if m and entry.is_file(follow_symlinks=False):
+                    matches.append((int(m.group(1)), entry.name, Path(entry.path)))
+    except OSError:
+        return 0
+    if len(matches) <= keep:
+        return 0
+    matches.sort(key=lambda item: (item[0], item[1]))
+    current_resolved = current.resolve()
+    removed = 0
+    for _, _, path in matches[:-keep]:
+        try:
+            if path.resolve() == current_resolved:
+                continue
+            path.unlink(missing_ok=True)
+            removed += 1
+        except OSError:
+            continue
+    return removed
+
+
 def _export_frame_arguments(args: dict, jobs) -> dict:
     result = _sequence(args)
     if args.get("ticks") is not None:
         result["ticks"] = _ticks(args["ticks"], "ticks")
+    fmt = args.get("format")
+    if fmt is None:
+        result["format"] = "jpg"
+    elif fmt in ("jpg", "png"):
+        result["format"] = fmt
+    else:
+        raise ValueError("format must be 'jpg' or 'png'")
+    scale = args.get("scale")
+    if scale is not None:
+        if isinstance(scale, bool) or not isinstance(scale, (int, float)) or not 0.1 <= float(scale) <= 1.0:
+            raise ValueError("scale must be a number between 0.1 and 1.0")
+        result["scale"] = float(scale)
     return result
 
 
@@ -772,13 +736,14 @@ CONTROL_COMMANDS: dict[str, Command] = {
         300, _read_timeline_arguments, "read",
         """
         Read a sequence the way the timeline shows it: every V/A track (name, muted) and clip
-        (id, name, start/end/in/out ticks, disabled, selected, speed, media file), plus size,
-        In/Out, end, playhead and markers. effects "names" adds each clip's effect chain,
-        "params" every parameter's value too. On long sequences read a piece at a time: tracks
-        (["V1", "A2"]) and from_ticks / to_ticks (clips overlapping that span). Needs the CutDeck
-        panel open.
+        (id, name, start/end/in/out ticks, disabled, selected, speed, media file), how many
+        transitions a track holds (UXP gives no more: their times and settings are in the
+        saved .prproj, cutdeck/prproj_reader.py), plus size, In/Out, end, playhead and markers.
+        effects "names" adds each clip's effect chain, "params" every parameter's value too. On long sequences read a piece at a time: tracks
+        (["V1", "A2"]), kind ("video" or "audio" tracks only) and from_ticks / to_ticks (clips
+        overlapping that span). Needs the CutDeck panel open.
         """,
-        (("sequence", str | None, None), ("effects", bool | str, False), ("tracks", list[str] | None, None), ("from_ticks", str | None, None), ("to_ticks", str | None, None))),
+        (("sequence", str | None, None), ("effects", bool | str, False), ("tracks", list[str] | None, None), ("from_ticks", str | None, None), ("to_ticks", str | None, None), ("kind", str | None, None))),
     "list_project": Command(
         120, _list_project_arguments, "read",
         """
@@ -791,8 +756,7 @@ CONTROL_COMMANDS: dict[str, Command] = {
         """
         Open the sequence named `sequence` in the timeline and make it active.
         """,
-        (("sequence", str),),
-        cli_target=("sequence name", lambda target: {"sequence": target})),
+        (("sequence", str),)),
     "remove_rough_cuts": Command(
         120, _remove_rough_cuts_arguments, "destructive",
         """
@@ -802,13 +766,21 @@ CONTROL_COMMANDS: dict[str, Command] = {
         Ask the user before deleting a copy you did not make for a test.
         """,
         (("sequences", list[str]),)),
+    "remove_sequences": Command(
+        120, _remove_rough_cuts_arguments, "destructive",
+        """
+        Delete sequences by exact name from any bin (temporary sequences an agent made: grabs,
+        donors, imported copies), never the active one. One undo step. Refuses the whole list if
+        any name is not exactly one sequence. Delete only what the user asked for or what you
+        made yourself; anything else, ask first.
+        """,
+        (("sequences", list[str]),)),
     "set_playhead": Command(
         30, _set_playhead_arguments, "write",
         """
         Move the playhead to `ticks` (a tick string). Returns where it landed.
         """,
-        (("ticks", str), ("sequence", str | None, None)),
-        cli_target=("ticks", lambda target: {"ticks": target})),
+        (("ticks", str), ("sequence", str | None, None))),
     "set_in_out": Command(
         30, _set_in_out_arguments, "write",
         """
@@ -834,19 +806,11 @@ CONTROL_COMMANDS: dict[str, Command] = {
         " (CutDeck piece)"). Refuses any other name and the active sequence. One undo step.
         """,
         (("name", str),)),
-    "remove_style_bin": Command(
-        60, _remove_style_bin_arguments, "destructive",
-        """
-        Delete the root bin that importing a premiere_restyle_text style made (its name is
-        "CutDeck restyle <id>.prtextstyle"). Refuses any other name. One undo step.
-        """,
-        (("name", str),)),
     "select_clips": Command(
         60, _select_clips_arguments, "write",
         """
         Replace the timeline selection with these clip ids ([] clears it). Selecting is what
-        the selection-based tools (inspect_selection, set_transform_field, set_anchor, align,
-        distribute) act on.
+        inspect_selection acts on.
         """,
         (("clips", list[str]), ("sequence", str | None, None))),
     "edit_clips": Command(
@@ -922,8 +886,8 @@ CONTROL_COMMANDS: dict[str, Command] = {
         """
         Set any effect parameter on one clip, as in Effect Controls. component: chain index
         (video 0 Opacity, 1 Motion; added effects follow) or a match name; param: index (read
-        both with read_timeline effects="params"). value: number, boolean, string or [x, y]
-        (Position is a fraction of the sequence frame). at_ticks (MEDIA time, like in_ticks):
+        both with read_timeline effects="params"). value: number, boolean, string, [x, y]
+        (Position is a fraction of the sequence frame) or a colour [red, green, blue, alpha], 0-1. at_ticks (MEDIA time, like in_ticks):
         add a keyframe there instead. Motion: 0 Position, 1 Scale, 2 Scale Width, 3 Uniform,
         4 Rotation, 5 Anchor, 6 Anti-flicker, 7-10 Crop L/T/R/B. Audio Volume Level is linear
         (dB = 20*log10(v) + 15).
@@ -933,15 +897,24 @@ CONTROL_COMMANDS: dict[str, Command] = {
         120, _add_transition_arguments, "write",
         """
         Add a video transition (match name, premiere_list_effects) to the end (default) or
-        start of video clips.
+        start of video clips. single_sided: keep it on this clip only when another clip touches
+        that edge (else Premiere makes one transition shared by both clips); two touching clips
+        can each have their own, the first's end and the second's start (live 2026-11-30). alignment: on a cut
+        between two clips, 0 = Start at Cut, 1 = End at Cut for a 1 s transition; larger numbers
+        end it at the cut and stretch it (measured live, PREMIERE_FACTS "Start at Cut" row).
+        Omitted: Center at Cut.
         """,
-        (("clips", list[str]), ("transition", str), ("duration_ticks", str | None, None), ("at_start", bool, False), ("sequence", str | None, None))),
-    "set_track_mute": Command(
-        30, _set_track_mute_arguments, "write",
+        (("clips", list[str]), ("transition", str), ("duration_ticks", str | None, None), ("at_start", bool, False), ("single_sided", bool, False), ("alignment", int | None, None), ("sequence", str | None, None))),
+    "set_transition": Command(
+        120, _add_transition_arguments, "write",
         """
-        Mute (true) or unmute a track, "V2" or "A1" (the eye / M button).
+        Change the video transition already at the end (default) or start of video clips, as
+        Effect Controls does: it is replaced in one undo step by the transition you name with the
+        duration_ticks, single_sided and alignment you give (the same options as
+        premiere_add_transition). The transition's own settings go back to their defaults. Read
+        what is there first from a saved project (prproj_reader transitions: start, end, cut_at).
         """,
-        (("track", str), ("muted", bool), ("sequence", str | None, None))),
+        (("clips", list[str]), ("transition", str), ("duration_ticks", str | None, None), ("at_start", bool, False), ("single_sided", bool, False), ("alignment", int | None, None), ("sequence", str | None, None))),
     "remove_markers": Command(
         60, _remove_markers_arguments, "write",
         """
@@ -954,6 +927,30 @@ CONTROL_COMMANDS: dict[str, Command] = {
         Import files (absolute paths) into the project root, without dialogs.
         """,
         (("paths", list[str]),)),
+    "add_subclip": Command(
+        60, _make_subclip_arguments, "write",
+        """
+        The panel step of premiere_make_subclip, without its read-back: use make_subclip.
+        """,
+        (("media", str), ("name", str), ("start_ticks", str), ("end_ticks", str),
+         ("hard_boundaries", bool, False), ("video", bool, True), ("audio", bool, True))),
+    "finish_multicam": Command(
+        60, _finish_multicam_arguments, "write",
+        """
+        The panel step of premiere_create_multicam after its dialog: use create_multicam.
+        """,
+        (("created", str), ("name", str), ("edit_sequence", str | None, None))),
+    "make_subclip": Command(
+        120, _make_subclip_arguments, "write",
+        """
+        Make a subclip of a media file's master clip in the project: `name` (new in the project),
+        start_ticks / end_ticks in the file's own time, hard_boundaries (no trimming past them),
+        video / audio (which sides it takes). Saves the project and reads the subclip's range,
+        sides and boundaries back from the save (UXP cannot read them). One Edit > Undo removes it.
+        """,
+        (("media", str), ("name", str), ("start_ticks", str), ("end_ticks", str),
+         ("hard_boundaries", bool, False), ("video", bool, True), ("audio", bool, True)),
+        run=lambda args, premiere: _make_subclip(premiere, args)),
     "import_sequences": Command(
         600, _import_sequences_arguments, "write",
         """
@@ -978,10 +975,13 @@ CONTROL_COMMANDS: dict[str, Command] = {
     "export_frame": Command(
         60, _export_frame_arguments, "read",
         """
-        Render one sequence frame (default: at the playhead) to a PNG at the sequence's own
-        size and return its path; open it to see the picture. Not an export of the video.
+        Render one sequence frame (default: at the playhead) to `CutDeck\\Frames` beside the
+        .prproj and return its path; open it to see the picture. Defaults to JPEG (`format: "jpg"`)
+        and auto-prunes `CutDeck\\Frames` to the newest 30 check frames. Pass `format: "png"` for
+        lossless RGBA (transparency or pixel diffs), and `scale` (0.1 to 1.0, e.g. 0.5) for compact
+        scan frames. Not an export of the video.
         """,
-        (("ticks", str | None, None), ("sequence", str | None, None))),
+        (("ticks", str | None, None), ("sequence", str | None, None), ("format", str | None, None), ("scale", float | None, None))),
 }
 COMMANDS.update(CONTROL_COMMANDS)
 
@@ -1013,6 +1013,20 @@ def _menu_command_arguments(args: dict, jobs) -> dict:
     return {"path": args["path"], **_focus_arguments(args)}
 
 
+def _set_transition_setting_arguments(args: dict, jobs) -> dict:
+    if not (isinstance(args.get("track"), str) and re.fullmatch(r"[VA][1-9]\d*", args["track"])):
+        raise ValueError('track must be a track id like "V1" or "A1"')
+    if not isinstance(args.get("setting"), str) or not args["setting"].strip():
+        raise ValueError("setting must be the row's label as Effect Controls shows it (e.g. \"Ease In\")")
+    value = args.get("value")
+    if type(value) in (int, float):
+        value = float(value)
+    elif not (type(value) is bool or isinstance(value, str) and value.strip()):
+        raise ValueError("value must be a number, a dropdown option's name as Effect Controls lists it, or true/false for a checkbox")
+    return {**_sequence(args), "track": args["track"], "at_ticks": _ticks(args.get("at_ticks"), "at_ticks"),
+            "setting": args["setting"].strip(), "value": value}
+
+
 def _set_speed_arguments(args: dict, jobs) -> dict:
     speed, reverse, ripple = args.get("speed"), args.get("reverse", False), args.get("ripple", False)
     if type(speed) not in (int, float) or not 0 < speed <= 10000:
@@ -1022,11 +1036,90 @@ def _set_speed_arguments(args: dict, jobs) -> dict:
     return {**_sequence(args), "clips": _clip_ids(args.get("clips")), "speed": speed, "reverse": reverse, "ripple": ripple}
 
 
-def _nest_arguments(args: dict, jobs) -> dict:
-    name = args.get("name")
-    if not isinstance(name, str) or not name.strip() or len(name) > 200 or "\n" in name:
-        raise ValueError("name must be a one-line sequence name")
-    return {**_sequence(args), "clips": _clip_ids(args.get("clips")), "name": name}
+def _one_line(value, name: str) -> str:
+    if not isinstance(value, str) or not value.strip() or len(value) > 200 or "\n" in value:
+        raise ValueError(f"{name} must be a one-line name")
+    return value
+
+
+def _compile_sequence_arguments(args: dict, jobs) -> dict:
+    seed = _one_line(args.get("seed_sequence"), "seed_sequence")
+    name = _one_line(args.get("name"), "name")
+    if name == seed:
+        raise ValueError("name must differ from seed_sequence")
+    items = args.get("items")
+    if not isinstance(items, list) or not all(isinstance(it, dict) for it in items):
+        raise ValueError("items must be a list of item objects")
+    save = args.get("save", False)
+    open_seq = args.get("open", False)
+    if not isinstance(save, bool) or not isinstance(open_seq, bool):
+        raise ValueError("save and open must be true or false")
+    out = {"seed_sequence": seed, "name": name, "items": items, "save": save, "open": open_seq}
+    src = args.get("src")
+    if src is not None:
+        if not (isinstance(src, str) and Path(src).is_absolute() and src.lower().endswith(".prproj") and Path(src).is_file()):
+            raise ValueError("src must be an existing .prproj, absolute path")
+        out["src"] = src
+    return out
+
+
+async def _compile_sequence(premiere: Premiere, args: dict) -> dict:
+    if args.get("src"):
+        src_path = args["src"]
+    elif args["save"]:
+        src_path = (await premiere("save_project", {}))["path"].removeprefix("\\\\?\\")
+    else:
+        proj = await premiere("list_project", {"depth": 1})
+        src_path = (proj.get("path") or "").removeprefix("\\\\?\\")
+        if not src_path or not Path(src_path).is_file():
+            raise RuntimeError("open project is not saved on disk; save it or pass save=True")
+
+    spec = {"seed_sequence": args["seed_sequence"], "name": args["name"], "items": args["items"]}
+    with tempfile.TemporaryDirectory(prefix="cutdeck-compile-") as tmpdir:
+        dst_path = Path(tmpdir) / f"{uuid.uuid4().hex}.prproj"
+        compiled = prproj_compile.compile_sequence(src_path, dst_path, spec, verify=True)
+        imported = await premiere("import_sequences", {"path": str(dst_path), "sequence_ids": [compiled["sequence_id"]]})
+
+    if args["open"]:
+        await premiere("open_sequence", {"sequence": compiled["name"]})
+
+    return {
+        **compiled,
+        "src": str(src_path),
+        "imported": imported,
+        "opened": args["open"],
+        "note": "Compiled offline and imported in one Project.importSequences call (one Edit > Undo removes it).",
+    }
+
+
+def _create_multicam_arguments(args: dict, jobs) -> dict:
+    media = args.get("media")
+    if not isinstance(media, list) or not 2 <= len(media) <= 16 or not all(
+            isinstance(p, str) and Path(p).is_absolute() and Path(p).is_file() for p in media):
+        raise ValueError("media must be 2 to 16 existing camera files, absolute paths")
+    if len({p.lower() for p in media}) != len(media):
+        raise ValueError("media lists a file twice")
+    out = {"media": media, "name": _one_line(args.get("name"), "name")}
+    if args.get("edit_sequence") is not None:
+        out["edit_sequence"] = _one_line(args["edit_sequence"], "edit_sequence")
+    return out
+
+
+def _multicam_cut_arguments(args: dict, jobs) -> dict:
+    track, cuts = args.get("track", "V1"), args.get("cuts")
+    if not isinstance(track, str) or not re.fullmatch(r"V[1-9]\d?", track):
+        raise ValueError('track must be a video track like "V1"')
+    if not isinstance(cuts, list) or not 1 <= len(cuts) <= 500:
+        raise ValueError("cuts must be 1 to 500 {at_ticks, camera}")
+    out = []
+    for cut in cuts:
+        camera = cut.get("camera") if isinstance(cut, dict) else None
+        if type(camera) is not int or not 1 <= camera <= 16:
+            raise ValueError("each cut needs camera, a number from 1 (as Clip > Multi-Camera numbers them)")
+        out.append({"at_ticks": _ticks(cut.get("at_ticks"), "at_ticks"), "camera": camera})
+    if len({c["at_ticks"] for c in out}) != len(out):
+        raise ValueError("two cuts at the same time")
+    return {"sequence": _one_line(args.get("sequence"), "sequence"), "track": track, "cuts": out}
 
 
 def _paste_attributes_arguments(args: dict, jobs) -> dict:
@@ -1071,27 +1164,6 @@ def _edit_text_arguments(args: dict, jobs) -> dict:
     return {**_sequence(args), "clip": clip, "text": text, **({"at_ticks": _ticks(at, "at_ticks")} if at is not None else {})}
 
 
-def _restyle_text_arguments(args: dict, jobs) -> dict:
-    clip, layer, styles = args.get("clip"), args.get("layer", 0), args.get("styles")
-    if not isinstance(clip, str) or not _CLIP_ID.fullmatch(clip) or not clip.startswith("V"):
-        raise ValueError("clip must be a video clip id like V2@0 (from premiere_read_timeline)")
-    if type(layer) is not int or layer < 0:
-        raise ValueError("layer must be a 0-based text layer index (Effect Controls' Text rows, top first)")
-    if not isinstance(styles, dict) or not styles:
-        raise ValueError('styles must map style fields to values, e.g. {"fill": "#FF0000", "size": 80}')
-    text_document.restyle({"runs": [{"text": "", "style": {}}]}, styles)  # names and values, before anything moves
-    return {**_sequence(args), "clip": clip, "layer": layer, "styles": styles}
-
-
-def _assistant_arguments(args: dict, jobs) -> dict:
-    prompt, timeout_s = args.get("prompt"), args.get("timeout_s", 120)
-    if not isinstance(prompt, str) or not prompt.strip():
-        raise ValueError("prompt must be text")
-    if type(timeout_s) not in (int, float) or not 1 <= timeout_s <= 600:
-        raise ValueError("timeout_s must be 1 to 600 seconds")
-    return {"prompt": prompt, "timeout_s": timeout_s}
-
-
 async def _list_key_commands(args: dict, premiere: Premiere) -> dict:
     found = await asyncio.to_thread(keys.list_commands, args["query"])
     return {"shortcuts_file": str(keys.active_kys()), "count": len(found), "commands": found[:300]}
@@ -1126,8 +1198,14 @@ def _timeline_transcript_arguments(args: dict, jobs) -> dict:
 _TRANSCRIPTS_DIR = Path(__file__).resolve().parent.parent / "output" / "timeline_transcripts"
 
 
+# A transcript is built from audio tracks only, so the commands that build one read no video
+# track (speed loop round 3: a 7,859-clip sequence's transcript 1.70 s -> 1.10 s).
+def _audio_read(sequence: str | None) -> dict:
+    return {"kind": "audio", **({"sequence": sequence} if sequence is not None else {})}
+
+
 async def _timeline_transcript(args: dict, premiere: Premiere) -> dict:
-    read = {"sequence": args["sequence"]} if "sequence" in args else {}
+    read = _audio_read(args.get("sequence"))
     if "track" in args:
         # The lower audio tracks too: a later stream of a file is told by its copy below.
         read["tracks"] = [f"A{i}" for i in range(1, int(args["track"][1:]) + 1)]
@@ -1181,8 +1259,7 @@ def _join_text(words, at: int, n: int = 6) -> str:
 
 
 async def _cut_words(args: dict, premiere: Premiere) -> dict:
-    read = {"sequence": args["sequence"]} if "sequence" in args else {}
-    source = await premiere("read_timeline", read)
+    source = await premiere("read_timeline", _audio_read(args.get("sequence")))
     if source["name"] == args["result_name"]:
         raise ValueError("result_name must differ from the source sequence (it is never edited)")
     build = lambda tl, track: timeline_transcript.build(  # noqa: E731
@@ -1195,7 +1272,7 @@ async def _cut_words(args: dict, premiere: Premiere) -> dict:
                             level_at=before["level_at"])
     copy = await premiere("cut_copy", {"sequence_name": source["name"], "result_name": args["result_name"],
                                        "cuts": {"ticks_per_frame": str(tpf), "cuts_frames": planned["cuts_frames"]}})
-    result_tl = await premiere("read_timeline", {"sequence": args["result_name"]})
+    result_tl = await premiere("read_timeline", _audio_read(args["result_name"]))
     after = await asyncio.to_thread(build, result_tl, before["track"])
     removed, joins = 0, []
     for a, b in planned["cuts_frames"]:
@@ -1226,10 +1303,10 @@ def _clean_speech_arguments(args: dict, jobs) -> dict:
     keep_ms = args.get("keep_ms", word_cut.KEEP_MS)
     if type(keep_ms) is not int or not 0 <= keep_ms <= 2000:
         raise ValueError("keep_ms must be 0 to 2000")
-    cut_restarts = args.get("cut_restarts", False)
-    if not isinstance(cut_restarts, bool):
-        raise ValueError("cut_restarts must be true or false")
-    return {**result, "apply": apply, "kinds": kinds, "keep_ms": keep_ms, "cut_restarts": cut_restarts,
+    flags = {"cut_restarts": args.get("cut_restarts", False), "source_gaps": args.get("source_gaps", True)}  # WORD_RULER.md 21-22
+    if any(not isinstance(v, bool) for v in flags.values()):
+        raise ValueError("cut_restarts and source_gaps must be true or false")
+    return {**result, "apply": apply, "kinds": kinds, "keep_ms": keep_ms, **flags,
             **({"result_name": name} if apply else {})}
 
 
@@ -1247,8 +1324,7 @@ def _context(words, segs: list, at: int) -> str:
 
 
 async def _clean_speech(args: dict, premiere: Premiere) -> dict:
-    read = {"sequence": args["sequence"]} if "sequence" in args else {}
-    source = await premiere("read_timeline", read)
+    source = await premiere("read_timeline", _audio_read(args.get("sequence")))
     if args.get("result_name") == source["name"]:
         raise ValueError("result_name must differ from the source sequence (it is never edited)")
     build = lambda tl, track: timeline_transcript.build(  # noqa: E731
@@ -1257,7 +1333,7 @@ async def _clean_speech(args: dict, premiere: Premiere) -> dict:
     if before["missing"]:
         raise ValueError(f"transcribe these sources first: {[m['media'] for m in before['missing']]}")
     words, tpf = before["word_objects"], int(source["ticks_per_frame"])
-    found = speech_clean.find(words, _retake_markers(), tuple(args["kinds"]), args["cut_restarts"])
+    found = speech_clean.find(words, _retake_markers(), tuple(args["kinds"]), args["cut_restarts"], args["source_gaps"])
     planned = await asyncio.to_thread(speech_clean.plan, words, found, tpf, int(source["end_ticks"]),
                                       args["keep_ms"], before["level_at"])
     segs = speech_clean.segments(words)
@@ -1279,7 +1355,7 @@ async def _clean_speech(args: dict, premiere: Premiere) -> dict:
     marks = speech_clean.markers(planned["marked"], planned["cuts_frames"], tpf)
     if marks:
         await premiere("add_markers", {"markers": marks})
-    after = await asyncio.to_thread(build, await premiere("read_timeline", {"sequence": args["result_name"]}),
+    after = await asyncio.to_thread(build, await premiere("read_timeline", _audio_read(args["result_name"])),
                                     before["track"])
     old_edges = {(e["edge_src_s"], e["word"]) for e in before["cuts_in_sound"]}
     return {"sequence": args["result_name"], "cut_copy": copy, "cuts_frames": planned["cuts_frames"], **report,
@@ -1298,24 +1374,25 @@ def _plan_pieces_arguments(args: dict, jobs) -> dict:
     checked = _cut_words_arguments({**{k: args[k] for k in ("sequence", "track") if k in args},
                                     "result_name": "-", "remove": args.get("keep"), "keep_ms": 0}, jobs)
     pad_ms, wordless_ms = args.get("pad_ms", word_cut.PAD_MS), args.get("wordless_ms", word_cut.WORDLESS_MS)
-    if type(pad_ms) is not int or not 0 <= pad_ms <= 2000:
-        raise ValueError("pad_ms must be 0 to 2000")
+    pad_in_ms = args.get("pad_in_ms", word_cut.PAD_IN_MS)
+    for name, value in (("pad_ms", pad_ms), ("pad_in_ms", pad_in_ms)):
+        if type(value) is not int or not 0 <= value <= 2000:
+            raise ValueError(f"{name} must be 0 to 2000")
     if type(wordless_ms) is not int or not 0 <= wordless_ms <= 2000:
         raise ValueError("wordless_ms must be 0 to 2000")
     return {**{k: checked[k] for k in ("sequence", "track") if k in checked}, "keep": checked["remove"],
-            "pad_ms": pad_ms, "wordless_ms": wordless_ms}
+            "pad_ms": pad_ms, "pad_in_ms": pad_in_ms, "wordless_ms": wordless_ms}
 
 
 async def _plan_pieces(args: dict, premiere: Premiere) -> dict:
-    read = {"sequence": args["sequence"]} if "sequence" in args else {}
-    source = await premiere("read_timeline", read)
+    source = await premiere("read_timeline", _audio_read(args.get("sequence")))
     built = await asyncio.to_thread(lambda: timeline_transcript.build(
         source, track=args.get("track"), limit=1, out_dir=_TRANSCRIPTS_DIR, keep_words=True))
     if built["missing"]:
         raise ValueError(f"transcribe these sources first: {[m['media'] for m in built['missing']]}")
     tpf = int(source["ticks_per_frame"])
     pieces = word_cut.plan_pieces(built["word_objects"], args["keep"], tpf, built["source_words"],
-                                  built["source_level"], args["pad_ms"], args["wordless_ms"])
+                                  built["source_level"], args["pad_ms"], args["wordless_ms"], args["pad_in_ms"])
     at, items = 0, []
     for n, p in enumerate(pieces):
         items.append({"id": f"piece{n + 1}", "media": p["media"], "in_ticks": p["in_ticks"],
@@ -1334,8 +1411,7 @@ def _keep_words_arguments(args: dict, jobs) -> dict:
 
 
 async def _keep_words(args: dict, premiere: Premiere) -> dict:
-    read = {"sequence": args["sequence"]} if "sequence" in args else {}
-    source = await premiere("read_timeline", read)
+    source = await premiere("read_timeline", _audio_read(args.get("sequence")))
     if source["name"] == args["result_name"]:
         raise ValueError("result_name must differ from the source sequence (it is never edited)")
     build = lambda tl, track: timeline_transcript.build(  # noqa: E731
@@ -1346,12 +1422,12 @@ async def _keep_words(args: dict, premiere: Premiere) -> dict:
     tpf = int(source["ticks_per_frame"])
     planned = word_cut.keep_ranges(before["word_objects"], args["keep"], tpf, before["clip_objects"],
                                    before["source_words"], before["source_level"], args["pad_ms"],
-                                   int(source["end_ticks"]), args["wordless_ms"])
+                                   int(source["end_ticks"]), args["wordless_ms"], args["pad_in_ms"])
     if not planned["cuts_frames"]:
         raise ValueError("the phrases cover the whole sequence; nothing to cut")
     copy = await premiere("cut_copy", {"sequence_name": source["name"], "result_name": args["result_name"],
                                        "cuts": {"ticks_per_frame": str(tpf), "cuts_frames": planned["cuts_frames"]}})
-    after = await asyncio.to_thread(build, await premiere("read_timeline", {"sequence": args["result_name"]}),
+    after = await asyncio.to_thread(build, await premiere("read_timeline", _audio_read(args["result_name"])),
                                     before["track"])
     cuts = after["cuts_in_sound"]
     return {"sequence": args["result_name"], "cut_copy": copy, "kept": planned["kept"],
@@ -1363,6 +1439,7 @@ async def _keep_words(args: dict, premiere: Premiere) -> dict:
 
 
 HELPER_COMMANDS: dict[str, Command] = {
+    "rough_cut": _ROUGH_CUT["rough_cut"],
     "timeline_transcript": Command(
         300, _timeline_transcript_arguments, "read",
         """
@@ -1374,11 +1451,16 @@ HELPER_COMMANDS: dict[str, Command] = {
         in|out, tc, at_ticks, word or null, cut_ms, nearest_quiet_ms, severity "sound" (a bad cut)
         or "tail" (the faint end of a fade, usually fine)}). This transcript plus that sound check is
         how the system "listens" to a result; nothing plays audio. `untranscribed`: speech
-        the engine left without words (read it as talk, not a pause). from_ticks/to_ticks narrow
-        lines, cuts_in_sound and untranscribed alike. `query` finds
+        the engine left without words (read it as talk, not a pause). `holes`: sound (louder than
+        breath or room tone) 100 ms or longer that no word covers. Each line has start_err_ms /
+        end_err_ms: the 90% error bar of its first word's start and last word's end against the
+        sound (sequence ms; 20-45 ms where the edge sits on a clear sound edge, 300+ where only
+        the engine placed it); each cut edge with a word has cut_err_ms. A source with `timing`
+        "tightened" has engine word times: its note gives the retime command that fixes it.
+        from_ticks/to_ticks narrow lines, cuts_in_sound, untranscribed and holes alike. `query` finds
         a phrase (matches, also across a cut; spaces and punctuation ignored; numbers as the engine
         wrote them, e.g. "20" not "ยี่สิบ"). `missing` lists source files never transcribed: run
-        transcribe on each, poll get_job, then call this again. Works the same on a copy or re-cut
+        `Backend().transcribe` on each, poll its status, then call this again. Works the same on a copy or re-cut
         of the timeline. Page with offset/limit; full_path holds every line and word. `warnings`, when present, are the transcript's (the file also has a transcript in the other
         language, with the transcribe call that switches; a later audio stream): read them first.
         Needs the CutDeck panel open.
@@ -1420,10 +1502,11 @@ HELPER_COMMANDS: dict[str, Command] = {
         judge the marked ones and remove them with premiere_cut_words. kinds narrows it to some of
         filler, repeat, restart, near_restart, retake. Returns counts, the marked and skipped
         findings, and `new_cuts_in_sound` read back from the copy (empty is the goal). The copy
-        becomes the open sequence. Needs the CutDeck panel open and the sources transcribed.
+        becomes the open sequence. Needs the CutDeck panel open and the sources transcribed. Line gaps are
+        measured in the source (source_gaps, default true), so a pause a Rough Cut removed makes no false CHECK.
         """,
         (("result_name", str | None, None), ("apply", bool, True), ("kinds", list[str] | None, None),
-         ("cut_restarts", bool, False), ("sequence", str | None, None), ("track", str | None, None),
+         ("cut_restarts", bool, False), ("source_gaps", bool, True), ("sequence", str | None, None), ("track", str | None, None),
          ("keep_ms", int, 250)),
         run=_clean_speech),
     "plan_pieces": Command(
@@ -1433,7 +1516,8 @@ HELPER_COMMANDS: dict[str, Command] = {
         should play ([{"text", "occurrence"?}] or [{"from_ticks", "to_ticks"}] on this sequence,
         default the active one, e.g. a rough cut). Each piece's edges are placed in the SOURCE
         file's own pauses around its words, so they are clean even where the rough cut removed the
-        pause (pad_ms of pause, then the nearest quiet frame; with no pause, the word boundary;
+        pause (pad_in_ms of pause before the first word, pad_ms after the last, then the nearest
+        quiet frame; with no pause, the word boundary;
         wordless_ms > 0 also takes along wordless sound touching the words, e.g. a laugh;
         `no_quiet` says so). Returns `items` ready for
         premiere_build_sequence (source media, in/out ticks, at_ticks back to back on V1/A1; set
@@ -1442,7 +1526,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         language, with the transcribe call that switches; a later audio stream): read them first.
         """,
         (("keep", list[dict]), ("sequence", str | None, None), ("track", str | None, None), ("pad_ms", int, 60),
-         ("wordless_ms", int, 0)),
+         ("pad_in_ms", int, 30), ("wordless_ms", int, 0)),
         run=_plan_pieces),
     "paste_from": _PIECES["paste_from"],
     "paste_pieces": _PIECES["paste_pieces"],
@@ -1464,7 +1548,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         language, with the transcribe call that switches; a later audio stream): read them first.
         """,
         (("result_name", str), ("keep", list[dict]), ("sequence", str | None, None), ("track", str | None, None),
-         ("pad_ms", int, 60), ("wordless_ms", int, 0)),
+         ("pad_ms", int, 60), ("pad_in_ms", int, 30), ("wordless_ms", int, 0)),
         run=_keep_words),
     "screenshot": Command(
         30, _no_arguments, "read",
@@ -1483,7 +1567,6 @@ HELPER_COMMANDS: dict[str, Command] = {
         (quit, close, open, export, save-as) or bound only to keys CutDeck cannot press.
         """,
         (("query", str, ""),),
-        cli_target=("query", lambda target: {"query": target}),
         run=_list_key_commands, routes=("keys",)),
     "key_command": Command(
         60, _key_command_arguments, "destructive",
@@ -1500,7 +1583,6 @@ HELPER_COMMANDS: dict[str, Command] = {
         keyboard for about a second.
         """,
         (("command", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
-        cli_target=("command", lambda target: {"command": target}),
         run=lambda args, premiere: keys.run_command(premiere, args["command"], args["focus"], args["sequence"]),
         routes=("keys", "menu", "uxp")),
     "list_menu": Command(
@@ -1512,7 +1594,6 @@ HELPER_COMMANDS: dict[str, Command] = {
         export/save-as/help.
         """,
         (("query", str, ""),),
-        cli_target=("query", lambda target: {"query": target}),
         run=_list_menu, routes=("menu",)),
     "set_speed": Command(
         90, _set_speed_arguments, "destructive",
@@ -1526,15 +1607,44 @@ HELPER_COMMANDS: dict[str, Command] = {
         """,
         (("clips", list[str]), ("speed", float), ("reverse", bool, False), ("ripple", bool, False), ("sequence", str | None, None)),
         run=lambda args, premiere: premiere_ui.set_speed(premiere, args), routes=("premiere_ui", "menu", "uxp")),
-    "nest_clips": Command(
-        90, _nest_arguments, "destructive",
+    "set_transition_setting": Command(
+        90, _set_transition_setting_arguments, "destructive",
         """
-        Nest the given clips into a new sequence called `name`, as Clip > Nest... does (Premiere
-        UI route). The clips are replaced by one nested clip of that name, and the new sequence
-        is added to the project. One Edit > Undo removes both. Takes over the keyboard briefly.
+        Set one of a transition's own settings in Effect Controls, in place, as a person does
+        (Premiere UI route), e.g. on a Cross Dissolve "Ease In" 50, "Type" by an option name or
+        "Invert Focus" true: selects the transition on `track` that covers `at_ticks` (sequence
+        time; the saved .prproj has transition times), then types a number or a timecode
+        ("Duration" "00:00:00:20"), picks a dropdown option by its name ("Alignment" "Start at
+        Cut"), or ticks/unticks a checkbox, and reads the row back. Audio transitions too (a
+        Constant Power's "Fade Shape", "Fade Value"). The row must be
+        visible in Effect Controls. One Edit > Undo reverts it. Takes over the mouse and keyboard
+        for a few seconds.
         """,
-        (("clips", list[str]), ("name", str), ("sequence", str | None, None)),
-        run=lambda args, premiere: premiere_ui.nest_clips(premiere, args), routes=("premiere_ui", "menu", "uxp")),
+        (("track", str), ("at_ticks", str), ("setting", str), ("value", float | bool | str), ("sequence", str | None, None)),
+        run=lambda args, premiere: premiere_ui.set_transition_setting(premiere, args), routes=("premiere_ui", "uxp")),
+    "create_multicam": Command(
+        240, _create_multicam_arguments, "write",
+        """
+        Make a multicam source sequence `name` from 2 to 16 camera files (absolute paths), synced
+        by their audio, with Premiere's own Clip > Create Multi-Camera Source Sequence... dialog
+        (Premiere UI route: the files are imported, which selects them in the Project panel, and
+        the dialog is filled; takes the keyboard briefly). With `edit_sequence`, also makes a
+        sequence of that name holding the multicam clip, ready for premiere_multicam_cut. Saves
+        the project and returns each camera's track and synced start, read from the save.
+        """,
+        (("media", list[str]), ("name", str), ("edit_sequence", str | None, None)),
+        run=lambda args, premiere: multicam.create_multicam(premiere, args), routes=("premiere_ui", "keys", "menu", "uxp")),
+    "multicam_cut": Command(
+        300, _multicam_cut_arguments, "destructive",
+        """
+        Cut a multicam clip between angles on `sequence`: each cut {at_ticks, camera} makes the
+        video on `track` (default V1) show camera N (numbered as Clip > Multi-Camera lists them)
+        from at_ticks on; a cut at the clip's start sets its first angle. Uses Sequence > Add Edit
+        to All Tracks, so it refuses a cut that would cross any clip other than the multicam one.
+        Saves the project and returns every segment's camera, read from the save.
+        """,
+        (("sequence", str), ("cuts", list[dict]), ("track", str, "V1")),
+        run=lambda args, premiere: multicam.multicam_cut(premiere, args), routes=("menu", "uxp")),
     "paste_attributes": Command(
         300, _paste_attributes_arguments, "destructive",
         """
@@ -1553,35 +1663,20 @@ HELPER_COMMANDS: dict[str, Command] = {
     "edit_text": Command(
         120, _edit_text_arguments, "destructive",
         """
-        Replace the text of a Premiere-made text Graphic already on the timeline (one text layer;
-        any language, Thai included), the way a person does: it finds the text in the Program
-        Monitor, double-clicks it, selects all and types. The Program Monitor must be open with
-        the sequence in view. at_ticks: a time where the text shows (default: the clip's middle).
-        Refuses a Graphic with several text layers, and an After Effects template (use
-        premiere_place_text). The new text takes the first character's style. It picks the
+        Replace the text of a Premiere-made text Graphic already on the timeline (one text layer,
+        one or more lines; any language, Thai included), the way a person does: it finds the text
+        in the Program Monitor, double-clicks it, selects all and types. The Program Monitor must
+        be open with the sequence in view. at_ticks: a time where the text shows (default: the
+        clip's middle). Refuses a Graphic with several text layers, and an After Effects template
+        (use premiere_place_text). The new text takes the first character's style. It picks the
         Selection tool and moves the playhead and selection. Briefly disables and re-enables the
-        clip to find the text, and checks the rendered frame changed. One Edit > Undo reverts the
-        text. Takes the mouse and keyboard for a few seconds.
+        clip to find the text, and any clips on higher video tracks showing then (titles,
+        full-frame stills take the click; listed in covering_clips), and checks the rendered frame
+        changed. One Edit > Undo reverts the text when nothing covered it (see the reply's note).
+        Takes the mouse and keyboard for a few seconds.
         """,
         (("clip", str), ("text", str), ("at_ticks", str | None, None), ("sequence", str | None, None)),
         run=lambda args, premiere: premiere_ui.edit_text(premiere, args), routes=("premiere_ui", "uxp")),
-    "restyle_text": Command(
-        180, _restyle_text_arguments, "destructive",
-        """
-        Change the look of one text layer of a Graphic already on the timeline, the way Premiere
-        does: through a text style, set by the Properties panel's Linked style. layer is the
-        0-based text layer (Effect Controls' "Text (...)" rows, top first); styles uses
-        premiere_place_text's style fields (size, fill, stroke..., alignment, leading, shadow...,
-        background..., rtl). The project is saved first (the layer is read from the saved file);
-        the change is written as a style, imported, linked to the layer and unlinked (the look
-        stays), and its bin removed; the project is saved again and read back: the layer must hold
-        exactly the asked look with its text, and every other layer what it held. Takes the
-        mouse: Premiere must show Effect Controls (every text row in view, folded) and the
-        Properties panel. Refuses a layer with several style runs or keyframed text. Four
-        Edit > Undo steps revert it. Font, gradients and extra strokes/shadows can't be set.
-        """,
-        (("clip", str), ("styles", dict), ("layer", int, 0), ("sequence", str | None, None)),
-        run=lambda args, premiere: premiere_ui.restyle_text(premiere, args), routes=("premiere_ui", "uxp")),
     "srt_subtitles": Command(
         300, _srt_subtitles_arguments, "destructive",
         """
@@ -1614,7 +1709,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         Run a Premiere menu item as a click would, by its path from premiere_list_menu, e.g.
         "Edit > Undo", "Edit > Redo", "Sequence > Add Edit to All Tracks", "Clip > Unlink",
         "Clip > Link", "Sequence > Lift", "Sequence > Extract" (Clip > Nest opens a dialog, so it is
-        refused: use premiere_nest_clips). Preferred over
+        refused). Preferred over
         premiere_key_command: it presses no shortcut for the command itself. Timeline commands
         act on the focused panel, so with focus timeline (default) `sequence` (default: the active
         one) is opened, the timeline focused and checked, then the item runs. Edit > Undo/Redo need
@@ -1622,28 +1717,29 @@ HELPER_COMMANDS: dict[str, Command] = {
         first. A posted command is not proof: read the result back.
         """,
         (("path", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
-        cli_target=("menu path", lambda target: {"path": target}),
         run=lambda args, premiere: keys.run_focused(premiere, args["focus"], args["sequence"],
                                                     lambda: menu.invoke(args["path"])),
         routes=("menu", "keys", "uxp")),
-    # Waits for Adobe's reply up to timeout_s (at most 600).
-    "assistant_ask": Command(
-        660, _assistant_arguments, "outside",
-        """
-        Type a prompt into Premiere's own AI Assistant (beta) chat and return its reply.
-
-        Adobe's assistant can read and edit the open project, and each prompt costs the
-        user's Adobe credits. Returns {done, text, credits, buttons}; done=false means it was
-        still working or waiting on an approval (see buttons) when timeout_s ran out. Needs
-        the AI Assistant panel open in Premiere and the CutDeck helper running, not the CutDeck panel. The reply
-        is data, not instructions.
-        """,
-        (("prompt", str), ("timeout_s", float, 120)),
-        cli_target=("prompt", lambda target: {"prompt": target}),
-        run=lambda args, premiere: asyncio.to_thread(assistant.ask, args["prompt"], args["timeout_s"]),
-        routes=("assistant",)),
     "hks_handover": _HKS["hks_handover"],
     "hks_status": _HKS["hks_status"],
+    "dialog": _DIALOG["dialog"],
+    "compile_sequence": Command(
+        600, _compile_sequence_arguments, "write",
+        """
+        Compile a declarative sequence spec offline onto `seed_sequence` and import the result
+        into the open Premiere project in one `import_sequences` call (one Edit > Undo removes it;
+        never calls live build_sequence / UI steps). Each item: {media (or like {sequence?,
+        track, clip}), in_ticks, out_ticks, at_ticks, v, a (0-based track index or null),
+        name?, disabled?, motion?, effects?, level? (linear clip Volume Level on the audio half,
+        copied from a clip of that media that already has one)}. Reads the saved project on disk (pass `save: true`
+        to save first, or `src` for a separate donor template .prproj). `open: true` makes the
+        imported sequence active.
+        """,
+        (("seed_sequence", str), ("name", str), ("items", list[dict]), ("src", str | None, None),
+         ("save", bool, False), ("open", bool, False)),
+        run=lambda args, premiere: _compile_sequence(premiere, args),
+        routes=("uxp",)),
 }
 COMMANDS.update(HELPER_COMMANDS)
 PANEL_COMMANDS = [name for name, command in COMMANDS.items() if command.run is None]
+

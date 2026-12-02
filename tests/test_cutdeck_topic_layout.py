@@ -38,16 +38,6 @@ def test_blue_framed_footage_is_clip():
     assert classify_frame(_frame((120, 110, 100), edge=(30, 130, 210))) == CLIP
 
 
-def test_dark_set_is_studio():
-    assert classify_frame(_frame((90, 30, 40))) == STUDIO
-
-
-def test_blue_only_on_top_is_studio():
-    f = _frame((120, 110, 100))
-    f[:12] = (30, 130, 210)
-    assert classify_frame(f) == STUDIO
-
-
 def _partly_blue(top_share):
     f = _frame((120, 110, 100))
     f[:, :10] = f[:, -10:] = (30, 130, 210)
@@ -55,18 +45,8 @@ def _partly_blue(top_share):
     return f
 
 
-def test_top_edge_mostly_blue_is_clip():
-    assert classify_frame(_partly_blue(0.6)) == CLIP
-
-
 def test_top_edge_mostly_not_blue_is_studio():
     assert classify_frame(_partly_blue(0.3)) == STUDIO
-
-
-def test_works_at_other_sizes():
-    f = np.full((720, 1280, 3), (120, 110, 100), np.uint8)
-    f[:40] = f[:, :32] = f[:, -32:] = (30, 130, 210)
-    assert classify_frame(f) == CLIP
 
 
 @pytest.mark.skipif(

@@ -2,6 +2,8 @@
 share: the Command type and the argument checks more than one family uses."""
 from __future__ import annotations
 
+import difflib
+import inspect
 import re
 from dataclasses import dataclass
 from typing import Awaitable, Callable
@@ -16,19 +18,20 @@ class Command:
     timeout_s: int
     # (args the caller sent, job lookup) -> the arguments the command receives
     prepare: Callable[[dict, Callable[[str], dict]], dict]
-    # MCP hint: read (changes nothing), write, destructive, or outside (Adobe's own service)
+    # read (changes nothing), write, destructive, or outside (Adobe's own service); the helper's
+    # command log keeps only a read's result size
     hint: str
-    doc: str  # the premiere_<name> MCP tool's description
-    # The MCP tool's parameters: (name, type) or (name, type, default). A None argument whose
-    # default is None is left out, so the command sees it as not given.
+    doc: str  # the description `pp.py help <name>` shows
+    # The arguments the helper accepts: (name, type) or (name, type, default)
     params: tuple[tuple, ...]
-    # None: takes no CLI argument. Else (usage word, text from the CLI -> args for the command)
-    cli_target: tuple[str, Callable[[str], dict]] | None = None
     # None: the CutDeck panel runs it. Else the helper runs it (Win32 routes: menu, keys, window
-    # pixels, Adobe's AI Assistant), with `premiere` for any panel command it needs on the way.
+    # pixels), with `premiere` for any panel command it needs on the way.
     run: Callable[[dict, Premiere], Awaitable] | None = None
     # The ROUTES this command takes, its own and those of the commands it runs on the way.
     routes: tuple[str, ...] = ("uxp",)
+    # True: `run` also receives the helper's own dispatch, for a command that runs a helper job
+    # (prepare, start, status), as rough_cut does.
+    jobs: bool = False
 
 
 PIECE_SUFFIX = " (CutDeck piece)"  # the only sequences remove_piece deletes
@@ -45,3 +48,23 @@ def _range_arguments(args: dict) -> dict:
     if int(result["out_ticks"]) <= int(result["in_ticks"]):
         raise ValueError("out_ticks must be after in_ticks")
     return result
+
+
+def unknown_command(commands: dict, command) -> str:
+    near = difflib.get_close_matches(str(command), commands, n=3)
+    return (f"Unknown Premiere command {command!r}; did you mean {', '.join(near)}?" if near
+            else f"Unknown Premiere command {command!r}; one of: {', '.join(commands)}")
+
+
+def command_entries(commands: dict, names: list[str]) -> dict:
+    """The table as data, all of it or the named commands: {name: {"params": [[name, type,
+    default?]], "doc", "hint"}} (the helper's `commands` answer, and pp.py's)."""
+    for name in names:
+        if name not in commands:
+            raise ValueError(unknown_command(commands, name))
+
+    def kind(t):
+        return t.__name__ if isinstance(t, type) else str(t)
+    return {name: {"params": [[p[0], kind(p[1]), *p[2:]] for p in commands[name].params],
+                   "doc": inspect.cleandoc(commands[name].doc), "hint": commands[name].hint}
+            for name in names or commands}

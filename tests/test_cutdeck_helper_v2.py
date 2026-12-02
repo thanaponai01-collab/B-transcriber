@@ -2,11 +2,13 @@
 events, the CPU lane, jobs that outlive the helper, and the panel as the Premiere driver.
 Every test talks to a real helper socket on an ephemeral port."""
 
+import sys
 import asyncio
 import json
 import time
 
 import pytest
+from pathlib import Path
 
 from cutdeck import helper
 from cutdeck.ai_backend import Backend
@@ -225,6 +227,7 @@ def test_without_a_panel_the_routes_the_refusal_names_still_run(tmp_path, monkey
     from cutdeck import keys, menu, screenshot
     posted = []
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: posted.append(path) or {"menu": path})
+    monkeypatch.setattr(keys, "focus_settled", lambda: 0.0)  # no real Premiere focus to wait for
     monkeypatch.setattr(menu, "list_items", lambda query: [{"path": "File > Save"}])
     monkeypatch.setattr(keys, "list_commands", lambda query: [])
     monkeypatch.setattr(keys, "active_kys", lambda: "Win.kys")
@@ -332,6 +335,7 @@ def test_menu_and_key_routes_run_in_the_helper_and_reach_the_panel_through_it(tm
     from cutdeck import keys, menu, screenshot
     posted = []
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: posted.append(path) or {"menu": path})
+    monkeypatch.setattr(keys, "focus_settled", lambda: 0.0)  # no real Premiere focus to wait for
     monkeypatch.setattr(screenshot, "capture", lambda: {"path": "C:/shot.png"})
 
     async def body(port):
@@ -354,33 +358,253 @@ def test_menu_and_key_routes_run_in_the_helper_and_reach_the_panel_through_it(tm
     asyncio.run(_with_helper(Jobs(tmp_path), body))
 
 
-# --- the command line for outside scripts -------------------------------------------------------
+# --- pp.py: the one way in for agents and scripts ----------------------------------------------
 
-def test_cli_runs_each_command_through_the_panel(tmp_path):
-    import argparse
-    from cutdeck import premiere_cli
-    markers = tmp_path / "markers.json"
-    markers.write_text(json.dumps([{"start_s": 2, "name": "check"}]), encoding="utf-8")
+def _free_port():
+    import socket
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def test_pp_types_key_value_args_and_runs_them_through_the_panel(tmp_path, monkeypatch, capsys):
+    import pp
 
     async def body(port):
-        ws, calls, task = await _driver(port, lambda c: {"ok": True, "result": {"did": c["command"]}})
-        backend = Backend(port)
-        for command, target in (("read_sequence", None), ("add_markers", str(markers))):
-            out = await premiere_cli.run(argparse.Namespace(command=command, target=target), backend)
-            assert out == {"did": command}
-        assert calls[1]["args"]["markers"][0]["start_ticks"] == str(2 * PPRO_TICKS_PER_SECOND)
-        assert (await premiere_cli.run(argparse.Namespace(command="status", target=None), backend))["connected"]
+        monkeypatch.setattr(pp, "PORT", port)
+        ws, calls, task = await _driver(port, lambda c: {"ok": True, "result": {"did": c["command"], "n": 7}},
+                                        commands=["add_markers", "open_sequence", "read_sequence"])
+        run = lambda *argv: asyncio.to_thread(pp.main, list(argv))
+        assert await run("add_markers", 'markers=[{"start_s": 2, "name": "check"}]') == 0
+        assert calls[0]["args"]["markers"][0]["start_ticks"] == str(2 * PPRO_TICKS_PER_SECOND)
+        assert await run("open_sequence", "sequence=2") == 0  # a text parameter stays text
+        assert calls[1]["args"] == {"sequence": "2"}
+        assert await run("read_sequence", "-q", "r['n'] * 2") == 0
+        assert capsys.readouterr().out.split()[-1] == "14"
+        assert await asyncio.to_thread(lambda: pp.pp.read_sequence()) == {"did": "read_sequence", "n": 7}
+        assert await run("read_sequence", "sequence_id=x") == 1  # the helper refuses a key the command lacks
+        assert "read_sequence takes no sequence_id" in capsys.readouterr().err
+        assert await run("read_sequenc") == 1
+        assert "did you mean read_sequence" in capsys.readouterr().err
+        assert len(calls) == 4  # the refused ones never reach the panel
         task.cancel()
         await ws.close()
 
     asyncio.run(_with_helper(Jobs(tmp_path), body))
 
 
-def test_cli_without_a_helper_says_how_to_start_it(capsys):
-    import socket
-    from cutdeck import premiere_cli
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    assert premiere_cli.main(["read_sequence", "--port", str(port)]) == 1
+def test_pp_saves_a_large_answer_and_prints_its_shape(tmp_path, monkeypatch, capsys):
+    import pp
+    big = {"tracks": [{"id": "A1", "clips": [{"id": f"A1@{i}"} for i in range(500)]}]}
+
+    async def body(port):
+        monkeypatch.setattr(pp, "PORT", port)
+        monkeypatch.setattr(pp, "MAX_PRINT", 1000)
+        monkeypatch.setattr(pp, "SAVED", tmp_path)
+        ws, calls, task = await _driver(port, lambda c: {"ok": True, "result": big})
+        assert await asyncio.to_thread(pp.main, ["read_sequence"]) == 0
+        printed = json.loads(capsys.readouterr().out.splitlines()[-1])
+        assert printed["shape"] == {"tracks": ["1 items", {"id": "str", "clips": ["500 items", {"id": "str"}]}]}
+        assert json.loads(Path(printed["saved"]).read_text(encoding="utf-8")) == big
+        # a bad -q after the command ran is not the command's failure
+        assert await asyncio.to_thread(pp.main, ["read_sequence", "-q", "r['nope']"]) == 2
+        assert "read_sequence ran (it is done; do not run it again)" in capsys.readouterr().err
+        assert len(calls) == 2
+        task.cancel()
+        await ws.close()
+
+    asyncio.run(_with_helper(Jobs(tmp_path), body))
+
+
+def test_pp_help_describes_commands_without_a_helper(monkeypatch, capsys):
+    import pp
+    monkeypatch.setattr(pp, "PORT", _free_port())
+    assert pp.main(["help", "add_transition"]) == 0
+    assert "add_transition clips:list[str]" in capsys.readouterr().out
+    assert pp.main(["help", "set_parm"]) == 1
+    assert "did you mean set_param" in capsys.readouterr().err
+    assert pp.main(["list_project"]) == 1
     assert "python -m cutdeck.helper" in capsys.readouterr().err
+
+
+def test_a_key_the_command_does_not_take_is_refused_before_it_runs(tmp_path):
+    # Logged 2026-11-25..30: read_timeline sequence_id= silently read the ACTIVE sequence.
+    async def body(port):
+        ws, calls, task = await _driver(port, lambda c: {"ok": True, "result": {}}, commands=["read_timeline"])
+        backend = Backend(port)
+        with pytest.raises(ValueError, match="read_timeline takes no sequence_id"):
+            await backend.premiere("read_timeline", {"sequence_id": "4e8f"})
+        # build_sequence's options may ride on top (into, steps, ...): its own check answers, not this one
+        with pytest.raises(ValueError) as refused:
+            await backend.premiere("build_sequence", {"project": "rel.prproj", "into": True, "steps": []})
+        assert "takes no" not in str(refused.value)
+        assert calls == []
+        task.cancel()
+        await ws.close()
+
+    asyncio.run(_with_helper(Jobs(tmp_path), body))
+
+
+def test_calls_from_several_callers_take_turns_at_the_panel(tmp_path):
+    # The panel refuses a second call while one runs (driver.js `handle`): logged 2026-11-28/29, the
+    # panel's own hks_status poll and agents' calls refused each other as "busy".
+    async def body(port):
+        ws = await _connect(port).__aenter__()
+        await ws.send(json.dumps({"id": "r", "type": "register_driver", "commands": ["read_sequence"]}))
+        assert (await _recv(ws))["registered"]
+        state = {"running": 0, "most": 0}
+
+        async def answer(call):
+            if state["running"]:
+                reply = {"ok": False, "message": "CutDeck panel is busy with another action"}
+            else:
+                state["running"] += 1
+                state["most"] = max(state["most"], state["running"])
+                await asyncio.sleep(0.05)
+                state["running"] -= 1
+                reply = {"ok": True, "result": {"n": call["args"]}}
+            await ws.send(json.dumps({"type": "driver_reply", "call": call["call"], **reply}))
+
+        async def panel():
+            async for raw in ws:
+                asyncio.create_task(answer(json.loads(raw)))
+
+        task = asyncio.create_task(panel())
+        backend = Backend(port)
+        results = await asyncio.gather(*(backend.premiere("read_sequence") for _ in range(3)))
+        assert len(results) == 3 and state["most"] == 1
+        task.cancel()
+        await ws.close()
+
+    asyncio.run(_with_helper(Jobs(tmp_path), body))
+
+
+def test_a_call_that_waited_its_turn_still_gets_its_whole_timeout(tmp_path, monkeypatch):
+    # Sent with the time left after waiting, a write could be applied and still reported as failed.
+    import dataclasses
+    monkeypatch.setitem(helper.COMMANDS, "read_sequence", dataclasses.replace(helper.COMMANDS["read_sequence"], timeout_s=1))
+
+    async def body(port):
+        ws = await _connect(port).__aenter__()
+        await ws.send(json.dumps({"id": "r", "type": "register_driver", "commands": ["read_sequence"]}))
+        assert (await _recv(ws))["registered"]
+
+        async def answer(call):
+            await asyncio.sleep(0.7)
+            await ws.send(json.dumps({"type": "driver_reply", "call": call["call"], "ok": True, "result": 1}))
+
+        async def panel():
+            async for raw in ws:
+                asyncio.create_task(answer(json.loads(raw)))
+
+        task = asyncio.create_task(panel())
+        backend = Backend(port)
+        assert await asyncio.gather(backend.premiere("read_sequence"), backend.premiere("read_sequence")) == [1, 1]
+        task.cancel()
+        await ws.close()
+
+    asyncio.run(_with_helper(Jobs(tmp_path), body))
+
+
+def test_a_call_stuck_in_the_panel_fails_the_callers_behind_it_by_name(tmp_path, monkeypatch):
+    monkeypatch.setattr(helper, "LINE_WAIT_S", 0.2)
+
+    async def body(port):
+        ws = await _connect(port).__aenter__()
+        await ws.send(json.dumps({"id": "r", "type": "register_driver", "commands": ["read_sequence", "list_project"]}))
+        assert (await _recv(ws))["registered"]
+        calls = []
+
+        async def panel():
+            async for raw in ws:
+                calls.append(json.loads(raw))  # never answers: the first call is stuck
+
+        task = asyncio.create_task(panel())
+        backend = Backend(port)
+        stuck = asyncio.create_task(backend.premiere("read_sequence"))
+        await asyncio.sleep(0.05)
+        with pytest.raises(ValueError, match="busy with read_sequence for 0.2 s; list_project was not sent"):
+            await backend.premiere("list_project")
+        assert [c["command"] for c in calls] == ["read_sequence"]
+        stuck.cancel()
+        task.cancel()
+        await ws.close()
+
+    asyncio.run(_with_helper(Jobs(tmp_path), body))
+
+
+def test_pp_imports_where_stdout_is_not_a_console():
+    import subprocess
+    code = ("import io, contextlib, sys\n"
+            "with contextlib.redirect_stdout(io.StringIO()):\n    import pp\n"
+            "sys.stdout = None\nimport importlib; importlib.reload(pp)\n")
+    done = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[1],
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+
+
+def _lose_the_panel_mid_call(jobs):
+    async def body(port):
+        ws, calls, task = await _driver(port, lambda c: None)  # never answers
+        pending = asyncio.create_task(Backend(port).premiere("read_sequence"))
+        while not calls:
+            await asyncio.sleep(0.01)
+        task.cancel()
+        await ws.close()
+        with pytest.raises(ValueError, match="disconnected before it answered"):
+            await pending
+
+    asyncio.run(_with_helper(jobs, body))
+
+
+def test_a_panel_lost_mid_command_keeps_premieres_crash_data(tmp_path, monkeypatch):
+    from cutdeck import crash_capture
+    db = tmp_path / "local/Temp/Adobe/Premiere Pro/27.0/SentryIO-db"
+    logs = tmp_path / "roaming/Adobe/Premiere Pro/Logs"
+    (db / "abc.run").mkdir(parents=True)
+    (db / "abc.run/__sentry-breadcrumb1").write_bytes(b"crumbs")
+    logs.mkdir(parents=True)
+    (logs / "UXPLogs_2026-11-30_23-17-20_1.log").write_bytes(b"x" * crash_capture.LOG_TAIL + b"placed at 180 ms")
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
+    monkeypatch.setenv("APPDATA", str(tmp_path / "roaming"))
+    monkeypatch.setattr(crash_capture, "premiere_running", lambda: False)
+    threads = []
+    jobs = Jobs(tmp_path / "jobs")
+    jobs.on_loss = lambda folder, commands: threads.append(crash_capture.capture(folder, commands, watch_s=2))
+    _lose_the_panel_mid_call(jobs)
+    # the dump lands after the panel is gone, and Premiere's reporter deletes it once uploaded
+    (db / "external").mkdir()
+    (db / "external/1.envelope.acr").write_bytes(b"MDMP")
+    threads[0].join(10)
+    (kept,) = (tmp_path / "jobs/crashes").iterdir()
+    assert (kept / "sentry/27.0/abc.run/__sentry-breadcrumb1").read_bytes() == b"crumbs"
+    assert (kept / "sentry/27.0/external/1.envelope.acr").read_bytes() == b"MDMP"
+    tail = (kept / "uxp/UXPLogs_2026-11-30_23-17-20_1.log").read_bytes()
+    assert tail.endswith(b"placed at 180 ms") and len(tail) == crash_capture.LOG_TAIL
+    note = json.loads((kept / "lost.json").read_text(encoding="utf-8"))
+    assert note["in_flight"] == ["read_sequence"] and note["premiere_running_after_watch"] is False
+
+
+def test_a_failed_capture_leaves_the_callers_error_alone(tmp_path):
+    def broken(folder, commands):
+        raise OSError("disk full")
+
+    jobs = Jobs(tmp_path)
+    jobs.on_loss = broken
+    _lose_the_panel_mid_call(jobs)
+
+
+def test_a_panel_closed_with_nothing_in_flight_captures_nothing(tmp_path):
+    seen = []
+
+    async def body(port):
+        ws, calls, task = await _driver(port, lambda c: {"ok": True, "result": {}})
+        await Backend(port).premiere("read_sequence")
+        task.cancel()
+        await ws.close()
+        await asyncio.sleep(0.2)
+
+    jobs = Jobs(tmp_path)
+    jobs.on_loss = lambda folder, commands: seen.append(commands)
+    asyncio.run(_with_helper(jobs, body))
+    assert seen == []

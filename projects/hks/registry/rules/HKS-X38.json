@@ -10,15 +10,15 @@
  "status": "active",
  "superseded_by": null,
  "confirmed": true,
- "kind": "code_gate",
+ "kind": "do_confirm",
  "kind_source": "proposed",
  "stage": "handover",
  "corrections": [
   "K15",
   "K57"
  ],
- "gate": "visible_cuts_in_speech",
- "confirm": null,
+ "gate": null,
+ "confirm": "Which visible studio edges sit in running speech, and for each one not under a cover, why does it stay?",
  "probe": [
   "**Check** before handover: list every visible studio edge"
  ],

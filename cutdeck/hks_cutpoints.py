@@ -53,11 +53,7 @@ the hand labels of ``tests/data/hks_cutpoints_20261120.json`` (precision) and th
 from __future__ import annotations
 
 import argparse
-import hashlib
-import os
 import json
-import re
-import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -65,149 +61,27 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from numpy.lib.stride_tricks import sliding_window_view
-from PIL import Image
 from scipy import ndimage
 
 from cutdeck.topic_layout import CLIP, classify_frame
-from cutdeck import hks_cache
+# The decode, candidates and same-shot test are shared with every project (camera_cuts).
+from cutdeck.camera_cuts import (  # noqa: F401  (_key, _grab_pair: re-exported for the tests)
+    CACHE, CANDIDATE, FULL_FRAME, SAME_SHOT, Scan, _grab_pair, _key, abrupt, candidates, pairs_for,
+    same_shot, scan)
 
-CACHE = Path(tempfile.gettempdir()) / "hks_cutpoints"
 LABELS = Path(__file__).resolve().parent.parent / "tests" / "data" / "hks_cutpoints_20261120.json"
 
-SCAN_W, SCAN_H = 320, 180   # every frame is decoded at this size, once
-THUMB = 5                   # grey thumbnail = 5x5 block means of the scan frame: 64x36
-PAIR = 2                    # spike pairs are kept at 2x2 block means: 160x90 RGB
-LOOSE_DELTA = 12            # scan: a thumbnail pixel that moved this much changed ...
-LOOSE_FRAC = 0.02           # ... and a pair is kept when this share of pixels changed ...
-LOOSE_RATIO = 2.0           # ... and at least this many times the share one frame earlier
-
-ABRUPT_DELTA = 10           # grey levels, 64x36
-CANDIDATE = 0.03            # abrupt share of the frame that makes a candidate
-FULL_FRAME = 0.5            # abrupt share of a whole-frame change
 BOX_AREA = (0.04, 0.25)     # share of the frame an inset box covers
 BOX_ASPECT = (1.2, 2.4)     # width over height of an inset box: a landscape picture, not a strip
 BOX_FILL = 0.55             # abrupt share inside a component's box, to learn it as an inset box
 BOX_MIN_SEEN = 4            # a box is an inset box once it changed on its own this often
 INSET_FILL = 0.45           # abrupt share inside a learned box that makes an inset change
-SAME_SHOT = 0.29            # scaled-crop match prominence at or above which two frames are one shot
-SCALES = (1.0, 1.15, 1.33, 1.6, 2.0, 2.5, 3.2, 4.0)
-MATCH_TOL = 8               # grey levels for two pixels to match in the scaled-crop test
 STILL_DELTA = 8             # grey levels, 64x36, against the frame one second earlier
 STILL_MOVED = 0.01          # share of pixels allowed to move in a still (the ticking TV clock)
 MATCH_S = 0.1               # a detected point this close to a cut's source time explains it
 
 
-def _key(path: str | Path) -> str:
-    p = Path(path).resolve()
-    stat = p.stat()
-    identity = f"{os.path.normcase(str(p))}\0{stat.st_size}\0{stat.st_mtime_ns}"
-    digest = hashlib.sha256(os.fsencode(identity)).hexdigest()
-    stem = re.sub(r"[^A-Za-z0-9]+", "_", p.stem)[:40]
-    return f"{stem}_{digest}"
-
-
-def _duration(path: str | Path) -> float:
-    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
-                                 "csv=p=0", str(path)], capture_output=True, text=True, check=True).stdout)
-
-
-def _blocks(frame: np.ndarray, k: int) -> np.ndarray:
-    h, w = frame.shape[:2]
-    return frame.reshape(h // k, k, w // k, k, *frame.shape[2:]).mean(axis=(1, 3))
-
-
-@dataclass
-class Scan:
-    """Per-frame features of one footage file. Frame ``i`` shows at ``i / fps`` s."""
-    fps: float
-    diff: np.ndarray     # (n,) mean |RGB| difference to the previous frame at 320x180 (0 for frame 0)
-    thumbs: np.ndarray   # (n, 36, 64) uint8 grey, memory-mapped
-    pair_at: np.ndarray  # (m,) frame index i of each kept spike pair (frames i-1 and i)
-    pairs: np.ndarray    # (m, 2, 90, 160, 3) uint8, memory-mapped
-
-    @property
-    def n(self) -> int:
-        return len(self.diff)
-
-
-def scan(path: str | Path, cache: Path = CACHE) -> Scan:
-    """Decode ``path`` once at 320x180 and cache its per-frame features (streamed, never whole)."""
-    cache.mkdir(parents=True, exist_ok=True)
-    base = cache / _key(path)
-    meta, thumbs_f, pairs_f = base.with_suffix(".npz"), base.with_suffix(".thumbs"), base.with_suffix(".pairs")
-    if meta.exists() and thumbs_f.exists() and pairs_f.exists():  # a half-trimmed entry is rebuilt
-        hks_cache.touch(meta)
-    else:
-        size = SCAN_W * SCAN_H * 3
-        proc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(path), "-an", "-fps_mode", "passthrough",
-                                 "-vf", f"scale={SCAN_W}:{SCAN_H}:flags=area", "-f", "rawvideo",
-                                 "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, bufsize=size * 4)
-        diffs, pair_at = [], []
-        prev = prev_g = None
-        prev_frac = 1.0
-        with open(thumbs_f, "wb") as tf, open(pairs_f, "wb") as pf:
-            while len(buf := proc.stdout.read(size)) == size:
-                frame = np.frombuffer(buf, np.uint8).reshape(SCAN_H, SCAN_W, 3)
-                g = _blocks(frame.mean(axis=2), THUMB)
-                tf.write(np.round(g).astype(np.uint8).tobytes())
-                if prev is None:
-                    diffs.append(0.0)
-                else:
-                    diffs.append(float(np.abs(frame.astype(np.int16) - prev).mean()))
-                    frac = float((np.abs(g - prev_g) > LOOSE_DELTA).mean())
-                    if frac >= LOOSE_FRAC and frac >= LOOSE_RATIO * prev_frac:
-                        pair_at.append(len(diffs) - 1)
-                        pf.write(np.round(_blocks(prev, PAIR)).astype(np.uint8).tobytes())
-                        pf.write(np.round(_blocks(frame, PAIR)).astype(np.uint8).tobytes())
-                    prev_frac = frac
-                prev, prev_g = frame.astype(np.int16), g
-        if proc.wait() != 0:
-            raise RuntimeError(f"ffmpeg failed reading {path}")
-        # The rate is the decoded count over the duration, not the stream's r_frame_rate: the
-        # field-coded 20261112 files say 50 fps and decode 25 frames a second.
-        np.savez(meta, fps=len(diffs) / _duration(path), diff=np.array(diffs, np.float32),
-                 pair_at=np.array(pair_at, np.int64))
-        hks_cache.trim(cache.parent)
-    m = np.load(meta)
-    n, k = len(m["diff"]), len(m["pair_at"])
-    th, tw = SCAN_H // THUMB, SCAN_W // THUMB
-    ph, pw = SCAN_H // PAIR, SCAN_W // PAIR
-    return Scan(float(m["fps"]), m["diff"], np.memmap(thumbs_f, np.uint8, "r", shape=(n, th, tw)),
-                m["pair_at"], np.memmap(pairs_f, np.uint8, "r", shape=(k, 2, ph, pw, 3)) if k else
-                np.zeros((0, 2, ph, pw, 3), np.uint8))
-
-
 # --- pure detection ------------------------------------------------------------------------------
-
-def abrupt(thumbs: np.ndarray) -> np.ndarray:
-    """Abrupt-change masks for frames 2..len-2 of a run of thumbnails: (len-3, h, w) bool, row k
-    is frame k+2. A pixel changes abruptly at i when |g_i - g_i-1| > ABRUPT_DELTA and more than
-    twice (plus 2) the change of the frame pairs either side."""
-    a = np.abs(np.diff(thumbs.astype(np.int16), axis=0))  # a[j] = change into frame j+1
-    now, around = a[1:-1], np.maximum(a[:-2], a[2:])
-    return (now > ABRUPT_DELTA) & (now > 2 * around + 2)
-
-
-def candidates(thumbs: np.ndarray, chunk: int = 4000) -> list[tuple[int, np.ndarray]]:
-    """(frame index, abrupt mask) of every frame whose abrupt share is at least CANDIDATE and the
-    largest within two frames either side."""
-    n = len(thumbs)
-    share = np.zeros(n)
-    masks: dict[int, np.ndarray] = {}
-    for a in range(0, n - 3, chunk):
-        b = min(n, a + chunk + 3)
-        m = abrupt(thumbs[a:b])
-        s = m.mean(axis=(1, 2))
-        share[a + 2:a + 2 + len(s)] = s
-        for k in np.nonzero(s >= CANDIDATE)[0]:
-            masks[a + 2 + int(k)] = m[k]
-    out = []
-    for i in sorted(masks):
-        if share[i] >= share[max(0, i - 2):i + 3].max():
-            out.append((i, masks[i]))
-    return out
-
 
 def components(mask: np.ndarray) -> list[tuple[tuple[int, int, int, int], float]]:
     """Boxes ``(x0, y0, x1, y1)`` (inclusive) of the connected change regions, with the abrupt
@@ -246,27 +120,6 @@ def inset_boxes(cands: list[tuple[int, np.ndarray]]) -> list[tuple[int, int, int
         else:
             boxes.append([box, c])
     return [b for b, c in boxes if c >= BOX_MIN_SEEN]
-
-
-def same_shot(a: np.ndarray, b: np.ndarray) -> float:
-    """How well one frame matches a scaled crop of the other (a punch-in, or the same shot
-    moved), as the prominence of the best match: the share of matching pixels at the best place
-    minus the median share over all places tried. Grey 160x90, centre of the frame only, so the
-    overlays (clock, logos, caption bar) are left out of the template."""
-    a, b = a.mean(axis=2).astype(np.float32), b.mean(axis=2).astype(np.float32)
-    H, W = a.shape
-    best = 0.0
-    for big, small in ((a, b), (b, a)):
-        for sc in SCALES:
-            w, h = round(W / sc), round(H / sc)
-            sm = np.asarray(Image.fromarray(small).resize((w, h), Image.BILINEAR))
-            y0, y1, x0, x1 = int(.12 * h), int(.74 * h), int(.16 * w), int(.84 * w)
-            tpl = sm[y0:y1, x0:x1]
-            region = (big[y0:H - (h - y1), x0:W - (w - x1)] if sc > 1 else
-                      big[max(0, y0 - 8):y1 + 8, max(0, x0 - 10):x1 + 10])
-            share = (np.abs(sliding_window_view(region, tpl.shape) - tpl) < MATCH_TOL).mean(axis=(2, 3))
-            best = max(best, float(share.max() - np.median(share)))
-    return best
 
 
 def classify(mask: np.ndarray, frames, boxes) -> str | None:
@@ -344,42 +197,6 @@ def detect(sc: Scan, pair_of) -> Points:
 
 
 # --- file shell ----------------------------------------------------------------------------------
-
-def _grab_pair(path: str | Path, i: int, sc: Scan) -> tuple[np.ndarray, np.ndarray]:
-    """Frames i-1 and i at 160x90. An input seek can land a frame off (B-frames), so a short
-    run around them is decoded and the pair is the one whose thumbnails match the scan's."""
-    lo = max(0, i - 8)
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{lo / sc.fps:.4f}", "-i", str(path), "-an",
-                          "-frames:v", "17", "-vf", f"scale={SCAN_W}:{SCAN_H}:flags=area", "-f", "rawvideo",
-                          "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
-    f = np.frombuffer(raw, np.uint8).reshape(-1, SCAN_H, SCAN_W, 3)
-    g = np.stack([_blocks(x.mean(axis=2), THUMB) for x in f])
-    want = sc.thumbs[[i - 1, i]].astype(np.float32)
-    k = min(range(len(f) - 1), key=lambda k: float(np.abs(g[k:k + 2] - want).mean()))
-    a, b = (np.round(_blocks(x.astype(np.float32), PAIR)).astype(np.uint8) for x in f[k:k + 2])
-    return a, b
-
-
-def pairs_for(path: str | Path, sc: Scan, cache: Path = CACHE):
-    """``pair_of`` for ``detect``: the scan's kept pairs, else two frames grabbed and cached."""
-    index = {int(i): k for k, i in enumerate(sc.pair_at)}
-    extra_f = cache / f"{_key(path)}.extra.npz"
-    extra = dict(np.load(extra_f)) if extra_f.exists() else {}
-    grabbed = []
-
-    def pair_of(i: int):
-        if i in index:
-            return sc.pairs[index[i], 0], sc.pairs[index[i], 1]
-        if str(i) not in extra:
-            extra[str(i)] = np.stack(_grab_pair(path, i, sc))
-            grabbed.append(i)
-        return extra[str(i)][0], extra[str(i)][1]
-
-    def save():
-        if grabbed:
-            np.savez(extra_f, **extra)
-    return pair_of, save
-
 
 def detect_file(path: str | Path, cache: Path = CACHE) -> Points:
     sc = scan(path, cache)

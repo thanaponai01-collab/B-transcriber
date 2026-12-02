@@ -12,14 +12,14 @@
  "status": "superseded",
  "superseded_by": "HKS-X33",
  "confirmed": false,
- "kind": "code_gate",
+ "kind": "do_confirm",
  "kind_source": "proposed",
  "stage": "build",
  "corrections": [
   "K15",
   "K22"
  ],
- "gate": "visible_cuts_in_speech",
+ "gate": null,
  "confirm": null,
  "probe": [
   "1. **I cut in the middle of a thought"

@@ -24,7 +24,7 @@ CHECKLIST = (
     "then add the result to docs/PREMIERE_FACTS.md.\n"
     "5. State which source confirmed each API. `node tools/adobe/check-api.mjs` must pass.\n"
     "6. If UXP lacks the feature, do NOT fake it in the panel: build it in the CutDeck "
-    "helper (cutdeck/xml_bridge.py, ws://127.0.0.1:7891, MCP: cutdeck/mcp_server.py) "
+    "helper (cutdeck/helper.py, ws://127.0.0.1:7891; commands in cutdeck/driver_commands.py) "
     "and call it from the panel via core/rpc.js."
 )
 # Tooling that reads Adobe's API (the reference itself, its generators and checks) is not panel code.

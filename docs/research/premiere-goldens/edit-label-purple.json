@@ -1,0 +1,91 @@
+{
+ "command": "menu:Edit > Label > Purple",
+ "family": "gap-batch2",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Edit > Label > Purple",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0"
+    ]
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "changed",
+   "before": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 14,
+    "effects": []
+   },
+   "after": {
+    "name": "verify-clip-1080x1920-30fps.mp4",
+    "start": 0.0,
+    "end": 6.0,
+    "source_in": 0.0,
+    "source_out": 6.0,
+    "disabled": false,
+    "source_frame": [
+     1080,
+     1920
+    ],
+    "label": 2,
+    "effects": []
+   },
+   "fields": [
+    "label"
+   ],
+   "sequence": "fixture simple",
+   "track": "V1",
+   "start": 0.0,
+   "end": 6.0,
+   "sequence_name": "fixture simple"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "seconds": 0.034,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:20:13",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\edit-label-purple\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\edit-label-purple\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\edit-label-purple\\undo.prproj",
+  "sha256": {
+   "before": "85b86f124e5353fdfdbbd7b6f41cef1bf9f8359f47087337963eb4547fad158e",
+   "after": "cb37ac21cc1be587cd0a2f985b9b05774e72a30afd86b0f023d8369bc1794791",
+   "undo": "64b580ae39c7d9b36fd6437c2410e3c33afcac38af5605ccf492609472d918d0"
+  },
+  "bytes": {
+   "before": 19241,
+   "after": 19261,
+   "undo": 19252
+  }
+ }
+}

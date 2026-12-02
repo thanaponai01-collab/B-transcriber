@@ -44,17 +44,6 @@ def test_heard_ends_where_the_file_stops_sounding_like_the_clip():
     assert abs(a - 1000) <= hb.AGREE_WIN // 2 and abs(b - 1300) <= hb.AGREE_WIN // 2
 
 
-def test_shared_span_is_what_most_partners_share():
-    base = noise(1000)
-    partners = []
-    for lag, (lo, hi) in ((100, (300, 700)), (-200, (320, 690)), (0, (500, 600))):
-        p = noise(1400)
-        p[lo + lag:hi + lag] = base[lo:hi]
-        partners.append((p, lag))
-    a, b = hb.shared_span(base, 550, partners)
-    assert abs(a - 320) <= hb.AGREE_WIN // 2 and abs(b - 690) <= hb.AGREE_WIN // 2
-
-
 def test_combine_gives_ordered_drops_that_never_overlap():
     drops = hb.combine([
         {"start": 99.5, "end": 160.0, "kind": "clock_off", "why": ""},

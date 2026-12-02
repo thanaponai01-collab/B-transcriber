@@ -1,0 +1,558 @@
+{
+ "round": "cut-in-sound-01",
+ "first_pass_is_the_record": true,
+ "primary": {
+  "judged": 400,
+  "verdicts": {
+   "WRONG": 378,
+   "UNSURE": 6,
+   "RIGHT": 16
+  },
+  "wrong_by_sub": {
+   "boundary": 76,
+   "tail": 296,
+   "nonspeech": 6
+  },
+  "line24_judged": 52,
+  "line24_verdicts": {
+   "WRONG": 32,
+   "UNSURE": 4,
+   "RIGHT": 16
+  },
+  "unsure": {
+   "all": 6,
+   "line24": 4
+  },
+  "recall_24": {
+   "k": 16,
+   "n": 16,
+   "value": 1.0,
+   "wilson95": [
+    0.8064,
+    1.0
+   ]
+  },
+  "precision_24": {
+   "k": 16,
+   "n": 48,
+   "value": 0.3333,
+   "wilson95": [
+    0.2168,
+    0.4746
+   ]
+  },
+  "precision_6": {
+   "k": 16,
+   "n": 394,
+   "value": 0.0406,
+   "wilson95": [
+    0.0251,
+    0.0649
+   ]
+  },
+  "checks": {
+   "right>=10": true,
+   "recall_24>=0.90": true,
+   "precision_24>=0.20": true,
+   "precision_24>=2*precision_6": true
+  },
+  "verdict": "PASS"
+ },
+ "secondary_finished_only": {
+  "judged": 390,
+  "verdicts": {
+   "WRONG": 371,
+   "UNSURE": 6,
+   "RIGHT": 13
+  },
+  "wrong_by_sub": {
+   "boundary": 74,
+   "tail": 293,
+   "nonspeech": 4
+  },
+  "line24_judged": 48,
+  "line24_verdicts": {
+   "WRONG": 31,
+   "UNSURE": 4,
+   "RIGHT": 13
+  },
+  "unsure": {
+   "all": 6,
+   "line24": 4
+  },
+  "recall_24": {
+   "k": 13,
+   "n": 13,
+   "value": 1.0,
+   "wilson95": [
+    0.7719,
+    1.0
+   ]
+  },
+  "precision_24": {
+   "k": 13,
+   "n": 44,
+   "value": 0.2955,
+   "wilson95": [
+    0.1816,
+    0.4422
+   ]
+  },
+  "precision_6": {
+   "k": 13,
+   "n": 384,
+   "value": 0.0339,
+   "wilson95": [
+    0.0199,
+    0.0571
+   ]
+  },
+  "checks": {
+   "right>=10": true,
+   "recall_24>=0.90": true,
+   "precision_24>=0.20": true,
+   "precision_24>=2*precision_6": true
+  },
+  "verdict": "PASS"
+ },
+ "secondary_without_20261110": {
+  "judged": 366,
+  "verdicts": {
+   "WRONG": 346,
+   "UNSURE": 6,
+   "RIGHT": 14
+  },
+  "wrong_by_sub": {
+   "boundary": 67,
+   "tail": 273,
+   "nonspeech": 6
+  },
+  "line24_judged": 45,
+  "line24_verdicts": {
+   "WRONG": 27,
+   "UNSURE": 4,
+   "RIGHT": 14
+  },
+  "unsure": {
+   "all": 6,
+   "line24": 4
+  },
+  "recall_24": {
+   "k": 14,
+   "n": 14,
+   "value": 1.0,
+   "wilson95": [
+    0.7847,
+    1.0
+   ]
+  },
+  "precision_24": {
+   "k": 14,
+   "n": 41,
+   "value": 0.3415,
+   "wilson95": [
+    0.2156,
+    0.4945
+   ]
+  },
+  "precision_6": {
+   "k": 14,
+   "n": 360,
+   "value": 0.0389,
+   "wilson95": [
+    0.0233,
+    0.0642
+   ]
+  },
+  "checks": {
+   "right>=10": true,
+   "recall_24>=0.90": true,
+   "precision_24>=0.20": true,
+   "precision_24>=2*precision_6": true
+  },
+  "verdict": "PASS"
+ },
+ "per_day": {
+  "20261001": {
+   "sequence": "1 YOUTUBE D1",
+   "a1_clips": 209,
+   "show_end_s": 1082.44,
+   "last_clip_end_s": 6539.4,
+   "edges_non_through_inside": 349,
+   "dropped_sequence_end_edge": 1,
+   "dup_edges": 6,
+   "past_levels": 0,
+   "unique_edges": 343,
+   "unique_edges_finished": 338,
+   "line6": 208,
+   "line6_finished": 205,
+   "line24": 33,
+   "skipped_clips": 0,
+   "judged": 63,
+   "verdicts": {
+    "WRONG": 57,
+    "UNSURE": 2,
+    "RIGHT": 4
+   },
+   "right_line24": 4,
+   "line24_judged": 10
+  },
+  "20261003": {
+   "sequence": "1 YOUTUBE D2",
+   "a1_clips": 271,
+   "show_end_s": 1189.24,
+   "last_clip_end_s": 9331.72,
+   "edges_non_through_inside": 389,
+   "dropped_sequence_end_edge": 1,
+   "dup_edges": 3,
+   "past_levels": 0,
+   "unique_edges": 386,
+   "unique_edges_finished": 379,
+   "line6": 274,
+   "line6_finished": 267,
+   "line24": 50,
+   "skipped_clips": 0,
+   "judged": 83,
+   "verdicts": {
+    "WRONG": 77,
+    "RIGHT": 5,
+    "UNSURE": 1
+   },
+   "right_line24": 5,
+   "line24_judged": 14
+  },
+  "20261012": {
+   "sequence": "1 YOUTUBE D1",
+   "a1_clips": 162,
+   "show_end_s": 1142.88,
+   "last_clip_end_s": 12171.64,
+   "edges_non_through_inside": 161,
+   "dropped_sequence_end_edge": 1,
+   "dup_edges": 2,
+   "past_levels": 0,
+   "unique_edges": 159,
+   "unique_edges_finished": 150,
+   "line6": 96,
+   "line6_finished": 89,
+   "line24": 15,
+   "skipped_clips": 0,
+   "judged": 29,
+   "verdicts": {
+    "WRONG": 29
+   },
+   "right_line24": 0,
+   "line24_judged": 1
+  },
+  "20261020": {
+   "sequence": "1 YOUTUBE D1",
+   "a1_clips": 208,
+   "show_end_s": 1011.4,
+   "last_clip_end_s": 9477.56,
+   "edges_non_through_inside": 269,
+   "dropped_sequence_end_edge": 1,
+   "dup_edges": 10,
+   "past_levels": 0,
+   "unique_edges": 259,
+   "unique_edges_finished": 251,
+   "line6": 178,
+   "line6_finished": 173,
+   "line24": 26,
+   "skipped_clips": 1,
+   "judged": 54,
+   "verdicts": {
+    "WRONG": 51,
+    "UNSURE": 2,
+    "RIGHT": 1
+   },
+   "right_line24": 1,
+   "line24_judged": 8
+  },
+  "20261109": {
+   "sequence": "1 YOUTUBE D1",
+   "a1_clips": 184,
+   "show_end_s": 1097.68,
+   "last_clip_end_s": 10001.28,
+   "edges_non_through_inside": 259,
+   "dropped_sequence_end_edge": 1,
+   "dup_edges": 8,
+   "past_levels": 0,
+   "unique_edges": 251,
+   "unique_edges_finished": 244,
+   "line6": 156,
+   "line6_finished": 150,
+   "line24": 18,
+   "skipped_clips": 0,
+   "judged": 47,
+   "verdicts": {
+    "WRONG": 47
+   },
+   "right_line24": 0,
+   "line24_judged": 3
+  },
+  "20261110": {
+   "sequence": "1 YOUTUBE D1",
+   "a1_clips": 149,
+   "show_end_s": 1065.52,
+   "last_clip_end_s": 6749.64,
+   "edges_non_through_inside": 195,
+   "dropped_sequence_end_edge": 1,
+   "dup_edges": 4,
+   "past_levels": 0,
+   "unique_edges": 191,
+   "unique_edges_finished": 184,
+   "line6": 112,
+   "line6_finished": 106,
+   "line24": 22,
+   "skipped_clips": 0,
+   "judged": 34,
+   "verdicts": {
+    "WRONG": 32,
+    "RIGHT": 2
+   },
+   "right_line24": 2,
+   "line24_judged": 7
+  },
+  "20261112": {
+   "sequence": "1 YOUTUBE D1",
+   "a1_clips": 192,
+   "show_end_s": 1146.8,
+   "last_clip_end_s": 10441.92,
+   "edges_non_through_inside": 249,
+   "dropped_sequence_end_edge": 1,
+   "dup_edges": 16,
+   "past_levels": 0,
+   "unique_edges": 233,
+   "unique_edges_finished": 220,
+   "line6": 55,
+   "line6_finished": 51,
+   "line24": 8,
+   "skipped_clips": 0,
+   "judged": 16,
+   "verdicts": {
+    "WRONG": 14,
+    "UNSURE": 1,
+    "RIGHT": 1
+   },
+   "right_line24": 1,
+   "line24_judged": 2
+  },
+  "20261117": {
+   "sequence": "1 YOUTUBE D1",
+   "a1_clips": 327,
+   "show_end_s": 1159.12,
+   "last_clip_end_s": 7692.44,
+   "edges_non_through_inside": 543,
+   "dropped_sequence_end_edge": 1,
+   "dup_edges": 20,
+   "past_levels": 0,
+   "unique_edges": 523,
+   "unique_edges_finished": 516,
+   "line6": 244,
+   "line6_finished": 237,
+   "line24": 31,
+   "skipped_clips": 0,
+   "judged": 74,
+   "verdicts": {
+    "RIGHT": 3,
+    "WRONG": 71
+   },
+   "right_line24": 3,
+   "line24_judged": 7
+  }
+ },
+ "floors_db": {
+  "G:\\Me\\Works\\20261001 - โหนกระแส\\1. FOOTAGE\\HKS Youtube 011069 Full.mp4": -47.7,
+  "G:\\Me\\Works\\20261003 - โหนกระแส\\1. FOOTAGE\\HKS Facebook 051069 Full.mp4": -64.14,
+  "G:\\Me\\Works\\20261012 - โหนกระแส\\1. FOOTAGE\\HKS Youtube 121069 Full.mp4": -48.48,
+  "G:\\Me\\Works\\20261020 - โหนกระแส\\1. FOOTAGE\\HKS Facebook 201069 Full.mp4": -60.97,
+  "G:\\Me\\Works\\20261109 - โหนกระแส\\1. FOOTAGE\\HKS Facebook 091169 Full.mp4": -65.0,
+  "G:\\Me\\Works\\20261110 - โหนกระแส\\1. FOOTAGE\\HKS Facebook 101169 Full.mp4": -65.0,
+  "G:\\Me\\Works\\20261112 - โหนกระแส\\1. FOOTAGE\\โหนกระแส Facebook & Youtube 121169 (4).mp4": -65.0,
+  "G:\\Me\\Works\\20261112 - โหนกระแส\\1. FOOTAGE\\โหนกระแส Facebook & Youtube 121169 (2).mp4": -65.0,
+  "G:\\Me\\Works\\20261112 - โหนกระแส\\1. FOOTAGE\\โหนกระแส Facebook & Youtube 121169 (3).mp4": -65.0,
+  "G:\\Me\\Works\\20261112 - โหนกระแส\\1. FOOTAGE\\โหนกระแส Facebook 121169 (1).mp4": -65.0,
+  "G:\\Me\\Works\\20261112 - โหนกระแส\\1. FOOTAGE\\โหนกระแส Facebook & Youtube 121169 (5).mp4": -65.0,
+  "G:\\Me\\Works\\20261117 - โหนกระแส\\1. FOOTAGE\\HKS Facebook 171169 Full.mp4": -65.0
+ },
+ "eligible_line6": 1323,
+ "quota": {
+  "20261001": 63,
+  "20261003": 83,
+  "20261012": 29,
+  "20261020": 54,
+  "20261109": 47,
+  "20261110": 34,
+  "20261112": 16,
+  "20261117": 74
+ },
+ "unique_edges": 2345,
+ "right_below_24": [],
+ "sensitivity_second_judge_where_rejudged": {
+  "judged": 400,
+  "verdicts": {
+   "WRONG": 387,
+   "RIGHT": 13
+  },
+  "wrong_by_sub": {
+   "boundary": 76,
+   "tail": 296,
+   "": 9,
+   "nonspeech": 6
+  },
+  "line24_judged": 52,
+  "line24_verdicts": {
+   "WRONG": 39,
+   "RIGHT": 13
+  },
+  "unsure": {
+   "all": 0,
+   "line24": 0
+  },
+  "recall_24": {
+   "k": 13,
+   "n": 13,
+   "value": 1.0,
+   "wilson95": [
+    0.7719,
+    1.0
+   ]
+  },
+  "precision_24": {
+   "k": 13,
+   "n": 52,
+   "value": 0.25,
+   "wilson95": [
+    0.1523,
+    0.3821
+   ]
+  },
+  "precision_6": {
+   "k": 13,
+   "n": 400,
+   "value": 0.0325,
+   "wilson95": [
+    0.0191,
+    0.0548
+   ]
+  },
+  "checks": {
+   "right>=10": true,
+   "recall_24>=0.90": true,
+   "precision_24>=0.20": true,
+   "precision_24>=2*precision_6": true
+  },
+  "verdict": "PASS"
+ },
+ "agreement": {
+  "rejudge": {
+   "n": 44,
+   "same": 35,
+   "table_first_to_second": {
+    "UNSURE->WRONG": 6,
+    "RIGHT->RIGHT": 13,
+    "WRONG->WRONG": 22,
+    "RIGHT->WRONG": 3
+   },
+   "first_RIGHT_confirmed": "13/16",
+   "second_RIGHT_among_first_WRONG": "0/22"
+  },
+  "spotcheck_lead": {
+   "how": "12 ids drawn at random (seed 77), called before any join",
+   "n": 12,
+   "same": 12,
+   "table_judge_to_lead": {
+    "WRONG->WRONG": 12
+   }
+  },
+  "spotcheck_lead_rights": {
+   "how": "5 first-pass RIGHT ids, called knowing the judge said RIGHT, before any join to levels",
+   "n": 5,
+   "same": 5,
+   "table_judge_to_lead": {
+    "RIGHT->RIGHT": 5
+   }
+  }
+ },
+ "frozen_sha256_lf": {
+  "checked_start": true,
+  "checked_end": true,
+  "match": true,
+  "cut_in_sound.py": "37e437b6aead7147604384c5dd4c2a9e6eaf8924066a7d0e48c616bfb269f218",
+  "cut-in-sound-rubric.md": "38b72347a363522aadd50ad8aa0906df08604fb331504df42f360cd020cd7f9f"
+ },
+ "prereg_commit": "5d4e97e7 (worktree E:/Me/5.Claude/wt-prereg, left clean)",
+ "worst_cases_unsure": {
+  "all_6_unsure_as_RIGHT": "recall 20/22=0.909, p24 20/52=0.385, p6 22/400=0.055: PASS (computed by hand from the counts)",
+  "only_the_2_unsure_below_24_as_RIGHT": "recall 16/18=0.889: FAIL (they sit at over_floor 16.98 and 22.43)",
+  "second_judge": "called all 6 UNSURE WRONG"
+ },
+ "margin": {
+  "lowest_RIGHT_over_floor": 24.12,
+  "RIGHT_over_floor_sorted": [
+   24.12,
+   26.79,
+   30.35,
+   31.5,
+   32.36,
+   32.89,
+   33.91,
+   35.84,
+   36.24,
+   39.11,
+   39.5,
+   40.19,
+   41.43,
+   41.44,
+   42.54,
+   42.64
+  ],
+  "note": "the lowest RIGHT clears the line by 0.12 dB and the second judge called it WRONG; recall has no slack"
+ },
+ "deviations": [
+  "Pictures have no word-span row (the rubric describes one); the prereg's material lists waveform + spectrogram only, and this round reads no transcripts. Judges were told.",
+  "Picture titles carry an opaque id and IN/OUT only (render.py's title had day, tc, levels, F2).",
+  "'inside the sequence's last clip end' read strictly: the sequence's final OUT edge (one per day) is dropped; parked clips after the finished show are in (10 of 400 judged edges); finished-only numbers in secondary_finished_only.",
+  "Dedup by exact (media, side, source frame at 25 fps), not the previous round's +-1 frame widening.",
+  "Sampling procedure (largest-remainder quota, random.Random(20261201) per day in date order over edges sorted by media/side/frame) was fixed by me; the prereg names only the seed and proportional stratification.",
+  "Re-judge set enriched: every first-pass RIGHT and UNSURE plus an equal random draw of WRONG (seed 20261203), new ids. The re-judge measured waveform heights from pixels for close calls.",
+  "Judge 3 edited E117 to UNSURE after I first read the files; the re-judge set was rebuilt from the final files before the re-judge ran.",
+  "20261110 included: CutDeck panel frame-hold stills from that day exist, but nothing shows an agent-built sequence; secondary_without_20261110 reported.",
+  "Judge brief added: the waveform is auto-scaled per picture, so judge loudness from the spectrogram colours (the rubric does not say this).",
+  "One disabled A1 clip on 20261020 skipped (timeline_transcript.audio_clips rule).",
+  "Source-frame keys use 25 fps for every source, though 20261112 has three 50 fps files (affects dedup only).",
+  "Judges 3, 4 and 8 revised some of their own rows before reporting; the files as they stood when all 8 had finished are the record (hashed in verdicts/first_pass.sha256)."
+ ],
+ "limits": [
+  "cutdeck/hks_gold.py lists 7 of these 8 days (all but 20261109) in TUNING, the days the +6 rule and the floor clamp were tuned on; 20261109 is in HOLDOUT. Held out holds for the 24 dB choice only (measured from the file).",
+  "Command logs start 2026-11-29, so 'no log shows an agent build' is empty evidence; inclusion rests on project mtimes (all <= 2026-11-17) predating the first agent HKS draft (20261123), and no 'agent' sequence names.",
+  "Verdicts are from pictures, not listening.",
+  "Floors of 20261001 and 20261012 sources are -47.7 and -48.5 dB (YouTube masters); the rest -61 to -65 (clamped)."
+ ],
+ "fragility": {
+  "recall_24_wilson95": [
+   0.8064,
+   1.0
+  ],
+  "note1": "the interval reaches below the 0.90 line",
+  "lowest_RIGHT": "over_floor 24.12; the second judge called it WRONG",
+  "unsure_below_line": "2 UNSURE at 16.98 and 22.43; as RIGHT, recall 16/18 = 0.889",
+  "parked": "3 of 16 RIGHT come from the 10 judged parked edges (my reading of 'inside the last clip end'); finished-only still passes, 13/13",
+  "why_PASS_stands": "the prereg pass line uses point estimates with UNSURE counted apart"
+ },
+ "blinding": {
+  "judges": "fresh poteto-agent subagents, told to open only RUBRIC.md and their PNGs; key files kept outside their folders (first pass: key in the scratchpad)",
+  "checked": "a count-only grep of all 9 judge transcripts finds 0 mentions of edges_full / key_edges / prereg / rejudge_key / batch*.csv (measured)",
+  "lead_rights_check": "my 5 RIGHT checks knew the judge's call; my 12 random calls did not"
+ },
+ "agreement_summary": {
+  "rejudge_raw": "35/44",
+  "rejudge_where_first_decisive": "35/38",
+  "RIGHT_confirmed": "13/16",
+  "WRONG_flipped_to_RIGHT": "0/22",
+  "UNSURE_to_WRONG": "6/6"
+ },
+ "judged_set_sha256_lf": {
+  "key_edges_full.json": "9f74e8530eea43a7c8ca42b143164c4ac16cbc87c1dcd480e2a61c9b1c3afc54",
+  "note": "hash printed when the set was frozen, before any picture; the copy matches after CR->LF"
+ }
+}

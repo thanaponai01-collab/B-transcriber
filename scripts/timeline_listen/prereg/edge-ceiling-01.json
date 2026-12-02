@@ -1,0 +1,15 @@
+{
+  "round": "edge-ceiling-01",
+  "kind": "ruler round (measurement only, no system change)",
+  "written": "2026-12-02",
+  "premise_under_test": "Rounds pause-02 and edge-ctc-01 both assumed that one uniform setting (a pad, an aligner checkpoint) can move planned edges toward the user's. Both failed. Test: is the user's own edge placement repeatable when the user cuts the same words twice?",
+  "seen_before_writing": [
+    "Planner at master, within one frame: 1raceclub In 68.7/73.1 Out 49.8/47.0 (tune/heldout); HKS In 61.3/65.5 Out 37.6/46.5.",
+    "Smaller pads trade under runs for over runs one for one (pause-02)."
+  ],
+  "measure": "For every source the user cut in two or more of their own sequences (hand-cut projects, no CutDeck build; e.g. a 16:9 and a 9:16 cut, a YouTube and a Facebook cut, D1 and D2), pair each user edge in one cut with the edge on the same side of the same edge word in the other cut. Agreement = share of paired edges within one frame of the source, In and Out separately, per family, per day, with the planner's hit share on the same edges beside it.",
+  "valid_if": "at least 100 paired edges on at least 3 days in a family; otherwise that family is reported as unmeasured",
+  "reading": "If user-vs-user agreement is within 10 points of the planner's hit share on the same edges, edge placement is near its ceiling for that family and further pad/aligner rounds are stopped. If agreement exceeds the planner by more than 20 points, the gap is a real target, and the next round looks for what predicts the user's edge where the planner misses.",
+  "wrong_if": "the pairing rule pairs edges that are not the same cut decision (check: pairs more than 2 s apart are excluded and counted)",
+  "heldout": "not applicable (no tuning); every day is read once"
+}

@@ -1,0 +1,41 @@
+{
+  "name": "cut-in-sound-01",
+  "written": "2026-12-01",
+  "question": "Does raising the cut-in-sound line (F1 in docs/TIMELINE_TRUST.md, `cuts_in_sound`) from floor + 6 dB to floor + 24 dB keep the cuts that clip voiced speech and drop the cuts in pauses, on the owner's cuts it was not found on?",
+  "seen_before_writing": [
+    "The HKS back-test of 20261124, 20261125, 20261126 (output/backtest-20261201-hks/REPORT.md): 424 unique owner edges flagged at floor + 6 dB, 24 judged RIGHT, 5 UNSURE, 395 WRONG.",
+    "On those edges, cut_in_sound.over_floor >= 24 flags 86 and keeps 24 of 24 RIGHT (scripts/line24.py). The 24 dB value was picked on these edges after the fact.",
+    "Source floors there: -64.6, -61.3, -65.0 dB (studio room tone above the floor + 6 line).",
+    "Nothing about the held-out days below: no edge, level or verdict of theirs was looked at."
+  ],
+  "rule": {
+    "code": "transcribe/eval/judge/prereg/cut_in_sound.py over_floor",
+    "current": "over_floor >= 6",
+    "candidate": "over_floor >= 24",
+    "levels": "cutdeck.timeline_transcript.source_levels of the clip's media (10 ms envelope, ffmpeg first audio stream)"
+  },
+  "held_out": {
+    "unit": "HKS source day",
+    "candidate_days": ["20261001", "20261003", "20261012", "20261020", "20261109", "20261110", "20261112", "20261117"],
+    "include_day_if": "its G:\\Me\\Works\\<day> - โหนกระแส project has a YouTube final sequence on A1 whose source footage is online, and neither projects/hks (README, memory, logs) nor any output/premiere command log shows an agent-built sequence for that day (then every edge is the owner's)",
+    "sequence": "per day the YouTube final only (name says YOUTUBE / YT, most A1 clips; record the pick and why)",
+    "edges": "every A1 clip in/out edge that is not a through-edit (cutdeck.timeline_transcript.edges rules), inside the sequence's last clip end, deduplicated by (media, side, source frame)",
+    "judged_set": "every edge with over_floor >= 6; if more than 400 over all days, a random sample of 400 with seed 20261201, stratified by day in proportion"
+  },
+  "judging": {
+    "rubric": "transcribe/eval/judge/prereg/cut-in-sound-rubric.md (RIGHT = an audible clip of voiced speech at the cut; boundary or pause = WRONG; UNSURE allowed)",
+    "material": "1 s of source around the cut: waveform + spectrogram, cut line, discarded side greyed, as output/backtest-20261201-hks/scripts/render.py draws it, but with NO level numbers and NO over_floor or line membership on the picture",
+    "blind": "judges never see over_floor, K membership or this file's hypothesis; edges presented in random order"
+  },
+  "outcomes": {
+    "recall_24": "RIGHT edges with over_floor >= 24 / all RIGHT edges",
+    "precision_24": "RIGHT / (RIGHT + WRONG) among edges with over_floor >= 24",
+    "precision_6": "RIGHT / (RIGHT + WRONG) among all judged edges",
+    "report": "each with a Wilson 95% interval; UNSURE edges counted apart"
+  },
+  "pass": "recall_24 >= 0.90 AND precision_24 >= 0.20 AND precision_24 >= 2 x precision_6, with at least 10 RIGHT edges judged. Fewer than 10 RIGHT: INCONCLUSIVE. Anything else: FAIL.",
+  "frozen_sha256_lf": {
+    "transcribe/eval/judge/prereg/cut_in_sound.py": "37e437b6aead7147604384c5dd4c2a9e6eaf8924066a7d0e48c616bfb269f218",
+    "transcribe/eval/judge/prereg/cut-in-sound-rubric.md": "38b72347a363522aadd50ad8aa0906df08604fb331504df42f360cd020cd7f9f"
+  }
+}

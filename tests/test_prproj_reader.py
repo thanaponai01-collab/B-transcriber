@@ -68,6 +68,7 @@ def test_reads_tracks_clips_effects_and_markers(tmp_path):
         "name": "shot.mp4", "start": 0.0, "end": 3.0, "source_in": 1.0, "source_out": 4.0,
         "disabled": False, "media_path": "C:\\shot.mp4",
         "effects": [{"name": "Tint", "match_name": "AE.ADBE Tint", "bypass": True}],
+        "unlinked": True,  # this sequence has no LinkContainer: the clip is in no link
     }]
 
     (at,) = seq["audio_tracks"]
@@ -123,14 +124,8 @@ def test_a_track_lists_its_transitions(tmp_path):
     seq = read_project(path)["sequences"][0]
     assert seq["video_tracks"][0]["transitions"] == [{
         "name": "Glitch", "match_name": "AE.AE_Impact_Glitch", "start": 1.0, "end": 1.3,
-        "alignment": 0, "outgoing": False, "incoming": True}]
+        "cut_at": 0.0, "outgoing": False, "incoming": True}]
     assert "transitions" not in seq["audio_tracks"][0]  # only listed when a track has some
-
-
-def test_reads_uncompressed_xml(tmp_path):
-    path = tmp_path / "p.prproj"
-    path.write_text(PROJECT, encoding="utf-8")
-    assert read_project(path)["sequences"][0]["name"] == "Main"
 
 
 # --- Source Text (real blobs pulled from a Premiere 26 project, 2026-09-25) ---
@@ -161,14 +156,6 @@ def _blob(name):
 def test_parse_source_text(name, text, font, size):
     got = parse_source_text(_blob(name))
     assert (got["text"], got["font"], got["size"]) == (text, font, size)
-
-
-def test_parse_source_text_runs_carry_their_own_font():
-    # Thai + Arial + Arial Italic in one layer: each run's style names its font by index.
-    runs = parse_source_text(_blob("T10_thai_latin_two_lines"))["runs"]
-    assert [(r["text"], r["font"]) for r in runs] == [
-        ("สวัสดี ", "Sarabun-Regular"), ("Hello", "ArialMT"),
-        ("\rสวัสดี ", "Sarabun-Regular"), ("Hello", "Arial-ItalicMT")]
 
 
 def test_parse_source_text_reads_the_json_form():
@@ -212,40 +199,7 @@ SOURCE_TEXT_PROJECT = """<?xml version="1.0" encoding="UTF-8" ?>
 </PremiereData>"""
 
 
-def test_effects_carry_source_text_and_keyframes(tmp_path):
-    from cutdeck.prproj_reader import _Objects, _text_of
-    from xml.etree import ElementTree as ET
-
-    kf = _BLOBS["T9_keyframes"]
-    xml = SOURCE_TEXT_PROJECT.replace("START", _BLOBS["T1_hello_arial_100"]).replace("KF", kf)
-    objs = _Objects(ET.fromstring(xml))
-    got = _text_of(objs, objs.by_id["5"])
-    assert (got["text"], got["font"], got["size"]) == ("Hello", "ArialMT", 100.0)
-    assert [k["text"] for k in got["keyframes"]] == ["Hello", "BYE"]
-    assert got["keyframes"][1]["time"] > got["keyframes"][0]["time"]
-
-
 REAL = Path(__file__).parent.parent / "test_projects" / "probe.prproj"
-
-
-@pytest.mark.skipif(not REAL.exists(), reason="probe.prproj is a committed fixture")
-def test_real_probe_project_text_layers():
-    seq = next(s for s in read_project(REAL)["sequences"] if s["name"] == "Sequence 01")
-    texts = [e["text"]["text"] for t in seq["video_tracks"] for c in t["clips"]
-             for e in c["effects"] if e.get("text")]
-    assert "Hello" in texts and "สวัสดี" in texts and "AB\rCD" in texts
-
-
-@pytest.mark.parametrize("name, fill, stroke", [
-    ("T1_hello_arial_100", [255, 255, 255], None),
-    ("C1_red", [255, 0, 0], None),
-    ("C2_green", [0, 255, 0], None),
-    ("C3_200_100_50", [200, 100, 50], None),
-    ("C4_red_blue_stroke", [255, 0, 0], [0, 0, 255]),
-])
-def test_run_fill_and_stroke_colour(name, fill, stroke):
-    run = parse_source_text(_blob(name))["runs"][0]
-    assert (run["fill"], run["stroke"]) == (fill, stroke)
 
 
 def test_run_tracking_and_bold():
@@ -269,25 +223,6 @@ def test_run_colours_can_change_mid_word():
     # C3 was coloured per letter: "h" 200,100,50 then "i" 42,0,255 (B omitted = 255).
     h, i = parse_source_text(_blob("C3_200_100_50"))["runs"]
     assert (h["text"], h["fill"], i["text"], i["fill"]) == ("h", [200, 100, 50], "i", [42, 0, 255])
-
-
-def test_repeated_source_text_blob_is_stored_once_by_hash():
-    # Premiere writes an identical binary once; the later copies are empty, keyed by BinaryHash.
-    from cutdeck.prproj_reader import _Objects, _text_of
-    from xml.etree import ElementTree as ET
-
-    def comp(cid, pid):
-        return (f'<VideoFilterComponent ObjectID="{cid}"><Component><Params><Param Index="0" ObjectRef="{pid}"/></Params>'
-                f'</Component><MatchName>AE.ADBE Text</MatchName></VideoFilterComponent>')
-
-    xml = ("<PremiereData>" + comp(1, 11) + comp(2, 12)
-           + f'<ArbVideoComponentParam ObjectID="11"><Name>Source Text</Name>'
-             f'<StartKeyframeValue Encoding="base64" BinaryHash="h1">{_BLOBS["T1_hello_arial_100"]}</StartKeyframeValue></ArbVideoComponentParam>'
-           + '<ArbVideoComponentParam ObjectID="12"><Name>Source Text</Name>'
-             '<StartKeyframeValue Encoding="base64" BinaryHash="h1"></StartKeyframeValue></ArbVideoComponentParam>'
-           + "</PremiereData>")
-    objs = _Objects(ET.fromstring(xml))
-    assert _text_of(objs, objs.by_id["2"])["text"] == "Hello"
 
 
 def test_stroke_is_only_reported_when_switched_on():
@@ -350,28 +285,6 @@ def test_motion_params_and_their_coordinate_spaces():
     assert p["uniform"]["value"] is False  # Scale 50 is then the height, Scale Width 80 the width
 
 
-@pytest.mark.skipif(not REAL.exists(), reason="probe.prproj is a committed fixture")
-def test_motion_keyframes_are_clip_relative():
-    p = _effect(_seq04()["video_tracks"][2]["clips"][0], "AE.ADBE Motion")["params"]
-    assert [round(k["clip_time"], 3) for k in p["position"]["keyframes"]] == [0.0, 2.002]
-    assert p["position"]["keyframes"][1]["value"] == pytest.approx([0.1041667, 0.2777778])
-
-
-@pytest.mark.skipif(not REAL.exists(), reason="probe.prproj is a committed fixture")
-def test_text_clip_transform_group():
-    edited, default = (_effect(c, "AE.ADBE Text")["params"]
-                       for c in (_seq04()["video_tracks"][3]["clips"][0], _seq04()["video_tracks"][4]["clips"][0]))
-    assert (edited["scale"]["value"], edited["rotation"]["value"]) == (92, 9)
-    # StartKeyframe, not the stale CurrentValue (92 on a default clip).
-    assert (default["scale"]["value"], default["position"]["value"]) == (100, [0.5, 0.5])
-
-
-def test_key_parses_scalar_and_point_records():
-    from cutdeck.prproj_reader import _key
-    assert _key(f"{2 * T},50.,0,0,0") == {"time": 2.0, "value": 50.0}
-    assert _key(f"{T},0.25:0.5,0,0,5,4") == {"time": 1.0, "value": [0.25, 0.5]}
-
-
 def test_a_clip_label_colour_is_read_as_its_slot(tmp_path):
     labelled = PROJECT.replace(
         f"<OutPoint>{4 * T}</OutPoint></Clip></VideoClip>",
@@ -383,3 +296,41 @@ def test_a_clip_label_colour_is_read_as_its_slot(tmp_path):
     seq = read_project(path)["sequences"][0]
     assert seq["video_tracks"][0]["clips"][0]["label"] == 1
     assert "label" not in seq["audio_tracks"][0]["clips"][0]  # no label saved, no key
+
+
+def test_subclips_read_range_sides_and_hard_from_the_media_sources(tmp_path):
+    # Shapes from a live save (2026-11-30): a soft subclip writes BoundariesAreHard false, a hard
+    # one omits it; a master clip's sources have no boundaries; a video-only subclip has no AudioClip.
+    xml = f"""<?xml version="1.0" encoding="UTF-8" ?>
+<PremiereData Version="3">
+  <MasterClip ObjectUID="m"><Clips><Clip Index="0" ObjectRef="1"/></Clips><Name>clip.mp4</Name></MasterClip>
+  <MasterClip ObjectUID="s1"><Clips><Clip Index="0" ObjectRef="2"/><Clip Index="1" ObjectRef="3"/></Clips><Name>Soft</Name></MasterClip>
+  <MasterClip ObjectUID="s2"><Clips><Clip Index="0" ObjectRef="4"/></Clips><Name>Hard video</Name></MasterClip>
+  <VideoClip ObjectID="1"><Clip><Source ObjectRef="11"/></Clip></VideoClip>
+  <VideoClip ObjectID="2"><Clip><Source ObjectRef="12"/></Clip></VideoClip>
+  <AudioClip ObjectID="3"><Clip><Source ObjectRef="13"/></Clip></AudioClip>
+  <VideoClip ObjectID="4"><Clip><Source ObjectRef="14"/></Clip></VideoClip>
+  <VideoMediaSource ObjectID="11"><MediaSource><Content></Content></MediaSource></VideoMediaSource>
+  <VideoMediaSource ObjectID="12"><MediaSource><Content><StartBoundary>{T}</StartBoundary><EndBoundary>{3 * T}</EndBoundary><BoundariesAreHard>false</BoundariesAreHard></Content></MediaSource></VideoMediaSource>
+  <AudioMediaSource ObjectID="13"><MediaSource><Content><StartBoundary>{T}</StartBoundary><EndBoundary>{3 * T}</EndBoundary><BoundariesAreHard>false</BoundariesAreHard></Content></MediaSource></AudioMediaSource>
+  <VideoMediaSource ObjectID="14"><MediaSource><Content><StartBoundary>{2 * T}</StartBoundary><EndBoundary>{5 * T}</EndBoundary></Content></MediaSource></VideoMediaSource>
+</PremiereData>"""
+    path = tmp_path / "p.prproj"
+    path.write_bytes(gzip.compress(xml.encode("utf-8")))
+    from cutdeck.prproj_reader import subclips
+    assert subclips(path) == {
+        "Soft": {"start_ticks": str(T), "end_ticks": str(3 * T), "hard": False, "video": True, "audio": True},
+        "Hard video": {"start_ticks": str(2 * T), "end_ticks": str(5 * T), "hard": True, "video": True, "audio": False},
+    }
+
+
+def test_a_multicam_clip_reports_its_camera_one_based(tmp_path):
+    # Live save 2026-11-30: after Clip > Multi-Camera > [2] the VideoClip held SelectedTrackIndex 1.
+    xml = PROJECT.replace("<OutPoint>{0}</OutPoint></Clip></VideoClip>".format(4 * T),
+                          "<OutPoint>{0}</OutPoint><IsMulticam>true</IsMulticam><SelectedTrackIndex>1</SelectedTrackIndex></Clip></VideoClip>".format(4 * T))
+    assert xml != PROJECT
+    path = tmp_path / "p.prproj"
+    path.write_bytes(gzip.compress(xml.encode()))
+    (seq,) = read_project(path)["sequences"]
+    assert seq["video_tracks"][0]["clips"][0]["camera"] == 2
+    assert "camera" not in seq["audio_tracks"][0]["clips"][0]

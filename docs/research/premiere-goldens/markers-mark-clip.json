@@ -1,0 +1,59 @@
+{
+ "command": "cmd.marker.setsequenceinoutmarkeraroundtargetclip",
+ "family": "keys-batch1",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Markers > Mark Clip",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": []
+   }
+  },
+  {
+   "command": "set_playhead",
+   "args": {
+    "sequence": "fixture simple",
+    "ticks": "254016000000"
+   }
+  }
+ ],
+ "effect": [],
+ "undo_effect": [],
+ "timeline_effect": [
+  ".fixture simple.in_ticks: \"-101606400000000000\" -> \"0\"",
+  ".fixture simple.out_ticks: \"-101606400000000000\" -> \"1524096000000\""
+ ],
+ "frames": {},
+ "seconds": 0.041,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:42:46",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\markers-mark-clip\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\markers-mark-clip\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\markers-mark-clip\\undo.prproj",
+  "sha256": {
+   "before": "bd3f8775dd0182223f107773b92036365d1e83056789112f62dd7675986f2593",
+   "after": "3a2bea3c3163ebe60a0bce46a8bb35a8ef7bc3915ccaa383ef76224b760b67f2",
+   "undo": "5675ddd0d5658f856a98b63a132f7b893fafe7ec5cc93d53178e6f075d8fbea1"
+  },
+  "bytes": {
+   "before": 19436,
+   "after": 19448,
+   "undo": 19436
+  }
+ }
+}

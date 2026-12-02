@@ -43,12 +43,13 @@ def _resolve(words: list[TimelineWord], remove: dict, tpf: int) -> tuple[int, in
     return inside[0], inside[-1]
 
 
-def _quiet_frame(frame: int, lo: int, hi: int, tpf: int, level_at) -> tuple[int, float | None]:
+def _quiet_frame(frame: int, lo: int, hi: int, tpf: int, level_at, dip_ms: int = 0) -> tuple[int, float | None]:
     """The frame boundary in ``[lo, hi]`` (ticks: the pause) nearest ``frame`` whose audio is
     quiet (``level_at`` below 0): ``(frame, None)``. When the pause has none (words touching),
     ``frame`` stays, the word boundary, with its dB over the sound threshold. (Moving to a
     the quietest frame nearby (a dip) was tried live, 2026-11-22: it left part of a removed filler
-    behind and never removed a cut in sound.)"""
+    behind and never removed a cut in sound.) With ``dip_ms``, the frame boundary with the lowest
+    level within that distance of ``frame``, either way (WORD_RULER.md round 4), still with its dB."""
     first, last = -(-lo // tpf), hi // tpf
     for step in range(max(last - first, 0) + 1):
         for f in (frame - step, frame + step):
@@ -59,14 +60,21 @@ def _quiet_frame(frame: int, lo: int, hi: int, tpf: int, level_at) -> tuple[int,
     level = level_at(frame * tpf)
     if level is None:  # no levels for this source: nothing is known, nothing is claimed
         return frame, None
+    reach = dip_ms * TICKS_PER_MS // tpf
+    for f in range(frame - reach, frame + reach + 1):
+        x = level_at(f * tpf) if f >= 0 else None
+        if x is not None and x < level:
+            frame, level = f, x
     return frame, round(level, 1)
 
 
 def plan(words: list[TimelineWord], removes: list[dict], tpf: int, end_ticks: int,
-         keep_ms: int = KEEP_MS, level_at=None) -> dict:
+         keep_ms: int = KEEP_MS, level_at=None, dip_ms: int = 0, wordless_ms: int = 0) -> dict:
     """Frame cuts for `cut_copy`, plus what each removal takes out and how tight its joins are.
     ``level_at(ticks)``: dB over the sound threshold at a sequence position (negative = quiet);
-    with it each cut moves to the nearest quiet frame in its pause."""
+    with it each cut moves to the nearest quiet frame in its pause. ``wordless_ms`` (off by
+    default) first widens each removal over wordless sound touching it (`_wordless_reach`, on this
+    timeline's levels; WORD_RULER.md round 6)."""
     keep = keep_ms * TICKS_PER_MS
     spans, details = [], []
     for remove in removes:
@@ -74,6 +82,10 @@ def plan(words: list[TimelineWord], removes: list[dict], tpf: int, end_ticks: in
         before = words[i - 1].end if i > 0 else 0
         after = words[j + 1].start if j + 1 < len(words) else end_ticks
         first, last = words[i].start, words[j].end
+        if wordless_ms and level_at is not None:
+            seq_level = lambda _m, t: level_at(t)  # noqa: E731
+            first = _wordless_reach(None, first, before, -1, seq_level, wordless_ms)
+            last = _wordless_reach(None, last, after, 1, seq_level, wordless_ms)
         gap_before, gap_after = max(first - before, 0), max(after - last, 0)
         # Leave `keep` of pause (never more than was there), half on each side of the join.
         left = min(gap_before, keep // 2 + max(keep // 2 - gap_after, 0))
@@ -93,8 +105,8 @@ def plan(words: list[TimelineWord], removes: list[dict], tpf: int, end_ticks: in
         if level_at is not None:
             # The quiet frame in the pause nearest the target; the engine's word edges can be
             # off, the audio is not. No quiet frame: the word boundary, with its level over threshold.
-            fa, loud_a = _quiet_frame(fa, before, first, tpf, level_at)
-            fb, loud_b = _quiet_frame(fb, last, after, tpf, level_at)
+            fa, loud_a = _quiet_frame(fa, before, first, tpf, level_at, dip_ms)  # first/last: widened when wordless_ms
+            fb, loud_b = _quiet_frame(fb, last, after, tpf, level_at, dip_ms)
             no_quiet = {side: db for side, db in (("start", loud_a), ("end", loud_b)) if db is not None}
         spans.append((fa, fb))
         details.append({"text": "".join(w.text for w in words[i:j + 1]) if not remove.get("text") else remove["text"],
@@ -151,16 +163,17 @@ def _wordless_reach(media: str, edge: int, bound: int, step: int, source_level, 
     return reached
 
 
-PAD_MS = 60  # pause kept before and after a piece: the owner's own edges sit here (21 of 25 within a frame, 2026-11-22)
+PAD_MS = 60  # pause kept after a piece: the owner's own edges sit here (21 of 25 within a frame, 2026-11-22)
+PAD_IN_MS = 30  # pause kept before a piece: the owner starts closer to the first word (EDGE_RULER.md round 2)
 
 
 def plan_pieces(words: list[TimelineWord], keeps: list[dict], tpf: int,
                 source_words: dict, source_level=None, pad_ms: int = PAD_MS,
-                wordless_ms: int = WORDLESS_MS) -> list[dict]:
+                wordless_ms: int = WORDLESS_MS, pad_in_ms: int = PAD_IN_MS) -> list[dict]:
     """The pieces of source media that play each kept phrase, in the order given.
 
     The phrase is found on this timeline (a rough cut, a copy), but its edges are placed in the
-    SOURCE file: in the pauses around its words there (``pad_ms`` of pause, then the nearest
+    SOURCE file: in the pauses around its words there (``pad_in_ms`` of pause before, ``pad_ms`` after, then the nearest
     quiet frame; with no pause, the word boundary). A rough cut has already removed most pauses; the source still has them, so the
     piece starts and ends cleanly even where the rough cut's words touch, and never carries a
     sliver of a neighbouring clip.
@@ -169,6 +182,7 @@ def plan_pieces(words: list[TimelineWord], keeps: list[dict], tpf: int,
     over the sound threshold at a source position (negative = quiet). Source In/Out are whole
     frames of ``tpf``. Returns ``[{text, media, in_ticks, out_ticks, src_s, no_quiet?}]``."""
     pad = pad_ms * TICKS_PER_MS
+    pad_in = pad_in_ms * TICKS_PER_MS
     out = []
     for keep in keeps:
         i, j = _resolve(words, keep, tpf)
@@ -197,7 +211,7 @@ def plan_pieces(words: list[TimelineWord], keeps: list[dict], tpf: int,
             last = _wordless_reach(media, last, next_word if next_word is not None else 1 << 62, 1,
                                    source_level, wordless_ms)
         after = next_word if next_word is not None else last + pad
-        fa = max(first - pad, before) // tpf
+        fa = max(first - pad_in, before) // tpf
         if fa * tpf < before:
             fa += 1
         if fa * tpf > first:
@@ -224,7 +238,7 @@ def plan_pieces(words: list[TimelineWord], keeps: list[dict], tpf: int,
 
 def keep_ranges(words: list[TimelineWord], keeps: list[dict], tpf: int, clips: list,
                 source_words: dict, source_level=None, pad_ms: int = PAD_MS,
-                end_ticks: int | None = None, wordless_ms: int = WORDLESS_MS) -> dict:
+                end_ticks: int | None = None, wordless_ms: int = WORDLESS_MS, pad_in_ms: int = PAD_IN_MS) -> dict:
     """Keep only these phrases on this timeline, in its own order: their spans in sequence
     frames, and the frame cuts (everything else) for `cut_copy`, which keeps every track and
     layer. Each span's edges are placed as `plan_pieces` places them, in the source file's
@@ -236,9 +250,9 @@ def keep_ranges(words: list[TimelineWord], keeps: list[dict], tpf: int, clips: l
         # Only the outer edges are placed: a span on a rough cut crosses its joins, which stay
         # where they are. Each edge is a one-word plan in that word's own source.
         head = plan_pieces(words, [{"word_range": [i, i], "text": words[i].text}],
-                           tpf, source_words, source_level, pad_ms, wordless_ms)[0]
+                           tpf, source_words, source_level, pad_ms, wordless_ms, pad_in_ms)[0]
         tail = plan_pieces(words, [{"word_range": [j, j], "text": words[j].text}],
-                           tpf, source_words, source_level, pad_ms, wordless_ms)[0]
+                           tpf, source_words, source_level, pad_ms, wordless_ms, pad_in_ms)[0]
         piece = {"text": keep.get("text") or join_words(w.text for w in words[i:j + 1]),
                  "no_quiet": {**({"start": head["no_quiet"]["start"]} if "start" in head.get("no_quiet", {}) else {}),
                               **({"end": tail["no_quiet"]["end"]} if "end" in tail.get("no_quiet", {}) else {})}}

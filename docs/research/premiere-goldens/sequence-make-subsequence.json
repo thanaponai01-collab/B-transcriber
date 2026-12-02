@@ -1,0 +1,64 @@
+{
+ "command": "cmd.sequence.makesubsequence",
+ "family": "gap-batch3",
+ "drive": {
+  "command": "menu_command",
+  "args": {
+   "path": "Sequence > Make Subsequence",
+   "sequence": "fixture simple",
+   "focus": null
+  }
+ },
+ "setup": [
+  {
+   "command": "open_sequence",
+   "args": {
+    "sequence": "fixture simple"
+   }
+  },
+  {
+   "command": "select_clips",
+   "args": {
+    "sequence": "fixture simple",
+    "clips": [
+     "V1@0",
+     "A1@0"
+    ]
+   }
+  }
+ ],
+ "effect": [
+  {
+   "kind": "sequence",
+   "sequence": "fixture simple_Sub_01",
+   "track": null,
+   "start": null,
+   "end": null,
+   "fields": [
+    "added"
+   ],
+   "sequence_name": "fixture simple_Sub_01"
+  }
+ ],
+ "undo_effect": [],
+ "timeline_effect": [],
+ "frames": {},
+ "seconds": 0.041,
+ "premiere": "27.0.0.88",
+ "at": "2026-11-30T05:23:38",
+ "pair": {
+  "before": "docs\\research\\premiere-goldens\\pairs\\sequence-make-subsequence\\before.prproj",
+  "after": "docs\\research\\premiere-goldens\\pairs\\sequence-make-subsequence\\after.prproj",
+  "undo": "docs\\research\\premiere-goldens\\pairs\\sequence-make-subsequence\\undo.prproj",
+  "sha256": {
+   "before": "e06e0236bc02d4417742039b5d7dc7e6ae289b9742d615f1f7dbba022726c749",
+   "after": "3e76e29a3f5fb3b3634c1309fe093a7331fc82da6de16c4ef005bb72b41059ab",
+   "undo": "2f9915394be75e0de9771a9256e591fa6188e413c24a2b9a1b51de9d9df1ba7d"
+  },
+  "bytes": {
+   "before": 19451,
+   "after": 21628,
+   "undo": 19444
+  }
+ }
+}

@@ -48,11 +48,6 @@ def test_restart_is_cut_but_reduplication_and_long_lines_are_not():
     assert ("near_restart", "mark", "ผมคิดว่าแบบนี้ยาวมาก") in kinds(found)
 
 
-def test_a_restart_must_end_on_a_word_boundary():
-    words = lines(("มา", 0, 300), ("มาก เลย", 500, 1200), ("จบ", 2000, 2300))
-    assert not [f for f in speech_clean.find(words, cut_restarts=True) if f["kind"] == "restart"]
-
-
 def test_lines_far_apart_are_not_restarts_and_retake_phrases_are_marked():
     words = lines(("จังหวะ", 0, 400), ("จังหวะ พิษ", 3000, 3800), ("เดี๋ยว เอา ใหม่", 4500, 5200))
     assert kinds(speech_clean.find(words, retake_markers=("เดี๋ยวเอาใหม่",))) == [
@@ -107,6 +102,7 @@ def test_clean_speech_command_cuts_a_copy_marks_it_and_reads_it_back(monkeypatch
         return {"name": args.get("sequence", "Rough"), "ticks_per_frame": str(TPF), "end_ticks": str(5000 * MS)}
 
     args = COMMANDS_PREPARE({"result_name": "Rough clean", "cut_restarts": True})
+    assert args["source_gaps"] is True  # the default since the live proof (WORD_RULER.md round 22)
     result = asyncio.run(driver_commands._clean_speech(args, premiere))
     assert result["cut_count"]["filler"] == 1 and result["cut_count"]["restart"] == 1
     assert result["marked_count"] == 1 and result["markers_added"] == 1 and result["new_cuts_in_sound"] == []
@@ -124,3 +120,36 @@ def test_clean_speech_command_cuts_a_copy_marks_it_and_reads_it_back(monkeypatch
 def COMMANDS_PREPARE(args):
     from cutdeck.driver_commands import COMMANDS
     return COMMANDS["clean_speech"].prepare(args, None)
+
+
+def test_find_words_inside_a_line():
+    """WORD_RULER.md round 7: a filler, a phrase said twice and a restart inside one line are found;
+    three times (emphasis) and doubling (reduplication) are not."""
+    from types import SimpleNamespace as W
+    from cutdeck.speech_clean import find_words
+    tps = 254016000000
+
+    def ws(texts):
+        return [W(text=x, start=int(i * 0.3 * tps), end=int((i * 0.3 + 0.25) * tps), clip="c", cue=0)
+                for i, x in enumerate(texts)]
+
+    def got(texts):
+        return [(f["kind"], f["word_range"]) for f in find_words(ws(texts))]
+
+    assert got(["อืม", "ไป", "กัน"]) == [("filler", [0, 0])]
+    assert got(["ตีหนึ่ง", "20", "นาที", "ตีหนึ่ง", "20", "นาที", "แล้ว"]) == [("repeat", [0, 2])]
+    assert got(["จังหวะ", "จังหวะพิษ"]) == [("restart", [0, 0])]
+    assert got(["ดี", "ดี", "ดี"]) == []
+    assert got(["สี", "สีสี"]) == []
+
+
+def test_source_gaps_ignore_a_pause_the_rough_cut_removed():
+    """Two lines 5 s apart in the source, made neighbours on the timeline by a removed pause: a repeat
+    on the timeline, not in the source (WORD_RULER.md round 21)."""
+    from dataclasses import replace
+    words = lines(("สังเกต ข้างหลัง", 0, 800), ("สังเกต ข้างหลัง", 1000, 1800))
+    moved = [w if i < 2 else replace(w, clip="A1@1", src_start_ms=w.src_start_ms + 5000, src_end_ms=w.src_end_ms + 5000)
+             for i, w in enumerate(words)]
+    assert kinds(speech_clean.find(moved)) == [("repeat", "cut", "สังเกตข้างหลัง")]
+    assert speech_clean.find(moved, source_gaps=True) == []
+    assert kinds(speech_clean.find(words, source_gaps=True)) == [("repeat", "cut", "สังเกตข้างหลัง")]

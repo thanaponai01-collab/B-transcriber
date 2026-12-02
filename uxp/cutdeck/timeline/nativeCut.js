@@ -99,9 +99,9 @@ async function findUncuttable(ppro, seq, inTicks, outTicks) {
      3. clone the filler onto every cut edge that falls inside a clip — an overwrite splits the
         clip under it, so the kept pieces are the original clip, effects and all,
      4. remove everything now lying inside a cut (the fillers too),
-     5. move every survivor left by what was removed before it.
-   `ripple: true` (the ripple probe only, unproven live) removes with ripple instead and skips 5. */
-async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) => fn(), { ripple = false } = {}) {
+     5. move every survivor left by what was removed before it. */
+async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) => fn()) {
+  const note = (n) => `${cuts.length} cuts, ${n} actions`;
   const tick = (n) => ppro.TickTime.createWithTicks(n.toString());
   const editor = () => ppro.SequenceEditor.getEditor(copy);
   // Actions must be CREATED inside the transaction callback — built outside it, Premiere throws
@@ -149,8 +149,8 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
         }
         // Premiere has quit mid-step with no dump (live 2026-11-02, 11-10, 11-21): this line says
         // whether it died while we built the actions or while Premiere committed them.
-        console.log(`CutDeck ${label}: built ${completed} of ${len} actions, committing`);
-      }));
+        console.log(`CutDeck ${label}: built ${completed} of ${len} actions, committing (${cuts.length} cuts)`);
+      }, note(builders.length)));
     } catch (error) {
       if (!(allowPartial && completed === 0 && error.staleHandle)) throw error;
     }
@@ -158,7 +158,7 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
   };
   // Positions only. The two reads after the razor see every piece (~8,700 on a 1,735-cut run,
   // 16 s live), so they read just what their step uses.
-  const read = (fields = {}) => timed("reads", () => readSequence(ppro, copy, { paths: false, ...fields }));
+  const read = (fields = {}, phase = "") => timed(phase ? `reads ${phase}` : "reads", () => readSequence(ppro, copy, { paths: false, ...fields }));
   const all = (seq) => [...seq.video, ...seq.audio];
   const lane = (c) => `${c.kind || c.mediaType}|${c.track}`;
   let steps = 0;
@@ -236,22 +236,28 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
   // copy held every filler one frame long at park), so a filler missing from a read, or read at
   // another length, is read again, as close gaps and the read-back do.
   const badFiller = (s) => [...sourceOf.keys()].find((key) => { const f = fillerIn(s, key); return !f || f.end - f.start !== tpf; });
+  // Every batch clones the same filler per lane, so one read serves them all; a stalled batch
+  // reads again (live 2026-12-01, 1,195 cuts: a read before each batch cost 14 of 49 s).
+  let fillers = null;
   for (let from = 0; from < cutAt.length;) {
-    seq = await read({ inPoint: false });
-    for (let attempt = 1; attempt <= STALE_READ_RETRIES && badFiller(seq); attempt++) {
-      console.log(`CutDeck split at cut edges: razor filler on ${badFiller(seq).replace("|", " track ")} missing or not one frame in the read; fresh read ${attempt} of ${STALE_READ_RETRIES}`);
-      await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
-      seq = await read({ inPoint: false });
-    }
-    const fillers = new Map();
-    const razor = cutAt.slice(from, from + SPLIT_BATCH).map(([key, p]) => {
-      if (!fillers.has(key)) {
+    if (!fillers || stalledReads > 0) {
+      seq = await read({ inPoint: false }, "razor");
+      for (let attempt = 1; attempt <= STALE_READ_RETRIES && badFiller(seq); attempt++) {
+        console.log(`CutDeck split at cut edges: razor filler on ${badFiller(seq).replace("|", " track ")} missing or not one frame in the read; fresh read ${attempt} of ${STALE_READ_RETRIES}`);
+        await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+        seq = await read({ inPoint: false }, "razor");
+      }
+      fillers = new Map();
+      for (const key of edges.keys()) {
         const f = fillerIn(seq, key);
         if (!f) throw new Error(`razor filler on ${key.replace("|", " track ")} is missing from ${STALE_READ_RETRIES + 1} reads`);
         if (f.end - f.start !== tpf) throw new Error(`razor filler on ${key.replace("|", " track ")} is ${f.end - f.start} ticks long in ${STALE_READ_RETRIES + 1} reads, not one frame (${tpf})`);
         if (f.start % tpf !== 0n) throw new Error(`razor filler on ${key.replace("|", " track ")} sits ${f.start % tpf} ticks off a frame after aligning`);
         fillers.set(key, f);
       }
+      seq = null;
+    }
+    const razor = cutAt.slice(from, from + SPLIT_BATCH).map(([key, p]) => {
       const f = fillers.get(key);
       const dt = tick(p - f.start);
       return Object.assign((ed) => (ed || editor()).createCloneTrackItemAction(f.item, dt, 0, 0, false, false),
@@ -263,9 +269,11 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
   }
 
   // 4. remove everything inside a cut, and the fillers — per media type.
-  seq = await read({ inPoint: false });
+  seq = await read({ inPoint: false }, "remove");
   const inside = (c) => c.start > endNow || isInsideCut(c.start, c.end, cuts);
   let doomed = all(seq).filter(inside);
+  // The survivors' handles from this read serve the moves (live 2026-12-01: no re-read needed).
+  const survivors = { video: seq.video.filter((c) => !inside(c)), audio: seq.audio.filter((c) => !inside(c)) };
   if (doomed.length) {
     steps += 1;
     const MT = ppro.Constants.MediaType;
@@ -274,33 +282,36 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
       for (const kind of ["video", "audio"]) {
         const these = doomed.filter((c) => c.kind === kind);
         if (!these.length) continue;
-        if (!addRemoveItemsAction(ppro, compound, ed, these.map((c) => c.item), ripple, kind === "video" ? MT.VIDEO : MT.AUDIO)) throw new Error(`addAction(remove ${kind}) returned false`);
+        if (!addRemoveItemsAction(ppro, compound, ed, these.map((c) => c.item), false, kind === "video" ? MT.VIDEO : MT.AUDIO)) throw new Error(`addAction(remove ${kind}) returned false`);
       }
-    }));
+    }, note(doomed.length)));
     doomed.length = 0;
     doomed = null;
   }
-  if (ripple) return steps;
 
   // 5. close the gaps, left to right so nothing lands on a piece not yet moved away.
-  seq = await read({ end: false, inPoint: false });
+  seq = survivors;
   const fastShift = createFastShiftFor(cuts);
   // Live 2026-10-01: one transaction of 16,506 moves failed at action 13,845 with "script object is
-  // no longer valid" (handles read minutes earlier). So the moves go in batches, each from a fresh
-  // read. A piece not yet moved still sits at its original start, so it is found by lane + start.
+  // no longer valid" (handles read minutes earlier). So the moves go in batches. Moves are keyed by
+  // original start, so one map of the survivors serves every batch; a stalled batch reads again, and
+  // a piece not yet moved still sits at its original start, so it is found by lane + start.
   // Live 2026-10-06: handles can still go stale mid-batch (e.g. action 179 of 3000). allowPartial
   // commits what succeeded so far, then the next iteration re-reads for fresh handles.
   const moves = all(seq).map((c) => ({ key: `${lane(c)}|${c.start}`, start: c.start, by: fastShift(c.start) })).filter((m) => m.by > 0n)
     .sort((x, y) => (x.start < y.start ? -1 : x.start > y.start ? 1 : 0));
   let at = 0;
+  let fresh = null;
   while (at < moves.length) {
-    if (at > 0 || stalledReads > 0) seq = await read({ end: false, inPoint: false });
-    const fresh = new Map();
-    for (const c of all(seq)) {
-      const k = `${lane(c)}|${c.start}`;
-      const list = fresh.get(k);
-      if (list) list.push(c);
-      else fresh.set(k, [c]);
+    if (!fresh || stalledReads > 0) {
+      if (stalledReads > 0) seq = await read({ end: false, inPoint: false }, "gaps");
+      fresh = new Map();
+      for (const c of all(seq)) {
+        const k = `${lane(c)}|${c.start}`;
+        const list = fresh.get(k);
+        if (list) list.push(c);
+        else fresh.set(k, [c]);
+      }
     }
     const batch = moves.slice(at, at + MOVE_BATCH);
     console.log(`CutDeck close gaps: starting batch ${at}..${at + batch.length} of ${moves.length} moves (${fresh.size} distinct positions on timeline)`);
@@ -380,6 +391,7 @@ async function applyNativeCut(ppro, project, source, cutsJson, resultName) {
     done();
     return out;
   };
+  const callStarted = Date.now();
   const cuts = cutsToTicks(cutsJson, await source.getTimebase());
   const before = await timed("read source", () => readItems(ppro, source, cuts));
   const refusal = planCutApply(before.transitions, cuts).refusal || planCutApply(before.items, cuts).refusal;
@@ -394,24 +406,24 @@ async function applyNativeCut(ppro, project, source, cutsJson, resultName) {
     console.log(`CutDeck rough cut: the project could not be saved first (${e.message})`);
   }
 
-  const created = await cloneSequence(project, source, "CutDeck: copy sequence");
+  const created = await timed("copy sequence", () => cloneSequence(project, source, "CutDeck: copy sequence"));
   if (!created.length) throw new Error("Copying the sequence gave no new sequence; nothing was cut");
   // From here a copy exists, so every failure goes through the catch below.
   const copy = created[0];
   try {
     if (created.length !== 1) throw new Error(`Copying the sequence gave ${created.length} new sequences; nothing was cut`);
     const copyItem = await copy.getProjectItem();
-    runTransaction(project, "CutDeck: name copy", (compound) => {
+    timed("name copy", () => runTransaction(project, "CutDeck: name copy", (compound) => {
       if (!compound.addAction(copyItem.createSetNameAction(resultName))) throw new Error("addAction(rename) returned false");
-    });
+    }));
     // File it under CutDeck > Rough Cuts (FolderItem.createMoveItemAction d.ts:1271, called on the
     // item's current parent as alLibrary does; ProjectItem.getParentBin d.ts:2515). It is opened
     // only once cut (or failed), so Premiere does not redraw it for every edit.
-    const bin = asBinLike(await getOrCreateBin(project, [CUTDECK_BIN_NAME, ROUGH_CUTS_BIN_NAME]));
-    runTransaction(project, "CutDeck: file rough cut", (compound) => {
+    const bin = asBinLike(await timed("file in bin", () => getOrCreateBin(project, [CUTDECK_BIN_NAME, ROUGH_CUTS_BIN_NAME])));
+    timed("file in bin", () => runTransaction(project, "CutDeck: file rough cut", (compound) => {
       const parent = asBinLike(copyItem.getParentBin());
       if (!compound.addAction(parent.createMoveItemAction(copyItem, bin))) throw new Error("addAction(move to bin) returned false");
-    });
+    }));
     const started = Date.now();
     // The copy is a clone of the source, so the source read stands in for it; applyPlan finds
     // each item on the copy by position and throws if one is not there.
@@ -447,7 +459,8 @@ async function applyNativeCut(ppro, project, source, cutsJson, resultName) {
         + "It is left open for inspection; your original sequence is untouched.");
     }
     const splits = plan.edits.filter((e) => e.op === "split").length;
-    console.log(`CutDeck rough cut timings (s): ${JSON.stringify(timings)}`);
+    timings.total = (Date.now() - callStarted) / 1000; // the rest of total is untimed steps
+    console.log(`CutDeck rough cut timings (s) [${cuts.length} cuts]: ${JSON.stringify(timings)}`);
     return { cuts: cuts.length, removedTicks: plan.removedTicks, splits, steps, name: resultName, elapsedSeconds, timings, saved };
   } catch (error) {
     // A half-cut copy must not pass for the result, nor collide with the next attempt's name.
@@ -464,4 +477,4 @@ async function applyNativeCut(ppro, project, source, cutsJson, resultName) {
   }
 }
 
-module.exports = { applyNativeCut, applyPlan, readItems, findUncuttable };
+module.exports = { applyNativeCut, findUncuttable };

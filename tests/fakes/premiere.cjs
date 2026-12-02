@@ -111,6 +111,7 @@ function createTimelineHost({ path = "", media = [], sequences = [], place = () 
   const projectItems = new Map(); // media path -> ProjectItem
   const mediaOf = new WeakMap(); // ProjectItem -> media
   const clipOf = new WeakMap(); // ProjectItem -> ClipProjectItem
+  const subclips = new Map(); // subclip ProjectItem -> { start, end, hard, video, audio }
   for (const m of media) {
     marks.set(m.path, { in: 0n, out: m.duration });
     // `name`: what Premiere calls an imported file's item (its file name); default the path.
@@ -118,6 +119,17 @@ function createTimelineHost({ path = "", media = [], sequences = [], place = () 
     const clip = {
       name: m.path,
       getMediaFilePath: async () => m.path,
+      // Substring of Premiere's own (backslash) path; a "/" path matched nothing live (2026-11-30).
+      findItemsMatchingMediaPath: async (match, ignoreSubclips) => [...projectItems.values(), ...subclips.keys()]
+        .filter((it) => mediaOf.get(it).path.includes(match) && !(ignoreSubclips && subclips.has(it))),
+      // A new item beside the master, in the root (live 2026-11-30); its range is readable only from a save.
+      createSubClipAction: (name, start, end, hard, options = {}) => action(() => {
+        const sub = { name, getId: () => `item:${name}`, createSetNameAction: () => action(() => {}) };
+        mediaOf.set(sub, m);
+        clipOf.set(sub, { ...clip, name });
+        subclips.set(sub, { start: BigInt(start.ticks), end: BigInt(end.ticks), hard, video: options.takeVideo !== false, audio: options.takeAudio !== false });
+        children.get(root).push(sub);
+      }),
       getInPoint: async () => tickTime(marks.get(m.path).in),
       getOutPoint: async () => tickTime(marks.get(m.path).out),
       createSetInOutPointsAction: (inPoint, outPoint) =>
@@ -155,14 +167,19 @@ function createTimelineHost({ path = "", media = [], sequences = [], place = () 
     }
     return items.get(raw);
   };
-  const track = (list) => ({ name: "", getTrackItems: () => list.map(trackItem) });
+  // `transitions`: [[n]], how many each video track holds. TrackItemType.TRANSITION lists one null
+  // per transition (live 27.0.0.88, PREMIERE_FACTS "getTrackItems(TRANSITION) entries"); every
+  // other type lists the clips.
+  const track = (list, transitions = 0) => ({ name: "",
+    getTrackItems: (type) => (type === Constants.TrackItemType.TRANSITION ? Array(transitions).fill(null) : list.map(trackItem)) });
 
   let guids = 0;
   const raws = [];
   const addSequence = (seq) => { raws.push(seq); return seq; };
   for (const seq of sequences) {
     const tracks = (list) => list.map((t) => t.map((c) => ({ ...c, media: media.find((m) => m.path === c.media) })));
-    addSequence({ name: seq.name, guid: `seq${guids++}`, video: tracks(seq.video), audio: tracks(seq.audio), frame: seq.frame || null });
+    addSequence({ name: seq.name, guid: `seq${guids++}`, video: tracks(seq.video), audio: tracks(seq.audio), frame: seq.frame || null,
+      transitions: seq.transitions || [] });
   }
   const wrappers = new WeakMap(); // raw sequence -> Sequence
   const rawSeq = new WeakMap(); // Sequence -> raw sequence
@@ -177,7 +194,7 @@ function createTimelineHost({ path = "", media = [], sequences = [], place = () 
         guid: { toString: () => s.guid },
         getVideoTrackCount: async () => s.video.length,
         getAudioTrackCount: async () => s.audio.length,
-        getVideoTrack: async (i) => track(s.video[i]),
+        getVideoTrack: async (i) => track(s.video[i], (s.transitions || [])[i] || 0),
         getAudioTrack: async (i) => track(s.audio[i]),
         getProjectItem: async () => item,
         createCloneAction: () => action(() => addSequence({ name: `${s.name} Copy`, guid: `seq${guids++}`, video: copy(s.video), audio: copy(s.audio), marks: { ...(s.marks || {}) } })),
@@ -324,6 +341,8 @@ function createTimelineHost({ path = "", media = [], sequences = [], place = () 
       children.get(bin).push({ name, type: 1, isSequenceItem: true });
     },
     marks: (mediaPath) => ({ ...marks.get(mediaPath) }),
+    // Each subclip by name, as a save would show it (cutdeck/prproj_reader.py subclips).
+    subclips: () => Object.fromEntries([...subclips].map(([it, v]) => [it.name, { ...v }])),
     // Every sequence by name, as plain clips per side.
     sequence: (name) => { const s = raws.find((r) => r.name === name); return s && { video: clipsOf(s, "video"), audio: clipsOf(s, "audio"), frame: s.frame || null, marks: s.marks || null }; },
     // One of each fake object, for FAKE_SHAPE.

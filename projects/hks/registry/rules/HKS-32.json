@@ -18,7 +18,7 @@
   "K22",
   "K56"
  ],
- "gate": "visible_cuts_in_speech",
+ "gate": null,
  "confirm": null,
  "probe": [
   "**HKS-32. A piece is a whole thought**"

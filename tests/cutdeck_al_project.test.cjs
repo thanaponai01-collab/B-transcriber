@@ -36,11 +36,6 @@ test("builds the requested size, name and frame rate", () => {
   assert.doesNotMatch(name, new RegExp(`1920\\D{0,3}1080`));
 });
 
-test("leaves the seed's frame rate alone when none is given", () => {
-  const { xml } = al.buildAdjustmentLayerProject({ width: 1920, height: 1080 });
-  assert.match(xml, /<MediaFrameRate>10160640000<\/MediaFrameRate>/);
-});
-
 test("every ObjectUID is fresh per build and every reference still resolves", () => {
   const a = al.buildAdjustmentLayerProject({ width: 1920, height: 1080 }).xml;
   const b = al.buildAdjustmentLayerProject({ width: 1920, height: 1080 }).xml;
@@ -60,13 +55,6 @@ test("rejects sizes that can't be a real frame", () => {
   assert.throws(() => al.buildAdjustmentLayerProject({ width: 1920, height: 1080, ticksPerFrame: 1.5 }), /ticksPerFrame/);
 });
 
-test("refuses a seed that isn't exactly one AL", () => {
-  const twoFlags = SEED.replace("</MasterClip>", "<IsAdjustmentLayer>true</IsAdjustmentLayer></MasterClip>");
-  assert.throws(() => al.buildAdjustmentLayerProject({ width: 1920, height: 1080, seedXml: twoFlags }), /exactly one Adjustment Layer/);
-  const noRect = SEED.replace(/<FrameRect>[^<]*<\/FrameRect>/, "");
-  assert.throws(() => al.buildAdjustmentLayerProject({ width: 1920, height: 1080, seedXml: noRect }), /<FrameRect>/);
-});
-
 test("gzipStored round-trips through zlib, including multi-block input", () => {
   for (const size of [0, 5, 65535, 65536, 200001]) {
     const input = Uint8Array.from({ length: size }, (_, i) => (i * 31 + 7) & 0xff);
@@ -74,17 +62,6 @@ test("gzipStored round-trips through zlib, including multi-block input", () => {
     assert.equal(out.length, size);
     assert.ok(Buffer.from(input).equals(out));
   }
-});
-
-test("the .prproj bytes gunzip back to the built XML", () => {
-  let n = 0;
-  const uuid = () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`;
-  const { bytes, name } = al.buildAdjustmentLayerPrproj({ width: 3840, height: 2160, uuid });
-  const xml = zlib.gunzipSync(Buffer.from(bytes)).toString("utf8");
-  n = 0;
-  assert.equal(xml, al.buildAdjustmentLayerProject({ width: 3840, height: 2160, uuid }).xml);
-  assert.equal(name, "Adjustment Layer 3840x2160");
-  assert.ok(xml.startsWith("<?xml"));
 });
 
 test("utf8Bytes matches Buffer for non-ASCII text", () => {

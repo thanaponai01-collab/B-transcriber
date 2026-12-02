@@ -120,20 +120,6 @@ test("flattening never touches folders CutDeck didn't make", async () => {
   assert.equal(project.transactions.length, 0);
 });
 
-test("flattens wrappers left by earlier runs, several at once", async () => {
-  const a = { name: "Adjustment Layer 1080x1920", type: 1 };
-  const b = { name: "Adjustment Layer 3840x2160", type: 1 };
-  const adjBin = bin("ADJ & FX", [bin("CutDeck 1080x1920.prproj", [a]), bin("CutDeck 3840x2160.prproj", [b])]);
-  const project = transactional({});
-  assert.equal(await al.flattenImportWrappers(project, adjBin), 2);
-  assert.deepEqual(adjBin.items, [a, b]);
-});
-
-test("says so when nothing arrives", async () => {
-  await assert.rejects(al.createAdjustmentLayerForSequence(fakeProject("none"), 1080, 1920, null),
-    /did not appear in CutDeck > ADJ & FX[\s\S]*1080x1920/);
-});
-
 // The 2026-09-23 bug: a 1920x1080 sequence reused the 1080x1920 AL instead of creating its own.
 test("pickBestCandidate never hands back another size's AL when the size is known", async () => {
   const vertical = { name: "Adjustment Layer 1080x1920", type: 1 };

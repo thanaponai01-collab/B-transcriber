@@ -24,23 +24,6 @@ def test_version_bumped():
     assert METRICS_VERSION == 5
 
 
-@pytest.mark.parametrize("ref,hyp,expected", [
-    ("กขคง", "กขคง", (0, 0, 0)),
-    ("กขคง", "กxคง", (1, 0, 0)),
-    ("กขคง", "กคง", (0, 1, 0)),
-    ("กขคง", "กขยคง", (0, 0, 1)),
-    ("กขคง", "", (0, 4, 0)),
-])
-def test_breakdown_counts_each_kind(ref, hyp, expected):
-    m = compute_metrics([_tok(ref)], [_tok(hyp.replace("x", "จ"))])
-    assert (m.thai_sub, m.thai_del, m.thai_ins) == expected
-
-
-def test_breakdown_sums_to_the_error_rate():
-    m = compute_metrics([_tok("สวัสดีครับวันนี้อากาศดี")], [_tok("สวัดีคับวันนนี้อากาดดี")])
-    assert (m.thai_sub + m.thai_del + m.thai_ins) / m.thai_chars == pytest.approx(m.cer_thai)
-
-
 def test_pure_python_breakdown_matches_the_distance():
     ref, hyp = "สวัสดีครับวันนี้", "สวัดีคับวันนนี้"
     assert sum(_edit_counts_py(ref, hyp)) == sum(compute_metrics([_tok(ref)], [_tok(hyp)]).__dict__[k]

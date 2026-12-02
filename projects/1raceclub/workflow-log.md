@@ -833,3 +833,63 @@ of the imported `TT russell wall v5 (Claude)` (for the 9:16 settings and the use
     calls); retry each call and don't redo the whole run.
   - The user was editing the Kimi hook live during this round (V5 clips at 0–2.97 and 2.97–4.5); left untouched.
     Open: Max 142.2–144.1 ("planning" on a black canvas) and the 12.5 s gap at 149.87–162.37 are left as the user cut them.
+
+### Agent's clean-up of the Qatar 2026 day-one rough cut (2026-11-28 evening)
+User: "clean up the words, start and ending video. transcribe it first". Source `2026-11-28 14-04-01_Synced — CutDeck
+583e212f` (50:58, project `20261126 - Teng`), untouched. Transcribed the voice file (10,423 words), then two passes:
+`cut_words` (27 ranges) → `Qatar day one YT clean (Claude)`, `clean_speech` fillers only → **`Qatar day one YT clean v2
+(Claude)`, 45:25**, zero gaps, V2/V3/A2–A6 off, no new cut in a word.
+- Cut: everything before "สรุป day one ที่กาตาร์" (mic test, restart, lunch/sleep chat, a Red Bull aero aside and the
+  ตรามือ sponsor read; user confirmed "Keep it cut"), chat replies, searching for laps/clips/notes, a camera
+  glitch, the MotoGP-time chat and a false goodbye, 29 hesitation sounds. Kept the Q&A block to the real goodbye.
+- Repeats not auto-cut: "แตกแตก…" is him imitating the blinking light. Restarts are markers (CHECK), plus 9 agent markers
+  (DECIDE/CHECK/LISTEN): sponsor, Q&A block, giveaway said twice, ASR "Let's play it" (likely race pace), a name fix.
+- Lesson: on a silence-cut rough cut most pauses are 100–150 ms; check each range's gap first and move edges that sit
+  under ~50 ms (two did: "นะ|ถ้า", "ต่อต่อก็|คือ").
+- **User after v2 (45:25): "keep the contents like day 1 qatar, all other can be removed"; the sponsor read stays cut.**
+  v3 (`Qatar day one YT clean v3 (Claude)`, **43:18**) also drops the Q&A that isn't about this weekend (Charles/Lewis,
+  team-order instinct, the go-kart story, Ham–Max, Max's P2 maths, constructors' P3) and both giveaway/form plugs. Kept:
+  the restart analysis, long-run pace, Qatar tyre strategy and double-stack question, which all come from this weekend.
+- **User on v3: "you left small pieces in the video, instead of cleaning them, and i want it like one flow sentence, not
+  like repeat one"** → RC-1d. v3 had 65 agent-made pieces of 3 frames or less. v5 = v3 minus 23 fragment lines,
+  24 restarts and the repeats that pass the quiet-edge gate (58 removals). **v6 `Qatar day one YT clean v6 (Claude)`,
+  42:08** = v5 minus 123 wordless agent-made slivers. 0 new cuts in sound, layers and zero gaps as before, 11 markers.
+  Left: 84 repeats inside one breath (no quiet frame to cut on). v4 is superseded (it lost "ปีปกติ").
+- **User on v6: "re trancsribe the v6 and check it, i still here some repeated words and sentences".** Re-transcribed
+  v6: 84 in-breath repeats. Tried a matched splice on each (cut one copy's length where the log-mel at both ends matches
+  best), on a dry-run WAV, re-transcribed: 57/84 lost the repeat, but text diffs showed ~20 of those also ate a neighbour
+  word (e.g. "highspeed", "Dirtyair", "Qualified"). Kept 39 clean splices + 2 sentence cuts → v7 (−26.5 s; its audio
+  equals the dry run sample for sample), then 10 new slivers removed → **v8 `Qatar day one YT clean v8 (Claude)`, 41:41**,
+  layers as before, zero gaps. Fresh re-transcription: function-word stutters 32 → 26; the 26 left are REPEAT markers.
+  Joins checked by measurement and re-transcription, not by ear.
+- **Second repeat round (user: "Yes, another round").** Located the 26 v8 stutters from v8's own word timings (the
+  source-mapped words missed 16), dry-ran a matched splice on each and re-transcribed: 18 clean, 8 dropped (not real
+  repeats, or a neighbour word changed). **v10 `Qatar day one YT clean v10 (Claude)`, 41:31** = v8 − 18 splices (v9)
+  − 2 slivers; audio equals the dry run, layers as before, zero gaps. Fresh re-transcription: function-word stutters
+  32 (v6) → 26 (v8) → 14 (v10); 13 marked REPEAT (one at 0:08 is not a repeat). v7–v9 are intermediate copies.
+- **Third round (user: "Yes, cut them"), on the 7 repeats both checks agreed on + "เข้าไปแบบ" at 17:23.** Tested 4–5
+  splice variants each on one short re-transcribed test clip (minutes, not a full re-transcription). 6 clean: มันมัน,
+  เข้าไปแบบ, the phrase "จากพวงมาลัยตรงตรงเนี้ย" said twice (cut copy 2: end of copy 1 → end of copy 2), มีมี, both
+  ผมว่าผมว่า. Left: ไอ้ไอ้ 5:50 (reads twice however cut), ของของ 6:15 (ASR hears it once in the clip).
+  Meanwhile the user cut a repeat at 5:03 in v10 by hand (47 frames); v11 was built from that v10 with the cuts moved
+  47 frames earlier. **v11 `Qatar day one YT clean v11 (Claude)`, 41:26**, audio equals the plan, zero gaps, no new
+  slivers. Its fresh transcript still shows 14 hits, mostly new ones (each ASR run doubles different words); 12 REPEAT
+  markers. User deleted v1–v9 by hand.
+
+### Agent's Qatar GP race Shorts: LEC 12 s stop, RUS 10 s stop (2026-11-30 evening)
+User: "cut the shorts for me, Lec long pitstop, russell pitstop 10 secs" from `2026-11-29 22-31-35_Synced — CutDeck 3b816064`
+(project `20261130 - 3`). Both built into the user's 9:16 `tt`, parked after the user's own 15.7 s Short:
+LEC 1:23.7–1:57.4 (33.7 s), RUS 2:05.0–2:50.2 (45.2 s). Hook first (LEC "…อีกสิบสองวิเข้าพิษ โอ้โหฝันร้าย",
+RUS "สิบวิ โอ้โห"), then the story in order. Verified in the feed: LEC STOP TIME 12.3 (lap 16), RUS STOP TIME 10.3 (lap 35).
+- Layout copied from the user's `tt` Short (cam V2 (0.5, 0.275) rot 90; feed V4 (0.41, 1) 109%) by set_param (184 calls,
+  Paste Attributes had Effects unticked). Holds on V5 one per topic, callouts on V6 (Russell radio "aero or tyre",
+  Antonelli radio "3 seconds… debris", "13 Charles LECLERC" position), titles on V7 copied from the user's title
+  ("LEC พิท 12 วิ", "RUS พิท 10 วิ", ending on cuts), Dramatic-Vine −18 dB at each Short's start, F1 Radio
+  Notification −9 dB on each radio box, Glitch on radio boxes, Travel Motion on the position box (defaults; the user's
+  Angle 90 / Bounces 2 / Type 1 are not settable by any route). `shorts_check` clean.
+- The STOP TIME boxes never appear in the frames the rough cut kept (only "IN PIT"), so no time callout.
+- Open: LEC result hold (V5 at 1:51.5) still shows the broadcast's own "13 LECLERC" under the callout copy; replacing
+  it (remove + import a new hold) crashed Premiere twice. Clean frame ready: CutDeck_Hold_1796055387227.png.
+- Lessons: Premiere's feed time is ~3 s off ffmpeg -ss on this file, so pick hold frames from `export_frame` on the
+  timeline, not from ffmpeg grabs. The panel loaded by UDT from another worktree made every multi-step write fail with
+  "script object is no longer valid"; loading master's panel fixed it.
