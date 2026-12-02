@@ -176,3 +176,16 @@ def test_review3_zero_length_reordered_word_and_a_touching_jump_back_are_refused
             replace(w("bb", 400, 1300), src_start_ms=9100, src_end_ms=10001)]
     with pytest.raises(ValueError, match="not one stretch"):
         word_cut.plan_pieces(back, [{"text": "aabb"}], TPF, _src(back))
+
+
+def test_quiet_frame_dip_moves_to_lowest_level_either_way():
+    """WORD_RULER.md round 4: with no quiet frame, dip_ms moves the edge to the lowest level near it,
+    in either direction; dip_ms 0 keeps the word boundary."""
+    from cutdeck.word_cut import TICKS_PER_MS, _quiet_frame
+    tpf = 40 * TICKS_PER_MS  # 25 fps
+    levels = {8: 9.0, 9: 6.0, 10: 5.0, 11: 4.0, 12: 7.0}  # frame -> dB over the sound line (all loud)
+    level_at = lambda t: levels.get(t // tpf, 20.0)  # noqa: E731
+    assert _quiet_frame(10, 10 * tpf, 10 * tpf, tpf, level_at) == (10, 5.0)
+    assert _quiet_frame(10, 10 * tpf, 10 * tpf, tpf, level_at, dip_ms=40) == (11, 4.0)
+    levels[9] = 1.0
+    assert _quiet_frame(10, 10 * tpf, 10 * tpf, tpf, level_at, dip_ms=40) == (9, 1.0)

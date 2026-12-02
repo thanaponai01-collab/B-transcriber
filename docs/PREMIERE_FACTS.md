@@ -671,6 +671,15 @@ Scratch project as above. Test cameras `output/verify-cutdeck/media/multicam/cam
 | `Project.createSequenceFromMedia(name, [multicam ClipProjectItem])` | WORKS | A sequence holding the multicam clip on V1 (A1, A2 its audio), the frame size of the cameras, length of the union (12 s); Multi-Camera already enabled: with the clip selected and its timeline focused, the Clip > Multi-Camera menu lists `[1] <camera>` and `[2] <camera>`. |
 | Clip > Multi-Camera > [N] on a selected segment (after Sequence > Add Edit to All Tracks) | WORKS | The frame shows camera N from there (red band at 2 s, blue at 5 s). The clip name read by UXP does not change; the save holds the angle as the VideoClip's `Clip/IsMulticam` true and `Clip/SelectedTrackIndex` (0-based), read by `prproj_reader` as `camera` (1-based). One Edit > Undo per switch and per Add Edit. CATCH: the menu command is posted, so a save straight after the last switch still held the angle before it; saved again a second later it was right (`multicam_cut` saves until the switches show, up to 5 s). The camera items appear only for a selected multicam clip with its timeline focused. |
 
+## Clean speech in source time (27.0.0, 2026-12-02)
+
+Copied project `output/word_ruler/r22live/proj/r22 clean_speech copy.prproj` (1RaceClub long-form, task folder 20261130 - 4), sequence `2026-12-01 21-40-29_Synced — CutDeck 34faea04` (a Rough Cut copy); words from a copied store; log calls from caller `cs_live.py`, `cut_copy` call `a3d49043`. WORD_RULER.md round 22.
+
+| What | Status | Notes |
+|---|---|---|
+| `clean_speech` with `source_gaps` true vs false, `apply` false | WORKS | Same 20 cuts and 19 skipped; CHECK markers 15 → 12. The 3 dropped were two lines next to each other only because the Rough Cut removed the pause between them (สำหรับ / สำหรับ, ปั๊บปั๊บ, จอห์น). |
+| `clean_speech` `source_gaps` true, `apply` true | WORKS | `read_timeline`, `cut_copy`, `open_sequence`, `add_markers`, `read_timeline` on the copy: 12 markers added, `new_cuts_in_sound` empty. The source project file was not written (mtime unchanged). |
+
 ## Not UXP: ExtendScript / QE DOM
 
 Retired. Premiere 26.3 silently ignores QE `razor`/`ripple_delete` on some installs, and the File > Scripts

@@ -43,12 +43,13 @@ def _resolve(words: list[TimelineWord], remove: dict, tpf: int) -> tuple[int, in
     return inside[0], inside[-1]
 
 
-def _quiet_frame(frame: int, lo: int, hi: int, tpf: int, level_at) -> tuple[int, float | None]:
+def _quiet_frame(frame: int, lo: int, hi: int, tpf: int, level_at, dip_ms: int = 0) -> tuple[int, float | None]:
     """The frame boundary in ``[lo, hi]`` (ticks: the pause) nearest ``frame`` whose audio is
     quiet (``level_at`` below 0): ``(frame, None)``. When the pause has none (words touching),
     ``frame`` stays, the word boundary, with its dB over the sound threshold. (Moving to a
     the quietest frame nearby (a dip) was tried live, 2026-11-22: it left part of a removed filler
-    behind and never removed a cut in sound.)"""
+    behind and never removed a cut in sound.) With ``dip_ms``, the frame boundary with the lowest
+    level within that distance of ``frame``, either way (WORD_RULER.md round 4), still with its dB."""
     first, last = -(-lo // tpf), hi // tpf
     for step in range(max(last - first, 0) + 1):
         for f in (frame - step, frame + step):
@@ -59,14 +60,21 @@ def _quiet_frame(frame: int, lo: int, hi: int, tpf: int, level_at) -> tuple[int,
     level = level_at(frame * tpf)
     if level is None:  # no levels for this source: nothing is known, nothing is claimed
         return frame, None
+    reach = dip_ms * TICKS_PER_MS // tpf
+    for f in range(frame - reach, frame + reach + 1):
+        x = level_at(f * tpf) if f >= 0 else None
+        if x is not None and x < level:
+            frame, level = f, x
     return frame, round(level, 1)
 
 
 def plan(words: list[TimelineWord], removes: list[dict], tpf: int, end_ticks: int,
-         keep_ms: int = KEEP_MS, level_at=None) -> dict:
+         keep_ms: int = KEEP_MS, level_at=None, dip_ms: int = 0, wordless_ms: int = 0) -> dict:
     """Frame cuts for `cut_copy`, plus what each removal takes out and how tight its joins are.
     ``level_at(ticks)``: dB over the sound threshold at a sequence position (negative = quiet);
-    with it each cut moves to the nearest quiet frame in its pause."""
+    with it each cut moves to the nearest quiet frame in its pause. ``wordless_ms`` (off by
+    default) first widens each removal over wordless sound touching it (`_wordless_reach`, on this
+    timeline's levels; WORD_RULER.md round 6)."""
     keep = keep_ms * TICKS_PER_MS
     spans, details = [], []
     for remove in removes:
@@ -74,6 +82,10 @@ def plan(words: list[TimelineWord], removes: list[dict], tpf: int, end_ticks: in
         before = words[i - 1].end if i > 0 else 0
         after = words[j + 1].start if j + 1 < len(words) else end_ticks
         first, last = words[i].start, words[j].end
+        if wordless_ms and level_at is not None:
+            seq_level = lambda _m, t: level_at(t)  # noqa: E731
+            first = _wordless_reach(None, first, before, -1, seq_level, wordless_ms)
+            last = _wordless_reach(None, last, after, 1, seq_level, wordless_ms)
         gap_before, gap_after = max(first - before, 0), max(after - last, 0)
         # Leave `keep` of pause (never more than was there), half on each side of the join.
         left = min(gap_before, keep // 2 + max(keep // 2 - gap_after, 0))
@@ -93,8 +105,8 @@ def plan(words: list[TimelineWord], removes: list[dict], tpf: int, end_ticks: in
         if level_at is not None:
             # The quiet frame in the pause nearest the target; the engine's word edges can be
             # off, the audio is not. No quiet frame: the word boundary, with its level over threshold.
-            fa, loud_a = _quiet_frame(fa, before, first, tpf, level_at)
-            fb, loud_b = _quiet_frame(fb, last, after, tpf, level_at)
+            fa, loud_a = _quiet_frame(fa, before, first, tpf, level_at, dip_ms)  # first/last: widened when wordless_ms
+            fb, loud_b = _quiet_frame(fb, last, after, tpf, level_at, dip_ms)
             no_quiet = {side: db for side, db in (("start", loud_a), ("end", loud_b)) if db is not None}
         spans.append((fa, fb))
         details.append({"text": "".join(w.text for w in words[i:j + 1]) if not remove.get("text") else remove["text"],
