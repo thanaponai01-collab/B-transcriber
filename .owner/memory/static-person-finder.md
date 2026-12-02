@@ -26,6 +26,13 @@ close-up; a few are full-screen graphics that `hks_layout` calls studio.
 | 2026-12-02 | MediaPipe Face Landmarker (user's pick), lip gap / face height and jawOpen, std over 2 s windows at 4 fps: the user's covers with a face vs 300 random 2 s studio windows (tuning days) | AUC 0.83 on the lip gap; at gap_sd < 0.006 and jaw_sd < 0.04, 23 of 25 user covers kept, 29 of 103 random windows; by eye the 29 are listening faces, masked guests, a host reading (one doubtful two-shot) | worked (as a mouth test on a close-up) | scratch `mouth_ruler.py`, sheets `ms_S0/1.jpg` |
 | 2026-12-02 | `cutdeck/hks_still_people.py`: studio shots between camera cut points, windows of listening / wide (faces only in the native quarters) / no_face; recall of the user's studio covers | Tuning 63 of 73 (86%; 16 listening, 19 wide, 28 no_face); holdout run once 28 of 38 (74%; 6 / 5 / 17). But not selective: on 20261202 it flags 3067 of 4724 s of studio shots (listening 136 s, wide 1883 s, no_face 1048 s). By eye the 50 listening runs of 20261202 include two-shots where a guest may talk, a face-blurred press clip that `hks_layout` calls studio, and runs crossing a missed camera change | mixed: a shortlist that finds most of the user's picks; `listening` is narrow but holds only 1 in 5 of them; the eye check stays | `python -m cutdeck.hks_still_people --all G:\Me\Works --check [--holdout]` |
 
+Precision by eye, 20261202 (the first real use): of the 50 `listening` runs, 10 were clean still people and went
+into `Backup` (V1 from 2621.12 s, light green). The rest: guests talking with their hands in a two-shot where
+only one face was detected (the talking one, in profile, was missed), runs crossing a camera change the cut
+detector missed, the host mid-sentence, and 5 runs of a face-blurred press clip read as studio. So `listening`
+precision is about 20% on a two-guest table day; the misses come from undetected profile faces, not the
+mouth test.
+
 The `day_setup` gate (`hks_gates.day_setup` with `still_people_of`) counts only `listening` and `wide` runs:
 counting `no_face` let two 20261202 inserts (footage read as studio) pass it.
 
