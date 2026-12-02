@@ -1,5 +1,9 @@
 # TODO_LEDGER
 
+**Closed to new entries on 2026-12-02.** This is the record of engine and CutDeck attempts up to
+2026-11-28. It stays here because code, tests and docs cite its entries. New attempts go in
+[.owner/memory/](.owner/memory/INDEX.md); open work goes to GitHub Issues.
+
 ## F1 term recall: an eval that sees English terms, and five levers (none activated) — 2026-11-28
 
 Goal (owner): Engine A should keep English F1 terms. `cer_thai` can't see them (26 Latin words in the
