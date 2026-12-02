@@ -276,6 +276,20 @@ test("stale handle mid-batch in split at cut edges: commits partial batch, re-re
   assert.ok(r.steps >= 6, `expected at least 6 steps with split batch, got ${r.steps}`);
 });
 
+test("stale handle in trim razor fillers: the step reads afresh, trims only what is left, and the cut is exact", async () => {
+  // Live 2026-12-01: "trim razor fillers: action 10 of 17 failed to build: The script object is no longer valid."
+  const h = fakeHost(golden.before, { staleOutPointCalls: new Set([10]) });
+  await applyNativeCut(h.ppro, h.project, h.source, golden, "stale-trim");
+  assert.deepEqual(h.rowsOf(h.sequences.find((s) => s.name === "stale-trim")), golden.after.map((x) => JSON.stringify(x)).sort());
+});
+
+test("stale handle in trim razor fillers on every fresh fetch still stops the cut", async () => {
+  const h = fakeHost(golden.before, { staleOutPointCalls: new Set(Array.from({ length: 200 }, (_, i) => i + 1)) });
+  const error = await applyNativeCut(h.ppro, h.project, h.source, golden, "stale-trim-always").then(() => null, (e) => e);
+  assert.match(error.message, /trim razor fillers: .*no longer valid.*fresh fetches/);
+  assert.equal(error.copyCreated, true);
+});
+
 /* Live 2026-10-25: after a committed close-gaps batch, the next read lacked ~370 clips that had
    not moved (one "vanished" from audio track 0). A clip nothing moved onto can't be gone, so the
    read is retried. Here the fake returns null entries on audio reads after the first moves. */

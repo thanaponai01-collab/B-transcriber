@@ -11,7 +11,7 @@
      - items read before a transaction can go stale, so every step re-reads the copy.
    Five undo steps plus one per extra 3,000-action batch, said in the status line. */
 
-const { runTransaction, cloneSequence, openAndActivate, getOrCreateBin, asBinLike, CUTDECK_BIN_NAME, ROUGH_CUTS_BIN_NAME } = require("../host/project.js");
+const { runTransaction, withFreshHandles, cloneSequence, openAndActivate, getOrCreateBin, asBinLike, CUTDECK_BIN_NAME, ROUGH_CUTS_BIN_NAME } = require("../host/project.js");
 const { TICKS_PER_SECOND, toTicks } = require("../host/ticks.js");
 const { readSequence } = require("../host/sequenceRead.js");
 const { addRemoveItemsAction } = require("../host/trackItems.js");
@@ -194,14 +194,21 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
   const fillerIn = (seq, key) => all(seq).find((c) => lane(c) === key && c.start > endNow);
 
   // 1-2. fillers: clone each lane's source clip to `park`, then trim it to one frame.
-  let seq = await read();
-  steps += tx("make razor fillers", [...sourceOf].map(([key, it]) => {
+  // Live 2026-12-01: "trim razor fillers: action 10 of 17 ... The script object is no longer valid." on a
+  // 17-lane Short, 4 runs in 5. That error commits nothing (PREMIERE_FACTS "Panel writes right after another
+  // command's commits"), so each step reads the copy afresh inside withFreshHandles and builds only what is
+  // still missing: a lane with no filler, a filler off a frame, a filler not yet one frame long.
+  const fillerStep = (label, build) => withFreshHandles(async () => {
+    seq = await read();
+    steps += tx(label, build()).steps;
+  });
+  let seq;
+  await fillerStep("make razor fillers", () => [...sourceOf].filter(([key]) => !fillerIn(seq, key)).map(([key, it]) => {
     const src = findIn(seq, key, it.startTicks);
     if (!src) throw new Error(`clip on ${key.replace("|", " track ")} vanished`);
     const dt = tick(park - it.startTicks);
     return (ed) => (ed || editor()).createCloneTrackItemAction(src.item, dt, 0, 0, false, false);
-  })).steps;
-  seq = await read();
+  }));
   const landed = (key) => {
     const f = fillerIn(seq, key);
     if (!f) throw new Error(`razor filler on ${key.replace("|", " track ")} did not land (nothing past the timeline end on that track)`);
@@ -212,18 +219,13 @@ async function applyPlan(ppro, project, copy, items, cuts, tpf, timed = (_, fn) 
   // next whole frame (AudioClipTrackItem.createMoveAction, premierepro.txt:44; audio moves by part
   // of a frame, PREMIERE_FACTS.md). Not a head trim: a clone floors its in-point to a whole frame
   // and lands early by what it dropped (live 2026-11-02), so the in-point must stay on a frame.
-  const offFrame = [...sourceOf.keys()].map((key) => landed(key)).filter((f) => f.start % tpf !== 0n);
-  steps += tx("align razor fillers", offFrame.map((f) => () => f.item.createMoveAction(tick(tpf - (f.start % tpf))))).steps;
-  if (offFrame.length) seq = await read();
-  for (const key of sourceOf.keys()) {
+  await fillerStep("align razor fillers", () => [...sourceOf.keys()].map((key) => landed(key)).filter((f) => f.start % tpf !== 0n)
+    .map((f) => () => f.item.createMoveAction(tick(tpf - (f.start % tpf)))));
+  await fillerStep("trim razor fillers", () => [...sourceOf.keys()].map((key) => {
     const f = landed(key);
     if (f.inPoint % tpf !== 0n) throw new Error(`razor filler on ${key.replace("|", " track ")} has its in-point ${f.inPoint % tpf} ticks off a frame; its clones would land early`);
-  }
-  steps += tx("trim razor fillers", [...sourceOf.keys()].map((key) => {
-    const f = landed(key);
-    const dt = tick(f.inPoint + tpf);
-    return () => f.item.createSetOutPointAction(dt);
-  })).steps;
+    return f;
+  }).filter((f) => f.end - f.start !== tpf).map((f) => () => f.item.createSetOutPointAction(tick(f.inPoint + tpf))));
 
   // 3. razor: one filler clone per cut edge. Batched like step 5 (live 2026-10-01: a 55 s commit and
   // stale handles on a 16k-action run), each batch from a fresh read; the filler stays at `park`.

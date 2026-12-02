@@ -6,7 +6,7 @@ const path = require("node:path");
 const golden = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "fixtures", "cutdeck_native_plan_golden.json"), "utf8"));
 const TPF = BigInt(golden.ticks_per_frame);
 
-function fakeHost(rows, { speedOf = () => 1, transitions = [], staleMoveCalls = new Set(), staleCloneCalls = new Set(), rippleMode = "track", nullClipRead = () => false, staleEndRead = () => 0n, snapCloneIn = false, markers = [] } = {}) {
+function fakeHost(rows, { speedOf = () => 1, transitions = [], staleMoveCalls = new Set(), staleCloneCalls = new Set(), staleOutPointCalls = new Set(), rippleMode = "track", nullClipRead = () => false, staleEndRead = () => 0n, snapCloneIn = false, markers = [] } = {}) {
   // markers: the source's sequence markers, [startFrame, name]; moved to an absolute time (probed live).
   // snapCloneIn: a clone's in-point is floored to a whole frame and its head grows by the same
   // amount, so it lands that much early (live 2026-11-02, 59.94 fps: a razor filler whose in-point
@@ -98,7 +98,10 @@ function fakeHost(rows, { speedOf = () => 1, transitions = [], staleMoveCalls = 
       return act({ type: "move", raw: r, by: BigInt(t.ticks) });
     },
     createSetInPointAction: (t) => act({ type: "setIn", raw: r, t: BigInt(t.ticks) }),
-    createSetOutPointAction: (t) => { outPointCalls++; return act({ type: "setOut", raw: r, t: BigInt(t.ticks) }); } };
+    createSetOutPointAction: (t) => {
+      if (staleOutPointCalls.has(++outPointCalls)) throw new Error("The script object is no longer valid.");
+      return act({ type: "setOut", raw: r, t: BigInt(t.ticks) });
+    } };
     return item;
   };
   const wrapTrack = (seq, kind, i) => ({ isMuted: async () => !!seq.tracks[kind][i].muted,
