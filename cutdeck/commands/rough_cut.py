@@ -6,7 +6,7 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 
-from cutdeck.commands.core import Command, Premiere, _ticks
+from cutdeck.commands.core import Command, Premiere, _flag, _optional_ticks, _sequence
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,20 +30,14 @@ def check_preset(name) -> str:
 
 def _rough_cut_arguments(args: dict, jobs) -> dict:
     result = {"preset": check_preset(args.get("preset", DEFAULT_PRESET))}
-    for key, default in (("speech_protection", True), ("apply", True)):
-        result[key] = args.get(key, default)
-        if not isinstance(result[key], bool):
-            raise ValueError(f"{key} must be true or false")
+    for key in ("speech_protection", "apply"):
+        result[key] = _flag(args, key, True)
     track = args.get("audio_track")
     if track is not None and (type(track) is not int or track < 0):
         raise ValueError("audio_track must be a 0-based audio track index (A1 is 0)")
     result["audio_track"] = track
-    sequence = args.get("sequence")
-    if sequence is not None:
-        if not isinstance(sequence, str) or not sequence.strip():
-            raise ValueError("sequence must be a sequence name (omit it for the active sequence)")
-        result["sequence"] = sequence
-    marks = {key: _ticks(args[key], key) for key in ("in_ticks", "out_ticks") if args.get(key) is not None}
+    result.update(_sequence(args))
+    marks = _optional_ticks(args, "in_ticks", "out_ticks")
     if len(marks) == 2 and int(marks["out_ticks"]) <= int(marks["in_ticks"]):
         raise ValueError("out_ticks must be after in_ticks")
     return {**result, "marks": marks}

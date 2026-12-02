@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 from cutdeck import speech_clean, timeline_transcript, word_cut
-from cutdeck.commands.core import Command, Premiere, _sequence, _ticks
+from cutdeck.commands.core import Command, Premiere, _nonblank, _sequence, _ticks
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND
 
 
@@ -21,9 +21,7 @@ def _timeline_transcript_arguments(args: dict, jobs) -> dict:
         result["track"] = track
     query = args.get("query")
     if query is not None:
-        if not isinstance(query, str) or not query.strip():
-            raise ValueError("query must be the words to find")
-        result["query"] = query
+        result["query"] = _nonblank(query, "query must be the words to find")
     for key in ("from_ticks", "to_ticks"):
         if args.get(key) is not None:
             result[key] = int(_ticks(args[key], key))
@@ -100,9 +98,7 @@ _MAX_CUTS_LISTED = 100
 
 def _cut_words_arguments(args: dict, jobs) -> dict:
     result = _timeline_transcript_arguments({k: args[k] for k in ("sequence", "track") if k in args}, jobs)
-    name = args.get("result_name")
-    if not isinstance(name, str) or not name.strip():
-        raise ValueError("result_name must name the new sequence")
+    name = _nonblank(args.get("result_name"), "result_name must name the new sequence")
     removes = args.get("remove")
     if not isinstance(removes, list) or not 0 < len(removes) <= 200:
         raise ValueError("remove must be a list of 1 to 200 removals")
@@ -251,9 +247,7 @@ async def _plan_pieces(args: dict, premiere: Premiere) -> dict:
 
 def _keep_words_arguments(args: dict, jobs) -> dict:
     checked = _plan_pieces_arguments(args, jobs)
-    name = args.get("result_name")
-    if not isinstance(name, str) or not name.strip():
-        raise ValueError("result_name must name the new sequence")
+    name = _nonblank(args.get("result_name"), "result_name must name the new sequence")
     return {**checked, "result_name": name}
 
 

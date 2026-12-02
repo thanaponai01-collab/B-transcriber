@@ -15,7 +15,6 @@ code and entries there; this table still names every command, in order.
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 import re
 import tempfile
@@ -25,7 +24,8 @@ from pathlib import Path
 from cutdeck import (keys, menu, mogrt_text, multicam, premiere_ui, prproj_compile, prproj_reader, screenshot,
                      srt_subtitles)
 from cutdeck import timeline_transcript, word_cut  # noqa: F401 (tests patch them here)
-from cutdeck.commands.core import Command, PIECE_SUFFIX, Premiere, _range_arguments, _sequence, _ticks
+from cutdeck.commands.core import (Command, PIECE_SUFFIX, Premiere, _flag, _nonblank, _optional_ticks, _range_arguments,
+                                   _sequence, _ticks)
 from cutdeck.commands.dialog import COMMANDS as _DIALOG
 from cutdeck.commands.hks import COMMANDS as _HKS
 from cutdeck.commands.pieces import COMMANDS as _PIECES, CLONE_BATCH, _PASTES_INTO  # noqa: F401 (tests)
@@ -114,9 +114,7 @@ def _build_arguments(args: dict, jobs) -> dict:
     project, base, name, items = args.get("project"), args.get("base"), args.get("name"), args.get("items")
     if not isinstance(project, str) or not project.lower().endswith(".prproj") or not Path(project).is_absolute():
         raise ValueError("project must be the absolute path of the open .prproj (the panel refuses any other)")
-    save = args.get("save", False)
-    if not isinstance(save, bool):
-        raise ValueError("save must be true or false")
+    save = _flag(args, "save")
     if not isinstance(base, str) or not base.strip() or not isinstance(name, str) or not name.strip():
         raise ValueError("base and name must be sequence names")
     # Steps on a copy (into), e.g. a reorder, may place nothing (live 2026-11-22: a reorder after
@@ -141,18 +139,14 @@ def _build_arguments(args: dict, jobs) -> dict:
                 isinstance(v, list) and all(isinstance(i, int) and i >= 0 for i in v) for v in off.values()):
             raise ValueError("disable_tracks must be {video: [track index], audio: [track index]}")
         result["disable_tracks"] = off
-    into = args.get("into", False)
-    if not isinstance(into, bool):
-        raise ValueError("into must be true or false")
+    into = _flag(args, "into")
     if into:
         if name != base:
             raise ValueError("into edits the base sequence itself: name must equal base")
         result["into"] = True
         settings_from = args.get("settings_from")
         if settings_from is not None:
-            if not isinstance(settings_from, str) or not settings_from.strip():
-                raise ValueError("settings_from must be a sequence name")
-            result["settings_from"] = settings_from
+            result["settings_from"] = _nonblank(settings_from, "settings_from must be a sequence name")
         steps = args.get("steps", [])
         if not isinstance(steps, list) or not all(isinstance(st, dict) and st.get("op") in ("lift", "clone", "move", "trim")
                 and all(isinstance(st.get(k), str) and st[k].isdigit() for k in ("from_ticks", "to_ticks"))
@@ -186,10 +180,7 @@ def _build_arguments(args: dict, jobs) -> dict:
         raise ValueError("media_from must be a list of sequence names")
     if media_from:
         result["media_from"] = media_from
-    mark_whole = args.get("mark_whole", False)
-    if not isinstance(mark_whole, bool):
-        raise ValueError("mark_whole must be true or false")
-    if mark_whole:
+    if _flag(args, "mark_whole"):
         result["mark_whole"] = True
     return result
 
@@ -216,8 +207,7 @@ def _cut_copy_arguments(args: dict, jobs) -> dict:
 def _create_sequence_arguments(args: dict, jobs) -> dict:
     """Validate `create_sequence`: a new sequence name and an existing .sqpreset file."""
     name, preset = args.get("name"), args.get("preset_path")
-    if not isinstance(name, str) or not name.strip():
-        raise ValueError("name must be a sequence name")
+    _nonblank(name, "name must be a sequence name")
     if not isinstance(preset, str) or not preset.lower().endswith(".sqpreset") or not Path(preset).is_file():
         raise ValueError("preset_path must be an existing .sqpreset file")
     return {"name": name, "preset_path": preset}
@@ -225,14 +215,12 @@ def _create_sequence_arguments(args: dict, jobs) -> dict:
 
 def _duplicate_sequence_arguments(args: dict, jobs) -> dict:
     """Validate `duplicate_sequence`: a source name, a different new name, and `empty`."""
-    source, result_name, empty = args.get("sequence_name"), args.get("result_name"), args.get("empty", False)
+    source, result_name = args.get("sequence_name"), args.get("result_name")
     if not isinstance(source, str) or not source.strip() or not isinstance(result_name, str) or not result_name.strip():
         raise ValueError("sequence_name and result_name must be sequence names")
     if source == result_name:
         raise ValueError("result_name must differ from sequence_name (the source is never edited)")
-    if not isinstance(empty, bool):
-        raise ValueError("empty must be true or false")
-    return {"sequence_name": source, "result_name": result_name, "empty": empty}
+    return {"sequence_name": source, "result_name": result_name, "empty": _flag(args, "empty")}
 
 
 def _export_sequence_arguments(args: dict, jobs) -> dict:
@@ -249,16 +237,12 @@ def _export_sequence_arguments(args: dict, jobs) -> dict:
     queue = args.get("queue", "premiere")
     if queue not in ("premiere", "ame"):
         raise ValueError("queue must be 'premiere' (render now in Premiere) or 'ame' (add to Media Encoder's queue)")
-    start = args.get("start", True)
-    if not isinstance(start, bool):
-        raise ValueError("start must be true or false")
+    start = _flag(args, "start", True)
     # start: with queue "ame", also start Media Encoder's queue (false = only add the job)
     result = {"output_file": output, "preset_file": preset, "queue": queue, "start": start}
     name = args.get("sequence_name")
     if name is not None:
-        if not isinstance(name, str) or not name.strip():
-            raise ValueError("sequence_name must be a sequence name")
-        result["sequence_name"] = name
+        result["sequence_name"] = _nonblank(name, "sequence_name must be a sequence name")
     return result
 
 
@@ -417,9 +401,7 @@ def _read_timeline_arguments(args: dict, jobs) -> dict:
         if kind not in ("video", "audio"):
             raise ValueError('kind must be "video" or "audio"')
         result["kind"] = kind
-    for key in ("from_ticks", "to_ticks"):
-        if args.get(key) is not None:
-            result[key] = _ticks(args[key], key)
+    result.update(_optional_ticks(args, "from_ticks", "to_ticks"))
     if "from_ticks" in result and "to_ticks" in result and int(result["to_ticks"]) <= int(result["from_ticks"]):
         raise ValueError("to_ticks must be after from_ticks")
     return result
@@ -433,9 +415,7 @@ def _list_project_arguments(args: dict, jobs) -> dict:
 
 
 def _open_sequence_arguments(args: dict, jobs) -> dict:
-    if not isinstance(args.get("sequence"), str) or not args["sequence"].strip():
-        raise ValueError("sequence must be a sequence name")
-    return {"sequence": args["sequence"]}
+    return {"sequence": _nonblank(args.get("sequence"), "sequence must be a sequence name")}
 
 
 def _remove_rough_cuts_arguments(args: dict, jobs) -> dict:
@@ -452,10 +432,7 @@ def _set_playhead_arguments(args: dict, jobs) -> dict:
 
 
 def _set_in_out_arguments(args: dict, jobs) -> dict:
-    result = _sequence(args)
-    for key in ("in_ticks", "out_ticks"):
-        if args.get(key) is not None:
-            result[key] = _ticks(args[key], key)
+    result = {**_sequence(args), **_optional_ticks(args, "in_ticks", "out_ticks")}
     if "in_ticks" not in result and "out_ticks" not in result:
         raise ValueError("give in_ticks, out_ticks or both")
     if "in_ticks" in result and "out_ticks" in result and int(result["out_ticks"]) <= int(result["in_ticks"]):
@@ -467,9 +444,7 @@ def _make_subsequence_arguments(args: dict, jobs) -> dict:
     result = {**_sequence(args), **_range_arguments(args)}
     name = args.get("result_name")
     if name is not None:
-        if not isinstance(name, str) or not name.strip():
-            raise ValueError("result_name must be a sequence name (omit it for Premiere's <name>_Sub_NN)")
-        result["result_name"] = name
+        result["result_name"] = _nonblank(name, "result_name must be a sequence name (omit it for Premiere's <name>_Sub_NN)")
     return result
 
 
@@ -502,9 +477,7 @@ def _edit_clips_arguments(args: dict, jobs) -> dict:
         elif field:
             edit[field] = _ticks(e.get(field), field, signed=field == "dt_ticks")
         if e["op"] == "remove":
-            if not isinstance(e.get("ripple", False), bool):
-                raise ValueError("ripple must be true or false")
-            edit["ripple"] = e.get("ripple", False)
+            edit["ripple"] = _flag(e, "ripple")
         out.append(edit)
     removed = [e["clip"] for e in out if e["op"] == "remove"]
     if len(set(removed)) != len(removed):
@@ -550,8 +523,7 @@ def _place_text_arguments(args: dict, jobs) -> dict:
 
 
 def _add_effect_arguments(args: dict, jobs) -> dict:
-    if not isinstance(args.get("effect"), str) or not args["effect"].strip():
-        raise ValueError("effect must be a video match name or audio display name (premiere_list_effects)")
+    _nonblank(args.get("effect"), "effect must be a video match name or audio display name (premiere_list_effects)")
     return {**_sequence(args), "clips": _clip_ids(args.get("clips")), "effect": args["effect"]}
 
 
@@ -572,31 +544,23 @@ def _set_param_arguments(args: dict, jobs) -> dict:
     if type(args.get("param")) is not int or args["param"] < 0:
         raise ValueError("param must be a 0-based parameter index")
     _clip_ids([args.get("clip")], "clip")
-    result = {**_sequence(args), "clip": args["clip"], "component": component, "param": args["param"],
-              "value": _param_value(args.get("value"))}
-    if args.get("at_ticks") is not None:
-        result["at_ticks"] = _ticks(args["at_ticks"], "at_ticks")
-    return result
+    return {**_sequence(args), "clip": args["clip"], "component": component, "param": args["param"],
+            "value": _param_value(args.get("value")), **_optional_ticks(args, "at_ticks")}
 
 
 def _add_transition_arguments(args: dict, jobs) -> dict:
-    if not isinstance(args.get("transition"), str) or not args["transition"].strip():
-        raise ValueError("transition must be a video transition match name (premiere_list_effects)")
-    if not isinstance(args.get("at_start", False), bool):
-        raise ValueError("at_start must be true or false")
-    if not isinstance(args.get("single_sided", False), bool):
-        raise ValueError("single_sided must be true or false")
+    _nonblank(args.get("transition"), "transition must be a video transition match name (premiere_list_effects)")
+    at_start, single_sided = _flag(args, "at_start"), _flag(args, "single_sided")
     alignment = args.get("alignment")
     if alignment is not None and (type(alignment) is not int or alignment < 0):
         raise ValueError("alignment must be a whole number (AddTransitionOptions.setTransitionAlignment)")
     result = {**_sequence(args), "clips": _clip_ids(args.get("clips")), "transition": args["transition"],
-              "at_start": args.get("at_start", False), "single_sided": args.get("single_sided", False)}
+              "at_start": at_start, "single_sided": single_sided}
     if alignment is None and result["single_sided"] and result["at_start"]:
         alignment = 0  # without it Premiere puts a head transition on the previous clip's end (PREMIERE_FACTS setForceSingleSided row)
     if alignment is not None:
         result["alignment"] = alignment
-    if args.get("duration_ticks") is not None:
-        result["duration_ticks"] = _ticks(args["duration_ticks"], "duration_ticks")
+    result.update(_optional_ticks(args, "duration_ticks"))
     return result
 
 
@@ -638,9 +602,7 @@ def _finish_multicam_arguments(args: dict, jobs) -> dict:
         value = args.get(key)
         if value is None and key == "edit_sequence":
             continue
-        if not isinstance(value, str) or not value.strip() or len(value) > 200 or "\n" in value:
-            raise ValueError(f"{key} must be a one-line name")
-        out[key] = value
+        out[key] = _one_line(value, key)
     return out
 
 
@@ -706,9 +668,7 @@ def prune_frames(current: Path, keep: int = FRAME_KEEP) -> int:
 
 
 def _export_frame_arguments(args: dict, jobs) -> dict:
-    result = _sequence(args)
-    if args.get("ticks") is not None:
-        result["ticks"] = _ticks(args["ticks"], "ticks")
+    result = {**_sequence(args), **_optional_ticks(args, "ticks")}
     fmt = args.get("format")
     if fmt is None:
         result["format"] = "jpg"
@@ -995,22 +955,19 @@ def _focus_arguments(args: dict) -> dict:
 
 
 def _key_command_arguments(args: dict, jobs) -> dict:
-    if not isinstance(args.get("command"), str) or not args["command"].strip():
-        raise ValueError("command must be a shortcut command name (premiere_list_key_commands)")
+    _nonblank(args.get("command"), "command must be a shortcut command name (premiere_list_key_commands)")
     return {"command": args["command"], **_focus_arguments(args)}
 
 
 def _menu_command_arguments(args: dict, jobs) -> dict:
-    if not isinstance(args.get("path"), str) or not args["path"].strip():
-        raise ValueError('path must be a menu path like "Edit > Undo" (premiere_list_menu)')
+    _nonblank(args.get("path"), 'path must be a menu path like "Edit > Undo" (premiere_list_menu)')
     return {"path": args["path"], **_focus_arguments(args)}
 
 
 def _set_transition_setting_arguments(args: dict, jobs) -> dict:
     if not (isinstance(args.get("track"), str) and re.fullmatch(r"[VA][1-9]\d*", args["track"])):
         raise ValueError('track must be a track id like "V1" or "A1"')
-    if not isinstance(args.get("setting"), str) or not args["setting"].strip():
-        raise ValueError("setting must be the row's label as Effect Controls shows it (e.g. \"Ease In\")")
+    _nonblank(args.get("setting"), "setting must be the row's label as Effect Controls shows it (e.g. \"Ease In\")")
     value = args.get("value")
     if type(value) in (int, float):
         value = float(value)
@@ -1125,8 +1082,7 @@ def _paste_attributes_arguments(args: dict, jobs) -> dict:
 
 def _srt_subtitles_arguments(args: dict, jobs) -> dict:
     seq, srt = args.get("sequence"), args.get("srt")
-    if not isinstance(seq, str) or not seq.strip():
-        raise ValueError("sequence must be a sequence name (premiere_list_project)")
+    _nonblank(seq, "sequence must be a sequence name (premiere_list_project)")
     if not isinstance(srt, str) or not srt.lower().endswith(".srt") or not Path(srt).is_absolute() or not Path(srt).is_file():
         raise ValueError("srt must be an existing .srt file, absolute path")
     track, style, position = args.get("track"), args.get("style", 1), args.get("position")
@@ -1153,8 +1109,7 @@ def _edit_text_arguments(args: dict, jobs) -> dict:
         raise ValueError("clip must be a video clip id like V2@0 (from premiere_read_timeline)")
     if not isinstance(text, str) or not text or "\n" in text or "\r" in text:
         raise ValueError("text must be one line of text (new lines are not supported yet)")
-    at = args.get("at_ticks")
-    return {**_sequence(args), "clip": clip, "text": text, **({"at_ticks": _ticks(at, "at_ticks")} if at is not None else {})}
+    return {**_sequence(args), "clip": clip, "text": text, **_optional_ticks(args, "at_ticks")}
 
 
 async def _list_key_commands(args: dict, premiere: Premiere) -> dict:

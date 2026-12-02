@@ -6,12 +6,11 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 
-from cutdeck.commands.core import Command, Premiere
+from cutdeck.commands.core import Command, Premiere, _nonblank
 
 
 def _hks_handover_arguments(args: dict, jobs) -> dict:
-    if not isinstance(args.get("sequence"), str) or not args["sequence"].strip():
-        raise ValueError("sequence must name the draft (its sequence_id, or a unique name)")
+    _nonblank(args.get("sequence"), "sequence must name the draft (its sequence_id, or a unique name)")
     for key in ("answers", "overrides"):
         value = args.get(key) or {}
         if not isinstance(value, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in value.items()):
