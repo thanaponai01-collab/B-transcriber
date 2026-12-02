@@ -1,0 +1,47 @@
+---
+name: transmit-fast-frame
+status: open
+updated: 2026-12-03
+---
+
+# Program Monitor frames from a Transmit plugin (issue 308)
+
+## What we know
+
+Measured 2026-12-03 on Premiere 27.0.0.88 with a throwaway probe plugin (`CutDeckProbe.prm`, a
+copy of the 22:30 idle-repro fixture copy at `output/transmit/proj/`, scratch sequence 1080x1920
+30 fps, 6 s synthetic test clip). Evidence: `%TEMP%\cutdeck_probe.log` copied to the run folder
+`output/verify-cutdeck/runs/20261203-001740-transmit-probe` of the worktree.
+
+- No push unless the plugin's Video Stream box is ticked in Preferences > Playback (Transmit
+  Device Playback). Then Premiere makes one instance per open sequence and activates only the
+  one in the Program Monitor.
+- A paused `set_playhead` pushes one stopped frame (`playmode_Stopped`, quality 3, sequence size)
+  whose `inTime` equals the playhead ticks exactly (4 of 4 ticks).
+- Premiere sends the pixel format the plugin asks for: BGRA_4444_8u, rows bottom-up with a
+  positive rowbytes padded to 64 bytes (4352 for 1080 px). Flipped, it equals export_frame's PNG
+  at the same tick pixel for pixel (MAE 0.0, 1 tick).
+- **With "Disable video output when in the background" ticked (the user's setting) nothing is
+  pushed while Premiere is not the foreground window.** Premiere calls ActivateDeactivate
+  (event ApplicationLostFocus, video 0) on focus loss and pushes the current frame on refocus.
+- **set_playhead to fresh frame is Premiere's render, not the reader:** send to push p50 64 ms,
+  p90 145 ms, max 254 ms over 30 random ticks; it grows with distance into the clip (decode).
+  The reader's copy is ~0.3 ms.
+- An edit at the same tick pushes a new frame 4-17 ms after the command returns; a second push of
+  the same pixels follows ~250 ms later.
+- Playback pushes `playmode_Playing` frames at the monitor's playback resolution (540x960 at
+  1/2), 30.4 per second on a 30 fps sequence. An empty frame (past the last clip) comes as 1x1.
+- After a UXP `open_sequence` to another sequence and back, the scratch instance stayed
+  deactivated (no push, even focused) until playback started.
+- Copying 1080x1920 BGRA in PushVideo takes 0.6-3 ms.
+- PIL encode + write of a 1080x1920 frame (synthetic image): PNG 30 ms, PNG level 1 23 ms, JPG 4 ms,
+  plus 6 ms BGRA bottom-up to RGB.
+
+## Tried
+
+- Probe plugin, 2026-12-03: answered the four premise questions above.
+
+## When to retry
+
+- The background setting decides whether the fast path ever runs while an agent drives from a
+  terminal; the user's choice is pending.

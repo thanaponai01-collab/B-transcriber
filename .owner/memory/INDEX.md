@@ -17,6 +17,7 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 ## CutDeck speed
 
+- [open] [Program Monitor frames via Transmit](transmit-fast-frame.md) — probe 2026-12-03: exact pixels at the exact tick, but no push in the background (user setting) and set_playhead to fresh frame p50 64 ms (Premiere render)
 - [open] [Where a command's wait goes](cutdeck-command-speed.md) — reads -43%, transcripts -36%, select -75%, menu -68%; frame batching not worth it
 
 ## Command reach
