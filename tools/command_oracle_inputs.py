@@ -38,6 +38,22 @@ def make_files(d: Path) -> dict:
     return files
 
 
+JOBS = {  # job_id -> how apply_cuts should see it; written to <files_dir>/jobs, pass that as the oracle's --jobs
+    "a" * 32: ("cut", "ready", {"ticks_per_frame": "8467200000", "cuts_frames": [[0, 10]]}),
+    "b" * 32: ("cut", "running", {"ticks_per_frame": "8467200000", "cuts_frames": [[0, 10]]}),
+    "c" * 32: ("cut", "ready", {}),
+    "d" * 32: ("asr", "ready", {"ticks_per_frame": "8467200000", "cuts_frames": [[0, 10]]}),
+}
+
+
+def make_jobs(d: Path) -> None:
+    for job_id, (job_type, state, cuts) in JOBS.items():
+        (d / "jobs" / job_id).mkdir(parents=True, exist_ok=True)
+        (d / "jobs" / job_id / "job.json").write_text(json.dumps(
+            {"job_id": job_id, "job_type": job_type, "state": state, "cuts": cuts,
+             "context": {"sequence_id": "s", "sequence_name": "S"}}), encoding="utf-8")
+
+
 def seeds(f: dict) -> dict:
     guid = "0f8fad5b-d9cb-469f-a165-70867728950e"
     item = {"id": "a", "media": f["cam1.mp4"], "in_ticks": "0", "out_ticks": T, "at_ticks": "0", "v": 0, "a": 0}
@@ -135,7 +151,7 @@ def pool(f: dict) -> list:
             "-5", T, "jpg", "names", "timeline", "Edit > Undo", "Sequence > Add Tracks...", [], ["x"], ["V1@0"],
             ["V1", "A2"], [1, 2], [0.5, 0.5], [0.1, 0.2, 0.3, 1], [[0, 1]], [-1.5, 0], [2.5, 0], [-1, 2], "x" * 200, "x" * 201, {}, {"0": "t"}, {"video": [0]},
             "relative/file.mp4", f["proj.prproj"], f["preset.epr"], f["preset.sqpreset"], f["subs.srt"],
-            f["cam1.mp4"], f["title.mogrt"], f["new.prproj"], "C:/no/such/file.prproj", "C:/no/such/x.mp4"]
+            f["cam1.mp4"], f["title.mogrt"], f["new.prproj"], "C:/no/such/file.prproj", "C:/no/such/x.mp4", *JOBS]
 
 
 def _variants(value, values: list, depth: int = 0):
@@ -168,6 +184,7 @@ def main() -> int:
     ap.add_argument("--accepted", type=Path, nargs="*", default=[], help="oracle-fed input files: their seeds too")
     args = ap.parse_args()
     f = make_files(args.files_dir)
+    make_jobs(args.files_dir)
     values = pool(f)
     base = [(c.removesuffix("_into"), a, "seed") for c, a in seeds(f).items()]
     for path in args.accepted:  # up to 3 inputs per command with distinct key sets
