@@ -45,12 +45,12 @@
    "added": "2026-11-25"
   },
   "day_setup": {
-   "mistake": "the day's set-up skipped: Editing not split or labelled, no yellow must-keep marks, Backup empty (K1, K9, K10, K26)",
+   "mistake": "the day's set-up skipped: Editing not split or labelled, no yellow must-keep marks, Backup empty or with no static person (K1, K9, K10, K26, K80)",
    "kind": "warning",
    "direction": "max",
    "line": 0,
    "status": "candidate",
-   "evidence": "fails the user's own days: Backup empty on 1001, 1002, 1012, 1118; no Editing on 1012, 1020; no yellow on 1117. Caught 1123-1125 'no yellow' (agent set-up). Not a control until the user says which parts are every day's.",
+   "evidence": "fails the user's own days: Backup empty on 1001, 1002, 1012, 1118; no Editing on 1012, 1020; no yellow on 1117. Caught 1123-1125 'no yellow' (agent set-up). Not a control until the user says which parts are every day's. 2026-12-02 (K80): Backup must also hold a static person, a clip inside a hks_still_people run; the user's own Backups held studio shots on 8 of 11 days to 20261120 (not on 1001, 1012, 1109).",
    "added": "2026-11-25"
   },
   "visible_cuts_in_speech": {

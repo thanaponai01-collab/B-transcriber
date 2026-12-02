@@ -11,7 +11,7 @@ handover; a warning is listed in it. Gates in code:
 - ``source_repeats``: two neighbouring A1 pieces that overlap in source, so words play twice.
 - ``draft_labels``: share of body A1 pieces carrying a label colour (not the default).
 - ``day_setup``: the day's ``Editing`` is split with its keepers labelled, yellow marks the
-  must-keep moments, and ``Backup`` holds the inserts.
+  must-keep moments, and ``Backup`` holds the inserts and a static person (``hks_still_people``).
 
 The cold-reviewer gates (endings, set-up) need judgment; ``hks_handover`` runs them.
 
@@ -33,6 +33,9 @@ MAIN = next((p for p in Path(__file__).resolve().parents if (p / ".git").is_dir(
             Path(__file__).resolve().parent.parent)
 DEFAULT_LABEL = 14  # BE.Prefs.LabelColors.14: an unlabelled clip (projects/hks/study/labels.md)
 YELLOW = 10
+# hks_still_people kinds that show a person. ``no_face`` does not: on 20261202 two Backup inserts
+# (full-screen footage hks_layout reads as studio) sat in no_face runs and passed the gate.
+PERSON_KINDS = ("listening", "wide")
 
 
 def registry() -> dict:
@@ -87,8 +90,23 @@ def draft_labels(clips: list[dict]) -> dict:
     return {"value": round(1 - len(bare) / max(len(clips), 1), 3), "items": bare[:20]}
 
 
-def day_setup(project: dict) -> dict:
-    """Editing split + labelled keepers + yellow marks + a filled Backup."""
+def still_people_of(prproj: str | Path) -> dict:
+    """The day's ``still_people`` runs per footage file (``hks_still_people``), from the main
+    checkout's episode store; the day is the ``YYYYMMDD`` that starts the project's day folder.
+    Empty when the finder has not run (or the project is not in a day folder)."""
+    import re
+    from cutdeck import hks_episode
+    day = next((m.group(1) for p in Path(prproj).parents if (m := re.match(r"(\d{8})\b", p.name))), None)
+    if day is None:
+        return {}
+    files = hks_episode.load(day, MAIN / hks_episode.OUT)["files"]
+    return {name.lower(): v["still_people"] for name, v in files.items() if "still_people" in v}
+
+
+def day_setup(project: dict, still_people: dict | None = None) -> dict:
+    """Editing split + labelled keepers + yellow marks + a filled Backup. With ``still_people``
+    (``still_people_of``), Backup must also hold a static person: a clip whose source middle lies in
+    one of the finder's ``listening`` or ``wide`` runs (HKS-X77, K80)."""
     def named(*names):
         found = [s for s in project["sequences"] if s["name"].strip().lower() in names
                  and any(t.get("clips") for t in s["video_tracks"])]
@@ -109,11 +127,19 @@ def day_setup(project: dict) -> dict:
             missing.append("no yellow (must-keep / hot spot) on Editing")
     if backup is None or sum(len(t["clips"]) for t in backup["video_tracks"]) < 5:
         missing.append("Backup empty")
+    if still_people is not None:
+        if not still_people:
+            missing.append("static-person finder not run (hks_still_people)")
+        elif backup is None or not any(
+                a <= (c["source_in"] + c["source_out"]) / 2 < b and kind in PERSON_KINDS
+                for t in backup["video_tracks"] for c in t["clips"] if not c.get("disabled") and c.get("source_out") is not None
+                for a, b, kind in still_people.get(Path((c.get("media_path") or "").replace("\\", "/")).name.lower(), [])):
+            missing.append("no static person in Backup")
     return {"value": len(missing), "items": missing}
 
 
 def run(project: dict, seq: dict, sources: dict, body_from: float, show_end: float | None,
-        fps: float = 25.0) -> dict:
+        fps: float = 25.0, still_people: dict | None = None) -> dict:
     """Every code gate on one sequence, with each gate's kind and line from the registry."""
     reg = registry()["gates"]
     hi = show_end or 1e9
@@ -128,7 +154,7 @@ def run(project: dict, seq: dict, sources: dict, body_from: float, show_end: flo
         "near_miss_covers": near_miss_covers(seq, cut_times, fps),
         "source_repeats": source_repeats(clips),
         "draft_labels": draft_labels(clips),
-        "day_setup": day_setup(project) if project else None,
+        "day_setup": day_setup(project, still_people) if project else None,
         "unsafe_holds": {"value": len(cut["unsafe_holds"]), "items": cut["unsafe_holds"]},
     }
     out = {}
@@ -182,7 +208,8 @@ def main(argv: list[str] | None = None) -> int:
     if seq is None:
         print(f"no sequence {a.sequence!r} with audio clips", file=sys.stderr)
         return 2
-    res = run(project, seq, load_sources(seq, a.db, a.levels), a.body_from, a.show_end)
+    res = run(project, seq, load_sources(seq, a.db, a.levels), a.body_from, a.show_end,
+              still_people=still_people_of(a.prproj))
     if a.json:
         print(json.dumps(res, ensure_ascii=False, indent=1))
     else:
