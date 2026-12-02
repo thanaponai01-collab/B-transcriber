@@ -150,12 +150,16 @@ def mutations(args: dict, values: list):
                 for p in values:
                     yield {**args, k: [{**v[0], kk: p}, *v[1:]]}
         if isinstance(v, list) and v:  # length limits: 50, 200, 500, MAX 5000 and one past each
-            for n in (2, 16, 17, 50, 51, 200, 201, 500, 501, 5000, 5001):
+            for n in (1, 2, 16, 17, 50, 51, 200, 201, 500, 501, 5000, 5001):
                 yield {**args, k: (v * n)[:n]}
         if isinstance(v, dict) and k != "fields":
-            for kk in v:
+            for kk, vv in v.items():
                 for p in values:
                     yield {**args, k: {**v, kk: p}}
+                if isinstance(vv, list) and vv and isinstance(vv[0], dict):  # e.g. options.restyle[0].enabled
+                    for kkk in vv[0]:
+                        for p in values:
+                            yield {**args, k: {**v, kk: [{**vv[0], kkk: p}, *vv[1:]]}}
 
 
 def main() -> int:

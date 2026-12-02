@@ -9,7 +9,7 @@ Each side is a worker process importing `cutdeck` from its own root. An input is
 {"command", "args"}; it goes through the helper's own entry (`Jobs.premiere`: unknown command, unknown
 keys, then the command's prepare) with the panel and every helper `run` replaced by an echo of the
 prepared arguments. Compared per input: accepted or refused, the prepared arguments as JSON text
-(1, 1.0 and True differ), the exception type; the message is counted apart (wording). Also compared:
+(1, 1.0 and True differ), the exception type and its message (--wording-ok counts a message apart). Also compared:
 the table dump (command_entries, timeout, routes, jobs, panel or helper, order). A baked .mogrt is
 compared by its members' bytes, not its path.
 """
@@ -128,7 +128,7 @@ def read_inputs(paths: list[Path]) -> list[dict]:
     return out
 
 
-def run(base: Path, cand: Path, inputs: list[dict], jobs_fixture: Path | None) -> dict:
+def run(base: Path, cand: Path, inputs: list[dict], jobs_fixture: Path | None, wording_ok: bool = False) -> dict:
     with tempfile.TemporaryDirectory(prefix="oracle-") as tmp:
         dirs = []
         for side in ("base", "cand"):
@@ -149,7 +149,8 @@ def run(base: Path, cand: Path, inputs: list[dict], jobs_fixture: Path | None) -
                 c["inputs"] += 1
                 c[f"src:{req['source']}"] += 1
                 c["accepted" if ra["ok"] else "refused"] += 1
-                same = ra["ok"] == rb["ok"] and (ra.get("prepared") == rb.get("prepared")) and ra.get("type") == rb.get("type")
+                same = (ra["ok"] == rb["ok"] and ra.get("prepared") == rb.get("prepared") and ra.get("type") == rb.get("type")
+                        and (wording_ok or ra.get("message") == rb.get("message")))
                 if not same:
                     c["diff"] += 1
                     diffs.append({**req, "base": ra, "cand": rb})
@@ -176,11 +177,12 @@ def main() -> int:
     r.add_argument("--inputs", type=Path, nargs="+", required=True)
     r.add_argument("--jobs", type=Path, help="job folders (job.json) both sides look jobs up in")
     r.add_argument("--out", type=Path)
+    r.add_argument("--wording-ok", action="store_true", help="a changed error message is not a difference")
     args = ap.parse_args()
     if args.mode == "worker":
         worker(args.jobs_dir)
         return 0
-    report = run(args.base.resolve(), args.cand.resolve(), read_inputs(args.inputs), args.jobs)
+    report = run(args.base.resolve(), args.cand.resolve(), read_inputs(args.inputs), args.jobs, args.wording_ok)
     if args.out:
         args.out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"inputs {report['inputs']}  differences {len(report['diffs'])}  table differences "
