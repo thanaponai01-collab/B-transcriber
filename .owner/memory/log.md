@@ -58,3 +58,4 @@
 ## [2026-12-02] decision | clean-speech | user: line-start เอ่อ with no quiet frame may be cut if the next words are heard the same
 ## [2026-12-02] update | clean-speech | round 27 failed: cutting no-quiet fillers at the word edge adds wrong cuts and heard joins on HKS (user keeps 44/45); per-show question asked
 ## [2026-11-28] record | text-repair-after-decode | new topic: blind text repair of English terms after decoding, recall up, invention line failed
+## [2026-12-03] record | acoustic-hotwords | issue 302: pyctcdecode hotwords over Thai CTC safe (no invented speech) but fix 0 of 7 name misses; sherpa-onnx Thai model has no Latin

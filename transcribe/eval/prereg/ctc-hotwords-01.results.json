@@ -1,0 +1,24 @@
+{
+  "round": "ctc-hotwords-01",
+  "scored": "2026-12-03",
+  "greedy": {
+    "sakares": {"chars": 2624, "chars_per_word": 3.9, "glossary_names": 0},
+    "airesearch": {"chars": 2645, "chars_per_word": 3.6, "glossary_names": 0}
+  },
+  "arms_with_any_added_name": {
+    "airesearch b20 w4": {"changed_cues": 2, "added": {"แม็กซ์": 1}},
+    "airesearch b20 w8": {"changed_cues": 5, "added": {"แม็กซ์": 2, "รัสเซล": 1, "เซสชัน": 1}, "chars_vs_w0": 0.0004, "agreement_vs_w0": 0.9982},
+    "airesearch b50/b100 w4": {"changed_cues": 1, "added": {"แม็กซ์": 1}},
+    "airesearch b50/b100 w8": {"changed_cues": 4, "added": {"แม็กซ์": 2, "รัสเซล": 1, "เซสชัน": 1}, "chars_vs_w0": 0.0008, "agreement_vs_w0": 0.9983},
+    "sakares": "no arm adds a glossary name; at most 5 cues change by one character"
+  },
+  "hand_judgement_best_arm": {
+    "cue 42": "recovered: Whisper เซ็ตชัน, arm เซสชัน",
+    "cue 95": "recovered: Whisper 'รัส เซลล์', arm รัสเซล",
+    "cue 51": "neither: Whisper already has แม็กซ์ (CTC w0 had แมกซ์)",
+    "cue 86": "invented under the prereg rule: Whisper 'กี่ คดี ไว้ ได้ พี่' has no name; CTC w0 heard เม็ก at the end, so it may be a real พี่แม็ก that Whisper dropped"
+  },
+  "whisper_name_misses_in_window": ["cue 26 ราเซล", "cue 88 ราเซล", "cue 90 ราเซล", "cue 100 รัสเซีย", "cue 116 รัสเซลล์", "cue 51 แฮมบริตัน", "cue 25 เซ็นชั่น"],
+  "fixed_by_any_arm": 0,
+  "verdict": "failed: recovered 2 < 3 with invented 1. The safety half held (no arm invents speech; chars within 0.1%); the usefulness half failed. Path B stopped at its gate: the only Thai sherpa-onnx model (GigaSpeech2 zipformer) has no Latin or digit token."
+}

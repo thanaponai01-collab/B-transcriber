@@ -100,6 +100,13 @@ Don't feed name lists to the decoder. Fix names after decoding, with a reviewed 
 and measure on the gold set. Scripts and outputs are in
 `output/timeline_listen/glossary/`.
 
+**Hotwords grounded in the audio do not fix names either (2026-12-03, issue 302).** CTC beam search
+(pyctcdecode) with the same glossary as hotwords, over the Thai wav2vec2 CTC models, invents nothing.
+On this window text stays 99.8% identical and character count moves by at most 0.1%. But it fixes 0 of
+the 7 names Whisper got wrong (ราเซล ×3, แฮมบริตัน, ...), because the speaker says them that way and the
+model hears them that way. The sherpa-onnx route has no Thai model with Latin tokens.
+`.owner/memory/acoustic-hotwords.md` has the numbers.
+
 **English audio needs `language: en` (2026-11-22).** The pipeline hard-coded Thai as the decode
 language. On an English F1 broadcast (`2026-11-21 10-55-45.mp4`) the Thai checkpoint then translated
 much of the speech into Thai and looped ("รถหัวแข็งของรถหัวแข็ง…"). The same checkpoint told "en"
