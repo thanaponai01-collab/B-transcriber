@@ -1534,3 +1534,27 @@ to be handed a cleaned copy.
 - **Reference**: score against the user's finals (not principle 1d).
 
 Next round re-scores the round-21 default under these rules (particles neutral), written before the run.
+
+## Round 24 (the ruler under the user's particle rule, 2026-12-02): written before any run
+
+Question: how much of the HKS gap was particles the user may keep or cut? The user's answer (above): a
+particle is neutral. Change (ruler only, flag `--particles-neutral`, off by default so earlier rounds
+reproduce): a stumble whose stored words (middle inside its own part) are not empty and are all particles
+is neutral: not a stumble, not a miss, counted apart as `particle_stumbles`. A plan's wrong-cut run on kept
+time whose words are all particles is neutral too (`particle_cuts`). The particle list is the fixed one
+from round 14 (`particle_sound.WORDS`: ครับ ว่า แบบ ก็ เนี่ย นะครับ แล้ว), not tuned here. Stumbles with
+no stored word or with any other word stay stumbles. This scopes the reference by text, which the brief's
+scope rule forbids for the detector; it is the user's own rule for what counts, and the detector does not
+use this list.
+
+Runs: HKS tune and heldout, rough-cut base, `default` (= `source_gaps`, now the driver default: the
+`source_gaps` setting) and `default` on the raw base (the round-2 base that defines the 10x line). This
+is a re-scoring of the reference, not a contrast of systems: it spends no heldout.
+
+Predictions: misses on tune fall by 0.5 to 1.0 per kept minute (round 17: 0.96 particle removals per
+kept minute, some inside larger stumbles); wrong cuts change by at most 0.01 (no default finding cuts a
+lone particle). The 10x line is re-based: round-2 `default` heldout sum rescored under the rule, / 10.
+Both lines are reported.
+
+Wrong if: the identity proof (`self`) no longer scores 0 wrong / 0 misses with the flag; or misses fall
+by more than the particle stumbles counted; or misses rise anywhere.
