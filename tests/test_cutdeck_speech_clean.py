@@ -94,7 +94,8 @@ def test_clean_speech_command_cuts_a_copy_marks_it_and_reads_it_back(monkeypatch
     built = {"missing": [], "word_objects": words, "track": "A1", "cuts_in_sound": [],
              "level_at": lambda ticks: -10.0}
     monkeypatch.setattr(driver_commands.timeline_transcript, "build", lambda *a, **k: built)
-    monkeypatch.setattr(driver_commands, "_retake_markers", lambda: ())
+    from cutdeck.commands import words as words_module
+    monkeypatch.setattr(words_module, "_retake_markers", lambda: ())
     calls = []
 
     async def premiere(command, args):
