@@ -43,13 +43,28 @@ def _ticks(value, name: str, signed: bool = False) -> str:
     return value
 
 
+def _optional_ticks(args: dict, *keys: str) -> dict:
+    return {key: _ticks(args[key], key) for key in keys if args.get(key) is not None}
+
+
+def _flag(args: dict, key: str, default: bool = False) -> bool:
+    value = args.get(key, default)
+    if not isinstance(value, bool):
+        raise ValueError(f"{key} must be true or false")
+    return value
+
+
+def _nonblank(value, message: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(message)
+    return value
+
+
 def _sequence(args: dict) -> dict:
     name = args.get("sequence")
     if name is None:
         return {}
-    if not isinstance(name, str) or not name.strip():
-        raise ValueError("sequence must be a sequence name (omit it for the active sequence)")
-    return {"sequence": name}
+    return {"sequence": _nonblank(name, "sequence must be a sequence name (omit it for the active sequence)")}
 
 
 def _range_arguments(args: dict) -> dict:

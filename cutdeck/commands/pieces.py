@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys
 
-from cutdeck.commands.core import Command, PIECE_SUFFIX, Premiere, _range_arguments, _ticks
+from cutdeck.commands.core import Command, PIECE_SUFFIX, Premiere, _flag, _nonblank, _range_arguments, _ticks
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND
 
 
@@ -12,17 +12,11 @@ PARK_GAP_TICKS = 30 * PPRO_TICKS_PER_SECOND  # PREMIERE_FACTS "Edit > Paste at a
 
 
 def _paste_from_arguments(args: dict, jobs) -> dict:
-    result = {}
-    for key in ("source", "target"):
-        if not isinstance(args.get(key), str) or not args[key].strip():
-            raise ValueError(f"{key} must be a sequence name")
-        result[key] = args[key]
+    result = {key: _nonblank(args.get(key), f"{key} must be a sequence name") for key in ("source", "target")}
     v_offset = args.get("v_offset", 0)
     if not isinstance(v_offset, int) or isinstance(v_offset, bool) or v_offset < 0:
         raise ValueError("v_offset must be a whole number of tracks, 0 or more")
-    keep_piece = args.get("keep_piece", False)
-    if not isinstance(keep_piece, bool):
-        raise ValueError("keep_piece must be true or false")
+    keep_piece = _flag(args, "keep_piece")
     reason = args.get("per_piece_reason")
     if reason is not None and (not isinstance(reason, str) or not reason.strip()):
         raise ValueError("per_piece_reason must say why this build goes piece by piece")
@@ -107,8 +101,7 @@ async def _paste_from(args: dict, premiere: Premiere) -> dict:
 
 def _arrange_arguments(args: dict, jobs) -> dict:
     for key in ("sequence", "result_name"):
-        if not isinstance(args.get(key), str) or not args[key].strip():
-            raise ValueError(f"{key} must be a sequence name")
+        _nonblank(args.get(key), f"{key} must be a sequence name")
     if args["sequence"] == args["result_name"]:
         raise ValueError("result_name must differ from sequence (the source is never edited)")
     blocks = args.get("blocks")
@@ -188,11 +181,7 @@ PER_PIECE_FREE = 2
 
 
 def _paste_pieces_arguments(args: dict, jobs) -> dict:
-    result = {}
-    for key in ("source", "target"):
-        if not isinstance(args.get(key), str) or not args[key].strip():
-            raise ValueError(f"{key} must be a sequence name")
-        result[key] = args[key]
+    result = {key: _nonblank(args.get(key), f"{key} must be a sequence name") for key in ("source", "target")}
     template = args.get("template") or ""
     if not isinstance(template, str):
         raise ValueError("template must be a sequence name, or left out to paste into target as it is")
