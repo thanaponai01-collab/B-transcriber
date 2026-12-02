@@ -97,7 +97,7 @@ def seeds(f: dict) -> dict:
                                 "offset": 5, "limit": 10},
         "cut_words": {"result_name": "R", "remove": [{"text": "a", "occurrence": 2}, {"from_ticks": "0", "to_ticks": T}],
                       "sequence": "S", "track": "A1", "keep_ms": 100},
-        "clean_speech": {"result_name": "R", "apply": True, "kinds": ["filler", "repeat"], "cut_restarts": True,
+        "clean_speech": {"result_name": "R", "apply": True, "kinds": ["filler", "repeat"], "cut_restarts": True, "source_gaps": False,
                          "sequence": "S", "track": "A2", "keep_ms": 0},
         "plan_pieces": {"keep": [{"text": "a"}, {"from_ticks": "0", "to_ticks": T}], "sequence": "S", "track": "A1",
                         "pad_ms": 10, "pad_in_ms": 20, "wordless_ms": 30},
