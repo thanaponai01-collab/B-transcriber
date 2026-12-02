@@ -23,17 +23,30 @@ Inputs, deduplicated (`tools/command_oracle_inputs.py`):
 | main helper log (`premiere_commands.jsonl`, `.1`, 2026-11-29..12-02) | 31,651 calls |
 | five worktree helper logs | 19,913 calls |
 | every call the pytest suite makes (captured with `sys.monitoring`, no test edited) | 1,091 calls |
-| one seed per command, mutated at every depth, list lengths at each limit, boundary integers | 47,477 |
-| distinct after deduplication | 55,518 |
+| one seed per command, mutated at every depth, list and string lengths at each limit, boundary numbers, four synthetic jobs | 54,483 |
+| distinct after deduplication | 62,521 |
 
-Every one of the 64 commands has inputs it accepts and inputs it refuses.
+Every one of the 64 commands has inputs it accepts and inputs it refuses. `apply_cuts` needs the
+jobs fixture the generator writes (`--jobs <files_dir>/jobs`); without it no input is accepted.
 
-Self-test (`tools/command_oracle_selftest.py`): 150 sampled mutants of the argument checks, in a copy
-of the baseline. Pass line fixed before the run: at least 95% flagged, and every miss read by hand.
-Run 1: 146 of 150; the misses were 500/501-item lists and `build_sequence` `restyle`, which no input
-reached. Run 3, after those input classes were added and wording counted: 148 of 150; the two misses
-needed camera 17 and a key three levels deep. With both added, all 8 mutants on those two lines are
-flagged. Final: 150 of 150.
+Self-test (`tools/command_oracle_selftest.py`): mutants of the argument checks, in a copy of the
+baseline, each fed every input of the commands that reach it. Pass line fixed before each run: at
+least 95% flagged, and every miss read by hand.
+
+| Run | Sample | Flagged | Misses read |
+|---|---|---|---|
+| 1 | seed 0, 150 | 146 | 500/501-item lists and build_sequence `restyle`: no input reached them |
+| 3 | seed 0, 150, after inputs added for run 1 | 148 | camera 17; a key three levels deep |
+| 4 | seed 7, 150, held out | 145 | 2 equivalent (a bool default that is only type-checked); 200/201-char names; positions past -1..2 |
+| 5 | seed 23, 150, held out | 148 | 1 equivalent (`keep_ms` of an internal call, never returned); apply_cuts saw one job only |
+
+Each real miss was closed by an input class, then rechecked on its lines with `--line` (8/8, 17/17,
+4/4). Runs 1 and 3 reused the sample the inputs were tuned on; runs 4 and 5 are the honest
+figures. The self-test mutates argument checks only: the 15 commands that also rewrite their
+arguments are covered by the inputs, not by a mutant.
+
+Not compared: helper `run` bodies (echoed; the word commands are checked by a separate differential
+and live), panel JavaScript, whether prepare changes the caller's dict, and dict key order.
 
 ## 2. Classification
 
