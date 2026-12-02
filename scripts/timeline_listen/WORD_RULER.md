@@ -1626,3 +1626,19 @@ cuts. It is one day, 7 minutes, and one user pass; the brief's outcome needs the
 
 Next: score the rest of this day when the user's final is saved, and take the user's 24 removals here as
 the first 1RaceClub tune set for a finder (restarts and glued เอ่อ first).
+
+## Round 26 (what the user's 1RaceClub hand removals hold, 2026-12-02): written before any run
+
+Question: round 25's user pass removed 24 spans on top of CutDeck's clean (1RaceClub 20261130-4, first
+7.4 min). For each: does the copied store (`output/word_ruler/r22live/store.db`) hold a word whose middle
+lies in it; does any `clean_speech` finding (all kinds, cut, marked or skipped, from round 23's dry run
+with source_gaps) overlap it; and what is it, described from the words (restart = the same first word or
+syllables said again within 3 s after; filler = เอ่อ/อืม/อ่า; other). Description only, no change.
+
+Predictions: at least 18 of 24 hold a stored word (the HKS share was 93%, round 1); clean_speech
+findings overlap at most 4 (HKS: about 7% of stumbles, rounds 7-12); restarts are the largest described kind.
+
+Wrong if (for the predictions, not a system): the 24 spans do not map to source (then round 25's diff is wrong).
+Use: if restarts are the largest kind and clean_speech already finds them (marked), the next round tests
+`cut_restarts` for 1RaceClub on this day; if it does not find them, the next round looks at why
+(source_gaps, line rules, word edges).
