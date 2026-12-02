@@ -189,6 +189,7 @@ Full rules: `transcribe/eval/README.md` and `STYLE_GUIDE.md`.
 ## Memory
 
 Before trying an approach, read `.owner/memory/INDEX.md`: what was tried here, what failed, and when to retry. Record new attempts there.
+`TODO_LEDGER.md` holds the attempts before 2026-11-28 and is closed: read it, don't add to it.
 
 ## Project checks
 - After changing `cutdeck/` or `uxp/cutdeck/`, prove it in live Premiere with `pstack:principle-prove-it-works`, on a scratch or copied project, and keep evidence; tests use a fake Premiere. The driver script is `.claude/skills/verify-cutdeck/scripts/cdv.py` (`doctor | launch | start | scratch | call | shot | cleanup`).

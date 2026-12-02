@@ -18,7 +18,7 @@ B-transcriber/
 ├── CLAUDE.md                  # agent guidance (architecture rules, engine list)
 ├── STYLE_GUIDE.md             # transcription style decisions (gold-authoring policy)
 ├── SYSTEM_SPEC.md             # this document
-├── TODO_LEDGER.md             # deferred work, each entry with a due-when trigger
+├── TODO_LEDGER.md             # attempts up to 2026-11-28, closed; new ones go in .owner/memory/
 ├── docs/                       # current docs; docs/archive/ holds finished and superseded build/handoff docs
 ├── requirements.txt · setup.py
 ├── transcriber.db             # SQLite store (schema in transcribe/db/schema.sql)
