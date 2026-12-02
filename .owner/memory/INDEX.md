@@ -6,6 +6,10 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 - [closed] [TODO_LEDGER](../../TODO_LEDGER.md) — 55 dated entries on engine probes, metrics, cue splitting and early CutDeck, each with its verdict; closed to new entries 2026-12-02
 
+## Repo layout
+
+- [open] [One home per kind of knowledge](knowledge-homes.md) — ledger closed, not retired (code cites it); goldens stay in docs/research until re-recorded (624 files store their own path)
+
 ## Transcript engine
 
 - [failed] [Second opinion from one engine](second-opinion-from-one-engine.md) — shifted or pooled decodes differ, but a vote gains only 4%
