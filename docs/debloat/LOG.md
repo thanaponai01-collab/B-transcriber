@@ -9,3 +9,4 @@
 | 2026-11-29 | Golden master is per-clip harness metrics; two baseline runs matched exactly. | `golden_base_1.json`, `_2.json` |
 | 2026-11-29 | Adding subagent transcripts moved 17 files from unreached to used (`hks_reels.py`, `preview.py`, `hks_piece_ends.py`, `host/components.js` among them). They stay. | `reach.json` before and after |
 | 2026-11-29 | Pass 3 kill matrix runs natively on Windows (mutmut needs fork). Prototype: `transcribe/timebase.py`, 55 mutants, 0 survived, about 3 s each. | `tools/debloat/mutants.py` |
+| 2026-12-02 | Command layer: error wording stays exact, uncalled commands stay (all added 11-26..30), descriptions stay in Python; desired state decided after the evidence. | AskUserQuestion answer; `docs/debloat/evidence/command-layer.md` |
