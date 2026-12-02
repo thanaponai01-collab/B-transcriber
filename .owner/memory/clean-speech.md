@@ -54,6 +54,7 @@ User answers (2026-12-02):
 | 2026-12-02 | Round 24: ruler with particles neutral (user's rule, `--particles-neutral`) | 39/310 tune and 11/111 heldout stumbles are particle-only; heldout driver default sum 2.455 -> 2.250, misses 1.841; new 10x line 0.218 | measured (prediction 0.5-1.0/min missed: 0.40) | WORD_RULER.md round 24 |
 | 2026-12-02 | Round 25: first outcome reading, user's hand pass (~7 min) over CutDeck's clean on 1RaceClub 20261130-4 | edit_distance 9.31 -> 7.27 per final min (64 -> 50 edits, 22% saved); 0 CutDeck cuts undone; user removed 24 more spans (all <= 4.5 s) | descriptive, not prereg; one day, partial | WORD_RULER.md round 25; output/word_ruler/r22live/proj |
 | 2026-12-02 | Round 26: what the user's 24 hand removals on 1RaceClub 20261130-4 hold | 19/24 have stored words; 16 asides/abandoned phrases, 5 wordless, 2 line-start เอ่อ CutDeck skipped (no quiet frame), 1 restart | described; restarts are not the gap, asides are (text-visible: agent judge candidate for 1RaceClub) | WORD_RULER.md round 26 |
+| 2026-12-02 | Round 27: cut no-quiet fillers at the word edge (`filler_edges`, off) | HKS tune: +45 cuts hit 1 stumble; wrong 0.021 -> 0.113, joins heard 0.062 -> 0.659 per kept min | failed (F2, guard); HKS user keeps 44/45 such เอ่อ, 1RaceClub user cut 2/2 | WORD_RULER.md round 27 |
 
 ## Retry when
 

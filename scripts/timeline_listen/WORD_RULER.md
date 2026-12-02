@@ -1692,3 +1692,30 @@ line-start เอ่อ the user cut on 1RaceClub 20261130-4 (round 26)?
 
 Wrong if: `filler_edges` changes anything other than fillers that `source_gaps` skipped (cut counts of
 other kinds or markers move).
+
+### Result (2026-12-02): FAIL on tune (F2 and the guard). No heldout opened. The switch stays off.
+
+```bash
+python scripts/timeline_listen/word_ruler.py run --family hks --split tune --rough-cut aggressive --particles-neutral \
+  --setting source_gaps --setting filler_edges --out output/word_ruler/r27/tune-rc.json
+```
+
+| HKS tune (97.1 min), per kept minute | plan cuts | wrong | misses | markers | joins heard | sum |
+|---|---|---|---|---|---|---|
+| source_gaps (driver default) | 73 | 0.021 | 2.780 | 0.535 | 0.062 | 3.336 |
+| filler_edges | 118 | **0.113** | 2.770 | 0.535 | **0.659** | 3.418 |
+
+- F1 holds, barely: 45 more filler cuts hit 1 more user stumble (misses 270 to 269; its residue 70 ms).
+- F2 fails: wrong cuts rise 0.092 per kept minute (9 cuts), line 0.02.
+- Guard fails: joins heard rise 0.60 per kept minute (58 edges), line 0.46 (45 new cuts).
+- Wrong-if check: markers and other kinds unchanged; only fillers moved.
+
+Reading: on HKS the user kept 44 of the 45 line-start เอ่อ CutDeck skips. Cutting them makes the
+plan differ from the finals more, not less. On 1RaceClub 20261130-4 the user cut both such fillers in
+their 7-minute pass, so the two shows differ, as with restarts (round 18) and particles (rounds 14-17). The
+setting cuts those 2 by construction (same findings, word-boundary frames). One day is not a tune set.
+
+Open for the user: on HKS you kept nearly every line-start เอ่อ that has no pause after it. Is that a choice
+for HKS (keep them), or would you have cut them too if CutDeck had? The ruler counts a cut you would
+not have made as wrong; your rule says a cut is fine if the meaning stays. If the HKS ones are fine
+to cut, the wrong count here is meaning-neutral, and only the joins heard (0.60 per kept minute) remain.

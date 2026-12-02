@@ -48,6 +48,7 @@ SETTINGS = {  # name -> clean_speech arguments (driver defaults otherwise)
     "fillers": {"kinds": ["filler"]},
     "cut_restarts": {"cut_restarts": True},
     "source_gaps": {"source_gaps": True},  # round 21
+    "filler_edges": {"source_gaps": True, "filler_edges": True},  # round 27
     "oracle_planner": {},  # O1: the user's stumbles, as words, through word_cut.plan (no quiet gate)
     "oracle_find": {},     # O2: the same findings through speech_clean.plan (today's placement)
     "oracle_place": {},    # O3: today's findings, placed exactly
@@ -209,7 +210,7 @@ def plan(entry: dict, prep: dict, setting: str) -> dict:
         cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
         return out
     planned = speech_clean.plan(words, found, tpf, int(tl["end_ticks"]), args["keep_ms"], built["level_at"],
-                                args.get("dip_ms", 0), args.get("wordless_ms", 0))
+                                args.get("dip_ms", 0), args.get("wordless_ms", 0), args.get("filler_edges", False))
     tick_ms = lambda s: s * 1000  # noqa: E731  (at_s on the sequence, seconds)
     marks = []
     for f in planned["marked"]:

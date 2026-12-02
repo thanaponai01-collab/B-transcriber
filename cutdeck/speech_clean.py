@@ -193,11 +193,14 @@ def _source_gap(words, s1, s2) -> float:
 
 
 def plan(words: list[TimelineWord], findings: list[dict], tpf: int, end_ticks: int,
-         keep_ms: int = word_cut.KEEP_MS, level_at=None, dip_ms: int = 0, wordless_ms: int = 0) -> dict:
+         keep_ms: int = word_cut.KEEP_MS, level_at=None, dip_ms: int = 0, wordless_ms: int = 0,
+         filler_edges: bool = False) -> dict:
     """Frame cuts for `cut_copy` from the findings to cut, each checked on its own first: one with
     no quiet frame at an edge is marked instead (or, a filler, skipped). Returns ``cuts_frames``,
     ``cut`` / ``marked`` / ``skipped`` (findings, each with ``removed_s`` or ``at_s``). With ``dip_ms``
-    (off by default), an edge with no quiet frame is cut on the lowest level within that distance."""
+    (off by default), an edge with no quiet frame is cut on the lowest level within that distance. With
+    ``filler_edges`` (off by default), a filler with no quiet frame is cut on its word boundary, not
+    skipped (WORD_RULER.md round 27)."""
     cut, marked, skipped = [], [], []
     for f in findings:
         i, j = f["word_range"]
@@ -207,7 +210,7 @@ def plan(words: list[TimelineWord], findings: list[dict], tpf: int, end_ticks: i
         one = word_cut.plan(words, [{"word_range": [i, j], "text": f["text"]}], tpf, end_ticks, keep_ms, level_at, dip_ms,
                             wordless_ms)
         removal = one["removals"][0]
-        if removal.get("no_quiet") and not dip_ms:
+        if removal.get("no_quiet") and not dip_ms and not (filler_edges and f["kind"] == "filler"):
             entry = {**f, "at_s": [seconds(words[i].start), seconds(words[j].end)],
                      "no_quiet": removal["no_quiet"]}
             if f["kind"] == "filler":
