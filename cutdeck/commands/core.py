@@ -43,6 +43,15 @@ def _ticks(value, name: str, signed: bool = False) -> str:
     return value
 
 
+def _sequence(args: dict) -> dict:
+    name = args.get("sequence")
+    if name is None:
+        return {}
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("sequence must be a sequence name (omit it for the active sequence)")
+    return {"sequence": name}
+
+
 def _range_arguments(args: dict) -> dict:
     result = {"in_ticks": _ticks(args.get("in_ticks"), "in_ticks"), "out_ticks": _ticks(args.get("out_ticks"), "out_ticks")}
     if int(result["out_ticks"]) <= int(result["in_ticks"]):
