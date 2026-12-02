@@ -46,11 +46,14 @@ def _build(timeline: dict, track: str | None, limit: int = 1) -> dict:
     return timeline_transcript.build(timeline, track=track, limit=limit, out_dir=_TRANSCRIPTS_DIR, keep_words=True)
 
 
-async def _words(premiere: Premiere, args: dict, differ_from: str | None = None, limit: int = 1) -> tuple[dict, dict]:
+_ANY_NAME = object()  # plan_pieces makes no copy, so any source name is fine
+
+
+async def _words(premiere: Premiere, args: dict, differ_from=_ANY_NAME, limit: int = 1) -> tuple[dict, dict]:
     """The source sequence's audio read and its transcript with words. Refuses a source named
     `differ_from` (a copy never replaces its source) and sources never transcribed."""
     source = await premiere("read_timeline", _audio_read(args.get("sequence")))
-    if differ_from is not None and source["name"] == differ_from:
+    if differ_from is not _ANY_NAME and source["name"] == differ_from:
         raise ValueError("result_name must differ from the source sequence (it is never edited)")
     built = await asyncio.to_thread(_build, source, args.get("track"), limit)
     if built["missing"]:
