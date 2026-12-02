@@ -10,7 +10,7 @@ updated: 2026-12-02
 
 - Ruler: `file:tools/command_oracle.py` (baseline table vs candidate, same input, same moment, through
   `Jobs.premiere`; inputs from `file:tools/command_oracle_inputs.py`; strength from
-  `file:tools/command_oracle_selftest.py`: 150 of 150 sampled check mutants flagged). Evidence:
+  `file:tools/command_oracle_selftest.py`: held-out samples flag 145 and 148 of 150 check mutants, every miss read). Evidence:
   `file:docs/debloat/evidence/command-layer.md`.
 - Owner (2026-12-02): error wording stays exact; uncalled commands stay; descriptions stay in Python.
 - Marginal cost of one command (5 commits, median): 24 table lines in 4 files (validator 12, doc 5,
