@@ -1,7 +1,7 @@
 """Does the command oracle see a change? Mutate the argument checks of a copy of the baseline table
 (the operators of tools/debloat/mutants.py) and count the mutants the oracle flags.
 
-    python tools/command_oracle_selftest.py BASE_ROOT INPUTS.jsonl [...] --jobs DIR [--sample N] > selftest.json
+    python tools/command_oracle_selftest.py BASE_ROOT INPUTS.jsonl [...] --jobs DIR [--sample N] [--seed S] > selftest.json
 
 Only inputs of the commands whose prepare reaches the mutated function (by name, within the table
 files) are sent, so each mutant costs seconds.
@@ -57,6 +57,7 @@ def main() -> int:
     ap.add_argument("inputs", type=Path, nargs="+")
     ap.add_argument("--jobs", type=Path)
     ap.add_argument("--sample", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=0, help="which random sample; a new seed checks inputs not tuned to the last one")
     ap.add_argument("--line", nargs="*", default=[], help="only these file:line sites, e.g. cutdeck/driver_commands.py:165")
     args = ap.parse_args()
     base = args.base.resolve()
@@ -74,7 +75,7 @@ def main() -> int:
                       for i, (node, qual) in enumerate(sites(tree, funcs))]
     if args.line:
         all_sites = [s for s in all_sites if f"{s[0]}:{s[2]}" in args.line]
-    chosen = random.Random(0).sample(all_sites, args.sample) if args.sample else all_sites
+    chosen = random.Random(args.seed).sample(all_sites, args.sample) if args.sample else all_sites
     out = []
     with tempfile.TemporaryDirectory(prefix="oracle-mut-") as tmp:
         mut = Path(tmp) / "root"
