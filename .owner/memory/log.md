@@ -50,3 +50,4 @@
 ## [2026-12-02] update | clean-speech | round 20: after a rough cut, clean_speech finds 2.6x more (all markers or wrong: lines joined by removed pauses); ruler now scores on the rough-cut base
 ## [2026-12-02] update | clean-speech | round 21 passed: find in source time, cut on the rough cut (source_gaps) cuts CHECK markers 58% on heldout; default flip pending live verify
 ## [2026-12-02] update | clean-speech | round 22: clean_speech source_gaps argument wired (off by default); live proof waits on Premiere
+## [2026-12-02] update | clean-speech | round 23: source_gaps live-proved on a 1RaceClub Rough Cut copy (CHECK 15->12, same cuts, no cut in sound); now the clean_speech default

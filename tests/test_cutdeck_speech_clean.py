@@ -102,6 +102,7 @@ def test_clean_speech_command_cuts_a_copy_marks_it_and_reads_it_back(monkeypatch
         return {"name": args.get("sequence", "Rough"), "ticks_per_frame": str(TPF), "end_ticks": str(5000 * MS)}
 
     args = COMMANDS_PREPARE({"result_name": "Rough clean", "cut_restarts": True})
+    assert args["source_gaps"] is True  # the default since the live proof (WORD_RULER.md round 22)
     result = asyncio.run(driver_commands._clean_speech(args, premiere))
     assert result["cut_count"]["filler"] == 1 and result["cut_count"]["restart"] == 1
     assert result["marked_count"] == 1 and result["markers_added"] == 1 and result["new_cuts_in_sound"] == []

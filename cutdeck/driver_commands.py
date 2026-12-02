@@ -1303,7 +1303,7 @@ def _clean_speech_arguments(args: dict, jobs) -> dict:
     keep_ms = args.get("keep_ms", word_cut.KEEP_MS)
     if type(keep_ms) is not int or not 0 <= keep_ms <= 2000:
         raise ValueError("keep_ms must be 0 to 2000")
-    flags = {k: args.get(k, False) for k in ("cut_restarts", "source_gaps")}  # source_gaps: WORD_RULER.md round 21
+    flags = {"cut_restarts": args.get("cut_restarts", False), "source_gaps": args.get("source_gaps", True)}  # WORD_RULER.md 21-22
     if any(not isinstance(v, bool) for v in flags.values()):
         raise ValueError("cut_restarts and source_gaps must be true or false")
     return {**result, "apply": apply, "kinds": kinds, "keep_ms": keep_ms, **flags,
@@ -1502,11 +1502,11 @@ HELPER_COMMANDS: dict[str, Command] = {
         judge the marked ones and remove them with premiere_cut_words. kinds narrows it to some of
         filler, repeat, restart, near_restart, retake. Returns counts, the marked and skipped
         findings, and `new_cuts_in_sound` read back from the copy (empty is the goal). The copy
-        becomes the open sequence. Needs the CutDeck panel open and the sources transcribed. source_gaps
-        true (after a Rough Cut): line gaps measured in the source, fewer false CHECK markers (not yet live-proved).
+        becomes the open sequence. Needs the CutDeck panel open and the sources transcribed. Line gaps are
+        measured in the source (source_gaps, default true), so a pause a Rough Cut removed makes no false CHECK.
         """,
         (("result_name", str | None, None), ("apply", bool, True), ("kinds", list[str] | None, None),
-         ("cut_restarts", bool, False), ("source_gaps", bool, False), ("sequence", str | None, None), ("track", str | None, None),
+         ("cut_restarts", bool, False), ("source_gaps", bool, True), ("sequence", str | None, None), ("track", str | None, None),
          ("keep_ms", int, 250)),
         run=_clean_speech),
     "plan_pieces": Command(

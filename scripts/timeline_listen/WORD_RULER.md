@@ -1483,3 +1483,41 @@ The live proof, when Premiere is up, on a copied project after a Rough Cut:
 `python pp.py clean_speech apply=false source_gaps=true` against `source_gaps=false` on the same
 sequence (CHECK counts drop, cut counts equal). Then `apply=true` makes the copy and reads back
 `new_cuts_in_sound` empty. Then the PREMIERE_FACTS row, then flip the default.
+
+## Round 23 (live proof of `source_gaps`, 2026-12-02): pass line written in round 22 above
+
+Pass line (round 22): on one Rough Cut sequence, `source_gaps` true vs false gives equal cuts and fewer
+CHECK markers; `apply=true` reads back `new_cuts_in_sound` empty. Wrong if cuts differ or a new cut lands in sound.
+
+Setup: Premiere back up at 09:42; the live helper (main checkout) had no other caller. The open project was a
+1RaceClub long-form day (task folder `20261130 - 4`, F1 recording 2026-12-01 21-40-29, 72 min, Abu Dhabi
+preview), with a Rough Cut copy `... — CutDeck 34faea04`. No store held it, so it was transcribed into a
+copied store (`output/word_ruler/r22live/store.db`, absolute model paths in a copied config, GPU free). This
+branch's `_clean_speech` ran in-process (scratch runner `cs_live.py`), every Premiere call through the live
+helper; no helper restart. Dry runs read the user's project only; the apply ran on a copied `.prproj`
+opened with `cmd start` (commands act on the active project).
+
+### Result (2026-12-02): PASS. `source_gaps` is now the `clean_speech` default.
+
+| run | cuts | skipped | CHECK markers | new cuts in sound |
+|---|---|---|---|---|
+| dry, source_gaps false | 20 (19 filler, 1 repeat) | 19 | 15 (11 restart, 1 near, 3 repeat) | n/a |
+| dry, source_gaps true | 20, the same set | 19, same | 12 (10 restart, 1 near, 1 repeat) | n/a |
+| apply, source_gaps true, on the copy | 20 | 19 | 12 added | `[]` |
+
+The 3 dropped markers were line pairs neighbouring only because the Rough Cut removed the pause between them
+(สำหรับ / สำหรับ at 1129 s, ปั๊บปั๊บ at 1692 s, จอห์น at 1788 s of the rough cut). The user's project file
+was not written (mtime 00:17 unchanged). Evidence: `output/word_ruler/r22live/` (dry and apply JSON),
+PREMIERE_FACTS "Clean speech in source time", helper log `cut_copy` call `a3d49043`.
+
+Default flipped in the driver (`source_gaps` true; `speech_clean.find` keeps false for callers that pass
+timeline words only). Test: the command test asserts the default; mutation (default back to false) fails it
+(1 failed, 9 passed), restored, green. Related suites 531 pass; route proof 3/3. The `driver_commands.py`
+size test still fails as on master (line count unchanged by this round, 1,745).
+
+Ideal point (HKS heldout, ruler-only, from round 21): markers 0.967 → 0.409 per kept min, sum 3.013 → 2.455;
+10x line 0.24. Not the 10x line. Live use score (a fresh agent with help + skill) not run yet.
+
+This day is the first new 1RaceClub long-form day with its raw kept: when the user saves a final from it,
+it is a candidate outcome day (`cutdeck.edit_distance` from a cleaned copy to the final), if the user agrees
+to be handed a cleaned copy.
