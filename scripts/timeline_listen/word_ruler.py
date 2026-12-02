@@ -313,6 +313,21 @@ def oracle(setting: str, entry: dict, prep: dict, words, found, tpf: int, end_ti
 
 # ---- scoring ----
 
+PARTICLES_NEUTRAL = False  # round 24: the user's rule, a particle may be kept or cut
+
+
+def particles_only(prep: dict, spans) -> bool:
+    """Round 24: the stored words whose middle lies in `spans` are not empty and are all particles."""
+    from particle_sound import WORDS
+    from cutdeck.timeline_transcript import _norm
+    texts = [_norm(w.text) for w in prep["source_words"]
+             if any(a <= (w.start_ms + w.end_ms) / 2 <= b for a, b in spans)]
+
+    def split(s):  # s is a run of particles, whole
+        return s == "" or any(s.startswith(p) and split(s[len(p):]) for p in WORDS)
+    return bool(texts) and all(x and split(x) for x in texts)
+
+
 def score(prep: dict, cuts, marks) -> dict:
     """The counts of WORD_RULER.md for one plan (cuts and marks in source ms)."""
     region, keep, over, frame_ms = prep["region"], prep["keep"], prep["over"], prep["frame_ms"]
@@ -322,6 +337,12 @@ def score(prep: dict, cuts, marks) -> dict:
     wrong = [s for s in runs if total(intersect([s], keep)) > frame_ms
              and sound_ms(over, intersect([s], keep)) >= SOUND_MIN_MS]
     stumbles = [r for r in prep["removals"] if r["kind"] == "stumble"]
+    neutral = {"particle_stumbles": 0, "particle_cuts": 0}
+    if PARTICLES_NEUTRAL:
+        kept_s = [r for r in stumbles if not particles_only(prep, r["own"])]
+        kept_w = [s for s in wrong if not particles_only(prep, intersect([s], keep))]
+        neutral = {"particle_stumbles": len(stumbles) - len(kept_s), "particle_cuts": len(wrong) - len(kept_w)}
+        stumbles, wrong = kept_s, kept_w
     missed = [r for r in stumbles if sound_ms(over, intersect(cuts, r["own"])) < HIT_SHARE * r["sound_ms"]]
     # Round 3: the stumble sound a plan leaves on the stumbles it counts as found.
     left = [r["sound_ms"] - sound_ms(over, intersect(cuts, r["own"])) for r in stumbles if r not in missed]
@@ -334,7 +355,7 @@ def score(prep: dict, cuts, marks) -> dict:
                 for a, b in cuts for e in (a, b))
     content = [r for r in prep["removals"] if r["kind"] == "content"]
     per = lambda n: round(n / kept_min, 3) if kept_min else None  # noqa: E731
-    return {"kept_min": round(kept_min, 3), "stumbles": len(stumbles),
+    return {**neutral, "kept_min": round(kept_min, 3), "stumbles": len(stumbles),
             "stumbles_with_words": sum(r["words"] for r in stumbles), "content_removals": len(content),
             "wrong": len(wrong), "misses": len(missed), "markers": len(marks_in), "markers_in_region": len(marks_region), "missed_but_marked": on_stumble,
             "joins_heard": heard, "plan_cuts": len(cuts),
@@ -759,6 +780,8 @@ def main() -> None:
     for name in ("run", "edges"):
         sub.choices[name].add_argument("--ctc", type=Path, help="re-timed words (round 12)")
     sub.choices["run"].add_argument("--rough-cut", help="Rough Cut preset applied to the base first (round 20)")
+    for name in ("run", "self"):
+        sub.choices[name].add_argument("--particles-neutral", action="store_true", help="round 24: the user's particle rule")
     sub.choices["run"].add_argument("--setting", action="append", choices=sorted(SETTINGS))
     sub.choices["run"].add_argument("--out", type=Path, default=OUT / "runs.json")
     sub.choices["self"].add_argument("--plant", type=int, default=3)
@@ -776,6 +799,8 @@ def main() -> None:
         return
     global CTC_DIR
     CTC_DIR = getattr(args, "ctc", None)
+    global PARTICLES_NEUTRAL
+    PARTICLES_NEUTRAL = getattr(args, "particles_neutral", False)
     global ROUGH_CUT
     ROUGH_CUT = getattr(args, "rough_cut", None)
     entries = [e for e in json.loads(SET.read_text(encoding="utf-8"))["cuts"]

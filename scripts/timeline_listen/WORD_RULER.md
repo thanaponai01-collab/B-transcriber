@@ -1558,3 +1558,34 @@ Both lines are reported.
 
 Wrong if: the identity proof (`self`) no longer scores 0 wrong / 0 misses with the flag; or misses fall
 by more than the particle stumbles counted; or misses rise anywhere.
+
+### Result (2026-12-02): the rule holds, but particles are a smaller share than predicted. Misses fall 0.40 per kept minute on tune, not 0.5-1.0.
+
+```bash
+python scripts/timeline_listen/word_ruler.py self --family hks --particles-neutral
+python scripts/timeline_listen/word_ruler.py run --family hks --split tune --rough-cut aggressive --particles-neutral \
+  --setting default --setting source_gaps --out output/word_ruler/r24/tune-rc.json     # and heldout; raw base: no --rough-cut
+```
+
+| HKS, per kept minute | base, setting | particle stumbles | wrong | misses | markers | sum | joins heard |
+|---|---|---|---|---|---|---|---|
+| tune (97.1 min) | rough cut, source_gaps (driver default) | 39 of 310 | 0.021 | 3.181 → **2.780** | 0.535 | 3.737 → **3.336** | 0.062 |
+| heldout (53.8 min) | rough cut, source_gaps (driver default) | 11 of 111 | 0 | 2.046 → **1.841** | 0.409 | 2.455 → **2.250** | 0.149 |
+| heldout | raw, default (round-2 base) | 11 of 111 | 0 | 2.046 → 1.841 | 0.335 | 2.381 → **2.176** | 0 |
+
+Wrong-if checks: identity still scores 0 wrong / 0 misses on all 14 sources; misses fall by exactly the
+particle stumbles (39 tune, 11 heldout), never more; nothing rises. No default finding cut a lone
+particle (`particle_cuts` 0). Side effect: the planted proof now counts 1-2 fewer misses on 3 sources,
+because a planted miss can land on a particle stumble, which is now neutral. The proof is only exact
+without the flag; with it, planted misses should skip particle stumbles (not changed here).
+
+Prediction missed (0.40, line 0.5-1.0): round 17's 0.96 per minute counted every removed particle,
+and most sit inside a stumble that also holds other words or wordless sound, so it stays a stumble.
+
+New 10x line under the user's rule: round-2 `default` heldout sum 2.176 / 10 = **0.218** per kept minute
+(old 0.24). Today's driver default on heldout: **2.250** (wrong 0, misses 1.841, markers 0.409). Misses are
+82% of what is left; 89 of the 100 heldout stumbles are not particles, and round 8 found most of those hold
+no detectable word pattern.
+
+Ideal point: 0 / 0 / 0 / 0, one call, no trip back. Today: 0 wrong, 1.84 misses, 0.41 markers, 0.15
+joins heard per kept min (heldout, ruler-only), one call.
