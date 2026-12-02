@@ -26,6 +26,7 @@ BANNER = f"GENERATED from {REGISTRY} by tools/hks_registry_build.py; do not edit
 HANDOVER_TOOL = "premiere_hks_handover"
 GATES_CLI = "python -m cutdeck.hks_gates --prproj <saved .prproj> --sequence"
 PRIME_CLI = 'python -m cutdeck.hks_prime "<day folder>"'
+STILL_CLI = 'python -m cutdeck.hks_still_people "<day folder>" --sheet "<day folder>\\4. PROJECTS\\1. PREMIERE PRO\\CutDeck\\still_people.jpg"'
 # Stage -> what proves it done, for the entry skill.
 DONE = {
     "day_setup": f"`{GATES_CLI} Editing` (the day's split sequence by its exact name; `Edit` on some "
@@ -113,7 +114,13 @@ def render_skill(reg, stage):
                 f"Before anything else, run `{PRIME_CLI}`. It fills the camera-cut, layout and clock "
                 "caches of every footage file from one decode (about 2 min for a 2 h file, 2.4x faster "
                 "than each step decoding on its own), so the later steps that read them start at once. "
-                "It prints `all cached` for a file already done.", "", "## Rules", ""]
+                "It prints `all cached` for a file already done.", "",
+                "## Static people for Backup", "",
+                f"Once the layout and cut points are in the episode store, run `{STILL_CLI}`. It lists studio "
+                "shots of someone on screen who is not talking (listening faces, wide shots, masked guests; "
+                "about 10 min for a 2 h file) into the store and draws them on the sheet. Look at every one, "
+                "then put the good ones in `Backup` (light green). The `day_setup` gate wants at least one.",
+                "", "## Rules", ""]
     out += [rule_text(r) for r in rules]
     confirms = [r for r in rules if r["confirm"]]
     out += ["", "## Do–confirm", "",

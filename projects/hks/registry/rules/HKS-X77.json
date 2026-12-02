@@ -16,10 +16,11 @@
  "corrections": [
   "K1",
   "K10",
-  "K65"
+  "K65",
+  "K80"
  ],
  "gate": "day_setup",
- "confirm": "How many items are in Backup, and does any zoomed split screen show an edge in a rendered frame?",
+ "confirm": "Which static-person shots (source timecodes) are in Backup, and was each checked frame by frame that nobody in it talks?",
  "probe": [
   "Inserts, B-roll, clips and static people not talking on camera go into the `backup` sequence"
  ],

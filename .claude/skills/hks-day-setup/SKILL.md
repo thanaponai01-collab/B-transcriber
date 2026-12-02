@@ -13,6 +13,10 @@ The 14 active `day_setup` rules in [the registry](../../../projects/hks/registry
 
 Before anything else, run `python -m cutdeck.hks_prime "<day folder>"`. It fills the camera-cut, layout and clock caches of every footage file from one decode (about 2 min for a 2 h file, 2.4x faster than each step decoding on its own), so the later steps that read them start at once. It prints `all cached` for a file already done.
 
+## Static people for Backup
+
+Once the layout and cut points are in the episode store, run `python -m cutdeck.hks_still_people "<day folder>" --sheet "<day folder>\4. PROJECTS\1. PREMIERE PRO\CutDeck\still_people.jpg"`. It lists studio shots of someone on screen who is not talking (listening faces, wide shots, masked guests; about 10 min for a 2 h file) into the store and draws them on the sheet. Look at every one, then put the good ones in `Backup` (light green). The `day_setup` gate wants at least one.
+
 ## Rules
 
 - **HKS-16** **Select by labelled topics before cutting.** The whole broadcast is razored at every topic change and each topic gets a colour; then the cut is trimmed from the kept topics (n = 1; "no colour = drop" is not general). For drafts: produce this pass first; it is the user's own review format.
@@ -42,7 +46,7 @@ Each question needs a written answer in the handover, keyed by its rule id.
 6. **HKS-X73** Which colours are on Editing, including yellow hot spots and orange endings?
 7. **HKS-X74** Does each question piece on Editing carry one colour, for the person being asked?
 8. **HKS-X76** Are the keepers on V2 with audio on A1 re-linked, and the drops left on V1?
-9. **HKS-X77** How many items are in Backup, and does any zoomed split screen show an edge in a rendered frame?
+9. **HKS-X77** Which static-person shots (source timecodes) are in Backup, and was each checked frame by frame that nobody in it talks?
 10. **HKS-X78** Are full-screen items at Scale 100, and is every zoomed item centred on the video inside its box (values)?
 11. **HKS-X79** In a rendered frame of every zoomed item, do both side edges show no split-screen border?
 12. **HKS-X88** Which stretches are yellow and orange on Editing, and how were the loud ones found?

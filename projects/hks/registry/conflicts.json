@@ -1400,6 +1400,22 @@
    ],
    "status": "cleared",
    "by": "K79"
+  },
+  {
+   "pair": [
+    "HKS-X77",
+    "HKS-X105"
+   ],
+   "status": "kept",
+   "by": "K80"
+  },
+  {
+   "pair": [
+    "HKS-X6",
+    "HKS-X77"
+   ],
+   "status": "kept",
+   "by": "K80"
   }
  ]
 }

@@ -75,7 +75,8 @@ def handover(prproj: Path, sequence: str, body_from: float, show_end: float | No
     if sources is None:
         sources = hks_gates.load_sources(seq, hks_gates.MAIN / "transcriber.db",
                                          hks_gates.MAIN / "output/timeline_transcripts/levels")
-    found = hks_gates.run(project, seq, sources, body_from, show_end)
+    found = hks_gates.run(project, seq, sources, body_from, show_end,
+                          still_people=hks_gates.still_people_of(prproj))
     verdict = judge(seq, found, body_from, answers, overrides, do_confirm_rules(), show_end)
     snap = snapshot(Path(prproj), seq["name"], None, now)
     record = {"time": now.isoformat(timespec="seconds"), "guid": seq["guid"], "name": seq["name"],

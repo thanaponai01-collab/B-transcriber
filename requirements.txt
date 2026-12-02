@@ -43,6 +43,9 @@ websockets>=13.0
 # Premiere's Properties panel aligns text by.
 fonttools>=4.50
 uharfbuzz>=0.40
+# HKS static-person finder (cutdeck/hks_still_people.py): mouth movement per face. Model, into models/mediapipe/:
+# https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+mediapipe>=1.2.3
 
 # Eval
 jiwer>=3.0.0

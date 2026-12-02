@@ -1,0 +1,16 @@
+{
+ "id": "K80",
+ "date": "2026-12-02",
+ "time": "21:09",
+ "episode": "20261202",
+ "session": "35d5452d",
+ "source": "verbal",
+ "words": "one thing i think we already have is like cut detector?, right now i want to use it here in hks as well, like on the insert we dont have like the person static, i think before we have this but not good enough",
+ "way": null,
+ "repeat_of": [
+  "K1",
+  "K10",
+  "K65"
+ ],
+ "memory": "projects/hks/memory/setup-20261202.md"
+}
