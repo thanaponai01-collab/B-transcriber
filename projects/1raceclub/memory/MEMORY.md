@@ -13,3 +13,4 @@ One line per memory file: `- [Title](file.md) — hook`. Format and upkeep: [pro
 - [Clean-up = one flow](clean-up-one-flow.md) — cut restarts, repeats, fragments and slivers, not just fillers; RC-1d check (2026-11-28)
 - [Qatar Short user fixes](qatar-short-user-fixes.md) — no moving video; one visual per topic; tower for P-fights; title = what the hook shows; boom before each time callout (2026-11-29)
 - [Callout transitions](callout-transitions.md) — Pull Motion = a time, Travel Motion = the tower, Glitch = radio; head-only, never merged
+- [Names in Latin](names-in-latin.md) — F1 names, terms and driver nicknames in Latin (พี่ George); loanwords stay Thai

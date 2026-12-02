@@ -42,3 +42,4 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 - [open] [Public Thai test sets](public-thai-test-sets.md) — TVSpeech rank-2 ruler (MDE 0.004-0.008); Typhoon re-probe failed; decoder drops ruled out; CTC re-rank of top-5 -0.004, under the bar
 - [open] [Measure before faster](measure-before-faster.md) — post-edit distance is the outcome; gates are surrogates; HKS outcomes now in the outcome table (tools/harvest.py); round 1 (2026-12-01): no gate validated, none removed
+- [partial] [Text repair after decode](text-repair-after-decode.md) — blind reader 0.08 -> 0.39 Latin recall; English second listen 0.64 (one clip carries it); unmatched line failed

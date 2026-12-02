@@ -1,0 +1,466 @@
+[
+ {
+  "id": "purity-018",
+  "find": "เลด",
+  "replace": "Late",
+  "kind": "script",
+  "confidence": 0.5,
+  "why": "late (apex/turn-in)"
+ },
+ {
+  "id": "purity-018",
+  "find": "เคิป",
+  "replace": "Kerb",
+  "kind": "script",
+  "confidence": 0.9,
+  "why": "kerb"
+ },
+ {
+  "id": "purity-140",
+  "find": "แฮร์ พิน",
+  "replace": "Hairpin",
+  "kind": "script",
+  "confidence": 0.95,
+  "why": "hairpin; listen agrees"
+ },
+ {
+  "id": "purity-002",
+  "find": "อันเดอร์ คัส",
+  "replace": "Undercut",
+  "kind": "script",
+  "confidence": 0.95,
+  "why": "undercut; listen agrees"
+ },
+ {
+  "id": "purity-101",
+  "find": "ด่า",
+  "replace": "Dive",
+  "kind": "mishearing",
+  "confidence": 0.4,
+  "why": "dive into the inside"
+ },
+ {
+  "id": "purity-101",
+  "find": "อิน ไซส์",
+  "replace": "Inside",
+  "kind": "script",
+  "confidence": 0.9,
+  "why": "inside; listen agrees"
+ },
+ {
+  "id": "purity-073",
+  "find": "แม็กซ์",
+  "replace": "Max",
+  "kind": "script",
+  "confidence": 0.9,
+  "why": "driver name"
+ },
+ {
+  "id": "purity-071",
+  "find": "มี เยอะ",
+  "replace": "มี Grip เยอะ",
+  "kind": "insert",
+  "confidence": 0.7,
+  "why": "gap after มี; listen: a lot of grip"
+ },
+ {
+  "id": "purity-066",
+  "find": "ใน เนี้ย",
+  "replace": "ใน Qualifying เนี้ย",
+  "kind": "insert",
+  "confidence": 0.8,
+  "why": "gap after ใน; listen: Qualifying"
+ },
+ {
+  "id": "purity-142",
+  "find": "คลิป",
+  "replace": "Clip",
+  "kind": "script",
+  "confidence": 0.5,
+  "why": "clipping (energy), technical"
+ },
+ {
+  "id": "purity-072",
+  "find": "มอน",
+  "replace": "Monza",
+  "kind": "mishearing",
+  "confidence": 0.45,
+  "why": "long straights; listen: Monza"
+ },
+ {
+  "id": "purity-044",
+  "find": "นิดหน่อย คือ",
+  "replace": "นิดหน่อย Tyre blanket คือ",
+  "kind": "insert",
+  "confidence": 0.65,
+  "why": "missing subject; listen: Tire Bankage"
+ },
+ {
+  "id": "purity-027",
+  "find": "ฟรี แพ็ก ติด",
+  "replace": "Free practice",
+  "kind": "script",
+  "confidence": 0.9,
+  "why": "session name; listen agrees"
+ },
+ {
+  "id": "purity-065",
+  "find": "แม็ก เวิลด์",
+  "replace": "Max Verstappen",
+  "kind": "mishearing",
+  "confidence": 0.45,
+  "why": "2018 Monaco; name cut"
+ },
+ {
+  "id": "purity-048",
+  "find": "แฮร์ พิน",
+  "replace": "Hairpin",
+  "kind": "script",
+  "confidence": 0.95,
+  "why": "hairpin"
+ },
+ {
+  "id": "purity-021",
+  "find": "เข้าสู่ เป็น",
+  "replace": "เข้าสู่ Nouvelle Chicane เป็น",
+  "kind": "insert",
+  "confidence": 0.6,
+  "why": "gap after เข้าสู่; listen: Newell's chicane"
+ },
+ {
+  "id": "purity-126",
+  "find": "ไอ้ ครับ",
+  "replace": "ไอ้ Kerb ครับ",
+  "kind": "insert",
+  "confidence": 0.45,
+  "why": "gap after ไอ้; listen: curve (=kerb)"
+ },
+ {
+  "id": "purity-037",
+  "find": "เดอร์ตี้ แอร์",
+  "replace": "Dirty air",
+  "kind": "script",
+  "confidence": 0.95,
+  "why": "dirty air; listen agrees"
+ },
+ {
+  "id": "purity-114",
+  "find": "สแนป",
+  "replace": "Snap",
+  "kind": "script",
+  "confidence": 0.85,
+  "why": "snap oversteer; listen agrees"
+ },
+ {
+  "id": "purity-115",
+  "find": "อินไซด์",
+  "replace": "Inside",
+  "kind": "script",
+  "confidence": 0.9,
+  "why": "inside; listen agrees"
+ },
+ {
+  "id": "purity-067",
+  "find": "พี่ แม็ก",
+  "replace": "พี่ Max",
+  "kind": "script",
+  "confidence": 0.9,
+  "why": "driver name after honorific"
+ },
+ {
+  "id": "purity-068",
+  "find": "พุด เพ รเชอร์",
+  "replace": "Put pressure",
+  "kind": "script",
+  "confidence": 0.4,
+  "why": "put pressure; listen agrees"
+ },
+ {
+  "id": "purity-068",
+  "find": "ออสการ์",
+  "replace": "Oscar",
+  "kind": "script",
+  "confidence": 0.9,
+  "why": "driver name; listen agrees"
+ },
+ {
+  "id": "purity-122",
+  "find": "พี่ จอห์น",
+  "replace": "พี่ George",
+  "kind": "mishearing",
+  "confidence": 0.4,
+  "why": "George"
+ },
+ {
+  "id": "purity-122",
+  "find": "แฮม พิวเตอร์",
+  "replace": "Hamilton",
+  "kind": "mishearing",
+  "confidence": 0.4,
+  "why": "Hamilton"
+ },
+ {
+  "id": "purity-119",
+  "find": "คิม มี่",
+  "replace": "Kimi",
+  "kind": "script",
+  "confidence": 0.85,
+  "why": "driver name; listen: Kemi"
+ },
+ {
+  "id": "purity-112",
+  "find": "เลอะ แค",
+  "replace": "Leclerc",
+  "kind": "mishearing",
+  "confidence": 0.55,
+  "why": "Leclerc"
+ },
+ {
+  "id": "purity-112",
+  "find": "สเตียริ่ง",
+  "replace": "Steering",
+  "kind": "script",
+  "confidence": 0.85,
+  "why": "steering"
+ },
+ {
+  "id": "purity-078",
+  "find": "เข้า พิษ",
+  "replace": "เข้า Pit",
+  "kind": "mishearing",
+  "confidence": 0.7,
+  "why": "pit stop"
+ },
+ {
+  "id": "purity-118",
+  "find": "แฮม ยู ตัน",
+  "replace": "Hamilton",
+  "kind": "mishearing",
+  "confidence": 0.65,
+  "why": "listen: Hamilton"
+ },
+ {
+  "id": "singapore-05",
+  "find": "ใน เกิด",
+  "replace": "ใน Sprint race เกิด",
+  "kind": "insert",
+  "confidence": 0.8,
+  "why": "gap after ใน; listen: sprint race"
+ },
+ {
+  "id": "singapore-06",
+  "find": "จุด ก่อน",
+  "replace": "จุด Start ก่อน",
+  "kind": "insert",
+  "confidence": 0.7,
+  "why": "listen: starting point"
+ },
+ {
+  "id": "singapore-07",
+  "find": "ใน นะ",
+  "replace": "ใน Outside นะ",
+  "kind": "insert",
+  "confidence": 0.45,
+  "why": "gap; listen: outside"
+ },
+ {
+  "id": "singapore-08",
+  "find": "ใน ที่สอง",
+  "replace": "ใน Racing line ที่สอง",
+  "kind": "insert",
+  "confidence": 0.8,
+  "why": "gap; listen: racing line"
+ },
+ {
+  "id": "singapore-09",
+  "find": "ใน ครับ",
+  "replace": "ใน Inside ครับ",
+  "kind": "insert",
+  "confidence": 0.45,
+  "why": "gap; listen: inside"
+ },
+ {
+  "id": "singapore-09",
+  "find": "ใน จาก",
+  "replace": "ใน Dirty track จาก",
+  "kind": "insert",
+  "confidence": 0.7,
+  "why": "gap; listen: dirty track"
+ },
+ {
+  "id": "singapore-10",
+  "find": "จุด นะ",
+  "replace": "จุด Start นะ",
+  "kind": "insert",
+  "confidence": 0.75,
+  "why": "listen: start point"
+ },
+ {
+  "id": "singapore-16",
+  "find": "ที่ มี เนี้ย",
+  "replace": "ที่ มี Rubber เนี้ย",
+  "kind": "insert",
+  "confidence": 0.6,
+  "why": "gap after มี; listen: with rubber"
+ },
+ {
+  "id": "singapore-17",
+  "find": "ใน เนี้ย",
+  "replace": "ใน Dirty track เนี้ย",
+  "kind": "insert",
+  "confidence": 0.8,
+  "why": "gap; listen: Dirty Track"
+ },
+ {
+  "id": "singapore-18",
+  "find": "ไม่ มี เลย",
+  "replace": "ไม่ มี Rubber เลย",
+  "kind": "insert",
+  "confidence": 0.75,
+  "why": "gap; listen: rubber"
+ },
+ {
+  "id": "singapore-18",
+  "find": "กลับ มี มากขึ้น",
+  "replace": "กลับ มี Grip มากขึ้น",
+  "kind": "insert",
+  "confidence": 0.8,
+  "why": "gap; listen: more grip"
+ },
+ {
+  "id": "singapore-19",
+  "find": "ใน เรา",
+  "replace": "ใน Sprint race เรา",
+  "kind": "insert",
+  "confidence": 0.75,
+  "why": "gap; listen: Spin Race"
+ },
+ {
+  "id": "singapore-19",
+  "find": "พี่ จอร์จ",
+  "replace": "พี่ George",
+  "kind": "script",
+  "confidence": 0.9,
+  "why": "driver name after honorific"
+ },
+ {
+  "id": "singapore-22",
+  "find": "ใน นะ",
+  "replace": "ใน Dry นะ",
+  "kind": "insert",
+  "confidence": 0.35,
+  "why": "gap; listen: in the dry"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#5",
+  "find": "ในเกิด",
+  "replace": "ใน Sprint race เกิด",
+  "kind": "insert",
+  "confidence": 0.8,
+  "why": "gap after ใน; listen: sprint race"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#6",
+  "find": "จุดก่อน",
+  "replace": "จุด Start ก่อน",
+  "kind": "insert",
+  "confidence": 0.7,
+  "why": "listen: starting point"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#7",
+  "find": "ใน นะครับ",
+  "replace": "ใน Outside นะครับ",
+  "kind": "insert",
+  "confidence": 0.45,
+  "why": "gap; listen: outside"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#8",
+  "find": "ใน ที่สอง",
+  "replace": "ใน Racing line ที่สอง",
+  "kind": "insert",
+  "confidence": 0.8,
+  "why": "gap; listen: racing line"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#9",
+  "find": "ใน ครับ",
+  "replace": "ใน Inside ครับ",
+  "kind": "insert",
+  "confidence": 0.45,
+  "why": "gap; listen: inside"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#9",
+  "find": "ใน จาก",
+  "replace": "ใน Dirty track จาก",
+  "kind": "insert",
+  "confidence": 0.7,
+  "why": "gap; listen: dirty track"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#9",
+  "find": "จุด นะ",
+  "replace": "จุด Start นะ",
+  "kind": "insert",
+  "confidence": 0.75,
+  "why": "listen: start point"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#16",
+  "find": "ที่มี",
+  "replace": "ที่มี Rubber",
+  "kind": "insert",
+  "confidence": 0.5,
+  "why": "cue ends on มี; listen: with rubber"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#17",
+  "find": "ส่วนใน เนี้ย",
+  "replace": "ส่วนใน Dirty track เนี้ย",
+  "kind": "insert",
+  "confidence": 0.8,
+  "why": "gap; listen: Dirty Track"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#18",
+  "find": "ที่ไม่มี เลย",
+  "replace": "ที่ไม่มี Rubber เลย",
+  "kind": "insert",
+  "confidence": 0.75,
+  "why": "gap; listen: rubber"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#18",
+  "find": "กลับมีมากขึ้น",
+  "replace": "กลับมี Grip มากขึ้น",
+  "kind": "insert",
+  "confidence": 0.8,
+  "why": "gap; listen: more grip"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#18",
+  "find": "มานะใน",
+  "replace": "มานะใน Sprint race",
+  "kind": "insert",
+  "confidence": 0.5,
+  "why": "cue ends on ใน; listen: Spin Race"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#19",
+  "find": "พี่จอร์จ",
+  "replace": "พี่ George",
+  "kind": "script",
+  "confidence": 0.9,
+  "why": "driver name after honorific"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#20",
+  "find": "สมมุติใน นะ",
+  "replace": "สมมุติใน Dry นะ",
+  "kind": "insert",
+  "confidence": 0.35,
+  "why": "gap; listen: in the dry"
+ }
+]

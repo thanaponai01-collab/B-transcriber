@@ -1,0 +1,218 @@
+[
+ {
+  "id": "purity-018",
+  "find": "เคิป",
+  "replace": "kerb",
+  "kind": "script",
+  "confidence": 0.6,
+  "why": "kerb, climbing the kerb"
+ },
+ {
+  "id": "purity-140",
+  "find": "แฮร์ พิน",
+  "replace": "hairpin",
+  "kind": "script",
+  "confidence": 0.85,
+  "why": "hairpin corner"
+ },
+ {
+  "id": "purity-002",
+  "find": "อันเดอร์ คัส",
+  "replace": "undercut",
+  "kind": "script",
+  "confidence": 0.95,
+  "why": "undercut"
+ },
+ {
+  "id": "purity-101",
+  "find": "ด่า",
+  "replace": "dive",
+  "kind": "mishearing",
+  "confidence": 0.35,
+  "why": "dive into the inside; 'scold' makes no sense"
+ },
+ {
+  "id": "purity-101",
+  "find": "อิน ไซส์",
+  "replace": "inside",
+  "kind": "script",
+  "confidence": 0.5,
+  "why": "inside line"
+ },
+ {
+  "id": "purity-073",
+  "find": "แม็กซ์",
+  "replace": "Max",
+  "kind": "script",
+  "confidence": 0.9,
+  "why": "Max Verstappen"
+ },
+ {
+  "id": "purity-142",
+  "find": "คลิป",
+  "replace": "clip",
+  "kind": "script",
+  "confidence": 0.6,
+  "why": "energy clipping, 2026 regs"
+ },
+ {
+  "id": "purity-027",
+  "find": "ฟรี แพ็ก ติด",
+  "replace": "Free Practice",
+  "kind": "script",
+  "confidence": 0.8,
+  "why": "free practice 3"
+ },
+ {
+  "id": "purity-065",
+  "find": "แม็ก เวิลด์",
+  "replace": "Max Verstappen",
+  "kind": "mishearing",
+  "confidence": 0.55,
+  "why": "Monaco 2018 FP3 crash, Verstappen"
+ },
+ {
+  "id": "purity-048",
+  "find": "แฮร์ พิน",
+  "replace": "hairpin",
+  "kind": "script",
+  "confidence": 0.85,
+  "why": "Monaco hairpin"
+ },
+ {
+  "id": "purity-037",
+  "find": "เดอร์ตี้ แอร์",
+  "replace": "dirty air",
+  "kind": "script",
+  "confidence": 0.95,
+  "why": "dirty air"
+ },
+ {
+  "id": "purity-114",
+  "find": "สแนป",
+  "replace": "snap",
+  "kind": "script",
+  "confidence": 0.7,
+  "why": "car snaps"
+ },
+ {
+  "id": "purity-115",
+  "find": "อินไซด์",
+  "replace": "inside",
+  "kind": "script",
+  "confidence": 0.5,
+  "why": "inside line"
+ },
+ {
+  "id": "purity-067",
+  "find": "แม็ก",
+  "replace": "Max",
+  "kind": "script",
+  "confidence": 0.85,
+  "why": "Max"
+ },
+ {
+  "id": "purity-068",
+  "find": "พุด เพ รเชอร์",
+  "replace": "put pressure",
+  "kind": "script",
+  "confidence": 0.5,
+  "why": "put pressure on Oscar"
+ },
+ {
+  "id": "purity-068",
+  "find": "ออสการ์",
+  "replace": "Oscar",
+  "kind": "script",
+  "confidence": 0.9,
+  "why": "Oscar Piastri"
+ },
+ {
+  "id": "purity-122",
+  "find": "จอห์น",
+  "replace": "George",
+  "kind": "mishearing",
+  "confidence": 0.35,
+  "why": "no John on grid; George Russell"
+ },
+ {
+  "id": "purity-122",
+  "find": "แฮม พิวเตอร์",
+  "replace": "Hamilton",
+  "kind": "mishearing",
+  "confidence": 0.45,
+  "why": "Hamilton"
+ },
+ {
+  "id": "purity-119",
+  "find": "คิม มี่",
+  "replace": "Kimi",
+  "kind": "script",
+  "confidence": 0.85,
+  "why": "Kimi Antonelli"
+ },
+ {
+  "id": "purity-112",
+  "find": "เลอะ แค",
+  "replace": "Leclerc",
+  "kind": "mishearing",
+  "confidence": 0.7,
+  "why": "Leclerc, steering complaint"
+ },
+ {
+  "id": "purity-112",
+  "find": "สเตียริ่ง",
+  "replace": "steering",
+  "kind": "script",
+  "confidence": 0.5,
+  "why": "steering"
+ },
+ {
+  "id": "purity-076",
+  "find": "เปรต",
+  "replace": "Perez",
+  "kind": "mishearing",
+  "confidence": 0.4,
+  "why": "driver fighting in turn 3"
+ },
+ {
+  "id": "purity-076",
+  "find": "เปรต",
+  "replace": "Perez",
+  "kind": "mishearing",
+  "confidence": 0.4,
+  "why": "second occurrence"
+ },
+ {
+  "id": "purity-078",
+  "find": "พิษ",
+  "replace": "pit",
+  "kind": "mishearing",
+  "confidence": 0.85,
+  "why": "enter the pit"
+ },
+ {
+  "id": "purity-118",
+  "find": "แฮม ยู ตัน",
+  "replace": "Hamilton",
+  "kind": "script",
+  "confidence": 0.85,
+  "why": "Hamilton"
+ },
+ {
+  "id": "singapore-19",
+  "find": "จอร์จ",
+  "replace": "George",
+  "kind": "script",
+  "confidence": 0.85,
+  "why": "George Russell"
+ },
+ {
+  "id": "yt t1 singapore first min.wav#19",
+  "find": "จอร์จ",
+  "replace": "George",
+  "kind": "script",
+  "confidence": 0.85,
+  "why": "George Russell"
+ }
+]

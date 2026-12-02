@@ -37,3 +37,13 @@ has no gold-set counterpart but lives in the same folder) is **not**
 automatically clean; verify it isn't a re-edit of an already-frozen clip
 before ingesting. Every other row is its own singleton group until proven
 otherwise.
+
+## F1 term-recall cues (`transcribe/eval/termset/f1_terms.json`)
+
+The `purity-*` items are 61 owner-corrected Engine A cues (purity review, 2026-11-27) from 17
+1RaceClub videos under `E:\Me\2.Tasks\` that are also in the footage pseudo-label pool. **Owner
+decision (2026-11-28): exclude the cue spans plus a 2-minute margin, not the whole videos.** A training
+clip from one of these videos is refused if it overlaps `[start_ms - 120000, end_ms + 120000]` of any
+item with that `source`; the file itself is the span list. The rest of each video stays usable. Same
+speaker and episodes, so this eval reads somewhat optimistic for a model fine-tuned on that footage.
+The `singapore-*` items are the `yt t1 singapore first min` gold clip above (whole source excluded).

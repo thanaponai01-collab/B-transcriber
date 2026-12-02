@@ -1,0 +1,1106 @@
+{
+ "label": "language=en engines.faster_whisper.model_id=E:/Me/5.Claude/Transcriber_v2/models/whisper-th-medium-ct2",
+ "bias_terms": null,
+ "reproduction": {
+  "exact_text": "0/61",
+  "latin_term_agreement": "30/47"
+ },
+ "items": [
+  {
+   "id": "purity-000",
+   "hyp": "I don 't see Red Bull",
+   "terms": [
+    "redbull"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-002",
+   "hyp": "Are you going to be undercut ? Are you going to",
+   "terms": [
+    "undercut"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-015",
+   "hyp": "And this turn is high-speed . You have to",
+   "terms": [
+    "highspeed"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-016",
+   "hyp": "They said not to let the water flow out too fast . Let the water flow out a bit so that the power will",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 2
+  },
+  {
+   "id": "purity-017",
+   "hyp": "And he didn 't outsize , and Hamilton",
+   "terms": [
+    "outside"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 3
+  },
+  {
+   "id": "purity-018",
+   "hyp": "late when you cut a curve . Some people will climb a curve first .",
+   "terms": [
+    "kerb"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-021",
+   "hyp": "Next is Newell 's chicane . This is the",
+   "terms": [
+    "nouvellechicane",
+    "chicane"
+   ],
+   "latin": [
+    false,
+    true
+   ],
+   "any": [
+    false,
+    true
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-027",
+   "hyp": "2 , and free practice 3 has to be 2 . But if",
+   "terms": [
+    "freepractice"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 3
+  },
+  {
+   "id": "purity-029",
+   "hyp": "It 's a very high-speed corner . It 's a very high-speed corner . It 's a very high-speed corner . It 's",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 7
+  },
+  {
+   "id": "purity-031",
+   "hyp": "our speed will be gone . We have",
+   "terms": [
+    "speed"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-037",
+   "hyp": "tank is hit by the dirty air . In the",
+   "terms": [
+    "dirtyair"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-043",
+   "hyp": "And use the turn-off switch",
+   "terms": [
+    "george",
+    "runoff"
+   ],
+   "latin": [
+    false,
+    false
+   ],
+   "any": [
+    false,
+    false
+   ],
+   "spurious": 1
+  },
+  {
+   "id": "purity-044",
+   "hyp": "bit . What is Tire Bankage ? It 's the cover of the",
+   "terms": [
+    "tyreblankets"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 4
+  },
+  {
+   "id": "purity-045",
+   "hyp": "The the yellow line is the Short corner",
+   "terms": [
+    "short"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 1
+  },
+  {
+   "id": "purity-046",
+   "hyp": "a compression . At the beginning of the clip . The",
+   "terms": [
+    "track"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 3
+  },
+  {
+   "id": "purity-048",
+   "hyp": "From the 6 th corner to the 7 th and 8 th",
+   "terms": [
+    "hairpin"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 4
+  },
+  {
+   "id": "purity-051",
+   "hyp": "Of course , the most important thing is that you will be taken to the Qualifying day .",
+   "terms": [
+    "qualify"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-053",
+   "hyp": "okay , session 1 , for example , full confidence 2 , this one has to",
+   "terms": [
+    "session"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 4
+  },
+  {
+   "id": "purity-057",
+   "hyp": "Max 's point of view in Steering-Wheel . There is no such a scenario .",
+   "terms": [
+    "steeringwheel"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 3
+  },
+  {
+   "id": "purity-065",
+   "hyp": "For example , in 2018 , Mago",
+   "terms": [
+    "max"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 3
+  },
+  {
+   "id": "purity-066",
+   "hyp": "means that in Qualifying round , we can charge less . It 's decreased by",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 4
+  },
+  {
+   "id": "purity-067",
+   "hyp": "Look at the right-hand side . In this",
+   "terms": [
+    "max"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-068",
+   "hyp": "ouch almost hit the ass . And it 's like you 're starting to put pressure on Oskar . What should",
+   "terms": [
+    "putpressure",
+    "leclerc",
+    "oscar"
+   ],
+   "latin": [
+    true,
+    false,
+    false
+   ],
+   "any": [
+    true,
+    false,
+    false
+   ],
+   "spurious": 5
+  },
+  {
+   "id": "purity-069",
+   "hyp": "It 's going to flow out too fast . So , it 's at 250 .",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 5
+  },
+  {
+   "id": "purity-070",
+   "hyp": "Thank you so much for coming . See you",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 2
+  },
+  {
+   "id": "purity-071",
+   "hyp": "makes us have a lot of grip on the compression .",
+   "terms": [
+    "grip"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 1
+  },
+  {
+   "id": "purity-072",
+   "hyp": "I think the main events are long-term events such as Monza ,",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 1
+  },
+  {
+   "id": "purity-073",
+   "hyp": "and try to take the traction control and try to take the traction control and try",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 1
+  },
+  {
+   "id": "purity-074",
+   "hyp": "Dhabi . If you 're interested , you can put their name on it . When they",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 5
+  },
+  {
+   "id": "purity-075",
+   "hyp": "to this , it 's also a barrier . It makes",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 4
+  },
+  {
+   "id": "purity-076",
+   "hyp": "uh ...",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 1
+  },
+  {
+   "id": "purity-077",
+   "hyp": "",
+   "terms": [
+    "decreasingradius"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-078",
+   "hyp": "It 's gonna be someone else . Leclerc",
+   "terms": [
+    "pit"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 3
+  },
+  {
+   "id": "purity-079",
+   "hyp": "I have a question .",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 1
+  },
+  {
+   "id": "purity-080",
+   "hyp": "because we put it in .",
+   "terms": [
+    "brake"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 1
+  },
+  {
+   "id": "purity-081",
+   "hyp": "the track will be more smooth . Normally , they will brake around 100 meters",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 4
+  },
+  {
+   "id": "purity-084",
+   "hyp": "the outside in order to bring the car in .",
+   "terms": [
+    "swing"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 1
+  },
+  {
+   "id": "purity-086",
+   "hyp": "your own weekend . Because what we want the most in Monaco is to",
+   "terms": [
+    "monaco"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-088",
+   "hyp": "back , fire back .",
+   "terms": [
+    "fightback"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-093",
+   "hyp": "will be important in low speed . Of",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 2
+  },
+  {
+   "id": "purity-096",
+   "hyp": "is hard to find .",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 1
+  },
+  {
+   "id": "purity-100",
+   "hyp": "it 's not good . It 's 12 . It 's another",
+   "terms": [
+    "technical"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 5
+  },
+  {
+   "id": "purity-101",
+   "hyp": "and then go inside to the inside to",
+   "terms": [
+    "inside",
+    "dive"
+   ],
+   "latin": [
+    true,
+    false
+   ],
+   "any": [
+    true,
+    false
+   ],
+   "spurious": 1
+  },
+  {
+   "id": "purity-111",
+   "hyp": "It 's heavy . It 's",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 3
+  },
+  {
+   "id": "purity-112",
+   "hyp": "tank fast ? Is the tank fast ? Is the tank fast ? Is the tank fast ? Is the tank fast ? Is the tank fast ? Is the tank fast ? Is the tank fast ? Is the tank fast ? Is the tank fast ? Is the tank fast ? Is the tank fast ? Is the tank fast ? Is the tank fast ?",
+   "terms": [
+    "steering"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 14
+  },
+  {
+   "id": "purity-113",
+   "hyp": "I 'm going fast . I 'll come back later .",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 2
+  },
+  {
+   "id": "purity-114",
+   "hyp": "the car will snap . Look",
+   "terms": [
+    "snap"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-115",
+   "hyp": "the car into the inside . No matter what",
+   "terms": [
+    "inside"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-116",
+   "hyp": "in the world . It 's the best toyota puma in the world .",
+   "terms": [
+    "fulllock"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 3
+  },
+  {
+   "id": "purity-117",
+   "hyp": "It looks like it 's gonna be an upgrade .",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 2
+  },
+  {
+   "id": "purity-118",
+   "hyp": "Let 's see Hamilton . He 's",
+   "terms": [
+    "hamilton"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 3
+  },
+  {
+   "id": "purity-119",
+   "hyp": "Kemi has 4 laps .",
+   "terms": [
+    "kimi"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-122",
+   "hyp": "now . It 's like that . It 's like that . It 's like that . It 's like that . It 's like that . It 's like that . It 's like that . It 's like that . It 's like that . It 's like that . It 's like that . It 's like that . It 's like that .",
+   "terms": [
+    "hamilton",
+    "george"
+   ],
+   "latin": [
+    false,
+    false
+   ],
+   "any": [
+    false,
+    false
+   ],
+   "spurious": 27
+  },
+  {
+   "id": "purity-126",
+   "hyp": "the curve here . The curve here is",
+   "terms": [
+    "kerb",
+    "kerb"
+   ],
+   "latin": [
+    false,
+    false
+   ],
+   "any": [
+    false,
+    false
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-130",
+   "hyp": "In order to bring the car to the second lane . And another line .",
+   "terms": [
+    "swing"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-134",
+   "hyp": "The last one . Is it Gabil ?",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 2
+  },
+  {
+   "id": "purity-140",
+   "hyp": "But it 's similar with Hairpin .",
+   "terms": [
+    "hairpin"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-141",
+   "hyp": "on the brake , it 's like",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 3
+  },
+  {
+   "id": "purity-142",
+   "hyp": "about . Why the train has to stop .",
+   "terms": [
+    "clip"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "purity-146",
+   "hyp": "then the one next to this , it 's",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 2
+  },
+  {
+   "id": "purity-149",
+   "hyp": "Don 't forget to take the track from the 3 rd corner and take the track from the 4 th corner to",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 4
+  },
+  {
+   "id": "singapore-00",
+   "hyp": "What 's good about the first lap in Singapore ?",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 2
+  },
+  {
+   "id": "singapore-01",
+   "hyp": "Singapore ? The first lap in the",
+   "terms": [
+    "start"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "singapore-02",
+   "hyp": "the dry track is not much",
+   "terms": [
+    "track"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 1
+  },
+  {
+   "id": "singapore-03",
+   "hyp": "is not much of a problem . But in the rain , it 's a bit noisy .",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 4
+  },
+  {
+   "id": "singapore-04",
+   "hyp": "it 's a bit noisy . We",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 3
+  },
+  {
+   "id": "singapore-05",
+   "hyp": "We can see what 's going on in the sprint race . Let 's see the",
+   "terms": [
+    "sprintrace"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 4
+  },
+  {
+   "id": "singapore-06",
+   "hyp": "Let 's see the starting point . First , the start in",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 4
+  },
+  {
+   "id": "singapore-07",
+   "hyp": "the start in the outside of the racing",
+   "terms": [
+    "outside",
+    "start"
+   ],
+   "latin": [
+    true,
+    true
+   ],
+   "any": [
+    true,
+    true
+   ],
+   "spurious": 1
+  },
+  {
+   "id": "singapore-08",
+   "hyp": "the racing line . Second , the",
+   "terms": [
+    "racingline"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 3
+  },
+  {
+   "id": "singapore-09",
+   "hyp": "the start in the inside of the dirty track . From the",
+   "terms": [
+    "dirtytrack",
+    "inside",
+    "start"
+   ],
+   "latin": [
+    true,
+    true,
+    true
+   ],
+   "any": [
+    true,
+    true,
+    true
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "singapore-10",
+   "hyp": "track . From the start point , to",
+   "terms": [
+    "start"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 3
+  },
+  {
+   "id": "singapore-11",
+   "hyp": "to the first corner , it 's not far . It 's",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 4
+  },
+  {
+   "id": "singapore-12",
+   "hyp": "It 's only a moment away from the first corner . In the dry season ,",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 3
+  },
+  {
+   "id": "singapore-13",
+   "hyp": "it 's quite difficult to find your position in the first corner .",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 2
+  },
+  {
+   "id": "singapore-14",
+   "hyp": "But in the rain , it 's a bit busy .",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 3
+  },
+  {
+   "id": "singapore-15",
+   "hyp": "bit busy . It 's like the line is quite",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 3
+  },
+  {
+   "id": "singapore-16",
+   "hyp": "is quite a racing line with rubber .",
+   "terms": [
+    "racingline",
+    "rubber"
+   ],
+   "latin": [
+    true,
+    true
+   ],
+   "any": [
+    true,
+    true
+   ],
+   "spurious": 1
+  },
+  {
+   "id": "singapore-17",
+   "hyp": "It 's quite slippery . As for Dirty Track , which doesn 't",
+   "terms": [
+    "dirtytrack"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 4
+  },
+  {
+   "id": "singapore-18",
+   "hyp": "which doesn 't have any rubber , it has more grip . In Spin",
+   "terms": [
+    "rubber",
+    "grip"
+   ],
+   "latin": [
+    true,
+    true
+   ],
+   "any": [
+    true,
+    true
+   ],
+   "spurious": 4
+  },
+  {
+   "id": "singapore-19",
+   "hyp": "In Spin Race , we can see it . It 's a good start and a good",
+   "terms": [
+    "sprintrace",
+    "george"
+   ],
+   "latin": [
+    false,
+    false
+   ],
+   "any": [
+    false,
+    false
+   ],
+   "spurious": 4
+  },
+  {
+   "id": "singapore-20",
+   "hyp": "and a good end for Hamilton . In",
+   "terms": [
+    "hamilton"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 2
+  },
+  {
+   "id": "singapore-21",
+   "hyp": "In the first lap , I",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 1
+  },
+  {
+   "id": "singapore-22",
+   "hyp": "I don 't think there will be any issues in the dry , But it 's likely to be a problem in",
+   "terms": [
+    "dry"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 4
+  },
+  {
+   "id": "singapore-23",
+   "hyp": "a problem in the future .",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 1
+  }
+ ],
+ "summary": {
+  "all": {
+   "items_with_terms": 53,
+   "spurious": 252,
+   "latin": 0.5303,
+   "latin_hits": 35,
+   "terms": 66,
+   "latin_ci": [
+    0.4,
+    0.6613
+   ],
+   "any": 0.5303,
+   "any_hits": 35,
+   "any_ci": [
+    0.4,
+    0.6613
+   ],
+   "latin_in_bias_list": "7/22",
+   "latin_not_in_bias_list": "28/44"
+  },
+  "purity": {
+   "items_with_terms": 40,
+   "spurious": 187,
+   "latin": 0.4043,
+   "latin_hits": 19,
+   "terms": 47,
+   "latin_ci": [
+    0.2708,
+    0.5417
+   ],
+   "any": 0.4043,
+   "any_hits": 19,
+   "any_ci": [
+    0.2708,
+    0.5417
+   ],
+   "latin_in_bias_list": "5/18",
+   "latin_not_in_bias_list": "14/29"
+  },
+  "singapore": {
+   "items_with_terms": 13,
+   "spurious": 65,
+   "latin": 0.8421,
+   "latin_hits": 16,
+   "terms": 19,
+   "latin_ci": [
+    0.5882,
+    1.0
+   ],
+   "any": 0.8421,
+   "any_hits": 16,
+   "any_ci": [
+    0.5882,
+    1.0
+   ],
+   "latin_in_bias_list": "2/4",
+   "latin_not_in_bias_list": "14/15"
+  }
+ }
+}

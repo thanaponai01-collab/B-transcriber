@@ -1,0 +1,1101 @@
+{
+ "label": "text repair all",
+ "items": [
+  {
+   "id": "purity-000",
+   "hyp": "ซึ่ง ก็ จะ ไม่ค่อย ได้ เห็น Red Bull ที่",
+   "terms": [
+    "redbull"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-002",
+   "hyp": "ไหม โดน undercut ไหม เรียบร้อย",
+   "terms": [
+    "undercut"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-015",
+   "hyp": "ใช้ ขนาด นี้ ครับ แล้ว โค้ง นี้ ต้อง ใช้",
+   "terms": [
+    "highspeed"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-016",
+   "hyp": "บอก เอ้ย อย่า ไหล เร็ว เกิน ให้ มัน ไหล เบา เบา หน่อย เพื่อ ที่ ปลาย เนี่ย มัน จะ",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-017",
+   "hyp": "แล้ว แล้ว เข้าไป ใน อา แล้ว ให้",
+   "terms": [
+    "outside"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-018",
+   "hyp": "เลด นะ เพื่อ ให้ ลด ตรง บาง คน ก็ จะ ปีน kerb ขึ้น",
+   "terms": [
+    "kerb"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-021",
+   "hyp": "นะ แล้วก็ จะ เข้าสู่ เป็น ที่ ที่ น่ากลัว",
+   "terms": [
+    "nouvellechicane",
+    "chicane"
+   ],
+   "latin": [
+    false,
+    false
+   ],
+   "any": [
+    false,
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-027",
+   "hyp": "สอง อ่ะ แล้ว เข้า Free Practice สาม ก็ ต้อง มี สอง เหมือนกัน แต่ ถ้า",
+   "terms": [
+    "freepractice"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-029",
+   "hyp": "เก้า สิบ จุด เลี้ยว ของ ที่นี่ นี่ สำคัญ มาก นะ ไอ้",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-031",
+   "hyp": "เนี้ย คือ เรา หาย ไป หมด เลย นะ ครับ คือ เรา",
+   "terms": [
+    "speed"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-037",
+   "hyp": "เรา เนี้ย โดน dirty air อยู่ หรือเปล่า นะ ครับ ข้างหน้า",
+   "terms": [
+    "dirtyair"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-043",
+   "hyp": "จอ นะ ครับ คันเร่ง ออกจาก โค้ง แล้วก็ ใช้ ตรงนี้",
+   "terms": [
+    "george",
+    "runoff"
+   ],
+   "latin": [
+    false,
+    false
+   ],
+   "any": [
+    false,
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-044",
+   "hyp": "นิดหน่อย คือ อะไร ก็ คือ ไอ้ ผ้า ผ้าคลุม ผ้าห่ม ผ้าห่ม",
+   "terms": [
+    "tyreblankets"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-045",
+   "hyp": "แน่นอน ลาย สีเหลือง เนี้ย มัน คือ ลาย Short corner",
+   "terms": [
+    "short"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 1
+  },
+  {
+   "id": "purity-046",
+   "hyp": "ที่ เรา คุย กัน ไว้ ต้น คลิป นะ ครับ ก็ คือ เนี้ย เรา",
+   "terms": [
+    "track"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-048",
+   "hyp": "ออกจาก โค้ง หก มานะ ครับ ใน hairpin ก็ จะ เป็น โค้ง เจ็ด โค้ง",
+   "terms": [
+    "hairpin"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-051",
+   "hyp": "ครับ แน่นอน ความสำคัญ ทุกอย่าง มัน จะ ถูก ตี เข้ามา ใน วัน นี้ ครับ",
+   "terms": [
+    "qualify"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-053",
+   "hyp": "ที่หนึ่ง สมมุติ ความมั่นใจ เต็ม สอง อัน เนี้ย ต้อง มี",
+   "terms": [
+    "session"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-057",
+   "hyp": "บ้าง นะ ใน เรื่อง ของ ไม่ มี จังหวะ ที่",
+   "terms": [
+    "steeringwheel"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-065",
+   "hyp": "เขา ยกตัวอย่าง อันนี้ เลย นะ ปี สอง พัน สิบ แปด นะ ครับ ที่ Max Verstappen",
+   "terms": [
+    "max"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 1
+  },
+  {
+   "id": "purity-066",
+   "hyp": "ว่า ใน เนี้ย เรา จะ ชาร์จ แบต ได้ น้อยลง นะ ครับ ลด ลงมา เนี้ย ประมาณ",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-067",
+   "hyp": "น่ะ ออกตัว มา ครับ มอง กระจก ขวา หนึ่ง ที นะ พี่ Max เห็น ไหม ครับ",
+   "terms": [
+    "max"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-068",
+   "hyp": "แล้ว โอ้โห เกือบ ชน ตูด กัน ครับ แล้ว เหมือน รถ แก เริ่ม put pressure ใส่ Oscar ครับ แล้ว ยังไง",
+   "terms": [
+    "putpressure",
+    "leclerc",
+    "oscar"
+   ],
+   "latin": [
+    true,
+    false,
+    true
+   ],
+   "any": [
+    true,
+    false,
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-069",
+   "hyp": "ออกมา เนี่ย มัน จะ ไหล หมด เร็ว เกิน เขา ก็ เลย อยู่ ที่ เลข สอง ร้อยห้าสิบ",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-070",
+   "hyp": "นะ ครับ ขอบคุณ มาก ที่ เข้ามา คุย กัน เดี๋ยว เรา",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-071",
+   "hyp": "จะ ทำให้ เรา มี เยอะ มาก นะ ครับ ตรง ตรง",
+   "terms": [
+    "grip"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-072",
+   "hyp": "บ้าง นะ ครับ ผม ว่า หลัก หลัก ก็ น่าจะเป็น สนาม ที่ ทางตรง ยาว ยาว มอน",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-073",
+   "hyp": "Max แล้ว เรียบร้อย เลย ครับ สำหรับ",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 1
+  },
+  {
+   "id": "purity-074",
+   "hyp": "อาบูดาบี ด้วย ครับ ใคร สนใจ ก็ ทัก ไป ลงชื่อ รอ ไว้ ได้ นะ ครับ ตอน เปิด",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-075",
+   "hyp": "ข้าง นี้ มัน ก็ เป็น กำแพง อีก ครับ มัน ทำให้",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-076",
+   "hyp": "เปรต ครับ คู่กัด กัน ใน โค้ง สาม ครับ เปรต",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-077",
+   "hyp": "แต่ จะ เป็น โค้ง ที่ เรียก ว่า ก็ คือ",
+   "terms": [
+    "decreasingradius"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-078",
+   "hyp": "ก้อง ยังไง ก็ ต้อง มี สัก คน นึง เข้า pit นะ ครับ เพื่อ",
+   "terms": [
+    "pit"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-079",
+   "hyp": "หรือ มี คำถาม",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-080",
+   "hyp": "นะ เพราะว่า เรา เบรก เข้าไป",
+   "terms": [
+    "brake"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-081",
+   "hyp": "เพราะว่า เนี้ย มัน เอน ขึ้น ใช่ไหม ปกติ เขา จะ เบรก กัน ประมาณ ร้อย",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-084",
+   "hyp": "ข้างนอก เพื่อ สวิง รถ เข้าไป นะ ครับ",
+   "terms": [
+    "swing"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-086",
+   "hyp": "ตัวเอง นะ เพราะว่า สิ่ง ที่ เรา อยากได้ ที่สุด ใน Monaco คือ ความมั่นใจ",
+   "terms": [
+    "monaco"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-088",
+   "hyp": "แบ ค ไฟ แบ ค",
+   "terms": [
+    "fightback"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-093",
+   "hyp": "อย่าง เงี้ย มัน จะ สำคัญ ขึ้น มา ทันที เลย นะ ครับ ใน ช่วง ความเร็ว ต่ำ ต่ำ ซึ่ง",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-096",
+   "hyp": "หา ยาก ยาก",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-100",
+   "hyp": "ตรงนี้ ไม่ ดี นะ โค้ง สิบสอง ก็ ถือว่า เป็น โค้ง Technical",
+   "terms": [
+    "technical"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-101",
+   "hyp": "หน่อย แล้ว ด่า เข้าไป ใน inside ครับ",
+   "terms": [
+    "inside",
+    "dive"
+   ],
+   "latin": [
+    true,
+    false
+   ],
+   "any": [
+    true,
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-111",
+   "hyp": "ครับ พวงมาลัย อยู่ ก็ หนัก ครับ เหมือน",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-112",
+   "hyp": "Leclerc เหมือน พวงมาลัย มัน ไม่ เลี้ยว ครับ steering มัน ไม่",
+   "terms": [
+    "steering"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 1
+  },
+  {
+   "id": "purity-113",
+   "hyp": "เรา จะ ไป แบบ เร็ว ก่อน นะ เดี๋ยว เรา ค่อย มา เจาะ อีกที อ่ะ",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-114",
+   "hyp": "เนี่ย รถ มัน snap ไป เลย นะ ครับ เนี่ย มา",
+   "terms": [
+    "snap"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-115",
+   "hyp": "รถ เข้าไป ใน inside ครับ ไม่ ว่า จะ",
+   "terms": [
+    "inside"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-116",
+   "hyp": "แบบ สุด สุด แล้ว ดู รถ มัน ไม่ เลี้ยว เหรอ ครับ ถ้า แบบนี้",
+   "terms": [
+    "fulllock"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-117",
+   "hyp": "เหมือน จะ มา น่า จะ มา เพียบ เลย มือ",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-118",
+   "hyp": "ครับ มา ดู Hamilton นับ ซี่",
+   "terms": [
+    "hamilton"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-119",
+   "hyp": "สำหรับ Kimi ประมาณ สี่ วิ",
+   "terms": [
+    "kimi"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-122",
+   "hyp": "เดี๋ยว นี่ ครับ เหมือน จะ พี่ George จะ เดา ว่า Hamilton น่าจะ",
+   "terms": [
+    "hamilton",
+    "george"
+   ],
+   "latin": [
+    true,
+    true
+   ],
+   "any": [
+    true,
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-126",
+   "hyp": "เนี้ย ไอ้ ครับ ที่ มัน อยู่ ข้าง ข้าง ตรง เนี้ย ครับ ตรง เนี้ย ก็",
+   "terms": [
+    "kerb",
+    "kerb"
+   ],
+   "latin": [
+    false,
+    false
+   ],
+   "any": [
+    false,
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-130",
+   "hyp": "เพื่อที่จะ สวิง รถ เข้าสู่ คง 2 กับ อี กราย",
+   "terms": [
+    "swing"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-134",
+   "hyp": "ครับ โค้ง สุด ท้ แก่",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-140",
+   "hyp": "แต่ ก็ คล้าย ๆ กัน hairpin",
+   "terms": [
+    "hairpin"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-141",
+   "hyp": "เบรค พอ เรา ขึ้น เนิน แล้ว เรา เบรค เนี้ย คือ มัน ไม่",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-142",
+   "hyp": "กัน นะ ว่า ทำไม รถ มัน ต้อง clip ด้วย",
+   "terms": [
+    "clip"
+   ],
+   "latin": [
+    true
+   ],
+   "any": [
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "purity-146",
+   "hyp": "พอ พอ ออกจาก โค้ง หนึ่ง มา อีก ข ข้าง นี้ มัน ก็ เป็น",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "purity-149",
+   "hyp": "สำคัญ อย่า ลืม แล้วก็ เข้า ลง สู่ โค้ง สี่ ครับ ก็ จะ",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-00",
+   "hyp": "โค้ง แรก เอา ง่าย กัน ดี ครับ ที่ สิงคโปร์ ที่ เนี้ย",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-01",
+   "hyp": "สิงคโปร์ ที่ เนี้ย ครับ โค้ง แรก ถ้า ใน ที่",
+   "terms": [
+    "start"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-02",
+   "hyp": "ใน ที่ แห้ง เนี้ย ไม่ค่อย",
+   "terms": [
+    "track"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-03",
+   "hyp": "เนี้ย ไม่ค่อย มีปัญหา กัน เท่าไหร่ นะ ครับ แต่ ใน ฝน ก็ อาจจะ วุ่นวาย",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-04",
+   "hyp": "ก็ อาจจะ วุ่นวาย นิดหนึ่ง นะ ครับ ซึ่ง เรา",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-05",
+   "hyp": "ครับ ซึ่ง เรา ก็ เห็น แล้ว ว่า ใน เกิด อะไร ขึ้น นะ เรา มา ดู",
+   "terms": [
+    "sprintrace"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-06",
+   "hyp": "นะ เรา มา ดู จุด ก่อน นะ ที่หนึ่ง ครับ ใน",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-07",
+   "hyp": "ใน นะ ครับ ใน",
+   "terms": [
+    "outside",
+    "start"
+   ],
+   "latin": [
+    false,
+    false
+   ],
+   "any": [
+    false,
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-08",
+   "hyp": "ครับ ใน ที่สอง นะ ครับ ใน",
+   "terms": [
+    "racingline"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-09",
+   "hyp": "ครับ ใน ครับ ใน จาก จุด",
+   "terms": [
+    "dirtytrack",
+    "inside",
+    "start"
+   ],
+   "latin": [
+    false,
+    false,
+    false
+   ],
+   "any": [
+    false,
+    false,
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-10",
+   "hyp": "จาก จุด นะ ครับ ถึง",
+   "terms": [
+    "start"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-11",
+   "hyp": "ครับ ถึง โค้ง แรก เนี้ย มัน ไม่ ไกล มาก นะ มัน",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-12",
+   "hyp": "มาก นะ มัน แป๊บเดียว โค้ง หนึ่ง นะ ครับ ซึ่ง ใน ช่วง แห้ง เนี้ย",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-13",
+   "hyp": "เนี้ย มัน หา ตำแหน่ง กัน ค่อนข้าง ยาก นะ ใน โค้ง แรก ครับ แล้วก็",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-14",
+   "hyp": "ครับ แล้วก็ แต่ ใน ฝน เนี้ย มัน จะ วุ่นวาย หน่อย ครับ เพราะว่า",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-15",
+   "hyp": "หน่อย ครับ เพราะว่า เหมือน มัน จะ กลับกัน นะ ไอ ใน ไอ ไลน์ ที่ มัน ค่อนข้าง",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-16",
+   "hyp": "มัน ค่อนข้าง เป็น ไลน์ ที่ มี เนี้ย มัน",
+   "terms": [
+    "racingline",
+    "rubber"
+   ],
+   "latin": [
+    false,
+    false
+   ],
+   "any": [
+    false,
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-17",
+   "hyp": "เนี้ย มัน จะ ค่อนข้าง ลื่น ครับ ส่วน ใน เนี้ย ที่ ไม่ มี",
+   "terms": [
+    "dirtytrack"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-18",
+   "hyp": "เนี้ย ที่ ไม่ มี เลย มัน กลับ มี มากขึ้น มานะ ใน",
+   "terms": [
+    "rubber",
+    "grip"
+   ],
+   "latin": [
+    false,
+    false
+   ],
+   "any": [
+    false,
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-19",
+   "hyp": "มานะ ใน เรา ก็ได้ เห็น นะ พี่ George ครับ ออก ตัวดี นะ กลับ",
+   "terms": [
+    "sprintrace",
+    "george"
+   ],
+   "latin": [
+    false,
+    true
+   ],
+   "any": [
+    false,
+    true
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-20",
+   "hyp": "ตัวดี นะ กลับ ข้างหลัง ครับ คือ",
+   "terms": [
+    "hamilton"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-21",
+   "hyp": "คือ โค้ง แรก ผม ว่า ก็ ถ้า สมมุติ ใน",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-22",
+   "hyp": "สมมุติ ใน นะ ไม่ น่า มีปัญหา อะไร ครับ แต่ น่าจะ มีปัญหา กัน ใน",
+   "terms": [
+    "dry"
+   ],
+   "latin": [
+    false
+   ],
+   "any": [
+    false
+   ],
+   "spurious": 0
+  },
+  {
+   "id": "singapore-23",
+   "hyp": "มีปัญหา กัน ใน คัน หลัง หลัง นะ ที่",
+   "terms": [],
+   "latin": [],
+   "any": [],
+   "spurious": 0
+  }
+ ],
+ "summary": {
+  "all": {
+   "items_with_terms": 53,
+   "spurious": 4,
+   "latin": 0.3939,
+   "latin_hits": 26,
+   "terms": 66,
+   "latin_ci": [
+    0.2754,
+    0.5231
+   ],
+   "any": 0.4242,
+   "any_hits": 28,
+   "any_ci": [
+    0.3065,
+    0.5556
+   ],
+   "latin_in_bias_list": "13/22",
+   "latin_not_in_bias_list": "13/44"
+  },
+  "purity": {
+   "items_with_terms": 40,
+   "spurious": 4,
+   "latin": 0.5319,
+   "latin_hits": 25,
+   "terms": 47,
+   "latin_ci": [
+    0.3864,
+    0.6889
+   ],
+   "any": 0.5745,
+   "any_hits": 27,
+   "any_ci": [
+    0.4255,
+    0.7234
+   ],
+   "latin_in_bias_list": "12/18",
+   "latin_not_in_bias_list": "13/29"
+  },
+  "singapore": {
+   "items_with_terms": 13,
+   "spurious": 0,
+   "latin": 0.0526,
+   "latin_hits": 1,
+   "terms": 19,
+   "latin_ci": [
+    0.0,
+    0.1667
+   ],
+   "any": 0.0526,
+   "any_hits": 1,
+   "any_ci": [
+    0.0,
+    0.1667
+   ],
+   "latin_in_bias_list": "1/4",
+   "latin_not_in_bias_list": "0/15"
+  }
+ }
+}

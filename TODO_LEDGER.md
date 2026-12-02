@@ -1,5 +1,64 @@
 # TODO_LEDGER
 
+## F1 term recall: an eval that sees English terms, and five levers (none activated) — 2026-11-28
+
+Goal (owner): Engine A should keep English F1 terms. `cer_thai` can't see them (26 Latin words in the
+4 local gold clips), so a new eval counts them: `python -m transcribe.eval.term_recall`
+(`transcribe/eval/termset/f1_terms.json`, tests in `tests/test_term_recall.py`). It doesn't gate and
+isn't in `EvalMetrics`.
+
+- **Script policy (owner):** F1 terms and names are correct only in Latin. Everyday Thai loanwords
+  (เบรก แบต ชาร์จ) stay Thai, so `brake` also counts as เบรก. Latin recall is the primary number;
+  any-script recall (hand-written Thai spellings, no mishearings) is secondary.
+- **Set:** 61 owner-corrected purity-review cues (43 terms in 38 cues, 17 source videos) and the
+  Singapore gold clip's 24 cues (18 terms). Held out as cue spans + 2 min (owner), in `SOURCES.md`.
+  The bias list (`termset/f1_bias_terms.txt`) comes from the 2026 grid and the F1 knowledge base,
+  not from these cues; 17 of the 61 terms fall in it.
+- **Runner:** ingests each source file whole, as production does, and decodes only the ingest speech
+  spans that overlap a cue, passing them to the engine. Reproduction: 40/43 purity terms score the
+  same as the production cues overlapping each span. All 3 misses fall in the runner's favour
+  (Red Bull, เบรก, Technical), so absolute numbers read slightly high; levers compare paired.
+
+**Baselines.** Production cue text: Latin 2/43 = 0.047 on the purity set. Runner, current config:
+purity Latin 0.116 [0.042, 0.233], any-script 0.349; Singapore 0/18 in either script; all 61 terms:
+Latin 0.082 [0.018, 0.164], any 0.246.
+
+**Single-file observation (not proven): ingest spans may cost English words on long files.** On
+`yt tiw british.mp4`, Engine A with its own VAD writes "Long corner", "Decreasing Radian", สปีด and
+ฟู ล็อก. Fed ingest's speech spans (issue #72, `b92c88b`, 2026-10-20; one span there runs 94 s), the
+same engine drops them, and the production cues lack them too. Scored on that file's 5 eval terms the
+two decodes differ by one any-script hit (Latin 0/5 vs 0/5; any 1/5 vs 0/5), since "Radian" is not
+"Radius". So this is one file and a term or so, not a measured effect. Probe switch:
+`decode_on_ingest_spans: false` (code default true, deliberately not in `config.yaml` so the resume
+fingerprint is unchanged). In the span-limited runner it made no difference to Latin recall (see
+below). A 90 s padded-window decode with the engine's VAD scored 0.163 purity Latin (7/43), which suggests the
+gain comes from the engine's VAD over a wider context (unproven). A real test needs whole-file pipeline runs on the
+17 videos (hours of GPU time), not done.
+
+| lever (`--set`) | all-61 Latin | paired delta CI | any-script | spurious Latin | 4-clip gate (vs id=13) | verdict |
+|---|---|---|---|---|---|---|
+| baseline | 0.082 | | 0.246 | 1 | | |
+| `decode_on_ingest_spans=false` | 0.082 | [0, 0] | 0.230 | 2 | UNRESOLVED (cer_thai, cue_BER, coverage) | no gain here, see finding |
+| F1 bias terms, `bias_channel` prompt, file order | **0.180** | **[+0.016, +0.188]** | 0.295 | **16** | not gated in this order | |
+| same terms, harness order (`ORDER BY weight`, ties as stored) | 0.164 | [-0.033, +0.194] | 0.279 | **43** | **REGRESSION** cer_thai 0.0530 -> 0.0770 | reject as is |
+| bias terms, hotwords | 0.148 | [-0.053, +0.177] | 0.328 | 34 | REGRESSION cer_thai 0.312 | reject |
+| bias terms, both | 0.082 | [0, 0] | 0.197 | 14 | REGRESSION cer_thai, cue_BER | reject |
+| `language=auto` | 0.082 | [0, 0] | 0.246 | 4 | PASS, identical (gold clips pick th) | reject: decoded `yt chinese.mp4` (Thai commentary) as English, e.g. "And he didn 't outsize , and Hamilton" |
+| `engine_a=whisper_multi` | not measured | | | | | stopped (owner): VRAM full, >1 h; rejected before on cer_thai 0.23 vs 0.145 |
+
+Reading: only the prompt finds more terms with confidence, and only in one term order. The 63 terms
+fit the 200-token budget either way, but the order the harness reads them from the DB changes the
+prompt, and in that order the gain is not confident and the decoder invents 43 Latin runs. The gated
+row and the confident row are different prompts. In file order its gains are mostly on in-list terms
+(6/17 vs 2/17; out-of-list 5/44 vs 3/44), and it makes the decoder invent names from the list or
+nonsense (Verstappen, Leclerc, "John Lennon", "Thire Bankage"); the gated order costs `cer_thai`. Nothing
+activated. Next, if the owner wants: (1) whole-file pipeline runs with `decode_on_ingest_spans=false`
+on the 17 videos, gated; (2) a short, per-episode prompt (that race's drivers and corners) instead of
+the full list, to cut spurious terms; (3) more held-out term cues: 61 terms give wide CIs.
+
+Evidence (gitignored): `output/term_recall/` in the `eval/f1-term-recall` worktree (per-lever JSON
+with every cue's hypothesis, gate logs, scratch DBs).
+
 ## Engine A recording robustness: metrics v5, baselines, prototypes (none activated) — 2026-11-27
 
 Goal (owner): make Engine A's transcript robust to how the audio was recorded, then more accurate,

@@ -57,3 +57,4 @@
 ## [2026-12-02] update | clean-speech | round 26: 1RaceClub hand removals are asides/abandoned phrases (16/24), not restarts; 2 skipped line-start fillers were cut by the user
 ## [2026-12-02] decision | clean-speech | user: line-start เอ่อ with no quiet frame may be cut if the next words are heard the same
 ## [2026-12-02] update | clean-speech | round 27 failed: cutting no-quiet fillers at the word edge adds wrong cuts and heard joins on HKS (user keeps 44/45); per-show question asked
+## [2026-11-28] record | text-repair-after-decode | new topic: blind text repair of English terms after decoding, recall up, invention line failed
