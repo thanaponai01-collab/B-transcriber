@@ -158,6 +158,11 @@ def fast(monkeypatch):
     monkeypatch.setattr(multicam.asyncio, "sleep", lambda s: real_sleep(0))
 
 
+@pytest.fixture(autouse=True)
+def unproved(monkeypatch):
+    monkeypatch.setattr(native_registry, "ROUTED", {k: r for k, r in native_registry.ROUTED.items() if "multicam" not in k})
+
+
 @pytest.fixture
 def proved(monkeypatch):
     """Each choosenocut camera spec routed, as its live `kept` proof will make it."""

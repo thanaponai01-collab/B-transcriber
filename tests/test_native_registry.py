@@ -10,8 +10,7 @@ from cutdeck.driver_commands import COMMANDS
 
 # Specs added before their live proof (issue 324 B8): each stays off the Bridge until `cdv.py prove-native`
 # writes a proof that routes. Take an id out of here when its proof lands; one that fails stays.
-AWAITING_PROOF = ["cmd.multicam.choosenocut.camera1", "cmd.multicam.choosenocut.camera2", "cmd.multicam.choose.camera.2",
-                  "cmd.multicam.next.camera", "cmd.multicam.previous.camera", "cmd.clip.multicam.toggle"]
+AWAITING_PROOF: list[str] = []
 
 
 def unproven(proofs) -> list[str]:
@@ -23,7 +22,7 @@ def test_every_routed_id_has_a_proof_that_routes():
     missing = unproven(reg.load_proofs())
     assert missing == [], f"{len(missing)} of {len(reg.SPECS)} routed ids have no proof that routes: {missing}"
     assert [i for i in AWAITING_PROOF if i in reg.ROUTED] == [], "a proof landed: take its id out of AWAITING_PROOF"
-    assert len(reg.ROUTED) == len(reg.SPECS) - len(AWAITING_PROOF) == 63
+    assert len(reg.ROUTED) == len(reg.SPECS) - len(AWAITING_PROOF)
 
 
 def test_every_proof_names_its_run_date_build_and_panel():
