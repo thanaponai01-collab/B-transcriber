@@ -217,15 +217,17 @@ finally:
         reader.close()
 ```
 
-- It moves the playhead to each tick. A read at the tick the playhead is already on gets no frame
-  from Premiere and falls back to `export_frame` after a 60 ms wait, so it only pays when the ticks
-  change: a scan, not before/after reads at one tick (`shot --frame`, the replay snapshots and
+- It moves the playhead to each tick. A read at the tick the playhead is already on usually gets no
+  frame from Premiere and falls back to `export_frame` after a 60 ms wait (pixels are right either
+  way), so it only pays when the ticks change: a scan in timeline order (20 frames in 0.79 s vs
+  1.88 s, live 2026-12-03), not before/after reads at one tick (`shot --frame`, the replay snapshots and
   `edit_text` keep `export_frame`).
 - The sequence must be the one in the Program Monitor (`open_sequence` it first); after switching
   sequences and back, reads fall back until playback runs once.
 - No file is written. Save a PNG yourself only for the frames you keep as evidence.
-- Count `via`: if every read says `export_frame`, the plugin is off or Premiere's "Disable video
-  output when in the background" is ticked.
+- Count `via`: if every read says `export_frame`, the plugin is off (after a Premiere relaunch,
+  check CutDeck Frame under Preferences > Playback) or "Disable video output when in the
+  background" is ticked.
 
 ## Helpers
 
