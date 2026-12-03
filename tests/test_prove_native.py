@@ -1,6 +1,3 @@
-"""`cdv.py prove-native` (tools/premiere/prove_native.py) on the helper-side fake Premiere: each verdict,
-what it writes, and how it restores without Undo. The Bridge send is the real
-native_bridge.run_unregistered (its deny check included) with the pipe replaced by the fake."""
 import asyncio
 import copy
 import dataclasses
@@ -29,9 +26,6 @@ OTHER_APP, PREMIERE = pn.Window(100, False), pn.Window(200, True)
 
 
 class FakeLive:
-    """The Live port on FakePremiere. A send applies on the `lag`-th read after it (the Bridge runs it
-    on Premiere's next host tick); each read takes 0.1 s of the fake clock."""
-
     def __init__(self, tmp_path: Path, lag: int = 1):
         self.fake, self.lag, self.t, self.copies, self.pending = FakePremiere(), lag, 0.0, 0, []
         self.window, self.open, self.sent, self.calls, self.on_send = OTHER_APP, None, [], [], None
@@ -86,7 +80,7 @@ class FakeLive:
 
     def fresh_copy(self):
         self.copies += 1
-        self.window = PREMIERE  # opening a project brings Premiere to the front
+        self.window = PREMIERE
         self.fake, self.pending = FakePremiere(), []
         self.active = str(snapshot.FIXTURE_DIR / f"copy-20261203-00000{self.copies}.prproj")
 
@@ -131,7 +125,7 @@ def test_a_kept_foreground_and_a_change_pass_and_write_a_proof_that_routes(live,
     live.lag = 3
     [out] = prove(live, "cmd.sequence.razorateditline")
     assert (out.verdict, out.readback, out.restore) == ("PASS", "timeline", "fresh copy")
-    assert out.latency_s == pytest.approx(0.3)  # the third read after the send showed the cut
+    assert out.latency_s == pytest.approx(0.3)
     assert len(out.after["tracks"]["V1"]) == len(out.before["tracks"]["V1"]) + 1
     p = out.proof
     assert (p.effect, p.foreground, p.panel, p.table_hash, p.latency_s) == ("EFFECT_READ", "kept", "timeline", None, 0.3)
@@ -255,7 +249,7 @@ def test_no_undo_or_history_command_is_ever_sent(live):
 def test_every_case_runs_a_spec_or_a_probe_allowed_id_on_one_command_table_row():
     cases = pn.load_cases()
     specs = {s.id: s.context for s in native_registry.SPECS}
-    assert set(specs) - set(cases) == {"cmd.edit.copy"}  # its effect shows only through a paste
+    assert set(specs) - set(cases) == {"cmd.edit.copy"}
     for case in cases.values():
         assert case.setup[0] == {"command": "open_sequence", "args": {"sequence": case.sequence}}
         assert case.context == specs.get(case.id, case.context)

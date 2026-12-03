@@ -445,7 +445,6 @@ def user_idle_s() -> float:
 
 
 def helper_command_log() -> Path | None:
-    """The live helper's command log: the one in its own --jobs-dir (worktrees log apart)."""
     import subprocess
     hello = helper_hello() or {}
     line = subprocess.run(["powershell", "-NoProfile", "-Command",
@@ -456,8 +455,6 @@ def helper_command_log() -> Path | None:
 
 
 def other_sessions(window_s: float = INPUT_IDLE_S) -> list[str]:
-    """Callers other than this session in the live helper's command log over the last window_s.
-    Panel polls name none."""
     log = helper_command_log()
     if not log or not log.exists():
         return ["unknown: no command log found for the live helper"]
@@ -622,10 +619,6 @@ def cmd_replay(args) -> None:
 
 
 def cmd_prove_native(args) -> None:
-    """One live proof per Bridge command id (tools/premiere/prove_native.py): run it on the open
-    fixture copy with the foreground bracketed, write each PASS or FAIL to
-    docs/research/native-proofs.json and regenerate the PREMIERE_FACTS "Native proofs" table.
-    Restores by the case's inverse or a fresh fixture copy; never Undo."""
     import catalogue
     import dataclasses
     import snapshot
@@ -637,7 +630,7 @@ def cmd_prove_native(args) -> None:
     me, session = caller(), os.environ.get("CLAUDE_CODE_SESSION_ID")
     live = prove_native.LivePremiere(premiere, lambda: cmd_fixture_copy(args), helper_command_log(),
                                      lambda who: who == me or bool(session) and session in who)
-    evidence = f"prove-native-{datetime.now():%H%M%S}.json"  # one per invocation: rows cite it
+    evidence = f"prove-native-{datetime.now():%H%M%S}.json"
     outcomes = prove_native.prove(args.ids, live, run=state["run_id"], premiere=catalogue.exe_version(catalogue.EXE),
                                   today=date.today().isoformat(), evidence=evidence)
     (folder / evidence).write_text(json.dumps([dataclasses.asdict(o) for o in outcomes], indent=1,
@@ -649,7 +642,7 @@ def cmd_prove_native(args) -> None:
             for line in (snapshot.json_diff(o.before, o.after) or ["no change"])[:10]:
                 print(f"    {o.readback} {line}")
     written = prove_native.write_proofs(outcomes)
-    if written:  # the ledger reads the proofs: rebuild it and its feature files, as replay --record does
+    if written:
         import features
         import ledger
         ledger.main([])

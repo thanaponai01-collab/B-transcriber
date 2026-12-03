@@ -22,8 +22,8 @@ def test_every_routed_id_has_a_proof_that_routes():
 def test_every_proof_names_its_run_date_build_and_panel():
     for p in reg.load_proofs().values():
         assert p.run and p.evidence and p.premiere and p.panel, p
-        assert p.table_hash is None  # no running hash until plugin v0.2 (B5)
-        assert (p.foreground == "unasserted") == (p.wall_s is None), p  # a prove-native row times its run
+        assert p.table_hash is None
+        assert (p.foreground == "unasserted") == (p.wall_s is None), p
 
 
 def test_deleting_one_proof_sends_its_id_back_to_the_menu():

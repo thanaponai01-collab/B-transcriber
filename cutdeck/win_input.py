@@ -113,8 +113,6 @@ def _thread_info(hwnd: int) -> _GUITHREADINFO | None:
 
 
 def foreground() -> int:
-    """The foreground window: read at both ends of a bracket, a change in between means something
-    took the foreground (cdv.py prove-native)."""
     return ctypes.windll.user32.GetForegroundWindow()
 
 

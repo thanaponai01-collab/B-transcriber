@@ -5,10 +5,8 @@ SPECS is written by hand: what each command is and how agents name it. Its proof
 docs/research/native-proofs.json, keyed by (context, id). `cdv.py prove-native` (issue 324 B3) is
 that file's only writer; its first rows were imported from the 2026-12-03 runs named in each row
 (gap probe `native_replay.json` and `native_extra_part1.json`, and `20261203-122500-bridge-copy`).
-A command routes only with a proof whose effect routes, whose run kept the foreground (or did not
-check it: the imported rows), and whose panel the helper can focus before the call. A proof run also
-records its read-back kind, the confirmed-effect latency (send to the first read that showed the
-change) and its wall time; the imported rows have none of the three. Delete a proof row and its command goes back to the menu or key route. The proofs file is
+A command routes only with a proof whose effect routes and whose panel the helper can focus before
+the call. Delete a proof row and its command goes back to the menu or key route. The proofs file is
 loaded once at import, so a changed file needs a helper restart.
 
 Kept off the Bridge on purpose: Undo (the menu's Edit > Undo; native Undo runs only as native_undo with

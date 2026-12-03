@@ -189,7 +189,7 @@ def build() -> dict:
 
     facts: dict[str, list[dict]] = collections.defaultdict(list)
     head, _, generated = FACTS.read_text(encoding="utf-8").partition(prove_native.FACTS_BEGIN)
-    for fr in facts_rows(head + generated.partition(prove_native.FACTS_END)[2]):  # the proofs come from their file, below
+    for fr in facts_rows(head + generated.partition(prove_native.FACTS_END)[2]):
         # A row proves only what its subject cell names; a mention elsewhere in the row is a reference.
         subject = set(NAME.findall(fr["subject"])) | {display_paths[p] for p in menu_refs(fr["subject"], ordered_paths)}
         names = set(NAME.findall(fr["text"])) | {display_paths[p] for p in menu_refs(fr["text"], ordered_paths)}
