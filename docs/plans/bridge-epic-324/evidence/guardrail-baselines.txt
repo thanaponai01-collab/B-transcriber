@@ -1,4 +1,4 @@
-gate 1 (every routed id has its own LIVE native proof): 62 routed ids, 0 with a per-id native proof record -> 62 fail
+gate 1 (ledger['commands'] dict): 62 routed ids, 62 in the ledger, 0 with a proof record and a native route -> 62 fail
 gate 2 (must-deny classes refused by cmd.run): 59 ids in the 27.0 table, 30 pass v0.1 neverRun
   leak: global cmd.clip.aeify | Replace with After Effects Composition
   leak: global cmd.clip.transcribeasset | cmd.clip.transcribeasset
