@@ -25,6 +25,7 @@ What was tried on this system and what came of it. Read before starting a task; 
 ## Command reach
 
 - [open] [How agents reach a command](command-reach.md) — MCP unused; 2.29 s floor per tool call; pp.py one way in; helper queues panel calls (busy 7/8 -> 0)
+- [worked] [Focusing a timeline](timeline-focus.md) — Window > Timelines goes stale (Premiere's own menu too); open_sequence focuses the named timeline, live 2026-12-03
 
 ## Command table
 

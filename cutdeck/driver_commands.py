@@ -1236,7 +1236,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         """,
         (("source", str), ("clips", list[str]), ("sequence", str | None, None)),
         run=lambda args, premiere: premiere_ui.paste_attributes(premiere, args),
-        routes=("premiere_ui", "menu", "uxp")),
+        routes=("premiere_ui", "menu", "native", "uxp")),
     "edit_text": Command(
         120, _edit_text_arguments, "destructive",
         """

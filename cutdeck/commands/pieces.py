@@ -374,7 +374,7 @@ COMMANDS: dict[str, Command] = {
         """,
         (("source", str), ("in_ticks", str), ("out_ticks", str), ("target", str), ("at_ticks", str),
          ("v_offset", int, 0), ("keep_piece", bool, False), ("per_piece_reason", str | None, None)),
-        run=_paste_from_guarded, routes=("uxp", "menu")),
+        run=_paste_from_guarded, routes=("uxp", "menu", "native")),
     "paste_pieces": Command(
         1800, _paste_pieces_arguments, "write",
         """
