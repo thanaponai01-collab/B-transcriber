@@ -9,10 +9,7 @@ from cutdeck.driver_commands import COMMANDS
 
 
 # Specs that wait for their first live proof (issue 324 B9c): no route until `cdv.py prove-native` writes one.
-AWAITING_PROOF = {
-    "cmd.clip.audiooptions.nudgevolumeup", "cmd.clip.audiooptions.nudgevolumedown",
-    "cmd.clip.audiooptions.nudgevolumeup3", "cmd.clip.audiooptions.nudgevolumedown3", "cmd.monitor.output.composite",
-}
+AWAITING_PROOF: set[str] = set()
 
 
 def unproven(proofs) -> list[str]:

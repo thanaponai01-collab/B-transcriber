@@ -2379,7 +2379,14 @@
    "display": null,
    "family": "global",
    "status": "lead-only",
-   "routes": {},
+   "routes": {
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.clip.audiooptions.nudgevolumedown"
+     }
+    ]
+   },
    "guards": [],
    "in_exe": true,
    "rebound": [],
@@ -2395,7 +2402,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.clip.audiooptions.nudgevolumedown",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-210921-b9c",
+    "evidence": "prove-native-210922.json cmd.clip.audiooptions.nudgevolumedown",
+    "at": "2026-12-03",
+    "readback": "timeline",
+    "latency_s": 0.027,
+    "wall_s": 0.333
+   }
   },
   "cmd.clip.audiooptions.nudgevolumedown3": {
    "display": null,
@@ -2407,6 +2429,12 @@
       "mode": "Edit",
       "context": "global",
       "keys": "code 0xc0000036"
+     }
+    ],
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.clip.audiooptions.nudgevolumedown3"
      }
     ]
    },
@@ -2427,13 +2455,35 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.clip.audiooptions.nudgevolumedown3",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-210921-b9c",
+    "evidence": "prove-native-210922.json cmd.clip.audiooptions.nudgevolumedown3",
+    "at": "2026-12-03",
+    "readback": "timeline",
+    "latency_s": 0.021,
+    "wall_s": 4.385
+   }
   },
   "cmd.clip.audiooptions.nudgevolumeup": {
    "display": null,
    "family": "global",
    "status": "lead-only",
-   "routes": {},
+   "routes": {
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.clip.audiooptions.nudgevolumeup"
+     }
+    ]
+   },
    "guards": [],
    "in_exe": true,
    "rebound": [],
@@ -2449,7 +2499,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.clip.audiooptions.nudgevolumeup",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-210921-b9c",
+    "evidence": "prove-native-210922.json cmd.clip.audiooptions.nudgevolumeup",
+    "at": "2026-12-03",
+    "readback": "timeline",
+    "latency_s": 0.021,
+    "wall_s": 4.516
+   }
   },
   "cmd.clip.audiooptions.nudgevolumeup3": {
    "display": null,
@@ -2461,6 +2526,12 @@
       "mode": "Edit",
       "context": "global",
       "keys": "code 0xc0000039"
+     }
+    ],
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.clip.audiooptions.nudgevolumeup3"
      }
     ]
    },
@@ -2481,7 +2552,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.clip.audiooptions.nudgevolumeup3",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-210921-b9c",
+    "evidence": "prove-native-210922.json cmd.clip.audiooptions.nudgevolumeup3",
+    "at": "2026-12-03",
+    "readback": "timeline",
+    "latency_s": 0.025,
+    "wall_s": 0.171
+   }
   },
   "cmd.clip.audiooptions.sourcechannelmappings": {
    "display": "Audio Channels...",
@@ -23183,6 +23269,12 @@
       "id": 6280
      }
     ],
+    "native": [
+     {
+      "context": "program.monitor",
+      "command": "cmd.monitor.output.composite"
+     }
+    ],
     "context_menu": [
      "HandlerMonitor_Color_RGBA_Channels_Wing_Menu: Composite Video",
      "HandlerMonitor_Program_Context_Menu: Display Mode > Composite Video",
@@ -23211,7 +23303,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "program.monitor",
+    "id": "cmd.monitor.output.composite",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-210921-b9c",
+    "evidence": "prove-native-210922.json cmd.monitor.output.composite",
+    "at": "2026-12-03",
+    "readback": "checkmark",
+    "latency_s": 0.229,
+    "wall_s": 2.929
+   }
   },
   "cmd.monitor.output.green": {
    "display": "Green",
