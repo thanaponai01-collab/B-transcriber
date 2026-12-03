@@ -24,7 +24,7 @@ FAILURES = (ValueError, RuntimeError, native_bridge.NativeBridgeError)
 OTHER_CALLERS_S = 30 * 60
 PANEL = "timeline"
 
-Readback = Literal["timeline", "save", "frame", "checkmark", "focus"]
+Readback = Literal["timeline", "save", "frame", "checkmark", "focus", "selection"]
 Verdict = Literal["PASS", "FAIL", "INCONCLUSIVE", "REFUSED"]
 
 
@@ -325,6 +325,9 @@ class LivePremiere:
         if kind == "timeline":
             timeline = self.premiere("read_timeline", {"sequence": case.sequence, "effects": "params"})
             return snapshot._strip(timeline, snapshot.NOISE + snapshot.VIEW)
+        if kind == "selection":
+            timeline = self.premiere("read_timeline", {"sequence": case.sequence})
+            return sorted(c["id"] for t in timeline["tracks"] for c in t["clips"] if c.get("selected"))
         if kind == "checkmark":
             return snapshot.checked(self.premiere)
         if kind == "focus":

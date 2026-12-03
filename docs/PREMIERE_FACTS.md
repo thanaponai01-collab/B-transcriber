@@ -757,6 +757,13 @@ included.
 | `cmd.timeline.nudge.right.one` | timeline | EFFECT_READ | kept | timeline | 0.106 s | 0.441 s | `20261203-175754-prove-native` | 2026-12-03 |
 | `uif.window.Program Monitors` | global | EFFECT_READ | kept | focus | 0.012 s | 0.211 s | `20261203-193145-b4-focus` | 2026-12-03 |
 | `uif.window.Effect Controls` | global | EFFECT_READ | kept | focus | 0.014 s | 0.152 s | `20261203-193145-b4-focus` | 2026-12-03 |
+| `cmd.timeline.nudge.up` | timeline | EFFECT_READ | kept | timeline | 0.061 s | 0.384 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
+| `cmd.sequence.rippletrimpreviousedittoplayhead` | global | EFFECT_READ | kept | timeline | 0.032 s | 2.836 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
+| `cmd.tlnav.select.clip.at.playhead` | global | EFFECT_READ | kept | selection | 0.115 s | 0.469 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
+| `cmd.tlnav.select.next.clip` | global | EFFECT_READ | kept | selection | 0.061 s | 2.925 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
+| `cmd.timeline.paste.to.same.track` | timeline | EFFECT_READ | kept | timeline | 0.044 s | 3.163 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
+| `cmd.edit.label.7` | global | EFFECT_READ | kept | save | 0.112 s | 2.891 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
+| `cmd.timeline.togglelockvideotracks` | timeline | EFFECT_READ | kept | save | 0.122 s | 0.567 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
 | `cmd.multicam.choosenocut.camera1` | global | EFFECT_READ | kept | save | 0.124 s | 0.47 s | `20261203-211015-b8` | 2026-12-03 |
 | `cmd.multicam.choosenocut.camera2` | global | EFFECT_READ | kept | save | 0.115 s | 0.462 s | `20261203-211015-b8` | 2026-12-03 |
 | `cmd.multicam.next.camera` | global | EFFECT_READ | kept | save | 0.113 s | 0.564 s | `20261203-211015-b8` | 2026-12-03 |

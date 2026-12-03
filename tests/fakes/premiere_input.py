@@ -26,6 +26,8 @@ so a command run without its precondition does nothing here too:
   at the playhead; Clear Markers: all of them; Mark In: the
   sequence In point, which the save diff does not read (only read_timeline does). Mark Out: the Out point
   one frame after the playhead; Mark Selection: In and Out around the selected clips; Clear In and Out.
+- Select Clip at Playhead (`cmd.tlnav.select.clip.at.playhead`, Bridge gap probe 2026-12-03): selects the
+  clips under the playhead.
 - Show Through Edits, Selection Follows Playhead, Copy Paste Includes Sequence Markers: flip their own
   check mark and change nothing saved (round 31 goldens).
 - Edit > Undo: restores the state before the last command that changed it; Edit > Redo puts it back.
@@ -359,6 +361,8 @@ class FakePremiere:
                 self.layers = set(range(len(self._graphic()["fx"])))
             else:
                 self.selected = {(t, c["start"]) for t, cs in self.tracks.items() for c in cs}
+        elif path == "cmd.tlnav.select.clip.at.playhead":
+            self.selected = {(t, c["start"]) for t, cs in self.tracks.items() for c in cs if c["start"] <= self.playhead < c["end"]}
         elif path == "Markers > Mark Clip":
             under = [c for cs in self.tracks.values() for c in cs if c["start"] <= self.playhead < c["end"]]
             self.in_point, self.out_point = min(c["start"] for c in under), max(c["end"] for c in under)

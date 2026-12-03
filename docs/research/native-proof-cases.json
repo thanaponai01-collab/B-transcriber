@@ -1,696 +1,918 @@
 {
- "cases": [
-  {
-   "id": "cmd.edit.clear",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "edit-clear"
-  },
-  {
-   "id": "cmd.edit.cut",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "edit-cut"
-  },
-  {
-   "id": "cmd.edit.copy",
-   "context": "global",
-   "readback": "timeline",
-   "sequence": "fixture simple",
-   "setup": [
+  "cases": [
     {
-     "command": "open_sequence",
-     "args": {
-      "sequence": "fixture simple"
-     }
+      "id": "cmd.edit.clear",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "edit-clear"
     },
     {
-     "command": "select_clips",
-     "args": {
+      "id": "cmd.edit.cut",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "edit-cut"
+    },
+    {
+      "id": "cmd.edit.copy",
+      "context": "global",
+      "readback": "timeline",
       "sequence": "fixture simple",
-      "clips": [
-       "V1@0"
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture simple"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture simple",
+            "clips": [
+              "V1@0"
+            ]
+          }
+        },
+        {
+          "command": "menu_command",
+          "args": {
+            "path": "Edit > Copy",
+            "sequence": "fixture simple",
+            "focus": null
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture simple",
+            "clips": [
+              "V1@0",
+              "A1@0"
+            ]
+          }
+        }
+      ],
+      "follow": [
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture simple",
+            "clips": []
+          }
+        },
+        {
+          "command": "set_playhead",
+          "args": {
+            "sequence": "fixture simple",
+            "ticks": "1524096000000"
+          }
+        },
+        {
+          "command": "menu_command",
+          "args": {
+            "path": "Edit > Paste",
+            "sequence": "fixture simple",
+            "focus": null
+          }
+        }
       ]
-     }
     },
     {
-     "command": "menu_command",
-     "args": {
-      "path": "Edit > Copy",
+      "id": "cmd.edit.paste",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "edit-paste-at-end"
+    },
+    {
+      "id": "cmd.edit.pasteinsert",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "edit-paste-insert"
+    },
+    {
+      "id": "cmd.clip.enable",
+      "context": "global",
+      "readback": "frame",
+      "replay": "clip-enable",
+      "inverse": [
+        {
+          "native": "cmd.clip.enable",
+          "context": "global"
+        }
+      ]
+    },
+    {
+      "id": "cmd.clip.linkaudioandvideo",
+      "context": "global",
+      "readback": "save",
+      "replay": "clip-link-after-unlink"
+    },
+    {
+      "id": "cmd.clip.videooptions.addframehold",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "clip-add-frame-hold"
+    },
+    {
+      "id": "cmd.clip.videooptions.insertframeholdsegment",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "clip-insert-frame-hold-segment"
+    },
+    {
+      "id": "cmd.clip.frameblend",
+      "context": "global",
+      "readback": "save",
+      "replay": "clip-frame-blending"
+    },
+    {
+      "id": "cmd.clip.opticalflow",
+      "context": "global",
+      "readback": "save",
+      "replay": "clip-optical-flow"
+    },
+    {
+      "id": "cmd.clip.framesample",
+      "context": "global",
+      "readback": "save",
+      "replay": "clip-frame-sampling-after-blending"
+    },
+    {
+      "id": "cmd.sequence.razorateditline",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "sequence-add-edit"
+    },
+    {
+      "id": "cmd.sequence.razorateditline.all",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "sequence-add-edit-to-all-tracks"
+    },
+    {
+      "id": "cmd.sequence.applydefaultaudiotransition",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "transitions-apply-audio-at-edit"
+    },
+    {
+      "id": "cmd.sequence.applydefaultvideotransition",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "transitions-apply-video-at-edit"
+    },
+    {
+      "id": "cmd.sequence.applydefaulttransitions",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "transitions-apply-default-to-selection"
+    },
+    {
+      "id": "cmd.sequence.lift",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "sequence-lift"
+    },
+    {
+      "id": "cmd.sequence.extract",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "sequence-extract"
+    },
+    {
+      "id": "cmd.sequence.showthroughedits",
+      "context": "global",
+      "readback": "checkmark",
+      "replay": "sequence-show-through-edits"
+    },
+    {
+      "id": "cmd.sequence.selectionfollowsplayhead",
+      "context": "global",
+      "readback": "checkmark",
+      "replay": "sequence-selection-follows-playhead"
+    },
+    {
+      "id": "cmd.set.marker",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "markers-add-marker"
+    },
+    {
+      "id": "cmd.marker.clearmarker.all",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "markers-clear-markers"
+    },
+    {
+      "id": "cmd.common.setin",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "markers-mark-in"
+    },
+    {
+      "id": "cmd.common.setout",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "markers-mark-out"
+    },
+    {
+      "id": "cmd.marker.setsequenceinoutmarkeraroundselection.out",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "markers-mark-selection"
+    },
+    {
+      "id": "cmd.marker.setsequenceinoutmarkeraroundtargetclip",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "markers-mark-clip"
+    },
+    {
+      "id": "cmd.clear.inandout",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "markers-clear-in-and-out"
+    },
+    {
+      "id": "cmd.clear.in",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "markers-clear-in"
+    },
+    {
+      "id": "cmd.clear.out",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "markers-clear-out"
+    },
+    {
+      "id": "cmd.marker.clearmarker.current",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "markers-clear-selected-marker"
+    },
+    {
+      "id": "cmd.set.rangedmarker",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "markers-add-range-marker"
+    },
+    {
+      "id": "cmd.set.rangedmarker.inandout",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "markers-add-range-marker-to-in-and-out"
+    },
+    {
+      "id": "cmd.set.colorgrade.marker",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "markers-add-color-reference-marker"
+    },
+    {
+      "id": "cmd.marker.copypaste.includessequencemarkers",
+      "context": "global",
+      "readback": "checkmark",
+      "replay": "markers-copy-paste-includes-sequence-markers"
+    },
+    {
+      "id": "cmd.graphics.add.text",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "graphics-new-text"
+    },
+    {
+      "id": "cmd.graphics.add.text.vertical",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "graphics-new-vertical-text"
+    },
+    {
+      "id": "cmd.graphics.add.shape.rectangle",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "graphics-new-rectangle"
+    },
+    {
+      "id": "cmd.graphics.add.shape.ellipse",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "graphics-new-ellipse"
+    },
+    {
+      "id": "cmd.graphics.add.shape.polygon",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "graphics-new-polygon"
+    },
+    {
+      "id": "cmd.graphics.alignment.horizontal.left",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "graphics-align-frame-left"
+    },
+    {
+      "id": "cmd.graphics.alignment.horizontal.center",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "graphics-align-frame-center-horizontally"
+    },
+    {
+      "id": "cmd.graphics.alignment.horizontal.right",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "graphics-align-frame-right"
+    },
+    {
+      "id": "cmd.graphics.alignment.vertical.top",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "graphics-align-frame-top"
+    },
+    {
+      "id": "cmd.graphics.alignment.vertical.center",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "graphics-align-frame-center-vertically"
+    },
+    {
+      "id": "cmd.graphics.alignment.vertical.bottom",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "graphics-align-frame-bottom"
+    },
+    {
+      "id": "cmd.monitor.playback.resolution.full",
+      "context": "global",
+      "readback": "checkmark",
+      "replay": "view-playback-resolution-full"
+    },
+    {
+      "id": "cmd.monitor.playback.resolution.quarter",
+      "context": "global",
+      "readback": "checkmark",
+      "replay": "view-playback-resolution-1-4"
+    },
+    {
+      "id": "cmd.monitor.playback.resolution.eighth",
+      "context": "global",
+      "readback": "checkmark",
+      "replay": "view-playback-resolution-1-8"
+    },
+    {
+      "id": "cmd.monitor.playback.resolution.sixteenth",
+      "context": "global",
+      "readback": "checkmark",
+      "replay": "view-playback-resolution-1-16"
+    },
+    {
+      "id": "cmd.monitor.paused.resolution.half",
+      "context": "global",
+      "readback": "checkmark",
+      "replay": "view-paused-resolution-1-2"
+    },
+    {
+      "id": "cmd.monitor.paused.resolution.quarter",
+      "context": "global",
+      "readback": "checkmark",
+      "replay": "view-paused-resolution-1-4"
+    },
+    {
+      "id": "cmd.monitor.output.alpha",
+      "context": "global",
+      "readback": "checkmark",
+      "replay": "view-display-mode-alpha"
+    },
+    {
+      "id": "cmd.monitor.output.red",
+      "context": "global",
+      "readback": "checkmark",
+      "replay": "view-display-mode-red"
+    },
+    {
+      "id": "cmd.monitor.output.green",
+      "context": "global",
+      "readback": "checkmark",
+      "replay": "view-display-mode-green"
+    },
+    {
+      "id": "cmd.monitor.output.blue",
+      "context": "global",
+      "readback": "checkmark",
+      "replay": "view-display-mode-blue"
+    },
+    {
+      "id": "cmd.sequence.increaseclipvolume",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "keys-increase-clip-volume"
+    },
+    {
+      "id": "cmd.sequence.decreaseclipvolume",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "keys-decrease-clip-volume"
+    },
+    {
+      "id": "cmd.timeline.slide.right.one",
+      "context": "timeline",
+      "readback": "timeline",
+      "replay": "keys-slide-right-one"
+    },
+    {
+      "id": "cmd.timeline.slip.left.one",
+      "context": "timeline",
+      "readback": "timeline",
+      "replay": "keys-slip-left-one"
+    },
+    {
+      "id": "cmd.sequence.rippletrimnextedittoplayhead",
+      "context": "global",
+      "readback": "timeline",
+      "replay": "keys-ripple-trim-next-edit-to-playhead"
+    },
+    {
+      "id": "cmd.sequence.addvideotrack",
+      "context": "global",
+      "readback": "timeline",
       "sequence": "fixture simple",
-      "focus": null
-     }
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture simple"
+          }
+        }
+      ]
     },
     {
-     "command": "select_clips",
-     "args": {
+      "id": "cmd.sequence.deletetracks.empty",
+      "context": "global",
+      "readback": "timeline",
       "sequence": "fixture simple",
-      "clips": [
-       "V1@0",
-       "A1@0"
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture simple"
+          }
+        }
       ]
-     }
-    }
-   ],
-   "follow": [
+    },
     {
-     "command": "select_clips",
-     "args": {
+      "id": "cmd.timeline.nudge.right.one",
+      "context": "timeline",
+      "readback": "timeline",
       "sequence": "fixture simple",
-      "clips": []
-     }
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture simple"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture simple",
+            "clips": [
+              "V1@0",
+              "A1@0"
+            ]
+          }
+        }
+      ],
+      "inverse": [
+        {
+          "native": "cmd.timeline.nudge.left.one",
+          "context": "timeline"
+        }
+      ]
     },
     {
-     "command": "set_playhead",
-     "args": {
+      "id": "uif.window.Program Monitors",
+      "context": "global",
+      "readback": "focus",
       "sequence": "fixture simple",
-      "ticks": "1524096000000"
-     }
+      "inverse": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture simple"
+          }
+        }
+      ]
     },
     {
-     "command": "menu_command",
-     "args": {
-      "path": "Edit > Paste",
+      "id": "uif.window.Effect Controls",
+      "context": "global",
+      "readback": "focus",
       "sequence": "fixture simple",
-      "focus": null
-     }
-    }
-   ]
-  },
-  {
-   "id": "cmd.edit.paste",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "edit-paste-at-end"
-  },
-  {
-   "id": "cmd.edit.pasteinsert",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "edit-paste-insert"
-  },
-  {
-   "id": "cmd.clip.enable",
-   "context": "global",
-   "readback": "frame",
-   "replay": "clip-enable",
-   "inverse": [
-    {
-     "native": "cmd.clip.enable",
-     "context": "global"
-    }
-   ]
-  },
-  {
-   "id": "cmd.clip.linkaudioandvideo",
-   "context": "global",
-   "readback": "save",
-   "replay": "clip-link-after-unlink"
-  },
-  {
-   "id": "cmd.clip.videooptions.addframehold",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "clip-add-frame-hold"
-  },
-  {
-   "id": "cmd.clip.videooptions.insertframeholdsegment",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "clip-insert-frame-hold-segment"
-  },
-  {
-   "id": "cmd.clip.frameblend",
-   "context": "global",
-   "readback": "save",
-   "replay": "clip-frame-blending"
-  },
-  {
-   "id": "cmd.clip.opticalflow",
-   "context": "global",
-   "readback": "save",
-   "replay": "clip-optical-flow"
-  },
-  {
-   "id": "cmd.clip.framesample",
-   "context": "global",
-   "readback": "save",
-   "replay": "clip-frame-sampling-after-blending"
-  },
-  {
-   "id": "cmd.sequence.razorateditline",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "sequence-add-edit"
-  },
-  {
-   "id": "cmd.sequence.razorateditline.all",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "sequence-add-edit-to-all-tracks"
-  },
-  {
-   "id": "cmd.sequence.applydefaultaudiotransition",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "transitions-apply-audio-at-edit"
-  },
-  {
-   "id": "cmd.sequence.applydefaultvideotransition",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "transitions-apply-video-at-edit"
-  },
-  {
-   "id": "cmd.sequence.applydefaulttransitions",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "transitions-apply-default-to-selection"
-  },
-  {
-   "id": "cmd.sequence.lift",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "sequence-lift"
-  },
-  {
-   "id": "cmd.sequence.extract",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "sequence-extract"
-  },
-  {
-   "id": "cmd.sequence.showthroughedits",
-   "context": "global",
-   "readback": "checkmark",
-   "replay": "sequence-show-through-edits"
-  },
-  {
-   "id": "cmd.sequence.selectionfollowsplayhead",
-   "context": "global",
-   "readback": "checkmark",
-   "replay": "sequence-selection-follows-playhead"
-  },
-  {
-   "id": "cmd.set.marker",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "markers-add-marker"
-  },
-  {
-   "id": "cmd.marker.clearmarker.all",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "markers-clear-markers"
-  },
-  {
-   "id": "cmd.common.setin",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "markers-mark-in"
-  },
-  {
-   "id": "cmd.common.setout",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "markers-mark-out"
-  },
-  {
-   "id": "cmd.marker.setsequenceinoutmarkeraroundselection.out",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "markers-mark-selection"
-  },
-  {
-   "id": "cmd.marker.setsequenceinoutmarkeraroundtargetclip",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "markers-mark-clip"
-  },
-  {
-   "id": "cmd.clear.inandout",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "markers-clear-in-and-out"
-  },
-  {
-   "id": "cmd.clear.in",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "markers-clear-in"
-  },
-  {
-   "id": "cmd.clear.out",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "markers-clear-out"
-  },
-  {
-   "id": "cmd.marker.clearmarker.current",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "markers-clear-selected-marker"
-  },
-  {
-   "id": "cmd.set.rangedmarker",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "markers-add-range-marker"
-  },
-  {
-   "id": "cmd.set.rangedmarker.inandout",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "markers-add-range-marker-to-in-and-out"
-  },
-  {
-   "id": "cmd.set.colorgrade.marker",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "markers-add-color-reference-marker"
-  },
-  {
-   "id": "cmd.marker.copypaste.includessequencemarkers",
-   "context": "global",
-   "readback": "checkmark",
-   "replay": "markers-copy-paste-includes-sequence-markers"
-  },
-  {
-   "id": "cmd.graphics.add.text",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "graphics-new-text"
-  },
-  {
-   "id": "cmd.graphics.add.text.vertical",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "graphics-new-vertical-text"
-  },
-  {
-   "id": "cmd.graphics.add.shape.rectangle",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "graphics-new-rectangle"
-  },
-  {
-   "id": "cmd.graphics.add.shape.ellipse",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "graphics-new-ellipse"
-  },
-  {
-   "id": "cmd.graphics.add.shape.polygon",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "graphics-new-polygon"
-  },
-  {
-   "id": "cmd.graphics.alignment.horizontal.left",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "graphics-align-frame-left"
-  },
-  {
-   "id": "cmd.graphics.alignment.horizontal.center",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "graphics-align-frame-center-horizontally"
-  },
-  {
-   "id": "cmd.graphics.alignment.horizontal.right",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "graphics-align-frame-right"
-  },
-  {
-   "id": "cmd.graphics.alignment.vertical.top",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "graphics-align-frame-top"
-  },
-  {
-   "id": "cmd.graphics.alignment.vertical.center",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "graphics-align-frame-center-vertically"
-  },
-  {
-   "id": "cmd.graphics.alignment.vertical.bottom",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "graphics-align-frame-bottom"
-  },
-  {
-   "id": "cmd.monitor.playback.resolution.full",
-   "context": "global",
-   "readback": "checkmark",
-   "replay": "view-playback-resolution-full"
-  },
-  {
-   "id": "cmd.monitor.playback.resolution.quarter",
-   "context": "global",
-   "readback": "checkmark",
-   "replay": "view-playback-resolution-1-4"
-  },
-  {
-   "id": "cmd.monitor.playback.resolution.eighth",
-   "context": "global",
-   "readback": "checkmark",
-   "replay": "view-playback-resolution-1-8"
-  },
-  {
-   "id": "cmd.monitor.playback.resolution.sixteenth",
-   "context": "global",
-   "readback": "checkmark",
-   "replay": "view-playback-resolution-1-16"
-  },
-  {
-   "id": "cmd.monitor.paused.resolution.half",
-   "context": "global",
-   "readback": "checkmark",
-   "replay": "view-paused-resolution-1-2"
-  },
-  {
-   "id": "cmd.monitor.paused.resolution.quarter",
-   "context": "global",
-   "readback": "checkmark",
-   "replay": "view-paused-resolution-1-4"
-  },
-  {
-   "id": "cmd.monitor.output.alpha",
-   "context": "global",
-   "readback": "checkmark",
-   "replay": "view-display-mode-alpha"
-  },
-  {
-   "id": "cmd.monitor.output.red",
-   "context": "global",
-   "readback": "checkmark",
-   "replay": "view-display-mode-red"
-  },
-  {
-   "id": "cmd.monitor.output.green",
-   "context": "global",
-   "readback": "checkmark",
-   "replay": "view-display-mode-green"
-  },
-  {
-   "id": "cmd.monitor.output.blue",
-   "context": "global",
-   "readback": "checkmark",
-   "replay": "view-display-mode-blue"
-  },
-  {
-   "id": "cmd.sequence.increaseclipvolume",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "keys-increase-clip-volume"
-  },
-  {
-   "id": "cmd.sequence.decreaseclipvolume",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "keys-decrease-clip-volume"
-  },
-  {
-   "id": "cmd.timeline.slide.right.one",
-   "context": "timeline",
-   "readback": "timeline",
-   "replay": "keys-slide-right-one"
-  },
-  {
-   "id": "cmd.timeline.slip.left.one",
-   "context": "timeline",
-   "readback": "timeline",
-   "replay": "keys-slip-left-one"
-  },
-  {
-   "id": "cmd.sequence.rippletrimnextedittoplayhead",
-   "context": "global",
-   "readback": "timeline",
-   "replay": "keys-ripple-trim-next-edit-to-playhead"
-  },
-  {
-   "id": "cmd.sequence.addvideotrack",
-   "context": "global",
-   "readback": "timeline",
-   "sequence": "fixture simple",
-   "setup": [
-    {
-     "command": "open_sequence",
-     "args": {
-      "sequence": "fixture simple"
-     }
-    }
-   ]
-  },
-  {
-   "id": "cmd.sequence.deletetracks.empty",
-   "context": "global",
-   "readback": "timeline",
-   "sequence": "fixture simple",
-   "setup": [
-    {
-     "command": "open_sequence",
-     "args": {
-      "sequence": "fixture simple"
-     }
-    }
-   ]
-  },
-  {
-   "id": "cmd.timeline.nudge.right.one",
-   "context": "timeline",
-   "readback": "timeline",
-   "sequence": "fixture simple",
-   "setup": [
-    {
-     "command": "open_sequence",
-     "args": {
-      "sequence": "fixture simple"
-     }
+      "inverse": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture simple"
+          }
+        }
+      ]
     },
     {
-     "command": "select_clips",
-     "args": {
+      "id": "cmd.timeline.nudge.up",
+      "context": "timeline",
+      "readback": "timeline",
       "sequence": "fixture simple",
-      "clips": [
-       "V1@0",
-       "A1@0"
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture simple"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture simple",
+            "clips": [
+              "V1@0"
+            ]
+          }
+        }
+      ],
+      "inverse": [
+        {
+          "native": "cmd.timeline.nudge.down",
+          "context": "timeline"
+        }
       ]
-     }
-    }
-   ],
-   "inverse": [
-    {
-     "native": "cmd.timeline.nudge.left.one",
-     "context": "timeline"
-    }
-   ]
-  },
-  {
-   "id": "uif.window.Program Monitors",
-   "context": "global",
-   "readback": "focus",
-   "sequence": "fixture simple",
-   "inverse": [
-    {
-     "command": "open_sequence",
-     "args": {
-      "sequence": "fixture simple"
-     }
-    }
-   ]
-  },
-  {
-   "id": "uif.window.Effect Controls",
-   "context": "global",
-   "readback": "focus",
-   "sequence": "fixture simple",
-   "inverse": [
-    {
-     "command": "open_sequence",
-     "args": {
-      "sequence": "fixture simple"
-     }
-    }
-   ]
-  },
-  {
-   "id": "cmd.multicam.choosenocut.camera1",
-   "context": "global",
-   "readback": "save",
-   "sequence": "fixture mc edit",
-   "setup": [
-    {
-     "command": "open_sequence",
-     "args": {
-      "sequence": "fixture mc edit"
-     }
     },
     {
-     "command": "select_clips",
-     "args": {
-      "sequence": "fixture mc edit",
-      "clips": [
-       "V1@1270080000000"
+      "id": "cmd.sequence.rippletrimpreviousedittoplayhead",
+      "context": "global",
+      "readback": "timeline",
+      "sequence": "fixture simple",
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture simple"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture simple",
+            "clips": []
+          }
+        },
+        {
+          "command": "set_playhead",
+          "args": {
+            "sequence": "fixture simple",
+            "ticks": "508032000000"
+          }
+        }
       ]
-     }
-    }
-   ],
-   "inverse": [
-    {
-     "native": "cmd.multicam.choosenocut.camera2",
-     "context": "global"
-    }
-   ]
-  },
-  {
-   "id": "cmd.multicam.choosenocut.camera2",
-   "context": "global",
-   "readback": "save",
-   "sequence": "fixture mc edit",
-   "setup": [
-    {
-     "command": "open_sequence",
-     "args": {
-      "sequence": "fixture mc edit"
-     }
     },
     {
-     "command": "select_clips",
-     "args": {
-      "sequence": "fixture mc edit",
-      "clips": [
-       "V1@0"
+      "id": "cmd.tlnav.select.clip.at.playhead",
+      "context": "global",
+      "readback": "selection",
+      "sequence": "fixture simple",
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture simple"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture simple",
+            "clips": []
+          }
+        },
+        {
+          "command": "set_playhead",
+          "args": {
+            "sequence": "fixture simple",
+            "ticks": "508032000000"
+          }
+        }
+      ],
+      "inverse": [
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture simple",
+            "clips": []
+          }
+        }
       ]
-     }
-    }
-   ],
-   "inverse": [
-    {
-     "native": "cmd.multicam.choosenocut.camera1",
-     "context": "global"
-    }
-   ]
-  },
-  {
-   "id": "cmd.multicam.next.camera",
-   "context": "global",
-   "readback": "save",
-   "sequence": "fixture mc edit",
-   "setup": [
-    {
-     "command": "open_sequence",
-     "args": {
-      "sequence": "fixture mc edit"
-     }
     },
     {
-     "command": "select_clips",
-     "args": {
-      "sequence": "fixture mc edit",
-      "clips": [
-       "V1@0"
+      "id": "cmd.tlnav.select.next.clip",
+      "context": "global",
+      "readback": "selection",
+      "sequence": "fixture simple",
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture simple"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture simple",
+            "clips": []
+          }
+        },
+        {
+          "command": "set_playhead",
+          "args": {
+            "sequence": "fixture simple",
+            "ticks": "762048000000"
+          }
+        },
+        {
+          "command": "menu_command",
+          "args": {
+            "path": "Sequence > Add Edit",
+            "sequence": "fixture simple",
+            "focus": null
+          },
+          "undo": true
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture simple",
+            "clips": [
+              "V1@0"
+            ]
+          }
+        }
       ]
-     }
-    }
-   ],
-   "inverse": [
-    {
-     "native": "cmd.multicam.previous.camera",
-     "context": "global"
-    }
-   ]
-  },
-  {
-   "id": "cmd.multicam.previous.camera",
-   "context": "global",
-   "readback": "save",
-   "sequence": "fixture mc edit",
-   "setup": [
-    {
-     "command": "open_sequence",
-     "args": {
-      "sequence": "fixture mc edit"
-     }
     },
     {
-     "command": "select_clips",
-     "args": {
-      "sequence": "fixture mc edit",
-      "clips": [
-       "V1@1270080000000"
+      "id": "cmd.timeline.paste.to.same.track",
+      "context": "timeline",
+      "readback": "timeline",
+      "sequence": "fixture simple",
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture simple"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture simple",
+            "clips": [
+              "V1@0",
+              "A1@0"
+            ]
+          }
+        },
+        {
+          "command": "menu_command",
+          "args": {
+            "path": "Edit > Copy",
+            "sequence": "fixture simple",
+            "focus": null
+          }
+        },
+        {
+          "command": "set_playhead",
+          "args": {
+            "sequence": "fixture simple",
+            "ticks": "1524096000000"
+          }
+        }
       ]
-     }
-    }
-   ],
-   "inverse": [
-    {
-     "native": "cmd.multicam.next.camera",
-     "context": "global"
-    }
-   ]
-  },
-  {
-   "id": "cmd.clip.multicam.toggle",
-   "context": "global",
-   "readback": "save",
-   "sequence": "fixture mc edit",
-   "setup": [
-    {
-     "command": "open_sequence",
-     "args": {
-      "sequence": "fixture mc edit"
-     }
     },
     {
-     "command": "select_clips",
-     "args": {
-      "sequence": "fixture mc edit",
-      "clips": [
-       "V1@0"
+      "id": "cmd.edit.label.7",
+      "context": "global",
+      "readback": "save",
+      "sequence": "fixture simple",
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture simple"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture simple",
+            "clips": [
+              "V1@0"
+            ]
+          }
+        }
       ]
-     }
-    }
-   ],
-   "inverse": [
-    {
-     "native": "cmd.clip.multicam.toggle",
-     "context": "global"
-    }
-   ]
-  },
-  {
-   "id": "cmd.multicam.choose.camera.2",
-   "context": "global",
-   "readback": "save",
-   "sequence": "fixture mc edit",
-   "setup": [
-    {
-     "command": "open_sequence",
-     "args": {
-      "sequence": "fixture mc edit"
-     }
     },
     {
-     "command": "set_playhead",
-     "args": {
-      "sequence": "fixture mc edit",
-      "ticks": "508032000000"
-     }
+      "id": "cmd.timeline.togglelockvideotracks",
+      "context": "timeline",
+      "readback": "save",
+      "sequence": "fixture simple",
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture simple"
+          }
+        }
+      ],
+      "inverse": [
+        {
+          "native": "cmd.timeline.togglelockvideotracks",
+          "context": "timeline"
+        }
+      ]
     },
     {
-     "command": "select_clips",
-     "args": {
+      "id": "cmd.multicam.choosenocut.camera1",
+      "context": "global",
+      "readback": "save",
       "sequence": "fixture mc edit",
-      "clips": [
-       "V1@0"
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture mc edit"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture mc edit",
+            "clips": [
+              "V1@1270080000000"
+            ]
+          }
+        }
+      ],
+      "inverse": [
+        {
+          "native": "cmd.multicam.choosenocut.camera2",
+          "context": "global"
+        }
       ]
-     }
+    },
+    {
+      "id": "cmd.multicam.choosenocut.camera2",
+      "context": "global",
+      "readback": "save",
+      "sequence": "fixture mc edit",
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture mc edit"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture mc edit",
+            "clips": [
+              "V1@0"
+            ]
+          }
+        }
+      ],
+      "inverse": [
+        {
+          "native": "cmd.multicam.choosenocut.camera1",
+          "context": "global"
+        }
+      ]
+    },
+    {
+      "id": "cmd.multicam.next.camera",
+      "context": "global",
+      "readback": "save",
+      "sequence": "fixture mc edit",
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture mc edit"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture mc edit",
+            "clips": [
+              "V1@0"
+            ]
+          }
+        }
+      ],
+      "inverse": [
+        {
+          "native": "cmd.multicam.previous.camera",
+          "context": "global"
+        }
+      ]
+    },
+    {
+      "id": "cmd.multicam.previous.camera",
+      "context": "global",
+      "readback": "save",
+      "sequence": "fixture mc edit",
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture mc edit"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture mc edit",
+            "clips": [
+              "V1@1270080000000"
+            ]
+          }
+        }
+      ],
+      "inverse": [
+        {
+          "native": "cmd.multicam.next.camera",
+          "context": "global"
+        }
+      ]
+    },
+    {
+      "id": "cmd.clip.multicam.toggle",
+      "context": "global",
+      "readback": "save",
+      "sequence": "fixture mc edit",
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture mc edit"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture mc edit",
+            "clips": [
+              "V1@0"
+            ]
+          }
+        }
+      ],
+      "inverse": [
+        {
+          "native": "cmd.clip.multicam.toggle",
+          "context": "global"
+        }
+      ]
+    },
+    {
+      "id": "cmd.multicam.choose.camera.2",
+      "context": "global",
+      "readback": "save",
+      "sequence": "fixture mc edit",
+      "setup": [
+        {
+          "command": "open_sequence",
+          "args": {
+            "sequence": "fixture mc edit"
+          }
+        },
+        {
+          "command": "set_playhead",
+          "args": {
+            "sequence": "fixture mc edit",
+            "ticks": "508032000000"
+          }
+        },
+        {
+          "command": "select_clips",
+          "args": {
+            "sequence": "fixture mc edit",
+            "clips": [
+              "V1@0"
+            ]
+          }
+        }
+      ]
     }
-   ]
-  }
- ]
+  ]
 }
