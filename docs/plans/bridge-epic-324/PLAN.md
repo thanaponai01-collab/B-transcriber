@@ -21,9 +21,11 @@ are in [design/](design/), and the decision log is [decisions.tsv](decisions.tsv
   foreground asserted.
 - **One deny file serves every route.** Today `menu.py`, `keys.py`, `ledger.py` and the plugin's
   `neverRun` each hold their own deny list, and they disagree: the menu route allows File > Save,
-  the key route denies it. 37 of 66 must-deny ids pass `neverRun` (gate 2), among them Save, Close
-  Project, Clear History, Undo, the render commands, mask tracking and Generative Extend. Undo leaves
-  the routing table. It runs only against a receipt from a confirmed change.
+  the key route denies it. 45 of 108 must-deny ids pass `neverRun` (gate 2), among them Save, Close
+  Project, Clear History, Undo, the render commands, mask tracking, Generative Extend, Enhance Speech
+  and caption translation. Native Undo
+  leaves the routing table. It runs only against a receipt from a confirmed change. The menu's
+  Edit > Undo, which a dozen command replies name as the way back, keeps working.
 - **One harness proves each command and writes the proof.** A new route costs one harness run, not
   a hand-built probe.
 - **Panel focus stops taking the foreground.** `uif.window.<Panel>` through the Bridge moves
@@ -64,7 +66,7 @@ The probe build passed all 21 synthetic-host checks of v0.1 before it went live
   ordered and non-atomic.
 - **"Last foreground dependency".** Since #325, the timeline is focused by `open_sequence`, which
   needs no foreground. `keys.run_focused` still calls `_bring_to_front` afterwards
-  (`cutdeck/keys.py:223`), and every other panel goes through the key route, foreground first. B4
+  (`keys.run_focused`), and every other panel goes through the key route, foreground first. B4
   removes both for the native route.
 - **"Suite3 upgrade".** In the 27.0 headers `ControlSurfaceSuite1`, `2` and `3` are one struct. The
   change is a registration version and a real `GetColorGradeRef`, not a new layout.
@@ -79,6 +81,7 @@ The probe build passed all 21 synthetic-host checks of v0.1 before it went live
 | B1 | Typed native registry and per-id proof gate | trunk | unproven ids in the routing table |
 | B2 | One deny file for every route; Undo by receipt only | B1 | a denied class reaching any route |
 | B3 | `cdv.py prove-native`: one rerunnable proof per command | B1, B2 | hand-built probes; proofs with no foreground check |
+| B3b | Re-prove the 58 other imported ids with the foreground asserted | B3 | the zero-theft claim resting on unchecked runs |
 | B5 | Plugin v0.2 dispatch: cached index, generated deny list, table hash, overlap counter | S1, B2 | tick stalls; overlapping ticks |
 | B7 | ColorGrade verbs (Suite3 registration) | B3, B5 | values on a graded clip |
 | B10 | Event stream on a second pipe | B5 (its overlap number), TLA+ model | polling; a callback crashing Premiere |
@@ -109,6 +112,7 @@ graph LR
   B3 & B7 --> B9b
   B6 & B10 --> B11
   B3 & B5 --> B12
+  B3 --> B3b
 ```
 
 **Trunk-only:** B0, C1, S1, B1. B2 adds its deny test on top of B1's registry, so they land in that
@@ -137,12 +141,14 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
   - A pipe that closes after the request was written raises `lost`, not `unavailable`. `lost` is not
     in `FALLBACK`, so the menu route never re-runs a command the Bridge may have run.
   - `ERROR_PIPE_BUSY` from `CreateFile` loops on `WaitNamedPipe` until the deadline, then raises
-    `busy`.
+    `busy`. `busy` leaves `FALLBACK`: the menu fallback takes the foreground, and waiting is cheaper.
+    `FALLBACK` keeps only `unavailable` (the pipe is absent).
   - The reply read has a deadline of `timeout_ms` plus 1 s. Today a running job can block the read
     with no limit.
 - [ ] **Visible result:** a helper call whose pipe closes mid-reply reports `lost` and does not fall
   back to the menu.
-- [ ] **Unit:** against the plugin's synthetic-host serve mode, three cases:
+- [ ] **Unit:** against a Python fake pipe server (the plugin's serve mode cannot misbehave on
+  purpose), three cases:
   - a server that closes after reading the request gives `lost` and no menu call;
   - a server that never replies gives `lost` within the deadline;
   - a second client while one is connected gives `busy` after the loop.
@@ -164,7 +170,10 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
     `still_running`, and the caller reads back.
   - F1: `update()`, the pipe thread and every callback hold the bridge through one atomic
     `shared_ptr` load, kept in static storage that outlives `deleteInstance`. The last holder frees
-    it, and the destructor never joins, blocks or calls the SDK.
+    it, and the destructor never joins, blocks or calls the SDK. `stop()`, on the Disconnect thread,
+    still releases the host suites, after the pipe thread is joined and before the slot is cleared.
+    A verb that never returns leaks the bridge rather than freeing it under that verb. `shutdown()`
+    clears the static slot before the DLL unloads.
 - [ ] **Visible result:** none in normal use. A hung verb no longer hangs Premiere's Disconnect.
 - [ ] **Unit:** synthetic-host cases for each model path:
   - a verb that blocks past its deadline: the client gets `still_running`, and `Disconnect` returns;
@@ -177,14 +186,15 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
 - [ ] **Live:** install with the receipt (the operator approves). Re-prove 5 routed ids. Then
   disable and re-enable the surface in Preferences 5 times during playback: Premiere stays up, and
   the lifecycle log shows 5 disconnects and 5 connects.
-- [ ] **Perf:** idle tick p50 with no client. Trunk baseline: 10.35 ms (probe c). Failing number:
-  more than 0.2 ms above it.
+- [ ] **Perf:** time spent inside `tick()` with an empty queue, p95 over 1,000 ticks. Not measured
+  on trunk: measure it there first (the tick interval itself is Premiere's timer and moves by about
+  1 ms, so it cannot show a cost this small). Failing number: more than 10 µs above trunk.
 
 ## B1. Typed native registry and per-id proof gate
 
 - [ ] **Depends on:** trunk.
 - [ ] **Files:** `cutdeck/native_registry.py` (new), `cutdeck/native_routes.py`,
-  `docs/research/native-proofs.json` (new), `cutdeck/ledger.py` (reads proofs and stops carrying them
+  `docs/research/native-proofs.json` (new), `tools/premiere/ledger.py` (reads proofs and stops carrying them
   over), `tests/test_native_registry.py` (new), `tests/test_cutdeck_native_commands.py`.
 - [ ] **One change:** `PROVEN` and `MENU` become one table of `CommandSpec`. Proofs live in
   `native-proofs.json`, and `prove-native` (B3) is their only writer. `command_for` returns a `Route`
@@ -192,7 +202,12 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
   The types are in [design/protocol-architect.md](design/protocol-architect.md) section 3. Proofs sit
   in their own file and not in the ledger because the ledger is a generated 1.25 MB file that
   `ledger.py` reads, changes and writes back. A second writer would share that state.
-  Import, all with `foreground: unasserted` (the source runs never checked it):
+  Import, all with `foreground: unasserted` and `table_hash: null` (the source runs checked neither,
+  and stamping today's hash would claim a measurement nobody made). Every imported proof records
+  `panel: timeline`, because every gap-probe case ran with focus null straight after
+  `open_sequence` (90 of 90 replies show `focus: None`). `ExecuteCommand` acts on the focused panel,
+  so `command_for` routes an id only when it can put that panel in focus first; otherwise it refuses.
+  Until B4, that means `open_sequence` before every native call.
   - 58 SAME-AS-MENU and 2 SAME-AS-MENU UNDO-INCOMPLETE rows from the gap probe's
     `native_replay.json`, counted on 2026-12-03 (60 of the 62 routed ids);
   - `addvideotrack` and `deletetracks.empty` from `native_extra_part1.json`, because
@@ -201,12 +216,13 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
     paste.
 
   `cmd.edit.undo` leaves routing. Until B2 it runs on the menu route. That gives 63 routed ids.
-- [ ] **Visible result:** `python pp.py help native_command` lists each routed id with its proof run
-  and date. Deleting one proof row sends that id back to the menu route.
+- [ ] **Visible result:** `python pp.py help native_command` lists each routed id with its proof run,
+  date and panel. Deleting one proof row sends that id back to the menu route.
 - [ ] **Unit:** `test_native_registry.py` fails when a routed id has no proof, or when a proof's
   effect is not one that routes. Mutation check: delete one proof and the test fails. Trunk baseline
   (`evidence/guardrail_baselines.py`, gate 1): **62 of 62 routed ids have no proof record.** Passing
-  number: 0 of 63.
+  number: 0 of 63. This number is bookkeeping: it proves every routed id points at a recorded run,
+  not that the run checked the foreground or the build. B3 is what makes the proofs strong.
 - [ ] **Live:** on a scratch copy, `menu_command "Sequence > Add Edit"` with focus null replies
   `route: native`, and `read_timeline` shows the cut.
 - [ ] **Perf:** none. It is a dict lookup.
@@ -214,7 +230,7 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
 ## B2. One deny file for every route; Undo by receipt only
 
 - [ ] **Depends on:** B1.
-- [ ] **Files:** `cutdeck/deny.json` (new), `cutdeck/menu.py`, `cutdeck/keys.py`, `cutdeck/ledger.py`,
+- [ ] **Files:** `cutdeck/deny.json` (new), `cutdeck/menu.py`, `cutdeck/keys.py`, `tools/premiere/ledger.py`,
   `cutdeck/native_bridge.py`, `cutdeck/commands/native.py`, `cutdeck/native_routes.py`,
   `tests/test_deny.py` (new), `tests/fixtures/premiere-27.0-commands.json` (copied from
   `evidence/command-table-27.0.0.88.json`).
@@ -227,18 +243,25 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
     `managepresets`, `settingsviewer`);
   - project lifecycle: open, close, `wingtip.closeproject`, new, import, export, revert, quit;
   - save: `cmd.file.save*`, `saveallprojects`, `wingtip.saveproject`;
-  - history and undo: `cmd.history.*`, `cmd.edit.undo`, `cmd.edit.redo`;
+  - history and undo: `cmd.history.*`, `cmd.edit.undo`, `cmd.edit.redo`, on the native route only.
+    The menu and key routes keep Edit > Undo: `dialog.py`, `driver_commands.py`, `multicam.py`,
+    `premiere_ui.py` and `commands/native.py` tell agents to recover with it;
   - long-running inside `Update()`: `cmd.sequence.preview*`, `renderandreplace`,
     `cmd.track.bidirectional`, `.forward`, `.backward`;
-  - AI or credit-spending: `24genextend`, `25rangeselection`, `generatecaptions`, `transcribeasset`,
-    `18smartselection`, `add.to.mask.or.selection`, `subtract.from.mask.or.selection`, and
-    `cmd.color.autotone` until it is shown to be local;
+  - AI or credit-spending: every id the ledger's `AI_RULE` matches (assistant, generative, Enhance
+    Speech and Audio, translation, credit, Firefly and more), plus `25rangeselection`,
+    `generatecaptions`, `transcribeasset`, `18smartselection`, `add.to.mask.or.selection`,
+    `subtract.from.mask.or.selection`, and `cmd.color.autotone` until it is shown to be local;
+  - the ledger's user rules (`USER_RULE_NAME`, `USER_RULE_PATH`): export, quit, close, open,
+    save-as, revert, import;
   - destructive cleanup: `removeunused`, `consolidateduplicates`, `workspace.delete`,
     `deletevideopreviews`, `deleteworkareavideopreviews`, `aeify`.
 
   The deny list is a floor. The allow side is B1's registry: `native_command` refuses an id outside it
   with class `unregistered`, except under B3's `ProofSession` on a scratch copy. That refuses the
-  bare-id dialogs no name rule can find. Undo runs only as `native_undo(receipt)`, where the receipt
+  bare-id dialogs no name rule can find. It also cuts off the 37 ids that the helper log shows sent
+  through free-form `native_command` and that no proof covers (mostly the gap probe's). The PR lists
+  them; B9 proves the ones worth keeping. Native Undo runs only as `native_undo(receipt)`, where the receipt
   comes from a native write whose read-back showed a change while one project was open.
 - [ ] **Visible result:** `pp.py native_command command=cmd.file.save` replies `denied` with class
   `save`. An id outside the registry replies `denied` with class `unregistered`. `pp.py native_undo`
@@ -246,11 +269,13 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
 - [ ] **Unit:**
   - every must-deny id in the fixture is refused on every route its class names;
   - no registry id is denied;
+  - menu Edit > Undo still runs;
   - `menu.BLOCKED` and `keys.BLOCKED` give the same sets as before, except where `deny.json` widens
     them on purpose, and each widening is listed in the PR.
 
-  Trunk baseline (`evidence/guardrail_baselines.py`, gate 2): **37 of 66 must-deny ids pass the v0.1
-  rule.** The must-deny set is a regex written for this plan, not an Adobe list. Passing number: 0.
+  Trunk baseline (`evidence/guardrail_baselines.py`, gate 2): **45 of 108 must-deny ids pass the v0.1
+  rule.** The must-deny set is the union of the ledger's own refusal rules and a regex written for
+  this plan, so the gate cannot pass merely by agreeing with `deny.json`. Passing number: 0.
 - [ ] **Live:** on a scratch copy:
   - `native_command cmd.file.save` replies `denied`, and the `.prproj` modified time does not change.
   - **(OK)** `add_video_track`, then `native_undo` with its receipt: the track count returns.
@@ -285,12 +310,23 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
   before and after read, and writes one proof with `foreground: kept`.
 - [ ] **Unit:** fake-Premiere tests cover each verdict: PASS, FAIL (no change), INCONCLUSIVE (input
   inside the window), REFUSED (denied id, a second project open, another caller in the log).
-- [ ] **Live:** re-prove all 63 imported ids, which turns `foreground: unasserted` into `kept`
-  wherever it holds. Each verdict must match its import. A mismatch is a finding and drops the id
-  from routing. Then prove `cmd.timeline.nudge.right.one` from nothing.
+- [ ] **Live:** prove `cmd.timeline.nudge.right.one` from nothing, and re-prove 5 imported ids, one
+  per read-back kind. The other 58 re-proofs are B3b.
 - [ ] **Perf:** median wall time per id. Not measured on trunk: the gap probe logged dispatch time
   (`seconds`, 0.011 s for Add Edit) but not time per case. Measure it from `native_replay.log`
   timestamps before building. Failing number: a median above 30 s per id.
+
+## B3b. Re-prove the imported ids
+
+- [ ] **Depends on:** B3.
+- [ ] **Files:** `docs/research/native-proofs.json`, `docs/PREMIERE_FACTS.md` (regenerated).
+- [ ] **One change:** run `prove-native` over the 58 imported ids B3 did not re-prove. A verdict
+  that matches its import turns `foreground: unasserted` into `kept` and stamps the table hash. A
+  mismatch is a finding and drops the id from routing.
+- [ ] **Visible result:** `pp.py help native_command` shows no `unasserted` proof.
+- [ ] **Unit:** the B1 gate tightens to `foreground: kept` and a non-null table hash.
+- [ ] **Live:** the run itself, one queue on one scratch copy.
+- [ ] **Perf:** total run time. Failing number: a median above B3's 30 s per id.
 
 ## B5. Plugin v0.2 dispatch: cached index, generated deny list, table hash, overlap counter
 
@@ -318,8 +354,9 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
 - [ ] **Live:** install with the receipt (the operator approves the reinstall). Re-prove 5 routed ids
   with `prove-native`. Read `maxConcurrentTicks` after 60 s of playback and after 60 s idle. If it is
   above 1, B10's fence assumes overlapping ticks.
-- [ ] **Perf:** time inside the tick for one `cmd.run`. Trunk baseline (probe c, measured): 2.0 ms for
-  `addvideotrack`, 5.3 ms for a `not_found` lookup. Target: p95 under 0.2 ms over 100 calls. Failing
+- [ ] **Perf:** time inside the tick for one `cmd.run`, p95 over 100 calls with a fixed id mix (ids
+  near the start, middle and end of the table, plus misses). Trunk has only two single samples
+  (probe c: 2.0 ms for `addvideotrack`, 5.3 ms for a miss), so measure the same mix on trunk first. Target: p95 under 0.2 ms over 100 calls. Failing
   number: p95 at or above 0.5 ms.
 
 ## B7. ColorGrade verbs
@@ -426,7 +463,8 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
   Program, Timelines, Effect Controls, then Timelines, and run Add Edit to All Tracks after each. It
   must cut only after Timelines, and the foreground must stay the same at every step.
 - [ ] **Perf:** foreground changes per `native_command focus=timeline`, counted by the `win_input`
-  bracket. Trunk baseline: 1, read from the code (`keys.py:223` calls `_bring_to_front`). Measure it
+  bracket. Trunk baseline: 1, read from the code (`keys.run_focused` calls `_bring_to_front` after
+  `open_sequence`). Measure it
   live before building. Failing number: any value above 0.
 
 ## B6. `batch` verb and `to` setters
@@ -468,7 +506,10 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
   `tests/test_cutdeck_multicam.py`, `docs/PREMIERE_FACTS.md`.
 - [ ] **One change:** the angle switch uses `cmd.multicam.choosenocut.camera<N>` through the Bridge
   after `select_clips` and timeline focus (B4), and no longer goes through the menu. An `IsMulticam`
-  check read from a save replaces the `menu.items()` scan. The save loop stays as the read-back.
+  check read from a save replaces the `menu.items()` scan. `multicam_cut` takes camera names, and
+  matches them against menu paths today. The new path maps each name to its track index from the
+  saved multicam source, because `choosenocut.camera<N>` takes an index. The save loop stays as the
+  read-back.
 - [ ] **Visible result:** `multicam_cut` runs with another app in front.
 - [ ] **Unit:** the fake shows 0 foreground calls and the same cut list as before.
 - [ ] **Live:** first `prove-native` the multicam batch: `choosenocut.camera1` and `.camera2`,
@@ -585,4 +626,7 @@ For each family:
 - Whether `ParameterValueChanged`, ColorGrade, `AppModeChanged` and marker callbacks ever fire on
   27.0.
 - What a long-running command does inside `Update()`. It is denied, not tested.
-- No imported proof asserted the foreground. B3 re-proves all 63 with that check.
+- No imported proof asserted the foreground or the build. B3 and B3b re-prove all 63 with both
+  checks.
+- Whether routed commands that act on a panel other than the timeline behave the same when that
+  panel has focus. Every proof so far ran with the timeline focused.
