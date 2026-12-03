@@ -1,0 +1,79 @@
+---
+title: "CutDeck Bridge as built (PR ﬂ°°35¶ß332): lifetime"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: live
+    lg1: Breaks NoUseAfterFree in some cases
+    lg2: Path to the NoUseAfterFree bug
+  }
+  class lg0 blue
+  class lg1 mayBreak
+  class lg2 bugPath
+  state "starting" as s0 {
+    s1: quiet
+    [*] --> s1
+  }
+  state "bridge 1: none" as s2 {
+    s3: quiet
+    [*] --> s3
+  }
+  state "bridge 1: started" as s4 {
+    s5: quiet
+    [*] --> s5
+  }
+  state "bridge 1: live" as s6 {
+    s7: quiet
+    [*] --> s7
+  }
+  state "bridge 1: Disconnect halting" as s8 {
+    s9: quiet
+    [*] --> s9
+  }
+  state "bridge 1: Disconnect joinPipe" as s10 {
+    s11: quiet
+    [*] --> s11
+  }
+  state "bridge 1: Disconnect clearing" as s12 {
+    s13: quiet
+    [*] --> s13
+  }
+  state "bridge 1: Disconnect fencing" as s14 {
+    s15: quiet
+    [*] --> s15
+  }
+  state "bridge 1: Disconnect returned" as s16 {
+    s17: a host released, a bridge freed
+    [*] --> s17
+  }
+  [*] --> s0
+  s1 --> s2: Premiere calls Connect
+  s3 --> s4: start() spawns the pipe thread
+  s5 --> s6: Connect publishes the bridge in live
+  s7 --> s7: Premiere calls Update (live.load)
+  s7 --> s8: Disconnect clears live
+  s9 --> s10: stop() sets stopping
+  s11 --> s11: the pipe thread checks stopping and reads
+  s11 --> s12: stop() joins the pipe thread
+  s13 --> s14: stop() clears the queue
+  s15 --> s16: no tick is counted: stop() releases the host
+  s17 --> s17: Update counts itself in
+  classDef mayBreak fill:#fff3e6,stroke:#e8730c,stroke-width:2.5px,color:#b85a06
+  class s1 blue
+  class s1 bugPath
+  class s3 blue
+  class s3 bugPath
+  class s5 blue
+  class s5 bugPath
+  class s7 blue
+  class s7 bugPath
+  class s9 blue
+  class s9 bugPath
+  class s11 blue
+  class s11 bugPath
+  class s13 blue
+  class s13 bugPath
+  class s15 blue
+  class s15 bugPath
+  class s17 mayBreak
+  class s17 bugPath

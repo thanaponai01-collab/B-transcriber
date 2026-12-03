@@ -105,3 +105,81 @@ The accept-early mutant breaks only through a failed `start()`. The model has no
 - **Host SDK thread safety.**
 - **The string copy is modelled before the claim.** If the copy happens between claim and publish
   and gets stuck, it blocks the reader for good.
+
+## The built design (PR #332)
+
+[Built.tla](Built.tla) models `fix/bridge-lifetime` at `a5c360fd`. It is its own module, not a variant of
+Merged.tla. The build has no event stream, and it needs state per bridge: Connect runs again after
+Disconnect, more than one request arrives, and a client may stream bytes with no newline forever.
+Adding that to Merged would rewrite every variant there. The bodies of the rules are copied from
+Merged. `NoStringAfterRelease` is stricter here, because a verb still inside the host counts as a
+string call. Each config has 2 overlapping Updates (or serial ones), 2 connects in sequence and 2
+requests. Liveness runs under `FairSpec`, which is fair to the plugin's own threads only. The host's
+Update calls, a verb that hangs, the client, Connect and Shutdown get no fairness. The results are in
+[runs4/](runs4/), with the log in `runs4/run-built.log`.
+
+| Rule | Built, overlap (546,943 states) | Built, serial (195,442) |
+|---|---|---|
+| No use after free, and no host release under a verb of that bridge | HOLD | HOLD |
+| No string call after release | HOLD | HOLD |
+| Disconnect returns (`DisconnectEnds`, liveness) | HOLD | HOLD |
+| The pipe thread's wait ends (`PipeWaitEnds`, liveness) | HOLD | HOLD |
+| One verb in the host | HOLD | HOLD |
+| A tick never waits: no tick step blocks, and a tick that read `queued` false never locks | HOLD | HOLD |
+| Extra: the queue never holds a job while `queued` is false | HOLD | HOLD |
+
+`TickNeverBlocks` holds by construction, because lock sections are single steps and no lock holder
+blocks inside one. `EmptyTickLockFree` is the half of that rule that a mutant can break.
+
+### Mutants of the built design
+
+Each mutant config is `built-overlap.cfg` with only `Mut` changed.
+
+| Mutant (safeguard removed) | Result | Shortest path |
+|---|---|---|
+| `NoVerbInHost` (line 663) | **One verb in host breaks** (25 steps) | Update 1 runs request 1 and the verb stays in the host. The pipe deadline answers `still_running`. Request 2 arrives, and Update 2 runs it beside the first verb. |
+| `FlagPerBridge` (`verbInHost` per bridge, not per process) | **One verb in host breaks** (33 steps) | Bridge 1's verb outlives the 1 s fence and Disconnect returns. Connect makes bridge 2, a request arrives, and bridge 2's Update runs it beside the stuck verb. |
+| `NoStopCheck` (line 776) | **Disconnect returns breaks** (15 steps + loop) | `stopping` is set, then the client keeps sending bytes with no newline. Each read completes at once and never sees the stop event, so `stop()` stays in `worker.join()`. |
+| `NoQueuedCheck` (line 662, `!queued`) | **A tick never waits breaks** (9 steps) | An Update with an empty queue takes the mutex. |
+| `QueuedAfterUnlock` (`queued = false` moved after the unlock at line 670) | Breaks only the extra rule (18 steps). The 5 rules HOLD in a complete run (`-rest`, 616,121 states) | Update takes the queue. Request 2 is queued with `queued = true`, then the Update clears the flag. Request 2 is never run, and the client gets `timeout`. Nothing unsafe happens; the request is lost. |
+| `CountAfterRead` (`++ticksIn` after the reads at line 662) | **Breaks nothing** (complete, 270,838 states) | `stop()` joins the pipe thread and then clears the queue (lines 632, 638-642) before the fence. A tick that counts itself late can only swap out an empty queue, so it makes no host call. In this model the line 657 ordering is not needed. It stays useful if anything else can queue work after the clear. |
+| `FreeAfterStop` (undo the leak) | **No use after free breaks** (11 steps) | Update loads `live`, then Disconnect clears it, stops and frees the bridge. The Update then runs `++ticksIn` on the freed bridge. The ~368 B leak per Connect is what prevents this. |
+
+Code comment vs code: lines 54-55 say that after an expired fence no host suite is released
+again. Line 649 still releases the next bridge's own suites when that bridge's fence succeeds. That
+is safe only if PICA counts each `AcquireSuite` (each `Host` acquires its own, lines 156-180). The
+model assumes it does (`hostGone` is per bridge), and that has not been proved live.
+
+### Each step and its code line (`a5c360fd`, tools/native-cutdeck/CutDeckBridge.cpp)
+
+| Built.tla step | Code |
+|---|---|
+| NextConnect, StartSpawns | `connect()` 837-845; `start()` 605-616 (`host.attach`, pipe, `worker` thread at 614) |
+| StartFails | 847 (`bridge->stop()` on a bridge never published) |
+| Publish | 848-849 (`live.store`) |
+| ClearSlot | `end()` 832-833 |
+| Halt | `stop()` 627-628 (`stopping = true` under the mutex), 630-631 |
+| JoinPipe | 632 |
+| ClearQueue | 638-642 |
+| FenceDone, FenceTimesOut | 643-650 |
+| Shutdown | 917, 920 (strings kept if `fenceExpired`) |
+| PipeTop | 776 (`if (stopping) return false`), 779 (`ReadFile`) |
+| ReadStopped | 780-781, `finish()` 716 |
+| ClientBytes | 783, back to 757 |
+| ClientLine | 758-764 |
+| Answer | 800-804 (refuse if stopping, `queue.push_back`, `queued = true`) |
+| WaitEnds | 805-815 (`wait_for`, Pending to Expired by CAS, `busy` / `timeout` / `still_running`) |
+| Reply | 764 (`write`), 765 |
+| UpdateEnters | `update()` 862-864 (`live.load`, null check) |
+| Count | 659 (`++ticksIn`) |
+| ReadStopping, ReadQueued | 662 |
+| Flag | 663 (`verbInHost.exchange(true)`) |
+| Swap | 666-670 |
+| Loop | 671-672 (claim Pending to Running) |
+| VerbReturns, VerbHangs | 673 (`run` calls the verb) |
+| Mark | 674-679 |
+| Lower | 664, 691 (`~Lower`) |
+| Leave | 660, 687 (`~Leave`) |
+
+The built model leaves out client disconnects and reconnects on one bridge, `DeletePluginInstance`
+(which runs the same `end()`), DLL unload, and memory orders weaker than seq_cst.

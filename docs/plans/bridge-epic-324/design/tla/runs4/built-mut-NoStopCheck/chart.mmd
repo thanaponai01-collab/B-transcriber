@@ -1,0 +1,59 @@
+---
+title: "CutDeck Bridge as built (PR ﬂ°°35¶ß332): lifetime"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: live
+    lg1: Path to the DisconnectEnds bug
+    lg2: Repeats forever, so DisconnectEnds breaks
+  }
+  class lg0 blue
+  class lg1 bugPath
+  class lg2 repeats
+  state "starting" as s0 {
+    s1: quiet
+    [*] --> s1
+  }
+  state "bridge 1: none" as s2 {
+    s3: quiet
+    [*] --> s3
+  }
+  state "bridge 1: started" as s4 {
+    s5: quiet
+    [*] --> s5
+  }
+  state "bridge 1: live" as s6 {
+    s7: quiet
+    [*] --> s7
+  }
+  state "bridge 1: Disconnect halting" as s8 {
+    s9: quiet
+    [*] --> s9
+  }
+  state "bridge 1: Disconnect joinPipe" as s10 {
+    s11: quiet
+    [*] --> s11
+  }
+  [*] --> s0
+  s1 --> s1: Premiere calls Update (live.load)
+  s1 --> s2: Premiere calls Connect
+  s3 --> s4: start() spawns the pipe thread
+  s5 --> s5: Premiere calls Update (live.load) or the pipe thread checks stopping and reads or the client sends a request line
+  s5 --> s6: Connect publishes the bridge in live
+  s7 --> s7: the pipe thread queues the request
+  s7 --> s8: Disconnect clears live
+  s9 --> s9: the pipe thread's wait ends or the pipe thread writes the reply
+  s9 --> s10: stop() sets stopping
+  s11 --> s11: the pipe thread checks stopping and reads or the client sends bytes with no newline
+  class s1 blue
+  class s1 bugPath
+  class s3 blue
+  class s3 bugPath
+  class s5 blue
+  class s5 bugPath
+  class s7 blue
+  class s7 bugPath
+  class s9 blue
+  class s9 bugPath
+  class s11 blue
+  class s11 repeats
