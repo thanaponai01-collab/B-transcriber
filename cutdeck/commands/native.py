@@ -232,9 +232,9 @@ COMMANDS: dict[str, Command] = {
         result back (premiere_read_timeline). With focus timeline (default) `sequence` (default: the
         active one) is opened, which focuses its timeline and leaves Premiere in the background.
         Focus program or effect_controls goes through the Bridge too when its focus id has a live
-        proof (cutdeck/native_registry.py FOCUS_SPECS); without one, and for source and project, that
-        panel's shortcut is pressed, which brings Premiere to the front. With focus null nothing but
-        the command is sent.
+        proof (cutdeck/native_registry.py FOCUS_SPECS); without one, and for source and project, the
+        call is refused (`denied`, class unregistered) and nothing is sent. With focus null nothing
+        but the command is sent.
         Use this command for Add Edit (after premiere_open_sequence, focus null), for a listed id
         in neither the menu nor the shortcut file, or when no input and no foreground are wanted;
         premiere_menu_command and premiere_key_command take this route by themselves for these ids.

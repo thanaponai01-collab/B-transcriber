@@ -213,7 +213,7 @@ async def run_focused(premiere, focus: str | None, sequence: str | None, action,
     presses that panel's shortcut. Shared by the key route and the menu route (cutdeck/menu.py).
     `front` False is the Bridge route (issue 324 B4): nothing brings Premiere to the front. The
     timeline is focused by open_sequence alone, and a panel whose Bridge focus id has a proof that
-    routes (native_registry.FOCUS_ROUTED) by that id; any other panel still presses its shortcut.
+    routes (native_registry.FOCUS_ROUTED) by that id; any other panel is refused before anything is sent.
     `premiere(command, args)` runs a panel command (cutdeck/driver_commands.py `Premiere`)."""
     import asyncio
     expected = None
@@ -228,7 +228,12 @@ async def run_focused(premiere, focus: str | None, sequence: str | None, action,
         if now != expected:
             await premiere("open_sequence", {"sequence": expected})
             raise RuntimeError(f"Focusing the timeline switched to '{now}'; '{expected}' was reopened and nothing was run. Try again.")
-    elif not front and (route := native_registry.FOCUS_ROUTED.get(focus)) is not None:
+    elif not front and focus is not None:
+        route = native_registry.FOCUS_ROUTED.get(focus)
+        if route is None:
+            raise native_bridge.denied("unregistered", f"focus {focus} has no Bridge focus id with a live proof "
+                                       "(native_registry.FOCUS_SPECS); premiere_menu_command and premiere_key_command "
+                                       "focus it by its shortcut, which takes the foreground")
         await asyncio.to_thread(native_bridge.call, "cmd.run", context=route.spec.context, command=route.spec.id)
         focused = {"focused": focus, "via": route.spec.id}
     else:

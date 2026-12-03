@@ -9,9 +9,10 @@ changes per native_command focus=timeline (trunk 1, target 0).
 
     python tools/premiere/focus_scenario.py [--sequence "fixture simple"] [--out run.json]
 
-Every native_command focus=program or effect_controls presses that panel's shortcut, taking the
-foreground, until `cdv.py prove-native "uif.window.Program Monitors" "uif.window.Effect Controls"` has
-written their proofs and the helper has restarted. The run leaves cuts: open a fresh copy afterwards.
+native_command focus=program or effect_controls is refused (a FAIL row) until `cdv.py prove-native
+"uif.window.Program Monitors" "uif.window.Effect Controls"` has written their proofs and the helper has
+restarted. A step whose start finds the foreground not given back is a FAIL row too, so a theft is
+never missed. The run leaves cuts: open a fresh copy afterwards.
 """
 from __future__ import annotations
 
@@ -45,6 +46,8 @@ def scenario(call, foreground, front, sequence: str, clock=time.monotonic, sleep
         call("set_playhead", {"sequence": sequence, "ticks": str((i + 1) * TICKS)})
         before, opened, error = video_clips(call, sequence), foreground(), None
         try:
+            if opened != home:
+                raise RuntimeError("the foreground was not given back before this step, so no theft could be seen")
             call("native_command", {"command": ADD_EDIT_ALL, "focus": focus, "sequence": sequence})
         except Exception as e:  # a refused or failed step is a FAIL row, and the next step still runs
             error = f"{type(e).__name__}: {e}"

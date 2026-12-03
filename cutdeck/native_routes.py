@@ -5,7 +5,7 @@ instead of posting the item or pressing the key (docs/PREMIERE_CONTROL_MAP.md).
 A command acts on the focused panel, and each proof ran with its panel in focus. So the helper focuses
 that panel before every Bridge call: the timeline, by open_sequence (keys.run_focused), and Premiere is
 never brought to the front (issue 324 B4). A caller's other focus keeps the old route. When the Bridge
-is not loaded the old route runs.
+is not loaded the old route runs, with its foreground step when a focus was asked.
 """
 from __future__ import annotations
 
@@ -42,4 +42,4 @@ async def run_menu(args: dict, premiere) -> dict:
     route = command_for(menu_path=args["path"], focus=args["focus"])
     if route is None:
         return await keys.run_focused(premiere, args["focus"], args["sequence"], lambda: menu.invoke(args["path"]))
-    return await _native(route, args, premiere, lambda: menu.invoke(args["path"]))
+    return await _native(route, args, premiere, lambda: menu.invoke(args["path"], front=args["focus"] is not None))
