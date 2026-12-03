@@ -21,8 +21,8 @@ import tempfile
 import uuid
 from pathlib import Path
 
-from cutdeck import (keys, menu, mogrt_text, multicam, premiere_ui, prproj_compile, prproj_reader, screenshot,
-                     srt_subtitles)
+from cutdeck import (keys, menu, mogrt_text, multicam, native_routes, premiere_ui, prproj_compile, prproj_reader,
+                     screenshot, srt_subtitles)
 from cutdeck import timeline_transcript, word_cut  # noqa: F401 (tests patch them here)
 from cutdeck.commands.core import (Command, PIECE_SUFFIX, Premiere, _flag, _focus_arguments, _nonblank, _optional_ticks,
                                    _range_arguments, _sequence, _ticks)
@@ -1157,11 +1157,11 @@ HELPER_COMMANDS: dict[str, Command] = {
         and checks it is still active before pressing. Commands act on the playhead, selection and
         targeted tracks as a person's key press would: set them first (premiere_set_playhead,
         premiere_select_clips). A key press is not proof: read the result back. Takes over the
-        keyboard for about a second.
+        keyboard for about a second. Commands in cutdeck/native_routes.py with focus timeline
+        or null go through the CutDeck Bridge instead (`route: native`), pressing no key.
         """,
         (("command", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
-        run=lambda args, premiere: keys.run_command(premiere, args["command"], args["focus"], args["sequence"]),
-        routes=("keys", "menu", "uxp")),
+        run=native_routes.run_key, routes=("keys", "menu", "native", "uxp")),
     "list_menu": Command(
         30, _query_arguments, "read",
         """
@@ -1291,12 +1291,12 @@ HELPER_COMMANDS: dict[str, Command] = {
         act on the focused panel, so with focus timeline (default) `sequence` (default: the active
         one) is opened, the timeline focused and checked, then the item runs. Edit > Undo/Redo need
         no focus (focus null). Commands use the playhead, selection and targeted tracks: set them
-        first. A posted command is not proof: read the result back.
+        first. A posted command is not proof: read the result back. Items in cutdeck/native_routes.py
+        (Undo, Add Edit, Lift, ...) with focus timeline or null go through the Bridge
+        (`route: native`); posted when the Bridge is not loaded.
         """,
         (("path", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
-        run=lambda args, premiere: keys.run_focused(premiere, args["focus"], args["sequence"],
-                                                    lambda: menu.invoke(args["path"])),
-        routes=("menu", "keys", "uxp")),
+        run=native_routes.run_menu, routes=("menu", "keys", "native", "uxp")),
     "native_list_commands": _NATIVE["native_list_commands"],
     "native_command": _NATIVE["native_command"],
     "native_mixer": _NATIVE["native_mixer"],
