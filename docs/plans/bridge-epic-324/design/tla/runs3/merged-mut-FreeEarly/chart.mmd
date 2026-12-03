@@ -1,0 +1,69 @@
+---
+title: "CutDeck Bridge v0.2: events and lifetime"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: live
+    lg1: closing
+    lg2: Breaks NoUseAfterFree in some cases
+    lg3: Path to the NoUseAfterFree bug
+  }
+  class lg0 blue
+  class lg1 yellow
+  class lg2 mayBreak
+  class lg3 bugPath
+  state "starting" as s0 {
+    s1: quiet
+    [*] --> s1
+  }
+  state "live" as s2 {
+    s3: quiet
+    [*] --> s3
+  }
+  state "Disconnect waits for callbacks" as s4 {
+    s5: quiet
+    [*] --> s5
+  }
+  state "Disconnect stops the threads" as s6 {
+    s7: quiet
+    [*] --> s7
+  }
+  state "Disconnect waits for Update calls" as s8 {
+    s9: quiet
+    [*] --> s9
+  }
+  state "Disconnect releases the host" as s10 {
+    s11: fence timed out
+    [*] --> s11
+  }
+  state "Disconnect returned" as s12 {
+    s13: fence timed out, bridge freed
+    [*] --> s13
+  }
+  [*] --> s0
+  s1 --> s1: the sender and pipe threads start
+  s1 --> s2: callbacks are accepted
+  s3 --> s3: Premiere calls Update
+  s3 --> s4: Premiere calls Disconnect
+  s5 --> s6: no callback is inside
+  s7 --> s7: Disconnect sets stop and cancels I/O or the sender thread exits or the pipe thread exits or Disconnect joins the sender
+  s7 --> s8: Disconnect joins the pipe thread
+  s9 --> s10: the Update fence times out
+  s11 --> s11: Disconnect releases the host suites
+  s11 --> s12: Disconnect clears the slot and returns
+  s13 --> s13: Update takes the queue
+  classDef mayBreak fill:#fff3e6,stroke:#e8730c,stroke-width:2.5px,color:#b85a06
+  class s1 blue
+  class s1 bugPath
+  class s3 blue
+  class s3 bugPath
+  class s5 yellow
+  class s5 bugPath
+  class s7 yellow
+  class s7 bugPath
+  class s9 yellow
+  class s9 bugPath
+  class s11 yellow
+  class s11 bugPath
+  class s13 mayBreak
+  class s13 bugPath

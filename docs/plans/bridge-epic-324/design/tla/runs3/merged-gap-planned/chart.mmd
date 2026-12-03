@@ -1,0 +1,34 @@
+---
+title: "CutDeck Bridge v0.2: events and lifetime"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: live
+    lg1: Breaks DropNotEarly in some cases
+    lg2: Path to the DropNotEarly bug
+  }
+  class lg0 blue
+  class lg1 mayBreak
+  class lg2 bugPath
+  state "starting" as s0 {
+    s1: quiet
+    [*] --> s1
+  }
+  state "live" as s2 {
+    s3: quiet
+    s4: a callback is about to copy a string
+    [*] --> s3
+  }
+  [*] --> s0
+  s1 --> s1: the sender and pipe threads start
+  s1 --> s2: callbacks are accepted
+  s3 --> s3: a callback fires or the callback claims a slot or drops the event or the callback publishes its slot or the sender stamps the next event
+  s3 --> s4: the callback checks it is accepted
+  s4 --> s3: the callback copies its string
+  classDef mayBreak fill:#fff3e6,stroke:#e8730c,stroke-width:2.5px,color:#b85a06
+  class s1 blue
+  class s1 bugPath
+  class s3 mayBreak
+  class s3 bugPath
+  class s4 blue
+  class s4 bugPath

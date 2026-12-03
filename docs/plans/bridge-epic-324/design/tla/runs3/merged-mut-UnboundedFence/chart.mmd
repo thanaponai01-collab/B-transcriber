@@ -1,0 +1,47 @@
+---
+title: "CutDeck Bridge v0.2: events and lifetime"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: live
+    lg1: closing
+    lg2: Breaks DisconnectReturns
+    lg3: Path to the DisconnectReturns bug
+  }
+  class lg0 blue
+  class lg1 yellow
+  class lg2 breaks
+  class lg3 bugPath
+  state "starting" as s0 {
+    s1: quiet
+    [*] --> s1
+  }
+  state "live" as s2 {
+    s3: quiet
+    s4: a callback is about to copy a string
+    s5: a callback is stuck in the host
+    [*] --> s3
+  }
+  state "Disconnect waits for callbacks" as s6 {
+    s7: a callback is stuck in the host
+    [*] --> s7
+  }
+  [*] --> s0
+  s1 --> s1: the sender and pipe threads start
+  s1 --> s2: callbacks are accepted
+  s3 --> s3: a callback fires
+  s3 --> s4: the callback checks it is accepted
+  s4 --> s5: the host string call never returns
+  s5 --> s6: Premiere calls Disconnect
+  classDef breaks fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834
+  class s1 blue
+  class s1 bugPath
+  class s3 blue
+  class s3 bugPath
+  class s4 blue
+  class s4 bugPath
+  class s5 blue
+  class s5 bugPath
+  class s7 yellow
+  class s7 breaks
+  class s7 bugPath

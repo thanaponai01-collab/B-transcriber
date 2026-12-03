@@ -1,0 +1,239 @@
+---
+title: "CutDeck Bridge command job"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: live
+    lg1: closing
+  }
+  class lg0 blue
+  class lg1 yellow
+  state "live" as s0 {
+    s1: no request
+    s2: pipe waits (deadline)
+    s3: no request, Update in flight
+    s4: pipe waits (deadline), Update in flight
+    s5: answered (timeout)
+    s6: answered (timeout), Update in flight
+    s7: pipe waits (deadline), verb running
+    s8: pipe waits (deadline), verb hung
+    s9: answered (still running), verb running
+    s10: answered (still running), verb hung
+    s11: answered (still running), Update in flight
+    s12: answered (result), Update in flight
+    s13: answered (result)
+    s14: answered (still running)
+    [*] --> s1
+  }
+  state "Disconnect waiting for pipe thread" as s15 {
+    s16: no request
+    s17: pipe waits (deadline)
+    s18: pipe thread gone
+    s19: no request, Update in flight
+    s20: answered (shutting down)
+    s21: pipe waits (deadline), Update in flight
+    s22: pipe thread gone, Update in flight
+    s23: pipe thread gone (shutting down)
+    s24: answered (shutting down), Update in flight
+    s25: answered (timeout)
+    s26: pipe thread gone (shutting down), Update in flight
+    s27: pipe thread gone (timeout)
+    s28: answered (timeout), Update in flight
+    s29: pipe waits (deadline), verb running
+    s30: pipe thread gone (timeout), Update in flight
+    s31: pipe waits (deadline), verb hung
+    s32: answered (still running), verb running
+    s33: answered (still running), verb hung
+    s34: answered (still running), Update in flight
+    s35: pipe thread gone (still running), verb running
+    s36: answered (result), Update in flight
+    s37: pipe thread gone (still running), verb hung
+    s38: pipe thread gone (still running), Update in flight
+    s39: answered (result)
+    s40: pipe thread gone (result), Update in flight
+    s41: answered (still running)
+    s42: pipe thread gone (result)
+    s43: pipe thread gone (still running)
+  }
+  state "Disconnect past join" as s44 {
+    s45: pipe thread gone
+    s46: pipe thread gone, Update in flight
+    s47: pipe thread gone (shutting down)
+    s48: pipe thread gone (shutting down), Update in flight
+    s49: pipe thread gone (timeout)
+    s50: pipe thread gone (timeout), Update in flight
+    s51: pipe thread gone (still running), verb running
+    s52: pipe thread gone (still running), verb hung
+    s53: pipe thread gone (still running), Update in flight
+    s54: pipe thread gone (result), Update in flight
+    s55: pipe thread gone (result)
+    s56: pipe thread gone (still running)
+  }
+  state "freed" as s57 {
+    s58: pipe thread gone
+    s59: pipe thread gone (shutting down)
+    s60: pipe thread gone (timeout)
+    s61: pipe thread gone (result)
+    s62: pipe thread gone (still running)
+  }
+  [*] --> s0
+  s1 --> s2: a request arrives
+  s1 --> s16: Premiere calls Disconnect
+  s1 --> s3: an Update() call starts
+  s2 --> s17: Premiere calls Disconnect
+  s2 --> s4: an Update() call starts
+  s2 --> s5: the deadline passes
+  s16 --> s18: the pipe thread exits
+  s16 --> s20: a request arrives
+  s3 --> s4: a request arrives
+  s3 --> s1: Update takes the queue
+  s3 --> s19: Premiere calls Disconnect
+  s17 --> s20: Disconnect wakes the pipe thread
+  s4 --> s2: Update takes the queue or Update wakes the pipe thread
+  s4 --> s21: Premiere calls Disconnect
+  s4 --> s6: the deadline passes
+  s18 --> s45: Disconnect joins the pipe thread
+  s19 --> s16: Update takes the queue
+  s19 --> s22: the pipe thread exits
+  s19 --> s24: a request arrives
+  s20 --> s23: the pipe thread exits
+  s5 --> s25: Premiere calls Disconnect
+  s5 --> s6: an Update() call starts
+  s2 --> s7: Update claims the job
+  s21 --> s17: Update takes the queue or Update wakes the pipe thread
+  s21 --> s24: Disconnect wakes the pipe thread
+  s45 --> s58: the bridge is freed
+  s22 --> s18: Update takes the queue
+  s22 --> s46: Disconnect joins the pipe thread
+  s23 --> s47: Disconnect joins the pipe thread
+  s24 --> s20: Update takes the queue
+  s24 --> s26: the pipe thread exits
+  s25 --> s27: the pipe thread exits
+  s6 --> s5: Update takes the queue
+  s6 --> s28: Premiere calls Disconnect
+  s17 --> s29: Update claims the job
+  s46 --> s45: Update takes the queue
+  s7 --> s8: the verb blocks forever
+  s7 --> s4: the verb returns
+  s7 --> s29: Premiere calls Disconnect
+  s7 --> s9: the deadline passes while the verb runs
+  s47 --> s59: the bridge is freed
+  s26 --> s23: Update takes the queue
+  s26 --> s48: Disconnect joins the pipe thread
+  s27 --> s49: Disconnect joins the pipe thread
+  s28 --> s30: the pipe thread exits
+  s28 --> s25: Update takes the queue
+  s8 --> s31: Premiere calls Disconnect
+  s8 --> s10: the deadline passes while the verb runs
+  s4 --> s11: the deadline passes while the verb runs
+  s29 --> s31: the verb blocks forever
+  s29 --> s21: the verb returns
+  s29 --> s32: the deadline passes while the verb runs
+  s48 --> s47: Update takes the queue
+  s9 --> s10: the verb blocks forever
+  s9 --> s11: the verb returns
+  s9 --> s32: Premiere calls Disconnect
+  s49 --> s60: the bridge is freed
+  s30 --> s27: Update takes the queue
+  s30 --> s50: Disconnect joins the pipe thread
+  s4 --> s12: the job is done
+  s31 --> s33: the deadline passes while the verb runs
+  s21 --> s34: the deadline passes while the verb runs
+  s10 --> s33: Premiere calls Disconnect
+  s11 --> s34: Premiere calls Disconnect
+  s32 --> s33: the verb blocks forever
+  s32 --> s34: the verb returns
+  s32 --> s35: the pipe thread exits
+  s50 --> s49: Update takes the queue
+  s2 --> s13: the job is done
+  s21 --> s36: the job is done
+  s12 --> s13: Update wakes the pipe thread or Update takes the queue
+  s12 --> s36: Premiere calls Disconnect
+  s11 --> s14: Update wakes the pipe thread or Update takes the queue
+  s33 --> s37: the pipe thread exits
+  s34 --> s38: the pipe thread exits
+  s35 --> s37: the verb blocks forever
+  s35 --> s38: the verb returns
+  s35 --> s51: Disconnect joins the pipe thread
+  s17 --> s39: the job is done
+  s13 --> s39: Premiere calls Disconnect
+  s13 --> s12: an Update() call starts
+  s36 --> s39: Update wakes the pipe thread or Update takes the queue
+  s36 --> s40: the pipe thread exits
+  s14 --> s41: Premiere calls Disconnect
+  s14 --> s11: an Update() call starts
+  s34 --> s41: Update wakes the pipe thread or Update takes the queue
+  s37 --> s52: Disconnect joins the pipe thread
+  s38 --> s53: Disconnect joins the pipe thread
+  s51 --> s52: the verb blocks forever
+  s51 --> s53: the verb returns
+  s39 --> s42: the pipe thread exits
+  s40 --> s42: Update wakes the pipe thread or Update takes the queue
+  s40 --> s54: Disconnect joins the pipe thread
+  s41 --> s43: the pipe thread exits
+  s38 --> s43: Update wakes the pipe thread or Update takes the queue
+  s42 --> s55: Disconnect joins the pipe thread
+  s54 --> s55: Update wakes the pipe thread or Update takes the queue
+  s43 --> s56: Disconnect joins the pipe thread
+  s53 --> s56: Update wakes the pipe thread or Update takes the queue
+  s55 --> s61: the bridge is freed
+  s56 --> s62: the bridge is freed
+  class s1 blue
+  class s2 blue
+  class s3 blue
+  class s4 blue
+  class s5 blue
+  class s6 blue
+  class s7 blue
+  class s8 blue
+  class s9 blue
+  class s10 blue
+  class s11 blue
+  class s12 blue
+  class s13 blue
+  class s14 blue
+  class s16 yellow
+  class s17 yellow
+  class s18 yellow
+  class s19 yellow
+  class s20 yellow
+  class s21 yellow
+  class s22 yellow
+  class s23 yellow
+  class s24 yellow
+  class s25 yellow
+  class s26 yellow
+  class s27 yellow
+  class s28 yellow
+  class s29 yellow
+  class s30 yellow
+  class s31 yellow
+  class s32 yellow
+  class s33 yellow
+  class s34 yellow
+  class s35 yellow
+  class s36 yellow
+  class s37 yellow
+  class s38 yellow
+  class s39 yellow
+  class s40 yellow
+  class s41 yellow
+  class s42 yellow
+  class s43 yellow
+  class s45 yellow
+  class s46 yellow
+  class s47 yellow
+  class s48 yellow
+  class s49 yellow
+  class s50 yellow
+  class s51 yellow
+  class s52 yellow
+  class s53 yellow
+  class s54 yellow
+  class s55 yellow
+  class s56 yellow
+  class s58 yellow
+  class s59 yellow
+  class s60 yellow
+  class s61 yellow
+  class s62 yellow

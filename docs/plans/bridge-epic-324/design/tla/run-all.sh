@@ -9,3 +9,5 @@ for c in draft fixed; do run EventRing.tla ring-$c.cfg ring-view.mjs ring-$c; do
 python "$here/mutants.py"
 for m in "$here"/mut/*.tla; do b=$(basename "$m" .tla); v=ring-view.mjs; case $b in J*) v=job-view.mjs;; esac
   node --disable-warning=ExperimentalWarning "$SC" "$m" --view "$here/$v" --out "$out/mut-$b" >/dev/null; echo "mut-$b exit $?"; done
+# Merged.tla: the design that will be built (PLAN S1 + B10). planned = as written, fixed = with HostFence.
+for c in "$here"/merged-*.cfg; do b=$(basename "$c" .cfg); run Merged.tla "$b.cfg" merged-view.mjs "$b"; done
