@@ -56,6 +56,18 @@ INTERPOLATION = {"Frame Sampling": None, "Frame Blending": 1, "Optical Flow": 2}
 WM_COMMAND = 0x0111
 
 
+def no_bridge() -> tuple:
+    """The patch every helper-side fake installs: the CutDeck Bridge answers `unavailable`, so
+    menu_command and key_command fall back to the faked menu and key routes (cutdeck/native_routes.py)
+    and never reach a live Premiere through the real pipe. They did on 2026-12-03: `cdv.py replay`'s
+    offline tier set no CUTDECK_NATIVE_PIPE, and its Add Edit and Undo cases changed an open fixture copy."""
+    from cutdeck import native_bridge
+
+    def call(verb, timeout=2.0, **args):
+        raise native_bridge.NativeBridgeError("unavailable", None, "the helper-side fake has no CutDeck Bridge")
+    return (native_bridge, "call", call)
+
+
 def _menu_items() -> list[dict]:
     cat = json.loads((REPO / "docs/research/premiere-catalogue.json").read_text(encoding="utf-8"))["commands"]
     return [{"path": m["path"], "keys": m.get("live_keys"), "id": m["id"], "enabled_hint": True}
@@ -403,11 +415,12 @@ class FakePremiere:
     @contextmanager
     def installed(self):
         """The menu route (menu.items, a posted WM_COMMAND) and the key route (keys.press of a command's
-        shortcut, dispatched here by command name) on this fake."""
+        shortcut, dispatched here by command name) on this fake, with no CutDeck Bridge (no_bridge)."""
         from types import SimpleNamespace
         from cutdeck import keys, menu, screenshot
         shortcut = lambda table, command: SimpleNamespace(command=command, keys=lambda: command, context="global")  # noqa: E731
-        patches = [(menu, "items", self.items), (menu, "_user32", lambda: self), (menu, "_bring_to_front", lambda h: True),
+        patches = [no_bridge(),
+                   (menu, "items", self.items), (menu, "_user32", lambda: self), (menu, "_bring_to_front", lambda h: True),
                    (screenshot, "premiere_window", lambda: 1), (keys, "load", lambda: {}), (keys, "pick", shortcut),
                    (keys, "press", self.press_key), (keys, "_bring_to_front", lambda h: True),
                    (keys, "window_title", lambda h: "fake"), (keys, "active_kys", lambda: Path("fake.kys")),

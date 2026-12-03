@@ -302,7 +302,7 @@ class FakeEffectControlsPremiere(FakePremiere):
         from cutdeck import keys, menu, ocr, premiere_ui as ui, screenshot
         items = premiere_input._menu_items() + [{"path": f"Window > Timelines > {self.name}", "keys": None, "id": 999001, "enabled_hint": True}]
         self.by_id = {it["id"]: it["path"] for it in items}
-        patches = [
+        patches = [premiere_input.no_bridge(),
             (menu, "items", lambda window=None: items), (menu, "_user32", lambda: self), (menu, "_bring_to_front", lambda h: None),
             (screenshot, "premiere_window", lambda: MAIN), (ui, "_user32", lambda: self), (ui, "_pid", lambda h: 7),
             (ui, "_rect", lambda h: (10, 600, 200, 700) if h == POPUP else (0, 0, 1280, 1400)),
