@@ -11531,6 +11531,7 @@
     "Ctrl+Alt+F"
    ],
    "facts": [
+    "MENTION: `menu_command` / `key_command` through the Bridge (`cutdeck/native_routes.py`: proven menu",
     "WORKS, MATCH: Ripple delete: key `cmd.edit.rippledelete` (Shift+Delete) vs `edit_clips` remove `ripple: ",
     "CATCH: Ripple delete: menu Edit > Ripple Delete, B selected"
    ],
@@ -38269,7 +38270,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: `menu_command` / `key_command` through the Bridge (`cutdeck/native_routes.py`: proven menu"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0

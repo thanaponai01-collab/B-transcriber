@@ -138,6 +138,8 @@ def test_a_proven_menu_item_goes_through_the_bridge_and_posts_nothing(tmp_path, 
 @pytest.mark.parametrize("args", [
     {"path": "Edit > Redo", "focus": None},  # did nothing through the bridge in the gap probe
     {"path": "Clip > Unlink", "focus": None},  # never probed
+    {"path": "Edit > Ripple Delete", "focus": None},  # Undo after a bridge run left the timeline changed
+    {"path": "Sequence > Make Subsequence", "focus": None},  # the same
     {"path": "Sequence > Lift", "focus": "program"},  # the bridge did nothing with another panel focused
 ])
 def test_an_unproven_item_or_focus_keeps_the_menu(tmp_path, bridge, old_routes, args):
