@@ -6,7 +6,8 @@ which is the "Merged design" in [../events-judge.md](../events-judge.md). Each b
 the model checker found. None was reproduced live.
 
 To rerun everything, use `sh run-all.sh <new folder>`. The results are in [runs3/](runs3/), with
-the log in `runs3/run-all.log`. The 14 older runs give the same verdicts as in runs2.
+the log in `runs3/run-all.log`. The 14 older runs print the same break and hold lines as in runs2
+(each report.md was diffed).
 
 ## What is modelled
 
@@ -19,7 +20,9 @@ These threads run in every interleaving, one step per shared read or write, with
   client and kicks a stalled client. It is the only thread that listens again. With no client
   connected it still drains the ring.
 - **Two Update calls,** overlapping or one after the other, and the command pipe thread with
-  S1's F1 and F2. A verb can also never return.
+  S1's F1 and F2. A verb can also never return. Only Update takes a slot reference. The pipe
+  thread and the sender hold none, and are safe by order: `stop()` joins both before the slot
+  clears.
 - **Lifetime.** `start()` can fail. Disconnect runs `stop()`, then Shutdown releases the string
   suite unless the fence expired. The last holder frees the bridge.
 
@@ -43,8 +46,8 @@ Updates (overlap on and off), 1 callback and a ring of 1. `planned` is the desig
 
 The fixed runs are complete: 2.39M states (events), 399k (ticks, overlap) and 312k (ticks,
 serial). After a first break the tool caps each rerun at 100k states. So a HOLD that a broken run
-prints is not evidence. The planned-design HOLDs above come from a complete run with the two broken
-rules removed: 2.13M states.
+prints is not evidence. The planned-design HOLDs above come from the `merged-planned-*-rest`
+configs, which drop the two broken rules and run to completion: 2.13M, 372k and 286k states.
 
 ## Breaks in the planned design
 
