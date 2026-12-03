@@ -24,8 +24,8 @@ from pathlib import Path
 from cutdeck import (keys, menu, mogrt_text, multicam, premiere_ui, prproj_compile, prproj_reader, screenshot,
                      srt_subtitles)
 from cutdeck import timeline_transcript, word_cut  # noqa: F401 (tests patch them here)
-from cutdeck.commands.core import (Command, PIECE_SUFFIX, Premiere, _flag, _nonblank, _optional_ticks, _range_arguments,
-                                   _sequence, _ticks)
+from cutdeck.commands.core import (Command, PIECE_SUFFIX, Premiere, _flag, _focus_arguments, _nonblank, _optional_ticks,
+                                   _range_arguments, _sequence, _ticks)
 from cutdeck.commands.dialog import COMMANDS as _DIALOG
 from cutdeck.commands.hks import COMMANDS as _HKS
 from cutdeck.commands.pieces import COMMANDS as _PIECES, CLONE_BATCH, _PASTES_INTO  # noqa: F401 (tests)
@@ -945,13 +945,6 @@ def _query_arguments(args: dict, jobs) -> dict:
     if not isinstance(query, str):
         raise ValueError("query must be text")
     return {"query": query}
-
-
-def _focus_arguments(args: dict) -> dict:
-    focus = args.get("focus", "timeline")
-    if focus is not None and focus not in keys.FOCUS:
-        raise ValueError(f"focus must be one of {', '.join(keys.FOCUS)}, or null")
-    return {"focus": focus, "sequence": _sequence(args).get("sequence")}
 
 
 def _key_command_arguments(args: dict, jobs) -> dict:
