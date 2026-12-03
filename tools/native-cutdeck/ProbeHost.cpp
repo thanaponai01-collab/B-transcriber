@@ -1,7 +1,9 @@
 // Loads the real compiled plugin against a synthetic SDK host, not Premiere, and drives it over the
 // real named pipe.
 //   CutDeckBridgeHarness <plugin.acsrf> <scratch>                 every scenario; prints PASS lines
+//   CutDeckBridgeHarness <plugin.acsrf> <scratch> <case>...       only the named held-verb cases, or tick-path
 //   CutDeckBridgeHarness serve <plugin.acsrf> <scratch> <seconds> ticks every 10 ms for tests/test_native_bridge.py
+//   CutDeckBridgeHarness perf <plugin.acsrf> <scratch> <ticks>    time each empty-queue Update, 10 ms apart
 // CUTDECK_NATIVE_PIPE must name a test pipe, and TMP points at the scratch folder, so nothing reaches
 // a running Premiere.
 #define WIN32_LEAN_AND_MEAN
@@ -45,34 +47,52 @@ int emptyDisposals = 0;                  // DisposeString calls on a string the 
 std::vector<std::string> calls;          // host functions the plugin called, with their arguments
 std::map<std::string, SPErr> faults;     // host function name -> error it returns
 DWORD hostThread = 0;
+std::atomic<DWORD> secondHost{0};
 std::atomic<int> offThread{0};           // SDK calls made on a thread other than the host's
+// Freed suites are poisoned: once the plugin releases the host suite (stop() releases it last) or
+// the string suite, the fake host serves no call into it and counts each one.
+std::atomic<bool> hostReleased{false}, stringsReleased{false};
+std::atomic<int> afterRelease{0};
+std::atomic<const char*> hold{nullptr};
+HANDLE held = nullptr, gate = nullptr;
 
 void check(bool condition, const std::string& message) { if (!condition) throw std::runtime_error(scenario + ": " + message); }
 bool contains(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
+bool onHostThread() { return GetCurrentThreadId() == hostThread || GetCurrentThreadId() == secondHost; }
 bool called(const std::string& call) { return std::find(calls.begin(), calls.end(), call) != calls.end(); }
 std::string number(double value) { char text[32]; snprintf(text, sizeof text, "%g", value); return text; }
 
 SPErr enter(const std::string& call) {
-    if (GetCurrentThreadId() != hostThread) { ++offThread; return kSPBadParameterError; }
+    if (hostReleased) { ++afterRelease; return kSPBadParameterError; }
+    if (!onHostThread()) { ++offThread; return kSPBadParameterError; }
     calls.push_back(call);
+    const char* name = hold;
+    if (name && call == name && hold.compare_exchange_strong(name, nullptr)) {
+        SetEvent(held);
+        WaitForSingleObject(gate, INFINITE);
+        if (hostReleased) { ++afterRelease; return kSPBadParameterError; }
+    }
     const auto fault = faults.find(call.substr(0, call.find('(')));
     return fault == faults.end() ? kSPNoError : fault->second;
 }
 
 SPErr allocate(const ADOBESDK_UTF8Char* text, ADOBESDK_String* out) {
-    if (GetCurrentThreadId() != hostThread) ++offThread;
+    if (stringsReleased) { ++afterRelease; return kSPBadParameterError; }
+    if (!onHostThread()) ++offThread;
     out->opaque[0] = reinterpret_cast<int64_t>(new std::string(reinterpret_cast<const char*>(text)));
     ++liveStrings;
     return kSPNoError;
 }
 SPErr give(const std::string& text, ADOBESDK_String* out) { return allocate(reinterpret_cast<const ADOBESDK_UTF8Char*>(text.c_str()), out); }
 SPErr dispose(const ADOBESDK_String* value) {
+    if (stringsReleased) { ++afterRelease; return kSPBadParameterError; }
     if (!value->opaque[0]) { ++emptyDisposals; return kSPNoError; }
     delete reinterpret_cast<std::string*>(value->opaque[0]);
     --liveStrings;
     return kSPNoError;
 }
 SPErr copyString(const ADOBESDK_String* value, ADOBESDK_UTF8Char* out, uint32_t* count) {
+    if (stringsReleased) { ++afterRelease; return kSPBadParameterError; }
     const std::string text = value->opaque[0] ? *reinterpret_cast<std::string*>(value->opaque[0]) : "";
     const uint32_t needed = static_cast<uint32_t>(text.size()) + 1;
     if (*count < needed) { *count = needed; return kADOBESDK_Error_StringBufferTooSmall; }
@@ -269,9 +289,17 @@ SPErr acquire(const char* name, int version, const void** out) {
     if (found == offered.end()) return kSPCantAcquirePluginError;
     *out = found->second;
     ++acquisitions[suite + "#" + std::to_string(version)];
+    if (suite == kADOBESDK_ControlSurfaceHostSuite) hostReleased = false;
+    if (suite == kADOBESDK_StringSuite) stringsReleased = false;
     return kSPNoError;
 }
-SPErr release(const char* name, int version) { --acquisitions[std::string(name) + "#" + std::to_string(version)]; return kSPNoError; }
+SPErr release(const char* name, int version) {
+    if (--acquisitions[std::string(name) + "#" + std::to_string(version)] == 0) {
+        if (std::string(name) == kADOBESDK_ControlSurfaceHostSuite) hostReleased = true;
+        if (std::string(name) == kADOBESDK_StringSuite) stringsReleased = true;
+    }
+    return kSPNoError;
+}
 
 void installFakes(SPBasicSuite& basic) {
     stringSuite.AllocateFromUTF8 = allocate; stringSuite.DisposeString = dispose; stringSuite.CopyToUTF8String = copyString;
@@ -303,6 +331,7 @@ void installFakes(SPBasicSuite& basic) {
 }
 
 void clean() {
+    check(afterRelease == 0, std::to_string(afterRelease) + " calls reached a suite after the plugin released it");
     check(offThread == 0, std::to_string(offThread) + " SDK calls ran off the host thread");
     check(liveStrings == 0, std::to_string(liveStrings) + " SDK strings leaked");
     check(emptyDisposals == 0, std::to_string(emptyDisposals) + " strings the host never filled were disposed");
@@ -366,6 +395,7 @@ struct Plugin {
     const ADOBESDK_ControlSurfaceSuite2* surface = nullptr;
     ADOBESDK_ControlSurfacePluginRef instance = nullptr;
     ADOBESDK_ControlSurfaceRef ref = nullptr;
+    bool shut = false;
 
     template<class T> const T* registered(const char* name, int version) {
         const auto found = registrations.find(std::string(name) + "#" + std::to_string(version));
@@ -409,7 +439,8 @@ struct Case { std::string request; std::vector<std::string> reply, calls, absent
 void verbs(Plugin& p) {
     const std::vector<Case> cases = {
         {R"({"id":"a1","verb":"host.info"})",
-         {R"("id":"a1")", R"("plugin":"CutDeck Bridge")", R"("version":"0.1.0")", R"("hostSuiteVersion":3)", R"("appMode":1)",
+         {R"("id":"a1")", R"("plugin":"CutDeck Bridge")", R"("version":"0.1.1")", R"("hostSuiteVersion":3)", R"("appMode":1)",
+          R"("maxConcurrentTicks":1)",
           R"("suites":{"command":true,"mixer":true,"lumetri":true,"transport":true,"marker":true})"}, {"GetAppMode"}},
         {R"({"id":"a2","verb":"cmd.list","args":{"offset":2,"limit":3}})",
          {R"("total":130,"offset":2)", R"({"index":2,"contextID":"context.timeline")",
@@ -642,6 +673,501 @@ void run(const ADOBESDK_ControlSurfacePluginFuncs& funcs, const std::string& nam
     std::cout << "PASS " << name << '\n';
 }
 
+// Every wait has a deadline, and a failed case prints FAIL and ends the process at once: its threads
+// may never return.
+
+using Clock = std::chrono::steady_clock;
+long long since(Clock::time_point began) { return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - began).count(); }
+constexpr long long kHang = 2000;
+std::atomic<bool> ticking{false};
+std::atomic<int> updatesDone{0};
+
+[[noreturn]] void die(const std::string& message) {
+    std::cout << "FAIL " << scenario << ": " << message << std::endl;
+    TerminateProcess(GetCurrentProcess(), 1);
+    std::abort();
+}
+void need(bool condition, const std::string& message) { if (!condition) die(message); }
+void await(const std::function<bool()>& done, const std::string& what) {
+    const auto began = Clock::now();
+    while (!done()) { need(since(began) <= kHang, what + " within " + std::to_string(kHang) + " ms"); Sleep(1); }
+}
+
+void holdNext(const char* call) { ResetEvent(held); ResetEvent(gate); hold = call; }
+void entered() { need(WaitForSingleObject(held, DWORD(kHang)) == WAIT_OBJECT_0, "the verb never reached the host"); }
+void letGo() {
+    const int before = updatesDone;
+    SetEvent(gate);
+    await([&] { return updatesDone > before; }, "the held Update returned after the verb was let go");
+}
+std::string answer(Client& client, const std::string& what) {
+    await([&] { return client.done(); }, what);
+    return client.join();
+}
+
+long long disconnect(Plugin& p, const std::string& before = "") {
+    const auto began = Clock::now();
+    std::atomic<long long> took{-1};
+    std::thread call([&] { need(p.plugin->Disconnect(p.instance) == kSPNoError, "Disconnect failed"); took = since(began); });
+    while (took < 0 && since(began) <= kHang) Sleep(1);
+    if (took < 0) {
+        const long long stuck = since(began);
+        SetEvent(gate);
+        const auto opened = Clock::now();
+        while (took < 0 && since(opened) <= kHang) Sleep(1);
+        die(before + "Disconnect still inside after " + std::to_string(stuck) + " ms while a verb was held in the host; " +
+            (took < 0 ? "still inside " + std::to_string(kHang) + " ms after the verb was let go"
+                      : "it returned " + std::to_string(since(opened)) + " ms after the verb was let go"));
+    }
+    call.join();
+    return took;
+}
+
+// transport.get makes three more host calls and three string calls after its first state getter,
+// so holding that getter leaves later calls that find a released suite poisoned.
+const char* const kHeldCall = "TransportState";
+
+void stuckVerb(Plugin& p) {
+    holdNext(kHeldCall);
+    Client client(R"({"id":"stuck","verb":"transport.get","timeout_ms":200})");
+    entered();
+    const auto began = Clock::now();
+    while (!client.done() && since(began) <= kHang) Sleep(1);
+    const long long replied = client.done() ? since(began) : -1;
+    const long long took = disconnect(p, replied < 0 ? "no reply " + std::to_string(kHang) + " ms after the verb entered the host; " : "");
+    need(replied >= 0, "no reply " + std::to_string(kHang) + " ms after the verb entered the host");
+    expectError(client.join(), "still_running", "a verb held past its deadline");
+    letGo();
+    std::cout << "PASS still_running " << replied << " ms after the verb entered; Disconnect returned in " << took << " ms with it inside\n";
+}
+
+// (b) Disconnect comes from another thread while the request is inside its 10 s deadline and the
+// verb runs. The verb returns only after Disconnect has returned, so the held Update finishes on a
+// bridge that has left the slot: an AddressSanitizer build reports any access after a free.
+void disconnectDuringVerb(Plugin& p) {
+    holdNext(kHeldCall);
+    Client client(R"({"id":"slow","verb":"transport.get","timeout_ms":10000})");
+    entered();
+    Sleep(100);
+    const long long took = disconnect(p);
+    expectError(answer(client, "a reply once Disconnect returned"), "still_running", "Disconnect during a running verb");
+    letGo();
+    std::cout << "PASS Disconnect returned in " << took << " ms during a running verb; the verb then ran to the end\n";
+}
+
+// (c) Disconnect while the verb is still inside the host after its still_running reply. It returns
+// inside the fence: Disconnect waits for it and releases the suites only after it (the poisoned
+// suites catch any later call).
+void fenceWaits(Plugin& p) {
+    holdNext(kHeldCall);
+    Client client(R"({"id":"f1","verb":"transport.get","timeout_ms":200})");
+    entered();
+    expectError(answer(client, "a reply while the verb is held past its deadline"), "still_running", "a verb held past its deadline");
+    const auto began = Clock::now();
+    std::atomic<long long> took{-1};
+    std::thread call([&] { need(p.plugin->Disconnect(p.instance) == kSPNoError, "Disconnect failed"); took = since(began); });
+    Sleep(300);
+    need(took < 0, "Disconnect returned in " + std::to_string(took) + " ms with the verb still inside the host");
+    const long long opened = since(began);
+    letGo();
+    await([&] { return took >= 0; }, "Disconnect returned after the verb left the host");
+    call.join();
+    std::cout << "PASS Disconnect waited " << opened << " ms for the verb, returned " << took - opened << " ms after it left\n";
+}
+
+// (c) The fence times out: Disconnect, DeletePluginInstance and Shutdown all return with the verb
+// inside. The plugin releases no host suite and keeps the string suite, so the verb's later calls work.
+void fenceExpires(Plugin& p) {
+    holdNext(kHeldCall);
+    Client client(R"({"id":"f2","verb":"transport.get","timeout_ms":200})");
+    entered();
+    expectError(answer(client, "a reply while the verb is held past its deadline"), "still_running", "a verb held past its deadline");
+    const long long took = disconnect(p);
+    ticking = false;
+    need(p.funcs.DeletePluginInstance(p.instance) == kSPNoError, "DeletePluginInstance failed");
+    p.instance = nullptr;
+    need(p.funcs.Shutdown() == kSPNoError, "Shutdown failed");
+    p.shut = true;
+    letGo();
+    std::cout << "PASS fence expired: Disconnect returned in " << took << " ms; the verb ran on after Shutdown\n";
+}
+
+// (d) After a fence expired, the next bridge's fence holds, yet it keeps its host suites too: the
+// verb still inside the host may be using suites the host hands out shared.
+void fenceExpiredThenReconnect(Plugin& p) {
+    holdNext(kHeldCall);
+    Client client(R"({"id":"f3","verb":"transport.get","timeout_ms":200})");
+    entered();
+    expectError(answer(client, "a reply while the verb is held past its deadline"), "still_running", "a verb held past its deadline");
+    disconnect(p);
+    const auto kept = acquisitions;
+    secondHost = GetCurrentThreadId();  // the host's own thread is held inside the verb
+    need(p.connect() == kSPNoError && p.ref, "Connect after an expired fence failed");
+    const std::string host = std::string(kADOBESDK_ControlSurfaceHostSuite) + "#" + std::to_string(kADOBESDK_ControlSurfaceHostSuite_Version3);
+    const int acquired = acquisitions[host] - kept.at(host);
+    disconnect(p);
+    for (const auto& [suite, count] : kept)
+        check(acquisitions[suite] >= count, suite + " fell from " + std::to_string(count) + " to " + std::to_string(acquisitions[suite]) + " across the second bridge");
+    check(acquired == 1 && acquisitions[host] == kept.at(host) + 1, "the second bridge released its host suite after an expired fence");
+    secondHost = 0;
+    ticking = false;
+    need(p.funcs.DeletePluginInstance(p.instance) == kSPNoError, "DeletePluginInstance failed");
+    p.instance = nullptr;
+    need(p.funcs.Shutdown() == kSPNoError, "Shutdown failed");
+    p.shut = true;
+    letGo();
+    acquisitions.clear();
+    std::cout << "PASS after an expired fence the next bridge released no host suite\n";
+}
+
+void overlap(Plugin& p) {
+    holdNext(kHeldCall);
+    Client client(R"({"id":"o1","verb":"transport.get","timeout_ms":5000})");
+    entered();
+    for (int i = 0; i < 3; ++i) need(p.surface->Update(p.ref) == kSPNoError, "an overlapping Update failed");
+    letGo();
+    expectOk(answer(client, "transport.get after the overlap"), {R"("time":"00:00:04:00")"}, "transport.get");
+    Client info(R"({"id":"o2","verb":"host.info"})");
+    expectOk(answer(info, "host.info after the overlap"), {R"("maxConcurrentTicks":2)"}, "host.info after two ticks overlapped");
+    std::cout << "PASS maxConcurrentTicks 2 after an Update on a second thread overlapped a running verb\n";
+}
+
+// One verb inside the host at a time. Verb 1 is held past its deadline (still_running), and this
+// thread becomes a second host thread that ticks. Request 2 must not enter the host while verb 1 is
+// inside: with a short deadline it answers busy and never runs, with a long one it runs after verb 1.
+void oneVerbInHost(Plugin& p) {
+    holdNext(kHeldCall);
+    Client first(R"({"id":"v1","verb":"transport.get","timeout_ms":200})");
+    entered();
+    expectError(answer(first, "a reply while verb 1 is held past its deadline"), "still_running", "verb 1 held");
+    secondHost = GetCurrentThreadId();
+    const auto tickUntil = [&](Client& client, long long ms) {
+        const auto began = Clock::now();
+        while (!client.done() && since(began) <= ms) { p.surface->Update(p.ref); Sleep(1); }
+    };
+    Client brief(R"({"id":"v2","verb":"transport.do","args":{"action":"play"},"timeout_ms":300})");
+    tickUntil(brief, kHang);
+    need(!called("Play"), "Play entered the host while TransportState was still inside it");
+    expectError(answer(brief, "a reply to request 2"), "busy", "request 2 behind a held verb");
+    Client patient(R"({"id":"v3","verb":"transport.do","args":{"action":"play"},"timeout_ms":5000})");
+    tickUntil(patient, 300);
+    need(!called("Play") && !patient.done(), "request 3 was answered while verb 1 was still inside the host");
+    secondHost = 0;
+    letGo();
+    expectOk(answer(patient, "request 3 after verb 1 left the host"), {R"("status":"dispatched")"}, "request 3");
+    need(std::count(calls.begin(), calls.end(), "Play") == 1, "Play ran other than once: the busy request ran later");
+    std::cout << "PASS one verb in the host: request 2 answered busy and never ran, request 3 ran after verb 1 left\n";
+}
+
+// end() clears the slot before stop(). Disconnect parks in the fence behind a held verb, and four
+// threads call Update. Not one may enter the stopping bridge, or a tick storm could hold the fence.
+void fenceStorm(Plugin& p) {
+    holdNext(kHeldCall);
+    Client client(R"({"id":"fs","verb":"transport.get","timeout_ms":10000})");
+    entered();
+    const auto began = Clock::now();
+    std::atomic<long long> took{-1};
+    std::thread call([&] { need(p.plugin->Disconnect(p.instance) == kSPNoError, "Disconnect failed"); took = since(began); });
+    // still_running comes once stop() has woken the request, so the slot is already clear.
+    expectError(answer(client, "a reply once Disconnect began"), "still_running", "Disconnect during a held verb");
+    std::atomic<bool> go{true};
+    std::atomic<long long> updates{0}, served{0};
+    std::vector<std::thread> storm;
+    for (int i = 0; i < 4; ++i) storm.emplace_back([&] {
+        while (go) { if (p.surface->Update(p.ref) == kSPNoError) ++served; ++updates; }
+    });
+    Sleep(200);
+    go = false;
+    for (auto& thread : storm) thread.join();
+    need(took < 0, "Disconnect returned in " + std::to_string(took) + " ms with the verb still inside the host");
+    need(served == 0, std::to_string(served) + " of " + std::to_string(updates) + " Updates entered the bridge while Disconnect waited on its fence");
+    const long long opened = since(began);
+    letGo();
+    await([&] { return took >= 0; }, "Disconnect returned after the verb left the host");
+    call.join();
+    std::cout << "PASS " << updates << " Updates during the fence, none entered the bridge; Disconnect returned " << took - opened << " ms after the verb left\n";
+}
+
+void expectKept() {
+    int kept = 0;
+    for (const auto& [suite, count] : acquisitions) {
+        if (count == 0) continue;
+        const bool keeps = suite.rfind("ADOBESDK ControlSurfaceHost", 0) == 0 || suite.rfind(kADOBESDK_StringSuite, 0) == 0;
+        check(keeps && count == 1, suite + " held " + std::to_string(count) + " times after the fence expired");
+        ++kept;
+    }
+    check(kept == 7, std::to_string(kept) + " suites kept after the fence expired, not 7");
+    acquisitions.clear();
+}
+
+// One held-verb case on a freshly loaded plugin (`fenceExpired` is static): Startup, Connect, then
+// `body` on a driver thread while this thread ticks, then the rest of the host's teardown.
+void runHeld(const ADOBESDK_ControlSurfacePluginFuncs& funcs, const std::string& name, void (*body)(Plugin&), bool fenceExpires) {
+    scenario = name;
+    calls.clear();
+    faults.clear();
+    afterRelease = 0;
+    resetMixer();
+    resetLumetri();
+    Plugin p;
+    p.funcs = funcs;
+    p.start();
+    check(p.connect() == kSPNoError && p.ref, "Connect failed");
+    std::atomic<bool> finished{false};
+    ticking = true;
+    std::thread driver([&] {
+        try { body(p); } catch (const std::exception& error) { die(error.what()); }
+        finished = true;
+    });
+    while (!finished) {
+        if (ticking) { p.surface->Update(p.ref); ++updatesDone; }
+        Sleep(1);
+    }
+    driver.join();
+    ticking = false;
+    if (p.instance) {
+        check(p.plugin->Disconnect(p.instance) == kSPNoError, "Disconnect failed");
+        check(p.funcs.DeletePluginInstance(p.instance) == kSPNoError, "DeletePluginInstance failed");
+    }
+    if (!p.shut) check(p.funcs.Shutdown() == kSPNoError, "Shutdown failed");
+    if (fenceExpires) expectKept();
+    clean();
+    check(!pipeExists(), "pipe outlived the plugin");
+    std::cout << "PASS " << name << '\n';
+}
+
+// A client writes without pause, `fill` bytes and never a request, while Disconnect runs on another
+// thread. It keeps four writes outstanding, so every read the plugin makes finds bytes waiting.
+// Disconnect must return within kFloodBound however fast the bytes arrive.
+constexpr long long kFloodBound = 1500;
+void flood(Plugin& p, char fill, const std::string& what) {
+    HANDLE pipe = INVALID_HANDLE_VALUE;
+    for (int attempt = 0; attempt < 50 && pipe == INVALID_HANDLE_VALUE; ++attempt) {
+        pipe = CreateFileW(pipePath.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, nullptr);
+        if (pipe == INVALID_HANDLE_VALUE) WaitNamedPipeW(pipePath.c_str(), 100);
+    }
+    need(pipe != INVALID_HANDLE_VALUE, "could not open the pipe");
+    std::atomic<bool> stop{false};
+    std::atomic<long long> sent{0};
+    std::thread writer([&] {
+        const std::string block(1024 * 1024, fill);
+        OVERLAPPED writes[4]{};
+        HANDLE events[4]{};
+        bool pending[4]{};
+        for (int i = 0; i < 4; ++i) events[i] = writes[i].hEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        for (bool broken = false; !stop && !broken;) {
+            for (int i = 0; i < 4 && !broken; ++i) {
+                if (pending[i]) continue;
+                ResetEvent(events[i]);
+                broken = !WriteFile(pipe, block.data(), DWORD(block.size()), nullptr, &writes[i]) && GetLastError() != ERROR_IO_PENDING;
+                pending[i] = !broken;
+            }
+            WaitForMultipleObjects(4, events, FALSE, 50);
+            for (int i = 0; i < 4; ++i) {
+                DWORD written = 0;
+                if (!pending[i] || WaitForSingleObject(events[i], 0) != WAIT_OBJECT_0) continue;
+                pending[i] = false;
+                if (GetOverlappedResult(pipe, &writes[i], &written, FALSE)) sent += written; else broken = true;
+            }
+        }
+        CancelIoEx(pipe, nullptr);
+        for (int i = 0; i < 4; ++i) {
+            DWORD written = 0;
+            if (pending[i]) GetOverlappedResult(pipe, &writes[i], &written, TRUE);
+            CloseHandle(events[i]);
+        }
+    });
+    await([&] { return sent > 0; }, "the plugin read the client's bytes");
+    const auto began = Clock::now();
+    std::atomic<long long> took{-1};
+    std::thread call([&] { need(p.plugin->Disconnect(p.instance) == kSPNoError, "Disconnect failed"); took = since(began); });
+    while (took < 0 && since(began) <= kHang) Sleep(1);
+    const long long stuck = since(began);
+    stop = true;
+    if (took < 0) {
+        const auto stopped = Clock::now();
+        while (took < 0 && since(stopped) <= kHang) Sleep(1);
+        die("Disconnect still inside after " + std::to_string(stuck) + " ms while the client wrote " + what + "; " +
+            (took < 0 ? "still inside " + std::to_string(kHang) + " ms after the client stopped"
+                      : "it returned " + std::to_string(since(stopped)) + " ms after the client stopped"));
+    }
+    call.join();
+    writer.join();
+    CloseHandle(pipe);
+    need(took <= kFloodBound, "Disconnect took " + std::to_string(took) + " ms while the client wrote " + what);
+    std::cout << "PASS Disconnect returned in " << took << " ms while the client wrote " << what << " (" << sent / 1024 << " KiB sent)\n";
+}
+
+struct HeldCase { const char* name; void (*body)(Plugin&); bool fenceExpires; };
+const HeldCase kHeldCases[] = {
+    {"stuck-verb", stuckVerb, true},
+    {"disconnect-during-verb", disconnectDuringVerb, true},
+    {"fence-waits", fenceWaits, false},
+    {"fence-expires", fenceExpires, true},
+    {"fence-expired-then-reconnect", fenceExpiredThenReconnect, false},
+    {"overlap", overlap, false},
+    {"one-verb-in-host", oneVerbInHost, false},
+    {"fence-storm", fenceStorm, false},
+    {"flood-nl", [](Plugin& p) { flood(p, '\n', "empty lines"); }, false},
+    {"flood-x", [](Plugin& p) { flood(p, 'x', "one endless line"); }, false},
+};
+
+// The plugin's own import table is patched, so a call counts only when the plugin makes it on a
+// thread inside Update: an allocation, a free, a lock, a wait or sleep, or a C++ throw.
+thread_local bool inUpdate = false;
+std::atomic<long long> allocs{0}, frees{0}, locks{0}, waits{0}, throws{0};
+#define COUNTED(counter, ret, name, params, args) \
+    ret (*real_##name) params = nullptr; \
+    ret hook_##name params { if (inUpdate) ++counter; return real_##name args; }
+COUNTED(allocs, void*, malloc, (size_t size), (size))
+COUNTED(allocs, void*, calloc, (size_t count, size_t size), (count, size))
+COUNTED(locks, int, _Mtx_lock, (void* mutex), (mutex))
+COUNTED(locks, void, AcquireSRWLockExclusive, (PSRWLOCK lock), (lock))
+COUNTED(locks, void, AcquireSRWLockShared, (PSRWLOCK lock), (lock))
+COUNTED(waits, int, __std_atomic_wait_direct, (const void* storage, void* comparand, size_t size, unsigned long ms), (storage, comparand, size, ms))
+COUNTED(waits, void, Sleep, (DWORD ms), (ms))
+COUNTED(waits, DWORD, WaitForSingleObject, (HANDLE handle, DWORD ms), (handle, ms))
+COUNTED(waits, DWORD, WaitForMultipleObjects, (DWORD count, const HANDLE* handles, BOOL all, DWORD ms), (count, handles, all, ms))
+COUNTED(waits, BOOL, SleepConditionVariableSRW, (PCONDITION_VARIABLE variable, PSRWLOCK lock, DWORD ms, ULONG flags), (variable, lock, ms, flags))
+COUNTED(throws, void, _CxxThrowException, (void* object, void* info), (object, info))
+#undef COUNTED
+void (*real_free)(void*) = nullptr;
+void hook_free(void* block) { if (inUpdate && block) ++frees; real_free(block); }
+
+struct Import { const char* name; void* hook; void** real; bool required; };
+#define IMPORT(name, required) {#name, reinterpret_cast<void*>(hook_##name), reinterpret_cast<void**>(&real_##name), required}
+const Import kImports[] = {
+    IMPORT(malloc, true), IMPORT(calloc, false), IMPORT(free, true), IMPORT(_Mtx_lock, true),
+    IMPORT(AcquireSRWLockExclusive, false), IMPORT(AcquireSRWLockShared, false), IMPORT(__std_atomic_wait_direct, false),
+    IMPORT(Sleep, false), IMPORT(WaitForSingleObject, false), IMPORT(WaitForMultipleObjects, false),
+    IMPORT(SleepConditionVariableSRW, false), IMPORT(_CxxThrowException, false),
+};
+#undef IMPORT
+HMODULE pluginModule = nullptr;
+std::vector<std::pair<ULONGLONG*, ULONGLONG>> patched;
+
+void writeSlot(ULONGLONG* slot, ULONGLONG value) {
+    DWORD old = 0;
+    VirtualProtect(slot, sizeof *slot, PAGE_READWRITE, &old);
+    *slot = value;
+    VirtualProtect(slot, sizeof *slot, old, &old);
+}
+bool hookImport(const Import& import) {
+    auto* base = reinterpret_cast<BYTE*>(pluginModule);
+    auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
+    const auto& directory = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    bool found = false;
+    for (auto* dll = reinterpret_cast<IMAGE_IMPORT_DESCRIPTOR*>(base + directory.VirtualAddress); dll->Name; ++dll) {
+        auto* names = reinterpret_cast<IMAGE_THUNK_DATA*>(base + dll->OriginalFirstThunk);
+        auto* slots = reinterpret_cast<IMAGE_THUNK_DATA*>(base + dll->FirstThunk);
+        for (; names->u1.AddressOfData; ++names, ++slots) {
+            if (IMAGE_SNAP_BY_ORDINAL(names->u1.Ordinal)) continue;
+            if (strcmp(reinterpret_cast<IMAGE_IMPORT_BY_NAME*>(base + names->u1.AddressOfData)->Name, import.name) != 0) continue;
+            patched.emplace_back(&slots->u1.Function, slots->u1.Function);
+            *import.real = reinterpret_cast<void*>(slots->u1.Function);
+            writeSlot(&slots->u1.Function, reinterpret_cast<ULONGLONG>(import.hook));
+            found = true;
+        }
+    }
+    return found;
+}
+
+// Under AddressSanitizer the plugin allocates through the ASan runtime, not its import table, so
+// that build counts no allocation or free. The plain build checks both.
+#ifdef __SANITIZE_ADDRESS__
+constexpr bool kCountsAllocations = false;
+#else
+constexpr bool kCountsAllocations = true;
+#endif
+
+// Four threads call Update without pause on an empty queue while the host thread disconnects
+// and reconnects. A positive control proves the hooks count: an Update that runs host.info allocates
+// and locks.
+void tickPath(Plugin& p) {
+    std::string absent;
+    for (const auto& import : kImports) {
+        const bool found = hookImport(import);
+        check(found || !import.required, std::string("the plugin does not import ") + import.name);
+        if (!found) absent += std::string(" ") + import.name;
+    }
+    const auto reset = [] { allocs = frees = locks = waits = throws = 0; };
+    reset();
+    Client client(R"({"id":"tp","verb":"host.info"})");
+    while (!client.done()) { inUpdate = true; p.surface->Update(p.ref); inUpdate = false; Sleep(1); }
+    expectOk(client.join(), {}, "host.info");
+    const long long controlAllocs = allocs, controlLocks = locks;
+    check((controlAllocs > 0 || !kCountsAllocations) && controlLocks > 0, "the hooks counted " + std::to_string(controlAllocs) + " allocations and " +
+        std::to_string(controlLocks) + " locks in an Update that ran host.info");
+    reset();
+    const ADOBESDK_ControlSurfaceRef ref = p.ref;
+    std::atomic<bool> go{true};
+    std::atomic<long long> updates{0}, served{0};
+    std::vector<std::thread> tickers;
+    for (int i = 0; i < 4; ++i) tickers.emplace_back([&] {
+        while (go) {
+            inUpdate = true;
+            const SPErr error = p.surface->Update(ref);
+            inUpdate = false;
+            ++updates;
+            if (error == kSPNoError) ++served;
+        }
+    });
+    const auto began = Clock::now();
+    int cycles = 0;
+    long long worst = 0;
+    while (since(began) < 2000) {
+        const auto cycle = Clock::now();
+        need(p.plugin->Disconnect(p.instance) == kSPNoError, "Disconnect failed");
+        worst = std::max(worst, since(cycle));
+        ADOBESDK_ControlSurfaceRef again = nullptr;
+        need(p.plugin->Connect(p.instance, reinterpret_cast<ADOBESDK_ControlSurfaceHostRef>(&hostSuite), &again) == kSPNoError, "reconnect failed");
+        ++cycles;
+    }
+    go = false;
+    for (auto& ticker : tickers) ticker.join();
+    for (auto it = patched.rbegin(); it != patched.rend(); ++it) writeSlot(it->first, it->second);
+    patched.clear();
+    const std::string counts = std::to_string(allocs) + " allocations, " + std::to_string(frees) + " frees, " + std::to_string(locks) +
+        " locks, " + std::to_string(waits) + " waits, " + std::to_string(throws) + " throws";
+    check(cycles >= 10 && served > 0, std::to_string(cycles) + " Disconnect/Connect cycles, " + std::to_string(served) + " Updates served");
+    check(allocs + frees + locks + waits + throws == 0, counts + " inside " + std::to_string(updates) + " empty-queue Updates");
+    check(worst < 500, "a Disconnect took " + std::to_string(worst) + " ms while Updates overlapped");
+    std::cout << "PASS tick path: " << counts << " in " << updates << " empty-queue Updates on 4 threads across " << cycles
+              << " Disconnect/Connect cycles (worst Disconnect " << worst << " ms); the host.info control counted " << controlAllocs
+              << " allocations and " << controlLocks << " locks; not imported:" << (absent.empty() ? " none" : absent)
+              << (kCountsAllocations ? "" : "; allocations and frees are not counted under AddressSanitizer") << '\n';
+}
+
+int perf(const ADOBESDK_ControlSurfacePluginFuncs& funcs, int ticks) {
+    scenario = "perf";
+    resetMixer();
+    resetLumetri();
+    Plugin p;
+    p.funcs = funcs;
+    p.start();
+    check(p.connect() == kSPNoError, "Connect failed");
+    timeBeginPeriod(1);
+    p.tick();
+    LARGE_INTEGER frequency, before, after;
+    QueryPerformanceFrequency(&frequency);
+    std::vector<double> micros;
+    for (int i = 0; i < ticks; ++i) {
+        Sleep(10);
+        QueryPerformanceCounter(&before);
+        const SPErr error = p.surface->Update(p.ref);
+        QueryPerformanceCounter(&after);
+        check(error == kSPNoError, "Update failed");
+        micros.push_back(double(after.QuadPart - before.QuadPart) * 1e6 / double(frequency.QuadPart));
+    }
+    timeEndPeriod(1);
+    p.stop();
+    clean();
+    std::sort(micros.begin(), micros.end());
+    const auto at = [&](double q) { return micros[std::min(micros.size() - 1, size_t(q * double(micros.size())))]; };
+    std::cout << "UPDATE_US n " << micros.size() << " p50 " << at(0.50) << " p95 " << at(0.95) << " max " << micros.back() << std::endl;
+    return 0;
+}
+
 std::atomic<bool> stopServing{false};
 BOOL WINAPI onConsoleSignal(DWORD) { stopServing = true; return TRUE; }
 
@@ -673,9 +1199,10 @@ int serve(const ADOBESDK_ControlSurfacePluginFuncs& funcs, double seconds) {
 int wmain(int argc, wchar_t** argv) {
     try {
         const bool serving = argc == 5 && std::wstring(argv[1]) == L"serve";
-        check(argc == 3 || serving, "pass <plugin.acsrf> <scratch>, or serve <plugin.acsrf> <scratch> <seconds>");
-        const wchar_t* pluginPath = argv[serving ? 2 : 1];
-        const wchar_t* scratch = argv[serving ? 3 : 2];
+        const bool timing = argc == 5 && std::wstring(argv[1]) == L"perf";
+        check(argc >= 3, "pass <plugin.acsrf> <scratch> [case...], serve <plugin.acsrf> <scratch> <seconds>, or perf <plugin.acsrf> <scratch> <ticks>");
+        const wchar_t* pluginPath = argv[serving || timing ? 2 : 1];
+        const wchar_t* scratch = argv[serving || timing ? 3 : 2];
         wchar_t name[256]{};
         const DWORD length = GetEnvironmentVariableW(L"CUTDECK_NATIVE_PIPE", name, 256);
         check(length && length < 256 && std::wstring(name) != L"CutDeckNative", "set CUTDECK_NATIVE_PIPE to a test pipe name");
@@ -683,6 +1210,7 @@ int wmain(int argc, wchar_t** argv) {
         check(SetEnvironmentVariableW(L"TMP", scratch) && SetEnvironmentVariableW(L"TEMP", scratch), "could not redirect TMP");
         HMODULE module = LoadLibraryW(pluginPath);
         check(module != nullptr, "Windows loader rejected the plugin");
+        pluginModule = module;
         auto entry = reinterpret_cast<ADOBESDK_ControlSurfaceEntryPoint>(GetProcAddress(module, "EntryPoint"));
         check(entry != nullptr, "EntryPoint export missing");
         hostThread = GetCurrentThreadId();
@@ -692,10 +1220,34 @@ int wmain(int argc, wchar_t** argv) {
         check(entry(nullptr, 1, 0, 1, &funcs) != kSPNoError, "null basic suite accepted");
         check(entry(&basic, 1, 0, kADOBESDK_ControlSurfaceHost_Audition, &funcs) != kSPNoError, "Audition accepted");
         check(entry(&basic, 1, 0, kADOBESDK_ControlSurfaceHost_PremierePro, &funcs) == kSPNoError, "Premiere rejected");
-        if (serving) {
-            const int result = serve(funcs, _wtof(argv[4]));
+        if (serving || timing) {
+            const int result = serving ? serve(funcs, _wtof(argv[4])) : perf(funcs, _wtoi(argv[4]));
             FreeLibrary(module);
             return result;
+        }
+        held = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        gate = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        // Each held-verb case gets a freshly loaded plugin, because an expired fence stays set in its statics.
+        const auto heldCase = [&](const HeldCase& c) {
+            FreeLibrary(module);
+            module = LoadLibraryW(pluginPath);
+            check(module != nullptr, "Windows loader rejected the plugin on reload");
+            pluginModule = module;
+            entry = reinterpret_cast<ADOBESDK_ControlSurfaceEntryPoint>(GetProcAddress(module, "EntryPoint"));
+            check(entry && entry(&basic, 1, 0, kADOBESDK_ControlSurfaceHost_PremierePro, &funcs) == kSPNoError, "reloaded plugin rejected");
+            runHeld(funcs, c.name, c.body, c.fenceExpires);
+        };
+        if (argc > 3) {
+            for (int i = 3; i < argc; ++i) {
+                const std::wstring wanted = argv[i];
+                if (wanted == L"tick-path") { run(funcs, "tick-path", tickPath); continue; }
+                const auto found = std::find_if(std::begin(kHeldCases), std::end(kHeldCases),
+                    [&](const HeldCase& c) { return wanted == std::wstring(c.name, c.name + strlen(c.name)); });
+                check(found != std::end(kHeldCases), "no such case");
+                heldCase(*found);
+            }
+            FreeLibrary(module);
+            return 0;
         }
         run(funcs, "startup-failure", nullptr);
         run(funcs, "host-failure", nullptr, kSPCantAcquirePluginError);
@@ -719,6 +1271,8 @@ int wmain(int argc, wchar_t** argv) {
         run(funcs, "disconnect-mid-request", [](Plugin& p) { teardownMidRequest(p, "Disconnect"); });
         run(funcs, "delete-mid-request", [](Plugin& p) { teardownMidRequest(p, "DeletePluginInstance"); });
         run(funcs, "shutdown-mid-request", [](Plugin& p) { teardownMidRequest(p, "Shutdown"); });
+        run(funcs, "tick-path", tickPath);
+        for (const auto& c : kHeldCases) heldCase(c);
         FreeLibrary(module);
         std::cout << "PASS host identity, every verb, refusals, timeout, teardown, suite and string release\n";
         return 0;

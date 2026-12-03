@@ -29,12 +29,11 @@ import ctypes
 from dataclasses import dataclass
 from pathlib import Path
 import os
-import re
 import time
 import xml.etree.ElementTree as ET
 
-from cutdeck import screenshot
-from cutdeck.win_input import _KEYBDINPUT, _bring_to_front, _send  # noqa: F401  (_KEYBDINPUT: premiere_ui)
+from cutdeck import deny, native_bridge, native_registry, screenshot
+from cutdeck.win_input import _KEYBDINPUT, _bring_to_front, _send, foreground  # noqa: F401  (_KEYBDINPUT: premiere_ui)
 
 DEFAULTS = Path(r"C:\Program Files\Adobe\Adobe Premiere Pro 2027\Keyboard Shortcuts\en\Adobe Premiere Pro Defaults.kys")
 # Documents may live under OneDrive (it does on the user's PC, 2026-11-27): look in both.
@@ -65,8 +64,6 @@ FOCUS = {  # panel -> the command that focuses it (Window menu shortcuts)
     "project": "uif.window.Projects",
     "effect_controls": "uif.window.Effect Controls",
 }
-# Never pressed for an agent: quitting/closing loses work, and exports are the user's (memory rule).
-BLOCKED = re.compile(r"exit|quit|close|export|saveas|save\.as|file\.new|file\.open|revert|render\.(all|inout)|cmd\.file\.save$", re.I)
 
 
 @dataclass(frozen=True)
@@ -117,13 +114,17 @@ def load(path: Path | None = None, mode: str = "Edit") -> dict[str, list[Shortcu
     return table
 
 
+def blocked(command: str) -> deny.DenyClass | None:
+    return deny.keys(command)
+
+
 def pressable(sc: Shortcut) -> bool:
     return (sc.code & 0x80000000 and not sc.code & 0x40000000) or sc.code in KEY_CODES
 
 
 def pick(table: dict[str, list[Shortcut]], command: str) -> Shortcut:
-    if BLOCKED.search(command):
-        raise ValueError(f"{command} is never pressed for an agent (quit, close, open, export or save-as)")
+    if (refused := blocked(command)) is not None:
+        raise ValueError(f"{command} is never pressed for an agent ({refused.name}: {refused.reason})")
     options = [s for s in table.get(command, []) if pressable(s)]
     if not options:
         bound = table.get(command)
@@ -136,7 +137,7 @@ def pick(table: dict[str, list[Shortcut]], command: str) -> Shortcut:
 def list_commands(query: str = "", path: Path | None = None) -> list[dict]:
     q = query.lower()
     return [{"command": c, "keys": [s.keys() for s in shortcuts], "context": shortcuts[0].context,
-             "pressable": any(pressable(s) for s in shortcuts) and not BLOCKED.search(c)}
+             "pressable": any(pressable(s) for s in shortcuts) and blocked(c) is None}
             for c, shortcuts in sorted(load(path).items()) if q in c.lower()]
 
 
@@ -191,7 +192,7 @@ def press_command(command: str, settle_s: float = 0.5) -> dict:
     table = load()
     target = pick(table, command)
     hwnd = screenshot.premiere_window()
-    if ctypes.windll.user32.GetForegroundWindow() != hwnd and not _bring_to_front(hwnd):
+    if foreground() != hwnd and not _bring_to_front(hwnd):
         raise RuntimeError("Premiere is not in front; the command was not pressed")
     before = window_title(hwnd)
     press(target)
@@ -205,7 +206,7 @@ def press_command(command: str, settle_s: float = 0.5) -> dict:
             "note": "A pressed key is not proof: read the result back (premiere_read_timeline)."}
 
 
-async def run_focused(premiere, focus: str | None, sequence: str | None, action) -> dict:
+async def run_focused(premiere, focus: str | None, sequence: str | None, action, front: bool = True) -> dict:
     """Run `action()` (a blocking call that presses or posts the command) on the right sequence.
     With focus timeline: open `sequence` (or the active one), which focuses its timeline, bring
     Premiere to the front, check the active sequence is still it, and only then act. Another focus
@@ -217,12 +218,21 @@ async def run_focused(premiere, focus: str | None, sequence: str | None, action)
         expected = sequence if sequence is not None else (await premiere("read_sequence"))["name"]
         # open_sequence focuses exactly that sequence's timeline (live 2026-12-03, module docstring).
         await premiere("open_sequence", {"sequence": expected})
-        await asyncio.to_thread(_bring_to_front, screenshot.premiere_window())
+        if front:
+            await asyncio.to_thread(_bring_to_front, screenshot.premiere_window())
         focused = {"focused": "timeline", "via": "open_sequence"}
         now = (await premiere("read_sequence"))["name"]
         if now != expected:
             await premiere("open_sequence", {"sequence": expected})
             raise RuntimeError(f"Focusing the timeline switched to '{now}'; '{expected}' was reopened and nothing was run. Try again.")
+    elif not front and focus is not None:
+        route = native_registry.FOCUS_ROUTED.get(focus)
+        if route is None:
+            raise native_bridge.denied("unregistered", f"focus {focus} has no Bridge focus id with a live proof "
+                                       "(native_registry.FOCUS_SPECS); premiere_menu_command and premiere_key_command "
+                                       "focus it by its shortcut, which takes the foreground")
+        await asyncio.to_thread(native_bridge.call, "cmd.run", context=route.spec.context, command=route.spec.id)
+        focused = {"focused": focus, "via": route.spec.id}
     else:
         focused = await asyncio.to_thread(focus_panel, focus) if focus else None
     result = await asyncio.to_thread(action)

@@ -2,7 +2,8 @@
 
     python .claude/skills/verify-cutdeck/scripts/cdv.py <step> [...]
 
-Steps (see ../SKILL.md): launch, doctor, start, scratch, call, shot, cleanup, fixture-copy, replay.
+Steps (see ../SKILL.md): launch, doctor, start, scratch, call, shot, cleanup, fixture-copy, replay,
+prove-native.
 State of the current run: output/verify-cutdeck/current.json. Evidence of each run:
 output/verify-cutdeck/runs/<run_id>/ (never deleted by cleanup). Exit code 0 means the step
 passed; anything else prints why on stderr.
@@ -443,16 +444,18 @@ def user_idle_s() -> float:
     return idle()
 
 
-def other_sessions(window_s: float = INPUT_IDLE_S) -> list[str]:
-    """Callers other than this session in the live helper's command log over the last window_s
-    (the log is the one in the helper's own --jobs-dir: worktrees log apart). Panel polls name none."""
+def helper_command_log() -> Path | None:
     import subprocess
     hello = helper_hello() or {}
     line = subprocess.run(["powershell", "-NoProfile", "-Command",
                            f"(Get-CimInstance Win32_Process -Filter 'ProcessId={hello.get('pid', 0)}').CommandLine"],
                           capture_output=True, text=True).stdout
     jobs = line.split("--jobs-dir", 1)[1].strip().strip('"') if "--jobs-dir" in line else None
-    log = Path(jobs) / "premiere_commands.jsonl" if jobs else None
+    return Path(jobs) / "premiere_commands.jsonl" if jobs else None
+
+
+def other_sessions(window_s: float = INPUT_IDLE_S) -> list[str]:
+    log = helper_command_log()
     if not log or not log.exists():
         return ["unknown: no command log found for the live helper"]
     me, since, seen = os.environ.get("CLAUDE_CODE_SESSION_ID", "no session id"), time.time() - window_s, set()
@@ -615,6 +618,41 @@ def cmd_replay(args) -> None:
     print(f"PASS  live replay: {len(results) - skipped} commands" + (f", {skipped} SKIPPED-INPUT" if skipped else ""))
 
 
+def cmd_prove_native(args) -> None:
+    import catalogue
+    import dataclasses
+    import snapshot
+    from datetime import date
+    from cutdeck.helper_protocol import caller
+    from tools.premiere import prove_native
+    state = load_state()
+    folder = run_dir(state)
+    me, session = caller(), os.environ.get("CLAUDE_CODE_SESSION_ID")
+    live = prove_native.LivePremiere(premiere, lambda: cmd_fixture_copy(args), helper_command_log(),
+                                     lambda who: who == me or bool(session) and session in who)
+    evidence = f"prove-native-{datetime.now():%H%M%S}.json"
+    outcomes = prove_native.prove(args.ids, live, run=state["run_id"], premiere=catalogue.exe_version(catalogue.EXE),
+                                  today=date.today().isoformat(), evidence=evidence)
+    (folder / evidence).write_text(json.dumps([dataclasses.asdict(o) for o in outcomes], indent=1,
+                                                         ensure_ascii=False, default=str), encoding="utf-8")
+    for o in outcomes:
+        print(f"{o.verdict:13s}{o.id}: {o.reason}" + (f" (confirmed effect {o.latency_s} s, wall {o.wall_s} s, "
+                                                      f"restore {o.restore})" if o.verdict != "REFUSED" else ""))
+        if o.before is not None:
+            for line in (snapshot.json_diff(o.before, o.after) or ["no change"])[:10]:
+                print(f"    {o.readback} {line}")
+    written = prove_native.write_proofs(outcomes)
+    if written:
+        import features
+        import ledger
+        ledger.main([])
+        features.main([])
+    print(f"INFO  {written} proof(s) written to docs/research/native-proofs.json; evidence {folder / evidence}")
+    bad = [o.id for o in outcomes if o.verdict != "PASS"]
+    if bad:
+        fail(f"prove-native: {len(bad)} of {len(outcomes)} not PASS: {', '.join(bad)}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="step", required=True)
@@ -645,6 +683,9 @@ def main() -> None:
     p.add_argument("--all", action="store_true")
     p.add_argument("--record", action="store_true", help="write golden diffs (the starting line) instead of comparing")
     p.set_defaults(fn=cmd_replay)
+    p = sub.add_parser("prove-native", help="prove Bridge command ids on the open fixture copy; writes native-proofs.json")
+    p.add_argument("ids", nargs="+", metavar="id")
+    p.set_defaults(fn=cmd_prove_native)
     p = sub.add_parser("cleanup")
     p.add_argument("--keep-helper", action="store_true")
     p.set_defaults(fn=cmd_cleanup)

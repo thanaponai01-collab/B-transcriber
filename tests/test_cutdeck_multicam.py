@@ -3,10 +3,15 @@ an import selects the new items; the dialog names its result <first clip><name>;
 clip under the playhead; Clip > Multi-Camera > [N] items list the selected clip's angles; a save
 shows each multicam segment's camera."""
 import asyncio
+import dataclasses
+import re
+import sys
+from pathlib import Path
 
 import pytest
 
-from cutdeck import driver_commands, multicam
+from cutdeck import driver_commands, multicam, native_registry
+from tools.premiere import multicam_scenario
 
 S = 254016000000
 
@@ -134,3 +139,94 @@ def test_create_multicam_arguments(tmp_path):
                 {"media": [str(a), str(tmp_path / "missing.mp4")], "name": "MC"}, {"media": [str(a), str(b)], "name": ""}):
         with pytest.raises(ValueError):
             prepare(bad, None)
+
+
+sys.path.insert(0, str(Path(__file__).parent / "fakes"))
+from premiere_input import FOREGROUND_START, PREMIERE_HWND  # noqa: E402
+from premiere_multicam import FakeMulticamPremiere  # noqa: E402
+
+REF_CUTS = [{"at_ticks": "0", "camera": 2}, {"at_ticks": "762048000000", "camera": 1},
+            {"at_ticks": "1778112000000", "camera": 2}]  # run 20261203-131817-multicam-srt-focus, call 03
+REF_SEGMENTS = [("0", "762048000000", 2), ("762048000000", "1778112000000", 1), ("1778112000000", "3048192000000", 2)]
+
+
+@pytest.fixture
+def fast(monkeypatch):
+    real_sleep = asyncio.sleep
+    monkeypatch.setattr(multicam.asyncio, "sleep", lambda s: real_sleep(0))
+
+
+@pytest.fixture(autouse=True)
+def unproved(monkeypatch):
+    monkeypatch.setattr(native_registry, "ROUTED", {k: r for k, r in native_registry.ROUTED.items() if "multicam" not in k})
+
+
+@pytest.fixture
+def proved(monkeypatch):
+    template = native_registry.ROUTED["cmd.sequence.lift"].proof
+    extra = {s.id: native_registry.Route(s, dataclasses.replace(template, id=s.id, context=s.context, readback="save"))
+             for s in native_registry.SPECS if s.id.startswith("cmd.multicam.choosenocut.")}
+    monkeypatch.setattr(native_registry, "ROUTED", {**native_registry.ROUTED, **extra})
+
+
+def run_cut(fake, monkeypatch, cuts, bridge=True):
+    monkeypatch.setattr(multicam.prproj_reader, "read_project", fake.saved)
+    with fake.installed(bridge=bridge):
+        return asyncio.run(fake.premiere("multicam_cut", {"sequence": fake.name, "cuts": cuts}))
+
+
+def segments(out):
+    return [(s["start_ticks"], s["end_ticks"], s["camera"]) for s in out["segments"]]
+
+
+def test_with_no_proof_the_switch_stays_on_the_menu_and_takes_the_foreground_twice(fast, monkeypatch):
+    fake = FakeMulticamPremiere()
+    out = run_cut(fake, monkeypatch, REF_CUTS)
+    assert segments(out) == REF_SEGMENTS and out["undo_steps"] == 5 and "native_switches" not in out
+    assert fake.fronts == 2 * len(REF_CUTS)
+    assert not [c for c in fake.bridge_sent if "multicam" in c]
+
+
+def test_once_proved_the_switch_goes_through_the_bridge_with_no_foreground_and_the_same_cut_list(fast, proved, monkeypatch):
+    fake = FakeMulticamPremiere()
+    out = run_cut(fake, monkeypatch, REF_CUTS)
+    assert segments(out) == REF_SEGMENTS and out["undo_steps"] == 5 and out["native_switches"] == 3
+    assert fake.fronts == 0 and fake.foreground == FOREGROUND_START
+    assert [c for c in fake.bridge_sent if "multicam" in c] == [f"cmd.multicam.choosenocut.camera{c['camera']}" for c in REF_CUTS]
+    assert "uif.window.Timelines" not in fake.focus_ids
+
+
+def test_a_camera_with_no_proof_keeps_the_menu_beside_proved_ones(fast, proved, monkeypatch):
+    fake = FakeMulticamPremiere(cameras=3)
+    out = run_cut(fake, monkeypatch, [{"at_ticks": "0", "camera": 3}, {"at_ticks": "762048000000", "camera": 2}])
+    assert [s[2] for s in segments(out)] == [3, 2] and out["native_switches"] == 1 and fake.fronts == 2
+
+
+def test_with_the_bridge_not_loaded_a_proved_switch_falls_back_to_the_menu(fast, proved, monkeypatch):
+    fake = FakeMulticamPremiere()
+    out = run_cut(fake, monkeypatch, REF_CUTS, bridge=False)
+    assert segments(out) == REF_SEGMENTS and "native_switches" not in out and fake.fronts > 0
+
+
+@pytest.mark.parametrize("fake, error", [
+    (lambda: FakeMulticamPremiere(multicam=False), "the save shows no multicam clip at 0"),
+    (lambda: FakeMulticamPremiere(cameras=1), "no camera 2: the multicam source ' FT mc' has 1"),
+], ids=["not-multicam", "no-such-camera"])
+def test_the_bridge_path_checks_the_save_before_any_cut(fast, proved, monkeypatch, fake, error):
+    fake = fake()
+    with pytest.raises(RuntimeError, match=re.escape(error)):
+        run_cut(fake, monkeypatch, REF_CUTS)
+    assert len(fake.tracks["V1"]) == 1 and fake.bridge_sent == [] and fake.history == []
+
+
+@pytest.mark.parametrize("routed, grabs", [(False, 1), (True, 0)], ids=["trunk-menu", "bridge"])
+def test_the_live_scenario_compares_the_cut_list_and_counts_premiere_grabs(fast, monkeypatch, request, routed, grabs):
+    if routed:
+        request.getfixturevalue("proved")
+    fake = FakeMulticamPremiere()
+    monkeypatch.setattr(multicam.prproj_reader, "read_project", fake.saved)
+    with fake.installed(bridge=True):
+        r = multicam_scenario.scenario(lambda c, a: asyncio.run(fake.premiere(c, a)), lambda: fake.foreground,
+                                       lambda hwnd: hwnd == PREMIERE_HWND, fake.name)
+    assert r["same_cut_list"] and r["error"] is None
+    assert (r["premiere_grabs"], r["foreground_kept"], r["native_switches"]) == (grabs, not grabs, 3 if routed else 0)

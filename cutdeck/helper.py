@@ -31,7 +31,7 @@ import uuid
 from cutdeck.commands.core import command_entries, unknown_command
 from cutdeck.commands.rough_cut import DEFAULT_PRESET, check_preset, presets
 from cutdeck.driver_commands import COMMANDS, MAX_MARKERS, PANEL_COMMANDS, prune_frames  # noqa: F401 (MAX_MARKERS: tests)
-from cutdeck import crash_capture, frame_bounds, sequence_model, text_box
+from cutdeck import crash_capture, frame_bounds, native_bridge, sequence_model, text_box
 from cutdeck.helper_protocol import PORT, VERSION
 from cutdeck.sequence_model import Sequence, check_reference_audio
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND, SequenceRefusal
@@ -510,6 +510,8 @@ class Jobs:
             known = {p[0] for p in spec.params}
             if "options" not in known and (extra := sorted(set(args) - known)):  # options: its keys ride on top
                 raise ValueError(f"{command} takes no {', '.join(extra)}; it takes: {', '.join(known) or 'nothing'}")
+            if spec.hint != "read" and command not in ("native_undo", "hks_status"):  # hks_status writes only the helper's records
+                native_bridge.receipts.note_write()
             if spec.run is None:
                 result = await self._call_driver(command, args)
                 if command == "export_frame" and isinstance(result, dict) and isinstance(result.get("path"), str):
@@ -615,7 +617,10 @@ class Jobs:
         if driver is None:
             since = f" since {self.driver_lost_at}" if self.driver_lost_at else ""
             raise ValueError(f"No CutDeck panel is connected{since}: open the CutDeck panel in Premiere "
-                             f"(Window > UXP Plugins > CutDeck). These run without it: {', '.join(PANEL_FREE)}")
+                             f"(Window > UXP Plugins > CutDeck). These run without it: {', '.join(PANEL_FREE)}. "
+                             f"menu_command with focus null works without the panel only for items not routed "
+                             f"through the Bridge (e.g. Edit > Undo, File > Save); routed ones open the sequence "
+                             f"first, which needs the panel")
         if command not in self.driver_commands:
             raise ValueError(f"The connected panel does not offer {command}; update the panel")
         return driver

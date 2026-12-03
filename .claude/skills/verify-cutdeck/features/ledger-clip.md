@@ -60,16 +60,16 @@ Preconditions:
 ## Gotchas
 
 - `cmd.clip.audiooptions.breakouttomono`: returned and changed nothing in the runs FACTS records; FACTS: did nothing (5/5): Edit > Consolidate Duplicates, Edit > Generate Source Clips for Media, Clip > Audio Option.
-- `cmd.clip.create.multicam`: FACTS: WORKS: Clip > Create Multi-Camera Source Sequence... (menu item posted with the Project panel foc.
+- `cmd.clip.create.multicam`: blocked by CutDeck guard menu.blocked; FACTS: WORKS: Clip > Create Multi-Camera Source Sequence... (menu item posted with the Project panel foc.
 - `cmd.clip.enable`: needs open_sequence, select_clips, focus=None first; FACTS: MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch; MENTION: View > Display Mode through the menu check marks, round 27; MENTION: Bridge `cmd.run` and panel focus; MENTION: Menu Clip > Group, V1's two halves selected with `select_clips`.
 - `cmd.clip.frameblend`: needs open_sequence, select_clips, focus=None first; FACTS: MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch.
 - `cmd.clip.framesample`: needs open_sequence, select_clips, menu_command, focus=None first.
 - `cmd.clip.group`: FACTS: MENTION: Menu route, no input, round 21 batch; MENTION: Edit > Consolidate Duplicates, Edit > Generate Source Clips for Media, Clip > Audio Option; UNPROVEN: Key `cmd.clip.group` / `ungroup` (Ctrl+G / Ctrl+Shift+G); WORKS: Menu Clip > Group, V1's two halves selected with `select_clips`.
 - `cmd.clip.linkaudioandvideo`: needs open_sequence, select_clips, menu_command, select_clips, focus=None first; FACTS: WORKS: Menu: Clip > Link / Unlink.
-- `cmd.clip.nestify`: FACTS: MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`); WORKS: Premiere UI route: Clip > Speed/Duration... and Clip > Nest... dialogs.
+- `cmd.clip.nestify`: blocked by CutDeck guard menu.blocked; FACTS: MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`); WORKS: Premiere UI route: Clip > Speed/Duration... and Clip > Nest... dialogs.
 - `cmd.clip.opticalflow`: needs open_sequence, select_clips, focus=None first.
 - `cmd.clip.overlay`: FACTS: WORKS: Three-point overwrite: key `cmd.clip.overlay` (.) with the timeline focused, playhead 5.0,; FIXED: Key `cmd.clip.overlay` (.) on the Thai keyboard layout.
 - `cmd.clip.scaletoframesize`: returned and changed nothing in the runs FACTS records; FACTS: NO-OP here: `Clip > Video Options > Scale to Frame Size` / `Fill frame` / `Fit to frame` on a 1280×720.
-- `cmd.clip.speed`: needs open_sequence, select_clips first; FACTS: WORKS: Premiere UI route: Clip > Speed/Duration... and Clip > Nest... dialogs.
+- `cmd.clip.speed`: needs open_sequence, select_clips first; blocked by CutDeck guard menu.blocked; FACTS: WORKS: Premiere UI route: Clip > Speed/Duration... and Clip > Nest... dialogs.
 - `cmd.clip.videooptions.addframehold`: needs open_sequence, select_clips, set_playhead, focus=None first; FACTS: WORKS: Menu `Clip > Video Options > Add Frame Hold` (Ctrl+Alt+H), clip selected, playhead inside.
 - `cmd.clip.videooptions.insertframeholdsegment`: needs open_sequence, select_clips, set_playhead, focus=None first; FACTS: CATCH: Menu `Clip > Video Options > Insert Frame Hold Segment`.
