@@ -510,7 +510,7 @@ class Jobs:
             known = {p[0] for p in spec.params}
             if "options" not in known and (extra := sorted(set(args) - known)):  # options: its keys ride on top
                 raise ValueError(f"{command} takes no {', '.join(extra)}; it takes: {', '.join(known) or 'nothing'}")
-            if spec.hint != "read" and command != "native_undo":
+            if spec.hint != "read" and command not in ("native_undo", "hks_status"):  # hks_status writes only the helper's records
                 native_bridge.receipts.note_write()
             if spec.run is None:
                 result = await self._call_driver(command, args)

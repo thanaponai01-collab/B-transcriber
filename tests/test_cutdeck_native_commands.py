@@ -1,5 +1,6 @@
 """The native_* commands pass one CutDeck Bridge verb each, through the helper's own entry."""
 import asyncio
+import contextvars
 from types import SimpleNamespace
 
 import pytest
@@ -373,3 +374,64 @@ def test_a_write_command_beginning_during_a_track_command_leaves_it_no_receipt(b
             return await super().__call__(command, args)
     out = track_run("add_video_track", {"sequence": "Edit"}, Racing((3, 4), (4, 4)), monkeypatch)
     assert out["changed"] and out["undo_receipt"] is None and "another write command" in out["undo_receipt_refused"]
+
+
+RUN_FOCUSED = keys.run_focused
+
+
+class PanelWithClient(TrackPanel):
+    """A panel whose sequence switches make another client (the CutDeck panel's own HKS refresh, or
+    an agent's write) send a request, in that request's own task, before the switch replies."""
+
+    def __init__(self, jobs, requests, *reads):
+        super().__init__(*reads)
+        self.jobs, self.requests, self.opened = jobs, requests, 0
+
+    async def __call__(self, command, args):
+        if command == "list_project":
+            return {"path": "p.prproj", "sequences": []}
+        if command == "open_sequence":
+            self.opened += 1
+            if (request := self.requests.get(self.opened)) is not None:
+                await another_client(self.jobs, *request)
+        return await super().__call__(command, args)
+
+
+async def another_client(jobs, command, args):
+    req = {"type": "premiere", "command": command, "args": args}
+    await asyncio.create_task(jobs._on_premiere(req, None), context=contextvars.Context())
+
+
+def add_then_undo(tmp_path, monkeypatch, requests, between=None):
+    from cutdeck import hks_enforce
+    from cutdeck.commands import native
+    monkeypatch.setattr(keys, "run_focused", RUN_FOCUSED)
+    monkeypatch.setattr(native, "POLL_S", 0)
+    monkeypatch.setattr(hks_enforce, "status", lambda *args, **kwargs: [])
+    jobs = Jobs(tmp_path)
+    panel = PanelWithClient(jobs, requests, (3, 4), (3, 4), (4, 4), (4, 4), (4, 4), (4, 4), (3, 4))
+
+    async def driver(self, command, args):
+        return await panel(command, args)
+    monkeypatch.setattr(Jobs, "_call_driver", driver)
+
+    async def both():
+        receipt = (await jobs.premiere("add_video_track", {"sequence": "Edit"}))["undo_receipt"]
+        if between is not None:
+            await another_client(jobs, *between)
+        return await jobs.premiere("native_undo", {"receipt": receipt})
+    return asyncio.run(both())
+
+
+@pytest.mark.parametrize("during", [True, False], ids=["during native_undo", "between the two"])
+def test_the_panels_hks_refresh_keeps_the_receipt(tmp_path, bridge, monkeypatch, during):
+    poll = ("hks_status", {})
+    out = add_then_undo(tmp_path, monkeypatch, {2: poll} if during else {}, None if during else poll)
+    assert out["restored"] and out["after"] == {"video": 3, "audio": 4}
+    assert bridge.sent[-1] == ("cmd.run", {"context": "global", "command": "cmd.edit.undo"})
+
+
+def test_another_clients_write_during_native_undo_voids_it_and_sends_nothing(tmp_path, bridge, monkeypatch):
+    with pytest.raises(NativeBridgeError, match="denied: history: native Undo runs only for the receipt just redeemed"):
+        add_then_undo(tmp_path, monkeypatch, {2: ("set_playhead", {"ticks": "0"})})
+    assert bridge.sent == [("cmd.run", {"context": "global", "command": "cmd.sequence.addvideotrack"})]
