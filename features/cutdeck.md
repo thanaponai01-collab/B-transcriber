@@ -179,6 +179,14 @@
 - verify: CutDeck helper
 - status: live-proven 2026-11-21 on 27.0.0 through the MCP tools: razor via menu and via keys, Undo/Redo via menu, Link/Unlink, ripple delete via Shift+Delete, End via the Program Monitor, File > Exit refused. Ctrl+Z and a Ctrl+Alt binding did nothing as keys (use the menu). Re-run 2026-11-21 after moving into the helper: menu_command (Window > Timelines, Edit > Undo) and key_command (End via the Program Monitor) worked from the helper process.
 
+## Premiere native commands (pp)
+- what: Reach Premiere through the CutDeck Bridge Control Surface plugin (`tools/native-cutdeck/`): no input and no foreground, except `native_command` with a focus, which focuses that panel first. `premiere_native_list_commands` pages Premiere's whole command table and `premiere_native_command` runs one command by its id (e.g. global cmd.edit.undo); `premiere_native_mixer` reads and sets the track mixer; `premiere_native_lumetri` reads, changes and resets Lumetri on the clip the Lumetri panel is bound to; `premiere_native_transport` reads the transport and plays, stops, goes to start or jogs.
+- trace: `call` @ pp.py (native_command) > `premiere` @ cutdeck/helper.py > `run_focused` @ cutdeck/keys.py > `call` @ cutdeck/native_bridge.py
+- trace: `call` @ pp.py (native_mixer) > `premiere` @ cutdeck/helper.py > `_call` @ cutdeck/commands/native.py > `call` @ cutdeck/native_bridge.py
+- needs: Premiere 27.0 on Windows with CutDeck Bridge installed and added under Preferences > Control Surface, and the helper running. `native_command` with focus timeline also needs the CutDeck panel.
+- verify: CutDeck helper
+- status: live-proven 2026-12-03 on Premiere 27.0.0 through pp.py on a fixture copy (PREMIERE_FACTS route proof): Add Edit and Undo with focus null, mixer mute, Lumetri on a selected clip, transport. `native_command` with focus timeline was not run through this command. Offline: tests/test_cutdeck_native_commands.py (fake bridge).
+
 ## Live Premiere CLI
 - what: Send one live command (status, read_sequence, apply_cuts, add_markers, run_probe, inspect_selection) to the panel through the helper.
 - cli: `python pp.py <command>` @ pp.py :: main

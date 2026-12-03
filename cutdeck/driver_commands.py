@@ -24,10 +24,11 @@ from pathlib import Path
 from cutdeck import (keys, menu, mogrt_text, multicam, premiere_ui, prproj_compile, prproj_reader, screenshot,
                      srt_subtitles)
 from cutdeck import timeline_transcript, word_cut  # noqa: F401 (tests patch them here)
-from cutdeck.commands.core import (Command, PIECE_SUFFIX, Premiere, _flag, _nonblank, _optional_ticks, _range_arguments,
-                                   _sequence, _ticks)
+from cutdeck.commands.core import (Command, PIECE_SUFFIX, Premiere, _flag, _focus_arguments, _nonblank, _optional_ticks,
+                                   _range_arguments, _sequence, _ticks)
 from cutdeck.commands.dialog import COMMANDS as _DIALOG
 from cutdeck.commands.hks import COMMANDS as _HKS
+from cutdeck.commands.native import COMMANDS as _NATIVE
 from cutdeck.commands.pieces import COMMANDS as _PIECES, CLONE_BATCH, _PASTES_INTO  # noqa: F401 (tests)
 from cutdeck.commands.rough_cut import COMMANDS as _ROUGH_CUT
 from cutdeck.commands.words import COMMANDS as _WORDS, _clean_speech, _plan_pieces, _retake_markers  # noqa: F401 (tests)
@@ -44,6 +45,7 @@ ROUTES = {
     "keys": "the user's keyboard shortcuts, sent with SendInput",
     "premiere_ui": "Premiere's own dialogs, mouse and typing, gated on window pixels",
     "pixels": "a capture of Premiere's window",
+    "native": "the CutDeck Bridge Control Surface plugin's named pipe",
 }
 
 
@@ -947,13 +949,6 @@ def _query_arguments(args: dict, jobs) -> dict:
     return {"query": query}
 
 
-def _focus_arguments(args: dict) -> dict:
-    focus = args.get("focus", "timeline")
-    if focus is not None and focus not in keys.FOCUS:
-        raise ValueError(f"focus must be one of {', '.join(keys.FOCUS)}, or null")
-    return {"focus": focus, "sequence": _sequence(args).get("sequence")}
-
-
 def _key_command_arguments(args: dict, jobs) -> dict:
     _nonblank(args.get("command"), "command must be a shortcut command name (premiere_list_key_commands)")
     return {"command": args["command"], **_focus_arguments(args)}
@@ -1302,6 +1297,11 @@ HELPER_COMMANDS: dict[str, Command] = {
         run=lambda args, premiere: keys.run_focused(premiere, args["focus"], args["sequence"],
                                                     lambda: menu.invoke(args["path"])),
         routes=("menu", "keys", "uxp")),
+    "native_list_commands": _NATIVE["native_list_commands"],
+    "native_command": _NATIVE["native_command"],
+    "native_mixer": _NATIVE["native_mixer"],
+    "native_lumetri": _NATIVE["native_lumetri"],
+    "native_transport": _NATIVE["native_transport"],
     "hks_handover": _HKS["hks_handover"],
     "hks_status": _HKS["hks_status"],
     "dialog": _DIALOG["dialog"],
