@@ -60,7 +60,7 @@ Preconditions:
 - `cmd.monitor.output.blue`: needs open_sequence, focus=None first.
 - `cmd.monitor.output.green`: needs open_sequence, focus=None first.
 - `cmd.monitor.output.red`: needs open_sequence, focus=None first.
-- `cmd.monitor.paused.resolution.eighth`: needs open_sequence, focus=None first.
+- `cmd.monitor.paused.resolution.eighth`: needs open_sequence, focus=None first; FACTS: MENTION: Bridge `cmd.run` against the menu route's goldens (every `menu_command` / `key_command` re.
 - `cmd.monitor.paused.resolution.half`: needs open_sequence, focus=None first.
 - `cmd.monitor.paused.resolution.quarter`: needs open_sequence, focus=None first.
 - `cmd.monitor.paused.resolution.sixteenth`: needs open_sequence, focus=None first.
@@ -68,4 +68,4 @@ Preconditions:
 - `cmd.monitor.playback.resolution.full`: needs open_sequence, focus=None first.
 - `cmd.monitor.playback.resolution.quarter`: needs open_sequence, focus=None first.
 - `cmd.monitor.playback.resolution.sixteenth`: needs open_sequence, focus=None first.
-- `cmd.monitor.split.screen`: needs open_sequence, focus=None first.
+- `cmd.monitor.split.screen`: needs open_sequence, focus=None first; FACTS: MENTION: Bridge `cmd.run` against the menu route's goldens (every `menu_command` / `key_command` re.

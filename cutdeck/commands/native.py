@@ -123,9 +123,10 @@ COMMANDS: dict[str, Command] = {
         active one) is opened and its timeline focused through Window > Timelines, as
         premiere_menu_command does, which brings Premiere to the front; another focus presses that
         panel's shortcut. With focus null nothing but the command is sent: no input, no foreground.
-        Undo is cmd.edit.undo with focus null. Use it instead of premiere_menu_command for a command
-        in neither the menu (premiere_list_menu) nor the shortcut file (premiere_list_key_commands),
-        or when no input and no foreground are wanted; otherwise use premiere_menu_command.
+        Undo is cmd.edit.undo with focus null. Use it for Undo, Redo and Add Edit (after
+        premiere_open_sequence, focus null), for a command in neither the menu (premiere_list_menu)
+        nor the shortcut file (premiere_list_key_commands), or when no input and no foreground are
+        wanted; otherwise use premiere_menu_command. Send Undo only after a read-back shows a change.
         """,
         (("context", str, "global"), ("command", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
         run=_run_command, routes=("native", "menu", "keys", "uxp")),
