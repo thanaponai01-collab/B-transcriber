@@ -1159,7 +1159,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         premiere_select_clips). A key press is not proof: read the result back. Takes over the
         keyboard for about a second. Commands with a proof in cutdeck/native_registry.py (`pp.py help
         native_command` lists them) with focus timeline or null go through the CutDeck Bridge
-        instead (`route: native`), after the sequence is opened, pressing no key.
+        instead (`route: native`), after the sequence is opened: no key, Premiere stays behind.
         A `lost` reply means the Bridge may have run the command: read back before retrying, never retry blind.
         """,
         (("command", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
