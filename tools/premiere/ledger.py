@@ -47,7 +47,7 @@ STATUSES = ("LIVE-MODELLED", "LIVE", "DID-NOTHING", "REFUSED-by-rule", "GAP", "l
 # The user's rules: never run for an agent, whatever the route (CLAUDE.md rule 2; user 2026-11-26,
 # 2026-11-29). They are the `ai` and `user-rules` classes of cutdeck/deny.json, which every route loads.
 USER_RULES = tuple(c for c in deny.CLASSES if c.name in ("ai", "user-rules"))
-AI = next(c for c in USER_RULES if c.name == "ai")  # also read on a menu item's beta-feature flag
+AI = next(c for c in USER_RULES if c.name == "ai")
 FACT_ROW = re.compile(r"^\|([^|]+)\|([^|]+)\|(.*)\|\s*$")
 NAME = re.compile(r"\b(?:cmd|uif|clip)\.[a-z0-9][a-zA-Z0-9_.]*[a-zA-Z0-9]")
 NOTHING = re.compile(r"did nothing|no-op|nothing happened|silent no-op", re.I)

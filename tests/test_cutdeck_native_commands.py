@@ -12,8 +12,6 @@ from cutdeck.native_bridge import NativeBridgeError
 
 @pytest.fixture(autouse=True)
 def bridge(monkeypatch):
-    """A fake pipe behind native_bridge.call's gate: records (verb, args) and answers like the plugin.
-    No test reaches the pipe."""
     fake = SimpleNamespace(sent=[], focused=[], fronts=[], reply=None)
 
     def send(verb, timeout, args):
@@ -204,10 +202,6 @@ def test_edit_copy_goes_through_the_bridge(tmp_path, bridge, old_routes):
 
 
 class TrackPanel:
-    """A fake panel: read_sequence answers the counts in `reads`, one per call (the last repeats), and
-    read_timeline those tracks, each with one clip ending at `clip_end`. The playhead, the selection
-    and the timings change on every read, as live; any other command answers {}."""
-
     def __init__(self, *reads, clip_end="100"):
         self.reads, self.calls, self.counts, self.clip_end = list(reads), [], reads[0], clip_end
 
@@ -254,7 +248,7 @@ def test_a_track_command_with_no_bridge_fails_and_reads_nothing_more(bridge, mon
     panel = TrackPanel((3, 4))
     with pytest.raises(NativeBridgeError, match="unavailable"):
         track_run("add_video_track", {}, panel, monkeypatch)
-    assert panel.calls == ["read_sequence", "read_timeline"]  # the state before, and nothing after
+    assert panel.calls == ["read_sequence", "read_timeline"]
 
 
 def test_a_track_command_without_a_proof_is_refused_and_sends_nothing(bridge, monkeypatch):
@@ -296,7 +290,7 @@ def test_native_undo_with_its_receipt_sends_undo_once_and_reads_the_counts_back(
     assert bridge.focused[-1] == ("timeline", "Edit") and bridge.fronts[-1] is False
     sent = len(bridge.sent)
     with pytest.raises(NativeBridgeError, match="denied: history: no live undo receipt"):
-        undo_run({"receipt": receipt}, TrackPanel((3, 4)), monkeypatch)  # used once
+        undo_run({"receipt": receipt}, TrackPanel((3, 4)), monkeypatch)
     assert len(bridge.sent) == sent
 
 
@@ -340,8 +334,6 @@ def test_native_undo_refuses_a_clip_change_that_keeps_the_track_counts(bridge, m
 
 
 def helper_run(tmp_path, monkeypatch, panel, command, args):
-    """Through the helper's one dispatch: panel commands answer from `panel`, and focusing the
-    timeline opens the sequence with a panel write, as live."""
     from cutdeck.commands import native
 
     async def driver(self, command, args):
@@ -377,7 +369,7 @@ def test_a_write_command_beginning_during_a_track_command_leaves_it_no_receipt(b
     class Racing(TrackPanel):
         async def __call__(self, command, args):
             if command == "read_timeline" and self.counts == (4, 4):
-                native_bridge.void_receipt()  # another caller's write begins before the after read
+                native_bridge.void_receipt()
             return await super().__call__(command, args)
     out = track_run("add_video_track", {"sequence": "Edit"}, Racing((3, 4), (4, 4)), monkeypatch)
     assert out["changed"] and out["undo_receipt"] is None and "another write command" in out["undo_receipt_refused"]

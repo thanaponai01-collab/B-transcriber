@@ -1,8 +1,3 @@
-"""cutdeck/deny.json: one deny file for every route, and the Bridge's allow side (issue 324 B2, gate 2).
-
-The must-deny set is computed here from frozen rules, never from deny.json: the plan's regex
-(docs/plans/bridge-epic-324/evidence/guardrail_baselines.py) and the ledger's AI and user rules as
-they stood on trunk. So the gate cannot pass by agreeing with the file it checks."""
 import importlib.util
 import json
 import re
@@ -17,8 +12,6 @@ from cutdeck.native_bridge import NativeBridgeError
 REPO = Path(__file__).resolve().parents[1]
 ROWS = json.loads((REPO / "tests" / "fixtures" / "premiere-27.0-commands.json").read_text(encoding="utf-8"))["commands"]
 
-# Trunk rules, frozen as they were before B2 (cutdeck/menu.py, cutdeck/keys.py, tools/premiere/ledger.py).
-# The menu also refused every item ending "..." (menu.runnable, menu.find).
 TRUNK_MENU = re.compile(r"^file > (exit|close|open|new|export|save as|save a copy|revert|import)|^help >|\.\.\.$", re.I)
 TRUNK_KEYS = re.compile(r"exit|quit|close|export|saveas|save\.as|file\.new|file\.open|revert|render\.(all|inout)|cmd\.file\.save$", re.I)
 TRUNK_AI = re.compile(r"assistant|agents|mcp|genai|generative|genextend|genvariations|enhancespeech|"
@@ -31,7 +24,6 @@ V01_WORDS = ["exit", "quit", "close", "open", "new", "import", "export", "save a
 
 
 def never_run_v01(id: str, name: str) -> bool:
-    """Port of tools/native-cutdeck/CutDeckBridge.cpp neverRun (plugin v0.1)."""
     has = lambda t, w: re.search(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", t) is not None
     i, n = id.lower(), name.lower()
     return n.endswith("...") or n.endswith("\u2026") or any(has(i, w) or has(n, w) for w in V01_WORDS)
@@ -54,7 +46,6 @@ CATALOGUE = ledger.merge_menu_rows(ledger.fold_dynamic(
 MENU_PATHS = sorted({e["path"] for r in CATALOGUE.values() for e in r["menu_bar"]})
 KEY_IDS = sorted(set(CATALOGUE) | {r["id"] for r in ROWS})
 
-# Where deny.json refuses more than trunk did, on purpose: the class and why.
 WIDENINGS = {
     "menu": {
         "ai": "the user's rule: never spend Adobe credits or run AI features, by any route (CLAUDE.md rule 2)",
@@ -81,7 +72,6 @@ def verdict(row) -> str:
 
 
 def test_the_must_deny_set_and_the_v01_baseline():
-    # guardrail_baselines.py on trunk: 108 must-deny ids, 45 of them pass the v0.1 plugin rule.
     assert len(ROWS) == 1486 and len({(r["context"], r["id"]) for r in ROWS}) == 1486
     assert len(MUST) == 108
     assert sum(not never_run_v01(r["id"], r["name"]) for r in MUST) == 45
@@ -121,14 +111,12 @@ def test_every_must_deny_id_is_refused_on_every_route_its_class_names():
 
 
 def test_each_class_refuses_its_ids_menu_items_too():
-    """A class that names the menu covers every main-menu item of each command id it matches."""
     missed = [f"{c.name}: {name} {e['path']}" for name, r in CATALOGUE.items() for c in deny.CLASSES
               if "menu" in c.routes and c.matches_id(name) for e in r["menu_bar"] if menu.blocked(e["path"]) is None]
     assert missed == []
 
 
 def test_each_class_refuses_the_ids_of_its_menu_items_too():
-    """A class that refuses a menu item by its path refuses that item's command id on its other routes."""
     missed = [f"{c.name}: {name} ({e['path']}) on {route}" for name, r in CATALOGUE.items() if not name.startswith("menu:")
               for c in deny.CLASSES if c.menu_prefixes for e in r["menu_bar"] if e["path"].lower().startswith(c.menu_prefixes)
               for route, refused in (("native", deny.native(name)), ("keys", deny.keys(name)))
@@ -149,7 +137,7 @@ def test_history_and_undo_are_denied_on_the_bridge_only():
     assert {deny.native(i).name for i in ("cmd.edit.undo", "cmd.edit.redo", "cmd.history.clearhistory")} == {"history"}
     assert menu.blocked("Edit > Undo") is None and menu.blocked("Edit > Redo") is None
     assert keys.blocked("cmd.edit.undo") is None
-    assert menu.blocked("File > Save") is None  # helper.PANEL_FREE: the way to save with no panel
+    assert menu.blocked("File > Save") is None
 
 
 def test_menu_edit_undo_still_runs(monkeypatch):
@@ -172,7 +160,6 @@ def test_menu_and_keys_refuse_what_trunk_did_plus_listed_widenings(route, univer
 
 @pytest.fixture
 def pipe(monkeypatch):
-    """The Bridge's transport, faked: records what would have reached the pipe."""
     sent = []
     monkeypatch.setattr(native_bridge, "_send", lambda verb, timeout, args: sent.append((verb, args)) or {"status": "dispatched"})
     return sent
@@ -193,7 +180,7 @@ def test_an_id_outside_the_registry_is_refused_as_unregistered(pipe):
     with pytest.raises(NativeBridgeError) as raised:
         native_bridge.call("cmd.run", context="global", command="cmd.sequence.close.gaps.notreal")
     assert (raised.value.code, raised.value.deny_class) == ("denied", "unregistered")
-    with pytest.raises(NativeBridgeError, match="unregistered"):  # a registry id in another context
+    with pytest.raises(NativeBridgeError, match="unregistered"):
         native_bridge.call("cmd.run", context="timeline", command="cmd.sequence.lift")
     assert pipe == []
 

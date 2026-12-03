@@ -100,8 +100,6 @@ def _track_counts(sequence: dict) -> dict:
 
 
 def _state(timeline: dict) -> dict:
-    """What of a read_timeline an edit or an Undo changes: all of it but the playhead, the clip
-    selection, which sequence is active and the read's own timings."""
     tracks = [{**t, "clips": [{k: v for k, v in c.items() if k != "selected"} for c in t["clips"]]} for t in timeline["tracks"]]
     return {**{k: v for k, v in timeline.items() if k not in ("playhead_ticks", "active", "timings")}, "tracks": tracks}
 
@@ -115,21 +113,18 @@ def _state_counts(state: dict) -> dict:
 
 
 def _differences(now: dict, then: dict) -> list[str]:
-    """The fields and track ids where two states differ."""
     a, b = ({t["id"]: t for t in s["tracks"]} for s in (now, then))
     return ([k for k in sorted(now.keys() | then.keys()) if k != "tracks" and now.get(k) != then.get(k)]
             + sorted(i for i in a.keys() | b.keys() if a.get(i) != b.get(i)))
 
 
 def _track_command(command: str):
-    """`changed` false means nothing happened: send no Undo for it. A change mints an undo receipt for
-    native_undo holding the sequence's state before and after."""
     async def run(args: dict, premiere: Premiere) -> dict:
         route = native_registry.ROUTED.get(command)
         if route is None:
             raise ValueError(f"{command} has no proof that routes (docs/research/native-proofs.json); nothing was sent")
         await keys.run_focused(premiere, route.proof.panel, args.get("sequence"), lambda: {}, front=False)
-        writes = native_bridge.writes()  # another write command beginning from here on voids the receipt
+        writes = native_bridge.writes()
         before = await premiere("read_sequence", {})
         before_state = await _read_state(premiere)
         await asyncio.to_thread(native_bridge.call, "cmd.run", context=route.spec.context, command=command)
@@ -154,11 +149,9 @@ def _track_command(command: str):
 
 
 async def _not_one_project() -> str | None:
-    """Why native Undo cannot run now, or None: it needs exactly one open project, because Undo acts on
-    the project in front (Window > Projects lists exactly the open ones)."""
     try:
         projects = await asyncio.to_thread(menu.open_projects)
-    except Exception as error:  # no Premiere window or menu bar to read
+    except Exception as error:
         return f"cannot tell how many projects are open ({error})"
     if len(projects) != 1:
         return f"{len(projects)} projects are open ({', '.join(projects) or 'none read'}); native Undo needs exactly one"
@@ -170,9 +163,7 @@ def _undo_arguments(args: dict, jobs) -> dict:
 
 
 async def _native_undo(args: dict, premiere: Premiere) -> dict:
-    """Undo the change a receipt records, through the Bridge, once. Refused unless exactly one project is
-    open and the sequence still reads as the write left it; `restored` when it then reads as before."""
-    token = native_bridge.UNDOING.set(True)  # opening the sequence on the way keeps the receipt
+    token = native_bridge.UNDOING.set(True)
     try:
         receipt = native_bridge.redeem(args["receipt"])
         if (refused := await _not_one_project()) is not None:
@@ -208,7 +199,7 @@ async def _call(args: dict, premiere: Premiere) -> dict:
 
 
 async def _run_command(args: dict, premiere: Premiere) -> dict:
-    native_bridge.admit(args["args"]["context"], args["args"]["command"])  # refuse before focusing anything
+    native_bridge.admit(args["args"]["context"], args["args"]["command"])
     return await keys.run_focused(premiere, args["focus"], args["sequence"],
                                   lambda: native_bridge.call(args["verb"], **args["args"]))
 

@@ -70,8 +70,8 @@ class ProofSession:
     """Leave to run an id outside SPECS through the Bridge, for its proof run only
     (native_bridge.run_unregistered), and only an id no cutdeck/deny.json class names. `cdv.py
     prove-native` (issue 324 B3) mints one after its scratch checks; no agent command can."""
-    project: str  # the scratch copy's .prproj, the only project open
-    run: str  # output/verify-cutdeck/runs/<run>
+    project: str
+    run: str
 
 
 def _spec(id: str, menu_path: str | None = None, context: str = "global") -> CommandSpec:

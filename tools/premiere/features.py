@@ -23,8 +23,6 @@ from cutdeck import deny  # noqa: E402
 
 
 def drive(name: str, row: dict) -> str | None:
-    """The cdv.py call that runs the command, on a route no cutdeck/deny.json class refuses (a dialog
-    item's menu path is still named: CutDeck's dialog commands fill it)."""
     if "menu" in row["routes"]:
         path = row["routes"]["menu"][0]["path"]
         if (refused := deny.menu(path)) is None or refused.name == "dialog":

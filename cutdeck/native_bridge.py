@@ -67,11 +67,10 @@ class NativeBridgeError(Exception):
     def __init__(self, code: str, sdk: int | None, message: str):
         super().__init__(f"{code}: {message}" + (f" (SPErr {sdk})" if sdk is not None else ""))
         self.code, self.sdk, self.message = code, sdk, message
-        self.deny_class: str | None = None  # with code denied: the cutdeck/deny.json class, or unregistered
+        self.deny_class: str | None = None
 
 
 def denied(deny_class: str, message: str) -> NativeBridgeError:
-    """A refusal made before anything reached the pipe."""
     error = NativeBridgeError("denied", None, f"{deny_class}: {message}; nothing was sent")
     error.deny_class = deny_class
     return error
@@ -84,22 +83,19 @@ class UndoReceipt:
     voids it, and `redeem` takes it once. `id` is all an agent holds."""
     id: str
     command: str
-    project: str | None  # the project path the read-back named
+    project: str | None
     sequence: str
-    before: dict  # the sequence as read_timeline showed it before the write (native._state)
-    after: dict  # as the write left it: Undo runs only while it still reads so
+    before: dict
+    after: dict
 
 
-_receipt: UndoReceipt | None = None  # the newest write's receipt, until redeemed or voided
-_redeeming: UndoReceipt | None = None  # taken by redeem, until undo sends it
-_writes = 0  # write commands the helper has begun (void_receipt): a write that saw this move mints no receipt
-UNDOING = contextvars.ContextVar("native_undo", default=False)  # true inside native_undo (cutdeck/commands/native.py)
+_receipt: UndoReceipt | None = None
+_redeeming: UndoReceipt | None = None
+_writes = 0
+UNDOING = contextvars.ContextVar("native_undo", default=False)
 
 
 def void_receipt() -> None:
-    """A write command is about to run: Undo could then revert it instead, so the receipt goes. The
-    helper calls this for every write it dispatches; native_undo's own calls on its way (opening its
-    sequence) keep the receipt it holds."""
     global _receipt, _redeeming, _writes
     if not UNDOING.get():
         _writes += 1
@@ -117,7 +113,6 @@ def mint_receipt(command: str, project: str | None, sequence: str, before: dict,
 
 
 def redeem(receipt_id) -> UndoReceipt:
-    """Take the receipt named `receipt_id` (once), or refuse."""
     global _receipt, _redeeming
     if _receipt is None or receipt_id != _receipt.id:
         raise denied("history", f"no live undo receipt {receipt_id!r}: a receipt comes from a native write that read back a "
@@ -128,7 +123,6 @@ def redeem(receipt_id) -> UndoReceipt:
 
 
 def undo(receipt: UndoReceipt, timeout: float = 2.0) -> dict:
-    """Run Undo through the Bridge for the receipt `redeem` just gave."""
     global _redeeming
     if receipt is None or receipt is not _redeeming:
         raise denied("history", "native Undo runs only for the receipt just redeemed")
@@ -137,7 +131,6 @@ def undo(receipt: UndoReceipt, timeout: float = 2.0) -> dict:
 
 
 def admit(context: str, command: str) -> None:
-    """Refuse a `cmd.run` that no route may send: a deny class first, then any id without a Route."""
     refused = deny.native(command)
     if refused is not None:
         raise denied(refused.name, f"{command} is never run through the Bridge: {refused.reason}")
@@ -147,7 +140,6 @@ def admit(context: str, command: str) -> None:
 
 
 def run_unregistered(session: native_registry.ProofSession, context: str, command: str, name: str, timeout: float = 2.0) -> dict:
-    """Run a probe-allowed id (one no deny class names; `name` is its command-table name) for a proof run."""
     if not isinstance(session, native_registry.ProofSession):
         raise denied("unregistered", f"{command}: an id outside the registry runs only under a ProofSession (cdv.py prove-native)")
     refused = deny.native(command, name)
@@ -202,7 +194,6 @@ def call(verb: str, timeout: float = 2.0, **args) -> dict:
 
 
 def _write(verb: str, timeout: float, args: dict) -> dict:
-    """Send, voiding the undo receipt first unless `verb` only reads: Undo then could revert this instead."""
     global _receipt, _redeeming
     if verb not in READS:
         _receipt = _redeeming = None
@@ -210,7 +201,6 @@ def _write(verb: str, timeout: float, args: dict) -> dict:
 
 
 def _send(verb: str, timeout: float, args: dict) -> dict:
-    """The pipe exchange itself. Only this module calls it, behind its gates."""
     request_id = str(next(_ids))
     timeout_ms = max(1, round(timeout * 1000))
     line = json.dumps({"id": request_id, "verb": verb, "args": args, "timeout_ms": timeout_ms}, ensure_ascii=False)

@@ -72,7 +72,6 @@ def open_projects() -> list[str]:
 
 
 def blocked(path: str) -> deny.DenyClass | None:
-    """The cutdeck/deny.json class that never posts `path` (a dialog item's is `dialog`), or None."""
     return deny.menu(path)
 
 

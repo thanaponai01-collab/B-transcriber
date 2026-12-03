@@ -511,7 +511,7 @@ class Jobs:
             if "options" not in known and (extra := sorted(set(args) - known)):  # options: its keys ride on top
                 raise ValueError(f"{command} takes no {', '.join(extra)}; it takes: {', '.join(known) or 'nothing'}")
             if spec.hint != "read" and command != "native_undo":
-                native_bridge.void_receipt()  # by any route: native Undo could otherwise revert this write
+                native_bridge.void_receipt()
             if spec.run is None:
                 result = await self._call_driver(command, args)
                 if command == "export_frame" and isinstance(result, dict) and isinstance(result.get("path"), str):

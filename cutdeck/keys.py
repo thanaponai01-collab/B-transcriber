@@ -115,7 +115,6 @@ def load(path: Path | None = None, mode: str = "Edit") -> dict[str, list[Shortcu
 
 
 def blocked(command: str) -> deny.DenyClass | None:
-    """The cutdeck/deny.json class that never presses `command`'s shortcut, or None."""
     return deny.keys(command)
 
 
