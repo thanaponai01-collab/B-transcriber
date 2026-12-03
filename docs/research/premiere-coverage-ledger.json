@@ -60753,7 +60753,9 @@
    "guards": [],
    "in_exe": false,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Issue 324 probe b: Bridge `cmd.run global uif.window.<Panel>` with Premiere in the backgro"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
