@@ -6,6 +6,7 @@ the background" is ticked).
     python tools/native-transmit/live_proof.py latency  SEQUENCE OUT_DIR [N]
     python tools/native-transmit/live_proof.py compare  SEQUENCE OUT_DIR [N]
     python tools/native-transmit/live_proof.py correct  SEQUENCE OUT_DIR
+    python tools/native-transmit/live_proof.py readframe SEQUENCE OUT_DIR [N]
     python tools/native-transmit/live_proof.py playback SEQUENCE OUT_DIR X Y W H [SECONDS]
     python tools/native-transmit/live_proof.py reader-loop
 
@@ -153,6 +154,50 @@ def compare(sequence: str, out: Path, n: int) -> dict:
     return result
 
 
+def readframe(sequence: str, out: Path, n: int) -> dict:
+    """cutdeck.program_frame.read_frame against export_frame's PNG of the same frame, across seeks,
+    a second read on the same tick, and edits that change the picture at the playhead; timed
+    against export_frame + decode, the way a caller that wants pixels gets them today."""
+    from cutdeck.program_frame import read_frame
+    from pp import call
+
+    pp.open_sequence(sequence=sequence)
+    clip = pp.read_timeline(sequence=sequence, tracks=["V1"])["tracks"][0]["clips"][0]["id"]
+    rng = random.Random(3081)
+    rows = []
+    for i in range(n):
+        ticks = str(rng.randrange(0, 175) * TICKS_PER_FRAME)
+        for step in ("seek", "same tick", "after edit", "after undo edit"):
+            if step == "after edit":
+                pp.edit_clips(sequence=sequence, edits=[{"clip": clip, "op": "disable"}]) if i % 2 else                     pp.set_param(sequence=sequence, clip=clip, component=1, param=1, value=60 + i)
+            elif step == "after undo edit":
+                pp.edit_clips(sequence=sequence, edits=[{"clip": clip, "op": "enable"}]) if i % 2 else                     pp.set_param(sequence=sequence, clip=clip, component=1, param=1, value=100)
+            if step.startswith("after"):  # move off and back, so the read is a seek
+                pp.set_playhead(sequence=sequence, ticks=str(int(ticks) + TICKS_PER_FRAME))
+            t = time.perf_counter()
+            image, via = read_frame(call, sequence, ticks)
+            read_ms = (time.perf_counter() - t) * 1000
+            t = time.perf_counter()
+            path = pp.export_frame(sequence=sequence, ticks=ticks, format="png")["path"]
+            ref = np.asarray(Image.open(path).convert("RGBA"))
+            export_ms = (time.perf_counter() - t) * 1000
+            got = np.asarray(image)
+            rows.append({"step": step, "ticks": ticks, "via": via, "read_ms": round(read_ms, 1),
+                         "export_and_decode_ms": round(export_ms, 1),
+                         "mae": round(float(np.abs(got.astype(np.int16) - ref).mean()), 4) if got.shape == ref.shape else None})
+    steps = sorted({r["step"] for r in rows})
+    result = {
+        "reads": len(rows),
+        "from_memory_by_step": {k: f'{sum(r["via"] == "transmit" for r in rows if r["step"] == k)}/{sum(r["step"] == k for r in rows)}' for k in steps},
+        "not_equal_to_export_frame": [r for r in rows if r["mae"] != 0],
+        "read_ms_from_memory": summary([r["read_ms"] for r in rows if r["via"] == "transmit"]),
+        "read_ms_fallback": summary([r["read_ms"] for r in rows if r["via"] != "transmit"]),
+        "export_and_decode_ms": summary([r["export_and_decode_ms"] for r in rows]),
+    }
+    (out / "readframe.json").write_text(json.dumps({**result, "rows": rows}, indent=1), encoding="utf-8")
+    return result
+
+
 def cdv_call(command: str, args: dict) -> dict:
     done = subprocess.run([sys.executable, str(CDV), "call", command, json.dumps(args)], capture_output=True,
                           text=True, encoding="utf-8", check=True, cwd=ROOT)
@@ -245,6 +290,8 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     if command == "latency":
         report = latency(sequence, out, int(sys.argv[4]) if len(sys.argv) > 4 else 30)
+    elif command == "readframe":
+        report = readframe(sequence, out, int(sys.argv[4]) if len(sys.argv) > 4 else 8)
     elif command == "compare":
         report = compare(sequence, out, int(sys.argv[4]) if len(sys.argv) > 4 else 30)
     elif command == "correct":

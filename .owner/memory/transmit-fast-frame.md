@@ -52,7 +52,13 @@ copy of the 22:30 idle-repro fixture copy at `output/transmit/proj/`, scratch se
   already in front opened its menu bar, and the next space opened the window menu. Tap Alt only
   when focus has to move.
 
+- export_frame served from memory, 2026-12-03: correct but no faster (PNG encode ~80 ms in the
+  helper eats the saving); reverted. Kept instead: `cutdeck.program_frame.read_frame`, pixels
+  for Python callers, p50 38.5 ms vs export_frame + decode 115.6 ms, 32/32 equal.
+
 ## When to retry
 
-- The background setting decides whether the fast path ever runs while an agent drives from a
-  terminal; the user's choice is pending.
+- The user turned "Disable video output when in the background" off (2026-12-03), so pushes
+  come while an agent drives from a terminal.
+- export_frame from memory: only if PNG encoding gets much cheaper than ~40 ms for 1080x1920, or
+  if the helper's 2x slower encode is explained (it runs as a background process).
