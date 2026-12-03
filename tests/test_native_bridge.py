@@ -64,7 +64,7 @@ def test_command_list_pages(bridge):
 
 
 def test_mixer_mute_reads_back(bridge):
-    assert native_bridge.call("mixer.set", channel=12, mute=True) == {"id": 12, "mute": True}
+    assert native_bridge.call("mixer.set", channel=12, mute=True) == {"status": "dispatched", "id": 12, "mute": True}
     assert native_bridge.call("mixer.get", channel=12)["mute"] is True
 
 

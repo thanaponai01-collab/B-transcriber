@@ -350,43 +350,41 @@ std::string mixerGet(Host& host, const json::Args& args) {
     return out.done();
 }
 
-// One setting per request, each read back through its getter where the header has one.
+// One setting per request. Premiere applies a mixer set on a later tick (live 2026-12-03: a getter
+// in the same tick still returned the old mute and fader), so the reply echoes what was asked and
+// says "dispatched"; read it back with mixer.get.
 std::string mixerSet(Host& host, const json::Args& args) {
     const auto* suite = need(host.mixer, "mixer");
     const std::string field = only(args, {"clip_mixer_mode", "offset", "select", "mute", "solo", "record", "fader"});
     if (field == "clip_mixer_mode") {
         unused(args, {"channel"}, "clip_mixer_mode");
-        ADOBESDK_Boolean mode = required<bool>(args, "clip_mixer_mode");
+        const ADOBESDK_Boolean mode = required<bool>(args, "clip_mixer_mode");
         must(suite->SetClipMixerMode(host.mixerRef, mode), "SetClipMixerMode");
-        must(suite->GetClipMixerMode(host.mixerRef, &mode), "GetClipMixerMode");
-        return json::Object().boolean("clipMixerMode", mode).done();
+        return json::Object().str("status", "dispatched").boolean("clipMixerMode", mode).done();
     }
     if (field == "offset") {
         unused(args, {"channel"}, "offset");
         const int64_t offset = required<int64_t>(args, "offset");
         if (offset < INT32_MIN || offset > INT32_MAX) refuse("bad_request", "argument offset is out of range");
         must(suite->AddChannelOffset(host.mixerRef, int32_t(offset)), "AddChannelOffset");
-        return json::Object().integer("offsetAdded", offset).done();
+        return json::Object().str("status", "dispatched").integer("offsetAdded", offset).done();
     }
     if (field == "select") {
         unused(args, {"channel"}, "select");
-        ADOBESDK_ControlSurfaceChannelID id = u32(required<int64_t>(args, "select"), "select");
+        const ADOBESDK_ControlSurfaceChannelID id = u32(required<int64_t>(args, "select"), "select");
         must(suite->SetSelectedChannelID(host.mixerRef, id), "SetSelectedChannelID");
-        must(suite->GetSelectedChannelID(host.mixerRef, &id), "GetSelectedChannelID");
-        return json::Object().integer("selected", id).done();
+        return json::Object().str("status", "dispatched").integer("selected", id).done();
     }
     const ADOBESDK_ControlSurfaceChannelID id = u32(required<int64_t>(args, "channel"), "channel");
     if (field == "fader") {
-        float db = float(required<double>(args, "fader"));
+        const float db = float(required<double>(args, "fader"));
         must(suite->SetChannelFaderValue(host.mixerRef, id, db), "SetChannelFaderValue");
-        must(suite->GetChannelFaderValue(host.mixerRef, id, &db), "GetChannelFaderValue");
-        return json::Object().integer("id", id).real("fader", db).done();
+        return json::Object().str("status", "dispatched").integer("id", id).real("fader", db).done();
     }
     const auto state = std::find_if(std::begin(kChannelStates), std::end(kChannelStates), [&](const ChannelState& s) { return field == s.name; });
-    ADOBESDK_Boolean value = required<bool>(args, state->name);
+    const ADOBESDK_Boolean value = required<bool>(args, state->name);
     must(suite->SetChannelState(host.mixerRef, id, state->index, value), "SetChannelState");
-    must(suite->GetChannelState(host.mixerRef, id, state->index, &value), "GetChannelState");
-    return json::Object().integer("id", id).boolean(state->name, value).done();
+    return json::Object().str("status", "dispatched").integer("id", id).boolean(state->name, value).done();
 }
 
 std::string lumetriList(Host& host, const json::Args&) {

@@ -72,7 +72,7 @@ From Python:
 
 ```python
 from cutdeck import native_bridge
-native_bridge.call("mixer.set", channel=12, mute=True)    # {'id': 12, 'mute': True}
+native_bridge.call("mixer.set", channel=12, mute=True)    # {'status': 'dispatched', 'id': 12, 'mute': True}
 native_bridge.call("cmd.list", offset=0, limit=200)
 ```
 
@@ -87,7 +87,7 @@ native_bridge.call("cmd.list", offset=0, limit=200)
 | `cmd.run` | `context`, `command` | `"status":"dispatched"` and the command name | `GetCommand` to find the pair, then `ExecuteCommand` |
 | `mixer.list` | none | `clipMixerMode`, `master`, `selected`, and channels with `index`, `id`, `name`, `flags` | `GetClipMixerMode`, `GetChannelCount`, `GetMasterChannelID`, `GetSelectedChannelID`, `GetChannelIDForIndex`, `GetChannelFlags`, `GetChannelName` |
 | `mixer.get` | `channel` (an ID) | `name`, `flags`, `fader` in dB, and `mute`, `solo`, `record`. A state the channel's flags lack is `null`. | `GetChannelFlags`, `GetChannelName`, `GetChannelFaderValue`, `GetChannelState` |
-| `mixer.set` | exactly one of `clip_mixer_mode` (bool), `offset` (int), `select` (a channel ID), or `channel` with one of `mute`, `solo`, `record` (bool) or `fader` (dB) | The value read back through its getter. `offset` has no getter. | `SetClipMixerMode`, `AddChannelOffset`, `SetSelectedChannelID`, `SetChannelState`, `SetChannelFaderValue` |
+| `mixer.set` | exactly one of `clip_mixer_mode` (bool), `offset` (int), `select` (a channel ID), or `channel` with one of `mute`, `solo`, `record` (bool) or `fader` (dB) | `status: "dispatched"` and the value asked for. Premiere applies it on a later tick (a getter in the same tick returned the old value, live 2026-12-03), so read it back with `mixer.get`. | `SetClipMixerMode`, `AddChannelOffset`, `SetSelectedChannelID`, `SetChannelState`, `SetChannelFaderValue` |
 | `lumetri.list` | none | parameters with `id`, `name`, `min`, `max`; menus with `id`, `name` | `GetParameterCount`, `GetParameter`, `GetMenuCount`, `GetMenu` |
 | `lumetri.get` | `parameter` or `menu` (an ID) | `value`: a number for a parameter, a string for a menu | `GetParameterValue`, `GetMenuValue` |
 | `lumetri.set` | `parameter` with `delta` (number), `menu` with `delta` (int), or `mode` (int) | the new value or mode | `ChangeParameterValue`, `ChangeMenuValue`, `SetMode` |
