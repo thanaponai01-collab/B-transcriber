@@ -130,7 +130,8 @@ def test_a_proven_menu_item_goes_through_the_bridge_and_posts_nothing(tmp_path, 
     out = run(tmp_path, "menu_command", {"path": "Sequence > Add Edit to All Tracks", "focus": None})
     assert bridge.sent == [("cmd.run", {"context": "global", "command": "cmd.sequence.razorateditline.all"})]
     assert out["route"] == "native" and old_routes.posted == []
-    run(tmp_path, "menu_command", {"path": "Edit > Undo", "focus": None})
+    run(tmp_path, "menu_command", {"path": "Edit > Undo", "sequence": "Edit"})
+    assert bridge.focused[-1] == ("timeline", "Edit")  # the same focusing as the menu route
     assert bridge.sent[-1] == ("cmd.run", {"context": "global", "command": "cmd.edit.undo"})
 
 
@@ -138,7 +139,6 @@ def test_a_proven_menu_item_goes_through_the_bridge_and_posts_nothing(tmp_path, 
     {"path": "Edit > Redo", "focus": None},  # did nothing through the bridge in the gap probe
     {"path": "Clip > Unlink", "focus": None},  # never probed
     {"path": "Sequence > Lift", "focus": "program"},  # the bridge did nothing with another panel focused
-    {"path": "Sequence > Lift", "sequence": "Edit"},  # focus timeline: not proved through the bridge yet
 ])
 def test_an_unproven_item_or_focus_keeps_the_menu(tmp_path, bridge, old_routes, args):
     run(tmp_path, "menu_command", args)
@@ -159,13 +159,12 @@ def test_a_bridge_that_got_the_request_is_never_followed_by_the_menu(tmp_path, b
 
 
 def test_a_proven_key_command_goes_through_the_bridge_and_presses_nothing(tmp_path, bridge, old_routes):
-    out = run(tmp_path, "key_command", {"command": "cmd.timeline.slide.right.one", "focus": None})
+    out = run(tmp_path, "key_command", {"command": "cmd.timeline.slide.right.one", "sequence": "Edit"})
     assert bridge.sent == [("cmd.run", {"context": "timeline", "command": "cmd.timeline.slide.right.one"})]
-    assert out["route"] == "native" and old_routes.pressed == []
+    assert out["route"] == "native" and old_routes.pressed == [] and bridge.focused == [("timeline", "Edit")]
     run(tmp_path, "key_command", {"command": "cmd.edit.redo", "focus": None})
     run(tmp_path, "key_command", {"command": "cmd.sequence.lift", "focus": "program"})
-    run(tmp_path, "key_command", {"command": "cmd.sequence.lift", "sequence": "Edit"})
-    assert old_routes.pressed == ["cmd.edit.redo", "cmd.sequence.lift", "cmd.sequence.lift"] and len(bridge.sent) == 1
+    assert old_routes.pressed == ["cmd.edit.redo", "cmd.sequence.lift"] and len(bridge.sent) == 1
 
 
 def test_every_menu_item_maps_to_a_proven_command():

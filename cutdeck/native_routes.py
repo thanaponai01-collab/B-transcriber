@@ -6,10 +6,10 @@ SAME-AS-MENU cases (PREMIERE_FACTS "Bridge `cmd.run` against the menu route's go
 output/verify-cutdeck/runs/20261203-104917-native-gap-probe/native_replay.json) plus Undo
 (PREMIERE_FACTS route proof row `native_command`). Redo, the paused 1/8 and 1/16 resolutions and
 the comparison view did nothing through the Bridge in that run, so they stay on the menu. Commands
-act on the focused panel; the Bridge was proved with focus null after open_sequence (live run
-output/verify-cutdeck/runs/20261203-114927-native-seam), so every other focus keeps the old route.
-Focus timeline is not proved yet: its run focused the master project's alike-named sequence. When
-the Bridge is not loaded the old route runs.
+act on the focused panel; the seam was proved with focus null after open_sequence and with focus
+timeline (live runs output/verify-cutdeck/runs/20261203-114927-native-seam and
+20261203-120321-native-seam-timeline), so every other focus keeps the old route. When the Bridge
+is not loaded the old route runs.
 """
 from __future__ import annotations
 
@@ -144,7 +144,7 @@ MENU: dict[str, str] = {
     "View > Display Mode > Blue": "cmd.monitor.output.blue",
 }
 
-FOCUSES = (None,)  # the focuses the seam was proved with (focus null, after open_sequence)
+FOCUSES = ("timeline", None)  # the focuses the seam was proved with
 FALLBACK = ("unavailable", "busy")  # the Bridge got no request: the old route is safe to run
 
 
