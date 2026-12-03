@@ -4,7 +4,9 @@ One call opens the pipe, writes one JSON line, reads one JSON line and closes. T
 verb on Premiere's next host tick and answers `timeout` itself when no tick comes. Once the request
 is written the client never reports `unavailable`, because the Bridge may have run it: a pipe that
 closes, no reply by the deadline (timeout plus 1 s), or the plugin's `still_running` (its verb was
-still inside the host) is `lost`. The native_* commands (cutdeck/commands/native.py) call it.
+still inside the host) is `lost`. The plugin's `busy` (another verb was inside the host) and
+`timeout` say the request did not run and are raised as they are, like the client's own `busy`. The
+native_* commands (cutdeck/commands/native.py) call it.
 """
 from __future__ import annotations
 

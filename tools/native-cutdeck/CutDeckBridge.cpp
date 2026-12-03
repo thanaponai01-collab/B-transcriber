@@ -55,6 +55,9 @@ std::atomic<int> maxConcurrentTicks{0};
 // Set when stop() gave up waiting for a tick: a verb may still be inside the host, so no host suite
 // and no string suite is released again until the DLL unloads.
 std::atomic<bool> fenceExpired{false};
+// Set while a tick runs queued verbs, so at most one verb is inside the host at a time. Process-wide:
+// a stopped bridge's verb may outlive its fence while the next bridge serves.
+std::atomic<bool> verbInHost{false};
 
 std::mutex traceMutex;
 void trace(const char* stage, long error = 0) noexcept {
@@ -648,7 +651,8 @@ public:
         else { fenceExpired = true; trace("fence_expired", ticksIn); }
     }
 
-    // Runs on the host's Update callback: the only place an SDK call is made. Calls may overlap.
+    // Runs on the host's Update callback: the only place an SDK call is made. Calls may overlap, and
+    // one at a time runs verbs.
     // With an empty queue it touches only atomics: no lock, no allocation, no wait, no throw.
     void tick() {
         // Counted before `stopping` is read, both sequentially consistent, so stop() sees every tick
@@ -657,6 +661,9 @@ public:
         const Leave leave{ticksIn};
         for (int most = maxConcurrentTicks; inFlight > most && !maxConcurrentTicks.compare_exchange_weak(most, inFlight);) {}
         if (stopping || !queued) return;
+        // A verb is inside the host: leave the queue for a later tick.
+        if (verbInHost.exchange(true)) return;
+        const Lower lower{verbInHost};
         std::deque<std::shared_ptr<Job>> jobs;
         {
             std::lock_guard<std::mutex> lock(mutex);
@@ -680,6 +687,10 @@ private:
     struct Leave {
         std::atomic<int>& count;
         ~Leave() { --count; }
+    };
+    struct Lower {
+        std::atomic<bool>& flag;
+        ~Lower() { flag = false; }
     };
 
     HANDLE pipe = INVALID_HANDLE_VALUE, stopEvent = nullptr, ioEvent = nullptr;
@@ -795,9 +806,11 @@ private:
         queued = true;
         wake.wait_for(lock, std::chrono::milliseconds(timeout), [&] { return job->state == JobState::Done || stopping; });
         if (job->state == JobState::Done) return job->reply;
-        if (job->claim(JobState::Pending, JobState::Expired))
-            return stopping ? reply(id, Failure{"shutting_down", "the bridge disconnected before the request ran", std::nullopt})
-                            : reply(id, Failure{"timeout", "no host tick ran the request within " + std::to_string(timeout) + " ms", std::nullopt});
+        if (job->claim(JobState::Pending, JobState::Expired)) {
+            if (stopping) return reply(id, Failure{"shutting_down", "the bridge disconnected before the request ran", std::nullopt});
+            if (verbInHost) return reply(id, Failure{"busy", "another verb was still inside the host after " + std::to_string(timeout) + " ms; this request did not run", std::nullopt});
+            return reply(id, Failure{"timeout", "no host tick ran the request within " + std::to_string(timeout) + " ms", std::nullopt});
+        }
         // A tick took the job and its verb is still inside the host. Waiting for it with no deadline
         // would hang Disconnect behind a verb that never returns, so answer now: the caller reads back.
         return reply(id, Failure{"still_running", (stopping ? std::string("the bridge is disconnecting")

@@ -128,6 +128,16 @@ def test_still_running_is_lost_and_never_reaches_the_menu(monkeypatch):
     assert raised.value.code == "lost" and "may have run" in raised.value.message and menu_calls == []
 
 
+@pytest.mark.parametrize("code", ["busy", "timeout"])
+def test_a_request_that_did_not_run_keeps_its_code_and_never_reaches_the_menu(monkeypatch, code):
+    menu_calls = []
+    reply = b'{"id":null,"ok":false,"error":{"code":"%s","sdk":null,"message":"this request did not run"}}\n' % code.encode()
+    with fake_bridge(monkeypatch, reply):
+        with pytest.raises(NativeBridgeError) as raised:
+            run_or_menu(menu_calls)
+    assert raised.value.code == code and "may have run" not in str(raised.value) and menu_calls == []
+
+
 def test_a_bridge_that_never_replies_is_lost_by_the_deadline(monkeypatch):
     with fake_bridge(monkeypatch, 0.2 + 1 + 2.0):
         start = time.monotonic()

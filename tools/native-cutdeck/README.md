@@ -24,6 +24,11 @@ compare-exchange, so an expired request never runs later. If a tick took the req
 is still inside the host at the timeout, the pipe thread answers `still_running` at once. The verb
 may still finish. The pipe thread never waits without a deadline.
 
+At most one verb is inside the host at a time, across connections too, because a verb that outlived
+its connection's fence may still be inside. An `Update` that finds a verb inside leaves the queue
+for a later tick. A request still `pending` at its timeout answers `busy` when another verb was
+inside the host, and `timeout` otherwise. Neither ran, and neither runs later.
+
 `Disconnect`, `DeletePluginInstance` and `Shutdown` stop the bridge once, in this order:
 
 1. Clear the static slot that `Update` reads. An `Update` that starts after this returns at once.
@@ -40,13 +45,14 @@ may still finish. The pipe thread never waits without a deadline.
 `Update` takes the bridge from the static slot with one lock-free atomic pointer load. It never
 reads the plugin instance, which Premiere may delete under it. A bridge that was ever in the slot is
 never freed, because an `Update` may have loaded it just before the slot was cleared. So no thread
-frees memory under an `Update`, and each `Connect` leaks one stopped bridge of 352 bytes. A verb
+frees memory under an `Update`, and each `Connect` leaks one stopped bridge: 368 bytes in 2 heap
+blocks (measured over 2,000 `Disconnect`/`Connect` cycles, 2026-12-03). A verb
 that never returns also keeps the suites. `Disconnect` returns in at most about 1 s either way. If
 Premiere unloads the DLL while such a verb is still inside, the plugin cannot prevent a crash.
 
 With an empty queue, `Update` reads and writes only atomics. It takes no lock, allocates nothing,
-waits on nothing and throws nothing. With a request queued, it takes the queue mutex, and the verb
-allocates its reply.
+waits on nothing and throws nothing. With a request queued, it sets the process-wide verb flag with
+one atomic exchange, takes the queue mutex, and the verb allocates its reply.
 
 `host.info` reports `maxConcurrentTicks`, the most `Update` calls seen inside the bridge at once
 since the plugin loaded. A value above 1 means that Premiere's host ticks overlap.
@@ -93,7 +99,7 @@ host refused, and `null` otherwise.
 | `shutting_down` | The plugin disconnected before the request ran. |
 | `still_running` | A host tick took the request, and its verb was still inside the host at the timeout or at `Disconnect`. It may still finish. The client raises it as `lost`. |
 | `internal` | A handler threw an unexpected C++ exception. |
-| `busy` | Client only: another client held the pipe for the whole timeout. The menu route does not take over. |
+| `busy` | The request did not run: another verb was still inside the host at its timeout, or (from the client) another client held the pipe for the whole timeout. The menu route does not take over. |
 | `lost` | Client only: the pipe closed after the request was written, no reply came within the timeout plus 1 s, or the plugin answered `still_running`. The request may have run, so the menu route does not take over: read the result back. |
 
 From Python:
@@ -198,6 +204,11 @@ It checks:
     keeps every host suite and the string suite;
 - `maxConcurrentTicks`: 1 with serial ticks, and 2 after a second thread calls `Update` during a
   verb;
+- one verb inside the host at a time: a verb held past its deadline, then a second host thread
+  ticks. A request with a short deadline answers `busy` and never runs. One with a long deadline
+  runs only after the held verb leaves the host;
+- `Update` calls on four threads while `Disconnect` waits on its fence behind a held verb: none
+  enters the bridge, because the slot is cleared before the bridge stops;
 - a client that writes without pause, empty lines or one endless line, while `Disconnect` runs:
   `Disconnect` returns within 1.5 s;
 - the tick path: four threads call `Update` on an empty queue while the host thread disconnects
