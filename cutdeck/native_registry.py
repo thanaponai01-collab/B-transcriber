@@ -175,12 +175,27 @@ def routes(proof: Proof) -> bool:
             and imported_unstamped(proof))
 
 
+def _route(spec: CommandSpec, proofs: dict[tuple[str, str], Proof]) -> Route | None:
+    proof = proofs.get((spec.context, spec.id))
+    return Route(spec, proof) if proof is not None and routes(proof) else None
+
+
 def routed(proofs: dict[tuple[str, str], Proof]) -> dict[str, Route]:
-    return {s.id: Route(s, proofs[(s.context, s.id)]) for s in SPECS
-            if (s.context, s.id) in proofs and routes(proofs[(s.context, s.id)])}
+    return {s.id: r for s in SPECS if (r := _route(s, proofs)) is not None}
 
 
-ROUTED = routed(load_proofs())
+# Panel focus through the Bridge, Premiere left in the background (issue 324 B4, probe b2): the bare
+# uif.window id. The timeline has none: bare Timelines sent to a focused timeline switched to the next
+# sequence, so open_sequence focuses it. Timelines.0.0 and Program Monitors.0.0 did not move focus, and
+# Color Controls.0.0 opened a floating window. A focus id routes only with its own proof, like SPECS.
+FOCUS_SPECS: dict[str, CommandSpec] = {
+    "program": _spec("uif.window.Program Monitors"),
+    "effect_controls": _spec("uif.window.Effect Controls"),
+}
+
+_PROOFS = load_proofs()
+ROUTED = routed(_PROOFS)
+FOCUS_ROUTED = {panel: r for panel, s in FOCUS_SPECS.items() if (r := _route(s, _PROOFS)) is not None}
 MENU = {s.menu_path: s.id for s in SPECS if s.menu_path is not None}
 
 

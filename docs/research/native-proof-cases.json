@@ -423,6 +423,34 @@
      "context": "timeline"
     }
    ]
+  },
+  {
+   "id": "uif.window.Program Monitors",
+   "context": "global",
+   "readback": "focus",
+   "sequence": "fixture simple",
+   "inverse": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture simple"
+     }
+    }
+   ]
+  },
+  {
+   "id": "uif.window.Effect Controls",
+   "context": "global",
+   "readback": "focus",
+   "sequence": "fixture simple",
+   "inverse": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture simple"
+     }
+    }
+   ]
   }
  ]
 }

@@ -32,8 +32,8 @@ import os
 import time
 import xml.etree.ElementTree as ET
 
-from cutdeck import deny, screenshot
-from cutdeck.win_input import _KEYBDINPUT, _bring_to_front, _send  # noqa: F401  (_KEYBDINPUT: premiere_ui)
+from cutdeck import deny, native_bridge, native_registry, screenshot
+from cutdeck.win_input import _KEYBDINPUT, _bring_to_front, _send, foreground  # noqa: F401  (_KEYBDINPUT: premiere_ui)
 
 DEFAULTS = Path(r"C:\Program Files\Adobe\Adobe Premiere Pro 2027\Keyboard Shortcuts\en\Adobe Premiere Pro Defaults.kys")
 # Documents may live under OneDrive (it does on the user's PC, 2026-11-27): look in both.
@@ -192,7 +192,7 @@ def press_command(command: str, settle_s: float = 0.5) -> dict:
     table = load()
     target = pick(table, command)
     hwnd = screenshot.premiere_window()
-    if ctypes.windll.user32.GetForegroundWindow() != hwnd and not _bring_to_front(hwnd):
+    if foreground() != hwnd and not _bring_to_front(hwnd):
         raise RuntimeError("Premiere is not in front; the command was not pressed")
     before = window_title(hwnd)
     press(target)
@@ -207,10 +207,13 @@ def press_command(command: str, settle_s: float = 0.5) -> dict:
 
 
 async def run_focused(premiere, focus: str | None, sequence: str | None, action, front: bool = True) -> dict:
-    """Run `action()` (a blocking call that presses or posts the command) on the right sequence.
+    """Run `action()` (a blocking call that presses, posts or sends the command) on the right sequence.
     With focus timeline: open `sequence` (or the active one), which focuses its timeline, bring
     Premiere to the front, check the active sequence is still it, and only then act. Another focus
     presses that panel's shortcut. Shared by the key route and the menu route (cutdeck/menu.py).
+    `front` False is the Bridge route (issue 324 B4): nothing brings Premiere to the front. The
+    timeline is focused by open_sequence alone, and a panel whose Bridge focus id has a proof that
+    routes (native_registry.FOCUS_ROUTED) by that id; any other panel still presses its shortcut.
     `premiere(command, args)` runs a panel command (cutdeck/driver_commands.py `Premiere`)."""
     import asyncio
     expected = None
@@ -225,6 +228,9 @@ async def run_focused(premiere, focus: str | None, sequence: str | None, action,
         if now != expected:
             await premiere("open_sequence", {"sequence": expected})
             raise RuntimeError(f"Focusing the timeline switched to '{now}'; '{expected}' was reopened and nothing was run. Try again.")
+    elif not front and (route := native_registry.FOCUS_ROUTED.get(focus)) is not None:
+        await asyncio.to_thread(native_bridge.call, "cmd.run", context=route.spec.context, command=route.spec.id)
+        focused = {"focused": focus, "via": route.spec.id}
     else:
         focused = await asyncio.to_thread(focus_panel, focus) if focus else None
     result = await asyncio.to_thread(action)

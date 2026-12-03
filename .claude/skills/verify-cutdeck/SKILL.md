@@ -178,8 +178,13 @@ cdv.py cleanup --keep-helper
 ```
 
 - What each id runs is its case in `docs/research/native-proof-cases.json`: a replay-set case or a
-  setup of its own, the read-back kind (`timeline`, `save`, `frame` or `checkmark`) and an inverse
-  that takes the change back without Undo. An id with no case is REFUSED; add one.
+  setup of its own, the read-back kind (`timeline`, `save`, `frame`, `checkmark`, or `focus`: the
+  window with Premiere's keyboard focus, which shows focus moved but not to which panel) and an
+  inverse that takes the change back without Undo. An id with no case is REFUSED; add one.
+- Panel focus (issue 324 B4): prove `"uif.window.Program Monitors" "uif.window.Effect Controls"`, restart
+  the helper (proofs load at import), then `python tools/premiere/focus_scenario.py` with another
+  window in front: Add Edit to All Tracks after each focus must cut only after timeline focus, with
+  the foreground kept at every step.
 - Put another window in front (the terminal will do). The proof brackets the foreground from before
   the case's `open_sequence` to after the read-back: PASS needs the foreground kept and the read-back
   changed within 2 s. Premiere in front at the start is REFUSED; Premiere in front at the end is FAIL;

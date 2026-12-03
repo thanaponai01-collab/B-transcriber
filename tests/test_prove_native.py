@@ -61,6 +61,8 @@ class FakeLive:
             return sorted(f.toggles) + [f.view.get("display_mode", "Composite Video")]
         if kind == "frame":
             return [c.get("disabled", False) for c in f.tracks["V1"]]
+        if kind == "focus":
+            return f.focus
         raise AssertionError(kind)
 
     def table(self):
@@ -232,6 +234,15 @@ def test_a_rerun_on_the_same_copy_proves_again(live):
     assert [o.verdict for o in prove(live, "cmd.sequence.razorateditline")] == ["PASS"]
     assert [o.verdict for o in prove(live, "cmd.sequence.razorateditline")] == ["PASS"]
     assert live.window == OTHER_APP
+
+
+@pytest.mark.parametrize("panel", ["program", "effect_controls"])
+def test_a_panel_focus_id_proves_on_the_focus_read_and_its_proof_routes_that_focus(live, panel):
+    spec = native_registry.FOCUS_SPECS[panel]
+    [out] = prove(live, spec.id)
+    assert (out.verdict, out.readback, out.before, out.after) == ("PASS", "focus", "timeline", spec.id)
+    assert (out.restore, live.copies, live.fake.focus) == ("inverse", 0, "timeline")
+    assert native_registry._route(spec, {(spec.context, spec.id): out.proof}) is not None
 
 
 def test_the_save_read_back_sees_frame_blending_and_not_its_undo():
