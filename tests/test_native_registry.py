@@ -22,7 +22,8 @@ def test_every_routed_id_has_a_proof_that_routes():
 def test_every_proof_names_its_run_date_build_and_panel():
     for p in reg.load_proofs().values():
         assert p.run and p.evidence and p.premiere and p.panel, p
-        assert p.foreground == "unasserted" and p.table_hash is None
+        assert p.table_hash is None
+        assert (p.foreground == "unasserted") == (p.wall_s is None), p
 
 
 def test_deleting_one_proof_sends_its_id_back_to_the_menu():
@@ -35,6 +36,7 @@ def test_deleting_one_proof_sends_its_id_back_to_the_menu():
 @pytest.mark.parametrize("change", [
     {"effect": "DID_NOTHING"}, {"effect": "DIFFERS"}, {"effect": "INCONCLUSIVE"},
     {"panel": "program"},
+    {"foreground": "moved"},
     {"table_hash": "ab12"},
 ])
 def test_a_proof_that_does_not_route_leaves_its_id_unrouted(change):

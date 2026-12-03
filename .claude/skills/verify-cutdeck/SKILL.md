@@ -164,6 +164,36 @@ cdv.py cleanup --keep-helper      # end your run (--keep-helper when the helper 
   (`output/verify-cutdeck/fixture/copy-*.prproj`) and stops if it is not. The fixture master
   (`fixture.prproj`) is never saved by a replay.
 
+## Prove a Bridge command
+
+A Bridge command id routes only with its own proof in `docs/research/native-proofs.json`
+(`cutdeck/native_registry.py`). `prove-native` is the one way to make or remake that proof, and the
+only writer of the file and of the PREMIERE_FACTS "Native proofs" table:
+
+```
+cdv.py start --label prove        # your own run
+cdv.py fixture-copy               # the fixture copy must be the only open project
+cdv.py prove-native cmd.timeline.nudge.right.one cmd.sequence.razorateditline ...
+cdv.py cleanup --keep-helper
+```
+
+- What each id runs is its case in `docs/research/native-proof-cases.json`: a replay-set case or a
+  setup of its own, the read-back kind (`timeline`, `save`, `frame` or `checkmark`) and an inverse
+  that takes the change back without Undo. An id with no case is REFUSED; add one.
+- Put another window in front (the terminal will do). The proof brackets the foreground from before
+  the case's `open_sequence` to after the read-back: PASS needs the foreground kept and the read-back
+  changed within 2 s. Premiere in front at the start is REFUSED; Premiere in front at the end is FAIL;
+  another app in front at the end is INCONCLUSIVE (the user moved it): run that id again.
+- REFUSED also when deny.json names the id, the live command table lacks it, any other project is
+  open, or the helper's log shows another caller in the last 30 min.
+- No Undo or history command runs. After each id the inverse runs and the read-back must return;
+  otherwise (or when the setup left an edit) a fresh fixture copy opens, the last id included, so a
+  rerun starts clean. The window that was in front gets the foreground back after each copy.
+- PASS and FAIL write the id's row (FAIL takes it off the Bridge); INCONCLUSIVE and REFUSED write
+  nothing. Each row records the confirmed-effect latency (send to the first read-back that showed the
+  change, one helper read included) and the id's wall time, restore included. Evidence:
+  `prove-native-<HHMMSS>.json` in the run folder, one per invocation, which each row names.
+
 ## Evidence
 
 Each run writes `output/verify-cutdeck/runs/<run_id>/`: `run.json`, one `NN-<command>[-label].json`

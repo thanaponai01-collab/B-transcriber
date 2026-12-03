@@ -35,6 +35,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
 from cutdeck import deny, keys, menu, native_registry  # noqa: E402
+from tools.premiere import prove_native  # noqa: E402
 
 CATALOGUE = REPO / "docs" / "research" / "premiere-catalogue.json"
 LEDGER = REPO / "docs" / "research" / "premiere-coverage-ledger.json"
@@ -187,7 +188,8 @@ def build() -> dict:
     ordered_paths = sorted((p for p in display_paths if " > " in p), key=len, reverse=True)
 
     facts: dict[str, list[dict]] = collections.defaultdict(list)
-    for fr in facts_rows(FACTS.read_text(encoding="utf-8")):
+    head, _, generated = FACTS.read_text(encoding="utf-8").partition(prove_native.FACTS_BEGIN)
+    for fr in facts_rows(head + generated.partition(prove_native.FACTS_END)[2]):
         # A row proves only what its subject cell names; a mention elsewhere in the row is a reference.
         subject = set(NAME.findall(fr["subject"])) | {display_paths[p] for p in menu_refs(fr["subject"], ordered_paths)}
         names = set(NAME.findall(fr["text"])) | {display_paths[p] for p in menu_refs(fr["text"], ordered_paths)}
