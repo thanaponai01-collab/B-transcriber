@@ -1,0 +1,61 @@
+---
+title: "CutDeck Bridge event stream"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: live
+    lg1: closing
+    lg2: Breaks CallbackNeverBlocks or GapsReported or InOrder or NoRepeatInConnection or NoUseAfterFree in some cases
+    lg3: Path to the CallbackNeverBlocks or GapsReported or InOrder or NoRepeatInConnection or NoUseAfterFree bug
+  }
+  class lg0 blue
+  class lg1 yellow
+  class lg2 mayBreak
+  class lg3 bugPath
+  state "live" as s0 {
+    s1: no client, sender idle
+    s2: client connected, sender idle
+    s3: client connected, sender sending
+    s4: no client, sender sending
+    [*] --> s1
+  }
+  state "shutting down" as s5 {
+    s6: no client, sender idle
+    s7: no client, sender exited
+    [*] --> s6
+  }
+  state "freed" as s8 {
+    s9: no client, sender exited
+    [*] --> s9
+  }
+  [*] --> s0
+  s1 --> s1: a callback fires or the callback takes a seq or the callback appends to the ring
+  s1 --> s5: Premiere calls Disconnect
+  s6 --> s7: the sender thread exits
+  s1 --> s2: the client connects and asks to resume
+  s7 --> s7: Disconnect joins the sender
+  s2 --> s2: the sender picks up the connection
+  s7 --> s8: the ring is freed
+  s2 --> s3: the sender copies what the client is owed
+  s9 --> s9: the callback takes a seq
+  s3 --> s4: the client disconnects
+  s4 --> s3: the client connects and asks to resume
+  s3 --> s2: the client reads one message
+  s3 --> s3: the client reads one message
+  classDef mayBreak fill:#fff3e6,stroke:#e8730c,stroke-width:2.5px,color:#b85a06
+  class s1 blue
+  class s1 bugPath
+  class s2 blue
+  class s2 mayBreak
+  class s2 bugPath
+  class s3 blue
+  class s3 mayBreak
+  class s3 bugPath
+  class s4 blue
+  class s4 bugPath
+  class s6 yellow
+  class s6 bugPath
+  class s7 yellow
+  class s7 bugPath
+  class s9 mayBreak
+  class s9 bugPath
