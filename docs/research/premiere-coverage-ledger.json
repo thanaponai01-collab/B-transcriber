@@ -40746,6 +40746,12 @@
       "context": "timeline",
       "keys": "Alt+Right"
      }
+    ],
+    "native": [
+     {
+      "context": "timeline",
+      "command": "cmd.timeline.nudge.right.one"
+     }
     ]
    },
    "guards": [],

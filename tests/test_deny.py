@@ -191,7 +191,7 @@ def test_a_registry_id_reaches_the_pipe(pipe):
 
 
 def test_a_proof_session_runs_a_probe_allowed_id_and_nothing_else(pipe):
-    row = next(r for r in ROWS if r["id"] == "cmd.timeline.nudge.right.one")
+    row = next(r for r in ROWS if r["id"] == "cmd.timeline.nudge.left.one")
     assert verdict(row) == "probe-allowed"
     with pytest.raises(NativeBridgeError, match="unregistered"):
         native_bridge.call("cmd.run", context=row["context"], command=row["id"])

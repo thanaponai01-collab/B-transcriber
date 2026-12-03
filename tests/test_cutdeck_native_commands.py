@@ -119,7 +119,7 @@ def test_native_command_runs_inside_run_focused_with_its_focus(tmp_path, bridge)
 @pytest.mark.parametrize("command, deny_class", [
     ("cmd.file.save", "save"), ("cmd.edit.undo", "history"), ("cmd.history.clearhistory", "history"),
     ("cmd.sequence.preview", "long-running"), ("cmd.clip.enableenhancespeech", "ai"),
-    ("cmd.sequence.close.gaps", "plugin-v0.1-words"), ("cmd.timeline.nudge.right.one", "unregistered"),
+    ("cmd.sequence.close.gaps", "plugin-v0.1-words"), ("cmd.timeline.nudge.left.one", "unregistered"),
 ])
 def test_native_command_refuses_a_denied_or_unregistered_id_before_focusing(tmp_path, bridge, command, deny_class):
     with pytest.raises(NativeBridgeError, match=f"denied: {deny_class}: ") as raised:

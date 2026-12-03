@@ -145,6 +145,14 @@ SPECS: tuple[CommandSpec, ...] = (
     _spec("cmd.sequence.rippletrimnextedittoplayhead"),
     _spec("cmd.sequence.addvideotrack"),
     _spec("cmd.sequence.deletetracks.empty"),
+    _spec("cmd.timeline.nudge.right.one", context="timeline"),
+    _spec("cmd.timeline.nudge.up", context="timeline"),
+    _spec("cmd.sequence.rippletrimpreviousedittoplayhead"),
+    _spec("cmd.tlnav.select.clip.at.playhead"),
+    _spec("cmd.tlnav.select.next.clip"),
+    _spec("cmd.timeline.paste.to.same.track", context="timeline"),
+    _spec("cmd.edit.label.7"),  # label index 7 (Teal on the Edit > Label menu); the table names it Mango
+    _spec("cmd.timeline.togglelockvideotracks", context="timeline"),
 )
 
 
