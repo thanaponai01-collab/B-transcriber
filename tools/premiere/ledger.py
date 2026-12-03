@@ -3,9 +3,12 @@
     python tools/premiere/ledger.py [--log PATH] [--check]
 
 Reads the catalogue (tools/premiere/catalogue.py), docs/PREMIERE_FACTS.md, the usage frozen from the
-helper's command log (--refresh-usage) and the projects' workflow logs. Writes
+helper's command log (--refresh-usage), the projects' workflow logs and the native proofs
+(docs/research/native-proofs.json, cutdeck/native_registry.py). Writes
 docs/research/premiere-coverage-ledger.json and its summary .md. A re-run keeps each row's
-measured `model` and `proof` (written by probes and the live replay), so it converges.
+measured `model` (written by probes and the live replay), so it converges. `proof` is read from the
+proofs file every run, never carried over, and a command with a proof that routes gets the `native`
+route.
 
 Statuses, decided in this order:
 - REFUSED-by-rule: CutDeck never runs it (quit/close/open/export/save-as, Help, the AI Assistant,
@@ -22,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import dataclasses
 import json
 import re
 import sys
@@ -30,7 +34,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-from cutdeck import keys, menu  # noqa: E402
+from cutdeck import keys, menu, native_registry  # noqa: E402
 
 CATALOGUE = REPO / "docs" / "research" / "premiere-catalogue.json"
 LEDGER = REPO / "docs" / "research" / "premiere-coverage-ledger.json"
@@ -216,6 +220,9 @@ def build() -> dict:
         g = json.loads(f.read_text(encoding="utf-8"))
         goldens.setdefault(aliases.get(g["command"], g["command"]), []).append((f.name, g))
     calls = frozen["internal"]
+    proofs = native_registry.load_proofs()
+    proof_of = {p.id: dataclasses.asdict(p) for p in proofs.values()}
+    native = native_registry.routed(proofs)
     mentions = frozen["notes"]
     rows = {}
     for name, r in commands.items():
@@ -226,6 +233,8 @@ def build() -> dict:
             routes["menu"] = [{"path": e["path"], "id": e["id"]} for e in r["menu_bar"] if "id" in e]
         if pressable:
             routes["keys"] = pressable
+        if name in native:
+            routes["native"] = [{"context": native[name].spec.context, "command": name}]
         if r["other_menus"]:
             routes["context_menu"] = [f'{e["surface"].split("/")[-1]}: {e["path"]}' for e in r["other_menus"]]
         refused = (AI_RULE.search(name) or USER_RULE_NAME.search(name)
@@ -262,7 +271,7 @@ def build() -> dict:
             "facts": [f"{f['status']}: {f['subject']}" for f in rows_facts],
             "usage": {"calls": calls.get(name, 0), "notes": mentions.get(name, 0)},
             "model": model,
-            "proof": prior.get("proof") or {"tier": None, "at": None, "premiere": None},
+            "proof": proof_of.get(name),
         }
     totals = collections.Counter(r["status"] for r in rows.values())
     # CutDeck commands that set panel values (Effect Controls) reach no single internal command:

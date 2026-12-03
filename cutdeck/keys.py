@@ -205,7 +205,7 @@ def press_command(command: str, settle_s: float = 0.5) -> dict:
             "note": "A pressed key is not proof: read the result back (premiere_read_timeline)."}
 
 
-async def run_focused(premiere, focus: str | None, sequence: str | None, action) -> dict:
+async def run_focused(premiere, focus: str | None, sequence: str | None, action, front: bool = True) -> dict:
     """Run `action()` (a blocking call that presses or posts the command) on the right sequence.
     With focus timeline: open `sequence` (or the active one), which focuses its timeline, bring
     Premiere to the front, check the active sequence is still it, and only then act. Another focus
@@ -217,7 +217,8 @@ async def run_focused(premiere, focus: str | None, sequence: str | None, action)
         expected = sequence if sequence is not None else (await premiere("read_sequence"))["name"]
         # open_sequence focuses exactly that sequence's timeline (live 2026-12-03, module docstring).
         await premiere("open_sequence", {"sequence": expected})
-        await asyncio.to_thread(_bring_to_front, screenshot.premiere_window())
+        if front:
+            await asyncio.to_thread(_bring_to_front, screenshot.premiere_window())
         focused = {"focused": "timeline", "via": "open_sequence"}
         now = (await premiere("read_sequence"))["name"]
         if now != expected:

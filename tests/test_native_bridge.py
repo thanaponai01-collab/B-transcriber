@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from cutdeck import native_bridge, native_routes
+from cutdeck import native_bridge, native_registry, native_routes
 from cutdeck.native_bridge import NativeBridgeError
 
 OUTPUT = Path(__file__).resolve().parents[1] / "output" / "native-cutdeck"
@@ -99,7 +99,7 @@ def fake_bridge(monkeypatch, then):
 
 
 def run_or_menu(menu_calls):
-    native_routes.run_or(next(iter(native_routes.PROVEN)), lambda: menu_calls.append("menu") or {})
+    native_routes.run_or(next(iter(native_registry.ROUTED.values())), lambda: menu_calls.append("menu") or {})
 
 
 @pytest.mark.parametrize("then", ["disconnect", "close"])
