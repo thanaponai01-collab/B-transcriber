@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import asyncio
 
+import time
+
 from cutdeck import keys, native_bridge
-from cutdeck.commands.core import Command, Premiere, _flag, _focus_arguments, _nonblank
+from cutdeck.commands.core import Command, Premiere, _flag, _focus_arguments, _nonblank, _sequence
 
 MAX_PAGE = 500  # the bridge's cmd.list limit
 # transport.do actions with a live run (PREMIERE_FACTS "Bridge transport.do"); the bridge has more.
@@ -87,6 +89,36 @@ def _transport_arguments(args: dict, jobs) -> dict:
     elif jog:
         raise ValueError("ticks and ticks_per_revolution are for action jog")
     return {"verb": "transport.do", "args": {"action": action, **jog}}
+
+
+SETTLE_S, POLL_S = 2.0, 0.05  # how long a track command's read-back waits for Premiere's tick
+
+
+def _track_counts(sequence: dict) -> dict:
+    return {"video": sequence["video_track_count"], "audio": sequence["audio_track_count"]}
+
+
+def _track_command(command: str):
+    """Open the sequence, run `command` with focus null (the gap probe's recipe, PREMIERE_FACTS "Bridge
+    `cmd.run` on commands with no replay case"), then read the track counts until they change or
+    SETTLE_S passes. `changed` false means nothing happened: send no Undo for it."""
+    async def run(args: dict, premiere: Premiere) -> dict:
+        if args.get("sequence") is not None:
+            await premiere("open_sequence", {"sequence": args["sequence"]})
+        before = await premiere("read_sequence", {})
+        await asyncio.to_thread(native_bridge.call, "cmd.run", context="global", command=command)
+        after, deadline = before, time.monotonic() + SETTLE_S
+        while _track_counts(after) == _track_counts(before) and time.monotonic() < deadline:
+            await asyncio.sleep(POLL_S)
+            after = await premiere("read_sequence", {})
+        return {"sequence": after["name"], "project_path": after.get("project_path"), "command": command,
+                "changed": _track_counts(after) != _track_counts(before),
+                "before": _track_counts(before), "after": _track_counts(after)}
+    return run
+
+
+def _track_arguments(args: dict, jobs) -> dict:
+    return _sequence(args)
 
 
 async def _call(args: dict, premiere: Premiere) -> dict:
@@ -172,4 +204,26 @@ COMMANDS: dict[str, Command] = {
         """,
         (("action", str | None, None), ("ticks", float | None, None), ("ticks_per_revolution", float | None, None)),
         run=_call, routes=("native",)),
+    "add_video_track": Command(
+        30, _track_arguments, "write",
+        """
+        Add one empty video track at the top of `sequence` (default: the active one), through the
+        CutDeck Bridge (Sequence > Add Video Track; no UXP call adds an empty track on 27.0). Opens the
+        sequence, takes no input and no foreground. Replies the video and audio track counts before
+        and after and `changed`; when `changed` is false nothing happened, so send no Undo. Undo:
+        premiere_menu_command "Edit > Undo", focus null.
+        """,
+        (("sequence", str | None, None),),
+        run=_track_command("cmd.sequence.addvideotrack"), routes=("native", "uxp")),
+    "delete_empty_tracks": Command(
+        30, _track_arguments, "destructive",
+        """
+        Delete every empty video and audio track of `sequence` (default: the active one), through the
+        CutDeck Bridge (Premiere's Delete Empty Tracks; no UXP call removes a track on 27.0). Opens
+        the sequence, takes no input and no foreground. Replies the track counts before and after and
+        `changed`; false (no empty track) means nothing happened, so send no Undo. Undo:
+        premiere_menu_command "Edit > Undo", focus null.
+        """,
+        (("sequence", str | None, None),),
+        run=_track_command("cmd.sequence.deletetracks.empty"), routes=("native", "uxp")),
 }
