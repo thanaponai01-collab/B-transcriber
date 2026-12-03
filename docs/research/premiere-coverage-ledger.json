@@ -54561,7 +54561,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "uif.window.Effect Controls",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193202.json uif.window.Effect Controls",
+    "at": "2026-12-03",
+    "readback": "focus",
+    "latency_s": 0.014,
+    "wall_s": 0.152
+   }
   },
   "uif.window.Effect Controls.0.0": {
    "display": null,
@@ -55238,7 +55253,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "uif.window.Program Monitors",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193202.json uif.window.Program Monitors",
+    "at": "2026-12-03",
+    "readback": "focus",
+    "latency_s": 0.012,
+    "wall_s": 0.211
+   }
   },
   "uif.window.Program Monitors.0.0": {
    "display": null,

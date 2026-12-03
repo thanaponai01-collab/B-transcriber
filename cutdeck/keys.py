@@ -32,8 +32,8 @@ import os
 import time
 import xml.etree.ElementTree as ET
 
-from cutdeck import deny, screenshot
-from cutdeck.win_input import _KEYBDINPUT, _bring_to_front, _send  # noqa: F401  (_KEYBDINPUT: premiere_ui)
+from cutdeck import deny, native_bridge, native_registry, screenshot
+from cutdeck.win_input import _KEYBDINPUT, _bring_to_front, _send, foreground  # noqa: F401  (_KEYBDINPUT: premiere_ui)
 
 DEFAULTS = Path(r"C:\Program Files\Adobe\Adobe Premiere Pro 2027\Keyboard Shortcuts\en\Adobe Premiere Pro Defaults.kys")
 # Documents may live under OneDrive (it does on the user's PC, 2026-11-27): look in both.
@@ -192,7 +192,7 @@ def press_command(command: str, settle_s: float = 0.5) -> dict:
     table = load()
     target = pick(table, command)
     hwnd = screenshot.premiere_window()
-    if ctypes.windll.user32.GetForegroundWindow() != hwnd and not _bring_to_front(hwnd):
+    if foreground() != hwnd and not _bring_to_front(hwnd):
         raise RuntimeError("Premiere is not in front; the command was not pressed")
     before = window_title(hwnd)
     press(target)
@@ -225,6 +225,14 @@ async def run_focused(premiere, focus: str | None, sequence: str | None, action,
         if now != expected:
             await premiere("open_sequence", {"sequence": expected})
             raise RuntimeError(f"Focusing the timeline switched to '{now}'; '{expected}' was reopened and nothing was run. Try again.")
+    elif not front and focus is not None:
+        route = native_registry.FOCUS_ROUTED.get(focus)
+        if route is None:
+            raise native_bridge.denied("unregistered", f"focus {focus} has no Bridge focus id with a live proof "
+                                       "(native_registry.FOCUS_SPECS); premiere_menu_command and premiere_key_command "
+                                       "focus it by its shortcut, which takes the foreground")
+        await asyncio.to_thread(native_bridge.call, "cmd.run", context=route.spec.context, command=route.spec.id)
+        focused = {"focused": focus, "via": route.spec.id}
     else:
         focused = await asyncio.to_thread(focus_panel, focus) if focus else None
     result = await asyncio.to_thread(action)

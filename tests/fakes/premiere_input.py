@@ -31,6 +31,9 @@ so a command run without its precondition does nothing here too:
 - Edit > Undo: restores the state before the last command that changed it; Edit > Redo puts it back.
 A menu item with no measured rule raises: the fake never guesses. Key and Premiere UI routes are not
 faked here too: `keys.press` of a command's shortcut runs the command by name.
+
+`installed(bridge=True)` adds the CutDeck Bridge: a `cmd.run` of a `uif.window.*` id focuses that panel,
+and any other id runs its menu item only while the timeline has focus, as Add Edit to All Tracks did live.
 """
 from __future__ import annotations
 
@@ -54,6 +57,7 @@ TOGGLES = ("Sequence > Show Through Edits", "Sequence > Selection Follows Playhe
 FRAME_LEFT, FRAME_TOP = 0.1388888955116272, 0.052083343267440796  # a new shape's Position after Align Left / Top (round 24)
 INTERPOLATION = {"Frame Sampling": None, "Frame Blending": 1, "Optical Flow": 2}  # saved TimeInterpolationType; Sampling is the default, saved as nothing (round 20)
 WM_COMMAND = 0x0111
+FOREGROUND_START, PREMIERE_HWND = 7, 1
 
 
 def no_bridge() -> tuple:
@@ -91,6 +95,9 @@ class FakePremiere:
         self.selected: set[tuple[str, int]] = set()
         self.layers: set[int] = set()  # the selected layers of the selected Graphic
         self.focus: str | None = None
+        self.foreground, self.fronts = FOREGROUND_START, 0
+        self.focus_ids: list[str] = []
+        self.bridge_sent: list[str] = []
         self.view = dict(VIEW_DEFAULTS)  # View-menu state saved on the sequence; no undo step holds it
         self.toggles: set[str] = set()  # the TOGGLES checked: not saved, no undo step
         self.playhead = 0
@@ -102,7 +109,10 @@ class FakePremiere:
     # --- the panel commands the helper calls on the way ------------------------------------------
     async def premiere(self, command: str, args: dict | None = None):
         args = args or {}
-        if command in ("open_sequence", "read_sequence"):
+        if command == "open_sequence":
+            self.focus = "timeline"  # it focuses the sequence's own timeline (PREMIERE_FACTS, 2026-12-03)
+            return {"name": self.name}
+        if command == "read_sequence":
             return {"name": self.name}
         if command == "select_clips":
             self.selected = {(c.split("@")[0], int(c.split("@")[1])) for c in args["clips"]}
@@ -160,9 +170,6 @@ class FakePremiere:
         return [{**it, "path": "Clip > Unlink"} if it["path"] == "Clip > Link" and unlink else it for it in _menu_items()]
 
     def press_key(self, shortcut) -> None:
-        if shortcut.command.startswith("uif.window."):
-            self.focus = shortcut.command  # a panel-focus shortcut (keys.FOCUS)
-            return
         self.run(shortcut.command)
 
     def _graphic(self) -> dict:
@@ -246,6 +253,10 @@ class FakePremiere:
             self.redo.clear()
 
     def run(self, path: str) -> None:
+        if path.startswith("uif.window."):
+            self.focus = path
+            self.focus_ids.append(path)
+            return
         before = self.snapshot()
         if path == "Edit > Undo":
             if self.history:
@@ -404,22 +415,38 @@ class FakePremiere:
         self.changed(before)
 
     # --- the Win32 surface the menu route touches ------------------------------------------------
+    def bring_to_front(self, hwnd) -> bool:
+        self.fronts += 1
+        self.foreground = hwnd
+        return True
+
+    def bridge(self, verb, timeout, args) -> dict:
+        assert verb == "cmd.run", verb
+        command = args["command"]
+        self.bridge_sent.append(command)
+        if command.startswith("uif.window.") or self.focus == "timeline":
+            from cutdeck.native_registry import SPECS
+            self.run(next((s.menu_path for s in SPECS if s.id == command and s.menu_path), command))
+        return {"status": "dispatched", **args}
+
     def PostMessageW(self, hwnd, msg, wparam, lparam):
         assert msg == WM_COMMAND, msg
         self.run(self.by_id[wparam])
         return 1
 
     @contextmanager
-    def installed(self):
+    def installed(self, bridge: bool = False):
         """The menu route (menu.items, a posted WM_COMMAND) and the key route (keys.press of a command's
-        shortcut, dispatched here by command name) on this fake, with no CutDeck Bridge (no_bridge)."""
+        shortcut, dispatched here by command name) on this fake, with no CutDeck Bridge (no_bridge)
+        unless `bridge`."""
         from types import SimpleNamespace
-        from cutdeck import keys, menu, screenshot
+        from cutdeck import keys, menu, native_bridge, screenshot
         shortcut = lambda table, command: SimpleNamespace(command=command, keys=lambda: command, context="global")  # noqa: E731
-        patches = [no_bridge(),
-                   (menu, "items", self.items), (menu, "_user32", lambda: self), (menu, "_bring_to_front", lambda h: True),
-                   (screenshot, "premiere_window", lambda: 1), (keys, "load", lambda: {}), (keys, "pick", shortcut),
-                   (keys, "press", self.press_key), (keys, "_bring_to_front", lambda h: True),
+        patches = [(native_bridge, "_send", self.bridge) if bridge else no_bridge(),
+                   (menu, "items", self.items), (menu, "_user32", lambda: self), (menu, "_bring_to_front", self.bring_to_front),
+                   (screenshot, "premiere_window", lambda: PREMIERE_HWND), (keys, "load", lambda: {}), (keys, "pick", shortcut),
+                   (keys, "press", self.press_key), (keys, "_bring_to_front", self.bring_to_front),
+                   (keys, "foreground", lambda: self.foreground),
                    (keys, "window_title", lambda h: "fake"), (keys, "active_kys", lambda: Path("fake.kys")),
                    (keys.time, "sleep", lambda s: None)]
         from contextlib import ExitStack

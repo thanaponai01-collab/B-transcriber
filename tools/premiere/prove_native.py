@@ -24,7 +24,7 @@ FAILURES = (ValueError, RuntimeError, native_bridge.NativeBridgeError)
 OTHER_CALLERS_S = 30 * 60
 PANEL = "timeline"
 
-Readback = Literal["timeline", "save", "frame", "checkmark"]
+Readback = Literal["timeline", "save", "frame", "checkmark", "focus"]
 Verdict = Literal["PASS", "FAIL", "INCONCLUSIVE", "REFUSED"]
 
 
@@ -297,6 +297,10 @@ class LivePremiere:
             return snapshot._strip(timeline, snapshot.NOISE + snapshot.VIEW)
         if kind == "checkmark":
             return snapshot.checked(self.premiere)
+        if kind == "focus":
+            from cutdeck import screenshot, win_input
+            info = win_input._thread_info(screenshot.premiere_window())
+            return info.hwndFocus if info else None
         if kind == "frame":
             from cutdeck.program_frame import read_frame
             image, _ = read_frame(self.premiere, case.sequence, case.frame_ticks)

@@ -197,7 +197,7 @@ async def _call(args: dict, premiere: Premiere) -> dict:
 async def _run_command(args: dict, premiere: Premiere) -> dict:
     native_bridge.admit(args["args"]["context"], args["args"]["command"])
     return await keys.run_focused(premiere, args["focus"], args["sequence"],
-                                  lambda: native_bridge.call(args["verb"], **args["args"]))
+                                  lambda: native_bridge.call(args["verb"], **args["args"]), front=False)
 
 
 _ROUTED_DOC = """
@@ -230,9 +230,11 @@ COMMANDS: dict[str, Command] = {
         premiere_menu_command "Edit > Undo". The command acts on the focused
         panel and the bridge reports only "dispatched", never whether it did anything: read the
         result back (premiere_read_timeline). With focus timeline (default) `sequence` (default: the
-        active one) is opened, which focuses its timeline, as
-        premiere_menu_command does, which brings Premiere to the front; another focus presses that
-        panel's shortcut. With focus null nothing but the command is sent: no input, no foreground.
+        active one) is opened, which focuses its timeline and leaves Premiere in the background.
+        Focus program or effect_controls goes through the Bridge too when its focus id has a live
+        proof (cutdeck/native_registry.py FOCUS_SPECS); without one, and for source and project, the
+        call is refused (`denied`, class unregistered) and nothing is sent. With focus null nothing
+        but the command is sent.
         Use this command for Add Edit (after premiere_open_sequence, focus null), for a listed id
         in neither the menu nor the shortcut file, or when no input and no foreground are wanted;
         premiere_menu_command and premiere_key_command take this route by themselves for these ids.

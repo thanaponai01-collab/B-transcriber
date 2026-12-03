@@ -113,7 +113,7 @@ def test_native_command_runs_inside_run_focused_with_its_focus(tmp_path, bridge)
     assert bridge.sent == [("cmd.run", {"context": "global", "command": "cmd.sequence.razorateditline.all"})]
     assert out["status"] == "dispatched" and out["sequence"] == "Edit"
     run(tmp_path, "native_command", {"command": "cmd.sequence.lift", "focus": None})
-    assert bridge.focused[-1] == (None, None)
+    assert bridge.focused[-1] == (None, None) and bridge.fronts == [False, False]
 
 
 @pytest.mark.parametrize("command, deny_class", [
@@ -146,7 +146,7 @@ def test_a_proven_menu_item_goes_through_the_bridge_and_posts_nothing(tmp_path, 
     assert out["route"] == "native" and old_routes.posted == []
     assert bridge.focused == [("timeline", None)] and bridge.fronts == [False]
     run(tmp_path, "menu_command", {"path": "Sequence > Lift", "sequence": "Edit"})
-    assert bridge.focused[-1] == ("timeline", "Edit") and bridge.fronts[-1] is True
+    assert bridge.focused[-1] == ("timeline", "Edit") and bridge.fronts[-1] is False
     assert bridge.sent[-1] == ("cmd.run", {"context": "global", "command": "cmd.sequence.lift"})
 
 
