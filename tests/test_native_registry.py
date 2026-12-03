@@ -38,7 +38,7 @@ def test_deleting_one_proof_sends_its_id_back_to_the_menu():
 
 @pytest.mark.parametrize("change", [
     {"effect": "DID_NOTHING"}, {"effect": "DIFFERS"}, {"effect": "INCONCLUSIVE"},
-    {"panel": "program"},
+    {"panel": "source"},
     {"foreground": "moved"},
     {"table_hash": "ab12"},
 ])
@@ -68,6 +68,15 @@ def test_command_for_routes_only_with_the_proof_panel_or_no_focus():
     assert reg.command_for(menu_path="Sequence > Lift", focus=None).proof.panel == "timeline"
     assert reg.command_for(menu_path="Sequence > Lift", focus="program") is None
     assert reg.command_for(key_command="cmd.timeline.slide.right.one", focus=None).spec.context == "timeline"
+
+
+def test_a_proof_on_the_program_panel_routes_and_command_for_names_that_panel():
+    proofs = reg.load_proofs()
+    template = proofs[("global", "cmd.monitor.output.red")]
+    proofs[("program.monitor", "cmd.monitor.output.composite")] = dataclasses.replace(
+        template, context="program.monitor", id="cmd.monitor.output.composite", panel="program")
+    route = reg.routed(proofs)["cmd.monitor.output.composite"]
+    assert (route.proof.panel, route.spec.menu_path) == ("program", "View > Display Mode > Composite Video")
 
 
 @pytest.mark.parametrize("row, message", [

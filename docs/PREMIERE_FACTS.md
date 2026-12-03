@@ -757,6 +757,11 @@ included.
 | `cmd.timeline.nudge.right.one` | timeline | EFFECT_READ | kept | timeline | 0.106 s | 0.441 s | `20261203-175754-prove-native` | 2026-12-03 |
 | `uif.window.Program Monitors` | global | EFFECT_READ | kept | focus | 0.012 s | 0.211 s | `20261203-193145-b4-focus` | 2026-12-03 |
 | `uif.window.Effect Controls` | global | EFFECT_READ | kept | focus | 0.014 s | 0.152 s | `20261203-193145-b4-focus` | 2026-12-03 |
+| `cmd.clip.audiooptions.nudgevolumeup` | global | EFFECT_READ | kept | timeline | 0.021 s | 4.516 s | `20261203-210921-b9c` | 2026-12-03 |
+| `cmd.clip.audiooptions.nudgevolumedown` | global | EFFECT_READ | kept | timeline | 0.027 s | 0.333 s | `20261203-210921-b9c` | 2026-12-03 |
+| `cmd.clip.audiooptions.nudgevolumeup3` | global | EFFECT_READ | kept | timeline | 0.025 s | 0.171 s | `20261203-210921-b9c` | 2026-12-03 |
+| `cmd.clip.audiooptions.nudgevolumedown3` | global | EFFECT_READ | kept | timeline | 0.021 s | 4.385 s | `20261203-210921-b9c` | 2026-12-03 |
+| `cmd.monitor.output.composite` | program.monitor | EFFECT_READ | kept | checkmark | 0.229 s | 2.929 s | `20261203-210921-b9c` | 2026-12-03 |
 | `cmd.timeline.nudge.up` | timeline | EFFECT_READ | kept | timeline | 0.061 s | 0.384 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
 | `cmd.sequence.rippletrimpreviousedittoplayhead` | global | EFFECT_READ | kept | timeline | 0.032 s | 2.836 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
 | `cmd.tlnav.select.clip.at.playhead` | global | EFFECT_READ | kept | selection | 0.115 s | 0.469 s | `20261203-210824-b9a-timeline` | 2026-12-03 |

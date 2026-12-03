@@ -60,6 +60,8 @@ FRAME_LEFT, FRAME_TOP = 0.1388888955116272, 0.052083343267440796  # a new shape'
 INTERPOLATION = {"Frame Sampling": None, "Frame Blending": 1, "Optical Flow": 2}  # saved TimeInterpolationType; Sampling is the default, saved as nothing (round 20)
 WM_COMMAND = 0x0111
 FOREGROUND_START, PREMIERE_HWND = 7, 1
+BRIDGE_FOCUS = {"program.monitor": "uif.window.Program Monitors"}
+NUDGE_DB = {"up": 1, "down": -1, "up3": 3, "down3": -3}
 
 
 def no_bridge() -> tuple:
@@ -369,6 +371,9 @@ class FakePremiere:
         elif path == "cmd.sequence.increaseclipvolume" or path == "cmd.sequence.decreaseclipvolume":
             for _, c in self._selected_clips("A"):
                 c["volume"] = c.get("volume", 0) + (1 if "increase" in path else -1)  # one step: Level 0.178 -> 0.200 / 0.158
+        elif path.startswith("cmd.clip.audiooptions.nudgevolume"):
+            for _, c in self._selected_clips("A"):
+                c["volume"] = c.get("volume", 0) + NUDGE_DB[path.removeprefix("cmd.clip.audiooptions.nudgevolume")]
         elif path in ("cmd.timeline.slide.right.one", "cmd.timeline.slide.left.one"):
             step = FRAME if path.endswith("right.one") else -FRAME
             for t, c in self._selected_clips():
@@ -424,11 +429,14 @@ class FakePremiere:
         self.foreground = hwnd
         return True
 
+    def bridge_acts(self, context: str, command: str) -> bool:
+        return command.startswith("uif.window.") or self.focus == BRIDGE_FOCUS.get(context, "timeline")
+
     def bridge(self, verb, timeout, args) -> dict:
         assert verb == "cmd.run", verb
         command = args["command"]
         self.bridge_sent.append(command)
-        if command.startswith("uif.window.") or self.focus == "timeline":
+        if self.bridge_acts(args["context"], command):
             from cutdeck.native_registry import SPECS
             self.run(next((s.menu_path for s in SPECS if s.id == command and s.menu_path), command))
         return {"status": "dispatched", **args}

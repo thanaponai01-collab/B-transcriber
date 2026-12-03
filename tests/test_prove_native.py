@@ -43,7 +43,7 @@ class FakeLive:
 
     def pipe(self, verb, timeout, args):
         self.sent.append(args["command"])
-        self.pending.append([self.lag, MENU.get(args["command"], args["command"])])
+        self.pending.append([self.lag, MENU.get(args["command"], args["command"]), args["context"], args["command"]])
         if self.on_send:
             self.on_send(self)
         return {"status": "dispatched"}
@@ -52,7 +52,7 @@ class FakeLive:
         self.t += 0.1
         for p in self.pending:
             p[0] -= 1
-            if p[0] == 0:
+            if p[0] == 0 and self.fake.bridge_acts(p[2], p[3]):
                 self.fake.run(p[1])
         f = self.fake
         if kind == "timeline":
@@ -247,6 +247,46 @@ def test_a_panel_focus_id_proves_on_the_focus_read_and_its_proof_routes_that_foc
     assert (out.verdict, out.readback, out.before, out.after) == ("PASS", "focus", "timeline", spec.id)
     assert (out.restore, live.copies, live.fake.focus) == ("inverse", 0, "timeline")
     assert native_registry._route(spec, {(spec.context, spec.id): out.proof}) is not None
+
+
+NUDGES = {"up": "down", "down": "up", "up3": "down3", "down3": "up3"}
+
+
+@pytest.mark.parametrize("nudge", NUDGES)
+def test_a_volume_nudge_proves_on_the_clip_level_and_its_opposite_nudge_restores_it(live, nudge):
+    id = f"cmd.clip.audiooptions.nudgevolume{nudge}"
+    live.fake.tracks["A1"][0]["volume"] = 0
+    [out] = prove(live, id)
+    assert (out.verdict, out.readback, out.restore, live.copies) == ("PASS", "timeline", "inverse", 0)
+    assert live.sent == [id, f"cmd.clip.audiooptions.nudgevolume{NUDGES[nudge]}"]
+    assert out.before != out.after and live.read("timeline", None) == out.before
+    assert native_registry.routes(out.proof) and out.proof.panel == "timeline"
+
+
+COMPOSITE = "cmd.monitor.output.composite"
+
+
+def test_a_program_monitor_id_that_needs_program_focus_does_nothing_on_the_timeline_panel(live):
+    [out] = prove(live, COMPOSITE)
+    assert (out.verdict, out.proof.effect, out.proof.panel, out.restore) == ("FAIL", "DID_NOTHING", "timeline", None)
+    assert not native_registry.routes(out.proof)
+
+
+def test_a_case_on_the_program_panel_focuses_it_inside_the_bracket_and_its_proof_routes_that_panel(live):
+    cases = pn.load_cases()
+    cases = {**cases, COMPOSITE: dataclasses.replace(cases[COMPOSITE], panel="program")}
+    [out] = prove(live, COMPOSITE, cases=cases)
+    assert (out.verdict, out.proof.panel, out.proof.context) == ("PASS", "program", "program.monitor")
+    assert live.sent == ["uif.window.Program Monitors", COMPOSITE]
+    assert (out.before[-1], out.after[-1]) == ("Red", "Composite Video")
+    assert native_registry.routes(out.proof) and live.window == OTHER_APP
+
+
+def test_a_case_on_a_panel_the_harness_cannot_focus_is_refused_on_load(tmp_path):
+    rows = json.loads(pn.CASES.read_text(encoding="utf-8"))["cases"]
+    (tmp_path / "c.json").write_text(json.dumps({"cases": [{**rows[0], "panel": "source"}]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="panel 'source'"):
+        pn.load_cases(tmp_path / "c.json")
 
 
 def test_an_id_read_from_a_crlf_file_proves_as_the_bare_id(live):

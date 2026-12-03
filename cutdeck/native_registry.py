@@ -30,7 +30,7 @@ Effect = Literal["SAME_AS_MENU", "EFFECT_READ", "DID_NOTHING", "DIFFERS", "INCON
 Undo = Literal["restores", "incomplete", "unmeasured"]
 Foreground = Literal["kept", "moved"]
 ROUTING_EFFECTS = ("SAME_AS_MENU", "EFFECT_READ")
-FOCUSABLE = ("timeline",)
+FOCUSABLE = ("timeline", "program")
 
 
 @dataclass(frozen=True)
@@ -145,6 +145,11 @@ SPECS: tuple[CommandSpec, ...] = (
     _spec("cmd.sequence.rippletrimnextedittoplayhead"),
     _spec("cmd.sequence.addvideotrack"),
     _spec("cmd.sequence.deletetracks.empty"),
+    _spec("cmd.clip.audiooptions.nudgevolumeup"),
+    _spec("cmd.clip.audiooptions.nudgevolumedown"),
+    _spec("cmd.clip.audiooptions.nudgevolumeup3"),
+    _spec("cmd.clip.audiooptions.nudgevolumedown3"),
+    _spec("cmd.monitor.output.composite", "View > Display Mode > Composite Video", context="program.monitor"),
     _spec("cmd.timeline.nudge.right.one", context="timeline"),
     _spec("cmd.timeline.nudge.up", context="timeline"),
     _spec("cmd.sequence.rippletrimpreviousedittoplayhead"),
