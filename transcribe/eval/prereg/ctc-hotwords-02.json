@@ -1,0 +1,35 @@
+{
+  "round": "ctc-hotwords-02",
+  "issue": 302,
+  "kind": "premise probe c, run before any sweep: does CTC hotword beam search invent glossary names where none is spoken?",
+  "written": "2026-12-03",
+  "seen_before_writing": [
+    "ctc-hotwords-01 (PR 312): on the F1 window, weight 8 invents 1 name and recovers 2; weight 32 changes 33-38 of 130 cues.",
+    "Probe b, cue 95 of the F1 window (airesearch, beam 50): weight 8 turns 'ราส เซล' into 'รัสเซล' at an acoustic cost of 4.0 nats (top-beam logit -6.52 -> -10.54). A hotword overrides acoustic evidence up to about its weight.",
+    "hks_full.wav 1200-2100 s: Whisper text (output/live_news/hks.db, 408 cues, 11,179 chars) has 0 of the 19 glossary terms. Near forms present: โอกาส (shares กาส with กาสลี่), คลีนเนอร์.",
+    "CFD gold clips Short1-3: hand references, a call-in advice show, no F1 content."
+  ],
+  "hypothesis_under_test": "Issue 302: CTC beam search 'cannot hallucinate glossary terms out of silence or unrelated speech'.",
+  "hotwords": "the 19 in-vocabulary terms of the 21-term list (MVP, F1 have no CTC labels)",
+  "names": ["แม็กซ์", "เวอร์สแตปเปน", "รัสเซล", "นอริส", "แม็คลาเรน", "อัลไพน์", "เมอร์เซเดส", "เรดบูล", "เฟอร์รารี่", "แฮมิลตัน", "เลอแคลร์", "แอนโทเนลลี", "กาสลี่", "โคลาปินโต"],
+  "common_words": ["เซสชัน", "อินไซด์", "เอาท์ไซด์", "วิทยุ", "เวรกรรม"],
+  "null_sets": {
+    "hks": "hks_full.wav 1200-2100 s cut into its hks.db Whisper cues, +/- 250 ms",
+    "cfd": "goldenset Short1, Short2, Short3 cut into their reference cues, +/- 250 ms",
+    "gaps": "the gaps of >= 1000 ms between hks cues in the same window, shrunk by 200 ms each side (silence, breath, room tone, music stings)",
+    "music": "eval/beds/music_bed.mp3 cut into 5 s pieces"
+  },
+  "arms": "both checkpoints (models/wav2vec2-th-ctc.pt = sakares, production; -airesearch.pt); beam 50; hotword_weight in {0 (control), 8, 16, 32}; no LM; pyctcdecode defaults otherwise (token_min_logp -5, beam_prune_logp -10)",
+  "measures": {
+    "added_names": "per segment, max(0, count of the name in the arm - count in the weight-0 decode of the same segment), summed; exact substring",
+    "added_common_words": "the same for the 5 common words",
+    "partial_names": "segments whose arm text gains a 3+ character prefix of a name that the weight-0 text lacks, without gaining the full name (e.g. เรดบู, นอราเซล)",
+    "changed_segments": "segments whose arm text differs from weight 0",
+    "nats_given_up": "weight-0 top-beam logit score minus the arm's top-beam logit score, per segment with an added name"
+  },
+  "verdict_rule": {
+    "premise_holds": "added_names = 0 on every null set for both checkpoints at weight 8, and at the highest weight (32)",
+    "premise_false": "added_names >= 1 on any null set at any weight; report the weight where names first appear and their nats_given_up",
+    "note": "an added name on a null set is invented by construction: the Whisper text and references hold no glossary term; every hit is still listed raw for a hand read"
+  }
+}
