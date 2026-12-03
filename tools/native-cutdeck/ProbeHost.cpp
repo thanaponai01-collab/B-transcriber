@@ -47,6 +47,7 @@ int emptyDisposals = 0;                  // DisposeString calls on a string the 
 std::vector<std::string> calls;          // host functions the plugin called, with their arguments
 std::map<std::string, SPErr> faults;     // host function name -> error it returns
 DWORD hostThread = 0;
+std::atomic<DWORD> secondHost{0};        // a second host thread some cases tick from; 0 when none
 std::atomic<int> offThread{0};           // SDK calls made on a thread other than the host's
 // Freed suites are poisoned: once the plugin releases the host suite (stop() releases it last) or
 // the string suite, the fake host serves no call into it and counts each one.
@@ -58,12 +59,13 @@ HANDLE held = nullptr, gate = nullptr;   // manual-reset events
 
 void check(bool condition, const std::string& message) { if (!condition) throw std::runtime_error(scenario + ": " + message); }
 bool contains(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
+bool onHostThread() { return GetCurrentThreadId() == hostThread || GetCurrentThreadId() == secondHost; }
 bool called(const std::string& call) { return std::find(calls.begin(), calls.end(), call) != calls.end(); }
 std::string number(double value) { char text[32]; snprintf(text, sizeof text, "%g", value); return text; }
 
 SPErr enter(const std::string& call) {
     if (hostReleased) { ++afterRelease; return kSPBadParameterError; }
-    if (GetCurrentThreadId() != hostThread) { ++offThread; return kSPBadParameterError; }
+    if (!onHostThread()) { ++offThread; return kSPBadParameterError; }
     calls.push_back(call);
     const char* name = hold;
     if (name && call == name && hold.compare_exchange_strong(name, nullptr)) {
@@ -77,7 +79,7 @@ SPErr enter(const std::string& call) {
 
 SPErr allocate(const ADOBESDK_UTF8Char* text, ADOBESDK_String* out) {
     if (stringsReleased) { ++afterRelease; return kSPBadParameterError; }
-    if (GetCurrentThreadId() != hostThread) ++offThread;
+    if (!onHostThread()) ++offThread;
     out->opaque[0] = reinterpret_cast<int64_t>(new std::string(reinterpret_cast<const char*>(text)));
     ++liveStrings;
     return kSPNoError;
@@ -811,6 +813,62 @@ void overlap(Plugin& p) {
     std::cout << "PASS maxConcurrentTicks 2 after an Update on a second thread overlapped a running verb\n";
 }
 
+// One verb inside the host at a time. Verb 1 is held past its deadline (still_running), and this
+// thread becomes a second host thread that ticks. Request 2 must not enter the host while verb 1 is
+// inside: with a short deadline it answers busy and never runs, with a long one it runs after verb 1.
+void oneVerbInHost(Plugin& p) {
+    holdNext(kHeldCall);
+    Client first(R"({"id":"v1","verb":"transport.get","timeout_ms":200})");
+    entered();
+    expectError(answer(first, "a reply while verb 1 is held past its deadline"), "still_running", "verb 1 held");
+    secondHost = GetCurrentThreadId();
+    const auto tickUntil = [&](Client& client, long long ms) {
+        const auto began = Clock::now();
+        while (!client.done() && since(began) <= ms) { p.surface->Update(p.ref); Sleep(1); }
+    };
+    Client brief(R"({"id":"v2","verb":"transport.do","args":{"action":"play"},"timeout_ms":300})");
+    tickUntil(brief, kHang);
+    need(!called("Play"), "Play entered the host while TransportState was still inside it");
+    expectError(answer(brief, "a reply to request 2"), "busy", "request 2 behind a held verb");
+    Client patient(R"({"id":"v3","verb":"transport.do","args":{"action":"play"},"timeout_ms":5000})");
+    tickUntil(patient, 300);
+    need(!called("Play") && !patient.done(), "request 3 was answered while verb 1 was still inside the host");
+    secondHost = 0;
+    letGo();
+    expectOk(answer(patient, "request 3 after verb 1 left the host"), {R"("status":"dispatched")"}, "request 3");
+    need(std::count(calls.begin(), calls.end(), "Play") == 1, "Play ran other than once: the busy request ran later");
+    std::cout << "PASS one verb in the host: request 2 answered busy and never ran, request 3 ran after verb 1 left\n";
+}
+
+// end() clears the slot before stop(). Disconnect parks in the fence behind a held verb, and four
+// threads call Update. Not one may enter the stopping bridge, or a tick storm could hold the fence.
+void fenceStorm(Plugin& p) {
+    holdNext(kHeldCall);
+    Client client(R"({"id":"fs","verb":"transport.get","timeout_ms":10000})");
+    entered();
+    const auto began = Clock::now();
+    std::atomic<long long> took{-1};
+    std::thread call([&] { need(p.plugin->Disconnect(p.instance) == kSPNoError, "Disconnect failed"); took = since(began); });
+    // still_running comes once stop() has woken the request, so the slot is already clear.
+    expectError(answer(client, "a reply once Disconnect began"), "still_running", "Disconnect during a held verb");
+    std::atomic<bool> go{true};
+    std::atomic<long long> updates{0}, served{0};
+    std::vector<std::thread> storm;
+    for (int i = 0; i < 4; ++i) storm.emplace_back([&] {
+        while (go) { if (p.surface->Update(p.ref) == kSPNoError) ++served; ++updates; }
+    });
+    Sleep(200);
+    go = false;
+    for (auto& thread : storm) thread.join();
+    need(took < 0, "Disconnect returned in " + std::to_string(took) + " ms with the verb still inside the host");
+    need(served == 0, std::to_string(served) + " of " + std::to_string(updates) + " Updates entered the bridge while Disconnect waited on its fence");
+    const long long opened = since(began);
+    letGo();
+    await([&] { return took >= 0; }, "Disconnect returned after the verb left the host");
+    call.join();
+    std::cout << "PASS " << updates << " Updates during the fence, none entered the bridge; Disconnect returned " << took - opened << " ms after the verb left\n";
+}
+
 // After a fence expired, the plugin holds each host suite and the string suite once, for good.
 void expectKept() {
     int kept = 0;
@@ -929,6 +987,8 @@ const HeldCase kHeldCases[] = {
     {"fence-waits", fenceWaits, false},
     {"fence-expires", fenceExpires, true},
     {"overlap", overlap, false},
+    {"one-verb-in-host", oneVerbInHost, false},
+    {"fence-storm", fenceStorm, false},
     {"flood-nl", [](Plugin& p) { flood(p, '\n', "empty lines"); }, false},
     {"flood-x", [](Plugin& p) { flood(p, 'x', "one endless line"); }, false},
 };
