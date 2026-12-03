@@ -1,0 +1,1 @@
+{"plugin": "CutDeck Bridge", "version": "0.1.1", "pipe": "\\\\.\\pipe\\CutDeckNative", "hostSuiteVersion": 3, "appMode": 0, "maxConcurrentTicks": 1, "suites": {"command": true, "mixer": true, "lumetri": true, "transport": true, "marker": true}}

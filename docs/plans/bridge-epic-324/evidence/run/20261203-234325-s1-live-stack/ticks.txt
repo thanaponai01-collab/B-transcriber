@@ -1,0 +1,7 @@
+start 1
+{"status": "dispatched", "action": "goto_start"}
+{"status": "dispatched", "action": "play"}
+after 3s {"play": true, "stop": false, "record": false, "solo": false, "timeDisplayMode": 2, "time": "00:00:02:29"}
+playback 60s maxConcurrentTicks samples [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] {"play": false, "stop": true, "record": false, "solo": false, "timeDisplayMode": 2, "time": "00:00:06:00"}
+{"status": "dispatched", "action": "stop"}
+idle 60s samples [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]

@@ -1,0 +1,6 @@
+{"cycle": 1, "before": [true, "00:00:00:05"], "after_remove": "unavailable", "connect_at_s": 1.84, "first_read_after_connect": [true, "00:00:02:01"], "maxConcurrentTicks": 1, "premiere_alive": true}
+{"cycle": 2, "before": [true, "00:00:00:08"], "after_remove": "unavailable", "connect_at_s": 1.85, "first_read_after_connect": [true, "00:00:02:03"], "maxConcurrentTicks": 1, "premiere_alive": true}
+{"cycle": 3, "before": [true, "00:00:00:08"], "after_remove": "unavailable", "connect_at_s": 1.85, "first_read_after_connect": [true, "00:00:02:04"], "maxConcurrentTicks": 1, "premiere_alive": true}
+{"cycle": 4, "before": [true, "00:00:00:08"], "after_remove": "unavailable", "connect_at_s": 1.84, "first_read_after_connect": [true, "00:00:02:04"], "maxConcurrentTicks": 1, "premiere_alive": true}
+{"cycle": 5, "before": [true, "00:00:00:08"], "after_remove": "unavailable", "connect_at_s": 1.85, "first_read_after_connect": [true, "00:00:02:04"], "maxConcurrentTicks": 1, "premiere_alive": true}
+lifecycle since start: {'acquire_host_suite': 5, 'command_ref': 5, 'connect': 5, 'connect_result': 5, 'disconnect': 5, 'entrypoint': 5, 'lumetri_ref': 5, 'marker_ref': 5, 'mixer_ref': 5, 'shutdown': 5, 'startup': 5, 'startup_result': 5, 'transport_ref': 5}
