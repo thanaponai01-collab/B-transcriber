@@ -1,0 +1,7436 @@
+{
+"build": "27.0.0.88",
+"source": "output/native-cutdeck/live/reads-44312.json (cmd.list, 2026-12-03)",
+"commands": [
+{
+"context": "global",
+"id": "clip.replaceclip.frombin",
+"name": "clip.replaceclip.frombin"
+},
+{
+"context": "global",
+"id": "clip.replaceclip.fromsourcemonitor",
+"name": "clip.replaceclip.fromsourcemonitor"
+},
+{
+"context": "global",
+"id": "clip.replaceclip.fromsourcemonitor.matchframe",
+"name": "clip.replaceclip.fromsourcemonitor.matchframe"
+},
+{
+"context": "global",
+"id": "cmd.add.to.mask.or.selection",
+"name": "Add to object"
+},
+{
+"context": "global",
+"id": "cmd.audio.mute.all",
+"name": "Mute All Audio"
+},
+{
+"context": "global",
+"id": "cmd.audio.mute.programmonitor",
+"name": "Mute Program Monitor"
+},
+{
+"context": "global",
+"id": "cmd.audio.mute.sourcemonitor",
+"name": "Mute Source Monitor"
+},
+{
+"context": "global",
+"id": "cmd.caption.add.track",
+"name": "Add Captions Track..."
+},
+{
+"context": "global",
+"id": "cmd.caption.add.trackitem",
+"name": "Add new caption segment at playhead"
+},
+{
+"context": "global",
+"id": "cmd.caption.edit.merge",
+"name": "Merge selected caption segments"
+},
+{
+"context": "global",
+"id": "cmd.caption.edit.split",
+"name": "Split Caption Segment Under Playhead"
+},
+{
+"context": "global",
+"id": "cmd.caption.edit.trackitem",
+"name": "Edit selected caption text"
+},
+{
+"context": "global",
+"id": "cmd.change.to.blur.mask",
+"name": "Change to blur mask"
+},
+{
+"context": "global",
+"id": "cmd.change.to.effect.mask",
+"name": "cmd.change.to.effect.mask"
+},
+{
+"context": "global",
+"id": "cmd.change.to.opacity.mask",
+"name": "Change to opacity mask"
+},
+{
+"context": "global",
+"id": "cmd.change.to.selection",
+"name": "Unassign mask"
+},
+{
+"context": "global",
+"id": "cmd.clear.in",
+"name": "Clear In"
+},
+{
+"context": "global",
+"id": "cmd.clear.inandout",
+"name": "Clear In and Out"
+},
+{
+"context": "global",
+"id": "cmd.clear.out",
+"name": "Clear Out"
+},
+{
+"context": "global",
+"id": "cmd.clip.adjustmentlayer",
+"name": "cmd.clip.adjustmentlayer"
+},
+{
+"context": "global",
+"id": "cmd.clip.aeify",
+"name": "Replace with After Effects Composition"
+},
+{
+"context": "global",
+"id": "cmd.clip.audiocategorization",
+"name": "Auto-Tag Audio Types"
+},
+{
+"context": "global",
+"id": "cmd.clip.audiooptions.breakouttomono",
+"name": "Breakout to Mono"
+},
+{
+"context": "global",
+"id": "cmd.clip.audiooptions.gain",
+"name": "Audio Gain..."
+},
+{
+"context": "global",
+"id": "cmd.clip.audiooptions.nudgevolumedown",
+"name": "Nudge Volume -1dB"
+},
+{
+"context": "global",
+"id": "cmd.clip.audiooptions.nudgevolumedown3",
+"name": "Nudge Volume -3dB"
+},
+{
+"context": "global",
+"id": "cmd.clip.audiooptions.nudgevolumeup",
+"name": "Nudge Volume +1dB"
+},
+{
+"context": "global",
+"id": "cmd.clip.audiooptions.nudgevolumeup3",
+"name": "Nudge Volume +3dB"
+},
+{
+"context": "global",
+"id": "cmd.clip.audiooptions.sourcechannelmappings",
+"name": "Audio Channels..."
+},
+{
+"context": "global",
+"id": "cmd.clip.clipsettings",
+"name": "Source Settings..."
+},
+{
+"context": "global",
+"id": "cmd.clip.create.multicam",
+"name": "Create Multi-Camera Source Sequence..."
+},
+{
+"context": "global",
+"id": "cmd.clip.deleteeffects",
+"name": "Remove Attributes..."
+},
+{
+"context": "global",
+"id": "cmd.clip.disable.masterclipeffects",
+"name": "cmd.clip.disable.masterclipeffects"
+},
+{
+"context": "global",
+"id": "cmd.clip.editoffline",
+"name": "Edit Offline..."
+},
+{
+"context": "global",
+"id": "cmd.clip.editsubclip",
+"name": "Edit Subclip..."
+},
+{
+"context": "global",
+"id": "cmd.clip.enable",
+"name": "Enable"
+},
+{
+"context": "global",
+"id": "cmd.clip.enableenhanceaudio",
+"name": "Enable Enhance Audio"
+},
+{
+"context": "global",
+"id": "cmd.clip.enableenhancespeech",
+"name": "Enable Enhance Speech"
+},
+{
+"context": "global",
+"id": "cmd.clip.enhanceaudiosplitintoclips",
+"name": "Split into Clips..."
+},
+{
+"context": "global",
+"id": "cmd.clip.extractaudio",
+"name": "Extract Audio"
+},
+{
+"context": "global",
+"id": "cmd.clip.fillframe",
+"name": "Fill frame"
+},
+{
+"context": "global",
+"id": "cmd.clip.fittoframe",
+"name": "Fit to frame"
+},
+{
+"context": "global",
+"id": "cmd.clip.frameblend",
+"name": "Frame Blending"
+},
+{
+"context": "global",
+"id": "cmd.clip.framesample",
+"name": "Frame Sampling"
+},
+{
+"context": "global",
+"id": "cmd.clip.generatepeakfile",
+"name": "Generate Audio Waveform"
+},
+{
+"context": "global",
+"id": "cmd.clip.group",
+"name": "Group"
+},
+{
+"context": "global",
+"id": "cmd.clip.insert",
+"name": "Insert"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.addremoveaudio",
+"name": "Add or Remove Audio Keyframe"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.addremovevideo",
+"name": "Add or Remove Video Keyframe"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.decreaseaudiovalue",
+"name": "Decrease Audio Keyframe Value"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.decreasevideovalue",
+"name": "Decrease Video Keyframe Value"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.increaseaudiovalue",
+"name": "Increase Audio Keyframe Value"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.increasevideovalue",
+"name": "Increase Video Keyframe Value"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.moveaudiooneframeearlier",
+"name": "Move Audio Keyframe 1 Frame earlier"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.moveaudiooneframelater",
+"name": "Move Audio Keyframe 1 Frame later"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.moveaudiotenframesearlier",
+"name": "Move Audio Keyframe 10 Frames earlier"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.moveaudiotenframeslater",
+"name": "Move Audio Keyframe 10 Frames later"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.movevideooneframeearlier",
+"name": "Move Video Keyframe 1 Frame earlier"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.movevideooneframelater",
+"name": "Move Video Keyframe 1 Frame later"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.movevideotenframesearlier",
+"name": "Move Video Keyframe 10 Frames earlier"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.movevideotenframeslater",
+"name": "Move Video Keyframe 10 Frames later"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.selectnext",
+"name": "Select next Keyframe"
+},
+{
+"context": "global",
+"id": "cmd.clip.keyframe.selectprevious",
+"name": "Select previous Keyframe"
+},
+{
+"context": "global",
+"id": "cmd.clip.linkaudioandvideo",
+"name": "Link"
+},
+{
+"context": "global",
+"id": "cmd.clip.makesubclip",
+"name": "Make Subclip..."
+},
+{
+"context": "global",
+"id": "cmd.clip.merge",
+"name": "Merge Clips..."
+},
+{
+"context": "global",
+"id": "cmd.clip.multicam.flatten",
+"name": "Flatten"
+},
+{
+"context": "global",
+"id": "cmd.clip.multicam.toggle",
+"name": "Enable"
+},
+{
+"context": "global",
+"id": "cmd.clip.nestify",
+"name": "Nest..."
+},
+{
+"context": "global",
+"id": "cmd.clip.openstockaudiosearch",
+"name": "cmd.clip.openstockaudiosearch"
+},
+{
+"context": "global",
+"id": "cmd.clip.opticalflow",
+"name": "Optical Flow"
+},
+{
+"context": "global",
+"id": "cmd.clip.overlay",
+"name": "Overwrite"
+},
+{
+"context": "global",
+"id": "cmd.clip.remix.enable",
+"name": "Enable Remix"
+},
+{
+"context": "global",
+"id": "cmd.clip.remix.properties",
+"name": "Remix Properties"
+},
+{
+"context": "global",
+"id": "cmd.clip.remix.revert",
+"name": "Revert Remix"
+},
+{
+"context": "global",
+"id": "cmd.clip.remix.splitintosegments",
+"name": "cmd.clip.remix.splitintosegments"
+},
+{
+"context": "global",
+"id": "cmd.clip.rename",
+"name": "Rename..."
+},
+{
+"context": "global",
+"id": "cmd.clip.renderandreplace",
+"name": "Render and Replace..."
+},
+{
+"context": "global",
+"id": "cmd.clip.replacefootage",
+"name": "Replace Footage..."
+},
+{
+"context": "global",
+"id": "cmd.clip.restorecaptions",
+"name": "Restore Captions from Source Clip"
+},
+{
+"context": "global",
+"id": "cmd.clip.restoreunrendered",
+"name": "Restore Unrendered"
+},
+{
+"context": "global",
+"id": "cmd.clip.scaletoframesize",
+"name": "Scale to Frame Size"
+},
+{
+"context": "global",
+"id": "cmd.clip.separatespeakers",
+"name": "Separate Crosstalk"
+},
+{
+"context": "global",
+"id": "cmd.clip.shotcut",
+"name": "Scene Edit Detection..."
+},
+{
+"context": "global",
+"id": "cmd.clip.speed",
+"name": "Speed/Duration..."
+},
+{
+"context": "global",
+"id": "cmd.clip.synchronizeclips",
+"name": "Synchronize..."
+},
+{
+"context": "global",
+"id": "cmd.clip.transcribeasset",
+"name": "cmd.clip.transcribeasset"
+},
+{
+"context": "global",
+"id": "cmd.clip.ungroup",
+"name": "Ungroup"
+},
+{
+"context": "global",
+"id": "cmd.clip.videooptions.addframehold",
+"name": "Add Frame Hold"
+},
+{
+"context": "global",
+"id": "cmd.clip.videooptions.field",
+"name": "Field Options..."
+},
+{
+"context": "global",
+"id": "cmd.clip.videooptions.frameholdoptions",
+"name": "Frame Hold Options..."
+},
+{
+"context": "global",
+"id": "cmd.clip.videooptions.insertframeholdsegment",
+"name": "Insert Frame Hold Segment"
+},
+{
+"context": "global",
+"id": "cmd.clipgrid.pastegradetoclip.andappend",
+"name": "cmd.clipgrid.pastegradetoclip.andappend"
+},
+{
+"context": "global",
+"id": "cmd.clipgrid.pastegradetoclip.andreplace",
+"name": "cmd.clipgrid.pastegradetoclip.andreplace"
+},
+{
+"context": "global",
+"id": "cmd.clipgrid.pastegradetoclip.asclipoperations",
+"name": "cmd.clipgrid.pastegradetoclip.asclipoperations"
+},
+{
+"context": "global",
+"id": "cmd.clipgrid.pastegradetoclip.preservegrouprelationships",
+"name": "cmd.clipgrid.pastegradetoclip.preservegrouprelationships"
+},
+{
+"context": "global",
+"id": "cmd.clipgrid.pastegradetoselection.andreplace",
+"name": "cmd.clipgrid.pastegradetoselection.andreplace"
+},
+{
+"context": "global",
+"id": "cmd.clipgrid.pastegradetoselection.preservegrouprelationships",
+"name": "cmd.clipgrid.pastegradetoselection.preservegrouprelationships"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatebalance",
+"name": "Activate Balance"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatecontrast",
+"name": "Activate Contrast/Pivot"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatedarkerzone",
+"name": "Activate Darker Zone"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatedarkestzone",
+"name": "Activate Darkest Zone"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activateexposure",
+"name": "Activate Exposure/Black"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activateglobalzone",
+"name": "Activate Global Zone"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatehighlightszone",
+"name": "Activate Highlights Zone"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatehueshift",
+"name": "Activate Hue Shift"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatelighterzone",
+"name": "Activate Lighter Zone"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatelightestzone",
+"name": "Activate Lightest Zone"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatelumshift",
+"name": "Activate Lum Shift"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatesatshift",
+"name": "Activate Sat Shift"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatesaturation",
+"name": "Activate Saturation"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activateshadowszone",
+"name": "Activate Shadows Zone"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatesharpness",
+"name": "Activate Sharpness"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatetemp",
+"name": "Activate Temperature/Tint"
+},
+{
+"context": "global",
+"id": "cmd.colortools.activatetexture",
+"name": "Activate Texture"
+},
+{
+"context": "global",
+"id": "cmd.colortools.addadjustoperation",
+"name": "Add Adjust Operation"
+},
+{
+"context": "global",
+"id": "cmd.colortools.addlutoperation",
+"name": "Add LUT Operation"
+},
+{
+"context": "global",
+"id": "cmd.colortools.addstyleoperation",
+"name": "Add Style Operation"
+},
+{
+"context": "global",
+"id": "cmd.colortools.extracthues",
+"name": "Extract Hues"
+},
+{
+"context": "global",
+"id": "cmd.colortools.mutelatchedcontrol",
+"name": "Mute Latched Control"
+},
+{
+"context": "global",
+"id": "cmd.colortools.nexthue",
+"name": "Go To Next Hue"
+},
+{
+"context": "global",
+"id": "cmd.colortools.nextoperation",
+"name": "Next Operation"
+},
+{
+"context": "global",
+"id": "cmd.colortools.prevhue",
+"name": "Go To Previous Hue"
+},
+{
+"context": "global",
+"id": "cmd.colortools.previousoperation",
+"name": "Previous Operation"
+},
+{
+"context": "global",
+"id": "cmd.colortools.resetlatchedcontrol",
+"name": "Reset Latched Control"
+},
+{
+"context": "global",
+"id": "cmd.colortools.resetoperation",
+"name": "Reset Operation"
+},
+{
+"context": "global",
+"id": "cmd.colortools.samplehue",
+"name": "Sample Hue"
+},
+{
+"context": "global",
+"id": "cmd.colortools.selectnextscopelevel",
+"name": "Select Next Scope Level"
+},
+{
+"context": "global",
+"id": "cmd.colortools.selectpreviousscopelevel",
+"name": "Select Previous Scope Level"
+},
+{
+"context": "global",
+"id": "cmd.colortools.targetcliplevel",
+"name": "Target Clip Level"
+},
+{
+"context": "global",
+"id": "cmd.colortools.targetsequencelevel",
+"name": "Target Sequence Level"
+},
+{
+"context": "global",
+"id": "cmd.colortools.toggleoperation",
+"name": "Toggle Operation"
+},
+{
+"context": "global",
+"id": "cmd.common.setin",
+"name": "Mark In"
+},
+{
+"context": "global",
+"id": "cmd.common.setout",
+"name": "Mark Out"
+},
+{
+"context": "global",
+"id": "cmd.conform",
+"name": "cmd.conform"
+},
+{
+"context": "global",
+"id": "cmd.controlsurface.toggleclipmixermode",
+"name": "Toggle Control Surface Clip Mixer Mode"
+},
+{
+"context": "global",
+"id": "cmd.edit.auditionmultitrack",
+"name": "Sequence..."
+},
+{
+"context": "global",
+"id": "cmd.edit.clear",
+"name": "Clear"
+},
+{
+"context": "global",
+"id": "cmd.edit.clipgrid.pastegrade",
+"name": "cmd.edit.clipgrid.pastegrade"
+},
+{
+"context": "global",
+"id": "cmd.edit.clipgrid.pastegradetoclip",
+"name": "cmd.edit.clipgrid.pastegradetoclip"
+},
+{
+"context": "global",
+"id": "cmd.edit.copy",
+"name": "Copy"
+},
+{
+"context": "global",
+"id": "cmd.edit.creategroup",
+"name": "cmd.edit.creategroup"
+},
+{
+"context": "global",
+"id": "cmd.edit.cut",
+"name": "Cut"
+},
+{
+"context": "global",
+"id": "cmd.edit.deselectall",
+"name": "Deselect All"
+},
+{
+"context": "global",
+"id": "cmd.edit.duplicate",
+"name": "Duplicate"
+},
+{
+"context": "global",
+"id": "cmd.edit.editinaudition",
+"name": "Clip"
+},
+{
+"context": "global",
+"id": "cmd.edit.editinphotoshop",
+"name": "Edit in Adobe Photoshop"
+},
+{
+"context": "global",
+"id": "cmd.edit.editoriginal",
+"name": "Edit Original"
+},
+{
+"context": "global",
+"id": "cmd.edit.enablespellcheck",
+"name": "Check Spelling"
+},
+{
+"context": "global",
+"id": "cmd.edit.find",
+"name": "Find..."
+},
+{
+"context": "global",
+"id": "cmd.edit.findnext",
+"name": "Find Next"
+},
+{
+"context": "global",
+"id": "cmd.edit.keyboardshortcuts",
+"name": "Keyboard Shortcuts..."
+},
+{
+"context": "global",
+"id": "cmd.edit.label.0",
+"name": "Violet"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.1",
+"name": "Iris"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.10",
+"name": "Teal"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.11",
+"name": "Magenta"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.12",
+"name": "Tan"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.13",
+"name": "Green"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.14",
+"name": "Brown"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.15",
+"name": "Yellow"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.2",
+"name": "Caribbean"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.3",
+"name": "Lavender"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.4",
+"name": "Cerulean"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.5",
+"name": "Forest"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.6",
+"name": "Rose"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.7",
+"name": "Mango"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.8",
+"name": "Purple"
+},
+{
+"context": "global",
+"id": "cmd.edit.label.9",
+"name": "Blue"
+},
+{
+"context": "global",
+"id": "cmd.edit.labelgroup",
+"name": "Select Label Group"
+},
+{
+"context": "global",
+"id": "cmd.edit.license",
+"name": "cmd.edit.license"
+},
+{
+"context": "global",
+"id": "cmd.edit.paste",
+"name": "Paste"
+},
+{
+"context": "global",
+"id": "cmd.edit.pasteattributes",
+"name": "Paste Attributes..."
+},
+{
+"context": "global",
+"id": "cmd.edit.pasteinsert",
+"name": "Paste Insert"
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.aimodels",
+"name": "AI Models..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.audio",
+"name": "Audio..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.audiohardware",
+"name": "Audio Hardware..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.audioplugins",
+"name": "cmd.edit.preferences.audioplugins"
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.autosaveundo",
+"name": "Auto Save..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.cloudmediadownloads",
+"name": "Cloud Media Downloads..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.collaboration",
+"name": "Collaboration..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.color",
+"name": "Color..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.controlsurface",
+"name": "Control Surface..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.general",
+"name": "General..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.labelcolors",
+"name": "Labels..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.labeldefaults",
+"name": "Labels..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.media",
+"name": "Media..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.mediaanalysis",
+"name": "Media Analysis  Transcription..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.mediacache",
+"name": "Media Cache..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.memory",
+"name": "Memory..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.playback",
+"name": "Playback..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.scratchdisks",
+"name": "cmd.edit.preferences.scratchdisks"
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.timeline",
+"name": "Timeline..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.titler",
+"name": "Graphics..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.transcription",
+"name": "Media Analysis  Transcription..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.trim",
+"name": "Trim..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.userinterface",
+"name": "Appearance..."
+},
+{
+"context": "global",
+"id": "cmd.edit.preferences.uxpplugins",
+"name": "Plugins..."
+},
+{
+"context": "global",
+"id": "cmd.edit.properties.in.ecp",
+"name": "Edit Properties"
+},
+{
+"context": "global",
+"id": "cmd.edit.redo",
+"name": "Redo"
+},
+{
+"context": "global",
+"id": "cmd.edit.rename.mask.or.selection",
+"name": "Rename Mask Or Selection"
+},
+{
+"context": "global",
+"id": "cmd.edit.rippledelete",
+"name": "Ripple Delete"
+},
+{
+"context": "global",
+"id": "cmd.edit.selectall",
+"name": "Select All"
+},
+{
+"context": "global",
+"id": "cmd.edit.selectallmatching",
+"name": "Select All Matching"
+},
+{
+"context": "global",
+"id": "cmd.edit.spellchecksettings",
+"name": "Spell Check Settings..."
+},
+{
+"context": "global",
+"id": "cmd.edit.undo",
+"name": "Undo"
+},
+{
+"context": "global",
+"id": "cmd.effectcontrols.filter.edited",
+"name": "Show Only Edited Properties"
+},
+{
+"context": "global",
+"id": "cmd.effectcontrols.filter.keyframed",
+"name": "Show Only Keyframed Properties"
+},
+{
+"context": "global",
+"id": "cmd.effectcontrols.filter.none",
+"name": "Show All Properties"
+},
+{
+"context": "global",
+"id": "cmd.effectcontrols.next.filter",
+"name": "Select Next Effect Controls Properties Filter"
+},
+{
+"context": "global",
+"id": "cmd.effectcontrols.opacity.blend.difference",
+"name": "Set Opacity Blend Mode Difference"
+},
+{
+"context": "global",
+"id": "cmd.effectcontrols.opacity.blend.normal",
+"name": "Set Opacity Blend Mode Normal"
+},
+{
+"context": "global",
+"id": "cmd.export.frame",
+"name": "Export Frame"
+},
+{
+"context": "global",
+"id": "cmd.file.brainstorminfireflyboards",
+"name": "Brainstorm in Adobe Firefly Boards..."
+},
+{
+"context": "global",
+"id": "cmd.file.close",
+"name": "Close Project"
+},
+{
+"context": "global",
+"id": "cmd.file.closeall",
+"name": "Close All Projects"
+},
+{
+"context": "global",
+"id": "cmd.file.closeallother",
+"name": "Close All Other Projects"
+},
+{
+"context": "global",
+"id": "cmd.file.closepanel",
+"name": "Close"
+},
+{
+"context": "global",
+"id": "cmd.file.colorproperties",
+"name": "Color..."
+},
+{
+"context": "global",
+"id": "cmd.file.createinfirefly",
+"name": "Create in Adobe Firefly..."
+},
+{
+"context": "global",
+"id": "cmd.file.ea.hostedcollaborationonly",
+"name": "cmd.file.ea.hostedcollaborationonly"
+},
+{
+"context": "global",
+"id": "cmd.file.exit",
+"name": "Exit"
+},
+{
+"context": "global",
+"id": "cmd.file.export.captions",
+"name": "Captions..."
+},
+{
+"context": "global",
+"id": "cmd.file.export.markers",
+"name": "Markers..."
+},
+{
+"context": "global",
+"id": "cmd.file.export.movie",
+"name": "Media..."
+},
+{
+"context": "global",
+"id": "cmd.file.export.project",
+"name": "Selection as Premiere Project..."
+},
+{
+"context": "global",
+"id": "cmd.file.export.sendtoqueue",
+"name": "Send to Adobe Media Encoder"
+},
+{
+"context": "global",
+"id": "cmd.file.export.toedl",
+"name": "EDL..."
+},
+{
+"context": "global",
+"id": "cmd.file.export.toomf",
+"name": "OMF..."
+},
+{
+"context": "global",
+"id": "cmd.file.export.totape",
+"name": "cmd.file.export.totape"
+},
+{
+"context": "global",
+"id": "cmd.file.export.totape.serial",
+"name": "cmd.file.export.totape.serial"
+},
+{
+"context": "global",
+"id": "cmd.file.import",
+"name": "Import..."
+},
+{
+"context": "global",
+"id": "cmd.file.importaecomp",
+"name": "Import After Effects Composition..."
+},
+{
+"context": "global",
+"id": "cmd.file.importfrombrowser",
+"name": "Import from Media Browser"
+},
+{
+"context": "global",
+"id": "cmd.file.interpretfootage",
+"name": "Interpret Footage..."
+},
+{
+"context": "global",
+"id": "cmd.file.new.adjustmentlayer",
+"name": "Adjustment Layer..."
+},
+{
+"context": "global",
+"id": "cmd.file.new.bin",
+"name": "Bin"
+},
+{
+"context": "global",
+"id": "cmd.file.new.empty.project",
+"name": "cmd.file.new.empty.project"
+},
+{
+"context": "global",
+"id": "cmd.file.new.offlinefile",
+"name": "Offline File..."
+},
+{
+"context": "global",
+"id": "cmd.file.new.photoshopfile",
+"name": "Photoshop File..."
+},
+{
+"context": "global",
+"id": "cmd.file.new.project",
+"name": "cmd.file.new.project"
+},
+{
+"context": "global",
+"id": "cmd.file.new.secondary.project",
+"name": "cmd.file.new.secondary.project"
+},
+{
+"context": "global",
+"id": "cmd.file.new.sequence",
+"name": "Sequence..."
+},
+{
+"context": "global",
+"id": "cmd.file.new.sharedproject",
+"name": "Project Shortcut"
+},
+{
+"context": "global",
+"id": "cmd.file.new.smartbin",
+"name": "Search Bin"
+},
+{
+"context": "global",
+"id": "cmd.file.new.textstyle",
+"name": "cmd.file.new.textstyle"
+},
+{
+"context": "global",
+"id": "cmd.file.newaecomp",
+"name": "New After Effects Composition..."
+},
+{
+"context": "global",
+"id": "cmd.file.newbinfromselection",
+"name": "Bin From Selection"
+},
+{
+"context": "global",
+"id": "cmd.file.open.sharedproject",
+"name": "cmd.file.open.sharedproject"
+},
+{
+"context": "global",
+"id": "cmd.file.openproject",
+"name": "Open Project..."
+},
+{
+"context": "global",
+"id": "cmd.file.openrushprojectbrowserdlg",
+"name": "cmd.file.openrushprojectbrowserdlg"
+},
+{
+"context": "global",
+"id": "cmd.file.properties.file",
+"name": "File..."
+},
+{
+"context": "global",
+"id": "cmd.file.properties.selection",
+"name": "Selection..."
+},
+{
+"context": "global",
+"id": "cmd.file.prproductionfolder.close",
+"name": "Close Production"
+},
+{
+"context": "global",
+"id": "cmd.file.prproductionfolder.new",
+"name": "Production..."
+},
+{
+"context": "global",
+"id": "cmd.file.prproductionfolder.open",
+"name": "Open Production..."
+},
+{
+"context": "global",
+"id": "cmd.file.refreshall",
+"name": "Refresh All Projects"
+},
+{
+"context": "global",
+"id": "cmd.file.revealsystem",
+"name": "Reveal In Explorer"
+},
+{
+"context": "global",
+"id": "cmd.file.revert",
+"name": "Revert"
+},
+{
+"context": "global",
+"id": "cmd.file.save",
+"name": "Save"
+},
+{
+"context": "global",
+"id": "cmd.file.saveall",
+"name": "Save All"
+},
+{
+"context": "global",
+"id": "cmd.file.saveas",
+"name": "Save As..."
+},
+{
+"context": "global",
+"id": "cmd.file.saveastemplate",
+"name": "Save as Template..."
+},
+{
+"context": "global",
+"id": "cmd.file.savecopy",
+"name": "Save a Copy..."
+},
+{
+"context": "global",
+"id": "cmd.file.searchadobestock",
+"name": "Search Adobe Stock..."
+},
+{
+"context": "global",
+"id": "cmd.file.timecode",
+"name": "Timecode..."
+},
+{
+"context": "global",
+"id": "cmd.file.timedisplay",
+"name": "cmd.file.timedisplay"
+},
+{
+"context": "global",
+"id": "cmd.file.vrproperties",
+"name": "VR Properties..."
+},
+{
+"context": "global",
+"id": "cmd.goto.in",
+"name": "Go to In"
+},
+{
+"context": "global",
+"id": "cmd.goto.out",
+"name": "Go to Out"
+},
+{
+"context": "global",
+"id": "cmd.graphics.add.image",
+"name": "From file..."
+},
+{
+"context": "global",
+"id": "cmd.graphics.add.shape.ellipse",
+"name": "Ellipse"
+},
+{
+"context": "global",
+"id": "cmd.graphics.add.shape.polygon",
+"name": "Polygon"
+},
+{
+"context": "global",
+"id": "cmd.graphics.add.shape.rectangle",
+"name": "Rectangle"
+},
+{
+"context": "global",
+"id": "cmd.graphics.add.text",
+"name": "Text"
+},
+{
+"context": "global",
+"id": "cmd.graphics.add.text.vertical",
+"name": "Vertical Text"
+},
+{
+"context": "global",
+"id": "cmd.graphics.align.horz.max.asGrp",
+"name": "Right"
+},
+{
+"context": "global",
+"id": "cmd.graphics.align.horz.max.ofGrp",
+"name": "Right"
+},
+{
+"context": "global",
+"id": "cmd.graphics.align.horz.mid.asGrp",
+"name": "Center Horizontally"
+},
+{
+"context": "global",
+"id": "cmd.graphics.align.horz.mid.ofGrp",
+"name": "Center Horizontally"
+},
+{
+"context": "global",
+"id": "cmd.graphics.align.horz.min.asGrp",
+"name": "Left"
+},
+{
+"context": "global",
+"id": "cmd.graphics.align.horz.min.ofGrp",
+"name": "Left"
+},
+{
+"context": "global",
+"id": "cmd.graphics.align.vert.max.asGrp",
+"name": "Bottom"
+},
+{
+"context": "global",
+"id": "cmd.graphics.align.vert.max.ofGrp",
+"name": "Bottom"
+},
+{
+"context": "global",
+"id": "cmd.graphics.align.vert.mid.asGrp",
+"name": "Center Vertically"
+},
+{
+"context": "global",
+"id": "cmd.graphics.align.vert.mid.ofGrp",
+"name": "Center Vertically"
+},
+{
+"context": "global",
+"id": "cmd.graphics.align.vert.min.asGrp",
+"name": "Top"
+},
+{
+"context": "global",
+"id": "cmd.graphics.align.vert.min.ofGrp",
+"name": "Top"
+},
+{
+"context": "global",
+"id": "cmd.graphics.alignment.horizontal.center",
+"name": "Center Horizontally"
+},
+{
+"context": "global",
+"id": "cmd.graphics.alignment.horizontal.left",
+"name": "Left"
+},
+{
+"context": "global",
+"id": "cmd.graphics.alignment.horizontal.right",
+"name": "Right"
+},
+{
+"context": "global",
+"id": "cmd.graphics.alignment.vertical.bottom",
+"name": "Bottom"
+},
+{
+"context": "global",
+"id": "cmd.graphics.alignment.vertical.center",
+"name": "Center Vertically"
+},
+{
+"context": "global",
+"id": "cmd.graphics.alignment.vertical.top",
+"name": "Top"
+},
+{
+"context": "global",
+"id": "cmd.graphics.dialog.replacefont",
+"name": "Replace Fonts in Projects..."
+},
+{
+"context": "global",
+"id": "cmd.graphics.distribute.horizontal.center",
+"name": "Distribute Horizontally"
+},
+{
+"context": "global",
+"id": "cmd.graphics.distribute.horizontal.space",
+"name": "Distribute Space Horizontally"
+},
+{
+"context": "global",
+"id": "cmd.graphics.distribute.vertical.center",
+"name": "Distribute Vertically"
+},
+{
+"context": "global",
+"id": "cmd.graphics.distribute.vertical.space",
+"name": "Distribute Space Vertically"
+},
+{
+"context": "global",
+"id": "cmd.graphics.enter.text.edit",
+"name": "Begin Text Editing for a Graphic Layer"
+},
+{
+"context": "global",
+"id": "cmd.graphics.export.capsule",
+"name": "Motion Graphics Template..."
+},
+{
+"context": "global",
+"id": "cmd.graphics.install.mogrt",
+"name": "Install Motion Graphics Template..."
+},
+{
+"context": "global",
+"id": "cmd.graphics.move.graphic.layer.down",
+"name": "Send Backward"
+},
+{
+"context": "global",
+"id": "cmd.graphics.move.graphic.layer.to.bottom",
+"name": "Send to Back"
+},
+{
+"context": "global",
+"id": "cmd.graphics.move.graphic.layer.to.top",
+"name": "Bring to Front"
+},
+{
+"context": "global",
+"id": "cmd.graphics.move.graphic.layer.up",
+"name": "Bring Forward"
+},
+{
+"context": "global",
+"id": "cmd.graphics.open.EGP",
+"name": "cmd.graphics.open.EGP"
+},
+{
+"context": "global",
+"id": "cmd.graphics.rename",
+"name": "cmd.graphics.rename"
+},
+{
+"context": "global",
+"id": "cmd.graphics.reset.all.parameters",
+"name": "Reset All Parameters"
+},
+{
+"context": "global",
+"id": "cmd.graphics.reset.duration",
+"name": "Reset Duration"
+},
+{
+"context": "global",
+"id": "cmd.graphics.select.next.graphic",
+"name": "Select Next Graphic"
+},
+{
+"context": "global",
+"id": "cmd.graphics.select.next.graphic.layer",
+"name": "Select Next Layer"
+},
+{
+"context": "global",
+"id": "cmd.graphics.select.previous.graphic",
+"name": "Select Previous Graphic"
+},
+{
+"context": "global",
+"id": "cmd.graphics.select.previous.graphic.layer",
+"name": "Select Previous Layer"
+},
+{
+"context": "global",
+"id": "cmd.graphics.set.intro.end",
+"name": "Set Intro End"
+},
+{
+"context": "global",
+"id": "cmd.graphics.set.outro.begin",
+"name": "Set Outro Start"
+},
+{
+"context": "global",
+"id": "cmd.graphics.style.view.switch",
+"name": "Toggle Style Browser"
+},
+{
+"context": "global",
+"id": "cmd.graphics.upgrade.caption.to.graphic",
+"name": "Upgrade Caption to Graphic"
+},
+{
+"context": "global",
+"id": "cmd.graphics.upgrade.to.source",
+"name": "Upgrade to Source Graphic"
+},
+{
+"context": "global",
+"id": "cmd.graphicsinspector.aligncenter",
+"name": "Center align text"
+},
+{
+"context": "global",
+"id": "cmd.graphicsinspector.alignleft",
+"name": "Left align text"
+},
+{
+"context": "global",
+"id": "cmd.graphicsinspector.alignright",
+"name": "Right align text"
+},
+{
+"context": "global",
+"id": "cmd.graphicsinspector.allcaps",
+"name": "All Caps"
+},
+{
+"context": "global",
+"id": "cmd.graphicsinspector.fauxbold",
+"name": "Faux Bold"
+},
+{
+"context": "global",
+"id": "cmd.graphicsinspector.fauxitalic",
+"name": "Faux Italic"
+},
+{
+"context": "global",
+"id": "cmd.graphicsinspector.lefttoright",
+"name": "Left to right typing"
+},
+{
+"context": "global",
+"id": "cmd.graphicsinspector.righttoleft",
+"name": "Right to left typing"
+},
+{
+"context": "global",
+"id": "cmd.graphicsinspector.smallcaps",
+"name": "Small Caps"
+},
+{
+"context": "global",
+"id": "cmd.graphicsinspector.subscript",
+"name": "Subscript"
+},
+{
+"context": "global",
+"id": "cmd.graphicsinspector.superscript",
+"name": "Superscript"
+},
+{
+"context": "global",
+"id": "cmd.graphicsinspector.underline",
+"name": "Underline"
+},
+{
+"context": "global",
+"id": "cmd.help.about",
+"name": "About Premiere..."
+},
+{
+"context": "global",
+"id": "cmd.help.applicationoptimizer",
+"name": "Application Optimizer..."
+},
+{
+"context": "global",
+"id": "cmd.help.contents",
+"name": "Premiere Help..."
+},
+{
+"context": "global",
+"id": "cmd.help.genaiguidelines",
+"name": "cmd.help.genaiguidelines"
+},
+{
+"context": "global",
+"id": "cmd.help.keyboard",
+"name": "Keyboard..."
+},
+{
+"context": "global",
+"id": "cmd.help.learning",
+"name": "Premiere In-App Tutorials..."
+},
+{
+"context": "global",
+"id": "cmd.help.registration",
+"name": "cmd.help.registration"
+},
+{
+"context": "global",
+"id": "cmd.help.reveallogsfolder",
+"name": "Reveal Log Files..."
+},
+{
+"context": "global",
+"id": "cmd.help.support",
+"name": "Premiere Online Tutorials..."
+},
+{
+"context": "global",
+"id": "cmd.help.systemcompatibilityreport",
+"name": "System Compatibility Report..."
+},
+{
+"context": "global",
+"id": "cmd.help.systeminfo",
+"name": "System Info..."
+},
+{
+"context": "global",
+"id": "cmd.help.updates",
+"name": "cmd.help.updates"
+},
+{
+"context": "global",
+"id": "cmd.help.uservoice",
+"name": "Provide Feedback..."
+},
+{
+"context": "global",
+"id": "cmd.help.welcome",
+"name": "cmd.help.welcome"
+},
+{
+"context": "global",
+"id": "cmd.inspector.reset",
+"name": "cmd.inspector.reset"
+},
+{
+"context": "global",
+"id": "cmd.invert.mask",
+"name": "Invert mask"
+},
+{
+"context": "global",
+"id": "cmd.marker.add.0",
+"name": "Add Green Marker"
+},
+{
+"context": "global",
+"id": "cmd.marker.add.1",
+"name": "Add Red Marker"
+},
+{
+"context": "global",
+"id": "cmd.marker.add.2",
+"name": "Add Mauve Marker"
+},
+{
+"context": "global",
+"id": "cmd.marker.add.3",
+"name": "Add Orange Marker"
+},
+{
+"context": "global",
+"id": "cmd.marker.add.4",
+"name": "Add Yellow Marker"
+},
+{
+"context": "global",
+"id": "cmd.marker.add.5",
+"name": "Add White Marker"
+},
+{
+"context": "global",
+"id": "cmd.marker.add.6",
+"name": "Add Blue Marker"
+},
+{
+"context": "global",
+"id": "cmd.marker.add.7",
+"name": "Add Cyan Marker"
+},
+{
+"context": "global",
+"id": "cmd.marker.autogeneratedvdmarekrs",
+"name": "cmd.marker.autogeneratedvdmarekrs"
+},
+{
+"context": "global",
+"id": "cmd.marker.cleardvdmarker.all",
+"name": "cmd.marker.cleardvdmarker.all"
+},
+{
+"context": "global",
+"id": "cmd.marker.cleardvdmarker.current",
+"name": "cmd.marker.cleardvdmarker.current"
+},
+{
+"context": "global",
+"id": "cmd.marker.clearmarker.all",
+"name": "Clear Markers"
+},
+{
+"context": "global",
+"id": "cmd.marker.clearmarker.current",
+"name": "Clear Selected Marker"
+},
+{
+"context": "global",
+"id": "cmd.marker.copypaste.includessequencemarkers",
+"name": "Copy Paste Includes Sequence Markers"
+},
+{
+"context": "global",
+"id": "cmd.marker.dvd.prev",
+"name": "cmd.marker.dvd.prev"
+},
+{
+"context": "global",
+"id": "cmd.marker.edit",
+"name": "Edit Marker..."
+},
+{
+"context": "global",
+"id": "cmd.marker.gotoclipmarker.audioin",
+"name": "Audio In"
+},
+{
+"context": "global",
+"id": "cmd.marker.gotoclipmarker.audioout",
+"name": "Audio Out"
+},
+{
+"context": "global",
+"id": "cmd.marker.gotoclipmarker.videoin",
+"name": "Video In"
+},
+{
+"context": "global",
+"id": "cmd.marker.gotoclipmarker.videoout",
+"name": "Video Out"
+},
+{
+"context": "global",
+"id": "cmd.marker.gotodvdmarker.next",
+"name": "cmd.marker.gotodvdmarker.next"
+},
+{
+"context": "global",
+"id": "cmd.marker.gotomarker.next",
+"name": "Go to Next Marker"
+},
+{
+"context": "global",
+"id": "cmd.marker.gotomarker.previous",
+"name": "Go to Previous Marker"
+},
+{
+"context": "global",
+"id": "cmd.marker.setchaptermarker",
+"name": "cmd.marker.setchaptermarker"
+},
+{
+"context": "global",
+"id": "cmd.marker.setchaptermarkerdialog",
+"name": "Add Chapter Marker..."
+},
+{
+"context": "global",
+"id": "cmd.marker.setclipmarker.audioin",
+"name": "Audio In"
+},
+{
+"context": "global",
+"id": "cmd.marker.setclipmarker.audiout",
+"name": "Audio Out"
+},
+{
+"context": "global",
+"id": "cmd.marker.setclipmarker.videoin",
+"name": "Video In"
+},
+{
+"context": "global",
+"id": "cmd.marker.setclipmarker.videoout",
+"name": "Video Out"
+},
+{
+"context": "global",
+"id": "cmd.marker.setcolor1",
+"name": "Set Marker Green"
+},
+{
+"context": "global",
+"id": "cmd.marker.setcolor2",
+"name": "Set Marker Red"
+},
+{
+"context": "global",
+"id": "cmd.marker.setcolor3",
+"name": "Set Marker Mauve"
+},
+{
+"context": "global",
+"id": "cmd.marker.setcolor4",
+"name": "Set Marker Orange"
+},
+{
+"context": "global",
+"id": "cmd.marker.setcolor5",
+"name": "Set Marker Yellow"
+},
+{
+"context": "global",
+"id": "cmd.marker.setcolor6",
+"name": "Set Marker White"
+},
+{
+"context": "global",
+"id": "cmd.marker.setcolor7",
+"name": "Set Marker Blue"
+},
+{
+"context": "global",
+"id": "cmd.marker.setcolor8",
+"name": "Set Marker Cyan"
+},
+{
+"context": "global",
+"id": "cmd.marker.setdvdmarker",
+"name": "cmd.marker.setdvdmarker"
+},
+{
+"context": "global",
+"id": "cmd.marker.setflashcuemarker",
+"name": "cmd.marker.setflashcuemarker"
+},
+{
+"context": "global",
+"id": "cmd.marker.setflashcuemarkerdialog",
+"name": "Add Flash Cue Marker..."
+},
+{
+"context": "global",
+"id": "cmd.marker.setsequenceinoutmarkeraroundselection.out",
+"name": "Mark Selection"
+},
+{
+"context": "global",
+"id": "cmd.marker.setsequenceinoutmarkeraroundtargetclip",
+"name": "Mark Clip"
+},
+{
+"context": "global",
+"id": "cmd.marker.setstopdvdmarker",
+"name": "cmd.marker.setstopdvdmarker"
+},
+{
+"context": "global",
+"id": "cmd.marker.showdvdmarkers",
+"name": "cmd.marker.showdvdmarkers"
+},
+{
+"context": "global",
+"id": "cmd.marker.showmarker.all",
+"name": "Clear Marker Filters"
+},
+{
+"context": "global",
+"id": "cmd.marker.showmarkers",
+"name": "cmd.marker.showmarkers"
+},
+{
+"context": "global",
+"id": "cmd.marker.style.ripplesequencemarkers",
+"name": "Ripple Sequence Markers"
+},
+{
+"context": "global",
+"id": "cmd.monitor.addguide",
+"name": "Add Guide..."
+},
+{
+"context": "global",
+"id": "cmd.monitor.colormanagement.ganged",
+"name": "cmd.monitor.colormanagement.ganged"
+},
+{
+"context": "global",
+"id": "cmd.monitor.colormanagement.off",
+"name": "cmd.monitor.colormanagement.off"
+},
+{
+"context": "global",
+"id": "cmd.monitor.colormanagement.on",
+"name": "cmd.monitor.colormanagement.on"
+},
+{
+"context": "global",
+"id": "cmd.monitor.force.media.refresh",
+"name": "Force Media Refresh"
+},
+{
+"context": "global",
+"id": "cmd.monitor.gang.source.and.program",
+"name": "Gang Source and Program"
+},
+{
+"context": "global",
+"id": "cmd.monitor.guides",
+"name": "Show Guides"
+},
+{
+"context": "global",
+"id": "cmd.monitor.lockguides",
+"name": "Lock Guides"
+},
+{
+"context": "global",
+"id": "cmd.monitor.loop",
+"name": "Loop Playback"
+},
+{
+"context": "global",
+"id": "cmd.monitor.manageguides",
+"name": "Manage Guides..."
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.alpha",
+"name": "Alpha"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.blue",
+"name": "Blue"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.composite",
+"name": "Composite Video"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.green",
+"name": "Green"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.red",
+"name": "Red"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.zoom.10",
+"name": "10%"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.zoom.100",
+"name": "100%"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.zoom.150",
+"name": "150%"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.zoom.1600",
+"name": "1600%"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.zoom.200",
+"name": "200%"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.zoom.25",
+"name": "25%"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.zoom.400",
+"name": "400%"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.zoom.50",
+"name": "50%"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.zoom.75",
+"name": "75%"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.zoom.800",
+"name": "800%"
+},
+{
+"context": "global",
+"id": "cmd.monitor.output.zoom.fit",
+"name": "Fit"
+},
+{
+"context": "global",
+"id": "cmd.monitor.outputaudiowaveform",
+"name": "Audio Waveform"
+},
+{
+"context": "global",
+"id": "cmd.monitor.outputmulticam",
+"name": "Multi-Camera"
+},
+{
+"context": "global",
+"id": "cmd.monitor.overlays",
+"name": "Overlays"
+},
+{
+"context": "global",
+"id": "cmd.monitor.paused.resolution.eighth",
+"name": "1/8"
+},
+{
+"context": "global",
+"id": "cmd.monitor.paused.resolution.full",
+"name": "Full"
+},
+{
+"context": "global",
+"id": "cmd.monitor.paused.resolution.half",
+"name": "1/2"
+},
+{
+"context": "global",
+"id": "cmd.monitor.paused.resolution.quarter",
+"name": "1/4"
+},
+{
+"context": "global",
+"id": "cmd.monitor.paused.resolution.sixteenth",
+"name": "1/16"
+},
+{
+"context": "global",
+"id": "cmd.monitor.playback.qualityishigh",
+"name": "High Quality Playback"
+},
+{
+"context": "global",
+"id": "cmd.monitor.playback.resolution.eighth",
+"name": "1/8"
+},
+{
+"context": "global",
+"id": "cmd.monitor.playback.resolution.full",
+"name": "Full"
+},
+{
+"context": "global",
+"id": "cmd.monitor.playback.resolution.half",
+"name": "1/2"
+},
+{
+"context": "global",
+"id": "cmd.monitor.playback.resolution.quarter",
+"name": "1/4"
+},
+{
+"context": "global",
+"id": "cmd.monitor.playback.resolution.sixteenth",
+"name": "1/16"
+},
+{
+"context": "global",
+"id": "cmd.monitor.removeguides",
+"name": "Clear Guides"
+},
+{
+"context": "global",
+"id": "cmd.monitor.rulers",
+"name": "Show Rulers"
+},
+{
+"context": "global",
+"id": "cmd.monitor.saveguides",
+"name": "Save Guides as Template..."
+},
+{
+"context": "global",
+"id": "cmd.monitor.sequence.clip.toggle",
+"name": "Toggle Clip/Sequence Playback"
+},
+{
+"context": "global",
+"id": "cmd.monitor.snapping",
+"name": "Snap in Program Monitor"
+},
+{
+"context": "global",
+"id": "cmd.monitor.solo.composite.toggle",
+"name": "Toggle Solo/Composite Mode"
+},
+{
+"context": "global",
+"id": "cmd.monitor.split.screen",
+"name": "Comparison View"
+},
+{
+"context": "global",
+"id": "cmd.monitor.split.screen.horizontal",
+"name": "Horizontal Split Toggle"
+},
+{
+"context": "global",
+"id": "cmd.monitor.split.screen.swap",
+"name": "Swap Sides"
+},
+{
+"context": "global",
+"id": "cmd.monitor.split.screen.vertical",
+"name": "Vertical Split Toggle"
+},
+{
+"context": "global",
+"id": "cmd.monitor.toggle.crop.dm",
+"name": "Toggle Crop Direct Manipulation"
+},
+{
+"context": "global",
+"id": "cmd.monitor.toggle.grade",
+"name": "cmd.monitor.toggle.grade"
+},
+{
+"context": "global",
+"id": "cmd.monitor.view.trimsession.rollback",
+"name": "Revert Trim Session"
+},
+{
+"context": "global",
+"id": "cmd.multicam.audio.follows.video",
+"name": "Multi-Camera Audio Follows Video"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.1",
+"name": "Cut to Camera 1"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.10",
+"name": "Cut to Camera 10"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.11",
+"name": "Cut to Camera 11"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.12",
+"name": "Cut to Camera 12"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.13",
+"name": "Cut to Camera 13"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.14",
+"name": "Cut to Camera 14"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.15",
+"name": "Cut to Camera 15"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.16",
+"name": "Cut to Camera 16"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.2",
+"name": "Cut to Camera 2"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.3",
+"name": "Cut to Camera 3"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.4",
+"name": "Cut to Camera 4"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.5",
+"name": "Cut to Camera 5"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.6",
+"name": "Cut to Camera 6"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.7",
+"name": "Cut to Camera 7"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.8",
+"name": "Cut to Camera 8"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choose.camera.9",
+"name": "Cut to Camera 9"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera1",
+"name": "Select Camera 1"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera10",
+"name": "Select Camera 10"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera11",
+"name": "Select Camera 11"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera12",
+"name": "Select Camera 12"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera13",
+"name": "Select Camera 13"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera14",
+"name": "Select Camera 14"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera15",
+"name": "Select Camera 15"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera16",
+"name": "Select Camera 16"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera2",
+"name": "Select Camera 2"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera3",
+"name": "Select Camera 3"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera4",
+"name": "Select Camera 4"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera5",
+"name": "Select Camera 5"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera6",
+"name": "Select Camera 6"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera7",
+"name": "Select Camera 7"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera8",
+"name": "Select Camera 8"
+},
+{
+"context": "global",
+"id": "cmd.multicam.choosenocut.camera9",
+"name": "Select Camera 9"
+},
+{
+"context": "global",
+"id": "cmd.multicam.follows.nest.setting",
+"name": "Multi-Camera Follows Nest Setting"
+},
+{
+"context": "global",
+"id": "cmd.multicam.next.camera",
+"name": "Select Next Camera"
+},
+{
+"context": "global",
+"id": "cmd.multicam.page.first",
+"name": "Go to First Multi-Camera Page"
+},
+{
+"context": "global",
+"id": "cmd.multicam.page.last",
+"name": "Go to Last Multi-Camera Page"
+},
+{
+"context": "global",
+"id": "cmd.multicam.page.next",
+"name": "Go to Next Multi-Camera Page"
+},
+{
+"context": "global",
+"id": "cmd.multicam.page.previous",
+"name": "Go to Previous Multi-Camera Page"
+},
+{
+"context": "global",
+"id": "cmd.multicam.previous.camera",
+"name": "Select Previous Camera"
+},
+{
+"context": "global",
+"id": "cmd.multicam.selection.top.down",
+"name": "Multi-Camera Selection Top Down"
+},
+{
+"context": "global",
+"id": "cmd.multicam.toggle.multicam.view",
+"name": "Toggle Multi-Camera View"
+},
+{
+"context": "global",
+"id": "cmd.multicam.toggle.record",
+"name": "Multi-Camera Record On/Off Toggle"
+},
+{
+"context": "global",
+"id": "cmd.multicam.transmit.gridview",
+"name": "Transmit Multi-Camera View"
+},
+{
+"context": "global",
+"id": "cmd.overlay.settings",
+"name": "Overlay Settings"
+},
+{
+"context": "global",
+"id": "cmd.pgm.overlay.color.alpha",
+"name": "Change mask overlay color to black & white"
+},
+{
+"context": "global",
+"id": "cmd.pgm.overlay.color.blue",
+"name": "Change mask overlay color to blue"
+},
+{
+"context": "global",
+"id": "cmd.pgm.overlay.color.cyan",
+"name": "Change mask overlay color to cyan"
+},
+{
+"context": "global",
+"id": "cmd.pgm.overlay.color.green",
+"name": "Change mask overlay color to green"
+},
+{
+"context": "global",
+"id": "cmd.pgm.overlay.color.magenta",
+"name": "Change mask overlay color to magenta"
+},
+{
+"context": "global",
+"id": "cmd.pgm.overlay.color.none",
+"name": "Change mask overlay color to none"
+},
+{
+"context": "global",
+"id": "cmd.pgm.overlay.color.red",
+"name": "Change mask overlay color to red"
+},
+{
+"context": "global",
+"id": "cmd.pgm.overlay.color.yellow",
+"name": "Change mask overlay color to yellow"
+},
+{
+"context": "global",
+"id": "cmd.pgm.overlay.toggleshowdmduringplayback",
+"name": "Show Direct Manipulation During Playback"
+},
+{
+"context": "global",
+"id": "cmd.placeholder",
+"name": "Trim Edit"
+},
+{
+"context": "global",
+"id": "cmd.posterframe.clear",
+"name": "Clear Poster Frame"
+},
+{
+"context": "global",
+"id": "cmd.posterframe.move.backward",
+"name": "Move Poster Frame 10 Frames Back"
+},
+{
+"context": "global",
+"id": "cmd.posterframe.move.forward",
+"name": "Move Poster Frame 10 Frames Forward"
+},
+{
+"context": "global",
+"id": "cmd.posterframe.set",
+"name": "Set Poster Frame"
+},
+{
+"context": "global",
+"id": "cmd.program.monitor.zoom.100",
+"name": "Zoom Program Monitor to 100%"
+},
+{
+"context": "global",
+"id": "cmd.program.monitor.zoom.fit",
+"name": "Zoom Program Monitor to Fit"
+},
+{
+"context": "global",
+"id": "cmd.project.automatetosequence",
+"name": "Automate to Sequence..."
+},
+{
+"context": "global",
+"id": "cmd.project.consolidateduplicates",
+"name": "Consolidate Duplicates"
+},
+{
+"context": "global",
+"id": "cmd.project.generatemasterclips",
+"name": "Generate Source Clips for Media"
+},
+{
+"context": "global",
+"id": "cmd.project.linkmedia",
+"name": "Link Media..."
+},
+{
+"context": "global",
+"id": "cmd.project.projectmanager",
+"name": "Project Manager..."
+},
+{
+"context": "global",
+"id": "cmd.project.reassociatemasterclips",
+"name": "Reassociate Source Clips..."
+},
+{
+"context": "global",
+"id": "cmd.project.removeunused",
+"name": "Remove Unused"
+},
+{
+"context": "global",
+"id": "cmd.project.settings.color",
+"name": "Color..."
+},
+{
+"context": "global",
+"id": "cmd.project.settings.general",
+"name": "General..."
+},
+{
+"context": "global",
+"id": "cmd.project.settings.ingestsettings",
+"name": "Ingest Settings..."
+},
+{
+"context": "global",
+"id": "cmd.project.settings.peoplerecognition",
+"name": "cmd.project.settings.peoplerecognition"
+},
+{
+"context": "global",
+"id": "cmd.project.settings.scratchdisks",
+"name": "Scratch Disks..."
+},
+{
+"context": "global",
+"id": "cmd.project.settingsviewer",
+"name": "cmd.project.settingsviewer"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.addbin",
+"name": "cmd.project.sidenav.addbin"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.collections.delete",
+"name": "cmd.project.sidenav.collections.delete"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.collections.duplicate",
+"name": "cmd.project.sidenav.collections.duplicate"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.collections.edit",
+"name": "cmd.project.sidenav.collections.edit"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.collections.rename",
+"name": "cmd.project.sidenav.collections.rename"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.copy",
+"name": "cmd.project.sidenav.copy"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.cut",
+"name": "cmd.project.sidenav.cut"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.deletebin",
+"name": "cmd.project.sidenav.deletebin"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.duplicate",
+"name": "cmd.project.sidenav.duplicate"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.import",
+"name": "cmd.project.sidenav.import"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.0",
+"name": "cmd.project.sidenav.label.0"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.1",
+"name": "cmd.project.sidenav.label.1"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.10",
+"name": "cmd.project.sidenav.label.10"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.11",
+"name": "cmd.project.sidenav.label.11"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.12",
+"name": "cmd.project.sidenav.label.12"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.13",
+"name": "cmd.project.sidenav.label.13"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.14",
+"name": "cmd.project.sidenav.label.14"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.15",
+"name": "cmd.project.sidenav.label.15"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.2",
+"name": "cmd.project.sidenav.label.2"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.3",
+"name": "cmd.project.sidenav.label.3"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.4",
+"name": "cmd.project.sidenav.label.4"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.5",
+"name": "cmd.project.sidenav.label.5"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.6",
+"name": "cmd.project.sidenav.label.6"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.7",
+"name": "cmd.project.sidenav.label.7"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.8",
+"name": "cmd.project.sidenav.label.8"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.label.9",
+"name": "cmd.project.sidenav.label.9"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.linkmedia",
+"name": "cmd.project.sidenav.linkmedia"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.paste",
+"name": "cmd.project.sidenav.paste"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.renamebin",
+"name": "cmd.project.sidenav.renamebin"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.scancr",
+"name": "cmd.project.sidenav.scancr"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.showlabels",
+"name": "cmd.project.sidenav.showlabels"
+},
+{
+"context": "global",
+"id": "cmd.project.sidenav.unlinkmedia",
+"name": "cmd.project.sidenav.unlinkmedia"
+},
+{
+"context": "global",
+"id": "cmd.project.toggleproxies",
+"name": "Toggle Proxies"
+},
+{
+"context": "global",
+"id": "cmd.project.unlinkmedia",
+"name": "Make Offline..."
+},
+{
+"context": "global",
+"id": "cmd.prproduction.settings.color",
+"name": "Color..."
+},
+{
+"context": "global",
+"id": "cmd.prproduction.settings.general",
+"name": "General..."
+},
+{
+"context": "global",
+"id": "cmd.prproduction.settings.ingestsettings",
+"name": "Ingest Settings..."
+},
+{
+"context": "global",
+"id": "cmd.prproduction.settings.scratchdisks",
+"name": "Scratch Disks..."
+},
+{
+"context": "global",
+"id": "cmd.quickexport.open",
+"name": "Quick Export"
+},
+{
+"context": "global",
+"id": "cmd.roughcut.add51audiotrack",
+"name": "Add 5.1 Audio Track"
+},
+{
+"context": "global",
+"id": "cmd.roughcut.addmonoaudiotrack",
+"name": "Add Mono Audio Track"
+},
+{
+"context": "global",
+"id": "cmd.roughcut.addstereoaudiotrack",
+"name": "Add Stereo Audio Track"
+},
+{
+"context": "global",
+"id": "cmd.search.similar.frames",
+"name": "Search Similar Frames"
+},
+{
+"context": "global",
+"id": "cmd.searchwindow.open",
+"name": "Open Search"
+},
+{
+"context": "global",
+"id": "cmd.select.find.box",
+"name": "Select Find Box"
+},
+{
+"context": "global",
+"id": "cmd.select.next.panel",
+"name": "Select Next Panel"
+},
+{
+"context": "global",
+"id": "cmd.select.previous.panel",
+"name": "Select Previous Panel"
+},
+{
+"context": "global",
+"id": "cmd.sequence.addaudiosubmixtrack",
+"name": "cmd.sequence.addaudiosubmixtrack"
+},
+{
+"context": "global",
+"id": "cmd.sequence.addtrack",
+"name": "cmd.sequence.addtrack"
+},
+{
+"context": "global",
+"id": "cmd.sequence.addtracks",
+"name": "Add Tracks..."
+},
+{
+"context": "global",
+"id": "cmd.sequence.addvideotrack",
+"name": "Add Video Track"
+},
+{
+"context": "global",
+"id": "cmd.sequence.applydefaultaudiotransition",
+"name": "Apply Audio Transition"
+},
+{
+"context": "global",
+"id": "cmd.sequence.applydefaulttransitions",
+"name": "Apply Default Transitions to Selection"
+},
+{
+"context": "global",
+"id": "cmd.sequence.applydefaultvideotransition",
+"name": "Apply Video Transition"
+},
+{
+"context": "global",
+"id": "cmd.sequence.audiotrackoutputassignments",
+"name": "cmd.sequence.audiotrackoutputassignments"
+},
+{
+"context": "global",
+"id": "cmd.sequence.autoframesequence",
+"name": "Auto Reframe Sequence..."
+},
+{
+"context": "global",
+"id": "cmd.sequence.caption.translatecaptions",
+"name": "cmd.sequence.caption.translatecaptions"
+},
+{
+"context": "global",
+"id": "cmd.sequence.captiontracksettings",
+"name": "cmd.sequence.captiontracksettings"
+},
+{
+"context": "global",
+"id": "cmd.sequence.close.gaps",
+"name": "Close Gap"
+},
+{
+"context": "global",
+"id": "cmd.sequence.copytrackeffects",
+"name": "cmd.sequence.copytrackeffects"
+},
+{
+"context": "global",
+"id": "cmd.sequence.customizetrackheaders",
+"name": "cmd.sequence.customizetrackheaders"
+},
+{
+"context": "global",
+"id": "cmd.sequence.decreaseclipvolume",
+"name": "Decrease Clip Volume"
+},
+{
+"context": "global",
+"id": "cmd.sequence.decreaseclipvolumemany",
+"name": "Decrease Clip Volume Many"
+},
+{
+"context": "global",
+"id": "cmd.sequence.deletetrack",
+"name": "cmd.sequence.deletetrack"
+},
+{
+"context": "global",
+"id": "cmd.sequence.deletetracks",
+"name": "Delete Tracks..."
+},
+{
+"context": "global",
+"id": "cmd.sequence.deletetracks.empty",
+"name": "Delete Empty Tracks"
+},
+{
+"context": "global",
+"id": "cmd.sequence.deletevideopreviews",
+"name": "Delete Render Files"
+},
+{
+"context": "global",
+"id": "cmd.sequence.deleteworkareavideopreviews",
+"name": "Delete Work Area Render Files"
+},
+{
+"context": "global",
+"id": "cmd.sequence.extendnextedittoplayhead",
+"name": "Extend Next Edit To Playhead"
+},
+{
+"context": "global",
+"id": "cmd.sequence.extendpreviousedittoplayhead",
+"name": "Extend Previous Edit To Playhead"
+},
+{
+"context": "global",
+"id": "cmd.sequence.extendselectededittoplayhead",
+"name": "Extend Selected Edit to Playhead"
+},
+{
+"context": "global",
+"id": "cmd.sequence.extract",
+"name": "Extract"
+},
+{
+"context": "global",
+"id": "cmd.sequence.findnextsequencegap",
+"name": "Next in Sequence"
+},
+{
+"context": "global",
+"id": "cmd.sequence.findnexttrackgap",
+"name": "Next in Track"
+},
+{
+"context": "global",
+"id": "cmd.sequence.findprevioussequencegap",
+"name": "Previous in Sequence"
+},
+{
+"context": "global",
+"id": "cmd.sequence.findprevioustrackgap",
+"name": "Previous in Track"
+},
+{
+"context": "global",
+"id": "cmd.sequence.generatecaptions",
+"name": "cmd.sequence.generatecaptions"
+},
+{
+"context": "global",
+"id": "cmd.sequence.increaseclipvolume",
+"name": "Increase Clip Volume"
+},
+{
+"context": "global",
+"id": "cmd.sequence.increaseclipvolumemany",
+"name": "Increase Clip Volume Many"
+},
+{
+"context": "global",
+"id": "cmd.sequence.lift",
+"name": "Lift"
+},
+{
+"context": "global",
+"id": "cmd.sequence.linkedselection",
+"name": "Linked Selection"
+},
+{
+"context": "global",
+"id": "cmd.sequence.makesubsequence",
+"name": "Make Subsequence"
+},
+{
+"context": "global",
+"id": "cmd.sequence.makesubsequencefromintoout",
+"name": "Make Subsequence From All Tracks"
+},
+{
+"context": "global",
+"id": "cmd.sequence.matchframe",
+"name": "Match Frame"
+},
+{
+"context": "global",
+"id": "cmd.sequence.nestsourcesequence",
+"name": "cmd.sequence.nestsourcesequence"
+},
+{
+"context": "global",
+"id": "cmd.sequence.newsequencefromselection",
+"name": "Sequence From Clip"
+},
+{
+"context": "global",
+"id": "cmd.sequence.normalizetrack",
+"name": "Normalize Mix Track..."
+},
+{
+"context": "global",
+"id": "cmd.sequence.oneframeoffrippletrimpreviousedittoplayhead",
+"name": "Ripple Delete Head Frame"
+},
+{
+"context": "global",
+"id": "cmd.sequence.pastetrackeffects",
+"name": "cmd.sequence.pastetrackeffects"
+},
+{
+"context": "global",
+"id": "cmd.sequence.preview",
+"name": "Render Effects in Work Area"
+},
+{
+"context": "global",
+"id": "cmd.sequence.previewaudio",
+"name": "Render Audio"
+},
+{
+"context": "global",
+"id": "cmd.sequence.previewselection",
+"name": "Render Selection"
+},
+{
+"context": "global",
+"id": "cmd.sequence.previewyellow",
+"name": "Render Entire Work Area"
+},
+{
+"context": "global",
+"id": "cmd.sequence.razorateditline",
+"name": "Add Edit"
+},
+{
+"context": "global",
+"id": "cmd.sequence.razorateditline.all",
+"name": "Add Edit to All Tracks"
+},
+{
+"context": "global",
+"id": "cmd.sequence.renameaudiotrack",
+"name": "cmd.sequence.renameaudiotrack"
+},
+{
+"context": "global",
+"id": "cmd.sequence.renamevideotrack",
+"name": "cmd.sequence.renamevideotrack"
+},
+{
+"context": "global",
+"id": "cmd.sequence.reversematchframe",
+"name": "Reverse Match Frame"
+},
+{
+"context": "global",
+"id": "cmd.sequence.rippletrimnextedittoplayhead",
+"name": "Ripple Trim Next Edit To Playhead"
+},
+{
+"context": "global",
+"id": "cmd.sequence.rippletrimpreviousedittoplayhead",
+"name": "Ripple Trim Previous Edit To Playhead"
+},
+{
+"context": "global",
+"id": "cmd.sequence.selectionfollowsplayhead",
+"name": "Selection Follows Playhead"
+},
+{
+"context": "global",
+"id": "cmd.sequence.sequencesettingsgeneral",
+"name": "Sequence Settings..."
+},
+{
+"context": "global",
+"id": "cmd.sequence.setpancenter",
+"name": "Set Clip Pan to Center"
+},
+{
+"context": "global",
+"id": "cmd.sequence.setpanleft",
+"name": "Set Clip Pan to Left"
+},
+{
+"context": "global",
+"id": "cmd.sequence.setpanright",
+"name": "Set Clip Pan to Right"
+},
+{
+"context": "global",
+"id": "cmd.sequence.showfxbadges",
+"name": "cmd.sequence.showfxbadges"
+},
+{
+"context": "global",
+"id": "cmd.sequence.showthroughedits",
+"name": "Show Through Edits"
+},
+{
+"context": "global",
+"id": "cmd.sequence.simplifysequence",
+"name": "Simplify Sequence..."
+},
+{
+"context": "global",
+"id": "cmd.sequence.snap",
+"name": "Snap in Timeline"
+},
+{
+"context": "global",
+"id": "cmd.sequence.splitclip",
+"name": "cmd.sequence.splitclip"
+},
+{
+"context": "global",
+"id": "cmd.sequence.toggleaudiotrackmutes",
+"name": "Toggle Mute for All Targeted Audio Tracks"
+},
+{
+"context": "global",
+"id": "cmd.sequence.toggleaudiotracksolos",
+"name": "Toggle Solo for All Targeted Audio Tracks"
+},
+{
+"context": "global",
+"id": "cmd.sequence.toggletrimtype",
+"name": "Toggle Trim Type"
+},
+{
+"context": "global",
+"id": "cmd.sequence.togglevideotrackoutputs",
+"name": "Toggle Track Output for All Targeted Video Tracks"
+},
+{
+"context": "global",
+"id": "cmd.sequence.transcribeasset",
+"name": "Transcribe Sequence..."
+},
+{
+"context": "global",
+"id": "cmd.sequence.trim.restore",
+"name": "Restore Trim Selection"
+},
+{
+"context": "global",
+"id": "cmd.sequence.trimbackward",
+"name": "Trim Backward"
+},
+{
+"context": "global",
+"id": "cmd.sequence.trimbackwardmany",
+"name": "Trim Backward Many"
+},
+{
+"context": "global",
+"id": "cmd.sequence.trimforward",
+"name": "Trim Forward"
+},
+{
+"context": "global",
+"id": "cmd.sequence.trimforwardmany",
+"name": "Trim Forward Many"
+},
+{
+"context": "global",
+"id": "cmd.sequence.voiceoversettingtrackheader",
+"name": "cmd.sequence.voiceoversettingtrackheader"
+},
+{
+"context": "global",
+"id": "cmd.set.colorgrade.marker",
+"name": "Add Color Reference Marker"
+},
+{
+"context": "global",
+"id": "cmd.set.hslmask.key.source.to.input.to.effect",
+"name": "Input to this Effect"
+},
+{
+"context": "global",
+"id": "cmd.set.hslmask.key.source.to.source",
+"name": "Source (Color Managed)"
+},
+{
+"context": "global",
+"id": "cmd.set.marker",
+"name": "Add Marker"
+},
+{
+"context": "global",
+"id": "cmd.set.mask.blend.mode.to.add",
+"name": "Add"
+},
+{
+"context": "global",
+"id": "cmd.set.mask.blend.mode.to.intersect",
+"name": "Intersect"
+},
+{
+"context": "global",
+"id": "cmd.set.mask.blend.mode.to.subtract",
+"name": "Subtract"
+},
+{
+"context": "global",
+"id": "cmd.set.rangedmarker",
+"name": "Add Range Marker"
+},
+{
+"context": "global",
+"id": "cmd.set.rangedmarker.inandout",
+"name": "Add Range Marker to In and Out"
+},
+{
+"context": "global",
+"id": "cmd.source.monitor.zoom.100",
+"name": "Zoom Source Monitor to 100%"
+},
+{
+"context": "global",
+"id": "cmd.source.monitor.zoom.fit",
+"name": "Zoom Source Monitor to Fit"
+},
+{
+"context": "global",
+"id": "cmd.sourcepreview.nextitem",
+"name": "Next Preview Item"
+},
+{
+"context": "global",
+"id": "cmd.sourcepreview.previousitem",
+"name": "Previous Preview Item"
+},
+{
+"context": "global",
+"id": "cmd.subtract.from.mask.or.selection",
+"name": "Subtract from object"
+},
+{
+"context": "global",
+"id": "cmd.timecode.addline",
+"name": "cmd.timecode.addline"
+},
+{
+"context": "global",
+"id": "cmd.timecode.compactview",
+"name": "cmd.timecode.compactview"
+},
+{
+"context": "global",
+"id": "cmd.timecode.fullsizeview",
+"name": "cmd.timecode.fullsizeview"
+},
+{
+"context": "global",
+"id": "cmd.timecode.managepresets",
+"name": "cmd.timecode.managepresets"
+},
+{
+"context": "global",
+"id": "cmd.timecode.preset.0",
+"name": "Timecode Preset 1"
+},
+{
+"context": "global",
+"id": "cmd.timecode.preset.1",
+"name": "Timecode Preset 2"
+},
+{
+"context": "global",
+"id": "cmd.timecode.preset.2",
+"name": "Timecode Preset 3"
+},
+{
+"context": "global",
+"id": "cmd.timecode.preset.3",
+"name": "Timecode Preset 4"
+},
+{
+"context": "global",
+"id": "cmd.timecode.preset.4",
+"name": "Timecode Preset 5"
+},
+{
+"context": "global",
+"id": "cmd.timecode.preset.5",
+"name": "Timecode Preset 6"
+},
+{
+"context": "global",
+"id": "cmd.timecode.preset.6",
+"name": "Timecode Preset 7"
+},
+{
+"context": "global",
+"id": "cmd.timecode.preset.7",
+"name": "Timecode Preset 8"
+},
+{
+"context": "global",
+"id": "cmd.timecode.preset.8",
+"name": "Timecode Preset 9"
+},
+{
+"context": "global",
+"id": "cmd.timecode.preset.9",
+"name": "Timecode Preset 10"
+},
+{
+"context": "global",
+"id": "cmd.timecode.removeline",
+"name": "cmd.timecode.removeline"
+},
+{
+"context": "global",
+"id": "cmd.timecode.savepreset",
+"name": "cmd.timecode.savepreset"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.23976p",
+"name": "cmd.timecode.setdisplayformat.23976p"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.24p",
+"name": "cmd.timecode.setdisplayformat.24p"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.25p",
+"name": "cmd.timecode.setdisplayformat.25p"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.30drop",
+"name": "cmd.timecode.setdisplayformat.30drop"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.30nondrop",
+"name": "cmd.timecode.setdisplayformat.30nondrop"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.30p",
+"name": "cmd.timecode.setdisplayformat.30p"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.50p",
+"name": "cmd.timecode.setdisplayformat.50p"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.60drop",
+"name": "cmd.timecode.setdisplayformat.60drop"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.60nondrop",
+"name": "cmd.timecode.setdisplayformat.60nondrop"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.60p",
+"name": "cmd.timecode.setdisplayformat.60p"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.clipname",
+"name": "cmd.timecode.setdisplayformat.clipname"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.feetframes16mm",
+"name": "cmd.timecode.setdisplayformat.feetframes16mm"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.feetframes35mm",
+"name": "cmd.timecode.setdisplayformat.feetframes35mm"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.frames",
+"name": "cmd.timecode.setdisplayformat.frames"
+},
+{
+"context": "global",
+"id": "cmd.timecode.setdisplayformat.source",
+"name": "cmd.timecode.setdisplayformat.source"
+},
+{
+"context": "global",
+"id": "cmd.timecode.settype.absolute",
+"name": "cmd.timecode.settype.absolute"
+},
+{
+"context": "global",
+"id": "cmd.timecode.settype.duration",
+"name": "cmd.timecode.settype.duration"
+},
+{
+"context": "global",
+"id": "cmd.timecode.settype.inout",
+"name": "cmd.timecode.settype.inout"
+},
+{
+"context": "global",
+"id": "cmd.timecode.settype.master",
+"name": "cmd.timecode.settype.master"
+},
+{
+"context": "global",
+"id": "cmd.timecode.settype.remaining",
+"name": "cmd.timecode.settype.remaining"
+},
+{
+"context": "global",
+"id": "cmd.timecode.settype.topclipname",
+"name": "cmd.timecode.settype.topclipname"
+},
+{
+"context": "global",
+"id": "cmd.timecode.toggle.overrideprojectproperties",
+"name": "cmd.timecode.toggle.overrideprojectproperties"
+},
+{
+"context": "global",
+"id": "cmd.timeline.customize.audio.header",
+"name": "cmd.timeline.customize.audio.header"
+},
+{
+"context": "global",
+"id": "cmd.timeline.customize.video.header",
+"name": "cmd.timeline.customize.video.header"
+},
+{
+"context": "global",
+"id": "cmd.timeline.default.source.assignment",
+"name": "Default Source Assignment"
+},
+{
+"context": "global",
+"id": "cmd.timeline.expand.all.tracks",
+"name": "Expand All Tracks"
+},
+{
+"context": "global",
+"id": "cmd.timeline.manage.source.assignment.presets",
+"name": "Manage Source Assignment Presets"
+},
+{
+"context": "global",
+"id": "cmd.timeline.manage.track.height.presets",
+"name": "Manage Track Height Presets"
+},
+{
+"context": "global",
+"id": "cmd.timeline.minimize.all.tracks",
+"name": "Minimize All Tracks"
+},
+{
+"context": "global",
+"id": "cmd.timeline.save.source.assignment.preset",
+"name": "Save Source Assignment Preset"
+},
+{
+"context": "global",
+"id": "cmd.timeline.save.track.height.preset",
+"name": "Save Track Height Preset"
+},
+{
+"context": "global",
+"id": "cmd.timeline.sequence.volumewaveformscaling",
+"name": "Dynamic Audio Waveforms"
+},
+{
+"context": "global",
+"id": "cmd.timeline.show.direct.clip.manipulation",
+"name": "Toggle Transform Direct Manipulation"
+},
+{
+"context": "global",
+"id": "cmd.timeline.source.assignment.preset.0",
+"name": "Source Assignment Preset 1"
+},
+{
+"context": "global",
+"id": "cmd.timeline.source.assignment.preset.1",
+"name": "Source Assignment Preset 2"
+},
+{
+"context": "global",
+"id": "cmd.timeline.source.assignment.preset.2",
+"name": "Source Assignment Preset 3"
+},
+{
+"context": "global",
+"id": "cmd.timeline.source.assignment.preset.3",
+"name": "Source Assignment Preset 4"
+},
+{
+"context": "global",
+"id": "cmd.timeline.source.assignment.preset.4",
+"name": "Source Assignment Preset 5"
+},
+{
+"context": "global",
+"id": "cmd.timeline.source.assignment.preset.5",
+"name": "Source Assignment Preset 6"
+},
+{
+"context": "global",
+"id": "cmd.timeline.source.assignment.preset.6",
+"name": "Source Assignment Preset 7"
+},
+{
+"context": "global",
+"id": "cmd.timeline.source.assignment.preset.7",
+"name": "Source Assignment Preset 8"
+},
+{
+"context": "global",
+"id": "cmd.timeline.source.assignment.preset.8",
+"name": "Source Assignment Preset 9"
+},
+{
+"context": "global",
+"id": "cmd.timeline.source.assignment.preset.9",
+"name": "Source Assignment Preset 10"
+},
+{
+"context": "global",
+"id": "cmd.timeline.track.height.preset.0",
+"name": "Track Height Preset 1"
+},
+{
+"context": "global",
+"id": "cmd.timeline.track.height.preset.1",
+"name": "Track Height Preset 2"
+},
+{
+"context": "global",
+"id": "cmd.timeline.track.height.preset.2",
+"name": "Track Height Preset 3"
+},
+{
+"context": "global",
+"id": "cmd.timeline.track.height.preset.3",
+"name": "Track Height Preset 4"
+},
+{
+"context": "global",
+"id": "cmd.timeline.track.height.preset.4",
+"name": "Track Height Preset 5"
+},
+{
+"context": "global",
+"id": "cmd.timeline.track.height.preset.5",
+"name": "Track Height Preset 6"
+},
+{
+"context": "global",
+"id": "cmd.timeline.track.height.preset.6",
+"name": "Track Height Preset 7"
+},
+{
+"context": "global",
+"id": "cmd.timeline.track.height.preset.7",
+"name": "Track Height Preset 8"
+},
+{
+"context": "global",
+"id": "cmd.timeline.track.height.preset.8",
+"name": "Track Height Preset 9"
+},
+{
+"context": "global",
+"id": "cmd.timeline.track.height.preset.9",
+"name": "Track Height Preset 10"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.kern.50.dec",
+"name": "Decrease Kerning by Fifty Units"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.kern.50.inc",
+"name": "Increase Kerning by Fifty Units"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.kern.five.dec",
+"name": "Decrease Kerning by Five Units"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.kern.five.inc",
+"name": "Increase Kerning by Five Units"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.kern.one.dec",
+"name": "Decrease Kerning by One Unit"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.kern.one.inc",
+"name": "Increase Kerning by One Unit"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.lead.five.dec",
+"name": "Decrease Leading by Five Units"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.lead.five.inc",
+"name": "Increase Leading by Five Units"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.lead.one.dec",
+"name": "Decrease Leading by One Unit"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.lead.one.inc",
+"name": "Increase Leading by One Unit"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.size.five.dec",
+"name": "Decrease Font Size by Five Units"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.size.five.inc",
+"name": "Increase Font Size by Five Units"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.size.one.dec",
+"name": "Decrease Font Size by One Unit"
+},
+{
+"context": "global",
+"id": "cmd.titler.misc.size.one.inc",
+"name": "Increase Font Size by One Unit"
+},
+{
+"context": "global",
+"id": "cmd.titler.typekit",
+"name": "Add Fonts from Adobe Fonts..."
+},
+{
+"context": "global",
+"id": "cmd.tlnav.add.tracks.to.match.source",
+"name": "Add Tracks to Match Source"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.assign.black",
+"name": "cmd.tlnav.assign.black"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.go.to.next.selected.edit",
+"name": "Go to Next Selected Edit Point"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.go.to.prev.selected.edit",
+"name": "Go to Previous Selected Edit Point"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.move.all.source.audio.down",
+"name": "Move All Audio Sources Down"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.move.all.source.audio.up",
+"name": "Move All Audio Sources Up"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.move.all.source.video.down",
+"name": "Move All Video Sources Down"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.move.all.source.video.up",
+"name": "Move All Video Sources Up"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.move.all.target.audio.down",
+"name": "Move All Audio Targets Down"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.move.all.target.audio.up",
+"name": "Move All Audio Targets Up"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.move.all.target.video.down",
+"name": "Move All Video Targets Down"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.move.all.target.video.up",
+"name": "Move All Video Targets Up"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.next.edit",
+"name": "Go to Next Edit Point"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.next.edit.any.track",
+"name": "Go to Next Edit Point on Any Track"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.prev.edit",
+"name": "Go to Previous Edit Point"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.prev.edit.any.track",
+"name": "Go to Previous Edit Point on Any Track"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.reveal.nested.sequence",
+"name": "Reveal Nested Sequence"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.select.clip.at.playhead",
+"name": "Select Clip at Playhead"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.select.in.to.out",
+"name": "Select In to Out"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.select.nearest.edit.as.ripple.in",
+"name": "Select Nearest Edit Point as Ripple In"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.select.nearest.edit.as.ripple.out",
+"name": "Select Nearest Edit Point as Ripple Out"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.select.nearest.edit.as.roll",
+"name": "Select Nearest Edit Point as Roll"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.select.nearest.edit.as.trim.in",
+"name": "Select Nearest Edit Point as Trim In"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.select.nearest.edit.as.trim.out",
+"name": "Select Nearest Edit Point as Trim Out"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.select.next.clip",
+"name": "Select Next Clip"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.select.previous.clip",
+"name": "Select Previous Clip"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.targets.snap.to.edits",
+"name": "Targets Follow Inserts and Overwrites"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.all.source.audio",
+"name": "Toggle All Source Audio"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.all.source.audio.silent",
+"name": "Set All Source Audio To Gaps"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.all.source.caption",
+"name": "Toggle All Source Caption"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.all.source.caption.black",
+"name": "Set All Source Caption To Gaps"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.all.source.video",
+"name": "Toggle All Source Video"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.all.source.video.black",
+"name": "Set All Source Video To Gaps"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.all.target.audio",
+"name": "Toggle All Audio Targets"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.all.target.video",
+"name": "Toggle All Video Targets"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.audio.1",
+"name": "Toggle Target Audio 1"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.audio.2",
+"name": "Toggle Target Audio 2"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.audio.3",
+"name": "Toggle Target Audio 3"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.audio.4",
+"name": "Toggle Target Audio 4"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.audio.5",
+"name": "Toggle Target Audio 5"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.audio.6",
+"name": "Toggle Target Audio 6"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.audio.7",
+"name": "Toggle Target Audio 7"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.audio.8",
+"name": "Toggle Target Audio 8"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.video.1",
+"name": "Toggle Target Video 1"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.video.2",
+"name": "Toggle Target Video 2"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.video.3",
+"name": "Toggle Target Video 3"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.video.4",
+"name": "Toggle Target Video 4"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.video.5",
+"name": "Toggle Target Video 5"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.video.6",
+"name": "Toggle Target Video 6"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.video.7",
+"name": "Toggle Target Video 7"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.toggle.target.video.8",
+"name": "Toggle Target Video 8"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.trim.in.to.cti",
+"name": "Trim Previous Edit to Playhead"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.trim.out.to.cti",
+"name": "Trim Next Edit to Playhead"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.zoomto.frame",
+"name": "Zoom to Frame"
+},
+{
+"context": "global",
+"id": "cmd.tlnav.zoomto.sequence",
+"name": "Zoom to Sequence"
+},
+{
+"context": "global",
+"id": "cmd.toggle.audio.scrubbing",
+"name": "Toggle Audio During Scrubbing"
+},
+{
+"context": "global",
+"id": "cmd.toggle.audio.shuttling.maintainpitch",
+"name": "Toggle Maintain Pitch During Shuttling"
+},
+{
+"context": "global",
+"id": "cmd.toggle.fullscreen.monitor",
+"name": "Toggle Full Screen"
+},
+{
+"context": "global",
+"id": "cmd.toggle.maximize.focused.frame",
+"name": "Maximize or Restore Active Frame"
+},
+{
+"context": "global",
+"id": "cmd.toggle.maximize.frame",
+"name": "Maximize or Restore Frame Under Cursor"
+},
+{
+"context": "global",
+"id": "cmd.toggle.maximize.monitor",
+"name": "Toggle Maximize Monitor"
+},
+{
+"context": "global",
+"id": "cmd.toggle.window.megazoom",
+"name": "Maximize app window"
+},
+{
+"context": "global",
+"id": "cmd.toggle.window.megazoom.maindisplay",
+"name": "Maximize app window on main display"
+},
+{
+"context": "global",
+"id": "cmd.toggletransmit",
+"name": "Enable Transmit"
+},
+{
+"context": "global",
+"id": "cmd.tools.01pointer",
+"name": "Selection Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.02_5trackselectbackward",
+"name": "Track Select Backward Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.02trackselectforward",
+"name": "Track Select Forward Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.03ripple",
+"name": "Ripple Edit Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.04roll",
+"name": "Rolling Edit Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.05ratestretch",
+"name": "Rate Stretch Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.06razor",
+"name": "Razor Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.07slip",
+"name": "Slip Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.08slide",
+"name": "Slide Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.09pen",
+"name": "Pen Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.10hand",
+"name": "Hand Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.11zoom",
+"name": "Zoom Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.12text",
+"name": "Type Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.13rectshape",
+"name": "Rectangle Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.14verticaltype",
+"name": "Vertical Type Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.15ellipseshape",
+"name": "Ellipse Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.16Remix",
+"name": "Remix Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.17polygonshape",
+"name": "Polygon Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.18smartselection",
+"name": "Object Mask Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.19ellipseselection",
+"name": "Ellipse Mask Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.20rectselection",
+"name": "Rectangle Mask Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.21bezierselection",
+"name": "Pen Mask Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.22hslselection",
+"name": "HSL Mask Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.23luminanceselection",
+"name": "Luminance Mask Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.24genextend",
+"name": "Generative Extend Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.25rangeselection",
+"name": "Generative Media Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.object.selection",
+"name": "Invoking Object Selection Tool"
+},
+{
+"context": "global",
+"id": "cmd.tools.object.selection.change.drawmode",
+"name": "Change Draw Mode"
+},
+{
+"context": "global",
+"id": "cmd.track.bidirectional",
+"name": "Track mask"
+},
+{
+"context": "global",
+"id": "cmd.transport.fastforward",
+"name": "Fast Forward"
+},
+{
+"context": "global",
+"id": "cmd.transport.play.ctitoaudioout",
+"name": "Play from Playhead to Audio Out Point"
+},
+{
+"context": "global",
+"id": "cmd.transport.play.ctitoout",
+"name": "Play from Playhead to Out Point"
+},
+{
+"context": "global",
+"id": "cmd.transport.play.ctitovideoout",
+"name": "Play from Playhead to Video Out Point"
+},
+{
+"context": "global",
+"id": "cmd.transport.play.fat",
+"name": "Play In to Out with Preroll/Postroll"
+},
+{
+"context": "global",
+"id": "cmd.transport.playaudiointoout",
+"name": "Play Audio In to Out"
+},
+{
+"context": "global",
+"id": "cmd.transport.playedit",
+"name": "Play Around"
+},
+{
+"context": "global",
+"id": "cmd.transport.playintoout",
+"name": "Play In to Out"
+},
+{
+"context": "global",
+"id": "cmd.transport.playvideointoout",
+"name": "Play Video In to Out"
+},
+{
+"context": "global",
+"id": "cmd.transport.record",
+"name": "Record Voiceover"
+},
+{
+"context": "global",
+"id": "cmd.transport.rewind",
+"name": "Rewind"
+},
+{
+"context": "global",
+"id": "cmd.transport.selectedclip.end",
+"name": "Go to Selected Clip End"
+},
+{
+"context": "global",
+"id": "cmd.transport.selectedclip.start",
+"name": "Go to Selected Clip Start"
+},
+{
+"context": "global",
+"id": "cmd.transport.sequence.end",
+"name": "Go to Sequence-Clip End"
+},
+{
+"context": "global",
+"id": "cmd.transport.sequence.start",
+"name": "Go to Sequence-Clip Start"
+},
+{
+"context": "global",
+"id": "cmd.transport.shuttle.left",
+"name": "Shuttle Left"
+},
+{
+"context": "global",
+"id": "cmd.transport.shuttle.right",
+"name": "Shuttle Right"
+},
+{
+"context": "global",
+"id": "cmd.transport.shuttle.slow.left",
+"name": "Shuttle Slow Left"
+},
+{
+"context": "global",
+"id": "cmd.transport.shuttle.slow.right",
+"name": "Shuttle Slow Right"
+},
+{
+"context": "global",
+"id": "cmd.transport.shuttle.stop",
+"name": "Shuttle Stop"
+},
+{
+"context": "global",
+"id": "cmd.transport.step.back",
+"name": "Step Back 1 Frame"
+},
+{
+"context": "global",
+"id": "cmd.transport.step.back.five",
+"name": "Step Back Many Frames - Units"
+},
+{
+"context": "global",
+"id": "cmd.transport.step.forward",
+"name": "Step Forward 1 Frame"
+},
+{
+"context": "global",
+"id": "cmd.transport.step.forward.five",
+"name": "Step Forward Many Frames - Units"
+},
+{
+"context": "global",
+"id": "cmd.transport.stop",
+"name": "Stop"
+},
+{
+"context": "global",
+"id": "cmd.transport.toggleplay",
+"name": "Play-Stop Toggle"
+},
+{
+"context": "global",
+"id": "cmd.window.extensions.filmimpactdashboard",
+"name": "cmd.window.extensions.filmimpactdashboard"
+},
+{
+"context": "global",
+"id": "cmd.window.pluginmanager",
+"name": "cmd.window.pluginmanager"
+},
+{
+"context": "global",
+"id": "cmd.window.plugins.browseplugins",
+"name": "Browse Plugins..."
+},
+{
+"context": "global",
+"id": "cmd.window.plugins.manageplugins",
+"name": "Manage Plugins..."
+},
+{
+"context": "global",
+"id": "cmd.window.plugins.pluginpanel",
+"name": "cmd.window.plugins.pluginpanel"
+},
+{
+"context": "global",
+"id": "cmd.window.stockunifiedcontentpanel",
+"name": "cmd.window.stockunifiedcontentpanel"
+},
+{
+"context": "global",
+"id": "cmd.window.togglesourceprogram",
+"name": "Toggle Source/Program Monitor Focus"
+},
+{
+"context": "global",
+"id": "cmd.window.user.workspace.0",
+"name": "Workspace 1"
+},
+{
+"context": "global",
+"id": "cmd.window.user.workspace.1",
+"name": "Workspace 2"
+},
+{
+"context": "global",
+"id": "cmd.window.user.workspace.2",
+"name": "Workspace 3"
+},
+{
+"context": "global",
+"id": "cmd.window.user.workspace.3",
+"name": "Workspace 4"
+},
+{
+"context": "global",
+"id": "cmd.window.user.workspace.4",
+"name": "Workspace 5"
+},
+{
+"context": "global",
+"id": "cmd.window.user.workspace.5",
+"name": "Workspace 6"
+},
+{
+"context": "global",
+"id": "cmd.window.user.workspace.6",
+"name": "Workspace 7"
+},
+{
+"context": "global",
+"id": "cmd.window.user.workspace.7",
+"name": "Workspace 8"
+},
+{
+"context": "global",
+"id": "cmd.window.user.workspace.8",
+"name": "Workspace 9"
+},
+{
+"context": "global",
+"id": "cmd.window.workspace.delete",
+"name": "cmd.window.workspace.delete"
+},
+{
+"context": "global",
+"id": "cmd.window.workspace.edit",
+"name": "Edit Workspaces..."
+},
+{
+"context": "global",
+"id": "cmd.window.workspace.import",
+"name": "Import Workspace from Projects"
+},
+{
+"context": "global",
+"id": "cmd.window.workspace.new",
+"name": "Save as New Workspace..."
+},
+{
+"context": "global",
+"id": "cmd.window.workspace.revert",
+"name": "Reset to Saved Layout"
+},
+{
+"context": "global",
+"id": "cmd.window.workspace.save",
+"name": "Save Changes to this Workspace"
+},
+{
+"context": "global",
+"id": "cmd.zoom.in",
+"name": "Zoom In"
+},
+{
+"context": "global",
+"id": "cmd.zoom.out",
+"name": "Zoom Out"
+},
+{
+"context": "global",
+"id": "menu.projectsettings",
+"name": "menu.projectsettings"
+},
+{
+"context": "global",
+"id": "menu.prproductionsettings",
+"name": "menu.prproductionsettings"
+},
+{
+"context": "global",
+"id": "menu.windows.browseaddons",
+"name": "Find Extensions on Exchange..."
+},
+{
+"context": "global",
+"id": "uif.window.Audio Clip Mixer",
+"name": "Audio Clip Mixer"
+},
+{
+"context": "global",
+"id": "uif.window.Audio Clip Mixer.0.0",
+"name": "Audio Clip Mixer"
+},
+{
+"context": "global",
+"id": "uif.window.Audio Meter",
+"name": "Audio Meters"
+},
+{
+"context": "global",
+"id": "uif.window.Audio Meter.0.0",
+"name": "Audio Meters"
+},
+{
+"context": "global",
+"id": "uif.window.Audio Mixers",
+"name": "Audio Track Mixer"
+},
+{
+"context": "global",
+"id": "uif.window.Audio Mixers.0.0",
+"name": "Audio Track Mixer"
+},
+{
+"context": "global",
+"id": "uif.window.Color",
+"name": "Color"
+},
+{
+"context": "global",
+"id": "uif.window.Color Controls",
+"name": "Unknown"
+},
+{
+"context": "global",
+"id": "uif.window.Color Controls.0.0",
+"name": "Color Controls"
+},
+{
+"context": "global",
+"id": "uif.window.Color.0.0",
+"name": "Color Management"
+},
+{
+"context": "global",
+"id": "uif.window.Effect Controls",
+"name": "Effect Controls"
+},
+{
+"context": "global",
+"id": "uif.window.Effect Controls.0.0",
+"name": "Effect Controls"
+},
+{
+"context": "global",
+"id": "uif.window.Effects",
+"name": "Effects"
+},
+{
+"context": "global",
+"id": "uif.window.Effects.0.0",
+"name": "Effects"
+},
+{
+"context": "global",
+"id": "uif.window.EssentialSound",
+"name": "Essential Sound"
+},
+{
+"context": "global",
+"id": "uif.window.EssentialSound.0.0",
+"name": "Essential Sound"
+},
+{
+"context": "global",
+"id": "uif.window.Events",
+"name": "Unknown"
+},
+{
+"context": "global",
+"id": "uif.window.Events.0.0",
+"name": "Events"
+},
+{
+"context": "global",
+"id": "uif.window.Frame.io",
+"name": "&Frame.io"
+},
+{
+"context": "global",
+"id": "uif.window.Graphics",
+"name": "Essential Graphics"
+},
+{
+"context": "global",
+"id": "uif.window.Graphics.0.0",
+"name": "Graphics Templates"
+},
+{
+"context": "global",
+"id": "uif.window.History",
+"name": "History"
+},
+{
+"context": "global",
+"id": "uif.window.History.0.0",
+"name": "History"
+},
+{
+"context": "global",
+"id": "uif.window.Info",
+"name": "Info"
+},
+{
+"context": "global",
+"id": "uif.window.Info.0.0",
+"name": "Info"
+},
+{
+"context": "global",
+"id": "uif.window.Learning",
+"name": "Learn"
+},
+{
+"context": "global",
+"id": "uif.window.Learning.0.0",
+"name": "Learn"
+},
+{
+"context": "global",
+"id": "uif.window.MarkerList",
+"name": "Unknown"
+},
+{
+"context": "global",
+"id": "uif.window.MarkerList.0.0",
+"name": "Markers"
+},
+{
+"context": "global",
+"id": "uif.window.Media Browser",
+"name": "Media Browser"
+},
+{
+"context": "global",
+"id": "uif.window.Media Browser.0.0",
+"name": "Media Browser"
+},
+{
+"context": "global",
+"id": "uif.window.Metadata Editor",
+"name": "Metadata Editor"
+},
+{
+"context": "global",
+"id": "uif.window.Metadata Editor.0.0",
+"name": "Metadata"
+},
+{
+"context": "global",
+"id": "uif.window.PrProductionFolder",
+"name": "Production"
+},
+{
+"context": "global",
+"id": "uif.window.PrProductionFolder.0.0",
+"name": "Production"
+},
+{
+"context": "global",
+"id": "uif.window.Program Monitors",
+"name": "&Program Monitor"
+},
+{
+"context": "global",
+"id": "uif.window.Program Monitors.0.0",
+"name": "Program Monitor"
+},
+{
+"context": "global",
+"id": "uif.window.Projects",
+"name": "Projects"
+},
+{
+"context": "global",
+"id": "uif.window.Projects.0.0",
+"name": "Project"
+},
+{
+"context": "global",
+"id": "uif.window.Properties2",
+"name": "Unknown"
+},
+{
+"context": "global",
+"id": "uif.window.Properties2.0.0",
+"name": "Properties"
+},
+{
+"context": "global",
+"id": "uif.window.Scopes",
+"name": "Scopes"
+},
+{
+"context": "global",
+"id": "uif.window.Scopes.0.0",
+"name": "Video Scopes"
+},
+{
+"context": "global",
+"id": "uif.window.Search",
+"name": "Search"
+},
+{
+"context": "global",
+"id": "uif.window.Search.0.0",
+"name": "Search"
+},
+{
+"context": "global",
+"id": "uif.window.SequenceIndex",
+"name": "Unknown"
+},
+{
+"context": "global",
+"id": "uif.window.SequenceIndex.0.0",
+"name": "Sequence Index"
+},
+{
+"context": "global",
+"id": "uif.window.Services",
+"name": "Libraries"
+},
+{
+"context": "global",
+"id": "uif.window.Services.0.0",
+"name": "Libraries"
+},
+{
+"context": "global",
+"id": "uif.window.Source Monitors",
+"name": "&Source Monitor"
+},
+{
+"context": "global",
+"id": "uif.window.Source Monitors.0.0",
+"name": "Source Monitor"
+},
+{
+"context": "global",
+"id": "uif.window.Timecode",
+"name": "Timecode"
+},
+{
+"context": "global",
+"id": "uif.window.Timecode.0.0",
+"name": "Timecode"
+},
+{
+"context": "global",
+"id": "uif.window.Timelines",
+"name": "&Timelines"
+},
+{
+"context": "global",
+"id": "uif.window.Timelines.0.0",
+"name": "Timeline"
+},
+{
+"context": "global",
+"id": "uif.window.Tools",
+"name": "Tools"
+},
+{
+"context": "global",
+"id": "uif.window.Tools.0.0",
+"name": "Tools"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.addguide",
+"name": "Add Guide"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.ambisonics.monitor.toggle",
+"name": "Monitor Ambisonics"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.fields.both",
+"name": "cmd.monitor.fields.both"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.fields.first",
+"name": "cmd.monitor.fields.first"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.fields.second",
+"name": "cmd.monitor.fields.second"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.fx.mute",
+"name": "Global FX Mute"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.guide.edit",
+"name": "cmd.monitor.guide.edit"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.guides",
+"name": "Show Guides"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.lockguides",
+"name": "Lock Guides"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.manageguides",
+"name": "Manage Guides"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.nudge.down.five",
+"name": "Nudge Selected Object down by five"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.nudge.down.one",
+"name": "Nudge Selected Object down by one"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.nudge.left.five",
+"name": "Nudge Selected Object to left by five"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.nudge.left.one",
+"name": "Nudge Selected Object to left by one"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.nudge.right.five",
+"name": "Nudge Selected Object to right by five"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.nudge.right.one",
+"name": "Nudge Selected Object to right by one"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.nudge.up.five",
+"name": "Nudge Selected Object up by five"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.nudge.up.one",
+"name": "Nudge Selected Object up by one"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.alpha",
+"name": "Alpha"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.blue",
+"name": "Blue"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.composite",
+"name": "Composite Video"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.green",
+"name": "Green"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.red",
+"name": "Red"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.zoom.10",
+"name": "10%"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.zoom.100",
+"name": "100%"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.zoom.150",
+"name": "150%"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.zoom.1600",
+"name": "1600%"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.zoom.200",
+"name": "200%"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.zoom.25",
+"name": "25%"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.zoom.400",
+"name": "400%"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.zoom.50",
+"name": "50%"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.zoom.75",
+"name": "75%"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.output.zoom.800",
+"name": "800%"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.outputmulticam",
+"name": "Multi-Camera"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.paused.resolution.eighth",
+"name": "1/8"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.paused.resolution.full",
+"name": "Full"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.paused.resolution.half",
+"name": "1/2"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.paused.resolution.quarter",
+"name": "1/4"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.paused.resolution.sixteenth",
+"name": "1/16"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.playback.qualityishigh",
+"name": "High Quality Playback"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.playback.resolution.eighth",
+"name": "1/8"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.playback.resolution.full",
+"name": "Full"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.playback.resolution.half",
+"name": "1/2"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.playback.resolution.quarter",
+"name": "1/4"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.playback.resolution.sixteenth",
+"name": "1/16"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.playstoptoggle",
+"name": "Play-Stop Toggle"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.program.multicam.edit.cameras",
+"name": "cmd.monitor.program.multicam.edit.cameras"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.program.showscrollbars",
+"name": "cmd.monitor.program.showscrollbars"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.program.showtransportcontrols",
+"name": "cmd.monitor.program.showtransportcontrols"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.removeguides",
+"name": "Clear Guides"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.ruler.percentages",
+"name": "Percentages"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.ruler.pixels",
+"name": "Pixels"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.rulers",
+"name": "Show Rulers"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.saveguides",
+"name": "Save Guides as Template"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.snapping",
+"name": "Snap in Program Monitor"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.split.screen",
+"name": "Comparison View"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.step.backward",
+"name": "Step Back"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.step.forward",
+"name": "Step Forward"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.timecodeoverlay",
+"name": "cmd.monitor.timecodeoverlay"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.toggle.grade",
+"name": "Toggle Grade"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.toggle.selection.bounding.box",
+"name": "Toggle mask bounding box"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.toggleaudio",
+"name": "cmd.monitor.toggleaudio"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.toggledroppedframeindicator",
+"name": "cmd.monitor.toggledroppedframeindicator"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.togglemarkers",
+"name": "cmd.monitor.togglemarkers"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.togglesafearea",
+"name": "Safe Margins"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.toggletimerulernumbers",
+"name": "cmd.monitor.toggletimerulernumbers"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.toggletransparencygrid",
+"name": "Toggle Transparency Grid"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.vrviewer.minimalcontrols",
+"name": "VR Video - Hide Controls"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.vrviewer.settings",
+"name": "VR Video Display Settings"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.vrviewer.toggle",
+"name": "Toggle VR Video Display"
+},
+{
+"context": "program.monitor",
+"id": "cmd.monitor.wingtip.safemargins",
+"name": "cmd.monitor.wingtip.safemargins"
+},
+{
+"context": "program.monitor",
+"id": "cmd.multicam.enable.auto.decimation",
+"name": "cmd.multicam.enable.auto.decimation"
+},
+{
+"context": "program.monitor",
+"id": "cmd.multicam.show.program",
+"name": "cmd.multicam.show.program"
+},
+{
+"context": "program.monitor",
+"id": "cmd.zoom.player.in",
+"name": "Zoom Monitor In"
+},
+{
+"context": "program.monitor",
+"id": "cmd.zoom.player.out",
+"name": "Zoom Monitor Out"
+},
+{
+"context": "project",
+"id": "cmd.clip.attachhires",
+"name": "Reconnect Full Resolution Media..."
+},
+{
+"context": "project",
+"id": "cmd.clip.attachproxy",
+"name": "Attach Proxies..."
+},
+{
+"context": "project",
+"id": "cmd.clip.createproxies",
+"name": "Create Proxies..."
+},
+{
+"context": "project",
+"id": "cmd.clip.detachproxy",
+"name": "Detach Proxies"
+},
+{
+"context": "project",
+"id": "cmd.clip.rename",
+"name": "Rename..."
+},
+{
+"context": "project",
+"id": "cmd.clip.updatemetadata",
+"name": "Update Metadata..."
+},
+{
+"context": "project",
+"id": "cmd.edit.clear",
+"name": "Clear"
+},
+{
+"context": "project",
+"id": "cmd.edit.editsmartbin",
+"name": "cmd.edit.editsmartbin"
+},
+{
+"context": "project",
+"id": "cmd.edit.find",
+"name": "Find..."
+},
+{
+"context": "project",
+"id": "cmd.edit.hide",
+"name": "Hide"
+},
+{
+"context": "project",
+"id": "cmd.edit.revealinproject",
+"name": "Reveal In Project"
+},
+{
+"context": "project",
+"id": "cmd.edit.revealoriginal",
+"name": "Reveal Original"
+},
+{
+"context": "project",
+"id": "cmd.file.new.bin",
+"name": "Bin"
+},
+{
+"context": "project",
+"id": "cmd.file.new.smartbin",
+"name": "Search Bin"
+},
+{
+"context": "project",
+"id": "cmd.file.new.textstyle",
+"name": "cmd.file.new.textstyle"
+},
+{
+"context": "project",
+"id": "cmd.file.newbinfromselection",
+"name": "Bin From Selection"
+},
+{
+"context": "project",
+"id": "cmd.file.project.revealsystem",
+"name": "Reveal Project In Explorer"
+},
+{
+"context": "project",
+"id": "cmd.project.aligntogrid",
+"name": "Align to Grid"
+},
+{
+"context": "project",
+"id": "cmd.project.aligntogridsorted",
+"name": "Align to Grid - Sorted"
+},
+{
+"context": "project",
+"id": "cmd.project.automatetosequence",
+"name": "Automate to Sequence..."
+},
+{
+"context": "project",
+"id": "cmd.project.bin.new.smartbin",
+"name": "cmd.project.bin.new.smartbin"
+},
+{
+"context": "project",
+"id": "cmd.project.contextmenu.new.smartbin",
+"name": "cmd.project.contextmenu.new.smartbin"
+},
+{
+"context": "project",
+"id": "cmd.project.createsmartbinfromquery",
+"name": "Create Search Bin From Query"
+},
+{
+"context": "project",
+"id": "cmd.project.deletewithoptions",
+"name": "Delete Selection with Options"
+},
+{
+"context": "project",
+"id": "cmd.project.enablehover",
+"name": "cmd.project.enablehover"
+},
+{
+"context": "project",
+"id": "cmd.project.enableoverlaycontrols",
+"name": "cmd.project.enableoverlaycontrols"
+},
+{
+"context": "project",
+"id": "cmd.project.export.textstyle",
+"name": "Export Text Styles..."
+},
+{
+"context": "project",
+"id": "cmd.project.freeform.itemzoom.extralarge",
+"name": "cmd.project.freeform.itemzoom.extralarge"
+},
+{
+"context": "project",
+"id": "cmd.project.freeform.itemzoom.large",
+"name": "cmd.project.freeform.itemzoom.large"
+},
+{
+"context": "project",
+"id": "cmd.project.freeform.itemzoom.medium",
+"name": "cmd.project.freeform.itemzoom.medium"
+},
+{
+"context": "project",
+"id": "cmd.project.freeform.itemzoom.next",
+"name": "Clip Size Next"
+},
+{
+"context": "project",
+"id": "cmd.project.freeform.itemzoom.prev",
+"name": "Clip Size Previous"
+},
+{
+"context": "project",
+"id": "cmd.project.freeform.itemzoom.small",
+"name": "cmd.project.freeform.itemzoom.small"
+},
+{
+"context": "project",
+"id": "cmd.project.freeformview.options",
+"name": "cmd.project.freeformview.options"
+},
+{
+"context": "project",
+"id": "cmd.project.goback",
+"name": "Go Back"
+},
+{
+"context": "project",
+"id": "cmd.project.iconsort.ascending",
+"name": "Icon View Ascending Sort"
+},
+{
+"context": "project",
+"id": "cmd.project.iconsort.custom",
+"name": "Icon View User Order Sort"
+},
+{
+"context": "project",
+"id": "cmd.project.iconsort.descending",
+"name": "Icon View Descending Sort"
+},
+{
+"context": "project",
+"id": "cmd.project.iconsort.listvew",
+"name": "Icon View Column List Sort"
+},
+{
+"context": "project",
+"id": "cmd.project.iconsort.toggle",
+"name": "Icon View Toggle Sort"
+},
+{
+"context": "project",
+"id": "cmd.project.item.addtosequence",
+"name": "cmd.project.item.addtosequence"
+},
+{
+"context": "project",
+"id": "cmd.project.item.open",
+"name": "cmd.project.item.open"
+},
+{
+"context": "project",
+"id": "cmd.project.manage.view.presets",
+"name": "cmd.project.manage.view.presets"
+},
+{
+"context": "project",
+"id": "cmd.project.managesavedlayouts",
+"name": "cmd.project.managesavedlayouts"
+},
+{
+"context": "project",
+"id": "cmd.project.move.down",
+"name": "Move Selection Down"
+},
+{
+"context": "project",
+"id": "cmd.project.move.end",
+"name": "Move Selection End"
+},
+{
+"context": "project",
+"id": "cmd.project.move.home",
+"name": "Move Selection Home"
+},
+{
+"context": "project",
+"id": "cmd.project.move.pagedown",
+"name": "Move Selection Page Down"
+},
+{
+"context": "project",
+"id": "cmd.project.move.pageup",
+"name": "Move Selection Page Up"
+},
+{
+"context": "project",
+"id": "cmd.project.move.right",
+"name": "Move Selection Right"
+},
+{
+"context": "project",
+"id": "cmd.project.move.up",
+"name": "Move Selection Up"
+},
+{
+"context": "project",
+"id": "cmd.project.moveextend.down",
+"name": "Extend Selection Down"
+},
+{
+"context": "project",
+"id": "cmd.project.moveextend.left",
+"name": "Extend Selection Left"
+},
+{
+"context": "project",
+"id": "cmd.project.moveextend.right",
+"name": "Extend Selection Right"
+},
+{
+"context": "project",
+"id": "cmd.project.moveextend.up",
+"name": "Extend Selection Up"
+},
+{
+"context": "project",
+"id": "cmd.project.movel.eft",
+"name": "Move Selection Left"
+},
+{
+"context": "project",
+"id": "cmd.project.next.thumbnail.size.large",
+"name": "Thumbnail Size Next"
+},
+{
+"context": "project",
+"id": "cmd.project.nextcolumnfield",
+"name": "Next Column Field"
+},
+{
+"context": "project",
+"id": "cmd.project.nextrowfield",
+"name": "Next Row Field"
+},
+{
+"context": "project",
+"id": "cmd.project.openinsource",
+"name": "Open in Source Monitor"
+},
+{
+"context": "project",
+"id": "cmd.project.openintimeline",
+"name": "Open in Timeline"
+},
+{
+"context": "project",
+"id": "cmd.project.previous.thumbnail.size.large",
+"name": "Thumbnail Size Previous"
+},
+{
+"context": "project",
+"id": "cmd.project.previouscolumnfield",
+"name": "Previous Column Field"
+},
+{
+"context": "project",
+"id": "cmd.project.previousrowfield",
+"name": "Previous Row Field"
+},
+{
+"context": "project",
+"id": "cmd.project.save.newview.preset",
+"name": "cmd.project.save.newview.preset"
+},
+{
+"context": "project",
+"id": "cmd.project.save.view.preset",
+"name": "cmd.project.save.view.preset"
+},
+{
+"context": "project",
+"id": "cmd.project.saveasnewlayout",
+"name": "cmd.project.saveasnewlayout"
+},
+{
+"context": "project",
+"id": "cmd.project.savecurrentlayout",
+"name": "cmd.project.savecurrentlayout"
+},
+{
+"context": "project",
+"id": "cmd.project.scancr",
+"name": "Scan for Content Credentials"
+},
+{
+"context": "project",
+"id": "cmd.project.sidenav.toggle",
+"name": "Toggle side navigator"
+},
+{
+"context": "project",
+"id": "cmd.project.toggle.view",
+"name": "Toggle View"
+},
+{
+"context": "project",
+"id": "cmd.project.view.preset.0",
+"name": "cmd.project.view.preset.0"
+},
+{
+"context": "project",
+"id": "cmd.project.view.preset.1",
+"name": "cmd.project.view.preset.1"
+},
+{
+"context": "project",
+"id": "cmd.project.view.preset.2",
+"name": "cmd.project.view.preset.2"
+},
+{
+"context": "project",
+"id": "cmd.project.view.preset.3",
+"name": "cmd.project.view.preset.3"
+},
+{
+"context": "project",
+"id": "cmd.project.view.preset.4",
+"name": "cmd.project.view.preset.4"
+},
+{
+"context": "project",
+"id": "cmd.project.view.preset.5",
+"name": "cmd.project.view.preset.5"
+},
+{
+"context": "project",
+"id": "cmd.project.view.preset.6",
+"name": "cmd.project.view.preset.6"
+},
+{
+"context": "project",
+"id": "cmd.project.view.preset.7",
+"name": "cmd.project.view.preset.7"
+},
+{
+"context": "project",
+"id": "cmd.project.view.preset.8",
+"name": "cmd.project.view.preset.8"
+},
+{
+"context": "project",
+"id": "cmd.project.view.preset.9",
+"name": "cmd.project.view.preset.9"
+},
+{
+"context": "project",
+"id": "cmd.project.viewhidden",
+"name": "View Hidden"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.closeproject",
+"name": "cmd.project.wingtip.closeproject"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.fontsize.extralarge",
+"name": "cmd.project.wingtip.fontsize.extralarge"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.fontsize.large",
+"name": "cmd.project.wingtip.fontsize.large"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.fontsize.medium",
+"name": "cmd.project.wingtip.fontsize.medium"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.fontsize.small",
+"name": "cmd.project.wingtip.fontsize.small"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.metadatadisplay",
+"name": "cmd.project.wingtip.metadatadisplay"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.new.smartbin",
+"name": "cmd.project.wingtip.new.smartbin"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.refresh",
+"name": "cmd.project.wingtip.refresh"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.refreshproject",
+"name": "cmd.project.wingtip.refreshproject"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.saveproject",
+"name": "cmd.project.wingtip.saveproject"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.thumbnail.shows.effects",
+"name": "cmd.project.wingtip.thumbnail.shows.effects"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.thumbnails.large",
+"name": "cmd.project.wingtip.thumbnails.large"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.thumbnails.medium",
+"name": "cmd.project.wingtip.thumbnails.medium"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.thumbnails.off",
+"name": "cmd.project.wingtip.thumbnails.off"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.thumbnails.small",
+"name": "cmd.project.wingtip.thumbnails.small"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.view.freeform",
+"name": "cmd.project.wingtip.view.freeform"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.view.icon",
+"name": "cmd.project.wingtip.view.icon"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.view.list",
+"name": "cmd.project.wingtip.view.list"
+},
+{
+"context": "project",
+"id": "cmd.project.wingtip.view.preview",
+"name": "cmd.project.wingtip.view.preview"
+},
+{
+"context": "project",
+"id": "cmd.project.zoom.in",
+"name": "Zoom In"
+},
+{
+"context": "project",
+"id": "cmd.project.zoom.out",
+"name": "Zoom Out"
+},
+{
+"context": "project",
+"id": "cmd.proxies.reveal.filesystem",
+"name": "Reveal in Explorer"
+},
+{
+"context": "project",
+"id": "cmd.transcript.generaterandom",
+"name": "cmd.transcript.generaterandom"
+},
+{
+"context": "prproduction",
+"id": "cmd.mediabrowser.newfolder",
+"name": "cmd.mediabrowser.newfolder"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.addproject",
+"name": "cmd.prproductionfolder.addproject"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.closeallprojects",
+"name": "cmd.prproductionfolder.closeallprojects"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.closeproject",
+"name": "Close Project"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.makeacopy",
+"name": "Make a Copy"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.move.end",
+"name": "Move Selection End"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.move.home",
+"name": "Move Selection Home"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.move.pagedown",
+"name": "Move Selection Page Down"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.move.pageup",
+"name": "Move Selection Page Up"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.movetotrash",
+"name": "Move To Trash"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.newproject",
+"name": "cmd.prproductionfolder.newproject"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.openproject",
+"name": "Open Project"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.refreshallprojects",
+"name": "cmd.prproductionfolder.refreshallprojects"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.refreshproject",
+"name": "cmd.prproductionfolder.refreshproject"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.renameitem",
+"name": "cmd.prproductionfolder.renameitem"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.renameproduction",
+"name": "cmd.prproductionfolder.renameproduction"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.revealiteminsystem",
+"name": "cmd.prproductionfolder.revealiteminsystem"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.revealrootinsystem",
+"name": "cmd.prproductionfolder.revealrootinsystem"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.saveallprojects",
+"name": "cmd.prproductionfolder.saveallprojects"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.toggle.showpath",
+"name": "cmd.prproductionfolder.toggle.showpath"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.togglelock",
+"name": "cmd.prproductionfolder.togglelock"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.zoomin",
+"name": "Zoom In"
+},
+{
+"context": "prproduction",
+"id": "cmd.prproductionfolder.zoomout",
+"name": "Zoom Out"
+},
+{
+"context": "timeline",
+"id": "cmd.clip.ignoretranscript",
+"name": "cmd.clip.ignoretranscript"
+},
+{
+"context": "timeline",
+"id": "cmd.edit.clear",
+"name": "Clear Selection"
+},
+{
+"context": "timeline",
+"id": "cmd.edit.paste",
+"name": "Paste To Target Track"
+},
+{
+"context": "timeline",
+"id": "cmd.edit.pasteinsert",
+"name": "Paste Insert To Target Track"
+},
+{
+"context": "timeline",
+"id": "cmd.edit.revealinproject",
+"name": "Reveal In Project"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.0",
+"name": "cmd.sequence.edit.label.0"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.1",
+"name": "cmd.sequence.edit.label.1"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.10",
+"name": "cmd.sequence.edit.label.10"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.11",
+"name": "cmd.sequence.edit.label.11"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.12",
+"name": "cmd.sequence.edit.label.12"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.13",
+"name": "cmd.sequence.edit.label.13"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.14",
+"name": "cmd.sequence.edit.label.14"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.15",
+"name": "cmd.sequence.edit.label.15"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.2",
+"name": "cmd.sequence.edit.label.2"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.3",
+"name": "cmd.sequence.edit.label.3"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.4",
+"name": "cmd.sequence.edit.label.4"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.5",
+"name": "cmd.sequence.edit.label.5"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.6",
+"name": "cmd.sequence.edit.label.6"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.7",
+"name": "cmd.sequence.edit.label.7"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.8",
+"name": "cmd.sequence.edit.label.8"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.edit.label.9",
+"name": "cmd.sequence.edit.label.9"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.joinallthroughedits",
+"name": "Join All Through Edits"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.jointhroughedits",
+"name": "cmd.sequence.jointhroughedits"
+},
+{
+"context": "timeline",
+"id": "cmd.sequence.showfxbadges",
+"name": "Show FX Badges"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.activate.next.caption.track",
+"name": "Activate next caption track"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.activate.prev.caption.track",
+"name": "Activate previous caption track"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.audio.clip.keyframes.show",
+"name": "cmd.timeline.audio.clip.keyframes.show"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.audio.show.audioheaderonsmalltracks",
+"name": "Show Audio Clip Header on Small Tracks"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.audio.show.channel.labels",
+"name": "Show Audio Channel Labels"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.audio.show.esp.badges",
+"name": "Show Essential Sound Badges"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.audio.show.fadehandles",
+"name": "Show Audio Fade Handles"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.audio.show.keyframes",
+"name": "Show Audio Keyframes"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.audio.show.names",
+"name": "Show Audio Names"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.audio.show.waveform",
+"name": "Show Audio Waveforms"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.audio.track.keyframes.show",
+"name": "cmd.timeline.audio.track.keyframes.show"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.caption.opentextpanel",
+"name": "Open Text panel"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.composite.preview.during.trim",
+"name": "Composite Preview During Trim"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.decrease.audio.tracks.height",
+"name": "Decrease Audio Tracks Height"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.decrease.video.tracks.height",
+"name": "Decrease Video Tracks Height"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.editpoint.rippletrimin",
+"name": "cmd.timeline.editpoint.rippletrimin"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.editpoint.rippletrimout",
+"name": "cmd.timeline.editpoint.rippletrimout"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.editpoint.rolledit",
+"name": "cmd.timeline.editpoint.rolledit"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.editpoint.trimin",
+"name": "cmd.timeline.editpoint.trimin"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.editpoint.trimout",
+"name": "cmd.timeline.editpoint.trimout"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.goto.next.caption.trackitem",
+"name": "Go to next caption segment"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.goto.prev.caption.trackitem",
+"name": "Go to previous caption segment"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.hide.all.caption.tracks",
+"name": "Hide All Caption Tracks"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.increase.audio.tracks.height",
+"name": "Increase Audio Tracks Height"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.increase.video.tracks.height",
+"name": "Increase Video Tracks Height"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.interpolation.bezier",
+"name": "Keyframe Interpolation - Bezier"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.interpolation.bezier.auto",
+"name": "Keyframe Interpolation - Auto Bezier"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.interpolation.bezier.continuous",
+"name": "Keyframe Interpolation - Continuous Bezier"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.interpolation.delete",
+"name": "Keyframe Delete"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.interpolation.easein",
+"name": "Keyframe Interpolation - Ease In"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.interpolation.easeout",
+"name": "Keyframe Interpolation - Ease Out"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.interpolation.hold",
+"name": "Keyframe Interpolation - Hold"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.interpolation.linear",
+"name": "Keyframe Interpolation - Linear"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.move.cti.to.cursor",
+"name": "Move Playhead to Cursor"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.nudge.down",
+"name": "Nudge Clip Selection Down"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.nudge.left.one",
+"name": "Nudge Clip Selection Left One Frame"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.nudge.left.several",
+"name": "Nudge Clip Selection Left Five Frames"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.nudge.right.one",
+"name": "Nudge Clip Selection Right One Frame"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.nudge.right.several",
+"name": "Nudge Clip Selection Right Five Frames"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.nudge.up",
+"name": "Nudge Clip Selection Up"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.paste.to.same.track",
+"name": "Paste To Same Track"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.pasteinsert.to.same.track",
+"name": "Paste Insert To Same Track"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.ripple.delete",
+"name": "Ripple Delete"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.sequence.audiounits",
+"name": "cmd.timeline.sequence.audiounits"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.sequence.createpreset",
+"name": "cmd.timeline.sequence.createpreset"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.sequence.labelcolor",
+"name": "Show Sequence Label Color"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.sequence.logwaveformscaling",
+"name": "cmd.timeline.sequence.logwaveformscaling"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.sequence.rectifiedwaveforms",
+"name": "cmd.timeline.sequence.rectifiedwaveforms"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.sequence.revealinproject",
+"name": "cmd.timeline.sequence.revealinproject"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.sequence.showworkarea",
+"name": "cmd.timeline.sequence.showworkarea"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.sequence.waveformsuselabel",
+"name": "cmd.timeline.sequence.waveformsuselabel"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.sequence.zeropoint",
+"name": "cmd.timeline.sequence.zeropoint"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.setttransitionduration",
+"name": "cmd.timeline.setttransitionduration"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.show.active.caption.track.only",
+"name": "Show Active Caption Tracks"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.show.all.caption.tracks",
+"name": "Show All Caption Tracks"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.show.duplicate.frames",
+"name": "Show Duplicate Frame Markers"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.show.next.screen",
+"name": "Show Next Screen"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.show.previous.screen",
+"name": "Show Previous Screen"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.show.proxy.badges",
+"name": "Show Proxy Badges"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.show.sourceclip.name.label",
+"name": "Show Source Clip Name and Label"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.slide.left.one",
+"name": "Slide Clip Selection Left One Frame"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.slide.left.several",
+"name": "Slide Clip Selection Left Five Frames"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.slide.right.one",
+"name": "Slide Clip Selection Right One Frame"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.slide.right.several",
+"name": "Slide Clip Selection Right Five Frames"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.slip.left.one",
+"name": "Slip Clip Selection Left One Frame"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.slip.left.several",
+"name": "Slip Clip Selection Left Five Frames"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.slip.right.one",
+"name": "Slip Clip Selection Right One Frame"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.slip.right.several",
+"name": "Slip Clip Selection Right Five Frames"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.togglelockaudiotracks",
+"name": "Lock/Unlock All Audio Tracks"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.togglelockvideotracks",
+"name": "Lock/Unlock All Video Tracks"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.trackitem.linkmedia",
+"name": "cmd.timeline.trackitem.linkmedia"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.trackitem.unlinkmedia",
+"name": "cmd.timeline.trackitem.unlinkmedia"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.transition.apply.audio.crossfade",
+"name": "Apply Audio Crossfade Transition"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.transition.apply.default.audio.from.playhead",
+"name": "Apply Default Audio Transition From Playhead"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.transition.apply.default.audio.to.playhead",
+"name": "Apply Default Audio Transition To Playhead"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.transition.apply.default.video.from.playhead",
+"name": "Apply Default Video Transition From Playhead"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.transition.apply.default.video.to.playhead",
+"name": "Apply Default Video Transition To Playhead"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.transition.apply.video.crossfade",
+"name": "Apply Video Crossfade Transition"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.transition.apply.video.diptowhite",
+"name": "Apply Video Dip To White Transition"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.transition.apply.video.wipe",
+"name": "Apply Video Wipe Transition"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.video.show.fadehandles",
+"name": "Show Video Fade Handles"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.video.show.keyframes",
+"name": "Show Video Keyframes"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.video.show.names",
+"name": "Show Video Names"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.video.show.thumbnails",
+"name": "Show Video Thumbnails"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.video.style.frames",
+"name": "cmd.timeline.video.style.frames"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.video.style.head",
+"name": "cmd.timeline.video.style.head"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.video.style.headandtail",
+"name": "cmd.timeline.video.style.headandtail"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.video.style.showmarkers",
+"name": "Show Clip Markers"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.voiceover.track.record",
+"name": "cmd.timeline.voiceover.track.record"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.workbar.set.in",
+"name": "Set Work Area Bar In Point"
+},
+{
+"context": "timeline",
+"id": "cmd.timeline.workbar.set.out",
+"name": "Set Work Area Bar Out Point"
+},
+{
+"context": "timeline",
+"id": "cmd.tlnav.toggle.timeerulernumbers",
+"name": "cmd.tlnav.toggle.timeerulernumbers"
+},
+{
+"context": "color",
+"id": "cmd.color.autotone",
+"name": "cmd.color.autotone"
+},
+{
+"context": "color",
+"id": "cmd.color.exportcube",
+"name": "cmd.color.exportcube"
+},
+{
+"context": "color",
+"id": "cmd.color.exportlook",
+"name": "cmd.color.exportlook"
+},
+{
+"context": "color",
+"id": "cmd.color.highdynamicrange",
+"name": "cmd.color.highdynamicrange"
+},
+{
+"context": "color",
+"id": "cmd.color.hslkeyblues",
+"name": "cmd.color.hslkeyblues"
+},
+{
+"context": "color",
+"id": "cmd.color.hslkeycyans",
+"name": "cmd.color.hslkeycyans"
+},
+{
+"context": "color",
+"id": "cmd.color.hslkeygreens",
+"name": "cmd.color.hslkeygreens"
+},
+{
+"context": "color",
+"id": "cmd.color.hslkeylumaonly",
+"name": "cmd.color.hslkeylumaonly"
+},
+{
+"context": "color",
+"id": "cmd.color.hslkeymagentas",
+"name": "cmd.color.hslkeymagentas"
+},
+{
+"context": "color",
+"id": "cmd.color.hslkeyreds",
+"name": "cmd.color.hslkeyreds"
+},
+{
+"context": "color",
+"id": "cmd.color.hslkeyreset",
+"name": "cmd.color.hslkeyreset"
+},
+{
+"context": "color",
+"id": "cmd.color.hslkeyyellows",
+"name": "cmd.color.hslkeyyellows"
+},
+{
+"context": "color",
+"id": "cmd.color.resettone",
+"name": "cmd.color.resettone"
+},
+{
+"context": "color",
+"id": "cmd.color.savepreset",
+"name": "cmd.color.savepreset"
+},
+{
+"context": "color",
+"id": "cmd.color.solomode",
+"name": "cmd.color.solomode"
+},
+{
+"context": "color",
+"id": "cmd.color.togglelumetribypass",
+"name": "Bypass Lumetri Color Effects"
+},
+{
+"context": "color",
+"id": "cmd.color.togglemasterclip",
+"name": "cmd.color.togglemasterclip"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.allowdupliates",
+"name": "cmd.mediabrowser.allowdupliates"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.clearrecentdirectories",
+"name": "Clear Recent Directories"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.createfolder",
+"name": "cmd.mediabrowser.createfolder"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.editcolumns",
+"name": "cmd.mediabrowser.editcolumns"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.enablehover",
+"name": "cmd.mediabrowser.enablehover"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.favorites.add",
+"name": "Add to Favorites"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.favorites.remove",
+"name": "Remove from Favorites"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.import",
+"name": "Import"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.importstillsassequence",
+"name": "cmd.mediabrowser.importstillsassequence"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.newpanel",
+"name": "cmd.mediabrowser.newpanel"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.open",
+"name": "Open Project"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.openinsourcemonitor",
+"name": "Open In Source Monitor"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.refresh",
+"name": "cmd.mediabrowser.refresh"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.selectdirectorylist",
+"name": "Select Directory List"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.mediabrowser.selectmedialist",
+"name": "Select Media List"
+},
+{
+"context": "mediabrowser",
+"id": "cmd.project.enablehover",
+"name": "cmd.project.enablehover"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.edit.clear",
+"name": "Clear"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.aeeditabletextexpander",
+"name": "cmd.effectcontrols.aeeditabletextexpander"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.audio.sample.mode",
+"name": "cmd.effectcontrols.audio.sample.mode"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.audioexpander",
+"name": "Expand Audio Effects"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.delete.all.effects",
+"name": "Remove Attributes..."
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.effects.enabled",
+"name": "cmd.effectcontrols.effects.enabled"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.fadeshapetype.cosine",
+"name": "cmd.effectcontrols.fadeshapetype.cosine"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.fadeshapetype.log",
+"name": "cmd.effectcontrols.fadeshapetype.log"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.interpolation.bezier",
+"name": "Keyframe Temporal Interpolation - Bezier"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.interpolation.bezier.auto",
+"name": "Keyframe Temporal Interpolation - Auto Bezier"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.interpolation.bezier.continuous",
+"name": "Keyframe Temporal Interpolation - Continuous Bezier"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.interpolation.easein",
+"name": "Keyframe Temporal Interpolation - Ease In"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.interpolation.easeout",
+"name": "Keyframe Temporal Interpolation - Ease Out"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.interpolation.hold",
+"name": "Keyframe Temporal Interpolation - Hold"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.interpolation.linear",
+"name": "Keyframe Temporal Interpolation - Linear"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.interpolation.spatial.bezier",
+"name": "Keyframe Spatial Interpolation - Bezier"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.interpolation.spatial.bezier.auto",
+"name": "Keyframe Spatial Interpolation - Auto Bezier"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.interpolation.spatial.bezier.continuous",
+"name": "Keyframe Spatial Interpolation - Continuous Bezier"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.interpolation.spatial.linear",
+"name": "Keyframe Spatial Interpolation - Linear"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.keyframes.clearall",
+"name": "cmd.effectcontrols.keyframes.clearall"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.loop.audio",
+"name": "cmd.effectcontrols.loop.audio"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.masterclipaudioexpander",
+"name": "cmd.effectcontrols.masterclipaudioexpander"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.masterclipvideoexpander",
+"name": "cmd.effectcontrols.masterclipvideoexpander"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.pin.to.clip",
+"name": "cmd.effectcontrols.pin.to.clip"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.rename",
+"name": "cmd.effectcontrols.rename"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.save.preset",
+"name": "cmd.effectcontrols.save.preset"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.snap.to.all",
+"name": "cmd.effectcontrols.snap.to.all"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.snap.to.audio",
+"name": "cmd.effectcontrols.snap.to.audio"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.snap.to.clip",
+"name": "cmd.effectcontrols.snap.to.clip"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.snap.to.cti",
+"name": "cmd.effectcontrols.snap.to.cti"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.snap.to.none",
+"name": "cmd.effectcontrols.snap.to.none"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.snap.to.sequence.markers",
+"name": "cmd.effectcontrols.snap.to.sequence.markers"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.snap.to.video",
+"name": "cmd.effectcontrols.snap.to.video"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.softness.high",
+"name": "cmd.effectcontrols.softness.high"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.softness.low",
+"name": "cmd.effectcontrols.softness.low"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.softness.medium",
+"name": "cmd.effectcontrols.softness.medium"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.softness.off",
+"name": "cmd.effectcontrols.softness.off"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.toggle.snapping",
+"name": "cmd.effectcontrols.toggle.snapping"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.toggletimerulernumbers",
+"name": "cmd.effectcontrols.toggletimerulernumbers"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.txalign.center",
+"name": "cmd.effectcontrols.txalign.center"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.txalign.custom",
+"name": "cmd.effectcontrols.txalign.custom"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.txalign.end",
+"name": "cmd.effectcontrols.txalign.end"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.txalign.start",
+"name": "cmd.effectcontrols.txalign.start"
+},
+{
+"context": "effectcontrols",
+"id": "cmd.effectcontrols.videoexpander",
+"name": "Expand Video Effects"
+},
+{
+"context": "effects",
+"id": "cmd.edit.clear",
+"name": "Clear"
+},
+{
+"context": "effects",
+"id": "cmd.edit.preferences.general",
+"name": "General..."
+},
+{
+"context": "effects",
+"id": "cmd.effects.createcustomfolder",
+"name": "cmd.effects.createcustomfolder"
+},
+{
+"context": "effects",
+"id": "cmd.effects.createpresetfolder",
+"name": "cmd.effects.createpresetfolder"
+},
+{
+"context": "effects",
+"id": "cmd.effects.export.preset",
+"name": "cmd.effects.export.preset"
+},
+{
+"context": "effects",
+"id": "cmd.effects.import.preset",
+"name": "cmd.effects.import.preset"
+},
+{
+"context": "effects",
+"id": "cmd.effects.preset.dynamicpreview",
+"name": "cmd.effects.preset.dynamicpreview"
+},
+{
+"context": "effects",
+"id": "cmd.effects.preset.properties",
+"name": "cmd.effects.preset.properties"
+},
+{
+"context": "effects",
+"id": "cmd.effects.setdefaulttransition",
+"name": "cmd.effects.setdefaulttransition"
+},
+{
+"context": "metadata_editor",
+"id": "cmd.metadataeditor.loop",
+"name": "Loop"
+},
+{
+"context": "metadata_editor",
+"id": "cmd.metadataeditor.matchingword.next",
+"name": "Next Matching Word"
+},
+{
+"context": "metadata_editor",
+"id": "cmd.metadataeditor.matchingword.previous",
+"name": "Previous Matching Word"
+},
+{
+"context": "metadata_editor",
+"id": "cmd.metadataeditor.play",
+"name": "Play"
+},
+{
+"context": "metadata_editor",
+"id": "cmd.metadataeditor.play.intoout",
+"name": "Play In to Out"
+},
+{
+"context": "metadata_editor",
+"id": "cmd.metadataeditor.wingtip.metadatadisplay",
+"name": "cmd.metadataeditor.wingtip.metadatadisplay"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.audiounits",
+"name": "cmd.audiomixer.audiounits"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.copytrackeffects",
+"name": "cmd.audiomixer.copytrackeffects"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.edit",
+"name": "cmd.audiomixer.edit"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.effectsafe",
+"name": "cmd.audiomixer.effectsafe"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.fadersafe",
+"name": "cmd.audiomixer.fadersafe"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.loop",
+"name": "cmd.audiomixer.loop"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.meterinput",
+"name": "cmd.audiomixer.meterinput"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.pannersafe",
+"name": "cmd.audiomixer.pannersafe"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.pastetrackeffects",
+"name": "cmd.audiomixer.pastetrackeffects"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.post",
+"name": "cmd.audiomixer.post"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.pre",
+"name": "cmd.audiomixer.pre"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.sendsafe",
+"name": "cmd.audiomixer.sendsafe"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.showhidetracks",
+"name": "cmd.audiomixer.showhidetracks"
+},
+{
+"context": "audiomixer",
+"id": "cmd.audiomixer.touchafterwrite",
+"name": "cmd.audiomixer.touchafterwrite"
+},
+{
+"context": "audioclipmixer",
+"id": "cmd.audioclipmixer.automationmodelatch",
+"name": "cmd.audioclipmixer.automationmodelatch"
+},
+{
+"context": "audioclipmixer",
+"id": "cmd.audioclipmixer.automationmodetouch",
+"name": "cmd.audioclipmixer.automationmodetouch"
+},
+{
+"context": "essentialsound",
+"id": "cmd.essentialsound.solomode",
+"name": "cmd.essentialsound.solomode"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.addcliptoproject",
+"name": "Add Clip to Project"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.ambisonics.monitor.toggle",
+"name": "Monitor Ambisonics"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.closeallclips",
+"name": "Source Clip: Close All"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.closeclip",
+"name": "Source Clip: Close"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.colormanagement.ganged",
+"name": "cmd.monitor.colormanagement.ganged"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.colormanagement.off",
+"name": "cmd.monitor.colormanagement.off"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.colormanagement.on",
+"name": "cmd.monitor.colormanagement.on"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.fields.both",
+"name": "cmd.monitor.fields.both"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.fields.first",
+"name": "cmd.monitor.fields.first"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.fields.second",
+"name": "cmd.monitor.fields.second"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.firstclip",
+"name": "Source Clip: First"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.lastclip",
+"name": "Source Clip: Last"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.multicam.toggle",
+"name": "cmd.monitor.multicam.toggle"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.nextclip",
+"name": "Source Clip: Next"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.alpha",
+"name": "Alpha"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.audio.video",
+"name": "Video and Audio Waveform Split"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.blue",
+"name": "Blue"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.composite",
+"name": "Composite Video"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.green",
+"name": "Green"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.red",
+"name": "Red"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.zoom.10",
+"name": "10%"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.zoom.100",
+"name": "100%"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.zoom.150",
+"name": "150%"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.zoom.1600",
+"name": "1600%"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.zoom.200",
+"name": "200%"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.zoom.25",
+"name": "25%"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.zoom.400",
+"name": "400%"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.zoom.50",
+"name": "50%"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.zoom.75",
+"name": "75%"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.output.zoom.800",
+"name": "800%"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.outputaudiowaveform",
+"name": "Audio Waveform"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.paused.resolution.eighth",
+"name": "1/8"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.paused.resolution.full",
+"name": "Full"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.paused.resolution.half",
+"name": "1/2"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.paused.resolution.quarter",
+"name": "1/4"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.paused.resolution.sixteenth",
+"name": "1/16"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.playback.qualityishigh",
+"name": "High Quality Playback"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.playback.resolution.eighth",
+"name": "1/8"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.playback.resolution.full",
+"name": "Full"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.playback.resolution.half",
+"name": "1/2"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.playback.resolution.quarter",
+"name": "1/4"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.playback.resolution.sixteenth",
+"name": "1/16"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.playstoptoggle",
+"name": "Play-Stop Toggle"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.previousclip",
+"name": "Source Clip: Previous"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.multicam.edit.cameras",
+"name": "cmd.monitor.source.multicam.edit.cameras"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.revealinproject",
+"name": "Reveal in Project"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.showscrollbars",
+"name": "cmd.monitor.source.showscrollbars"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.showtransportcontrols",
+"name": "cmd.monitor.source.showtransportcontrols"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.viewcaptionstream.enable",
+"name": "View Caption Stream Enable"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.viewcaptionstream.stream1",
+"name": "View Caption Stream 1"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.viewcaptionstream.stream10",
+"name": "View Caption Stream 10"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.viewcaptionstream.stream2",
+"name": "View Caption Stream 2"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.viewcaptionstream.stream3",
+"name": "View Caption Stream 3"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.viewcaptionstream.stream4",
+"name": "View Caption Stream 4"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.viewcaptionstream.stream5",
+"name": "View Caption Stream 5"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.viewcaptionstream.stream6",
+"name": "View Caption Stream 6"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.viewcaptionstream.stream7",
+"name": "View Caption Stream 7"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.viewcaptionstream.stream8",
+"name": "View Caption Stream 8"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.source.viewcaptionstream.stream9",
+"name": "View Caption Stream 9"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.step.backward",
+"name": "Step Back"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.step.forward",
+"name": "Step Forward"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.timecodeoverlay",
+"name": "cmd.monitor.timecodeoverlay"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.toggleaudio",
+"name": "cmd.monitor.toggleaudio"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.toggledroppedframeindicator",
+"name": "cmd.monitor.toggledroppedframeindicator"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.togglemarkers",
+"name": "cmd.monitor.togglemarkers"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.togglesafearea",
+"name": "Safe Margins"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.toggletimerulernumbers",
+"name": "cmd.monitor.toggletimerulernumbers"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.toggletransparencygrid",
+"name": "Toggle Transparency Grid"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.tracks.0",
+"name": "cmd.monitor.tracks.0"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.view.sequences.in.timeline",
+"name": "cmd.monitor.view.sequences.in.timeline"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.vrviewer.minimalcontrols",
+"name": "VR Video - Hide Controls"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.vrviewer.settings",
+"name": "VR Video Display Settings"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.vrviewer.toggle",
+"name": "Toggle VR Video Display"
+},
+{
+"context": "source.monitor",
+"id": "cmd.monitor.wingtip.safemargins",
+"name": "cmd.monitor.wingtip.safemargins"
+},
+{
+"context": "source.monitor",
+"id": "cmd.multicam.switch.camera.audio",
+"name": "cmd.multicam.switch.camera.audio"
+},
+{
+"context": "source.monitor",
+"id": "cmd.zoom.player.in",
+"name": "Zoom Monitor In"
+},
+{
+"context": "source.monitor",
+"id": "cmd.zoom.player.out",
+"name": "Zoom Monitor Out"
+},
+{
+"context": "history",
+"id": "cmd.edit.clear",
+"name": "Clear"
+},
+{
+"context": "history",
+"id": "cmd.history.clearhistory",
+"name": "cmd.history.clearhistory"
+},
+{
+"context": "history",
+"id": "cmd.history.settings",
+"name": "cmd.history.settings"
+},
+{
+"context": "history",
+"id": "cmd.history.step.backward",
+"name": "cmd.history.step.backward"
+},
+{
+"context": "history",
+"id": "cmd.history.step.forward",
+"name": "cmd.history.step.forward"
+},
+{
+"context": "markerList",
+"id": "cmd.marker.ignoretimelineselection",
+"name": "cmd.marker.ignoretimelineselection"
+},
+{
+"context": "markerList",
+"id": "cmd.marker.nextrow",
+"name": "Next Marker"
+},
+{
+"context": "markerList",
+"id": "cmd.marker.previousrow",
+"name": "Previous Marker"
+},
+{
+"context": "markerList",
+"id": "cmd.marker.show.allmarkers",
+"name": "cmd.marker.show.allmarkers"
+},
+{
+"context": "markerList",
+"id": "cmd.marker.show.clipmarkers",
+"name": "cmd.marker.show.clipmarkers"
+},
+{
+"context": "markerList",
+"id": "cmd.marker.show.sequencemarkers",
+"name": "cmd.marker.show.sequencemarkers"
+},
+{
+"context": "markerList",
+"id": "cmd.marker.showinout",
+"name": "cmd.marker.showinout"
+},
+{
+"context": "Properties2",
+"id": "cmd.graphics.clear",
+"name": "Clear Selection"
+},
+{
+"context": "Properties2",
+"id": "cmd.monitor.nudge.down.five",
+"name": "Nudge Selected Object down by five"
+},
+{
+"context": "Properties2",
+"id": "cmd.monitor.nudge.down.one",
+"name": "Nudge Selected Object down by one"
+},
+{
+"context": "Properties2",
+"id": "cmd.monitor.nudge.left.five",
+"name": "Nudge Selected Object to left by five"
+},
+{
+"context": "Properties2",
+"id": "cmd.monitor.nudge.left.one",
+"name": "Nudge Selected Object to left by one"
+},
+{
+"context": "Properties2",
+"id": "cmd.monitor.nudge.right.five",
+"name": "Nudge Selected Object to right by five"
+},
+{
+"context": "Properties2",
+"id": "cmd.monitor.nudge.right.one",
+"name": "Nudge Selected Object to right by one"
+},
+{
+"context": "Properties2",
+"id": "cmd.monitor.nudge.up.five",
+"name": "Nudge Selected Object up by five"
+},
+{
+"context": "Properties2",
+"id": "cmd.monitor.nudge.up.one",
+"name": "Nudge Selected Object up by one"
+},
+{
+"context": "Properties2",
+"id": "cmd.properties.goto.adjust.effects.tab",
+"name": "Effects Tab"
+},
+{
+"context": "Properties2",
+"id": "cmd.properties.goto.audio.tab",
+"name": "Audio Tab"
+},
+{
+"context": "Properties2",
+"id": "cmd.properties.goto.captions.tab",
+"name": "Captions Tab"
+},
+{
+"context": "Properties2",
+"id": "cmd.properties.goto.clip",
+"name": "Clip View"
+},
+{
+"context": "Properties2",
+"id": "cmd.properties.goto.effects.audio.tab",
+"name": "Effects Tab - Audio"
+},
+{
+"context": "Properties2",
+"id": "cmd.properties.goto.effects.video.tab",
+"name": "Effects Tab - Video"
+},
+{
+"context": "Properties2",
+"id": "cmd.properties.goto.graphic.template.tab",
+"name": "Templates Tab"
+},
+{
+"context": "Properties2",
+"id": "cmd.properties.goto.info.tab",
+"name": "Info Tab"
+},
+{
+"context": "Properties2",
+"id": "cmd.properties.goto.source",
+"name": "Source View"
+},
+{
+"context": "Properties2",
+"id": "cmd.properties.goto.video.tab",
+"name": "Video Tab"
+},
+{
+"context": "Properties2",
+"id": "cmd.properties.sticky.nav.header",
+"name": "cmd.properties.sticky.nav.header"
+},
+{
+"context": "csxshandler",
+"id": "cmd.file.openinclipmode",
+"name": "Open Clip"
+},
+{
+"context": "ColorControls",
+"id": "cmd.colortools.delete.mask.or.selection",
+"name": "Delete Mask Or Selection"
+},
+{
+"context": "ColorControls",
+"id": "cmd.edit.rename.mask.or.selection",
+"name": "Rename Mask Or Selection"
+},
+{
+"context": "search",
+"id": "cmd.search.newsequencefromselection",
+"name": "New Sequence from Selection"
+},
+{
+"context": "search",
+"id": "cmd.search.openinsourcemonitor",
+"name": "Open in Source Monitor"
+},
+{
+"context": "search",
+"id": "cmd.search.openintimeline",
+"name": "Open in Timeline"
+},
+{
+"context": "search",
+"id": "cmd.search.revealinproject",
+"name": "Reveal in Project"
+}
+]
+}
