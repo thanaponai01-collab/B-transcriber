@@ -3,9 +3,12 @@
     python tools/premiere/ledger.py [--log PATH] [--check]
 
 Reads the catalogue (tools/premiere/catalogue.py), docs/PREMIERE_FACTS.md, the usage frozen from the
-helper's command log (--refresh-usage) and the projects' workflow logs. Writes
+helper's command log (--refresh-usage), the projects' workflow logs and the native proofs
+(docs/research/native-proofs.json, cutdeck/native_registry.py). Writes
 docs/research/premiere-coverage-ledger.json and its summary .md. A re-run keeps each row's
-measured `model` and `proof` (written by probes and the live replay), so it converges.
+measured `model` (written by probes and the live replay), so it converges. `proof` is read from the
+proofs file every run, never carried over, and a command with a proof that routes gets the `native`
+route.
 
 Statuses, decided in this order:
 - REFUSED-by-rule: CutDeck never runs it (quit/close/open/export/save-as, Help, the AI Assistant,
@@ -22,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import dataclasses
 import json
 import re
 import sys
@@ -30,7 +34,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-from cutdeck import keys, menu  # noqa: E402
+from cutdeck import deny, keys, menu, native_registry  # noqa: E402
+from tools.premiere import prove_native  # noqa: E402
 
 CATALOGUE = REPO / "docs" / "research" / "premiere-catalogue.json"
 LEDGER = REPO / "docs" / "research" / "premiere-coverage-ledger.json"
@@ -41,27 +46,9 @@ LOG = Path(r"E:\Me\5.Claude\Transcriber_v2\output\premiere\premiere_commands.jso
 STATUSES = ("LIVE-MODELLED", "LIVE", "DID-NOTHING", "REFUSED-by-rule", "GAP", "lead-only")
 
 # The user's rules: never run for an agent, whatever the route (CLAUDE.md rule 2; user 2026-11-26,
-# 2026-11-29): the AI Assistant, the MCP server, anything that spends Adobe credits; quit, close,
-# open, import, export and save-as dialogs on projects.
-# Credit features named by Premiere's own files: EnhanceAudioCreditDialog.adam.eve (Enhance
-# Speech/Audio), Generative Extend and Variations, the caption-translation dialogs.
-AI_RULE = re.compile(r"assistant|agents|mcp|genai|generative|genextend|genvariations|enhancespeech|"
-                     r"enhanceaudio|translat|credit|firefly|hslscript", re.I)
-USER_RULE_NAME = re.compile(r"\.export|export\.|exportcube|exportlook|\.exit$|\.quit|file\.close|closeall|"
-                            r"openproject|file\.open|openproduction|saveas|savecopy|saveastemplate|revert|"
-                            r"file\.import|importfrom", re.I)
-USER_RULE_PATH = re.compile(r"^File > (Exit|Quit|Close|Open|Export|Save As|Save a Copy|Revert|Import)"
-                            # Preferences and workspaces are read-only (user rule). Each View toggle's state is a key in
-                            # the Prefs file (round 26): Monitor.DMRulers, FE.Prefs.Monitor.GuidesEnabled,
-                            # kToggleDMSnapDecal, BE.Prefs.VolumeWaveformScaling, monitor.program.spatial.zoom.
-                            r"|^View > (Show Rulers|Show Guides|Lock Guides|Snap in Program Monitor|Dynamic Audio Waveforms|Magnification >)"
-                            # Round 29: TL.PREFLinkedSelectionState, FE.Prefs.Timeline.SequenceMarker.Ripple.Mode.
-                            r"|^Sequence > Linked Selection$|^Markers > Ripple Sequence Markers$"
-                            r"|^Window > Workspaces >|^Window > Mode > (Export|Import)"
-                            r"|^Window > Projects >"  # makes another (the user's) project active
-                            r"|^Help >|^Premiere > (Preferences|Keyboard Shortcuts|About)|^Edit > Preferences >"
-                            # Adobe cloud and other apps: Team Projects, Audition, Photoshop
-                            r"|^Edit > Team Project >|^Edit > Edit in Adobe", re.I)
+# 2026-11-29). They are the `ai` and `user-rules` classes of cutdeck/deny.json, which every route loads.
+USER_RULES = tuple(c for c in deny.CLASSES if c.name in ("ai", "user-rules"))
+AI = next(c for c in USER_RULES if c.name == "ai")
 FACT_ROW = re.compile(r"^\|([^|]+)\|([^|]+)\|(.*)\|\s*$")
 NAME = re.compile(r"\b(?:cmd|uif|clip)\.[a-z0-9][a-zA-Z0-9_.]*[a-zA-Z0-9]")
 NOTHING = re.compile(r"did nothing|no-op|nothing happened|silent no-op", re.I)
@@ -201,7 +188,8 @@ def build() -> dict:
     ordered_paths = sorted((p for p in display_paths if " > " in p), key=len, reverse=True)
 
     facts: dict[str, list[dict]] = collections.defaultdict(list)
-    for fr in facts_rows(FACTS.read_text(encoding="utf-8")):
+    head, _, generated = FACTS.read_text(encoding="utf-8").partition(prove_native.FACTS_BEGIN)
+    for fr in facts_rows(head + generated.partition(prove_native.FACTS_END)[2]):
         # A row proves only what its subject cell names; a mention elsewhere in the row is a reference.
         subject = set(NAME.findall(fr["subject"])) | {display_paths[p] for p in menu_refs(fr["subject"], ordered_paths)}
         names = set(NAME.findall(fr["text"])) | {display_paths[p] for p in menu_refs(fr["text"], ordered_paths)}
@@ -216,6 +204,9 @@ def build() -> dict:
         g = json.loads(f.read_text(encoding="utf-8"))
         goldens.setdefault(aliases.get(g["command"], g["command"]), []).append((f.name, g))
     calls = frozen["internal"]
+    proofs = native_registry.load_proofs()
+    proof_of = {p.id: dataclasses.asdict(p) for p in proofs.values()}
+    native = native_registry.routed(proofs)
     mentions = frozen["notes"]
     rows = {}
     for name, r in commands.items():
@@ -226,15 +217,15 @@ def build() -> dict:
             routes["menu"] = [{"path": e["path"], "id": e["id"]} for e in r["menu_bar"] if "id" in e]
         if pressable:
             routes["keys"] = pressable
+        if name in native:
+            routes["native"] = [{"context": native[name].spec.context, "command": name}]
         if r["other_menus"]:
             routes["context_menu"] = [f'{e["surface"].split("/")[-1]}: {e["path"]}' for e in r["other_menus"]]
-        refused = (AI_RULE.search(name) or USER_RULE_NAME.search(name)
-                   or any(AI_RULE.search(p) or USER_RULE_PATH.search(p) for p in paths)
-                   or any("betafeature" in e and AI_RULE.search(e["betafeature"])
-                          for e in r["menu_bar"] + r["other_menus"]))
+        refused = (any(c.matches_id(name) or any(c.matches_path(p) for p in paths) for c in USER_RULES)
+                   or any(AI.matches_id(e["betafeature"]) for e in r["menu_bar"] + r["other_menus"] if "betafeature" in e))
         # CutDeck's own guards (not the user's rules): name them, never count them as Premiere limits.
-        guards = [g for g, hit in (("menu.BLOCKED", any(menu.BLOCKED.search(p) for p in paths)),
-                                   ("keys.BLOCKED", bool(keys.BLOCKED.search(name)))) if hit]
+        guards = [g for g, hit in (("menu.blocked", any(menu.blocked(p) for p in paths)),
+                                   ("keys.blocked", keys.blocked(name) is not None)) if hit]
         prior = old.get(name, {})
         model = prior.get("model") or {"preconditions": None, "effect": None, "undo": None, "cost": None,
                                        "golden": None}
@@ -262,7 +253,7 @@ def build() -> dict:
             "facts": [f"{f['status']}: {f['subject']}" for f in rows_facts],
             "usage": {"calls": calls.get(name, 0), "notes": mentions.get(name, 0)},
             "model": model,
-            "proof": prior.get("proof") or {"tier": None, "at": None, "premiere": None},
+            "proof": proof_of.get(name),
         }
     totals = collections.Counter(r["status"] for r in rows.values())
     # CutDeck commands that set panel values (Effect Controls) reach no single internal command:

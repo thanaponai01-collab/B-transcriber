@@ -1,9 +1,17 @@
 """Keyboard route (cutdeck/keys.py): .kys parsing, which binding is pressed, and the focus guard."""
 import asyncio
+import dataclasses
+import sys
+from pathlib import Path
 
 import pytest
 
-from cutdeck import keys, menu
+from cutdeck import keys, menu, native_registry
+from cutdeck.native_bridge import NativeBridgeError
+from tools.premiere import focus_scenario
+
+sys.path.insert(0, str(Path(__file__).parent / "fakes"))
+from premiere_input import FOREGROUND_START, PREMIERE_HWND, FakePremiere  # noqa: E402
 
 KYS = """<?xml version="1.0" encoding="UTF-8"?>
 <PremiereData Version="3"><shortcuts Version="6"><platform>windows</platform>
@@ -161,3 +169,126 @@ def test_menu_items_reads_each_check_mark(monkeypatch):
     assert got == {"View > Playback Resolution > Full": (False, True, None),
                    "View > Playback Resolution > 1/2": (True, True, None),
                    "View > Playback Resolution > 1/4": (False, False, "Ctrl+4")}
+
+
+SEQ = "fixture simple"
+ADD_EDIT_ALL = "cmd.sequence.razorateditline.all"
+
+
+@pytest.fixture
+def proved_focus(monkeypatch):
+    template = native_registry.ROUTED["cmd.sequence.lift"].proof
+    monkeypatch.setattr(native_registry, "FOCUS_ROUTED", {
+        panel: native_registry.Route(spec, dataclasses.replace(template, id=spec.id, context=spec.context, readback="focus"))
+        for panel, spec in native_registry.FOCUS_SPECS.items()})
+
+
+def helper(fake, command, args):
+    with fake.installed(bridge=True):
+        return asyncio.run(fake.premiere(command, args))
+
+
+@pytest.mark.parametrize("command, args, fronts", [
+    ("menu_command", {"path": "Sequence > Add Edit to All Tracks", "sequence": SEQ}, 0),
+    ("key_command", {"command": ADD_EDIT_ALL, "sequence": SEQ}, 0),
+    ("native_command", {"command": ADD_EDIT_ALL, "sequence": SEQ}, 0),
+    ("native_command", {"command": ADD_EDIT_ALL, "focus": None}, 0),
+    pytest.param("key_command", {"command": "cmd.timeline.slide.left.one", "sequence": SEQ}, 1, id="no-proof-key-route"),
+    pytest.param("menu_command", {"path": "Edit > Undo", "sequence": SEQ}, 1, id="never-bridge-menu-route"),
+])
+def test_the_bridge_route_takes_no_foreground_and_the_key_route_takes_it_once(command, args, fronts):
+    fake = FakePremiere()
+    fake.playhead = 2 * 254016000000
+    out = helper(fake, command, args)
+    assert fake.fronts == fronts and (fake.foreground == FOREGROUND_START) == (fronts == 0)
+    assert (out.get("route") == "native" or command == "native_command") == (fronts == 0)
+    assert "uif.window.Timelines" not in fake.focus_ids
+
+
+@pytest.mark.parametrize("focus", ["program", "effect_controls", "source", "project"])
+def test_without_a_focus_proof_native_command_refuses_a_panel_focus_and_sends_nothing(focus, monkeypatch):
+    monkeypatch.setattr(native_registry, "FOCUS_ROUTED", {})
+    fake = FakePremiere()
+    with pytest.raises(NativeBridgeError, match=f"denied: unregistered: focus {focus} has no Bridge focus id"):
+        helper(fake, "native_command", {"command": ADD_EDIT_ALL, "focus": focus})
+    assert fake.fronts == 0 and fake.focus_ids == [] and fake.bridge_sent == []
+
+
+COMPOSITE = "View > Display Mode > Composite Video"
+
+
+@pytest.fixture
+def composite_on_program(monkeypatch):
+    template = native_registry.ROUTED["cmd.monitor.output.red"].proof
+    spec = next(s for s in native_registry.SPECS if s.id == "cmd.monitor.output.composite")
+    route = native_registry.Route(spec, dataclasses.replace(template, id=spec.id, context=spec.context, panel="program"))
+    monkeypatch.setitem(native_registry.ROUTED, spec.id, route)
+
+
+@pytest.mark.parametrize("focus", [None, "program"])
+def test_a_program_panel_route_focuses_the_program_monitor_by_the_bridge_before_its_id(proved_focus, composite_on_program, focus):
+    fake = FakePremiere()
+    fake.view["display_mode"] = "Red"
+    out = helper(fake, "menu_command", {"path": COMPOSITE, "sequence": SEQ, "focus": focus})
+    assert (out["route"], out["focus"]["focused"]) == ("native", "program")
+    assert fake.bridge_sent == ["uif.window.Program Monitors", "cmd.monitor.output.composite"]
+    assert fake.view["display_mode"] == "Composite Video" and fake.fronts == 0
+
+
+def test_a_program_panel_route_with_no_focus_proof_is_refused_and_sends_nothing(composite_on_program, monkeypatch):
+    monkeypatch.setattr(native_registry, "FOCUS_ROUTED", {})
+    fake = FakePremiere()
+    with pytest.raises(NativeBridgeError, match="denied: unregistered: focus program has no Bridge focus id"):
+        helper(fake, "menu_command", {"path": COMPOSITE, "sequence": SEQ, "focus": None})
+    assert fake.fronts == 0 and fake.bridge_sent == []
+
+
+def test_with_no_bridge_loaded_the_menu_fallback_keeps_its_foreground_step():
+    fake = FakePremiere()
+    fake.playhead = 2 * 254016000000
+    with fake.installed():
+        out = asyncio.run(fake.premiere("menu_command", {"path": "Sequence > Add Edit to All Tracks", "sequence": SEQ}))
+    assert "native_unavailable" in out and fake.fronts == 1 and len(fake.tracks["V1"]) == 2
+
+
+def test_probe_b2s_scenario_cuts_only_after_timeline_focus_and_keeps_the_foreground(proved_focus):
+    fake = FakePremiere()
+
+    def call(command, args):
+        if command == "read_timeline":
+            return {"tracks": [{"kind": "video" if t[0] == "V" else "audio", "clips": cs} for t, cs in fake.tracks.items()]}
+        return helper(fake, command, args)
+    rows = focus_scenario.scenario(call, lambda: fake.foreground, lambda w: setattr(fake, "foreground", w), SEQ,
+                                   clock=iter(range(100)).__next__, sleep=lambda s: None)
+    assert [(r["focus"], r["cut"], r["foreground_kept"], r["pass"]) for r in rows] == [
+        ("program", False, True, True), ("timeline", True, True, True),
+        ("effect_controls", False, True, True), ("timeline", True, True, True)]
+    assert focus_scenario.timeline_foreground_changes(rows) == "0 of 2" and fake.fronts == 0
+    assert fake.focus_ids == ["uif.window.Program Monitors", "uif.window.Effect Controls"]
+    assert fake.bridge_sent == ["uif.window.Program Monitors", ADD_EDIT_ALL, ADD_EDIT_ALL,
+                                "uif.window.Effect Controls", ADD_EDIT_ALL, ADD_EDIT_ALL]
+
+
+@pytest.mark.parametrize("give_back, passes", [(True, [True, False, True, False]), (False, [True, False, False, False])])
+def test_the_scenario_fails_a_step_that_took_the_foreground_and_every_step_it_could_not_give_back(proved_focus, give_back, passes):
+    fake = FakePremiere()
+
+    def call(command, args):
+        if command == "read_timeline":
+            return {"tracks": [{"kind": "video", "clips": fake.tracks["V1"]}]}
+        if command == "native_command" and args["focus"] == "timeline":
+            fake.bring_to_front(PREMIERE_HWND)
+        return helper(fake, command, args)
+    front = (lambda w: setattr(fake, "foreground", w)) if give_back else (lambda w: False)
+    rows = focus_scenario.scenario(call, lambda: fake.foreground, front, SEQ,
+                                   clock=iter(range(100)).__next__, sleep=lambda s: None)
+    assert [r["pass"] for r in rows] == passes
+    assert focus_scenario.timeline_foreground_changes(rows) == ("2 of 2" if give_back else "1 of 2")
+
+
+def test_panel_focus_ids_leave_out_the_timeline_and_the_forms_that_misbehaved():
+    ids = {s.id for s in native_registry.FOCUS_SPECS.values()}
+    assert ids == {"uif.window.Program Monitors", "uif.window.Effect Controls"}
+    assert not ids & {"uif.window.Timelines", "uif.window.Timelines.0.0", "uif.window.Program Monitors.0.0",
+                      "uif.window.Color Controls.0.0"}
+    assert "timeline" not in native_registry.FOCUS_SPECS

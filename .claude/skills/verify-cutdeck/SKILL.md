@@ -164,6 +164,50 @@ cdv.py cleanup --keep-helper      # end your run (--keep-helper when the helper 
   (`output/verify-cutdeck/fixture/copy-*.prproj`) and stops if it is not. The fixture master
   (`fixture.prproj`) is never saved by a replay.
 
+## Prove a Bridge command
+
+A Bridge command id routes only with its own proof in `docs/research/native-proofs.json`
+(`cutdeck/native_registry.py`). `prove-native` is the one way to make or remake that proof, and the
+only writer of the file and of the PREMIERE_FACTS "Native proofs" table:
+
+```
+cdv.py start --label prove        # your own run
+cdv.py fixture-copy               # the fixture copy must be the only open project
+cdv.py prove-native cmd.timeline.nudge.right.one cmd.sequence.razorateditline ...
+cdv.py cleanup --keep-helper
+```
+
+- What each id runs is its case in `docs/research/native-proof-cases.json`: a replay-set case or a
+  setup of its own, the read-back kind (`timeline`, `save`, `frame`, `checkmark`, `selection`: the
+  selected clips, which `timeline` ignores, or `focus`: the window with Premiere's keyboard focus,
+  which shows focus moved but not to which panel) and an
+  inverse that takes the change back without Undo. An id with no case is REFUSED; add one.
+- An id whose effect shows only through another command (`cmd.edit.copy`) has a `follow`: steps
+  run after the id's 2 s window (the foreground bracket closes first), then the read. It PASSes only
+  if that read changed and differs from the same setup and `follow` on a fresh copy without the id.
+  The setup primes the clipboard with other clips, so a copy that did nothing pastes those.
+- A case runs on the timeline its setup opens. `"panel": "program"` focuses the Program Monitor after
+  the setup by its Bridge focus id (`FOCUS_SPECS`), inside the foreground bracket, and the proof
+  records that panel. Prove on the timeline first. Only an id that FAILs there (DID_NOTHING) gets
+  `"panel": "program"` and a second run (issue 324 B9c: monitor ids in `program.monitor`).
+- Panel focus (issue 324 B4): prove `"uif.window.Program Monitors" "uif.window.Effect Controls"`, restart
+  the helper (proofs load at import), then `python tools/premiere/focus_scenario.py` with another
+  window in front: Add Edit to All Tracks after each focus must cut only after timeline focus, with
+  the foreground kept at every step.
+- Put another window in front (the terminal will do). The proof brackets the foreground from before
+  the case's `open_sequence` to after the read-back: PASS needs the foreground kept and the read-back
+  changed within 2 s. Premiere in front at the start is REFUSED; Premiere in front at the end is FAIL;
+  another app in front at the end is INCONCLUSIVE (the user moved it): run that id again.
+- REFUSED also when deny.json names the id, the live command table lacks it, any other project is
+  open, or the helper's log shows another caller in the last 30 min.
+- No Undo or history command runs. After each id the inverse runs and the read-back must return;
+  otherwise (or when the setup left an edit) a fresh fixture copy opens, the last id included, so a
+  rerun starts clean. The window that was in front gets the foreground back after each copy.
+- PASS and FAIL write the id's row (FAIL takes it off the Bridge); INCONCLUSIVE and REFUSED write
+  nothing. Each row records the confirmed-effect latency (send to the first read-back that showed the
+  change, one helper read included) and the id's wall time, restore included. Evidence:
+  `prove-native-<HHMMSS>.json` in the run folder, one per invocation, which each row names.
+
 ## Evidence
 
 Each run writes `output/verify-cutdeck/runs/<run_id>/`: `run.json`, one `NN-<command>[-label].json`
