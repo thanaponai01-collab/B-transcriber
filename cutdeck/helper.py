@@ -32,7 +32,6 @@ from cutdeck.commands.core import command_entries, unknown_command
 from cutdeck.commands.rough_cut import DEFAULT_PRESET, check_preset, presets
 from cutdeck.driver_commands import COMMANDS, MAX_MARKERS, PANEL_COMMANDS, prune_frames  # noqa: F401 (MAX_MARKERS: tests)
 from cutdeck import crash_capture, frame_bounds, sequence_model, text_box
-from cutdeck.program_frame import ProgramFrame
 from cutdeck.helper_protocol import PORT, VERSION
 from cutdeck.sequence_model import Sequence, check_reference_audio
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND, SequenceRefusal
@@ -226,7 +225,6 @@ class Jobs:
         # The panel runs one call at a time and refuses a second as "busy": calls wait their turn here,
         # so a refusal means the user's own panel action, not another caller (or the panel's poll).
         self.panel_turn = asyncio.Lock()
-        self.program_frame = ProgramFrame()
         self.panel_holder: str | None = None
         self._last_poll: str | None = None  # the last logged hks_status poll answer, as JSON
         self.driver_commands: list[str] = []
@@ -513,11 +511,7 @@ class Jobs:
             if "options" not in known and (extra := sorted(set(args) - known)):  # options: its keys ride on top
                 raise ValueError(f"{command} takes no {', '.join(extra)}; it takes: {', '.join(known) or 'nothing'}")
             if spec.run is None:
-                result = None
-                if command == "export_frame":
-                    result = await self.program_frame.export(spec.prepare(args, self._job), self.premiere)
-                if result is None:
-                    result = await self._call_driver(command, args)
+                result = await self._call_driver(command, args)
                 if command == "export_frame" and isinstance(result, dict) and isinstance(result.get("path"), str):
                     try:
                         prune_frames(Path(result["path"]))
@@ -534,15 +528,11 @@ class Jobs:
                 finally:
                     PARENT.reset(token)
         except BaseException as e:
-            if spec is not None and spec.hint != "read" and command != "set_playhead":
-                self.program_frame.wrote()  # a failed write may still have changed the picture
             self._log_command_end({"call": call, "event": "end", "ok": False, "error": f"{type(e).__name__}: {e}"})
             if held is not None:
                 self._last_poll = None
                 self._write_held(held)
             raise
-        if spec.hint != "read" and command != "set_playhead":
-            self.program_frame.wrote()
         # A read changes nothing, so its result can't explain a diff; only its size is kept.
         outcome = ({"result_bytes": len(json.dumps(result, default=str))} if spec.hint == "read"
                    else {"result": result})
