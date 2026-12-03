@@ -1888,18 +1888,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.clear.in",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-clear-in",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.clear.in",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.018,
+    "wall_s": 2.125
    }
   },
   "cmd.clear.inandout": {
@@ -1981,18 +1981,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.clear.inandout",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-clear-in-and-out",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.clear.inandout",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.018,
+    "wall_s": 2.31
    }
   },
   "cmd.clear.out": {
@@ -2070,18 +2070,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.clear.out",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-clear-out",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.clear.out",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.018,
+    "wall_s": 2.388
    }
   },
   "cmd.clip.adjustmentlayer": {
@@ -3359,18 +3359,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.clip.framesample",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case clip-frame-sampling-after-blending",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.clip.framesample",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "save",
+    "latency_s": 0.114,
+    "wall_s": 2.154
    }
   },
   "cmd.clip.generatepeakfile": {
@@ -4262,18 +4262,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.clip.linkaudioandvideo",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case clip-link-after-unlink",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.clip.linkaudioandvideo",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "save",
+    "latency_s": 0.157,
+    "wall_s": 2.386
    }
   },
   "cmd.clip.makesubclip": {
@@ -4580,18 +4580,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.clip.opticalflow",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case clip-optical-flow",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.clip.opticalflow",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "save",
+    "latency_s": 0.109,
+    "wall_s": 2.521
    }
   },
   "cmd.clip.overlay": {
@@ -5416,18 +5416,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.clip.videooptions.addframehold",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case clip-add-frame-hold",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.clip.videooptions.addframehold",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.024,
+    "wall_s": 2.037
    }
   },
   "cmd.clip.videooptions.field": {
@@ -5568,18 +5568,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.clip.videooptions.insertframeholdsegment",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case clip-insert-frame-hold-segment",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.clip.videooptions.insertframeholdsegment",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.027,
+    "wall_s": 2.379
    }
   },
   "cmd.clipgrid.pastegradetoclip.andappend": {
@@ -7338,18 +7338,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.common.setin",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-mark-in",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.common.setin",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.036,
+    "wall_s": 2.3
    }
   },
   "cmd.common.setout": {
@@ -7428,18 +7428,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.common.setout",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-mark-out",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.common.setout",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.017,
+    "wall_s": 2.273
    }
   },
   "cmd.conform": {
@@ -7875,18 +7875,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.edit.clear",
-    "effect": "SAME_AS_MENU",
-    "undo": "incomplete",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case edit-clear",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.edit.clear",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.019,
+    "wall_s": 2.261
    }
   },
   "cmd.edit.clipgrid.pastegrade": {
@@ -8169,18 +8169,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.edit.cut",
-    "effect": "SAME_AS_MENU",
-    "undo": "incomplete",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case edit-cut",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.edit.cut",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.044,
+    "wall_s": 2.266
    }
   },
   "cmd.edit.deselectall": {
@@ -9631,18 +9631,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.edit.paste",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case edit-paste-at-end",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.edit.paste",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.03,
+    "wall_s": 1.991
    }
   },
   "cmd.edit.pasteattributes": {
@@ -9766,18 +9766,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.edit.pasteinsert",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case edit-paste-insert",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.edit.pasteinsert",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.04,
+    "wall_s": 2.422
    }
   },
   "cmd.edit.preferences.agents": {
@@ -15935,18 +15935,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.graphics.add.shape.ellipse",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case graphics-new-ellipse",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.graphics.add.shape.ellipse",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.072,
+    "wall_s": 2.442
    }
   },
   "cmd.graphics.add.shape.polygon": {
@@ -16002,18 +16002,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.graphics.add.shape.polygon",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case graphics-new-polygon",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.graphics.add.shape.polygon",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.082,
+    "wall_s": 2.536
    }
   },
   "cmd.graphics.add.shape.rectangle": {
@@ -16081,18 +16081,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.graphics.add.shape.rectangle",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case graphics-new-rectangle",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.graphics.add.shape.rectangle",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.089,
+    "wall_s": 2.099
    }
   },
   "cmd.graphics.add.text": {
@@ -16162,18 +16162,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.graphics.add.text",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case graphics-new-text",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.graphics.add.text",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.078,
+    "wall_s": 2.385
    }
   },
   "cmd.graphics.add.text.vertical": {
@@ -16229,18 +16229,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.graphics.add.text.vertical",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case graphics-new-vertical-text",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.graphics.add.text.vertical",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.069,
+    "wall_s": 2.481
    }
   },
   "cmd.graphics.align.horz.max.asGrp": {
@@ -16949,18 +16949,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.graphics.alignment.horizontal.center",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case graphics-align-frame-center-horizontally",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.graphics.alignment.horizontal.center",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.032,
+    "wall_s": 2.497
    }
   },
   "cmd.graphics.alignment.horizontal.left": {
@@ -17020,18 +17020,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.graphics.alignment.horizontal.left",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case graphics-align-frame-left",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.graphics.alignment.horizontal.left",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.024,
+    "wall_s": 2.465
    }
   },
   "cmd.graphics.alignment.horizontal.right": {
@@ -17091,18 +17091,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.graphics.alignment.horizontal.right",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case graphics-align-frame-right",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.graphics.alignment.horizontal.right",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.02,
+    "wall_s": 2.507
    }
   },
   "cmd.graphics.alignment.vertical.bottom": {
@@ -17162,18 +17162,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.graphics.alignment.vertical.bottom",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case graphics-align-frame-bottom",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.graphics.alignment.vertical.bottom",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.03,
+    "wall_s": 2.146
    }
   },
   "cmd.graphics.alignment.vertical.center": {
@@ -17234,18 +17234,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.graphics.alignment.vertical.center",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case graphics-align-frame-center-vertically",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.graphics.alignment.vertical.center",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.021,
+    "wall_s": 2.493
    }
   },
   "cmd.graphics.alignment.vertical.top": {
@@ -17305,18 +17305,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.graphics.alignment.vertical.top",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case graphics-align-frame-top",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.graphics.alignment.vertical.top",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.032,
+    "wall_s": 2.552
    }
   },
   "cmd.graphics.clear": {
@@ -19701,18 +19701,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.marker.clearmarker.all",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-clear-markers",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.marker.clearmarker.all",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.024,
+    "wall_s": 2.398
    }
   },
   "cmd.marker.clearmarker.current": {
@@ -19794,18 +19794,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.marker.clearmarker.current",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-clear-selected-marker",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.marker.clearmarker.current",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.03,
+    "wall_s": 2.44
    }
   },
   "cmd.marker.copypaste.includessequencemarkers": {
@@ -19859,18 +19859,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.marker.copypaste.includessequencemarkers",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-copy-paste-includes-sequence-markers",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.marker.copypaste.includessequencemarkers",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "checkmark",
+    "latency_s": 0.248,
+    "wall_s": 0.996
    }
   },
   "cmd.marker.dvd.prev": {
@@ -20863,18 +20863,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.marker.setsequenceinoutmarkeraroundselection.out",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-mark-selection",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.marker.setsequenceinoutmarkeraroundselection.out",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.046,
+    "wall_s": 2.269
    }
   },
   "cmd.marker.setsequenceinoutmarkeraroundtargetclip": {
@@ -20945,18 +20945,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.marker.setsequenceinoutmarkeraroundtargetclip",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-mark-clip",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.marker.setsequenceinoutmarkeraroundtargetclip",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.023,
+    "wall_s": 2.007
    }
   },
   "cmd.marker.setstopdvdmarker": {
@@ -23158,18 +23158,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.monitor.output.blue",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case view-display-mode-blue",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.monitor.output.blue",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "checkmark",
+    "latency_s": 0.245,
+    "wall_s": 0.834
    }
   },
   "cmd.monitor.output.composite": {
@@ -23271,18 +23271,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.monitor.output.green",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case view-display-mode-green",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.monitor.output.green",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "checkmark",
+    "latency_s": 0.256,
+    "wall_s": 0.877
    }
   },
   "cmd.monitor.output.red": {
@@ -23343,18 +23343,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.monitor.output.red",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case view-display-mode-red",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.monitor.output.red",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "checkmark",
+    "latency_s": 0.272,
+    "wall_s": 0.884
    }
   },
   "cmd.monitor.output.solomode": {
@@ -24107,18 +24107,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.monitor.paused.resolution.half",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case view-paused-resolution-1-2",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.monitor.paused.resolution.half",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "checkmark",
+    "latency_s": 0.235,
+    "wall_s": 0.844
    }
   },
   "cmd.monitor.paused.resolution.quarter": {
@@ -24182,18 +24182,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.monitor.paused.resolution.quarter",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case view-paused-resolution-1-4",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.monitor.paused.resolution.quarter",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "checkmark",
+    "latency_s": 0.245,
+    "wall_s": 0.841
    }
   },
   "cmd.monitor.paused.resolution.sixteenth": {
@@ -24355,18 +24355,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.monitor.playback.resolution.eighth",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case view-playback-resolution-1-8",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.monitor.playback.resolution.eighth",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "checkmark",
+    "latency_s": 0.243,
+    "wall_s": 0.809
    }
   },
   "cmd.monitor.playback.resolution.full": {
@@ -24433,18 +24433,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.monitor.playback.resolution.full",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case view-playback-resolution-full",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.monitor.playback.resolution.full",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "checkmark",
+    "latency_s": 0.257,
+    "wall_s": 0.957
    }
   },
   "cmd.monitor.playback.resolution.half": {
@@ -24554,18 +24554,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.monitor.playback.resolution.quarter",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case view-playback-resolution-1-4",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.monitor.playback.resolution.quarter",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "checkmark",
+    "latency_s": 0.231,
+    "wall_s": 0.824
    }
   },
   "cmd.monitor.playback.resolution.sixteenth": {
@@ -24632,18 +24632,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.monitor.playback.resolution.sixteenth",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case view-playback-resolution-1-16",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.monitor.playback.resolution.sixteenth",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "checkmark",
+    "latency_s": 0.218,
+    "wall_s": 0.8
    }
   },
   "cmd.monitor.playstoptoggle": {
@@ -33820,17 +33820,17 @@
     "context": "global",
     "id": "cmd.sequence.addvideotrack",
     "effect": "EFFECT_READ",
-    "undo": "incomplete",
-    "foreground": "unasserted",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_extra_part1.json case x-add-video-track",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.sequence.addvideotrack",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.04,
+    "wall_s": 2.035
    }
   },
   "cmd.sequence.applydefaultaudiotransition": {
@@ -33900,18 +33900,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.sequence.applydefaultaudiotransition",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case transitions-apply-audio-at-edit",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.sequence.applydefaultaudiotransition",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.031,
+    "wall_s": 2.081
    }
   },
   "cmd.sequence.applydefaulttransitions": {
@@ -33980,18 +33980,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.sequence.applydefaulttransitions",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case transitions-apply-default-to-selection",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.sequence.applydefaulttransitions",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.022,
+    "wall_s": 2.099
    }
   },
   "cmd.sequence.applydefaultvideotransition": {
@@ -34058,18 +34058,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.sequence.applydefaultvideotransition",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case transitions-apply-video-at-edit",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.sequence.applydefaultvideotransition",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.049,
+    "wall_s": 2.043
    }
   },
   "cmd.sequence.audiotrackoutputassignments": {
@@ -34328,18 +34328,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.sequence.decreaseclipvolume",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case keys-decrease-clip-volume",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.sequence.decreaseclipvolume",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.029,
+    "wall_s": 2.434
    }
   },
   "cmd.sequence.decreaseclipvolumemany": {
@@ -34469,17 +34469,17 @@
     "context": "global",
     "id": "cmd.sequence.deletetracks.empty",
     "effect": "EFFECT_READ",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_extra_part1.json case x-delete-empty-tracks",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193237.json cmd.sequence.deletetracks.empty",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.051,
+    "wall_s": 2.197
    }
   },
   "cmd.sequence.deletevideopreviews": {
@@ -35153,18 +35153,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.sequence.extract",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case sequence-extract",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.sequence.extract",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.047,
+    "wall_s": 2.376
    }
   },
   "cmd.sequence.findnextsequencegap": {
@@ -35386,18 +35386,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.sequence.increaseclipvolume",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case keys-increase-clip-volume",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.sequence.increaseclipvolume",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.03,
+    "wall_s": 2.251
    }
   },
   "cmd.sequence.increaseclipvolumemany": {
@@ -35552,18 +35552,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.sequence.lift",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case sequence-lift",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.sequence.lift",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.031,
+    "wall_s": 2.479
    }
   },
   "cmd.sequence.linkedselection": {
@@ -36181,18 +36181,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.sequence.razorateditline.all",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case sequence-add-edit-to-all-tracks",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.sequence.razorateditline.all",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.03,
+    "wall_s": 2.067
    }
   },
   "cmd.sequence.renameaudiotrack": {
@@ -36338,18 +36338,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.sequence.rippletrimnextedittoplayhead",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case keys-ripple-trim-next-edit-to-playhead",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.sequence.rippletrimnextedittoplayhead",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.023,
+    "wall_s": 2.347
    }
   },
   "cmd.sequence.rippletrimpreviousedittoplayhead": {
@@ -36444,18 +36444,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.sequence.selectionfollowsplayhead",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case sequence-selection-follows-playhead",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.sequence.selectionfollowsplayhead",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "checkmark",
+    "latency_s": 0.314,
+    "wall_s": 5.055
    }
   },
   "cmd.sequence.sequencesettingsgeneral": {
@@ -37135,18 +37135,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.set.colorgrade.marker",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-add-color-reference-marker",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.set.colorgrade.marker",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.032,
+    "wall_s": 2.008
    }
   },
   "cmd.set.hslmask.key.source.to.input.to.effect": {
@@ -37274,18 +37274,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.set.marker",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-add-marker",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.set.marker",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.022,
+    "wall_s": 2.25
    }
   },
   "cmd.set.mask.blend.mode.to.add": {
@@ -37434,18 +37434,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.set.rangedmarker",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-add-range-marker",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.set.rangedmarker",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.019,
+    "wall_s": 2.275
    }
   },
   "cmd.set.rangedmarker.inandout": {
@@ -37519,18 +37519,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.set.rangedmarker.inandout",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case markers-add-range-marker-to-in-and-out",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.set.rangedmarker.inandout",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.024,
+    "wall_s": 2.443
    }
   },
   "cmd.source.monitor.zoom.100": {
@@ -41722,18 +41722,18 @@
    "proof": {
     "context": "timeline",
     "id": "cmd.timeline.slide.right.one",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case keys-slide-right-one",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.timeline.slide.right.one",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.035,
+    "wall_s": 2.556
    }
   },
   "cmd.timeline.slide.right.several": {
@@ -41824,18 +41824,18 @@
    "proof": {
     "context": "timeline",
     "id": "cmd.timeline.slip.left.one",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case keys-slip-left-one",
+    "run": "20261203-193145-b4-focus",
+    "evidence": "prove-native-193322.json cmd.timeline.slip.left.one",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.057,
+    "wall_s": 2.659
    }
   },
   "cmd.timeline.slip.left.several": {
