@@ -209,7 +209,8 @@ def test_the_bridge_route_takes_no_foreground_and_the_key_route_takes_it_once(co
 
 
 @pytest.mark.parametrize("focus", ["program", "effect_controls", "source", "project"])
-def test_without_a_focus_proof_native_command_refuses_a_panel_focus_and_sends_nothing(focus):
+def test_without_a_focus_proof_native_command_refuses_a_panel_focus_and_sends_nothing(focus, monkeypatch):
+    monkeypatch.setattr(native_registry, "FOCUS_ROUTED", {})
     fake = FakePremiere()
     with pytest.raises(NativeBridgeError, match=f"denied: unregistered: focus {focus} has no Bridge focus id"):
         helper(fake, "native_command", {"command": ADD_EDIT_ALL, "focus": focus})
