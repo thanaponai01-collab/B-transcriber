@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $src = 'E:\Me\5.Claude\Transcriber_v2\.claude\worktrees\bridge-epic-324\output\native-cutdeck-probe\CutDeckBridgeProbe.acsrf'
 $target = 'C:\Program Files\Adobe\Common\Plug-ins\ControlSurface\CutDeckBridgeProbe.acsrf'
 $receipt = 'E:\Me\5.Claude\Transcriber_v2\.claude\worktrees\bridge-epic-324\output\native-cutdeck-probe\install-receipt.json'
-$expected = '072BBA2BA11EF3DC7DEFF7A01197E018FFEF89973F77CD0AB3A7C4D93BACB0BE'
+$expected = '57D71685A083D9ACFF91B61A348FDAAA13EF024967FE1CA78904321B3917C5E0'
 if (Get-Process -Name 'Adobe Premiere Pro' -ErrorAction SilentlyContinue) { throw 'Close Premiere first' }
 if ((Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash -ne $expected) { throw "$src is not the verified probe build" }
 if (Test-Path -LiteralPath $target) { throw "$target exists; never overwrite it" }

@@ -169,62 +169,130 @@ def probe_b(out):
     flush(out, "probe_b.json", rows)
 
 
+def premiere_ui_thread():
+    ph, _ = premiere_hwnd()
+    return u.GetWindowThreadProcessId(ph, None) if ph else None
+
+
+def lifecycle_lines():
+    import glob, os
+    files = sorted(glob.glob(os.path.join(os.environ["TEMP"], "CutDeckBridgeProbe", "lifecycle-*.jsonl")), key=os.path.getmtime)
+    return Path(files[-1]).read_text(encoding="utf-8").splitlines() if files else []
+
+
 def probe_a(out):
     import probe_client as pc
-    rows = {"start": guard()}
-    rows["host.info"] = pc.call("host.info")
-    rows["events.stats"] = pc.call("events.stats")
-    rows["colorgrade.info"] = pc.call("colorgrade.info")
+    rows = {"start": guard(), "lifecycle": lifecycle_lines()}
+    rows["host.info"] = pc.call("host.info")[0]
+    rows["acquire retry"] = pc.call("colorgrade.acquire")[0]
+    flush(out, "probe_a.json", rows)
+    name = "fixture nest"
+    pp.open_sequence(sequence=name)
+    tl = pp.read_timeline()
+    clip = next(c for t in video_tracks(tl) for c in t["clips"])
+    pp.select_clips(clips=[clip["id"]])
+    rows["selected"] = clip["id"]
+    rows["colorgrade.info selected"] = pc.call("colorgrade.info")[0]
     for op in (1, 2, 3):
-        rows[f"colorgrade.info op{op}"] = pc.call("colorgrade.info", {"operation": op})
-    (out / "probe_a.json").write_text(json.dumps(rows, indent=1, default=str), encoding="utf-8")
-    print(json.dumps(rows, default=str)[:3000])
+        rows[f"colorgrade.info op{op}"] = pc.call("colorgrade.info", {"operation": op})[0]
+    rows["events.stats"] = pc.call("events.stats")[0]
+    rows["lifecycle_after"] = lifecycle_lines()
+    pp.select_clips(clips=[])
+    flush(out, "probe_a.json", rows)
+    print(json.dumps(rows, default=str)[:2500])
 
 
 def probe_c(out):
     import probe_client as pc
     rows = {"start": guard()}
+    name = "fixture nest"
+    pp.open_sequence(sequence=name)
     pc.call("tick.stats", {"reset": True})
     time.sleep(10)
-    rows["tick idle 10s"] = pc.call("tick.stats", {"reset": True})
-    # Latency: N singles vs one batch of N (read-only verbs).
+    rows["tick idle 10s"] = pc.call("tick.stats", {"reset": True})[0]["result"]
+    flush(out, "probe_c.json", rows)
+    # Latency of a no-op: N singles vs one batch of N.
     for n in (1, 5, 15, 50):
         singles = [pc.call("transport.get")[1] for _ in range(n)]
         reply, ms = pc.batch([("transport.get", None)] * n)
-        rows[f"n={n}"] = {"singles_total_ms": round(sum(singles), 2), "batch_round_trip_ms": round(ms, 2),
-                          "batch_tick_ms": reply["result"]["tickMs"]}
-        print(n, rows[f"n={n}"])
-    seq0 = pp.read_timeline()
-    v0 = len(video_tracks(seq0))
-    # Failure semantics: op k fails; are earlier/later ops applied?  add-track, bogus, add-track.
+        rows[f"noop n={n}"] = {"singles_total_ms": round(sum(singles), 2), "batch_round_trip_ms": round(ms, 2),
+                               "batch_tick_ms": reply["result"]["tickMs"]}
+        print(n, rows[f"noop n={n}"])
+    flush(out, "probe_c.json", rows)
+    # Control: one standalone add-track with read-back.
+    v0 = len(video_tracks(pp.read_timeline()))
+    rows["control addvideotrack"] = pc.call("cmd.run", {"context": "global", "command": "cmd.sequence.addvideotrack"})[0]
+    time.sleep(1)
+    v1 = len(video_tracks(pp.read_timeline()))
+    rows["control tracks"] = [v0, v1]
+    flush(out, "probe_c.json", rows)
+    if v1 != v0 + 1:
+        raise SystemExit(f"control failed: tracks {v0}->{v1}")
+    # Real writes: faders on every channel, a host-refused set in the middle.
+    chans = [c["id"] for c in pc.call("mixer.list")[0]["result"]["channels"]]
+    before = {c: pc.call("mixer.get", {"channel": c})[0]["result"]["fader"] for c in chans}
+    ops = []
+    for i, c in enumerate(chans):
+        ops.append(("mixer.set", {"channel": c, "fader": round(before[c] - 3.0, 3)}))
+        if i == len(chans) // 2:
+            ops.append(("mixer.set", {"channel": 999999, "fader": -3.0}))
+    for stop in (False, True):
+        pc.call("tick.stats", {"reset": True})
+        reply, ms = pc.batch(ops, stop_on_error=stop)
+        ticks = pc.call("tick.stats", {"reset": True})[0]["result"]
+        time.sleep(0.3)
+        after = {c: pc.call("mixer.get", {"channel": c})[0]["result"]["fader"] for c in chans}
+        rows[f"fader batch stop_on_error={stop}"] = {"round_trip_ms": round(ms, 2), "reply": reply["result"],
+            "tick_gap_max_ms_around": ticks["max_ms"], "before": before, "after": after}
+        for c in chans:
+            pc.call("mixer.set", {"channel": c, "fader": before[c]})
+        time.sleep(0.3)
+        rows[f"fader restored {stop}"] = {c: pc.call("mixer.get", {"channel": c})[0]["result"]["fader"] for c in chans}
+        flush(out, "probe_c.json", rows)
+        print("faders", stop, reply["result"]["ran"], reply["result"]["failed"], reply["result"]["stoppedAt"], after)
+    # Same-tick read-after-write.
+    c0 = chans[0]
+    rows["mixer same tick"] = pc.batch([("mixer.set", {"channel": c0, "mute": True}), ("mixer.get", {"channel": c0})])[0]
+    time.sleep(0.2)
+    rows["mixer next tick"] = pc.call("mixer.get", {"channel": c0})[0]
+    pc.call("mixer.set", {"channel": c0, "mute": False})
+    # Lumetri deltas on a selected clip, then the inverse deltas.
+    tl = pp.read_timeline()
+    clip = next(c for t in video_tracks(tl) for c in t["clips"])
+    pp.select_clips(clips=[clip["id"]])
+    params = [p["id"] for p in pc.call("lumetri.list")[0]["result"]["parameters"]][:15]
+    pv0 = {p: pc.call("lumetri.get", {"parameter": p})[0].get("result") for p in params}
+    reply, ms = pc.batch([("lumetri.set", {"parameter": p, "delta": 1.0}) for p in params])
+    pv1 = {p: pc.call("lumetri.get", {"parameter": p})[0].get("result") for p in params}
+    reply2, ms2 = pc.batch([("lumetri.set", {"parameter": p, "delta": -1.0}) for p in params])
+    pv2 = {p: pc.call("lumetri.get", {"parameter": p})[0].get("result") for p in params}
+    rows["lumetri batch 15"] = {"round_trip_ms": round(ms, 2), "tick_ms": reply["result"]["tickMs"], "failed": reply["result"]["failed"],
+                                "before": pv0, "after": pv1, "inverse_round_trip_ms": round(ms2, 2), "restored": pv2}
+    pp.select_clips(clips=[])
+    flush(out, "probe_c.json", rows)
+    # Failure semantics with commands: add, bogus, add.
     ops = [("cmd.run", {"context": "global", "command": "cmd.sequence.addvideotrack"}),
            ("cmd.run", {"context": "global", "command": "cmd.no.such.command"}),
            ("cmd.run", {"context": "global", "command": "cmd.sequence.addvideotrack"})]
-    rows["fail continue"] = pc.batch(ops, stop_on_error=False)
+    t0 = len(video_tracks(pp.read_timeline()))
+    rows["cmd fail continue"] = pc.batch(ops, stop_on_error=False)[0]
     time.sleep(1)
-    v1 = len(video_tracks(pp.read_timeline()))
-    rows["fail stop"] = pc.batch(ops, stop_on_error=True)
+    t1 = len(video_tracks(pp.read_timeline()))
+    rows["cmd fail stop"] = pc.batch(ops, stop_on_error=True)[0]
     time.sleep(1)
-    v2 = len(video_tracks(pp.read_timeline()))
-    rows["tracks"] = {"before": v0, "after_continue": v1, "after_stop": v2}
-    # Same-tick read-after-write on the mixer (does a get in the same tick see the set?).
-    ch = pc.call("mixer.list")[0]["result"]["channels"][0]["id"]
-    rows["mixer same tick"] = pc.batch([("mixer.set", {"channel": ch, "mute": True}), ("mixer.get", {"channel": ch})])
-    time.sleep(0.2)
-    rows["mixer next tick"] = pc.call("mixer.get", {"channel": ch})
-    pc.call("mixer.set", {"channel": ch, "mute": False})
-    time.sleep(0.2)
-    rows["mixer restored"] = pc.call("mixer.get", {"channel": ch})
-    rows["cleanup delete empty tracks"] = pc.call("cmd.run", {"context": "global", "command": "cmd.sequence.deletetracks.empty"})
+    t2 = len(video_tracks(pp.read_timeline()))
+    pc.call("cmd.run", {"context": "global", "command": "cmd.sequence.deletetracks.empty"})
     time.sleep(1)
-    rows["tracks"]["after_cleanup"] = len(video_tracks(pp.read_timeline()))
-    print(rows["tracks"])
-    (out / "probe_c.json").write_text(json.dumps(rows, indent=1, default=str), encoding="utf-8")
+    rows["cmd tracks"] = {"before": t0, "after_continue": t1, "after_stop": t2,
+                          "after_cleanup": len(video_tracks(pp.read_timeline()))}
+    print(rows["cmd tracks"])
+    flush(out, "probe_c.json", rows)
 
 
 def probe_d(out):
     import probe_client as pc
-    rows = {"start": guard()}
+    rows = {"start": guard(), "premiere_ui_thread": premiere_ui_thread()}
+    pp.open_sequence(sequence="fixture nest")
     pc.call("events.drain", {"limit": 100000})
     phases = {}
 
@@ -241,6 +309,8 @@ def probe_d(out):
         phases[name] = {"seconds": round(dt, 2), "counts": counts, "rates_hz": {k: round(v / dt, 1) for k, v in counts.items()},
                         "threads": sorted({e["thread"] for e in drained["events"]}), "sample": drained["events"][:12],
                         "dropped": drained["dropped"]}
+        rows["phases"] = phases
+        flush(out, "probe_d.json", rows)
         print(name, phases[name]["counts"], phases[name]["threads"])
 
     window("idle", lambda: None, 5)
@@ -249,13 +319,19 @@ def probe_d(out):
     ch = pc.call("mixer.list")[0]["result"]["channels"][0]["id"]
     window("mixer mute", lambda: pc.call("mixer.set", {"channel": ch, "mute": True}), 1)
     window("mixer unmute", lambda: pc.call("mixer.set", {"channel": ch, "mute": False}), 1)
+    tl = pp.read_timeline()
+    clip = next(c for t in video_tracks(tl) for c in t["clips"])
+    window("select clip", lambda: pp.select_clips(clips=[clip["id"]]), 1)
+    lid = pc.call("lumetri.list")[0]["result"]["parameters"][1]["id"]
+    window("lumetri +1", lambda: pc.call("lumetri.set", {"parameter": lid, "delta": 1.0}), 1)
+    window("lumetri -1", lambda: pc.call("lumetri.set", {"parameter": lid, "delta": -1.0}), 1)
+    window("deselect", lambda: pp.select_clips(clips=[]), 1)
     window("panel focus Effect Controls", lambda: pc.call("cmd.run", {"context": "global", "command": "uif.window.Effect Controls"}), 1)
     window("panel focus Timelines", lambda: pc.call("cmd.run", {"context": "global", "command": "uif.window.Timelines"}), 1)
-    rows["phases"] = phases
-    rows["stats"] = pc.call("events.stats")
-    (out / "probe_d.json").write_text(json.dumps(rows, indent=1, default=str), encoding="utf-8")
-
-
+    window("idle 5s at end", lambda: None, 5)
+    rows["stats"] = pc.call("events.stats")[0]
+    rows["lifecycle"] = lifecycle_lines()
+    flush(out, "probe_d.json", rows)
 
 
 def front_notepad():

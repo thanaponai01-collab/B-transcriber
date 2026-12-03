@@ -603,6 +603,23 @@ std::string colorgradeInfo(Host& host, const json::Args& args) {
     }
     return out.raw("parameters", json::array(rows)).done();
 }
+std::string colorgradeAcquire(Host& host, const json::Args&) {
+    json::Object out;
+    out.integer("hostSuiteVersion", host.version).boolean("alreadyHeld", host.colorgrade != nullptr);
+    if (!host.colorgrade && host.version >= 3) {
+        SPErr acquireError = ::acquire(kADOBESDK_ControlSurfaceHostColorGradeSuite, 1, &host.colorgrade);
+        SPErr refError = -1;
+        if (acquireError == kSPNoError) refError = host.suite->GetColorGradeRef(host.ref, &host.colorgradeRef);
+        if (acquireError == kSPNoError && refError != kSPNoError) {
+            basic->ReleaseSuite(kADOBESDK_ControlSurfaceHostColorGradeSuite, 1);
+            host.colorgrade = nullptr;
+            host.colorgradeRef = nullptr;
+        }
+        trace("colorgrade_ref_retry", acquireError ? acquireError : refError);
+        out.integer("acquireError", acquireError).integer("refError", refError);
+    }
+    return out.boolean("held", host.colorgrade != nullptr).done();
+}
 std::string colorgradeGet(Host& host, const json::Args& args) {
     const auto* suite = need(host.colorgrade, "colorgrade");
     const SdkString id(required<std::string>(args, "parameter"));
@@ -679,6 +696,7 @@ const Verb kVerbs[] = {
     {"marker.goto", markerGoto, "index"},
     {"colorgrade.info", colorgradeInfo, "operation module"},
     {"colorgrade.get", colorgradeGet, "parameter zone"},
+    {"colorgrade.acquire", colorgradeAcquire, ""},
     {"events.drain", eventsDrain, "limit"},
     {"events.stats", eventsStats, ""},
     {"tick.stats", tickStats, "reset"},
@@ -1020,6 +1038,8 @@ template<class T> void fmtArg(std::string& out, T v) {
     else out += " " + std::to_string((long long)v);
 }
 template<const char* Name, class Ref, class... A> SPErr rec(Ref, A... a) {
+    static std::atomic<bool> seen{false};
+    if (!seen.exchange(true)) trace(Name, long(GetCurrentThreadId()));
     std::string detail;
     (fmtArg(detail, a), ...);
     record(Name, std::move(detail));
