@@ -124,7 +124,7 @@ def _track_command(command: str):
         if route is None:
             raise ValueError(f"{command} has no proof that routes (docs/research/native-proofs.json); nothing was sent")
         await keys.run_focused(premiere, route.proof.panel, args.get("sequence"), lambda: {}, front=False)
-        writes = native_bridge.writes()
+        writes_seen = native_bridge.receipts.writes
         before = await premiere("read_sequence", {})
         before_state = await _read_state(premiere)
         await asyncio.to_thread(native_bridge.call, "cmd.run", context=route.spec.context, command=command)
@@ -138,10 +138,9 @@ def _track_command(command: str):
             refused = await _not_one_project() or (None if after.get("project_path") else "the project has no saved path")
             if refused is None:
                 after_state = await _read_state(premiere)
-                if native_bridge.writes() != writes:
+                receipt = native_bridge.receipts.mint(writes_seen, command, after["project_path"], after["name"], before_state, after_state)
+                if receipt is None:
                     refused = "another write command began during this one, and Undo could revert it"
-                else:
-                    receipt = native_bridge.mint_receipt(command, after["project_path"], after["name"], before_state, after_state)
         return {"sequence": after["name"], "project_path": after.get("project_path"), "command": command,
                 "changed": changed, "before": _track_counts(before), "after": _track_counts(after),
                 "undo_receipt": receipt, **({"undo_receipt_refused": refused} if refused else {})}
@@ -163,9 +162,8 @@ def _undo_arguments(args: dict, jobs) -> dict:
 
 
 async def _native_undo(args: dict, premiere: Premiere) -> dict:
-    token = native_bridge.UNDOING.set(True)
-    try:
-        receipt = native_bridge.redeem(args["receipt"])
+    with native_bridge.receipts.undoing():
+        receipt = native_bridge.receipts.redeem(args["receipt"])
         if (refused := await _not_one_project()) is not None:
             raise native_bridge.denied("history", refused)
         await keys.run_focused(premiere, "timeline", receipt.sequence, lambda: {}, front=False)
@@ -186,8 +184,6 @@ async def _native_undo(args: dict, premiere: Premiere) -> dict:
         return {"sequence": after["name"], "undid": receipt.command, "restored": not differs,
                 "before": _state_counts(receipt.after), "after": _track_counts(after), "expected": expected,
                 **({"differs": differs} if differs else {})}
-    finally:
-        native_bridge.UNDOING.reset(token)
 
 
 def _track_arguments(args: dict, jobs) -> dict:

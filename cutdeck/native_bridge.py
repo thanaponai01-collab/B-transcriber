@@ -14,6 +14,7 @@ with its own leave: `undo(receipt)` runs Undo once for the change its receipt re
 """
 from __future__ import annotations
 
+import contextlib
 import contextvars
 import ctypes
 import itertools
@@ -78,9 +79,8 @@ def denied(deny_class: str, message: str) -> NativeBridgeError:
 
 @dataclass(frozen=True)
 class UndoReceipt:
-    """A native write whose read-back showed a change: the one change native Undo may revert. The
-    helper holds only the newest, in memory; any later write command (`void_receipt`) or Bridge write
-    voids it, and `redeem` takes it once. `id` is all an agent holds."""
+    """A native write whose read-back showed a change: the one change native Undo may revert. `id`
+    is all an agent holds."""
     id: str
     command: str
     project: str | None
@@ -89,44 +89,61 @@ class UndoReceipt:
     after: dict
 
 
-_receipt: UndoReceipt | None = None
-_redeeming: UndoReceipt | None = None
-_writes = 0
-UNDOING = contextvars.ContextVar("native_undo", default=False)
+class ReceiptLedger:
+    """The newest UndoReceipt, in memory. A write command (`note_write`) or a Bridge write (`void`)
+    voids it, `redeem` takes it once, and `spend` lets native Undo run for what was redeemed."""
+    _undoing = contextvars.ContextVar("native_undo", default=False)
+
+    def __init__(self):
+        self._live: UndoReceipt | None = None
+        self._redeemed: UndoReceipt | None = None
+        self._writes = 0
+
+    @property
+    def writes(self) -> int:
+        return self._writes
+
+    def void(self) -> None:
+        self._live = self._redeemed = None
+
+    def note_write(self) -> None:
+        if not self._undoing.get():
+            self._writes += 1
+            self.void()
+
+    @contextlib.contextmanager
+    def undoing(self):
+        token = self._undoing.set(True)
+        try:
+            yield
+        finally:
+            self._undoing.reset(token)
+
+    def mint(self, writes_seen: int, command: str, project: str | None, sequence: str, before: dict, after: dict) -> str | None:
+        if self._writes != writes_seen:
+            return None
+        self._live = UndoReceipt(f"undo-{secrets.token_hex(6)}", command, project, sequence, before, after)
+        return self._live.id
+
+    def redeem(self, receipt_id) -> UndoReceipt:
+        if self._live is None or receipt_id != self._live.id:
+            raise denied("history", f"no live undo receipt {receipt_id!r}: a receipt comes from a native write that read back a "
+                                    "change (add_video_track, delete_empty_tracks), is used once, and any later write command voids it. "
+                                    'Undo otherwise with premiere_menu_command "Edit > Undo"')
+        self._redeemed, self._live = self._live, None
+        return self._redeemed
+
+    def spend(self, receipt: UndoReceipt) -> None:
+        if receipt is None or receipt is not self._redeemed:
+            raise denied("history", "native Undo runs only for the receipt just redeemed")
+        self._redeemed = None
 
 
-def void_receipt() -> None:
-    global _receipt, _redeeming, _writes
-    if not UNDOING.get():
-        _writes += 1
-        _receipt = _redeeming = None
-
-
-def writes() -> int:
-    return _writes
-
-
-def mint_receipt(command: str, project: str | None, sequence: str, before: dict, after: dict) -> str:
-    global _receipt
-    _receipt = UndoReceipt(f"undo-{secrets.token_hex(6)}", command, project, sequence, before, after)
-    return _receipt.id
-
-
-def redeem(receipt_id) -> UndoReceipt:
-    global _receipt, _redeeming
-    if _receipt is None or receipt_id != _receipt.id:
-        raise denied("history", f"no live undo receipt {receipt_id!r}: a receipt comes from a native write that read back a "
-                                "change (add_video_track, delete_empty_tracks), is used once, and any later write command voids it. "
-                                'Undo otherwise with premiere_menu_command "Edit > Undo"')
-    _redeeming, _receipt = _receipt, None
-    return _redeeming
+receipts = ReceiptLedger()
 
 
 def undo(receipt: UndoReceipt, timeout: float = 2.0) -> dict:
-    global _redeeming
-    if receipt is None or receipt is not _redeeming:
-        raise denied("history", "native Undo runs only for the receipt just redeemed")
-    _redeeming = None
+    receipts.spend(receipt)
     return _write("cmd.run", timeout, {"context": "global", "command": "cmd.edit.undo"})
 
 
@@ -194,9 +211,8 @@ def call(verb: str, timeout: float = 2.0, **args) -> dict:
 
 
 def _write(verb: str, timeout: float, args: dict) -> dict:
-    global _receipt, _redeeming
     if verb not in READS:
-        _receipt = _redeeming = None
+        receipts.void()
     return _send(verb, timeout, args)
 
 

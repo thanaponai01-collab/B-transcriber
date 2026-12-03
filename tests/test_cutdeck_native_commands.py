@@ -26,7 +26,7 @@ def bridge(monkeypatch):
         return {**action(), "sequence": sequence, "focus": focus}
     monkeypatch.setattr(native_bridge, "_send", send)
     monkeypatch.setattr(keys, "run_focused", run_focused)
-    monkeypatch.setattr(native_bridge, "_receipt", None)
+    monkeypatch.setattr(native_bridge, "receipts", native_bridge.ReceiptLedger())
     monkeypatch.setattr(menu, "open_projects", lambda: ["copy.prproj"])
     return fake
 
@@ -369,7 +369,7 @@ def test_a_write_command_beginning_during_a_track_command_leaves_it_no_receipt(b
     class Racing(TrackPanel):
         async def __call__(self, command, args):
             if command == "read_timeline" and self.counts == (4, 4):
-                native_bridge.void_receipt()
+                native_bridge.receipts.note_write()
             return await super().__call__(command, args)
     out = track_run("add_video_track", {"sequence": "Edit"}, Racing((3, 4), (4, 4)), monkeypatch)
     assert out["changed"] and out["undo_receipt"] is None and "another write command" in out["undo_receipt_refused"]
