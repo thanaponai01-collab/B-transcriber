@@ -8,15 +8,22 @@ from cutdeck.commands.core import command_entries
 from cutdeck.driver_commands import COMMANDS
 
 
+# Specs that wait for their first live proof (issue 324 B9c): no route until `cdv.py prove-native` writes one.
+AWAITING_PROOF = {
+    "cmd.clip.audiooptions.nudgevolumeup", "cmd.clip.audiooptions.nudgevolumedown",
+    "cmd.clip.audiooptions.nudgevolumeup3", "cmd.clip.audiooptions.nudgevolumedown3", "cmd.monitor.output.composite",
+}
+
+
 def unproven(proofs) -> list[str]:
     routed = reg.routed(proofs)
-    return [s.id for s in reg.SPECS if s.id not in routed]
+    return [s.id for s in reg.SPECS if s.id not in routed and s.id not in AWAITING_PROOF]
 
 
 def test_every_routed_id_has_a_proof_that_routes():
     missing = unproven(reg.load_proofs())
     assert missing == [], f"{len(missing)} of {len(reg.SPECS)} routed ids have no proof that routes: {missing}"
-    assert len(reg.ROUTED) == len(reg.SPECS) == 63
+    assert AWAITING_PROOF <= {s.id for s in reg.SPECS}
 
 
 def test_every_proof_names_its_run_date_build_and_panel():
@@ -35,7 +42,7 @@ def test_deleting_one_proof_sends_its_id_back_to_the_menu():
 
 @pytest.mark.parametrize("change", [
     {"effect": "DID_NOTHING"}, {"effect": "DIFFERS"}, {"effect": "INCONCLUSIVE"},
-    {"panel": "program"},
+    {"panel": "source"},
     {"foreground": "moved"},
     {"table_hash": "ab12"},
 ])
@@ -65,6 +72,15 @@ def test_command_for_routes_only_with_the_proof_panel_or_no_focus():
     assert reg.command_for(menu_path="Sequence > Lift", focus=None).proof.panel == "timeline"
     assert reg.command_for(menu_path="Sequence > Lift", focus="program") is None
     assert reg.command_for(key_command="cmd.timeline.slide.right.one", focus=None).spec.context == "timeline"
+
+
+def test_a_proof_on_the_program_panel_routes_and_command_for_names_that_panel():
+    proofs = reg.load_proofs()
+    template = proofs[("global", "cmd.monitor.output.red")]
+    proofs[("program.monitor", "cmd.monitor.output.composite")] = dataclasses.replace(
+        template, context="program.monitor", id="cmd.monitor.output.composite", panel="program")
+    route = reg.routed(proofs)["cmd.monitor.output.composite"]
+    assert (route.proof.panel, route.spec.menu_path) == ("program", "View > Display Mode > Composite Video")
 
 
 @pytest.mark.parametrize("row, message", [

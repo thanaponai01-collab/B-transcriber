@@ -414,6 +414,144 @@
    "replay": "keys-decrease-clip-volume"
   },
   {
+   "id": "cmd.clip.audiooptions.nudgevolumeup",
+   "context": "global",
+   "readback": "timeline",
+   "sequence": "fixture simple",
+   "setup": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture simple"
+     }
+    },
+    {
+     "command": "select_clips",
+     "args": {
+      "sequence": "fixture simple",
+      "clips": [
+       "A1@0"
+      ]
+     }
+    }
+   ],
+   "inverse": [
+    {
+     "native": "cmd.clip.audiooptions.nudgevolumedown",
+     "context": "global"
+    }
+   ]
+  },
+  {
+   "id": "cmd.clip.audiooptions.nudgevolumedown",
+   "context": "global",
+   "readback": "timeline",
+   "sequence": "fixture simple",
+   "setup": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture simple"
+     }
+    },
+    {
+     "command": "select_clips",
+     "args": {
+      "sequence": "fixture simple",
+      "clips": [
+       "A1@0"
+      ]
+     }
+    }
+   ],
+   "inverse": [
+    {
+     "native": "cmd.clip.audiooptions.nudgevolumeup",
+     "context": "global"
+    }
+   ]
+  },
+  {
+   "id": "cmd.clip.audiooptions.nudgevolumeup3",
+   "context": "global",
+   "readback": "timeline",
+   "sequence": "fixture simple",
+   "setup": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture simple"
+     }
+    },
+    {
+     "command": "select_clips",
+     "args": {
+      "sequence": "fixture simple",
+      "clips": [
+       "A1@0"
+      ]
+     }
+    }
+   ],
+   "inverse": [
+    {
+     "native": "cmd.clip.audiooptions.nudgevolumedown3",
+     "context": "global"
+    }
+   ]
+  },
+  {
+   "id": "cmd.clip.audiooptions.nudgevolumedown3",
+   "context": "global",
+   "readback": "timeline",
+   "sequence": "fixture simple",
+   "setup": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture simple"
+     }
+    },
+    {
+     "command": "select_clips",
+     "args": {
+      "sequence": "fixture simple",
+      "clips": [
+       "A1@0"
+      ]
+     }
+    }
+   ],
+   "inverse": [
+    {
+     "native": "cmd.clip.audiooptions.nudgevolumeup3",
+     "context": "global"
+    }
+   ]
+  },
+  {
+   "id": "cmd.monitor.output.composite",
+   "context": "program.monitor",
+   "readback": "checkmark",
+   "sequence": "fixture simple",
+   "setup": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture simple"
+     }
+    },
+    {
+     "command": "menu_command",
+     "args": {
+      "path": "View > Display Mode > Red",
+      "sequence": "fixture simple",
+      "focus": null
+     }
+    }
+   ]
+  },
+  {
    "id": "cmd.timeline.slide.right.one",
    "context": "timeline",
    "readback": "timeline",

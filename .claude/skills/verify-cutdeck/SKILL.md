@@ -185,6 +185,10 @@ cdv.py cleanup --keep-helper
   run after the id's 2 s window (the foreground bracket closes first), then the read. It PASSes only
   if that read changed and differs from the same setup and `follow` on a fresh copy without the id.
   The setup primes the clipboard with other clips, so a copy that did nothing pastes those.
+- A case runs on the timeline its setup opens. `"panel": "program"` focuses the Program Monitor after
+  the setup by its Bridge focus id (`FOCUS_SPECS`), inside the foreground bracket, and the proof
+  records that panel. Prove on the timeline first. Only an id that FAILs there (DID_NOTHING) gets
+  `"panel": "program"` and a second run (issue 324 B9c: monitor ids in `program.monitor`).
 - Panel focus (issue 324 B4): prove `"uif.window.Program Monitors" "uif.window.Effect Controls"`, restart
   the helper (proofs load at import), then `python tools/premiere/focus_scenario.py` with another
   window in front: Add Edit to All Tracks after each focus must cut only after timeline focus, with

@@ -214,6 +214,35 @@ def test_without_a_focus_proof_native_command_refuses_a_panel_focus_and_sends_no
     assert fake.fronts == 0 and fake.focus_ids == [] and fake.bridge_sent == []
 
 
+COMPOSITE = "View > Display Mode > Composite Video"
+
+
+@pytest.fixture
+def composite_on_program(monkeypatch):
+    template = native_registry.ROUTED["cmd.monitor.output.red"].proof
+    spec = next(s for s in native_registry.SPECS if s.id == "cmd.monitor.output.composite")
+    route = native_registry.Route(spec, dataclasses.replace(template, id=spec.id, context=spec.context, panel="program"))
+    monkeypatch.setitem(native_registry.ROUTED, spec.id, route)
+
+
+@pytest.mark.parametrize("focus", [None, "program"])
+def test_a_program_panel_route_focuses_the_program_monitor_by_the_bridge_before_its_id(proved_focus, composite_on_program, focus):
+    fake = FakePremiere()
+    fake.view["display_mode"] = "Red"
+    out = helper(fake, "menu_command", {"path": COMPOSITE, "sequence": SEQ, "focus": focus})
+    assert (out["route"], out["focus"]["focused"]) == ("native", "program")
+    assert fake.bridge_sent == ["uif.window.Program Monitors", "cmd.monitor.output.composite"]
+    assert fake.view["display_mode"] == "Composite Video" and fake.fronts == 0
+
+
+def test_a_program_panel_route_with_no_focus_proof_is_refused_and_sends_nothing(composite_on_program, monkeypatch):
+    monkeypatch.setattr(native_registry, "FOCUS_ROUTED", {})
+    fake = FakePremiere()
+    with pytest.raises(NativeBridgeError, match="denied: unregistered: focus program has no Bridge focus id"):
+        helper(fake, "menu_command", {"path": COMPOSITE, "sequence": SEQ, "focus": None})
+    assert fake.fronts == 0 and fake.bridge_sent == []
+
+
 def test_with_no_bridge_loaded_the_menu_fallback_keeps_its_foreground_step():
     fake = FakePremiere()
     fake.playhead = 2 * 254016000000

@@ -38,6 +38,7 @@ class Case:
     inverse: tuple[dict, ...]
     frame_ticks: str = "0"
     follow: tuple[dict, ...] = ()  # run after the id when its effect shows only through another command
+    panel: str = PANEL  # focused after the setup: the timeline by its open_sequence, another by its FOCUS_SPECS id
 
     @property
     def leaves_edit(self) -> bool:
@@ -51,6 +52,9 @@ def load_cases(path: Path = CASES, replay: Path = REPLAY_SET) -> dict[str, Case]
         if row["readback"] not in get_args(Readback):
             raise ValueError(f"{row['id']}: readback {row['readback']!r} is not one of {', '.join(get_args(Readback))}")
         base = replays[row["replay"]] if "replay" in row else {}
+        panel = row.get("panel", PANEL)
+        if panel != PANEL and panel not in native_registry.FOCUS_SPECS:
+            raise ValueError(f"{row['id']}: panel {panel!r} has no focus step (native_registry.FOCUS_SPECS)")
         sequence = row.get("sequence", base.get("sequence"))
         focus = {"command": "open_sequence", "args": {"sequence": sequence}}
         setup = list(row.get("setup", base.get("setup", [])))
@@ -58,7 +62,7 @@ def load_cases(path: Path = CASES, replay: Path = REPLAY_SET) -> dict[str, Case]
             setup.insert(0, focus)
         cases[row["id"]] = Case(row["id"], row["context"], row["readback"], sequence, tuple(setup),
                                 tuple(row.get("inverse", base.get("restore", ()))), base.get("frame_ticks", ["0"])[0],
-                                tuple(row.get("follow", ())))
+                                tuple(row.get("follow", ())), panel)
     return cases
 
 
@@ -200,6 +204,9 @@ def prove_one(id: str, live: Live, table: dict, cases: dict[str, Case], run: str
     common = {"context": case.context, "readback": kind}
     try:
         _run(live, case.setup)
+        if case.panel != PANEL:
+            focus = native_registry.FOCUS_SPECS[case.panel]
+            live.send(session, focus.context, focus.id, table[(focus.context, focus.id)])
         before = live.read(kind, case)
         sent = live.clock()
         live.send(session, case.context, id, table[(case.context, id)])
@@ -234,7 +241,7 @@ def prove(ids: list[str], live: Live, run: str, premiere: str, today: str, evide
         if outcome.foreground is not None:
             outcome = dataclasses.replace(outcome, proof=Proof(
                 outcome.context, id, "DID_NOTHING" if outcome.latency_s is None else "EFFECT_READ", "unmeasured",
-                outcome.foreground, PANEL, None, premiere, run, f"{evidence} {id}", today, outcome.readback,
+                outcome.foreground, cases[id].panel, None, premiere, run, f"{evidence} {id}", today, outcome.readback,
                 outcome.latency_s, outcome.wall_s))
         outcomes.append(outcome)
     return outcomes
