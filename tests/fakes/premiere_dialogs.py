@@ -247,7 +247,7 @@ class FakeDialogPremiere(FakePremiere):
         from cutdeck.commands import dialog
         items = premiere_input._menu_items() + [{"path": f"Window > Timelines > {self.name}", "keys": None, "id": 999001, "enabled_hint": True}]
         self.by_id = {it["id"]: it["path"] for it in items}
-        patches = [
+        patches = [premiere_input.no_bridge(),
             (menu, "items", lambda window=None: items), (menu, "_user32", lambda: self), (menu, "_bring_to_front", lambda h: None),
             (screenshot, "premiere_window", lambda: MAIN), (ui, "_user32", lambda: self),
             (ui, "_class", self._class), (ui, "_pid", lambda h: 7), (ui, "_rect", self._rect), (ui, "_thread_info", self._thread_info),
