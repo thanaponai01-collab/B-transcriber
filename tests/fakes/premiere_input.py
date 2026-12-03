@@ -32,11 +32,8 @@ so a command run without its precondition does nothing here too:
 A menu item with no measured rule raises: the fake never guesses. Key and Premiere UI routes are not
 faked here too: `keys.press` of a command's shortcut runs the command by name.
 
-The foreground starts on another app (FOREGROUND_START) and `fronts` counts each call that brings
-Premiere to the front, on any route. `installed(bridge=True)` adds the CutDeck Bridge: a `cmd.run` of a
-`uif.window.*` id focuses that panel, and any other id runs its menu item only while the timeline has
-focus, as Add Edit to All Tracks did live (issue 324 probe b2). `focus_ids` lists every panel-focus id
-sent, by key or by Bridge.
+`installed(bridge=True)` adds the CutDeck Bridge: a `cmd.run` of a `uif.window.*` id focuses that panel,
+and any other id runs its menu item only while the timeline has focus, as Add Edit to All Tracks did live.
 """
 from __future__ import annotations
 
@@ -256,7 +253,7 @@ class FakePremiere:
             self.redo.clear()
 
     def run(self, path: str) -> None:
-        if path.startswith("uif.window."):  # a panel-focus id (keys.FOCUS, native_registry.FOCUS_SPECS)
+        if path.startswith("uif.window."):
             self.focus = path
             self.focus_ids.append(path)
             return

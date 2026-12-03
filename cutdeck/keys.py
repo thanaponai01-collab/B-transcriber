@@ -207,13 +207,10 @@ def press_command(command: str, settle_s: float = 0.5) -> dict:
 
 
 async def run_focused(premiere, focus: str | None, sequence: str | None, action, front: bool = True) -> dict:
-    """Run `action()` (a blocking call that presses, posts or sends the command) on the right sequence.
+    """Run `action()` (a blocking call that presses or posts the command) on the right sequence.
     With focus timeline: open `sequence` (or the active one), which focuses its timeline, bring
     Premiere to the front, check the active sequence is still it, and only then act. Another focus
     presses that panel's shortcut. Shared by the key route and the menu route (cutdeck/menu.py).
-    `front` False is the Bridge route (issue 324 B4): nothing brings Premiere to the front. The
-    timeline is focused by open_sequence alone, and a panel whose Bridge focus id has a proof that
-    routes (native_registry.FOCUS_ROUTED) by that id; any other panel is refused before anything is sent.
     `premiere(command, args)` runs a panel command (cutdeck/driver_commands.py `Premiere`)."""
     import asyncio
     expected = None

@@ -297,7 +297,7 @@ class LivePremiere:
             return snapshot._strip(timeline, snapshot.NOISE + snapshot.VIEW)
         if kind == "checkmark":
             return snapshot.checked(self.premiere)
-        if kind == "focus":  # the window with Premiere's keyboard focus: it shows focus moved, not to which panel
+        if kind == "focus":
             from cutdeck import screenshot, win_input
             info = win_input._thread_info(screenshot.premiere_window())
             return info.hwndFocus if info else None

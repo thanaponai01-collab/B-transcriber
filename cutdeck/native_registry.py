@@ -184,10 +184,8 @@ def routed(proofs: dict[tuple[str, str], Proof]) -> dict[str, Route]:
     return {s.id: r for s in SPECS if (r := _route(s, proofs)) is not None}
 
 
-# Panel focus through the Bridge, Premiere left in the background (issue 324 B4, probe b2): the bare
-# uif.window id. The timeline has none: bare Timelines sent to a focused timeline switched to the next
-# sequence, so open_sequence focuses it. Timelines.0.0 and Program Monitors.0.0 did not move focus, and
-# Color Controls.0.0 opened a floating window. A focus id routes only with its own proof, like SPECS.
+# The timeline has no id here: bare Timelines sent to a focused timeline switched to the next sequence.
+# Timelines.0.0 and Program Monitors.0.0 did not move focus, and Color Controls.0.0 opened a floating window.
 FOCUS_SPECS: dict[str, CommandSpec] = {
     "program": _spec("uif.window.Program Monitors"),
     "effect_controls": _spec("uif.window.Effect Controls"),

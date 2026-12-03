@@ -25,7 +25,7 @@ from pathlib import Path
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-TICKS = 254016000000  # per second
+TICKS = 254016000000
 STEPS = ("program", "timeline", "effect_controls", "timeline")
 ADD_EDIT_ALL = "cmd.sequence.razorateditline.all"
 SETTLE_S, POLL_S = 2.0, 0.05
@@ -37,8 +37,6 @@ def video_clips(call, sequence: str) -> int:
 
 
 def scenario(call, foreground, front, sequence: str, clock=time.monotonic, sleep=time.sleep) -> list[dict]:
-    """`call(command, args)` runs a helper command; `foreground()` is the foreground window and
-    `front(window)` puts it back."""
     home, rows = foreground(), []
     for i, focus in enumerate(STEPS):
         if foreground() != home:
@@ -49,7 +47,7 @@ def scenario(call, foreground, front, sequence: str, clock=time.monotonic, sleep
             if opened != home:
                 raise RuntimeError("the foreground was not given back before this step, so no theft could be seen")
             call("native_command", {"command": ADD_EDIT_ALL, "focus": focus, "sequence": sequence})
-        except Exception as e:  # a refused or failed step is a FAIL row, and the next step still runs
+        except Exception as e:
             error = f"{type(e).__name__}: {e}"
         after, deadline = video_clips(call, sequence), clock() + SETTLE_S
         while after == before and clock() < deadline:

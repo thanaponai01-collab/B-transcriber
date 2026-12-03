@@ -171,15 +171,12 @@ def test_menu_items_reads_each_check_mark(monkeypatch):
                    "View > Playback Resolution > 1/4": (False, False, "Ctrl+4")}
 
 
-# --- issue 324 B4: the Bridge route never brings Premiere to the front ---------------------------
-
 SEQ = "fixture simple"
 ADD_EDIT_ALL = "cmd.sequence.razorateditline.all"
 
 
 @pytest.fixture
 def proved_focus(monkeypatch):
-    """Program and Effect Controls focus ids with a proof that routes, as `cdv.py prove-native` writes one."""
     template = native_registry.ROUTED["cmd.sequence.lift"].proof
     monkeypatch.setattr(native_registry, "FOCUS_ROUTED", {
         panel: native_registry.Route(spec, dataclasses.replace(template, id=spec.id, context=spec.context, readback="focus"))
@@ -196,8 +193,8 @@ def helper(fake, command, args):
     ("key_command", {"command": ADD_EDIT_ALL, "sequence": SEQ}, 0),
     ("native_command", {"command": ADD_EDIT_ALL, "sequence": SEQ}, 0),
     ("native_command", {"command": ADD_EDIT_ALL, "focus": None}, 0),
-    ("key_command", {"command": "cmd.timeline.slide.left.one", "sequence": SEQ}, 1),  # no proof: the key route
-    ("menu_command", {"path": "Edit > Undo", "sequence": SEQ}, 1),  # never on the Bridge: the menu route
+    pytest.param("key_command", {"command": "cmd.timeline.slide.left.one", "sequence": SEQ}, 1, id="no-proof-key-route"),
+    pytest.param("menu_command", {"path": "Edit > Undo", "sequence": SEQ}, 1, id="never-bridge-menu-route"),
 ])
 def test_the_bridge_route_takes_no_foreground_and_the_key_route_takes_it_once(command, args, fronts):
     fake = FakePremiere()
@@ -251,7 +248,7 @@ def test_the_scenario_fails_a_step_that_took_the_foreground_and_every_step_it_co
         if command == "read_timeline":
             return {"tracks": [{"kind": "video", "clips": fake.tracks["V1"]}]}
         if command == "native_command" and args["focus"] == "timeline":
-            fake.bring_to_front(PREMIERE_HWND)  # a theft on every timeline step
+            fake.bring_to_front(PREMIERE_HWND)
         return helper(fake, command, args)
     front = (lambda w: setattr(fake, "foreground", w)) if give_back else (lambda w: False)
     rows = focus_scenario.scenario(call, lambda: fake.foreground, front, SEQ,
