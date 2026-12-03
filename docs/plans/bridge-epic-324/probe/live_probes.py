@@ -69,11 +69,19 @@ def state():
             "premiere_active": gti.hwndActive if ok else None}
 
 
+import os
+COPY = os.environ["PROBE_COPY"]  # exact .prproj path of this run's own fixture copy
+
+
 def guard():
     s = state()
     title = s["premiere_title"] or ""
-    if "copy-" not in title and "scratch" not in title.lower():
-        raise SystemExit(f"refusing: open project is not a scratch copy: {title}")
+    stem = Path(COPY).stem
+    if stem not in title:
+        raise SystemExit(f"refusing: active project is not {stem}: {title}")
+    lp = pp.list_project()
+    if Path(lp["path"]).resolve() != Path(COPY).resolve():
+        raise SystemExit(f"refusing: UXP sees {lp['path']}, not {COPY}")
     if s["foreground"] == s["premiere"]:
         raise SystemExit("refusing: Premiere is the foreground window; put another app in front first")
     return s
@@ -89,11 +97,17 @@ def bracket(label, fn):
     ms = (time.perf_counter() - t0) * 1000
     time.sleep(0.4)
     after = state()
+    if Path(COPY).stem not in (after["premiere_title"] or ""):
+        raise SystemExit(f"STOP: active project changed after {label}: {after['premiere_title']}")
     return {"label": label, "ms": round(ms, 2), "result": result, "error": error,
             "foreground_unchanged": before["foreground"] == after["foreground"],
             "last_input_unchanged": before["last_input"] == after["last_input"],
             "premiere_focus_before": before["premiere_focus_text"], "premiere_focus_after": after["premiere_focus_text"],
             "before": before, "after": after}
+
+
+def flush(out, name, rows):
+    (out / name).write_text(json.dumps(rows, indent=1, default=str), encoding="utf-8")
 
 
 def run_cmd(context, command):
@@ -112,19 +126,35 @@ def selection():
 def probe_b(out):
     """Panel focus via uif.window.* with Premiere in the background."""
     rows = {"start": guard()}
+    tl0 = pp.read_timeline(tracks=["V1"])
+    rows["active_sequence_start"] = (tl0.get("name"), tl0.get("sequence_id"))
+    pp.open_sequence(sequence=tl0["name"])
+    tl = pp.read_timeline()
+    clip = next(c for t in video_tracks(tl) for c in t["clips"])
+    mid = str((int(clip["start_ticks"]) + int(clip["end_ticks"])) // 2)
+    pp.set_playhead(ticks=mid)
+    pp.select_clips(clips=[])
+    ctl = bracket("control: select at playhead after open_sequence", lambda: run_cmd("global", "cmd.tlnav.select.clip.at.playhead"))
+    ctl["selection_after"] = selection()
+    rows["control"] = ctl
+    flush(out, "probe_b.json", rows)
+    print("control", ctl["selection_after"], ctl["foreground_unchanged"], ctl["last_input_unchanged"])
+    pp.select_clips(clips=[])
+    if ctl["selection_after"]["selected"] < 1:
+        raise SystemExit("control failed: select-at-playhead selected nothing with timeline focus; probe b is unreadable")
     panels = ["Timelines", "Program Monitors", "Effect Controls", "Source Monitors", "Projects", "Audio Mixers",
               "Properties2", "Scopes", "MarkerList", "Effects", "Color Controls"]
     for form in ("", ".0.0"):
         for p in panels:
             cid = f"uif.window.{p}{form}"
             row = bracket(cid, lambda cid=cid: run_cmd("global", cid))
-            row["shot"] = pp.screenshot().get("path") if form == "" else None
+            row["shot"] = pp.screenshot().get("path")
+            tl = pp.read_timeline(tracks=["V1"])
+            row["active_sequence_after"] = (tl.get("name"), tl.get("sequence_id"))
             rows[cid] = row
+            flush(out, "probe_b.json", rows)
             print(cid, row["error"], row["foreground_unchanged"], row["last_input_unchanged"], row["premiere_focus_after"])
     # Behaviour: a timeline-only command works only when the timeline panel has focus.
-    tl = pp.read_timeline()
-    clip = next(c for t in video_tracks(tl) for c in t["clips"])
-    mid = str((int(clip["start_ticks"]) + int(clip["end_ticks"])) // 2)
     pp.set_playhead(ticks=mid)
     behaviour = {}
     for p in ("Program Monitors", "Timelines", "Effect Controls", "Timelines"):
@@ -132,10 +162,11 @@ def probe_b(out):
         f = bracket(f"focus {p}", lambda p=p: run_cmd("global", f"uif.window.{p}"))
         s = bracket("select at playhead", lambda: run_cmd("global", "cmd.tlnav.select.clip.at.playhead"))
         behaviour[p + f"#{len(behaviour)}"] = {"focus": f, "select": s, "selection_after": selection()}
+        flush(out, "probe_b.json", {**rows, "behaviour": behaviour})
         print("behaviour", p, behaviour[p + f"#{len(behaviour) - 1}"]["selection_after"], s["foreground_unchanged"])
     pp.select_clips(clips=[])
     rows["behaviour"] = behaviour
-    (out / "probe_b.json").write_text(json.dumps(rows, indent=1, default=str), encoding="utf-8")
+    flush(out, "probe_b.json", rows)
 
 
 def probe_a(out):
@@ -225,7 +256,84 @@ def probe_d(out):
     (out / "probe_d.json").write_text(json.dumps(rows, indent=1, default=str), encoding="utf-8")
 
 
+
+
+def front_notepad():
+    import subprocess
+    subprocess.Popen(["notepad.exe"])
+    for _ in range(30):
+        time.sleep(0.1)
+        if "Notepad" in (text(u.GetForegroundWindow()) or ""):
+            return True
+    return False
+
+
+def v_clips(tl):
+    return sum(len(t["clips"]) for t in video_tracks(tl))
+
+
+def probe_b2(out):
+    """Premiere truly in the background: setup first, then Notepad in front, then uif.window.*."""
+    rows = {"start": state()}
+    name = "fixture nest"
+    # 1. Which setup calls take the foreground?
+    setup = {}
+    for label, fn in [("open_sequence", lambda: pp.open_sequence(sequence=name)),
+                      ("set_playhead", lambda: pp.set_playhead(ticks="254016000000")),
+                      ("select_clips []", lambda: pp.select_clips(clips=[])),
+                      ("read_timeline", lambda: pp.read_timeline(tracks=["V1"])),
+                      ("screenshot", lambda: pp.screenshot())]:
+        front_notepad()
+        r = bracket(label, fn)
+        setup[label] = {k: r[k] for k in ("foreground_unchanged", "last_input_unchanged", "error")} | {
+            "fg_after": r["after"]["foreground_text"]}
+        print("setup", label, setup[label])
+    rows["setup"] = setup
+    flush(out, "probe_b2.json", rows)
+    guard_title = Path(COPY).stem
+    # 2. Focus loop with Premiere in the background.
+    pp.open_sequence(sequence=name)
+    front_notepad()
+    panels = ["Program Monitors", "Effect Controls", "Timelines", "Projects", "Properties2", "MarkerList",
+              "Effects", "Timelines", "Timelines.0.0", "Effect Controls.0.0", "Color Controls.0.0"]
+    loop = []
+    for p in panels:
+        if "Notepad" not in (text(u.GetForegroundWindow()) or ""):
+            front_notepad()
+        r = bracket(p, lambda p=p: run_cmd("global", f"uif.window.{p}"))
+        tl = pp.read_timeline(tracks=["V1"])
+        row = {"panel": p, "fg_unchanged": r["foreground_unchanged"], "last_input_unchanged": r["last_input_unchanged"],
+               "fg_after": r["after"]["foreground_text"], "focus_hwnd_after": r["after"]["premiere_focus"],
+               "focus_text_after": r["after"]["premiere_focus_text"], "sequence_after": tl.get("name"), "ms": r["ms"]}
+        loop.append(row)
+        rows["loop"] = loop
+        flush(out, "probe_b2.json", rows)
+        print(row)
+    # 3. Discriminating behaviour: Add Edit to All Tracks only cuts with the timeline focused.
+    behaviour = []
+    pp.open_sequence(sequence=name)
+    for i, p in enumerate(["Program Monitors", "Timelines", "Effect Controls", "Timelines"]):
+        tl = pp.read_timeline()
+        at = str(254016000000 * (2 + i))  # 1 s + i s (ticks per second 254016000000)
+        pp.set_playhead(ticks=at)
+        front_notepad()
+        f = bracket(f"focus {p}", lambda p=p: run_cmd("global", f"uif.window.{p}"))
+        cut = bracket("add edit all", lambda: run_cmd("global", "cmd.sequence.razorateditline.all"))
+        time.sleep(0.5)
+        tl2 = pp.read_timeline()
+        row = {"panel": p, "at": at, "sequence_before": tl.get("name"), "sequence_after": tl2.get("name"),
+               "v_clips_before": v_clips(tl), "v_clips_after": v_clips(tl2),
+               "focus_fg_unchanged": f["foreground_unchanged"], "cut_fg_unchanged": cut["foreground_unchanged"],
+               "focus_hwnd": f["after"]["premiere_focus"], "last_input_unchanged": f["last_input_unchanged"] and cut["last_input_unchanged"]}
+        behaviour.append(row)
+        rows["behaviour"] = behaviour
+        flush(out, "probe_b2.json", rows)
+        print(row)
+        if tl2.get("name") != name:
+            pp.open_sequence(sequence=name)
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    {"a": probe_a, "b": probe_b, "c": probe_c, "d": probe_d}[sys.argv[1]](out)
+    {"b2": probe_b2, "a": probe_a, "b": probe_b, "c": probe_c, "d": probe_d}[sys.argv[1]](out)
