@@ -592,8 +592,9 @@ struct Job {
     bool claim(JobState from, JobState to) { return state.compare_exchange_strong(from, to); }
 };
 
-// The last holder frees a bridge, on whatever thread that is (Update's included), so the destructor
-// never joins, blocks or calls the SDK: stop() has done all of that first.
+// A bridge that was ever in the `live` slot is never freed: an Update may have loaded it just before
+// the slot was cleared and still be inside tick(). So no thread frees under a tick, the tick path
+// never frees, and each Connect leaks one stopped bridge.
 class Bridge {
 public:
     Host host;
@@ -615,7 +616,7 @@ public:
         return kSPNoError;
     }
 
-    // Runs once per bridge, before the slot is cleared. It wakes a waiting request and joins the pipe
+    // Runs once per bridge, after the slot is cleared. It wakes a waiting request and joins the pipe
     // thread, which never waits without a deadline. Then the host fence: a tick that enters now makes
     // no host call, and stop() waits at most kFence for the ticks already inside. If one is left, a
     // verb may still be in the host, so no host suite is released and Shutdown keeps the string suite.
@@ -635,6 +636,7 @@ public:
         {
             std::lock_guard<std::mutex> lock(mutex);
             queue.clear();
+            queued = false;
         }
         const auto deadline = std::chrono::steady_clock::now() + kFence;
         bool fenced = ticksIn == 0;
@@ -647,18 +649,19 @@ public:
     }
 
     // Runs on the host's Update callback: the only place an SDK call is made. Calls may overlap.
+    // With an empty queue it touches only atomics: no lock, no allocation, no wait, no throw.
     void tick() {
         // Counted before `stopping` is read, both sequentially consistent, so stop() sees every tick
         // that read `stopping` as false.
         const int inFlight = ++ticksIn;
         const Leave leave{ticksIn};
         for (int most = maxConcurrentTicks; inFlight > most && !maxConcurrentTicks.compare_exchange_weak(most, inFlight);) {}
-        if (stopping) return;
-        if (!updated) { updated = true; trace("first_update"); }
+        if (stopping || !queued) return;
         std::deque<std::shared_ptr<Job>> jobs;
         {
             std::lock_guard<std::mutex> lock(mutex);
             jobs.swap(queue);
+            queued = false;
         }
         for (const auto& job : jobs) {
             if (!job->claim(JobState::Pending, JobState::Running)) continue;
@@ -686,7 +689,7 @@ private:
     std::atomic<bool> stopping{false};
     std::atomic<int> ticksIn{0};  // tick() calls inside this bridge
     std::deque<std::shared_ptr<Job>> queue;
-    bool updated = false;
+    std::atomic<bool> queued{false};  // set with `queue` under `mutex`; tick() reads it before locking
 
     std::string run(const Job& job) noexcept {
         const auto& id = job.request.id;
@@ -759,6 +762,9 @@ private:
                     return !stopping;
                 skipping = true;
             }
+            // A read that finds bytes waiting completes at once and never sees stopEvent, so a
+            // client that keeps writing would hold Disconnect here without this check.
+            if (stopping) return false;
             OVERLAPPED io = overlapped();
             DWORD read = 0;
             const BOOL started = ReadFile(pipe, chunk, sizeof chunk, nullptr, &io);
@@ -786,6 +792,7 @@ private:
         std::unique_lock<std::mutex> lock(mutex);
         if (stopping) return reply(id, Failure{"shutting_down", "the bridge is disconnecting", std::nullopt});
         queue.push_back(job);
+        queued = true;
         wake.wait_for(lock, std::chrono::milliseconds(timeout), [&] { return job->state == JobState::Done || stopping; });
         if (job->state == JobState::Done) return job->reply;
         if (job->claim(JobState::Pending, JobState::Expired))
@@ -798,21 +805,22 @@ private:
     }
 };
 
-// An instance owns its connected bridge. Update reaches the bridge only through `live`, with one
-// atomic shared_ptr load, and never reads the Instance, which Premiere may delete under it. `live`
-// is static so it outlives deleteInstance. The pipe name allows one bridge per process, so one slot
-// serves every instance. The pipe thread holds no reference: stop() joins it before the slot clears.
-struct Instance { std::shared_ptr<Bridge> bridge; };
+// An instance points at its connected bridge. Update reaches the bridge only through `live`, with
+// one lock-free atomic pointer load, and never reads the Instance, which Premiere may delete under
+// it. The pipe name allows one bridge per process, so one slot serves every instance.
+struct Instance { Bridge* bridge = nullptr; };
 std::vector<Instance*> instances;
-std::atomic<std::shared_ptr<Bridge>> live;
+std::atomic<Bridge*> live{nullptr};
 
-// Disconnect, DeletePluginInstance and Shutdown end a connection here: stop() once, then clear the
-// slot. The bridge is freed on return unless an Update still holds it; then that Update frees it.
+// Disconnect, DeletePluginInstance and Shutdown end a connection here: clear the slot, then stop()
+// once. An Update that comes after the slot is cleared returns on the null check and never touches
+// the bridge's tick count, so overlapping ticks cannot hold up the fence. The bridge is not freed.
 void end(Instance& instance) {
-    const std::shared_ptr<Bridge> bridge = std::move(instance.bridge);
+    Bridge* const bridge = instance.bridge;
     if (!bridge) return;
-    bridge->stop();
+    instance.bridge = nullptr;
     live.store(nullptr);
+    bridge->stop();
 }
 
 SPErr connect(ADOBESDK_ControlSurfacePluginRef ref, ADOBESDK_ControlSurfaceHostRef host, ADOBESDK_ControlSurfaceRef* out) {
@@ -822,12 +830,12 @@ SPErr connect(ADOBESDK_ControlSurfacePluginRef ref, ADOBESDK_ControlSurfaceHostR
     try {
         auto* instance = reinterpret_cast<Instance*>(ref);
         if (instance->bridge) return kSPBadParameterError;
-        auto bridge = std::make_shared<Bridge>();
+        auto bridge = std::make_unique<Bridge>();
         const SPErr error = bridge->start(host);
         trace("connect_result", error);
-        if (error != kSPNoError) { bridge->stop(); return error; }
-        instance->bridge = bridge;
-        live.store(std::move(bridge));
+        if (error != kSPNoError) { bridge->stop(); return error; }  // never published, so it is freed
+        instance->bridge = bridge.get();
+        live.store(bridge.release());
         *out = reinterpret_cast<ADOBESDK_ControlSurfaceRef>(instance);
         return kSPNoError;
     } catch (...) { return kSPBadParameterError; }
@@ -840,7 +848,7 @@ SPErr disconnect(ADOBESDK_ControlSurfacePluginRef ref) {
 }
 SPErr update(ADOBESDK_ControlSurfaceRef ref) {
     if (!ref) return kSPBadParameterError;
-    const std::shared_ptr<Bridge> bridge = live.load();
+    Bridge* const bridge = live.load();
     if (!bridge) return kSPBadParameterError;
     try { bridge->tick(); } catch (...) { return kSPBadParameterError; }
     return kSPNoError;

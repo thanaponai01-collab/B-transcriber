@@ -26,21 +26,27 @@ may still finish. The pipe thread never waits without a deadline.
 
 `Disconnect`, `DeletePluginInstance` and `Shutdown` stop the bridge once, in this order:
 
-1. Wake a waiting request. A `pending` request answers `shutting_down`, and a `running` one
+1. Clear the static slot that `Update` reads. An `Update` that starts after this returns at once.
+2. Wake a waiting request. A `pending` request answers `shutting_down`, and a `running` one
    answers `still_running`.
-2. Cancel pipe I/O and join the pipe thread.
-3. Wait at most 1 s for `Update` calls still inside the bridge. An `Update` that starts after step 1
-   returns at once and makes no host call.
-4. Release the host suites if no `Update` is left inside. Otherwise a verb may still be in the host.
+3. Cancel pipe I/O and join the pipe thread. The pipe thread checks the stop flag before every
+   read, so a client that keeps writing cannot hold it.
+4. Wait at most 1 s for `Update` calls still inside the bridge. An `Update` that enters after step 2
+   makes no host call.
+5. Release the host suites if no `Update` is left inside. Otherwise a verb may still be in the host.
    The plugin then keeps every host suite, `Shutdown` keeps the string suite, and the lifecycle log
    records `fence_expired`.
 
-`Update` takes the bridge from a static slot with one atomic `shared_ptr` load. It never reads the
-plugin instance, which Premiere may delete under it. The last holder frees the bridge. So a verb
-that is still inside the host after `Disconnect` keeps the bridge alive until it returns, and a verb
-that never returns leaks the bridge and the suites. `Disconnect` returns in at most about 1 s
-either way. If Premiere unloads the DLL while such a verb is still inside, the plugin cannot prevent
-a crash.
+`Update` takes the bridge from the static slot with one lock-free atomic pointer load. It never
+reads the plugin instance, which Premiere may delete under it. A bridge that was ever in the slot is
+never freed, because an `Update` may have loaded it just before the slot was cleared. So no thread
+frees memory under an `Update`, and each `Connect` leaks one stopped bridge of 352 bytes. A verb
+that never returns also keeps the suites. `Disconnect` returns in at most about 1 s either way. If
+Premiere unloads the DLL while such a verb is still inside, the plugin cannot prevent a crash.
+
+With an empty queue, `Update` reads and writes only atomics. It takes no lock, allocates nothing,
+waits on nothing and throws nothing. With a request queued, it takes the queue mutex, and the verb
+allocates its reply.
 
 `host.info` reports `maxConcurrentTicks`, the most `Update` calls seen inside the bridge at once
 since the plugin loaded. A value above 1 means that Premiere's host ticks overlap.
@@ -197,7 +203,8 @@ It checks:
 - the tick path: four threads call `Update` on an empty queue while the host thread disconnects
   and reconnects for 2 s. The harness patches the plugin's import table to count each allocation,
   free, lock, wait, sleep and C++ throw made inside `Update`. Every count must be 0. An `Update`
-  that runs `host.info` must count some, which proves the hooks work;
+  that runs `host.info` must count some, which proves the hooks work. Under `-Asan` the plugin
+  allocates through the ASan runtime, not its import table, so that run counts no allocation;
 - HostSuite 1 only, a failed mixer ref, a failed host suite, a pipe name already in use, and a
   failed `Startup`;
 - that every SDK call ran on the host thread, and that every suite and string was released.
@@ -213,7 +220,7 @@ The transcript is saved to `output/native-cutdeck/harness-proof.txt`.
 
 To check memory use after free, add `-Asan` to `verify.ps1`. It builds the plugin and the harness
 with AddressSanitizer into `output/native-cutdeck/asan/` and runs the same checks there. A plugin
-whose `Update` holds no reference to the bridge fails the held-verb cases there with
+that frees a bridge an `Update` may still be using fails the held-verb cases there with
 `heap-use-after-free`.
 
 `CutDeckBridgeHarness perf <plugin.acsrf> <scratch> <ticks>` times each `Update` with an empty

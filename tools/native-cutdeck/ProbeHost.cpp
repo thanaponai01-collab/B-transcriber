@@ -748,8 +748,8 @@ void stuckVerb(Plugin& p) {
 }
 
 // (b) Disconnect comes from another thread while the request is inside its 10 s deadline and the
-// verb runs. The verb returns only after Disconnect has returned, so the held Update is the bridge's
-// last holder: an AddressSanitizer build reports any access after the free.
+// verb runs. The verb returns only after Disconnect has returned, so the held Update finishes on a
+// bridge that has left the slot: an AddressSanitizer build reports any access after a free.
 void disconnectDuringVerb(Plugin& p) {
     holdNext(kHeldCall);
     Client client(R"({"id":"slow","verb":"transport.get","timeout_ms":10000})");
@@ -995,6 +995,14 @@ bool hookImport(const Import& import) {
     return found;
 }
 
+// Under AddressSanitizer the plugin allocates through the ASan runtime, not its import table, so
+// that build counts no allocation or free. The plain build checks both.
+#ifdef __SANITIZE_ADDRESS__
+constexpr bool kCountsAllocations = false;
+#else
+constexpr bool kCountsAllocations = true;
+#endif
+
 // Four threads call Update without pause on an empty queue while this, the host thread, disconnects
 // and reconnects. A positive control first proves the hooks count: an Update that runs host.info
 // allocates and locks.
@@ -1011,7 +1019,8 @@ void tickPath(Plugin& p) {
     while (!client.done()) { inUpdate = true; p.surface->Update(p.ref); inUpdate = false; Sleep(1); }
     expectOk(client.join(), {}, "host.info");
     const long long controlAllocs = allocs, controlLocks = locks;
-    check(controlAllocs > 0 && controlLocks > 0, "the hooks counted no allocation or lock in an Update that ran host.info");
+    check((controlAllocs > 0 || !kCountsAllocations) && controlLocks > 0, "the hooks counted " + std::to_string(controlAllocs) + " allocations and " +
+        std::to_string(controlLocks) + " locks in an Update that ran host.info");
     reset();
     const ADOBESDK_ControlSurfaceRef ref = p.ref;
     std::atomic<bool> go{true};
@@ -1048,7 +1057,8 @@ void tickPath(Plugin& p) {
     check(worst < 500, "a Disconnect took " + std::to_string(worst) + " ms while Updates overlapped");
     std::cout << "PASS tick path: " << counts << " in " << updates << " empty-queue Updates on 4 threads across " << cycles
               << " Disconnect/Connect cycles (worst Disconnect " << worst << " ms); the host.info control counted " << controlAllocs
-              << " allocations and " << controlLocks << " locks; not imported:" << (absent.empty() ? " none" : absent) << '\n';
+              << " allocations and " << controlLocks << " locks; not imported:" << (absent.empty() ? " none" : absent)
+              << (kCountsAllocations ? "" : "; allocations and frees are not counted under AddressSanitizer") << '\n';
 }
 
 // The perf box: QueryPerformanceCounter around each Update with an empty queue, 10 ms apart as in
