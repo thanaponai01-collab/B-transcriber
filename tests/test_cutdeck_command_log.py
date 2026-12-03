@@ -70,7 +70,8 @@ def test_a_refused_command_logs_its_error(tmp_path):
 def test_a_helper_command_logs_the_panel_calls_it_makes(tmp_path, monkeypatch):
     from cutdeck import keys, menu
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: {"menu": path})
-    monkeypatch.setattr(keys, "focus_settled", lambda: 0.0)  # no real Premiere focus to wait for
+    monkeypatch.setattr(keys, "_bring_to_front", lambda hwnd: True)  # no real Premiere to bring forward
+    monkeypatch.setattr(keys.screenshot, "premiere_window", lambda: 1)
 
     async def body(port):
         ws, _, task = await _driver(port, lambda c: {"ok": True, "result": {"name": "Edit"}},
@@ -81,15 +82,16 @@ def test_a_helper_command_logs_the_panel_calls_it_makes(tmp_path, monkeypatch):
 
     asyncio.run(_with_helper(Jobs(tmp_path), body))
     starts = [r for r in _log(tmp_path) if r["event"] == "start"]
-    assert [r["command"] for r in starts] == ["menu_command", "read_sequence", "read_sequence"]
+    assert [r["command"] for r in starts] == ["menu_command", "read_sequence", "open_sequence", "read_sequence"]
     # each panel call names the helper command it ran under; the outer call has none
-    assert [r["parent"] for r in starts] == [None, starts[0]["call"], starts[0]["call"]]
+    assert [r["parent"] for r in starts] == [None] + [starts[0]["call"]] * 3
 
 
 def test_every_logged_call_names_its_caller_including_nested_panel_calls(tmp_path, monkeypatch):
     from cutdeck import keys, menu
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: {"menu": path})
-    monkeypatch.setattr(keys, "focus_settled", lambda: 0.0)  # no real Premiere focus to wait for
+    monkeypatch.setattr(keys, "_bring_to_front", lambda hwnd: True)  # no real Premiere to bring forward
+    monkeypatch.setattr(keys.screenshot, "premiere_window", lambda: 1)
     monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "session-a")
 
     async def body(port):
@@ -103,7 +105,7 @@ def test_every_logged_call_names_its_caller_including_nested_panel_calls(tmp_pat
 
     asyncio.run(_with_helper(Jobs(tmp_path), body))
     starts = [(r["command"], r["caller"].split()[-1]) for r in _log(tmp_path) if r["event"] == "start"]
-    assert starts == [("menu_command", "session-a"), ("read_sequence", "session-a"),
+    assert starts == [("menu_command", "session-a"), ("read_sequence", "session-a"), ("open_sequence", "session-a"),
                       ("read_sequence", "session-a"), ("read_sequence", "session-b")]
 
 

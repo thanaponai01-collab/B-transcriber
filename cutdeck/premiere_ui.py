@@ -32,7 +32,7 @@ import numpy as np
 from PIL import Image, ImageGrab, ImageOps
 
 from cutdeck import keys, menu, screenshot
-from cutdeck.win_input import _class, _thread_info, send_input  # noqa: F401  (also used by keys.focus_settled)
+from cutdeck.win_input import _class, _thread_info, send_input  # noqa: F401
 
 SPEED_TITLE, PASTE_TITLE = "Clip speed / duration", "Paste Attributes"
 SPEED_SIZE = (488, 437)  # the dialog the offsets below were measured on (96 DPI)
@@ -337,7 +337,7 @@ async def paste_attributes(premiere, args: dict) -> dict:
     effect chain and values must equal the source's."""
     sequence, source, clips = args.get("sequence"), args["source"], args["clips"]
     await premiere("select_clips", {"sequence": sequence, "clips": [source]})
-    await keys.run_focused(premiere, "timeline", sequence, lambda: menu.invoke("Edit > Copy", True))
+    await premiere("menu_command", {"path": "Edit > Copy", "sequence": sequence})  # through the Bridge when loaded
     await asyncio.sleep(0.5)
     await premiere("select_clips", {"sequence": sequence, "clips": clips})
     result = await keys.run_focused(premiere, "timeline", sequence, lambda: paste_dialog() or {})

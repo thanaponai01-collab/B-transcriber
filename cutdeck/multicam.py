@@ -119,7 +119,7 @@ async def multicam_cut(premiere, args: dict) -> dict:
                                "steps revert what was done")
         await premiere("select_clips", {"sequence": seq, "clips": [segment[0]["id"]]})
         # The camera items list the selected clip's angles once its timeline has focus (live 2026-11-30).
-        await asyncio.to_thread(menu.invoke, f"Window > Timelines > {seq}", True)
+        await keys.run_focused(premiere, "timeline", seq, dict)
         await asyncio.sleep(0.4)
         prefix = f"clip > multi-camera > [{cut['camera']}] "
         paths = [it["path"] for it in await asyncio.to_thread(menu.items) if it["path"].lower().startswith(prefix)]

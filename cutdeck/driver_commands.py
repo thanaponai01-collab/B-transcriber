@@ -1221,7 +1221,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         Saves the project and returns every segment's camera, read from the save.
         """,
         (("sequence", str), ("cuts", list[dict]), ("track", str, "V1")),
-        run=lambda args, premiere: multicam.multicam_cut(premiere, args), routes=("menu", "uxp")),
+        run=lambda args, premiere: multicam.multicam_cut(premiere, args), routes=("menu", "native", "uxp")),
     "paste_attributes": Command(
         300, _paste_attributes_arguments, "destructive",
         """
@@ -1236,7 +1236,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         """,
         (("source", str), ("clips", list[str]), ("sequence", str | None, None)),
         run=lambda args, premiere: premiere_ui.paste_attributes(premiere, args),
-        routes=("premiere_ui", "menu", "uxp")),
+        routes=("premiere_ui", "menu", "native", "uxp")),
     "edit_text": Command(
         120, _edit_text_arguments, "destructive",
         """

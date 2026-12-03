@@ -114,7 +114,7 @@ def test_paste_attributes_reports_clips_that_differ(monkeypatch):
     calls = []
 
     async def premiere(command, args=None):
-        calls.append(command)
+        calls.append(command if command != "menu_command" else args["path"])
         if command == "read_timeline":
             return {"tracks": [{"clips": [clip("V4@0", 80), clip("V4@10", 80), clip("V4@20", 100)]}]}
         return {}
@@ -125,7 +125,7 @@ def test_paste_attributes_reports_clips_that_differ(monkeypatch):
     monkeypatch.setattr(ui.keys, "run_focused", run_focused)
     out = asyncio.run(ui.paste_attributes(premiere, {"source": "V4@0", "clips": ["V4@10", "V4@20", "V4@30"]}))
     assert out["matching"] == 1 and out["differ"] == ["V4@20", "V4@30"]
-    assert calls == ["select_clips", "select_clips", "read_timeline"]
+    assert calls == ["select_clips", "Edit > Copy", "select_clips", "read_timeline"]  # Copy via menu_command: the Bridge when loaded
 
 
 def test_paste_attributes_arguments_drop_the_source_and_need_a_target():

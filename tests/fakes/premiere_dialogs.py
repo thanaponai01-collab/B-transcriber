@@ -85,8 +85,6 @@ class FakeDialogPremiere(FakePremiere):
             self.remembered["Ripple edit (shift trailing clips)"] = v["Ripple edit (shift trailing clips)"]
 
     def run(self, path: str) -> None:
-        if path.startswith("Window > Timelines > "):
-            return  # focuses the timeline; changes nothing
         title = next((t for t, lay in LAYOUTS.items() if t != "about" and lay["path"] == path), None)
         if title is None:
             return super().run(path)
@@ -245,14 +243,14 @@ class FakeDialogPremiere(FakePremiere):
     def installed(self):
         from cutdeck import keys, menu, ocr, premiere_ui as ui, screenshot
         from cutdeck.commands import dialog
-        items = premiere_input._menu_items() + [{"path": f"Window > Timelines > {self.name}", "keys": None, "id": 999001, "enabled_hint": True}]
+        items = premiere_input._menu_items()
         self.by_id = {it["id"]: it["path"] for it in items}
         patches = [premiere_input.no_bridge(),
-            (menu, "items", lambda window=None: items), (menu, "_user32", lambda: self), (menu, "_bring_to_front", lambda h: None),
+            (menu, "items", lambda window=None: items), (menu, "_user32", lambda: self), (menu, "_bring_to_front", lambda h: None), (keys, "_bring_to_front", lambda h: True),
             (screenshot, "premiere_window", lambda: MAIN), (ui, "_user32", lambda: self),
             (ui, "_class", self._class), (ui, "_pid", lambda h: 7), (ui, "_rect", self._rect), (ui, "_thread_info", self._thread_info),
             (ui, "grab", self.grab), (ui, "click", self.click), (ui, "press", self.press), (ui, "type_text", self.type_text),
-            (keys, "window_title", self._title), (keys, "focus_settled", lambda: None), (ocr, "read", self.ocr_read),
+            (keys, "window_title", self._title), (ocr, "read", self.ocr_read),
             (dialog.time, "sleep", lambda s: None),
         ]
         with ExitStack() as stack:
