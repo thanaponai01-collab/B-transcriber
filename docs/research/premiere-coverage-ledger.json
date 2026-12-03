@@ -1896,7 +1896,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-clear-in",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.clear.inandout": {
@@ -1986,7 +1989,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-clear-in-and-out",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.clear.out": {
@@ -2072,7 +2078,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-clear-out",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.clip.adjustmentlayer": {
@@ -2983,7 +2992,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case clip-enable",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.clip.enableenhanceaudio": {
@@ -3283,7 +3295,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case clip-frame-blending",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.clip.framesample": {
@@ -3352,7 +3367,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case clip-frame-sampling-after-blending",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.clip.generatepeakfile": {
@@ -4252,7 +4270,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case clip-link-after-unlink",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.clip.makesubclip": {
@@ -4567,7 +4588,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case clip-optical-flow",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.clip.overlay": {
@@ -5400,7 +5424,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case clip-add-frame-hold",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.clip.videooptions.field": {
@@ -5549,7 +5576,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case clip-insert-frame-hold-segment",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.clipgrid.pastegradetoclip.andappend": {
@@ -7316,7 +7346,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-mark-in",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.common.setout": {
@@ -7403,7 +7436,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-mark-out",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.conform": {
@@ -7847,7 +7883,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case edit-clear",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.edit.clipgrid.pastegrade": {
@@ -7999,7 +8038,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-122500-bridge-copy",
     "evidence": "06-open_sequence-d1.json, 09-menu_command-d-copy.json, 12-menu_command-d-paste.json, 13-read_timeline-d-after.json",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.edit.creategroup": {
@@ -8135,7 +8177,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case edit-cut",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.edit.deselectall": {
@@ -9594,7 +9639,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case edit-paste-at-end",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.edit.pasteattributes": {
@@ -9726,7 +9774,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case edit-paste-insert",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.edit.preferences.agents": {
@@ -15892,7 +15943,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case graphics-new-ellipse",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.graphics.add.shape.polygon": {
@@ -15956,7 +16010,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case graphics-new-polygon",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.graphics.add.shape.rectangle": {
@@ -16032,7 +16089,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case graphics-new-rectangle",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.graphics.add.text": {
@@ -16110,7 +16170,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case graphics-new-text",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.graphics.add.text.vertical": {
@@ -16174,7 +16237,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case graphics-new-vertical-text",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.graphics.align.horz.max.asGrp": {
@@ -16891,7 +16957,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case graphics-align-frame-center-horizontally",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.graphics.alignment.horizontal.left": {
@@ -16959,7 +17028,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case graphics-align-frame-left",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.graphics.alignment.horizontal.right": {
@@ -17027,7 +17099,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case graphics-align-frame-right",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.graphics.alignment.vertical.bottom": {
@@ -17095,7 +17170,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case graphics-align-frame-bottom",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.graphics.alignment.vertical.center": {
@@ -17164,7 +17242,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case graphics-align-frame-center-vertically",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.graphics.alignment.vertical.top": {
@@ -17232,7 +17313,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case graphics-align-frame-top",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.graphics.clear": {
@@ -19625,7 +19709,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-clear-markers",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.marker.clearmarker.current": {
@@ -19715,7 +19802,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-clear-selected-marker",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.marker.copypaste.includessequencemarkers": {
@@ -19777,7 +19867,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-copy-paste-includes-sequence-markers",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.marker.dvd.prev": {
@@ -20778,7 +20871,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-mark-selection",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.marker.setsequenceinoutmarkeraroundtargetclip": {
@@ -20857,7 +20953,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-mark-clip",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.marker.setstopdvdmarker": {
@@ -22959,7 +23058,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case view-display-mode-alpha",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.monitor.output.audio.video": {
@@ -23064,7 +23166,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case view-display-mode-blue",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.monitor.output.composite": {
@@ -23174,7 +23279,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case view-display-mode-green",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.monitor.output.red": {
@@ -23243,7 +23351,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case view-display-mode-red",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.monitor.output.solomode": {
@@ -24004,7 +24115,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case view-paused-resolution-1-2",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.monitor.paused.resolution.quarter": {
@@ -24076,7 +24190,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case view-paused-resolution-1-4",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.monitor.paused.resolution.sixteenth": {
@@ -24246,7 +24363,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case view-playback-resolution-1-8",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.monitor.playback.resolution.full": {
@@ -24321,7 +24441,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case view-playback-resolution-full",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.monitor.playback.resolution.half": {
@@ -24439,7 +24562,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case view-playback-resolution-1-4",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.monitor.playback.resolution.sixteenth": {
@@ -24514,7 +24640,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case view-playback-resolution-1-16",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.monitor.playstoptoggle": {
@@ -33698,7 +33827,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_extra_part1.json case x-add-video-track",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.applydefaultaudiotransition": {
@@ -33776,7 +33908,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case transitions-apply-audio-at-edit",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.applydefaulttransitions": {
@@ -33853,7 +33988,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case transitions-apply-default-to-selection",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.applydefaultvideotransition": {
@@ -33928,7 +34066,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case transitions-apply-video-at-edit",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.audiotrackoutputassignments": {
@@ -34195,7 +34336,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case keys-decrease-clip-volume",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.decreaseclipvolumemany": {
@@ -34332,7 +34476,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_extra_part1.json case x-delete-empty-tracks",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.deletevideopreviews": {
@@ -35014,7 +35161,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case sequence-extract",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.findnextsequencegap": {
@@ -35244,7 +35394,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case keys-increase-clip-volume",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.increaseclipvolumemany": {
@@ -35407,7 +35560,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case sequence-lift",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.linkedselection": {
@@ -35939,7 +36095,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case sequence-add-edit",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.razorateditline.all": {
@@ -36030,7 +36189,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case sequence-add-edit-to-all-tracks",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.renameaudiotrack": {
@@ -36184,7 +36346,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case keys-ripple-trim-next-edit-to-playhead",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.rippletrimpreviousedittoplayhead": {
@@ -36287,7 +36452,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case sequence-selection-follows-playhead",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.sequencesettingsgeneral": {
@@ -36480,7 +36648,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case sequence-show-through-edits",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.sequence.simplifysequence": {
@@ -36972,7 +37143,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-add-color-reference-marker",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.set.hslmask.key.source.to.input.to.effect": {
@@ -37108,7 +37282,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-add-marker",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.set.mask.blend.mode.to.add": {
@@ -37265,7 +37442,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-add-range-marker",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.set.rangedmarker.inandout": {
@@ -37347,7 +37527,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case markers-add-range-marker-to-in-and-out",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.source.monitor.zoom.100": {
@@ -41532,7 +41715,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case keys-slide-right-one",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.timeline.slide.right.several": {
@@ -41631,7 +41817,10 @@
     "premiere": "27.0.0.88",
     "run": "20261203-104917-native-gap-probe",
     "evidence": "native_replay.json case keys-slip-left-one",
-    "at": "2026-12-03"
+    "at": "2026-12-03",
+    "readback": null,
+    "latency_s": null,
+    "wall_s": null
    }
   },
   "cmd.timeline.slip.left.several": {

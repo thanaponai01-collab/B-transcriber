@@ -112,6 +112,18 @@ def _thread_info(hwnd: int) -> _GUITHREADINFO | None:
     return info if user32.GetGUIThreadInfo(thread, ctypes.byref(info)) else None
 
 
+def foreground() -> int:
+    """The foreground window: read at both ends of a bracket, a change in between means something
+    took the foreground (cdv.py prove-native)."""
+    return ctypes.windll.user32.GetForegroundWindow()
+
+
+def window_pid(hwnd: int) -> int:
+    pid = wintypes.DWORD()
+    ctypes.windll.user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    return pid.value
+
+
 def _bring_to_front(hwnd: int) -> bool:
     user32 = ctypes.windll.user32
     if user32.GetForegroundWindow() == hwnd:
