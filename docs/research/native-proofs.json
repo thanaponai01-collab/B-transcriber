@@ -68,15 +68,18 @@
   {
    "context": "global",
    "id": "cmd.clip.enable",
-   "effect": "SAME_AS_MENU",
-   "undo": "restores",
-   "foreground": "unasserted",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
    "panel": "timeline",
    "table_hash": null,
    "premiere": "27.0.0.88",
-   "run": "20261203-104917-native-gap-probe",
-   "evidence": "native_replay.json case clip-enable",
-   "at": "2026-12-03"
+   "run": "20261203-175754-prove-native",
+   "evidence": "prove-native-185658.json cmd.clip.enable",
+   "at": "2026-12-03",
+   "readback": "frame",
+   "latency_s": 0.147,
+   "wall_s": 0.722
   },
   {
    "context": "global",
@@ -120,15 +123,18 @@
   {
    "context": "global",
    "id": "cmd.clip.frameblend",
-   "effect": "SAME_AS_MENU",
-   "undo": "restores",
-   "foreground": "unasserted",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
    "panel": "timeline",
    "table_hash": null,
    "premiere": "27.0.0.88",
-   "run": "20261203-104917-native-gap-probe",
-   "evidence": "native_replay.json case clip-frame-blending",
-   "at": "2026-12-03"
+   "run": "20261203-175754-prove-native",
+   "evidence": "prove-native-185658.json cmd.clip.frameblend",
+   "at": "2026-12-03",
+   "readback": "save",
+   "latency_s": 0.119,
+   "wall_s": 2.921
   },
   {
    "context": "global",
@@ -159,15 +165,18 @@
   {
    "context": "global",
    "id": "cmd.sequence.razorateditline",
-   "effect": "SAME_AS_MENU",
-   "undo": "restores",
-   "foreground": "unasserted",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
    "panel": "timeline",
    "table_hash": null,
    "premiere": "27.0.0.88",
-   "run": "20261203-104917-native-gap-probe",
-   "evidence": "native_replay.json case sequence-add-edit",
-   "at": "2026-12-03"
+   "run": "20261203-175754-prove-native",
+   "evidence": "prove-native-185658.json cmd.sequence.razorateditline",
+   "at": "2026-12-03",
+   "readback": "timeline",
+   "latency_s": 0.034,
+   "wall_s": 2.803
   },
   {
    "context": "global",
@@ -250,15 +259,18 @@
   {
    "context": "global",
    "id": "cmd.sequence.showthroughedits",
-   "effect": "SAME_AS_MENU",
-   "undo": "restores",
-   "foreground": "unasserted",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
    "panel": "timeline",
    "table_hash": null,
    "premiere": "27.0.0.88",
-   "run": "20261203-104917-native-gap-probe",
-   "evidence": "native_replay.json case sequence-show-through-edits",
-   "at": "2026-12-03"
+   "run": "20261203-175754-prove-native",
+   "evidence": "prove-native-185658.json cmd.sequence.showthroughedits",
+   "at": "2026-12-03",
+   "readback": "checkmark",
+   "latency_s": 0.26,
+   "wall_s": 0.882
   },
   {
    "context": "global",
@@ -679,15 +691,18 @@
   {
    "context": "global",
    "id": "cmd.monitor.output.alpha",
-   "effect": "SAME_AS_MENU",
-   "undo": "restores",
-   "foreground": "unasserted",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
    "panel": "timeline",
    "table_hash": null,
    "premiere": "27.0.0.88",
-   "run": "20261203-104917-native-gap-probe",
-   "evidence": "native_replay.json case view-display-mode-alpha",
-   "at": "2026-12-03"
+   "run": "20261203-175754-prove-native",
+   "evidence": "prove-native-185658.json cmd.monitor.output.alpha",
+   "at": "2026-12-03",
+   "readback": "checkmark",
+   "latency_s": 0.254,
+   "wall_s": 0.86
   },
   {
    "context": "global",
@@ -818,6 +833,22 @@
    "run": "20261203-104917-native-gap-probe",
    "evidence": "native_extra_part1.json case x-delete-empty-tracks",
    "at": "2026-12-03"
+  },
+  {
+   "context": "timeline",
+   "id": "cmd.timeline.nudge.right.one",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
+   "panel": "timeline",
+   "table_hash": null,
+   "premiere": "27.0.0.88",
+   "run": "20261203-175754-prove-native",
+   "evidence": "prove-native-185643.json cmd.timeline.nudge.right.one",
+   "at": "2026-12-03",
+   "readback": "timeline",
+   "latency_s": 0.106,
+   "wall_s": 0.441
   }
  ]
 }

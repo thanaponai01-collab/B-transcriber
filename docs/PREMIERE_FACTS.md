@@ -696,21 +696,21 @@ included.
 | `cmd.edit.copy` | global | EFFECT_READ | unasserted | - | - | - | `20261203-122500-bridge-copy` | 2026-12-03 |
 | `cmd.edit.paste` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.edit.pasteinsert` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
-| `cmd.clip.enable` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
+| `cmd.clip.enable` | global | EFFECT_READ | kept | frame | 0.147 s | 0.722 s | `20261203-175754-prove-native` | 2026-12-03 |
 | `cmd.clip.linkaudioandvideo` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.clip.videooptions.addframehold` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.clip.videooptions.insertframeholdsegment` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
-| `cmd.clip.frameblend` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
+| `cmd.clip.frameblend` | global | EFFECT_READ | kept | save | 0.119 s | 2.921 s | `20261203-175754-prove-native` | 2026-12-03 |
 | `cmd.clip.opticalflow` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.clip.framesample` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
-| `cmd.sequence.razorateditline` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
+| `cmd.sequence.razorateditline` | global | EFFECT_READ | kept | timeline | 0.034 s | 2.803 s | `20261203-175754-prove-native` | 2026-12-03 |
 | `cmd.sequence.razorateditline.all` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.sequence.applydefaultaudiotransition` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.sequence.applydefaultvideotransition` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.sequence.applydefaulttransitions` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.sequence.lift` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.sequence.extract` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
-| `cmd.sequence.showthroughedits` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
+| `cmd.sequence.showthroughedits` | global | EFFECT_READ | kept | checkmark | 0.26 s | 0.882 s | `20261203-175754-prove-native` | 2026-12-03 |
 | `cmd.sequence.selectionfollowsplayhead` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.set.marker` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.marker.clearmarker.all` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
@@ -743,7 +743,7 @@ included.
 | `cmd.monitor.playback.resolution.sixteenth` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.monitor.paused.resolution.half` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.monitor.paused.resolution.quarter` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
-| `cmd.monitor.output.alpha` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
+| `cmd.monitor.output.alpha` | global | EFFECT_READ | kept | checkmark | 0.254 s | 0.86 s | `20261203-175754-prove-native` | 2026-12-03 |
 | `cmd.monitor.output.red` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.monitor.output.green` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.monitor.output.blue` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
@@ -754,6 +754,7 @@ included.
 | `cmd.sequence.rippletrimnextedittoplayhead` | global | SAME_AS_MENU | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.sequence.addvideotrack` | global | EFFECT_READ | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
 | `cmd.sequence.deletetracks.empty` | global | EFFECT_READ | unasserted | - | - | - | `20261203-104917-native-gap-probe` | 2026-12-03 |
+| `cmd.timeline.nudge.right.one` | timeline | EFFECT_READ | kept | timeline | 0.106 s | 0.441 s | `20261203-175754-prove-native` | 2026-12-03 |
 <!-- /native-proofs -->
 
 ## Subclips (27.0.0, 2026-11-30)

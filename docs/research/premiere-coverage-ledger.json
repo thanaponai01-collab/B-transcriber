@@ -2984,18 +2984,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.clip.enable",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case clip-enable",
+    "run": "20261203-175754-prove-native",
+    "evidence": "prove-native-185658.json cmd.clip.enable",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "frame",
+    "latency_s": 0.147,
+    "wall_s": 0.722
    }
   },
   "cmd.clip.enableenhanceaudio": {
@@ -3287,18 +3287,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.clip.frameblend",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case clip-frame-blending",
+    "run": "20261203-175754-prove-native",
+    "evidence": "prove-native-185658.json cmd.clip.frameblend",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "save",
+    "latency_s": 0.119,
+    "wall_s": 2.921
    }
   },
   "cmd.clip.framesample": {
@@ -23050,18 +23050,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.monitor.output.alpha",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case view-display-mode-alpha",
+    "run": "20261203-175754-prove-native",
+    "evidence": "prove-native-185658.json cmd.monitor.output.alpha",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "checkmark",
+    "latency_s": 0.254,
+    "wall_s": 0.86
    }
   },
   "cmd.monitor.output.audio.video": {
@@ -36087,18 +36087,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.sequence.razorateditline",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case sequence-add-edit",
+    "run": "20261203-175754-prove-native",
+    "evidence": "prove-native-185658.json cmd.sequence.razorateditline",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "timeline",
+    "latency_s": 0.034,
+    "wall_s": 2.803
    }
   },
   "cmd.sequence.razorateditline.all": {
@@ -36640,18 +36640,18 @@
    "proof": {
     "context": "global",
     "id": "cmd.sequence.showthroughedits",
-    "effect": "SAME_AS_MENU",
-    "undo": "restores",
-    "foreground": "unasserted",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
     "panel": "timeline",
     "table_hash": null,
     "premiere": "27.0.0.88",
-    "run": "20261203-104917-native-gap-probe",
-    "evidence": "native_replay.json case sequence-show-through-edits",
+    "run": "20261203-175754-prove-native",
+    "evidence": "prove-native-185658.json cmd.sequence.showthroughedits",
     "at": "2026-12-03",
-    "readback": null,
-    "latency_s": null,
-    "wall_s": null
+    "readback": "checkmark",
+    "latency_s": 0.26,
+    "wall_s": 0.882
    }
   },
   "cmd.sequence.simplifysequence": {
@@ -40765,7 +40765,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "timeline",
+    "id": "cmd.timeline.nudge.right.one",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-175754-prove-native",
+    "evidence": "prove-native-185643.json cmd.timeline.nudge.right.one",
+    "at": "2026-12-03",
+    "readback": "timeline",
+    "latency_s": 0.106,
+    "wall_s": 0.441
+   }
   },
   "cmd.timeline.nudge.right.several": {
    "display": null,
