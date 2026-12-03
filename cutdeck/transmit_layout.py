@@ -20,7 +20,7 @@ import ctypes
 import sys
 
 NAME = "Local\\CutDeckTransmitFrame"
-MAGIC = 0x46544443  # "CDTF" little-endian
+MAGIC = int.from_bytes(b"CDTF", "little")
 VERSION = 1
 SLOT_COUNT = 2
 MAX_PIXELS = 3840 * 2160

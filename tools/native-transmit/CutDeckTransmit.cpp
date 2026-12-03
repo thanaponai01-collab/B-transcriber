@@ -1,5 +1,3 @@
-// CutDeck Transmit: a Premiere Transmit plugin that copies every frame Premiere pushes into the
-// shared memory read by cutdeck/transmit_reader.py. Layout and protocol: cutdeck/transmit_layout.py.
 // It runs inside Premiere: no exceptions, no allocation after CreateInstance, no waiting; a frame
 // it cannot take is counted in Header::dropped and skipped.
 #include <windows.h>

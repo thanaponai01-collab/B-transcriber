@@ -1,6 +1,3 @@
-// Drives CutDeckTransmit.cpp outside Premiere with fake SDK suites, for
-// tests/test_transmit_plugin.py. Usage: harness <mapping name>. It pushes the frames the test
-// expects, prints one line of counts, and exits when stdin closes.
 #include <stdio.h>
 #include <wchar.h>
 

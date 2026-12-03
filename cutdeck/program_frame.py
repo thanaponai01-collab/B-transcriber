@@ -18,7 +18,7 @@ from PIL import Image
 from cutdeck.transmit_reader import TransmitReader
 
 PUSH_WAIT_S = 0.5  # set_playhead to pushed frame: p90 145 ms, max 348 ms (PREMIERE_FACTS "Transmit plugin")
-STAY_WAIT_S = 0.06  # when the newest frame is already at the tick
+STAY_WAIT_S = 0.06
 
 
 def _from_memory(premiere: Callable, sequence: str, ticks: str, reader: TransmitReader) -> Image.Image | None:

@@ -1,6 +1,4 @@
 @echo off
-rem Builds CutDeckTransmit.prm and the offline harness with MSVC Build Tools 2022.
-rem Usage: build.bat <Premiere C++ SDK folder>   (the folder holding Examples\Headers)
 setlocal
 if "%~1"=="" (echo usage: build.bat ^<Premiere C++ SDK folder^> & exit /b 2)
 set SDK=%~1\Examples\Headers

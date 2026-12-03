@@ -3,6 +3,7 @@ set_playhead pushes a frame when the playhead moves, as Premiere does
 (docs/PREMIERE_FACTS.md, "Transmit plugin")."""
 
 import random
+from typing import NamedTuple
 
 import numpy as np
 import pytest
@@ -15,12 +16,19 @@ from tests.fakes.transmit_writer import FakeWriter, unique_name
 W, H = 64, 36
 
 
+class Push(NamedTuple):
+    ticks: int
+    width: int
+    height: int
+    play_mode: int
+
+
 class Premiere:
     def __init__(self, writer, folder):
         self.writer, self.folder, self.playhead, self.calls = writer, folder, None, []
         self.pushes = True
         self.landing = None
-        self.push_as = None  # (ticks, width, height, play_mode): what Premiere pushes instead
+        self.push_as = None
 
     def pixels(self, ticks: int) -> bytes:
         return random.Random(ticks).randbytes(W * H * 4)
@@ -84,7 +92,7 @@ def test_a_playback_frame_another_tick_or_a_playhead_that_landed_elsewhere_falls
     premiere.landing = "99"
     assert read_frame(premiere, "S", "100", reader)[1] == "export_frame"
     premiere.landing = None
-    premiere.push_as = (300, W // 2, H // 2, 1)  # playing, at the monitor's playback size
+    premiere.push_as = Push(300, W // 2, H // 2, play_mode=1)  # playing, at the monitor's playback size
     assert read_frame(premiere, "S", "300", reader)[1] == "export_frame"
-    premiere.push_as = (999, W, H, 0)  # another sequence's still, pushed by this seek
+    premiere.push_as = Push(999, W, H, play_mode=0)
     assert read_frame(premiere, "S", "400", reader)[1] == "export_frame"

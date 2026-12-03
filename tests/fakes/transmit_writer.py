@@ -1,6 +1,3 @@
-"""A Python stand-in for the CutDeck Transmit plugin: it writes `cutdeck.transmit_layout`'s
-mapping by the same protocol, so the reader can be tested without Premiere."""
-
 import ctypes
 import mmap
 import os
@@ -42,7 +39,6 @@ class FakeWriter:
         return layout.Slot.from_buffer(self.map, self._offset(index))
 
     def begin(self) -> int:
-        """First half of a write: the free slot's seq goes odd. Returns the slot index."""
         index = 1 - self._header().latest_slot
         slot = self._slot(index)
         slot.seq = (slot.seq + 1) & MASK
@@ -84,8 +80,6 @@ class FakeWriter:
 
 
 def hammer(name: str, ready, stop, width: int, height: int) -> None:
-    """Child process: publish frames as fast as possible, each one filled with a single byte that
-    its ticks encode, until `stop` is set."""
     writer = FakeWriter(name)
     ready.set()
     ticks = 0

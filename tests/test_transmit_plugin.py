@@ -1,7 +1,3 @@
-"""The real plugin code (tools/native-transmit/CutDeckTransmit.cpp) against the Python reader, run
-outside Premiere by tools/native-transmit/harness.cpp with fake SDK suites. Build it first with
-tools/native-transmit/build.bat; the test skips when the harness isn't built."""
-
 import subprocess
 from pathlib import Path
 

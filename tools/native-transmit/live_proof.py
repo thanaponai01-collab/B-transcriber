@@ -35,7 +35,7 @@ from cutdeck import premiere_ui, screenshot  # noqa: E402
 from cutdeck.transmit_reader import TransmitReader  # noqa: E402
 from pp import pp  # noqa: E402
 
-TICKS_PER_FRAME = 8467200000  # 30 fps
+TICKS_PER_FRAME = 254016000000 // 30  # the scratch sequence is 30 fps
 CDV = ROOT / ".claude" / "skills" / "verify-cutdeck" / "scripts" / "cdv.py"
 u = ctypes.windll.user32
 
@@ -126,9 +126,6 @@ def latency(sequence: str, out: Path, n: int) -> dict:
 
 
 def compare(sequence: str, out: Path, n: int) -> dict:
-    """Seek-to-fresh-frame vs export_frame on the same ticks, each timed only when it is the
-    first to touch its tick; two passes swap which side goes first, so both sides get every tick
-    cold and the order alternates within a pass."""
     premiere_front()
     reader = open_reader()
     targets = [f * TICKS_PER_FRAME for f in random.Random(308).sample(range(0, 175), n)]
@@ -155,9 +152,6 @@ def compare(sequence: str, out: Path, n: int) -> dict:
 
 
 def readframe(sequence: str, out: Path, n: int) -> dict:
-    """cutdeck.program_frame.read_frame against export_frame's PNG of the same frame, across seeks,
-    a second read on the same tick, and edits that change the picture at the playhead; timed
-    against export_frame + decode, the way a caller that wants pixels gets them today."""
     from cutdeck.program_frame import read_frame
     from pp import call
 
