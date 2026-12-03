@@ -8,8 +8,6 @@ from cutdeck.commands.core import command_entries
 from cutdeck.driver_commands import COMMANDS
 
 
-# Specs added before their live proof (issue 324 B8): each stays off the Bridge until `cdv.py prove-native`
-# writes a proof that routes. Take an id out of here when its proof lands; one that fails stays.
 AWAITING_PROOF: list[str] = []
 
 

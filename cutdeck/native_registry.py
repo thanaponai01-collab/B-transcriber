@@ -145,8 +145,7 @@ SPECS: tuple[CommandSpec, ...] = (
     _spec("cmd.sequence.rippletrimnextedittoplayhead"),
     _spec("cmd.sequence.addvideotrack"),
     _spec("cmd.sequence.deletetracks.empty"),
-    # Multicam angles on the selected clip, for multicam_cut (issue 324 B8). No menu path: the menu
-    # names each camera after its clip (Clip > Multi-Camera > [2] camB.mp4).
+    # No menu path: the menu names each camera after its clip (Clip > Multi-Camera > [2] camB.mp4).
     _spec("cmd.multicam.choosenocut.camera1"),
     _spec("cmd.multicam.choosenocut.camera2"),
     _spec("cmd.multicam.choose.camera.2"),

@@ -105,8 +105,6 @@ def _switch_route(camera: int) -> native_registry.Route | None:
 
 
 def _check_multicam(project: dict, seq: str, index: int, cuts: list[dict]) -> None:
-    """What the menu's camera items told the menu path, read from a save instead: the clip under each
-    cut is multicam (Clip/IsMulticam, read as `camera`) and its source sequence has camera N."""
     clips = _one(project, seq)["video_tracks"][index]["clips"]
     for cut in cuts:
         t = int(cut["at_ticks"])
@@ -121,8 +119,6 @@ def _check_multicam(project: dict, seq: str, index: int, cuts: list[dict]) -> No
 
 
 async def _bridge_switch(premiere, seq: str, route: native_registry.Route) -> bool:
-    """Camera N through the Bridge after open_sequence focus, Premiere left in the background. The reply
-    is only "dispatched": the save loop reads the angle back. False when the Bridge is not loaded."""
     try:
         await keys.run_focused(premiere, "timeline", seq, lambda: native_bridge.call(
             "cmd.run", context=route.spec.context, command=route.spec.id), front=False)
@@ -134,8 +130,7 @@ async def _bridge_switch(premiere, seq: str, route: native_registry.Route) -> bo
 
 
 async def _menu_switch(premiere, seq: str, cut: dict, clip: str, steps: int) -> None:
-    """Clip > Multi-Camera > [N] on the selected segment: the item is listed only while its timeline has
-    focus (live 2026-11-30), and that focus takes the foreground."""
+    # The item is listed only while its timeline has focus (live 2026-11-30), and that focus takes the foreground.
     await keys.run_focused(premiere, "timeline", seq, dict)
     await asyncio.sleep(0.4)
     prefix = f"clip > multi-camera > [{cut['camera']}] "

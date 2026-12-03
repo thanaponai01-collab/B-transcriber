@@ -6,8 +6,6 @@ The rules are the ones PREMIERE_FACTS "Multicam" measured live (2026-11-30):
   timeline has focus, one per camera of the source; posting one sets the selected segment's angle.
 - The save holds the angle as Clip/IsMulticam and Clip/SelectedTrackIndex, read by prproj_reader as
   `camera` (1-based), and the source as a sequence with one video track per camera.
-`cmd.multicam.choosenocut.camera<N>` through the Bridge sets the angle as the menu item does, and only
-with the timeline focused (FakePremiere.bridge), which is what its live proof has to show.
 """
 from __future__ import annotations
 
@@ -16,7 +14,7 @@ import re
 from premiere_input import TICKS, FakePremiere
 
 SOURCE = " FT mc"
-MENU_ID = 900000  # ids for the camera items, outside the catalogue's
+MENU_ID = 900000
 CAMERA = re.compile(r"Clip > Multi-Camera > \[(\d+)\] |cmd\.multicam\.choosenocut\.camera(\d+)$")
 
 
@@ -46,7 +44,6 @@ class FakeMulticamPremiere(FakePremiere):
         return await super().premiere(command, args)
 
     def saved(self, path) -> dict:
-        """The save as prproj_reader reads it: the edit sequence's video tracks and the multicam source."""
         def record(c):
             out = {"name": SOURCE, "start": c["start"] / TICKS, "end": c["end"] / TICKS, "nested_sequence": SOURCE}
             return {**out, "camera": c["camera"]} if "camera" in c else out

@@ -141,8 +141,6 @@ def test_create_multicam_arguments(tmp_path):
             prepare(bad, None)
 
 
-# --- the angle switch through the CutDeck Bridge (issue 324 B8), on the helper-side fake ---------------
-
 sys.path.insert(0, str(Path(__file__).parent / "fakes"))
 from premiere_input import FOREGROUND_START, PREMIERE_HWND  # noqa: E402
 from premiere_multicam import FakeMulticamPremiere  # noqa: E402
@@ -165,7 +163,6 @@ def unproved(monkeypatch):
 
 @pytest.fixture
 def proved(monkeypatch):
-    """Each choosenocut camera spec routed, as its live `kept` proof will make it."""
     template = native_registry.ROUTED["cmd.sequence.lift"].proof
     extra = {s.id: native_registry.Route(s, dataclasses.replace(template, id=s.id, context=s.context, readback="save"))
              for s in native_registry.SPECS if s.id.startswith("cmd.multicam.choosenocut.")}
