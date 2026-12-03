@@ -3,15 +3,21 @@
 The host is CutDeckBridgeHarness.exe in serve mode, which ticks every 10 ms. Build it with
 tools/native-cutdeck/verify.ps1; without it these tests skip. Run:
 python -m pytest tests/test_native_bridge.py -v
+The error cases need a server that misbehaves on purpose, so they run against a fake pipe server.
 """
+import ctypes
 import os
 import subprocess
+import threading
+import time
 import uuid
+from contextlib import contextmanager
+from ctypes import wintypes
 from pathlib import Path
 
 import pytest
 
-from cutdeck import native_bridge
+from cutdeck import native_bridge, native_routes
 from cutdeck.native_bridge import NativeBridgeError
 
 OUTPUT = Path(__file__).resolve().parents[1] / "output" / "native-cutdeck"
@@ -47,6 +53,84 @@ def test_absent_pipe_is_unavailable(monkeypatch):
     with pytest.raises(NativeBridgeError) as raised:
         native_bridge.call("host.info")
     assert raised.value.code == "unavailable"
+
+
+kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+kernel32.CreateNamedPipeW.restype = wintypes.HANDLE
+kernel32.CreateNamedPipeW.argtypes = (wintypes.LPCWSTR,) + (wintypes.DWORD,) * 6 + (wintypes.LPVOID,)
+kernel32.ConnectNamedPipe.argtypes = (wintypes.HANDLE, wintypes.LPVOID)
+kernel32.ReadFile.argtypes = (wintypes.HANDLE, wintypes.LPVOID, wintypes.DWORD, wintypes.LPDWORD, wintypes.LPVOID)
+kernel32.WriteFile.argtypes = (wintypes.HANDLE, wintypes.LPCVOID, wintypes.DWORD, wintypes.LPDWORD, wintypes.LPVOID)
+kernel32.DisconnectNamedPipe.argtypes = (wintypes.HANDLE,)
+kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
+
+
+@contextmanager
+def fake_bridge(monkeypatch, then):
+    _test_pipe(monkeypatch)
+    pipe = kernel32.CreateNamedPipeW(native_bridge.pipe_path(), 3, 0, 1, 65536, 65536, 0, None)
+    assert pipe != wintypes.HANDLE(-1).value, ctypes.get_last_error()
+
+    def serve():
+        kernel32.ConnectNamedPipe(pipe, None)
+        data, chunk, read = b"", ctypes.create_string_buffer(4096), wintypes.DWORD()
+        while b"\n" not in data and kernel32.ReadFile(pipe, chunk, 4096, ctypes.byref(read), None):
+            data += chunk.raw[:read.value]
+        if isinstance(then, float):
+            time.sleep(then)
+        if isinstance(then, bytes):
+            kernel32.WriteFile(pipe, then, len(then), ctypes.byref(read), None)
+        if then != "close" and not isinstance(then, bytes):
+            kernel32.DisconnectNamedPipe(pipe)
+        kernel32.CloseHandle(pipe)
+
+    server = threading.Thread(target=serve, daemon=True)
+    server.start()
+    try:
+        yield
+    finally:
+        server.join(10)
+
+
+def run_or_menu(menu_calls):
+    native_routes.run_or(next(iter(native_routes.PROVEN)), lambda: menu_calls.append("menu") or {})
+
+
+@pytest.mark.parametrize("then", ["disconnect", "close"])
+def test_a_close_after_the_request_is_lost_and_never_reaches_the_menu(monkeypatch, then):
+    menu_calls = []
+    with fake_bridge(monkeypatch, then):
+        with pytest.raises(NativeBridgeError) as raised:
+            run_or_menu(menu_calls)
+    assert raised.value.code == "lost" and menu_calls == []
+
+
+def test_a_reply_then_close_is_still_read(monkeypatch):
+    with fake_bridge(monkeypatch, b'{"id":null,"ok":false,"error":{"code":"shutting_down","sdk":null,"message":"stop"}}\n'):
+        with pytest.raises(NativeBridgeError) as raised:
+            native_bridge.call("host.info")
+    assert raised.value.code == "shutting_down"
+
+
+def test_a_bridge_that_never_replies_is_lost_by_the_deadline(monkeypatch):
+    with fake_bridge(monkeypatch, 0.2 + 1 + 2.0):
+        start = time.monotonic()
+        with pytest.raises(NativeBridgeError) as raised:
+            native_bridge.call("host.info", timeout=0.2)
+        elapsed = time.monotonic() - start
+    assert raised.value.code == "lost" and 1.2 <= elapsed < 1.7
+
+
+def test_a_held_pipe_is_busy_and_never_reaches_the_menu(monkeypatch):
+    menu_calls = []
+    with fake_bridge(monkeypatch, "disconnect"):
+        with open(native_bridge.pipe_path(), "r+b", buffering=0) as first:
+            start = time.monotonic()
+            with pytest.raises(NativeBridgeError) as raised:
+                run_or_menu(menu_calls)
+            elapsed = time.monotonic() - start
+            first.write(b"\n")
+    assert raised.value.code == "busy" and 1.9 <= elapsed < 2.5 and menu_calls == []
 
 
 def test_host_info(bridge):

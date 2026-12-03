@@ -146,7 +146,7 @@ MENU: dict[str, str] = {
 }
 
 FOCUSES = ("timeline", None)  # the focuses the seam was proved with
-FALLBACK = ("unavailable", "busy")  # the Bridge got no request: the old route is safe to run
+FALLBACK = ("unavailable",)
 
 
 def command_for(menu_path: str | None = None, key_command: str | None = None, focus: str | None = None) -> str | None:
@@ -156,7 +156,6 @@ def command_for(menu_path: str | None = None, key_command: str | None = None, fo
 
 
 def run_or(command: str | None, fallback):
-    """Run `command` through the Bridge, else (no command, or the Bridge got no request) `fallback()`."""
     if command is not None:
         try:
             reply = native_bridge.call("cmd.run", context=PROVEN[command], command=command)
