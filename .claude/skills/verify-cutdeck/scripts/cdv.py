@@ -637,9 +637,10 @@ def cmd_prove_native(args) -> None:
     me, session = caller(), os.environ.get("CLAUDE_CODE_SESSION_ID")
     live = prove_native.LivePremiere(premiere, lambda: cmd_fixture_copy(args), helper_command_log(),
                                      lambda who: who == me or bool(session) and session in who)
+    evidence = f"prove-native-{datetime.now():%H%M%S}.json"  # one per invocation: rows cite it
     outcomes = prove_native.prove(args.ids, live, run=state["run_id"], premiere=catalogue.exe_version(catalogue.EXE),
-                                  today=date.today().isoformat())
-    (folder / "prove-native.json").write_text(json.dumps([dataclasses.asdict(o) for o in outcomes], indent=1,
+                                  today=date.today().isoformat(), evidence=evidence)
+    (folder / evidence).write_text(json.dumps([dataclasses.asdict(o) for o in outcomes], indent=1,
                                                          ensure_ascii=False, default=str), encoding="utf-8")
     for o in outcomes:
         print(f"{o.verdict:13s}{o.id}: {o.reason}" + (f" (confirmed effect {o.latency_s} s, wall {o.wall_s} s, "
@@ -653,7 +654,7 @@ def cmd_prove_native(args) -> None:
         import ledger
         ledger.main([])
         features.main([])
-    print(f"INFO  {written} proof(s) written to docs/research/native-proofs.json; evidence {folder / 'prove-native.json'}")
+    print(f"INFO  {written} proof(s) written to docs/research/native-proofs.json; evidence {folder / evidence}")
     bad = [o.id for o in outcomes if o.verdict != "PASS"]
     if bad:
         fail(f"prove-native: {len(bad)} of {len(outcomes)} not PASS: {', '.join(bad)}")

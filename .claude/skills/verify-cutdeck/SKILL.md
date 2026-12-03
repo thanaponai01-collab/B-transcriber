@@ -187,11 +187,12 @@ cdv.py cleanup --keep-helper
 - REFUSED also when deny.json names the id, the live command table lacks it, any other project is
   open, or the helper's log shows another caller in the last 30 min.
 - No Undo or history command runs. After each id the inverse runs and the read-back must return;
-  otherwise (or when the setup left an edit) the next id gets a fresh fixture copy.
+  otherwise (or when the setup left an edit) a fresh fixture copy opens, the last id included, so a
+  rerun starts clean. The window that was in front gets the foreground back after each copy.
 - PASS and FAIL write the id's row (FAIL takes it off the Bridge); INCONCLUSIVE and REFUSED write
   nothing. Each row records the confirmed-effect latency (send to the first read-back that showed the
   change, one helper read included) and the id's wall time, restore included. Evidence:
-  `prove-native.json` in the run folder.
+  `prove-native-<HHMMSS>.json` in the run folder, one per invocation, which each row names.
 
 ## Evidence
 

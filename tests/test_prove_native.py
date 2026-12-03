@@ -86,8 +86,12 @@ class FakeLive:
 
     def fresh_copy(self):
         self.copies += 1
+        self.window = PREMIERE  # opening a project brings Premiere to the front
         self.fake, self.pending = FakePremiere(), []
         self.active = str(snapshot.FIXTURE_DIR / f"copy-20261203-00000{self.copies}.prproj")
+
+    def front(self, window):
+        self.window = window
 
     def clock(self):
         return self.t
@@ -106,7 +110,8 @@ def live(tmp_path, monkeypatch):
 
 
 def prove(live, *ids, cases=None):
-    return pn.prove(list(ids), live, run="20261203-000000-prove", premiere="27.0.0.88", today="2026-12-03", cases=cases)
+    return pn.prove(list(ids), live, run="20261203-000000-prove", premiere="27.0.0.88", today="2026-12-03",
+                    evidence="prove-native-000000.json", cases=cases)
 
 
 def with_setup(id: str, *setup: dict) -> dict:
@@ -177,7 +182,7 @@ def test_a_read_that_fails_after_the_send_is_inconclusive_and_the_next_id_gets_a
     monkeypatch.setattr(live, "read", flaky)
     out, nxt = prove(live, "cmd.sequence.showthroughedits", "cmd.sequence.razorateditline")
     assert (out.verdict, out.proof, out.restore) == ("INCONCLUSIVE", None, "fresh copy")
-    assert (nxt.verdict, live.copies) == ("PASS", 1)
+    assert (nxt.verdict, live.copies) == ("PASS", 2)
 
 
 @pytest.mark.parametrize("id, arrange, reason", [
@@ -207,9 +212,8 @@ def test_a_caller_older_than_30_min_or_the_run_itself_does_not_refuse(live):
 @pytest.mark.parametrize("id", ["cmd.sequence.showthroughedits", "cmd.clip.enable"])
 def test_an_inverse_that_reads_back_the_start_restores_without_a_fresh_copy(live, id):
     [out] = prove(live, id)
-    assert (out.verdict, out.restore) == ("PASS", "inverse")
+    assert (out.verdict, out.restore, live.copies) == ("PASS", "inverse", 0)
     assert live.read(out.readback, None) == out.before != out.after
-    assert [o.verdict for o in prove(live, "cmd.sequence.razorateditline")] == ["PASS"] and live.copies == 0
 
 
 @pytest.mark.parametrize("id, change", [
@@ -220,16 +224,26 @@ def test_an_inverse_that_leaves_the_copy_changed_still_gets_a_fresh_copy(live, i
     cases = pn.load_cases()
     mark_in = {"command": "menu_command", "args": {"path": "Markers > Mark In", "sequence": "fixture simple", "focus": None}, "undo": True}
     change = {**change, "setup": cases[id].setup + (mark_in,)} if "setup" in change else change
-    out, _ = prove(live, id, "cmd.sequence.razorateditline", cases={**cases, id: dataclasses.replace(cases[id], **change)})
+    [out] = prove(live, id, cases={**cases, id: dataclasses.replace(cases[id], **change)})
     assert (out.verdict, out.restore, live.copies) == ("PASS", "fresh copy", 1)
 
 
 def test_an_edit_the_harness_cannot_take_back_gets_a_fresh_copy_before_the_next_id(live):
     lift, nxt = prove(live, "cmd.sequence.lift", "cmd.sequence.razorateditline")
-    assert (lift.verdict, lift.restore, nxt.verdict, live.copies) == ("PASS", "fresh copy", "PASS", 1)
-    assert lift.proof.wall_s > lift.latency_s
-    [last] = prove(live, "cmd.sequence.lift")
-    assert (last.restore, live.copies) == ("fresh copy", 1)  # no next id: the last copy stays as it is
+    assert (lift.verdict, lift.restore, nxt.verdict, nxt.restore, live.copies) == ("PASS", "fresh copy", "PASS", "fresh copy", 2)
+    assert lift.proof.wall_s > lift.latency_s and lift.proof.evidence == "prove-native-000000.json cmd.sequence.lift"
+
+
+def test_a_rerun_on_the_same_copy_proves_again(live):
+    assert [o.verdict for o in prove(live, "cmd.sequence.razorateditline")] == ["PASS"]
+    assert [o.verdict for o in prove(live, "cmd.sequence.razorateditline")] == ["PASS"]
+    assert live.window == OTHER_APP
+
+
+def test_the_save_read_back_sees_frame_blending_and_not_its_undo():
+    pair = REPO / "docs/research/premiere-goldens/pairs/clip-frame-blending"
+    before, after, undo = (pn.saved_state(pair / f"{n}.prproj") for n in ("before", "after", "undo"))
+    assert pn._changed("save", before, after) and not pn._changed("save", before, undo)
 
 
 def test_no_undo_or_history_command_is_ever_sent(live):

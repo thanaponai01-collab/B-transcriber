@@ -102,6 +102,7 @@ class Live(Protocol):
     def callers(self, window_s: float) -> list[str]: ...
     def foreground(self) -> Window: ...
     def fresh_copy(self) -> None: ...
+    def front(self, window: Window) -> None: ...
     def clock(self) -> float: ...
 
 
@@ -215,24 +216,28 @@ def prove_one(id: str, live: Live, table: dict, cases: dict[str, Case], run: str
                    restore=_restore(live, session, case, table, before, latency is not None))
 
 
-def prove(ids: list[str], live: Live, run: str, premiere: str, today: str, cases: dict[str, Case] | None = None
-          ) -> list[Outcome]:
+def prove(ids: list[str], live: Live, run: str, premiere: str, today: str, evidence: str,
+          cases: dict[str, Case] | None = None) -> list[Outcome]:
     """Prove each id in turn. A fresh fixture copy follows any id that left an edit it could not take
-    back, and counts in that id's wall time. PASS and FAIL carry the Proof to write."""
+    back (the last one too, so a rerun starts clean), and counts in that id's wall time. Opening it
+    brings Premiere to the front, so the window that was in front gets the foreground back. PASS and
+    FAIL carry the Proof to write; `evidence` names the run folder's file that holds the outcomes."""
     cases = load_cases() if cases is None else cases
-    table = live.table()
+    table, home = live.table(), live.foreground()
     outcomes: list[Outcome] = []
-    for n, id in enumerate(ids):
+    for id in ids:
         started = live.clock()
         outcome = prove_one(id, live, table, cases, run)
-        if outcome.restore == "fresh copy" and n + 1 < len(ids):
+        if outcome.restore == "fresh copy":
             live.fresh_copy()
+            if live.foreground() != home:
+                live.front(home)
         if outcome.verdict != "REFUSED":
             outcome = dataclasses.replace(outcome, wall_s=round(live.clock() - started, 3))
         if outcome.foreground is not None:
             outcome = dataclasses.replace(outcome, proof=Proof(
                 outcome.context, id, "DID_NOTHING" if outcome.latency_s is None else "EFFECT_READ", "unmeasured",
-                outcome.foreground, PANEL, None, premiere, run, f"prove-native.json {id}", today, outcome.readback,
+                outcome.foreground, PANEL, None, premiere, run, f"{evidence} {id}", today, outcome.readback,
                 outcome.latency_s, outcome.wall_s))
         outcomes.append(outcome)
     return outcomes
@@ -283,6 +288,12 @@ def write_facts(proofs: dict[tuple[str, str], Proof], facts: Path = FACTS) -> No
         facts.write_text(new, encoding="utf-8")
 
 
+def saved_state(prproj: Path) -> dict:
+    """A save as the `save` read-back compares it (save_diff.diff), the per-save noise left out."""
+    from cutdeck.prproj_reader import read_project
+    return snapshot._strip(read_project(prproj), snapshot.NOISE)
+
+
 def callers_since(log: Path, since: float, mine) -> list[str]:
     """Callers that started a command in the helper's command log at or after `since` (epoch s), other
     than `mine(caller)`. Reads back from the end only as far as `since`. Panel polls name none."""
@@ -331,10 +342,9 @@ class LivePremiere:
             from cutdeck.program_frame import read_frame
             image, _ = read_frame(self.premiere, case.sequence, case.frame_ticks)
             return hashlib.sha256(image.tobytes()).hexdigest()
-        from cutdeck.prproj_reader import read_project
         saved = self.premiere("save_project", {})
         snapshot.guard_fixture(saved["path"])
-        return snapshot._strip(read_project(Path(saved["path"])), snapshot.NOISE)
+        return saved_state(Path(saved["path"]))
 
     def table(self):
         rows, offset = {}, 0
@@ -361,6 +371,10 @@ class LivePremiere:
         from cutdeck import screenshot, win_input
         hwnd = win_input.foreground()
         return Window(hwnd, win_input.window_pid(hwnd) == win_input.window_pid(screenshot.premiere_window()))
+
+    def front(self, window):
+        from cutdeck import win_input
+        win_input._bring_to_front(window.hwnd)
 
     def clock(self):
         return time.monotonic()
