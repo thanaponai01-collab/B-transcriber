@@ -51,7 +51,6 @@ def harness(tmp_path_factory):
 
 @pytest.fixture
 def bridge(harness, monkeypatch):
-    """conftest's autouse fixture points every test at an absent pipe; these talk to the harness."""
     monkeypatch.setenv("CUTDECK_NATIVE_PIPE", harness)
 
 
@@ -164,7 +163,7 @@ def test_host_info(bridge):
     assert info["plugin"] == "CutDeck Bridge"
     assert info["pipe"] == native_bridge.pipe_path()
     assert info["suites"] == {"command": True, "mixer": True, "lumetri": True, "transport": True, "marker": True}
-    assert info["maxConcurrentTicks"] == 1  # serve mode ticks on one thread
+    assert info["maxConcurrentTicks"] == 1
 
 
 def test_command_list_pages(bridge):

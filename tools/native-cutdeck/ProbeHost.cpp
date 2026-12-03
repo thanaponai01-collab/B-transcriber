@@ -47,15 +47,14 @@ int emptyDisposals = 0;                  // DisposeString calls on a string the 
 std::vector<std::string> calls;          // host functions the plugin called, with their arguments
 std::map<std::string, SPErr> faults;     // host function name -> error it returns
 DWORD hostThread = 0;
-std::atomic<DWORD> secondHost{0};        // a second host thread some cases tick from; 0 when none
+std::atomic<DWORD> secondHost{0};
 std::atomic<int> offThread{0};           // SDK calls made on a thread other than the host's
 // Freed suites are poisoned: once the plugin releases the host suite (stop() releases it last) or
 // the string suite, the fake host serves no call into it and counts each one.
 std::atomic<bool> hostReleased{false}, stringsReleased{false};
 std::atomic<int> afterRelease{0};
-// The held-verb cases hold one host call inside the host until the test opens `gate`.
 std::atomic<const char*> hold{nullptr};
-HANDLE held = nullptr, gate = nullptr;   // manual-reset events
+HANDLE held = nullptr, gate = nullptr;
 
 void check(bool condition, const std::string& message) { if (!condition) throw std::runtime_error(scenario + ": " + message); }
 bool contains(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
@@ -674,16 +673,14 @@ void run(const ADOBESDK_ControlSurfacePluginFuncs& funcs, const std::string& nam
     std::cout << "PASS " << name << '\n';
 }
 
-// ---- Held-verb cases: a verb stays inside the host while Premiere disconnects ----
-// This thread stays Premiere's host thread and keeps calling Update. A driver thread plays the rest
-// of Premiere. A plugin that hangs here would hang the harness, so every wait has a deadline, and a
-// failed case prints FAIL and ends the process at once: its threads may never return.
+// Every wait has a deadline, and a failed case prints FAIL and ends the process at once: its threads
+// may never return.
 
 using Clock = std::chrono::steady_clock;
 long long since(Clock::time_point began) { return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - began).count(); }
-constexpr long long kHang = 2000;  // the failing number: any wait over 2 s is a hang
-std::atomic<bool> ticking{false};  // the host thread calls Update while this is set
-std::atomic<int> updatesDone{0};   // Update calls that have returned
+constexpr long long kHang = 2000;
+std::atomic<bool> ticking{false};
+std::atomic<int> updatesDone{0};
 
 [[noreturn]] void die(const std::string& message) {
     std::cout << "FAIL " << scenario << ": " << message << std::endl;
@@ -698,7 +695,6 @@ void await(const std::function<bool()>& done, const std::string& what) {
 
 void holdNext(const char* call) { ResetEvent(held); ResetEvent(gate); hold = call; }
 void entered() { need(WaitForSingleObject(held, DWORD(kHang)) == WAIT_OBJECT_0, "the verb never reached the host"); }
-// Lets the held call return, then waits until the Update it was in has returned.
 void letGo() {
     const int before = updatesDone;
     SetEvent(gate);
@@ -709,8 +705,6 @@ std::string answer(Client& client, const std::string& what) {
     return client.join();
 }
 
-// Disconnect on this thread while the host thread is held in a verb. On a hang it lets the verb go
-// and says whether that ended the hang, after `before` (what went wrong already).
 long long disconnect(Plugin& p, const std::string& before = "") {
     const auto began = Clock::now();
     std::atomic<long long> took{-1};
@@ -733,8 +727,6 @@ long long disconnect(Plugin& p, const std::string& before = "") {
 // so holding that getter leaves later calls that find a released suite poisoned.
 const char* const kHeldCall = "TransportState";
 
-// (a) The verb blocks past its 200 ms deadline. The client gets still_running, and Disconnect
-// returns with the verb still inside. The fence expires, so the suites are kept.
 void stuckVerb(Plugin& p) {
     holdNext(kHeldCall);
     Client client(R"({"id":"stuck","verb":"transport.get","timeout_ms":200})");
@@ -800,7 +792,6 @@ void fenceExpires(Plugin& p) {
     std::cout << "PASS fence expired: Disconnect returned in " << took << " ms; the verb ran on after Shutdown\n";
 }
 
-// A second host thread calls Update while the first is inside a verb, and host.info counts 2.
 void overlap(Plugin& p) {
     holdNext(kHeldCall);
     Client client(R"({"id":"o1","verb":"transport.get","timeout_ms":5000})");
@@ -869,7 +860,6 @@ void fenceStorm(Plugin& p) {
     std::cout << "PASS " << updates << " Updates during the fence, none entered the bridge; Disconnect returned " << took - opened << " ms after the verb left\n";
 }
 
-// After a fence expired, the plugin holds each host suite and the string suite once, for good.
 void expectKept() {
     int kept = 0;
     for (const auto& [suite, count] : acquisitions) {
@@ -993,7 +983,6 @@ const HeldCase kHeldCases[] = {
     {"flood-x", [](Plugin& p) { flood(p, 'x', "one endless line"); }, false},
 };
 
-// ---- Tick path: what an Update with an empty queue calls ----
 // The plugin's own import table is patched, so a call counts only when the plugin makes it on a
 // thread inside Update: an allocation, a free, a lock, a wait or sleep, or a C++ throw.
 thread_local bool inUpdate = false;
@@ -1026,7 +1015,7 @@ const Import kImports[] = {
 };
 #undef IMPORT
 HMODULE pluginModule = nullptr;
-std::vector<std::pair<ULONGLONG*, ULONGLONG>> patched;  // import slots and their original targets
+std::vector<std::pair<ULONGLONG*, ULONGLONG>> patched;
 
 void writeSlot(ULONGLONG* slot, ULONGLONG value) {
     DWORD old = 0;
@@ -1034,7 +1023,6 @@ void writeSlot(ULONGLONG* slot, ULONGLONG value) {
     *slot = value;
     VirtualProtect(slot, sizeof *slot, old, &old);
 }
-// Points every import slot of `import` in the plugin at its hook. False when the plugin does not import it.
 bool hookImport(const Import& import) {
     auto* base = reinterpret_cast<BYTE*>(pluginModule);
     auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
@@ -1063,9 +1051,9 @@ constexpr bool kCountsAllocations = false;
 constexpr bool kCountsAllocations = true;
 #endif
 
-// Four threads call Update without pause on an empty queue while this, the host thread, disconnects
-// and reconnects. A positive control first proves the hooks count: an Update that runs host.info
-// allocates and locks.
+// Four threads call Update without pause on an empty queue while the host thread disconnects
+// and reconnects. A positive control proves the hooks count: an Update that runs host.info allocates
+// and locks.
 void tickPath(Plugin& p) {
     std::string absent;
     for (const auto& import : kImports) {
@@ -1121,8 +1109,6 @@ void tickPath(Plugin& p) {
               << (kCountsAllocations ? "" : "; allocations and frees are not counted under AddressSanitizer") << '\n';
 }
 
-// The perf box: QueryPerformanceCounter around each Update with an empty queue, 10 ms apart as in
-// serve mode, after one warm-up tick (the first tick writes the lifecycle trace).
 int perf(const ADOBESDK_ControlSurfacePluginFuncs& funcs, int ticks) {
     scenario = "perf";
     resetMixer();

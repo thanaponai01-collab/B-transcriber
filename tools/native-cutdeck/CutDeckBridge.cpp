@@ -38,7 +38,7 @@ const char* const kPluginID = "CutDeck.Bridge";
 const char* const kDisplayName = "CutDeck Bridge";
 const char* const kVersion = "0.1.1";
 constexpr int64_t kDefaultTimeoutMs = 2000;
-constexpr auto kFence = std::chrono::milliseconds(1000);  // the longest stop() waits for ticks in flight
+constexpr auto kFence = std::chrono::milliseconds(1000);
 constexpr int64_t kMaxTimeoutMs = 30000;
 constexpr size_t kMaxLine = 64 * 1024;
 constexpr int64_t kDefaultPage = 200;
@@ -50,7 +50,6 @@ SPSuitesSuite* suites = nullptr;
 SPSuiteListRef suiteList = nullptr;
 ADOBESDK_StringSuite1* strings = nullptr;
 std::string pipePath;
-// The most Update calls seen inside one bridge at once since the plugin loaded (host.info).
 std::atomic<int> maxConcurrentTicks{0};
 // Set when stop() gave up waiting for a tick: a verb may still be inside the host, so no host suite
 // and no string suite is released again until the DLL unloads.
@@ -661,7 +660,6 @@ public:
         const Leave leave{ticksIn};
         for (int most = maxConcurrentTicks; inFlight > most && !maxConcurrentTicks.compare_exchange_weak(most, inFlight);) {}
         if (stopping || !queued) return;
-        // A verb is inside the host: leave the queue for a later tick.
         if (verbInHost.exchange(true)) return;
         const Lower lower{verbInHost};
         std::deque<std::shared_ptr<Job>> jobs;
@@ -698,7 +696,7 @@ private:
     std::mutex mutex;
     std::condition_variable wake;
     std::atomic<bool> stopping{false};
-    std::atomic<int> ticksIn{0};  // tick() calls inside this bridge
+    std::atomic<int> ticksIn{0};
     std::deque<std::shared_ptr<Job>> queue;
     std::atomic<bool> queued{false};  // set with `queue` under `mutex`; tick() reads it before locking
 
