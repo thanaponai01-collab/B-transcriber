@@ -178,3 +178,45 @@ def test_edit_copy_goes_through_the_bridge(tmp_path, bridge, old_routes):
 
 def test_every_menu_item_maps_to_a_proven_command():
     assert set(native_routes.MENU.values()) <= set(native_routes.PROVEN)
+
+
+class TrackPanel:
+    """A fake panel: read_sequence answers the counts in `reads`, one per call (the last repeats)."""
+
+    def __init__(self, *reads):
+        self.reads, self.calls = list(reads), []
+
+    async def __call__(self, command, args):
+        self.calls.append(command)
+        counts = self.reads.pop(0) if len(self.reads) > 1 else self.reads[0]
+        return {"name": "Edit", "project_path": "p.prproj", "video_track_count": counts[0], "audio_track_count": counts[1]}
+
+
+def track_run(name, args, panel, monkeypatch):
+    from cutdeck.commands import native
+    monkeypatch.setattr(native, "POLL_S", 0)
+    return asyncio.run(native.COMMANDS[name].run(native.COMMANDS[name].prepare(args, None), panel))
+
+
+def test_add_video_track_opens_runs_and_reads_until_the_counts_change(bridge, monkeypatch):
+    panel = TrackPanel((3, 4), (3, 4), (3, 4), (4, 4))
+    out = track_run("add_video_track", {"sequence": "Edit"}, panel, monkeypatch)
+    assert panel.calls[:2] == ["open_sequence", "read_sequence"]
+    assert bridge.sent == [("cmd.run", {"context": "global", "command": "cmd.sequence.addvideotrack"})]
+    assert out["changed"] and out["before"] == {"video": 3, "audio": 4} and out["after"] == {"video": 4, "audio": 4}
+
+
+def test_a_track_command_that_did_nothing_says_so(bridge, monkeypatch):
+    from cutdeck.commands import native
+    monkeypatch.setattr(native, "SETTLE_S", 0.01)
+    out = track_run("delete_empty_tracks", {}, TrackPanel((3, 4)), monkeypatch)
+    assert bridge.sent == [("cmd.run", {"context": "global", "command": "cmd.sequence.deletetracks.empty"})]
+    assert out["changed"] is False and out["before"] == out["after"]
+
+
+def test_a_track_command_with_no_bridge_fails_and_reads_nothing_more(bridge, monkeypatch):
+    bridge.reply = NativeBridgeError("unavailable", None, "pipe absent")
+    panel = TrackPanel((3, 4))
+    with pytest.raises(NativeBridgeError, match="unavailable"):
+        track_run("add_video_track", {}, panel, monkeypatch)
+    assert panel.calls == ["read_sequence"]

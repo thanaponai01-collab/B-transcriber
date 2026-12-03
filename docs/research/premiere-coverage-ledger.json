@@ -8519,6 +8519,7 @@
     "WORKS: Edit > Copy in one sequence, Edit > Paste in another (menu route)",
     "WORKS: Edit > Copy in an imported donor sequence, Edit > Paste in another, for a clip with a **ma",
     "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)",
+    "WORKS: Bridge `cmd.edit.copy` against Edit > Copy",
     "WORKS: Edit > Copy of a template Invert adjustment-layer pair, Edit > Paste past the end, `build_",
     "WORKS: `Edit > Copy` then `Edit > Paste Insert` with the playhead at 5.0 (V2+A1 clip selected)",
     "WORKS: Premiere UI route: Edit > Copy then Edit > Paste Attributes..."
@@ -10175,6 +10176,7 @@
     "WORKS: `paste_from` (helper): Make Subsequence of a range → `select_clips` + Edit > Copy → `set_p",
     "WORKS: Edit > Copy in one sequence, Edit > Paste in another (menu route)",
     "WORKS: Edit > Copy in an imported donor sequence, Edit > Paste in another, for a clip with a **ma",
+    "MENTION: Bridge `cmd.edit.copy` against Edit > Copy",
     "WORKS: Edit > Copy of a template Invert adjustment-layer pair, Edit > Paste past the end, `build_",
     "CATCH: Edit > Paste at a parking spot that is not past the sequence end"
    ],
@@ -11751,12 +11753,15 @@
     "MENTION: Bridge reads: `host.info`, `cmd.list`, `transport.get`, `marker.list`, `mixer.list`, `lume",
     "WORKS (one run): Bridge `cmd.run` Add Edit to All Tracks, then `cmd.run` Undo (`global`/`cmd.edit.undo`)",
     "MENTION: `menu_command` / `key_command` through the Bridge (`cutdeck/native_routes.py`: proven menu",
+    "MENTION: Bridge track commands and where track targeting is saved",
     "WORKS: ↳ Edit > Undo (`menu_command`) right after the import",
     "WORKS: Key `cmd.edit.undo` (Ctrl+Z), focus timeline",
     "CATCH: Blind Edit > Undo after a key that did nothing",
     "MENTION: Key `cmd.marker.setsequenceinoutmarkeraroundtargetclip` (X)",
     "MENTION: `menu_command`",
     "MENTION: `native_command`",
+    "MENTION: `add_video_track`",
+    "MENTION: `delete_empty_tracks`",
     "MENTION: `ClipProjectItem.createSubClipAction(name, start, end, hard, {takeVideo, takeAudio})`",
     "MENTION: Clip > Multi-Camera > [N] on a selected segment (after Sequence > Add Edit to All Tracks)",
     "MENTION: Graphics and Titles menu on a selected Graphic (`premiere_menu_command`, focus timeline)",
@@ -36443,7 +36448,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)",
+    "MENTION: Bridge track commands and where track targeting is saved"
    ],
    "usage": {
     "calls": 0,
@@ -37034,7 +37040,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)",
+    "MENTION: Bridge track commands and where track targeting is saved"
    ],
    "usage": {
     "calls": 0,
@@ -48888,7 +48895,8 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
-    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)",
+    "MENTION: Bridge track commands and where track targeting is saved"
    ],
    "usage": {
     "calls": 0,
