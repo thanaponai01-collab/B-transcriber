@@ -1,0 +1,122 @@
+{"classes": [
+ {
+  "name": "history",
+  "reason": "Undo, Redo and the History panel step Premiere's history. On the Bridge Undo runs only as native_undo with a receipt from a confirmed change; the menu and key routes keep Edit > Undo, which many replies name as the way back.",
+  "routes": ["native"],
+  "ids": ["cmd.edit.undo", "cmd.edit.redo"],
+  "id_prefixes": ["cmd.history."],
+  "id_contains": [],
+  "name_suffixes": [],
+  "menu_prefixes": []
+ },
+ {
+  "name": "save",
+  "reason": "A save writes the user's .prproj. Agents save with save_project (UXP), or File > Save on the menu when no panel is open.",
+  "routes": ["native", "keys"],
+  "ids": ["cmd.file.save", "cmd.file.saveall", "cmd.prproductionfolder.saveallprojects", "cmd.project.wingtip.saveproject"],
+  "id_prefixes": [],
+  "id_contains": [],
+  "name_suffixes": [],
+  "menu_prefixes": []
+ },
+ {
+  "name": "long-running",
+  "reason": "Renders and mask tracking run for seconds or minutes inside the Bridge's host tick (Update()), which stalls Premiere.",
+  "routes": ["native"],
+  "ids": ["cmd.track.bidirectional", "cmd.track.forward", "cmd.track.backward"],
+  "id_prefixes": ["cmd.sequence.preview"],
+  "id_contains": ["renderandreplace"],
+  "name_suffixes": [],
+  "menu_prefixes": []
+ },
+ {
+  "name": "ai",
+  "reason": "The user's rule (CLAUDE.md rule 2): never the AI Assistant, the MCP server, or anything that spends Adobe credits (generative tools, Enhance Speech and Audio, translation, Firefly, transcription and object masks), by any route. cmd.color.autotone stays here until it is shown to run locally.",
+  "routes": ["native", "menu", "keys"],
+  "ids": ["cmd.color.autotone", "menu.variations"],
+  "id_prefixes": [],
+  "id_contains": ["assistant", "agents", "mcp", "genai", "generative", "genextend", "genvariations", "enhancespeech", "enhanceaudio", "translat", "credit", "firefly", "hslscript", "25rangeselection", "generatecaptions", "transcribeasset", "transcript.generaterandom", "18smartselection", "add.to.mask.or.selection", "subtract.from.mask.or.selection"],
+  "name_suffixes": [],
+  "menu_prefixes": ["Clip > Enable Enhance Speech", "Clip > Enhance Audio > Enable Enhance Audio", "Clip > Enhance Audio > Split into Clips...", "Edit > Preferences > Agents...", "File > Brainstorm in Adobe Firefly Boards...", "File > Create in Adobe Firefly...", "Premiere > Preferences > Agents...", "Sequence > Transcribe Sequence...", "Window > AI Assistant (beta)", "Window > Extensions > AI Edit Assistant"]
+ },
+ {
+  "name": "user-rules",
+  "reason": "The user's rules (2026-11-26, 2026-11-29): never quit, close, open, import, export, save as or revert a project, never change preferences or workspaces, never make another project active, never use Team Projects or another Adobe app.",
+  "routes": ["native", "menu", "keys"],
+  "ids": ["cmd.file.exit", "cmd.edit.auditionmultitrack", "cmd.edit.editinaudition", "cmd.edit.editinphotoshop", "cmd.edit.keyboardshortcuts", "cmd.edit.preferences.agents", "cmd.edit.preferences.audio", "cmd.edit.preferences.audiohardware", "cmd.edit.preferences.autosaveundo", "cmd.edit.preferences.cloudmediadownloads", "cmd.edit.preferences.collaboration", "cmd.edit.preferences.color", "cmd.edit.preferences.controlsurface", "cmd.edit.preferences.general", "cmd.edit.preferences.labelcolors", "cmd.edit.preferences.media", "cmd.edit.preferences.mediaanalysis", "cmd.edit.preferences.mediacache", "cmd.edit.preferences.memory", "cmd.edit.preferences.playback", "cmd.edit.preferences.timeline", "cmd.edit.preferences.titler", "cmd.edit.preferences.trim", "cmd.edit.preferences.userinterface", "cmd.edit.preferences.uxpplugins", "cmd.file.prproductionfolder.close", "cmd.file.prproductionfolder.open", "cmd.help.about", "cmd.help.applicationoptimizer", "cmd.help.contents", "cmd.help.keyboard", "cmd.help.learning", "cmd.help.reveallogsfolder", "cmd.help.support", "cmd.help.systemcompatibilityreport", "cmd.help.systeminfo", "cmd.help.uservoice", "cmd.marker.style.ripplesequencemarkers", "cmd.monitor.guides", "cmd.monitor.lockguides", "cmd.monitor.output.zoom.10", "cmd.monitor.output.zoom.100", "cmd.monitor.output.zoom.150", "cmd.monitor.output.zoom.1600", "cmd.monitor.output.zoom.200", "cmd.monitor.output.zoom.25", "cmd.monitor.output.zoom.400", "cmd.monitor.output.zoom.50", "cmd.monitor.output.zoom.75", "cmd.monitor.output.zoom.800", "cmd.monitor.output.zoom.fit", "cmd.monitor.rulers", "cmd.monitor.snapping", "cmd.sequence.linkedselection", "cmd.timeline.sequence.volumewaveformscaling", "cmd.window.workspace.edit", "cmd.window.workspace.import", "cmd.window.workspace.new", "cmd.window.workspace.save", "menu.import.mru.placeholder", "menu.project.mru.placeholder"],
+  "id_prefixes": [],
+  "id_contains": [".export", "export.", "exportcube", "exportlook", ".quit", "file.close", "closeall", "openproject", "file.open", "openproduction", "saveas", "savecopy", "saveastemplate", "revert", "file.import", "importfrom"],
+  "name_suffixes": [],
+  "menu_prefixes": ["File > Exit", "File > Quit", "File > Close", "File > Open", "File > Export", "File > Save As", "File > Save a Copy", "File > Revert", "File > Import", "View > Show Rulers", "View > Show Guides", "View > Lock Guides", "View > Snap in Program Monitor", "View > Dynamic Audio Waveforms", "View > Magnification >", "Sequence > Linked Selection", "Markers > Ripple Sequence Markers", "Window > Workspaces >", "Window > Mode > Export", "Window > Mode > Import", "Window > Projects >", "Help >", "Premiere > Preferences", "Premiere > Keyboard Shortcuts", "Premiere > About", "Edit > Preferences >", "Edit > Team Project >", "Edit > Edit in Adobe", "Clip > Remix > Revert Remix", "File > Adobe Dynamic Link > Import After Effects Composition...", "Graphics and Titles > Export As Motion Graphics Template...", "Premiere > Quit Premiere"]
+ },
+ {
+  "name": "project-lifecycle",
+  "reason": "New, open and close of projects, productions and bins from the File menu or a panel: an agent works in the open project only.",
+  "routes": ["native", "menu", "keys"],
+  "ids": ["cmd.project.wingtip.closeproject", "cmd.prproductionfolder.closeproject", "cmd.mediabrowser.open", "cmd.sequence.newsequencefromselection"],
+  "id_prefixes": ["cmd.file.new", "cmd.file.prproductionfolder."],
+  "id_contains": [],
+  "name_suffixes": [],
+  "menu_prefixes": ["File > New", "File > Adobe Dynamic Link > New After Effects Composition...", "File > Close Production", "File > Open Production..."]
+ },
+ {
+  "name": "recording",
+  "reason": "Recording arms audio hardware and writes new media.",
+  "routes": ["native", "menu", "keys"],
+  "ids": ["cmd.transport.record", "cmd.timeline.voiceover.track.record"],
+  "id_prefixes": [],
+  "id_contains": [],
+  "name_suffixes": [],
+  "menu_prefixes": []
+ },
+ {
+  "name": "mask-edits",
+  "reason": "Renaming a mask opens a dialog; deleting one cannot be read back.",
+  "routes": ["native", "menu", "keys"],
+  "ids": ["cmd.edit.rename.mask.or.selection", "cmd.colortools.delete.mask.or.selection"],
+  "id_prefixes": [],
+  "id_contains": [],
+  "name_suffixes": [],
+  "menu_prefixes": []
+ },
+ {
+  "name": "destructive-cleanup",
+  "reason": "Deletes project items, render files or workspaces, or replaces clips with After Effects comps, with no read-back.",
+  "routes": ["native", "menu", "keys"],
+  "ids": [],
+  "id_prefixes": [],
+  "id_contains": ["deletewithoptions", "sidenav.deletebin", "removeunused", "consolidateduplicates", "workspace.delete", "deletevideopreviews", "deleteworkareavideopreviews", "aeify"],
+  "name_suffixes": [],
+  "menu_prefixes": ["Edit > Consolidate Duplicates", "Edit > Remove Unused", "File > Adobe Dynamic Link > Replace with After Effects Composition", "Sequence > Delete Render Files", "Sequence > Delete Work Area Render Files"]
+ },
+ {
+  "name": "dialog",
+  "reason": "Opens a dialog the agent cannot answer (a name ending in ..., or a preferences or preset manager). The dialogs CutDeck fills run through premiere_dialog.",
+  "routes": ["native", "menu", "keys"],
+  "ids": [],
+  "id_prefixes": ["cmd.edit.preferences."],
+  "id_contains": ["managepresets", "settingsviewer"],
+  "name_suffixes": ["...", "…"],
+  "menu_prefixes": []
+ },
+ {
+  "name": "plugin-v0.1-words",
+  "reason": "The Bridge plugin's v0.1 word rule (exit, quit, close, open, new, import, export, save as, revert, help) refused these and no class above names them. Kept refused until a proof shows one is safe (issue 324 B9).",
+  "routes": ["native"],
+  "ids": ["cmd.caption.add.trackitem", "cmd.effects.import.preset", "cmd.graphics.open.EGP", "cmd.help.registration", "cmd.help.updates", "cmd.help.welcome", "cmd.mediabrowser.import", "cmd.mediabrowser.openinsourcemonitor", "cmd.monitor.closeclip", "cmd.monitor.view.trimsession.rollback", "cmd.project.bin.new.smartbin", "cmd.project.contextmenu.new.smartbin", "cmd.project.item.open", "cmd.project.openinsource", "cmd.project.openintimeline", "cmd.project.sidenav.import", "cmd.project.wingtip.new.smartbin", "cmd.search.newsequencefromselection", "cmd.search.openinsourcemonitor", "cmd.search.openintimeline", "cmd.searchwindow.open", "cmd.sequence.close.gaps", "cmd.timeline.caption.opentextpanel", "cmd.window.workspace.import"],
+  "id_prefixes": [],
+  "id_contains": [],
+  "name_suffixes": [],
+  "menu_prefixes": []
+ },
+ {
+  "name": "keys-v0.1-words",
+  "reason": "keys.BLOCKED before B2: a shortcut whose id names exit, quit, close, export, save as, a new or open file, revert or render all is never pressed.",
+  "routes": ["keys"],
+  "ids": ["cmd.file.save"],
+  "id_prefixes": [],
+  "id_contains": ["exit", "quit", "close", "export", "saveas", "save.as", "file.new", "file.open", "revert", "render.all", "render.inout"],
+  "name_suffixes": [],
+  "menu_prefixes": []
+ }
+]}

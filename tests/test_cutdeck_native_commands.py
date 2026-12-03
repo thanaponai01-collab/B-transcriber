@@ -12,10 +12,11 @@ from cutdeck.native_bridge import NativeBridgeError
 
 @pytest.fixture(autouse=True)
 def bridge(monkeypatch):
-    """A fake bridge: records (verb, args) and answers like the plugin. No test reaches the pipe."""
+    """A fake pipe behind native_bridge.call's gate: records (verb, args) and answers like the plugin.
+    No test reaches the pipe."""
     fake = SimpleNamespace(sent=[], focused=[], fronts=[], reply=None)
 
-    def call(verb, timeout=2.0, **args):
+    def send(verb, timeout, args):
         fake.sent.append((verb, args))
         if fake.reply is not None:
             raise fake.reply
@@ -25,8 +26,10 @@ def bridge(monkeypatch):
         fake.focused.append((focus, sequence))
         fake.fronts.append(front)
         return {**action(), "sequence": sequence, "focus": focus}
-    monkeypatch.setattr(native_bridge, "call", call)
+    monkeypatch.setattr(native_bridge, "_send", send)
     monkeypatch.setattr(keys, "run_focused", run_focused)
+    monkeypatch.setattr(native_bridge, "_receipt", None)
+    monkeypatch.setattr(menu, "open_projects", lambda: ["copy.prproj"])
     return fake
 
 
@@ -37,7 +40,7 @@ def run(tmp_path, command, args):
 @pytest.mark.parametrize("command, args, sent", [
     ("native_list_commands", {}, ("cmd.list", {"offset": 0, "limit": 500})),
     ("native_list_commands", {"offset": 500, "limit": 20}, ("cmd.list", {"offset": 500, "limit": 20})),
-    ("native_command", {"command": "cmd.edit.undo", "focus": None}, ("cmd.run", {"context": "global", "command": "cmd.edit.undo"})),
+    ("native_command", {"command": "cmd.sequence.lift", "focus": None}, ("cmd.run", {"context": "global", "command": "cmd.sequence.lift"})),
     ("native_mixer", {}, ("mixer.list", {})),
     ("native_mixer", {"channel": 2}, ("mixer.get", {"channel": 2})),
     ("native_mixer", {"channel": 2, "mute": True}, ("mixer.set", {"channel": 2, "mute": True})),
@@ -64,8 +67,8 @@ def test_each_command_sends_its_verb_with_only_the_fields_set(tmp_path, bridge, 
     ("native_list_commands", {"limit": 501}, "limit 1 to 500"),
     ("native_list_commands", {"offset": -1}, "offset must be"),
     ("native_command", {}, "command must be a command id"),
-    ("native_command", {"command": "cmd.edit.undo", "context": " "}, "context must be"),
-    ("native_command", {"command": "cmd.edit.undo", "focus": "anywhere"}, "focus must be one of"),
+    ("native_command", {"command": "cmd.sequence.lift", "context": " "}, "context must be"),
+    ("native_command", {"command": "cmd.sequence.lift", "focus": "anywhere"}, "focus must be one of"),
     ("native_mixer", {"channel": 2, "mute": True, "fader": 0}, "one of .* per call, not mute, fader"),
     ("native_mixer", {"mute": True}, "mute needs channel"),
     ("native_mixer", {"channel": 2, "select": 3}, "select takes no channel"),
@@ -110,8 +113,19 @@ def test_native_command_runs_inside_run_focused_with_its_focus(tmp_path, bridge)
     assert bridge.focused == [("timeline", "Edit")]
     assert bridge.sent == [("cmd.run", {"context": "global", "command": "cmd.sequence.razorateditline.all"})]
     assert out["status"] == "dispatched" and out["sequence"] == "Edit"
-    run(tmp_path, "native_command", {"command": "cmd.edit.undo", "focus": None})
+    run(tmp_path, "native_command", {"command": "cmd.sequence.lift", "focus": None})
     assert bridge.focused[-1] == (None, None)
+
+
+@pytest.mark.parametrize("command, deny_class", [
+    ("cmd.file.save", "save"), ("cmd.edit.undo", "history"), ("cmd.history.clearhistory", "history"),
+    ("cmd.sequence.preview", "long-running"), ("cmd.clip.enableenhancespeech", "ai"),
+    ("cmd.sequence.close.gaps", "plugin-v0.1-words"), ("cmd.timeline.nudge.right.one", "unregistered"),
+])
+def test_native_command_refuses_a_denied_or_unregistered_id_before_focusing(tmp_path, bridge, command, deny_class):
+    with pytest.raises(NativeBridgeError, match=f"denied: {deny_class}: ") as raised:
+        run(tmp_path, "native_command", {"command": command, "context": "timeline" if "timeline." in command else "global"})
+    assert raised.value.deny_class == deny_class and bridge.sent == [] and bridge.focused == []
 
 
 @pytest.fixture
@@ -237,3 +251,69 @@ def test_a_track_command_without_a_proof_is_refused_and_sends_nothing(bridge, mo
     with pytest.raises(ValueError, match="no proof that routes"):
         track_run("add_video_track", {}, panel, monkeypatch)
     assert bridge.sent == [] and panel.calls == []
+
+
+def test_a_change_mints_an_undo_receipt_and_no_change_mints_none(bridge, monkeypatch):
+    out = track_run("add_video_track", {"sequence": "Edit"}, TrackPanel((3, 4), (4, 4)), monkeypatch)
+    assert out["undo_receipt"].startswith("undo-")
+    from cutdeck.commands import native
+    monkeypatch.setattr(native, "SETTLE_S", 0.01)
+    assert track_run("delete_empty_tracks", {}, TrackPanel((3, 4)), monkeypatch)["undo_receipt"] is None
+
+
+@pytest.mark.parametrize("projects, why", [(["copy.prproj", "user.prproj"], "2 projects are open"),
+                                           (RuntimeError("no menu bar"), "cannot tell how many projects")])
+def test_a_change_with_not_one_project_open_mints_no_receipt_and_says_why(bridge, monkeypatch, projects, why):
+    monkeypatch.setattr(menu, "open_projects", lambda: (_ for _ in ()).throw(projects) if isinstance(projects, Exception) else projects)
+    out = track_run("add_video_track", {"sequence": "Edit"}, TrackPanel((3, 4), (4, 4)), monkeypatch)
+    assert out["changed"] and out["undo_receipt"] is None and why in out["undo_receipt_refused"]
+
+
+def undo_run(args, panel, monkeypatch, projects=("copy.prproj",)):
+    from cutdeck.commands import native
+    monkeypatch.setattr(native.menu, "open_projects", lambda: list(projects))
+    return track_run("native_undo", args, panel, monkeypatch)
+
+
+def test_native_undo_with_its_receipt_sends_undo_once_and_reads_the_counts_back(bridge, monkeypatch):
+    receipt = track_run("add_video_track", {"sequence": "Edit"}, TrackPanel((3, 4), (4, 4)), monkeypatch)["undo_receipt"]
+    panel = TrackPanel((4, 4), (4, 4), (3, 4))
+    out = undo_run({"receipt": receipt}, panel, monkeypatch)
+    assert bridge.sent[-1] == ("cmd.run", {"context": "global", "command": "cmd.edit.undo"})
+    assert out["restored"] and out["after"] == {"video": 3, "audio": 4} and out["undid"] == "cmd.sequence.addvideotrack"
+    assert bridge.focused[-1] == ("timeline", "Edit") and bridge.fronts[-1] is False
+    sent = len(bridge.sent)
+    with pytest.raises(NativeBridgeError, match="denied: history: no live undo receipt"):
+        undo_run({"receipt": receipt}, TrackPanel((3, 4)), monkeypatch)  # used once
+    assert len(bridge.sent) == sent
+
+
+@pytest.mark.parametrize("why", ["no receipt", "forged", "a later bridge write", "two projects", "unreadable menu",
+                                 "state moved"])
+def test_native_undo_is_refused_and_sends_nothing(bridge, monkeypatch, why):
+    receipt = track_run("add_video_track", {"sequence": "Edit"}, TrackPanel((3, 4), (4, 4)), monkeypatch)["undo_receipt"]
+    sent, panel, projects = len(bridge.sent), TrackPanel((4, 4)), ["copy.prproj"]
+    args = {"receipt": receipt}
+    if why == "no receipt":
+        with pytest.raises(ValueError, match="receipt must be"):
+            undo_run({}, panel, monkeypatch)
+        return
+    if why == "forged":
+        args = {"receipt": "undo-000000000000"}
+    if why == "a later bridge write":
+        native_bridge.call("cmd.run", context="global", command="cmd.sequence.lift")
+        sent += 1
+    if why == "two projects":
+        projects = ["copy.prproj", "user.prproj"]
+    if why == "unreadable menu":
+        from cutdeck.commands import native
+        monkeypatch.setattr(native.menu, "open_projects", lambda: (_ for _ in ()).throw(RuntimeError("no menu bar")))
+        with pytest.raises(NativeBridgeError, match="cannot tell how many projects"):
+            track_run("native_undo", args, panel, monkeypatch)
+        assert len(bridge.sent) == sent
+        return
+    if why == "state moved":
+        panel = TrackPanel((5, 4))
+    with pytest.raises(NativeBridgeError, match="denied: history: "):
+        undo_run(args, panel, monkeypatch, projects)
+    assert len(bridge.sent) == sent

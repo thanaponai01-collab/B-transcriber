@@ -9,9 +9,9 @@
   "LIVE-MODELLED": 100,
   "LIVE": 19,
   "DID-NOTHING": 7,
-  "REFUSED-by-rule": 184,
-  "GAP": 477,
-  "lead-only": 975
+  "REFUSED-by-rule": 190,
+  "GAP": 476,
+  "lead-only": 970
  },
  "cutdeck_calls": {
   "hks_status": 3853,
@@ -653,7 +653,7 @@
   "cmd.add.to.mask.or.selection": {
    "display": null,
    "family": "program-monitor",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "keys": [
      {
@@ -668,7 +668,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -874,7 +876,9 @@
      "HandlerAudioMixer_Effect_Menu: Edit..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -1167,7 +1171,9 @@
      "HandlerAudioMixer_Wing_Menu: Show/Hide Tracks..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -1233,7 +1239,9 @@
      "PremierePro_MainMenu: Sequence > Captions#{comment}The Captions submenu in the Sequence menu. DVAPR-4229144 > Add New Caption Track...#{comment}Sequence/Captions menu. DVAPR-4229144"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -1384,7 +1392,8 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -1411,7 +1420,9 @@
      "HandlerCaptions_Wing_Menu: Import Settings..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -2120,7 +2131,10 @@
      "PremierePro_MainMenu: File > Adobe Dynamic Link > Replace with After Effects Composition"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [
     "Ctrl+Alt+1"
@@ -2153,7 +2167,9 @@
      "HandlerProject_Multiple_Selection_Menu: Proxy > Reconnect Full Resolution Media..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -2184,7 +2200,9 @@
      "HandlerProject_Multiple_Selection_Menu: Proxy > Attach Proxies..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -2276,7 +2294,9 @@
    "family": "global",
    "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -2327,7 +2347,9 @@
      "PremierePro_MainMenu: Clip > Audio Actions > Audio Gain..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -2485,7 +2507,9 @@
      "PremierePro_MainMenu: Clip > Modify > Audio Channels..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -2609,7 +2633,9 @@
      "PremierePro_MainMenu: Clip > Modify > Source Settings..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -2647,7 +2673,9 @@
      "PremierePro_MainMenu: Clip > New > Create Multi-Camera Source Sequence..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [
@@ -2680,7 +2708,9 @@
      "HandlerProject_Multiple_Selection_Menu: Proxy > Create Proxies..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -2719,7 +2749,9 @@
      "PremierePro_MainMenu: Edit > Remove Attributes..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -2815,7 +2847,9 @@
      "PremierePro_MainMenu: Clip > Item Actions > Edit Offline..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -2851,7 +2885,9 @@
      "PremierePro_MainMenu: Clip > Item Actions > Edit Subclip..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -2969,7 +3005,10 @@
      "PremierePro_MainMenu: Clip > Audio Actions > Enhance Audio > Enable Enhance Audio"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -3005,7 +3044,10 @@
      "PremierePro_MainMenu: Clip > Audio Actions > Enable Enhance Speech"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -3041,7 +3083,10 @@
      "PremierePro_MainMenu: Clip > Audio Actions > Enhance Audio > Split into Clips..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -3347,7 +3392,9 @@
    "family": "global",
    "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -3369,7 +3416,9 @@
    "family": "global",
    "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -3391,7 +3440,9 @@
    "family": "global",
    "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -3413,7 +3464,9 @@
    "family": "global",
    "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -3435,7 +3488,9 @@
    "family": "global",
    "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -3462,7 +3517,9 @@
      "HandlerTimeline_VariableLayerMenu: Sync Track Items"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -3489,7 +3546,9 @@
      "HandlerTimeline_VariableLayerMenu: Enabled"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -3520,7 +3579,9 @@
      "HandlerTimeline_VariableLayerMenu: Poor Output"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -3551,7 +3612,9 @@
      "HandlerTimeline_VariableLayerMenu: Good Output"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -3582,7 +3645,9 @@
      "HandlerTimeline_VariableLayerMenu: Generate Again"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -3614,7 +3679,7 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -4219,7 +4284,9 @@
      "PremierePro_MainMenu: Clip > New > Make Subclip..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -4259,7 +4326,9 @@
      "PremierePro_MainMenu: Clip > New > Merge Clips..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -4380,7 +4449,9 @@
      "PremierePro_MainMenu: Clip > New > Nest..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [
     "Ctrl+Alt+2"
@@ -4634,7 +4705,8 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -4714,7 +4786,9 @@
      "PremierePro_MainMenu: Clip > Rename..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -4752,7 +4826,9 @@
      "PremierePro_MainMenu: Clip > Replace, Render, Restore > Render and Replace..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -4788,7 +4864,9 @@
      "PremierePro_MainMenu: Clip > Replace, Render, Restore > Replace Footage..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -4996,7 +5074,9 @@
      "PremierePro_MainMenu: Clip > Video Actions > Scene Edit Detection..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -5047,7 +5127,9 @@
      "PremierePro_MainMenu: Clip > Item Actions > Speed/Duration..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [
@@ -5107,7 +5189,9 @@
      "PremierePro_MainMenu: Clip > Link, Group, Synchronize > Synchronize..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [
     "Ctrl+Alt+4"
@@ -5129,7 +5213,7 @@
   "cmd.clip.transcribeasset": {
    "display": null,
    "family": "global",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {
     "context_menu": [
      "HandlerProject_Clip_Menu: Transcribe...",
@@ -5138,7 +5222,10 @@
      "HandlerProject_Multiple_Selection_Menu: Clip Actions > Transcribe..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -5215,7 +5302,9 @@
      "PremierePro_MainMenu: Clip > Update Metadata..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -5333,7 +5422,9 @@
      "PremierePro_MainMenu: Clip > Video Actions > Field Options..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -5369,7 +5460,9 @@
      "PremierePro_MainMenu: Clip > Video Actions > Frame Hold Options..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -5720,9 +5813,11 @@
   "cmd.color.autotone": {
    "display": null,
    "family": "color",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -5750,7 +5845,8 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -5779,7 +5875,8 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -6031,7 +6128,9 @@
      "HandlerColor_WithoutHDR_Wing_Menu: Save Preset..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -6724,7 +6823,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -7549,7 +7650,10 @@
      "PremierePro_MainMenu: Edit > Edit in > Edit in Adobe Audition > Sequence..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -8164,7 +8268,10 @@
      "PremierePro_MainMenu: Edit > Edit in > Edit in Adobe Audition > Clip"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -8200,7 +8307,10 @@
      "PremierePro_MainMenu: Edit > Edit in > Edit in Adobe Photoshop"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -8281,7 +8391,9 @@
      "HandlerProject_SmartBin_Menu: Edit Smart Collection..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -8363,7 +8475,9 @@
      "PremierePro_MainMenu: Edit > Find..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -8477,7 +8591,10 @@
      "PremierePro_MainMenu: Edit > Keyboard Shortcuts..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -9351,7 +9468,9 @@
      "HandlerTimeline_Video_Clip_Menu: Media Actions > License..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -9511,7 +9630,9 @@
      "PremierePro_MainMenu: Edit > Paste Attributes..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [
@@ -9618,7 +9739,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Agents..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -9640,7 +9764,9 @@
    "family": "global",
    "status": "lead-only",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -9673,7 +9799,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Audio..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -9706,7 +9835,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Audio Hardware..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -9734,7 +9866,10 @@
      "HandlerEffects_Flyout_Menu: Manage Audio Plug-Ins..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -9767,7 +9902,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Auto Save..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -9789,7 +9927,9 @@
    "family": "global",
    "status": "lead-only",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -9822,7 +9962,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Cloud Media Downloads..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -9855,7 +9998,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Collaboration..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -9888,7 +10034,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Color..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -9921,7 +10070,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Control Surface..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -9943,7 +10095,9 @@
    "family": "global",
    "status": "lead-only",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -9965,7 +10119,9 @@
    "family": "global",
    "status": "lead-only",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -9998,7 +10154,10 @@
      "PremierePro_MainMenu: Edit > Preferences > General..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10031,7 +10190,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Labels..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10053,7 +10215,9 @@
    "family": "global",
    "status": "lead-only",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10086,7 +10250,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Media..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10119,7 +10286,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Media Analysis & Transcription..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10152,7 +10322,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Media Cache..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10185,7 +10358,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Memory..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10218,7 +10394,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Playback..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10240,7 +10419,9 @@
    "family": "global",
    "status": "lead-only",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10274,7 +10455,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Timeline..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10307,7 +10491,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Graphics..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10329,7 +10516,9 @@
    "family": "global",
    "status": "lead-only",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10362,7 +10551,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Trim..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10395,7 +10587,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Appearance..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10428,7 +10623,10 @@
      "PremierePro_MainMenu: Edit > Preferences > Plugins..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10556,7 +10754,10 @@
      "HSL_Selection_Layer_Context_Menu: Rename..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10619,7 +10820,9 @@
      "HandlerProject_File_Menu: Reveal Original..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -10818,7 +11021,9 @@
      "PremierePro_MainMenu: Edit > Spelling#{comment}The submenu for the spelling commands > Spell Check Settings..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -11691,7 +11896,9 @@
      "HandlerEffectControls_Selection_Edit_Menu: Rename..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -11720,7 +11927,9 @@
      "HandlerEffectControls_Selection_Edit_Menu: Save Preset..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -12386,7 +12595,8 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -12415,7 +12625,9 @@
      "HandlerEffects_Preset_Menu: Import Presets..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -12468,7 +12680,9 @@
      "HandlerEffects_Preset_Menu: Preset Properties..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -12558,7 +12772,7 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -12623,7 +12837,10 @@
      "PremierePro_MainMenu: File > Brainstorm in Adobe Firefly Boards..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -12700,8 +12917,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -12739,8 +12956,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -12778,8 +12995,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -12825,8 +13042,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -12869,7 +13086,9 @@
      "PremierePro_MainMenu: Clip > Modify > Color..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -12901,7 +13120,10 @@
      "PremierePro_MainMenu: File > Create in Adobe Firefly..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -13123,8 +13345,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13152,8 +13374,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13187,8 +13409,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13238,8 +13460,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13273,8 +13495,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13320,8 +13542,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13355,8 +13577,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13390,8 +13612,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13415,7 +13637,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13439,7 +13661,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13489,7 +13711,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13522,7 +13745,10 @@
      "PremierePro_MainMenu: File > Adobe Dynamic Link > Import After Effects Composition..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -13567,7 +13793,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13607,7 +13834,9 @@
      "PremierePro_MainMenu: Clip > Modify > Interpret Footage..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -13640,8 +13869,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13697,8 +13926,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13724,7 +13953,7 @@
    "status": "lead-only",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13748,7 +13977,7 @@
    "status": "lead-only",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -13772,7 +14001,7 @@
    "status": "lead-only",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13806,8 +14035,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13841,8 +14070,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13866,7 +14095,7 @@
    "status": "lead-only",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13903,7 +14132,7 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13927,7 +14156,7 @@
    "status": "lead-only",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -13975,8 +14204,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14011,8 +14240,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14047,8 +14276,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14072,7 +14301,7 @@
    "status": "lead-only",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14106,7 +14335,8 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14159,8 +14389,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14191,7 +14421,7 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14215,7 +14445,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14239,7 +14469,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14285,8 +14515,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14310,7 +14540,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14476,7 +14706,9 @@
      "HandlerProject_Wing_Menu: Reveal Project in Finder..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -14508,7 +14740,9 @@
      "PremierePro_MainMenu: File > Get Media File Properties for > File..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -14561,7 +14795,9 @@
      "PremierePro_MainMenu: File > Get Media File Properties for > Selection..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -14595,8 +14831,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14630,7 +14866,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14664,7 +14901,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14744,7 +14982,9 @@
      "HandlerTimeline_Video_Clip_Menu: Reveal, Edit in > Reveal in Finder..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -14777,8 +15017,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14824,7 +15064,7 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14859,7 +15099,9 @@
      "PremierePro_MainMenu: File > Save > Save All Projects"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -14904,8 +15146,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14941,8 +15183,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -14988,7 +15230,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -15021,7 +15264,9 @@
      "PremierePro_MainMenu: File > Search Adobe Stock..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -15082,7 +15327,9 @@
      "PremierePro_MainMenu: Clip > Modify > Timecode..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -15143,7 +15390,9 @@
      "PremierePro_MainMenu: Clip > Modify > VR Properties..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -15169,7 +15418,9 @@
      "HandlerPropertiesPanel_Edit_Menu_MultiPath: Delete"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -15195,7 +15446,9 @@
      "HandlerPropertiesPanel_Edit_Menu_MultiPath: Duplicate"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -15217,7 +15470,9 @@
    "family": "Properties2",
    "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -15244,7 +15499,10 @@
      "HSL_Selection_Layer_Context_Menu: Generative Remove..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -15273,7 +15531,9 @@
      "HandlerTimeline_GenAIBadge_Popup_Menu: Generate Video > Good Output"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -15302,7 +15562,9 @@
      "HandlerTimeline_GenAIBadge_Popup_Menu: Generate Video > Poor Output"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -15331,7 +15593,9 @@
      "HandlerTimeline_GenAIBadge_Popup_Menu: Generate Video > Generation History"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -15360,7 +15624,9 @@
      "HandlerTimeline_GenAIBadge_Popup_Menu: Generate Video > Replace with Next"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -15389,7 +15655,9 @@
      "HandlerTimeline_GenAIBadge_Popup_Menu: Generate Video > Replace with Previous"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -15532,7 +15800,9 @@
      "PremierePro_MainMenu: Graphics and Titles#{comment}DVAGE-6442 > New Layer > From file..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -17064,7 +17334,9 @@
      "PremierePro_MainMenu: Graphics and Titles#{comment}DVAGE-6442 > Replace Fonts in Projects..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -17363,8 +17635,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -17397,7 +17669,9 @@
      "PremierePro_MainMenu: Graphics and Titles#{comment}DVAGE-6442 > Install Motion Graphics Template..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -17648,7 +17922,9 @@
      "HandlerGraphics_Context_Menu: Rename..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -18356,7 +18632,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -18384,7 +18661,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -18430,7 +18708,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -18453,7 +18732,9 @@
    "family": "global",
    "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -18508,7 +18789,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -18542,7 +18824,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -18598,7 +18881,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -18632,7 +18916,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -18666,7 +18951,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -18700,7 +18986,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -18756,7 +19043,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -18831,7 +19119,9 @@
      "HandlerHistory_Wing_Menu: Settings..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -19539,7 +19829,9 @@
      "PremierePro_MainMenu: Markers > Edit Marker..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -19987,7 +20279,9 @@
      "HandlerTimeline_Sequence_Marker_Menu: Add Chapter Marker..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -20389,7 +20683,9 @@
      "HandlerTimeline_Sequence_Marker_Menu: Add Flash Cue Marker..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -20782,7 +21078,10 @@
      "PremierePro_MainMenu: Markers > Ripple Sequence Markers"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [
@@ -20906,7 +21205,9 @@
      "HandlerMediaBrowser_Wing_Menu: Edit Columns..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -21064,7 +21365,9 @@
      "HandlerSharedProjects_Wing_Menu: New Folder..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -21112,7 +21415,9 @@
    "family": "mediabrowser",
    "status": "lead-only",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -21405,7 +21710,9 @@
      "HandlerMetadata_Wing_Menu: Metadata Display..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -21460,7 +21767,9 @@
      "PremierePro_MainMenu: View > Add Guide..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -21517,7 +21826,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -21541,7 +21850,7 @@
    "status": "lead-only",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -21943,7 +22252,10 @@
      "PremierePro_MainMenu: View > Show Guides"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -22009,7 +22321,10 @@
      "PremierePro_MainMenu: View > Lock Guides"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -22078,7 +22393,9 @@
      "PremierePro_MainMenu: View > Guide Templates > Manage Guides..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -22972,7 +23289,10 @@
      "PremierePro_MainMenu: View > Magnification > 10%"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -23010,7 +23330,10 @@
      "PremierePro_MainMenu: View > Magnification > 100%"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -23048,7 +23371,10 @@
      "PremierePro_MainMenu: View > Magnification > 150%"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -23086,7 +23412,10 @@
      "PremierePro_MainMenu: View > Magnification > 1600%"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -23124,7 +23453,10 @@
      "PremierePro_MainMenu: View > Magnification > 200%"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -23162,7 +23494,10 @@
      "PremierePro_MainMenu: View > Magnification > 25%"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -23200,7 +23535,10 @@
      "PremierePro_MainMenu: View > Magnification > 400%"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -23238,7 +23576,10 @@
      "PremierePro_MainMenu: View > Magnification > 50%"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -23276,7 +23617,10 @@
      "PremierePro_MainMenu: View > Magnification > 75%"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -23314,7 +23658,10 @@
      "PremierePro_MainMenu: View > Magnification > 800%"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -23359,7 +23706,10 @@
      "PremierePro_MainMenu: View > Magnification > Fit"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [
     "Ctrl+Shift+Alt+F"
@@ -24222,7 +24572,9 @@
      "HandlerMonitor_Program_Wing_Menu: Edit Cameras..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -24412,7 +24764,10 @@
      "PremierePro_MainMenu: View > Show Rulers"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -24444,7 +24799,9 @@
      "PremierePro_MainMenu: View > Guide Templates > Save Guides as Template..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -24543,7 +24900,10 @@
      "PremierePro_MainMenu: View > Snap in Program Monitor"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -24600,7 +24960,9 @@
      "HandlerMonitor_Source_Wing_Menu: Edit Cameras..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -25523,7 +25885,9 @@
      "HandlerMonitor_Source_Wing_Menu: Immersive Monitoring Options > VR Video > Settings..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -26976,7 +27340,9 @@
      "HandlerMonitor_Source_Wing_Menu: Overlay Settings > Settings..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -27690,7 +28056,9 @@
      "PremierePro_MainMenu: Clip > Automate to Sequence..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -27751,7 +28119,10 @@
      "PremierePro_MainMenu: Edit > Manage Clips > Consolidate Duplicates"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [
@@ -27839,7 +28210,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -27964,7 +28337,7 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -28176,7 +28549,9 @@
      "HandlerProject_Wing_Menu: Freeform View Options..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -28430,7 +28805,9 @@
      "PremierePro_MainMenu: File > Media Actions > Link Media..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -28484,7 +28861,9 @@
      "HandlerProject_ContextArea_NoSelection_Menu: Manage Saved Layouts..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -29217,7 +29596,9 @@
      "PremierePro_MainMenu: File > Project Manager..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -29249,7 +29630,9 @@
      "PremierePro_MainMenu: Edit > Manage Clips > Reassociate Source Clips..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -29281,7 +29664,10 @@
      "PremierePro_MainMenu: Edit > Manage Clips > Remove Unused"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [
@@ -29365,7 +29751,8 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -29480,7 +29867,9 @@
      "PremierePro_MainMenu: File > Project Settings > Color..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -29512,7 +29901,9 @@
      "PremierePro_MainMenu: File > Project Settings > General..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -29544,7 +29935,9 @@
      "PremierePro_MainMenu: File > Project Settings > Ingest Settings..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -29566,7 +29959,9 @@
    "family": "file",
    "status": "lead-only",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -29598,7 +29993,9 @@
      "PremierePro_MainMenu: File > Project Settings > Scratch Disks..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -29620,7 +30017,9 @@
    "family": "global",
    "status": "lead-only",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -29728,7 +30127,9 @@
      "HandlerProject_Side_Nav_Collections_Context_Menu: Edit Smart Collection..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -29840,7 +30241,9 @@
      "HandlerProject_Side_Nav_Assets_Context_Menu: Delete bin"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -29896,7 +30299,9 @@
      "HandlerProject_Side_Nav_Assets_Context_Menu: Import..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -30387,7 +30792,9 @@
      "HandlerProject_Side_Nav_Assets_Context_Menu: Media Actions > Link Media..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -30577,7 +30984,9 @@
      "HandlerProject_Side_Nav_Assets_Context_Menu: Media Actions > Make Offline..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -30678,7 +31087,9 @@
      "PremierePro_MainMenu: File > Media Actions > Make Offline..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -31015,7 +31426,7 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -31174,7 +31585,9 @@
      "HandlerProject_Wing_Menu: Metadata Display..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -31282,7 +31695,9 @@
      "HandlerProject_Wing_Menu: Save Project"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -31919,7 +32334,9 @@
      "PremierePro_MainMenu: File > Production Settings > Color..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -31951,7 +32368,9 @@
      "PremierePro_MainMenu: File > Production Settings > General..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -31983,7 +32402,9 @@
      "PremierePro_MainMenu: File > Production Settings > Ingest Settings..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -32015,7 +32436,9 @@
      "PremierePro_MainMenu: File > Production Settings > Scratch Disks..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -32043,7 +32466,9 @@
      "HandlerSharedProjects_Wing_Menu: Add Project To Production..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -32070,7 +32495,7 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -32111,7 +32536,7 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -32373,7 +32798,9 @@
      "HandlerSharedProjects_Wing_Menu: New Project..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -32412,7 +32839,9 @@
      "HandlerSharedProjects_SearchResults_Context_Menu_Project: Open Project"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -32518,7 +32947,9 @@
      "HandlerSharedProjects_Wing_Menu: Rename Production..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -32608,7 +33039,9 @@
      "HandlerSharedProjects_Wing_Menu: Save All Projects"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -32750,7 +33183,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -33188,7 +33621,9 @@
      "PremierePro_MainMenu: Sequence > Add Tracks..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [
@@ -33505,7 +33940,9 @@
      "HandlerTimeline_Track_Header_Menu: Track Output Channel Assignments..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -33539,7 +33976,9 @@
      "PremierePro_MainMenu: Sequence > Sequence Actions > Auto Reframe Sequence..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -33565,7 +34004,10 @@
      "HandlerTimeline_Caption_Track_Header_Menu: Translate captions..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -33624,7 +34066,7 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -33676,7 +34118,9 @@
      "HandlerTimeline_Track_Header_Menu: Customize..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -33814,7 +34258,7 @@
   "cmd.sequence.deletetracks": {
    "display": "Delete Tracks...",
    "family": "sequence",
-   "status": "REFUSED-by-rule",
+   "status": "GAP",
    "routes": {
     "menu": [
      {
@@ -33828,7 +34272,9 @@
      "PremierePro_MainMenu: Sequence > Delete Tracks..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -33904,7 +34350,10 @@
      "PremierePro_MainMenu: Sequence > Render Sequence > Delete Render Files"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -33930,7 +34379,10 @@
      "PremierePro_MainMenu: Sequence > Render Sequence > Delete Work Area Render Files"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -34710,9 +35162,11 @@
   "cmd.sequence.generatecaptions": {
    "display": null,
    "family": "global",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -34971,7 +35425,10 @@
      "PremierePro_MainMenu: Sequence > Timeline Options > Linked Selection"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [
@@ -35163,7 +35620,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -35196,7 +35654,9 @@
      "PremierePro_MainMenu: Sequence > Sequence Actions > Normalize Mix Track..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -35847,7 +36307,9 @@
      "PremierePro_MainMenu: Sequence > Sequence Settings..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -36038,7 +36500,9 @@
      "PremierePro_MainMenu: Sequence > Sequence Actions > Simplify Sequence..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -36235,13 +36699,16 @@
   "cmd.sequence.transcribeasset": {
    "display": "Transcribe Sequence...",
    "family": "sequence",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {
     "context_menu": [
      "PremierePro_MainMenu: Sequence > Sequence Actions > Transcribe Sequence..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -36412,7 +36879,9 @@
      "HandlerTimeline_Track_Header_Menu: Voice-Over Record Settings..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -36998,7 +37467,7 @@
   "cmd.subtract.from.mask.or.selection": {
    "display": null,
    "family": "program-monitor",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "keys": [
      {
@@ -37013,7 +37482,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -37250,7 +37721,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -37274,7 +37745,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -37298,7 +37769,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -37821,7 +38292,9 @@
    "family": "com-adobe-dva-text",
    "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -37932,7 +38405,10 @@
      "HandlerTimecode_Wing_Menu: Manage Presets..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -38206,7 +38682,9 @@
      "HandlerTimecode_Wing_Menu: Save Preset..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -39183,7 +39661,9 @@
      "HandlerTimeline_Display_Style_Menu: Customize Audio Header..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -39210,7 +39690,9 @@
      "HandlerTimeline_Display_Style_Menu: Customize Video Header..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -39876,7 +40358,9 @@
      "HandlerTimeline_Track_Header_Source_Menu: Manage Presets..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -39903,7 +40387,9 @@
      "HandlerTimeline_Display_Style_Menu: Track Height > Manage Presets..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -40261,7 +40747,9 @@
      "HandlerTimeline_Track_Header_Source_Menu: Save Preset..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -40288,7 +40776,9 @@
      "HandlerTimeline_Display_Style_Menu: Track Height > Save Preset..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -40344,7 +40834,9 @@
      "HandlerTimeline_Flyout_Menu: Create Preset from Sequence..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -40511,7 +41003,10 @@
      "PremierePro_MainMenu: View > Dynamic Audio Waveforms"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -40565,7 +41060,9 @@
      "HandlerTimeline_Flyout_Menu: Start Time..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -40591,7 +41088,9 @@
      "HandlerTimeline_Transition_Menu: Set Transition Duration..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -40611,7 +41110,7 @@
   "cmd.timeline.show.active.caption.track.only": {
    "display": "Show Active Caption Tracks Only#{comment}Sequence/Captions menu. DVAGENAI-8989",
    "family": "sequence",
-   "status": "REFUSED-by-rule",
+   "status": "GAP",
    "routes": {
     "menu": [
      {
@@ -40644,7 +41143,7 @@
   "cmd.timeline.show.aigenerated.labels": {
    "display": null,
    "family": "timeline",
-   "status": "REFUSED-by-rule",
+   "status": "lead-only",
    "routes": {
     "context_menu": [
      "HandlerTimeline_Display_Style_Menu: Show AI-generated Labels#{comment}DVAGENAI-6058 This menu item in Timeline display settings is used to show or hide ai-generated labels in video/audio tracks",
@@ -41750,7 +42249,9 @@
      "HandlerTimeline_Video_Clip_Menu: Media Actions > Link Media..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -41781,7 +42282,9 @@
      "HandlerTimeline_Video_Clip_Menu: Media Actions > Make Offline..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -42249,7 +42752,9 @@
    "family": "timeline",
    "status": "lead-only",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -45616,9 +46121,11 @@
   "cmd.tools.18smartselection": {
    "display": null,
    "family": "global",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -45706,7 +46213,9 @@
    "family": "global",
    "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -45794,7 +46303,9 @@
    "family": "global",
    "status": "REFUSED-by-rule",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -45814,7 +46325,7 @@
   "cmd.tools.25rangeselection": {
    "display": null,
    "family": "global",
-   "status": "GAP",
+   "status": "REFUSED-by-rule",
    "routes": {
     "keys": [
      {
@@ -45824,7 +46335,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -46422,14 +46935,16 @@
   "cmd.transcript.generaterandom": {
    "display": null,
    "family": "project",
-   "status": "lead-only",
+   "status": "REFUSED-by-rule",
    "routes": {
     "context_menu": [
      "HandlerProject_Clip_Menu: Generate Random Transcript",
      "HandlerProject_Clip_Menu: Clip Actions > Generate Random Transcript"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -46718,7 +47233,9 @@
    "family": "global",
    "status": "lead-only",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -47885,7 +48402,7 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -48071,7 +48588,9 @@
      "HandlerEffects_Flyout_Menu: Manage Video Effects..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -48125,7 +48644,9 @@
      "PremierePro_MainMenu: Window > UXP Plugins > Browse Plugins..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -48157,7 +48678,9 @@
      "PremierePro_MainMenu: Window > UXP Plugins > Manage Plugins..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -48604,7 +49127,9 @@
    "family": "global",
    "status": "lead-only",
    "routes": {},
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -48636,7 +49161,10 @@
      "PremierePro_MainMenu: Window > Workspaces > Edit Workspaces..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -48668,7 +49196,10 @@
      "PremierePro_MainMenu: Window > Workspaces > Import Workspace from Projects"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -48700,7 +49231,10 @@
      "PremierePro_MainMenu: Window > Workspaces > Save as New Workspace..."
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -48745,7 +49279,8 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -48778,7 +49313,10 @@
      "PremierePro_MainMenu: Window > Workspaces > Save Changes to this Workspace"
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -49543,7 +50081,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -49571,7 +50110,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": true,
    "rebound": [],
@@ -49678,7 +50218,9 @@
      "HandlerTimeline_VariableLayerMenu: Variations#{comment}DVAPR-4262942"
     ]
    },
-   "guards": [],
+   "guards": [
+    "keys.blocked"
+   ],
    "in_exe": true,
    "rebound": [],
    "facts": [],
@@ -50468,7 +51010,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -50497,7 +51041,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -50526,7 +51072,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -50555,7 +51103,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -50584,7 +51134,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -50613,7 +51165,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -50642,7 +51196,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -50671,7 +51227,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -50700,7 +51258,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -50730,8 +51290,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -50762,8 +51322,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -50794,8 +51354,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -50826,8 +51386,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -50858,8 +51418,8 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED",
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -50890,7 +51450,7 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -50921,7 +51481,7 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -50952,7 +51512,7 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -50983,7 +51543,7 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -51014,7 +51574,7 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -51045,7 +51605,7 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -51076,7 +51636,7 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -51107,7 +51667,7 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -51138,7 +51698,7 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -51169,7 +51729,7 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -51199,7 +51759,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -51229,7 +51791,7 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -51260,7 +51822,7 @@
     ]
    },
    "guards": [
-    "menu.BLOCKED"
+    "menu.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -51290,7 +51852,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -51319,7 +51883,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -51493,7 +52059,10 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -51820,7 +52389,10 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked",
+    "keys.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -51936,7 +52508,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -52314,7 +52888,8 @@
     ]
    },
    "guards": [
-    "keys.BLOCKED"
+    "menu.blocked",
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -52344,7 +52919,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -52468,7 +53045,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -52761,7 +53340,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -52790,7 +53371,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -52819,7 +53402,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -52848,7 +53433,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -52877,7 +53464,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -52906,7 +53495,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -52935,7 +53526,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -52964,7 +53557,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -52993,7 +53588,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -53022,7 +53619,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -53051,7 +53650,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -53080,7 +53681,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -53109,7 +53712,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -53138,7 +53743,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -53167,7 +53774,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -53196,7 +53805,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -53225,7 +53836,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -53254,7 +53867,9 @@
      }
     ]
    },
-   "guards": [],
+   "guards": [
+    "menu.blocked"
+   ],
    "in_exe": false,
    "rebound": [],
    "facts": [],
@@ -53277,7 +53892,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -53301,7 +53916,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -53325,7 +53940,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],
@@ -53349,7 +53964,7 @@
    "status": "REFUSED-by-rule",
    "routes": {},
    "guards": [
-    "keys.BLOCKED"
+    "keys.blocked"
    ],
    "in_exe": false,
    "rebound": [],

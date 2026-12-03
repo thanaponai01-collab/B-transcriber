@@ -11,18 +11,17 @@ panel focused), so `cutdeck.keys.run_focused` opens the sequence (which focuses 
 flag read from the menu without opening it can be stale (Redo read disabled and then ran), so it
 is reported as a hint only. Items ending in "..." open a dialog, so menu_command refuses them;
 the dialogs CutDeck fills (Speed/Duration, Paste Attributes) run through cutdeck/premiere_ui.py.
-Quit/close/open/export/save-as items are never run.
+What is never posted (quit, close, open, export, save as, AI and credit features, ...) is every
+cutdeck/deny.json class whose routes name the menu. File > Save and Edit > Undo stay runnable.
 """
 from __future__ import annotations
 
 import ctypes
-import re
 
-from cutdeck import screenshot
+from cutdeck import deny, screenshot
 from cutdeck.win_input import _bring_to_front
 
 WM_COMMAND, WM_INITMENUPOPUP = 0x0111, 0x0117
-BLOCKED = re.compile(r"^file > (exit|close|open|new|export|save as|save a copy|revert|import)|^help >", re.I)
 
 
 def _user32():
@@ -66,8 +65,19 @@ def items(window: int | None = None) -> list[dict]:
     return out
 
 
+def open_projects() -> list[str]:
+    """The open projects' file names, as Window > Projects lists them (exactly the open projects, live
+    2026-11-29: PREMIERE_FACTS "Close an open fixture copy")."""
+    return [it["path"].split(" > ", 2)[2] for it in items() if it["path"].startswith("Window > Projects > ")]
+
+
+def blocked(path: str) -> deny.DenyClass | None:
+    """The cutdeck/deny.json class that never posts `path` (a dialog item's is `dialog`), or None."""
+    return deny.menu(path)
+
+
 def runnable(item: dict) -> bool:
-    return not BLOCKED.search(item["path"]) and not item["path"].endswith("...")
+    return blocked(item["path"]) is None
 
 
 def list_items(query: str = "") -> list[dict]:
@@ -81,10 +91,11 @@ def find(path: str) -> dict:
     if not matches:
         raise ValueError(f'No menu item "{path}" (see premiere_list_menu)')
     item = matches[0]
-    if BLOCKED.search(item["path"]):
-        raise ValueError(f'{item["path"]} is never run for an agent (quit, close, open, import, export, save-as, help)')
-    if item["path"].endswith("..."):
+    refused = blocked(item["path"])
+    if refused is not None and refused.name == "dialog":
         raise ValueError(f'{item["path"]} opens a dialog; run its effect through a CutDeck tool instead')
+    if refused is not None:
+        raise ValueError(f'{item["path"]} is never run for an agent ({refused.name}: {refused.reason})')
     return item
 
 

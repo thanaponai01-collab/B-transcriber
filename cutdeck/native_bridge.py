@@ -5,6 +5,12 @@ verb on Premiere's next host tick and answers `timeout` itself when no tick come
 is written the client never reports `unavailable`, because the Bridge may have run it: a pipe that
 closes, or no reply by the deadline (timeout plus 1 s), is `lost`. The native_* commands
 (cutdeck/commands/native.py) call it.
+
+Every `cmd.run` passes one gate here, so no caller reaches the pipe around it (issue 324 B2): an id in
+a cutdeck/deny.json class for the native route is `denied` with that class, and an id with no Route
+in cutdeck/native_registry.py is `denied` with class `unregistered`. Two ways pass the gate, each
+with its own leave: `undo(receipt)` runs Undo once for the change its receipt records, and
+`run_unregistered(session, ...)` runs a probe-allowed id for a proof run (B3).
 """
 from __future__ import annotations
 
@@ -13,8 +19,12 @@ import itertools
 import json
 import math
 import os
+import secrets
 import time
 from ctypes import wintypes
+from dataclasses import dataclass
+
+from cutdeck import deny, native_registry
 
 DEFAULT_PIPE = "CutDeckNative"
 ERROR_FILE_NOT_FOUND = 2
@@ -27,6 +37,7 @@ WAIT_TIMEOUT = 0x102
 WAIT_FAILED = 0xFFFFFFFF
 _MAY_HAVE_RUN = ": the command may have run, read the result back before any retry"
 _ids = itertools.count(1)
+READS = ("host.info", "cmd.list", "mixer.list", "mixer.get", "lumetri.list", "lumetri.get", "transport.get", "marker.list")
 _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True) if os.name == "nt" else None
 
 
@@ -55,6 +66,77 @@ class NativeBridgeError(Exception):
     def __init__(self, code: str, sdk: int | None, message: str):
         super().__init__(f"{code}: {message}" + (f" (SPErr {sdk})" if sdk is not None else ""))
         self.code, self.sdk, self.message = code, sdk, message
+        self.deny_class: str | None = None  # with code denied: the cutdeck/deny.json class, or unregistered
+
+
+def denied(deny_class: str, message: str) -> NativeBridgeError:
+    """A refusal made before anything reached the pipe."""
+    error = NativeBridgeError("denied", None, f"{deny_class}: {message}; nothing was sent")
+    error.deny_class = deny_class
+    return error
+
+
+@dataclass(frozen=True)
+class UndoReceipt:
+    """A native write whose read-back showed a change: the one change native Undo may revert. The
+    helper holds only the newest, in memory; any later Bridge write voids it, and `redeem` takes it
+    once. `id` is all an agent holds."""
+    id: str
+    command: str
+    project: str | None  # the project path the read-back named
+    sequence: str
+    before: dict  # the state read before the write
+    after: dict  # the state the write left: Undo runs only while it still reads so
+
+
+_receipt: UndoReceipt | None = None  # the newest write's receipt, until redeemed or voided
+_redeeming: UndoReceipt | None = None  # taken by redeem, until undo sends it
+
+
+def mint_receipt(command: str, project: str | None, sequence: str, before: dict, after: dict) -> str:
+    global _receipt
+    _receipt = UndoReceipt(f"undo-{secrets.token_hex(6)}", command, project, sequence, before, after)
+    return _receipt.id
+
+
+def redeem(receipt_id) -> UndoReceipt:
+    """Take the receipt named `receipt_id` (once), or refuse."""
+    global _receipt, _redeeming
+    if _receipt is None or receipt_id != _receipt.id:
+        raise denied("history", f"no live undo receipt {receipt_id!r}: a receipt comes from a native write that read back a "
+                                "change (add_video_track, delete_empty_tracks), is used once, and any later Bridge write voids it. "
+                                'Undo otherwise with premiere_menu_command "Edit > Undo"')
+    _redeeming, _receipt = _receipt, None
+    return _redeeming
+
+
+def undo(receipt: UndoReceipt, timeout: float = 2.0) -> dict:
+    """Run Undo through the Bridge for the receipt `redeem` just gave."""
+    global _redeeming
+    if receipt is None or receipt is not _redeeming:
+        raise denied("history", "native Undo runs only for the receipt just redeemed")
+    _redeeming = None
+    return _write("cmd.run", timeout, {"context": "global", "command": "cmd.edit.undo"})
+
+
+def admit(context: str, command: str) -> None:
+    """Refuse a `cmd.run` that no route may send: a deny class first, then any id without a Route."""
+    refused = deny.native(command)
+    if refused is not None:
+        raise denied(refused.name, f"{command} is never run through the Bridge: {refused.reason}")
+    route = native_registry.ROUTED.get(command)
+    if route is None or route.spec.context != context:
+        raise denied("unregistered", f"{context} {command} has no Route in cutdeck/native_registry.py (a live proof that routes)")
+
+
+def run_unregistered(session: native_registry.ProofSession, context: str, command: str, name: str, timeout: float = 2.0) -> dict:
+    """Run a probe-allowed id (one no deny class names; `name` is its command-table name) for a proof run."""
+    if not isinstance(session, native_registry.ProofSession):
+        raise denied("unregistered", f"{command}: an id outside the registry runs only under a ProofSession (cdv.py prove-native)")
+    refused = deny.native(command, name)
+    if refused is not None:
+        raise denied(refused.name, f"{command} is never run through the Bridge: {refused.reason}")
+    return _write("cmd.run", timeout, {"context": context, "command": command})
 
 
 def pipe_path() -> str:
@@ -95,7 +177,23 @@ def _transfer_by(handle, overlapped: _Overlapped, transfer, buffer, size: int, d
 
 
 def call(verb: str, timeout: float = 2.0, **args) -> dict:
-    """Run `verb` with flat `args` (str, int, float or bool) and return its result object."""
+    """Run `verb` with flat `args` (str, int, float or bool) and return its result object. A
+    `cmd.run` passes `admit` first."""
+    if verb == "cmd.run":
+        admit(args.get("context"), args.get("command"))
+    return _write(verb, timeout, args)
+
+
+def _write(verb: str, timeout: float, args: dict) -> dict:
+    """Send, voiding the undo receipt first unless `verb` only reads: Undo then could revert this instead."""
+    global _receipt, _redeeming
+    if verb not in READS:
+        _receipt = _redeeming = None
+    return _send(verb, timeout, args)
+
+
+def _send(verb: str, timeout: float, args: dict) -> dict:
+    """The pipe exchange itself. Only this module calls it, behind its gates."""
     request_id = str(next(_ids))
     timeout_ms = max(1, round(timeout * 1000))
     line = json.dumps({"id": request_id, "verb": verb, "args": args, "timeout_ms": timeout_ms}, ensure_ascii=False)

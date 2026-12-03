@@ -9,7 +9,8 @@ A command routes only with a proof whose effect routes and whose panel the helpe
 the call. Delete a proof row and its command goes back to the menu or key route. The proofs file is
 loaded once at import, so a changed file needs a helper restart.
 
-Kept off the Bridge on purpose: Undo (the menu's Edit > Undo; native Undo waits for a receipt, B2),
+Kept off the Bridge on purpose: Undo (the menu's Edit > Undo; native Undo runs only as native_undo with
+a receipt, cutdeck/native_bridge.py),
 and Ripple Delete and Make Subsequence, whose Undo after a Bridge run left the timeline changed
 (gap probe UNDO-INCOMPLETE, replayed CHANGED in gap-batch3, PREMIERE_FACTS "Replay family
 `gap-batch3` through the Bridge seam"). Redo, paused resolution 1/8 and 1/16 and the comparison view
@@ -62,6 +63,15 @@ class Route:
     def __post_init__(self):
         if not routes(self.proof) or (self.spec.context, self.spec.id) != (self.proof.context, self.proof.id):
             raise ValueError(f"{self.proof.context} {self.proof.id}: this proof does not route {self.spec.id}")
+
+
+@dataclass(frozen=True)
+class ProofSession:
+    """Leave to run an id outside SPECS through the Bridge, for its proof run only
+    (native_bridge.run_unregistered), and only an id no cutdeck/deny.json class names. `cdv.py
+    prove-native` (issue 324 B3) mints one after its scratch checks; no agent command can."""
+    project: str  # the scratch copy's .prproj, the only project open
+    run: str  # output/verify-cutdeck/runs/<run>
 
 
 def _spec(id: str, menu_path: str | None = None, context: str = "global") -> CommandSpec:

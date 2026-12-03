@@ -9,9 +9,9 @@ Premiere 27.0.0.88, command table `913fd2610eaf8217`.
 | LIVE-MODELLED | 100 |
 | LIVE | 19 |
 | DID-NOTHING | 7 |
-| REFUSED-by-rule | 184 |
-| GAP | 477 |
-| lead-only | 975 |
+| REFUSED-by-rule | 190 |
+| GAP | 476 |
+| lead-only | 970 |
 | total | 1762 |
 
 ## Most used, not yet modelled
