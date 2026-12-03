@@ -4,6 +4,7 @@ Premiere in front (Premiere pushes nothing in the background while "Disable vide
 the background" is ticked).
 
     python tools/native-transmit/live_proof.py latency  SEQUENCE OUT_DIR [N]
+    python tools/native-transmit/live_proof.py compare  SEQUENCE OUT_DIR [N]
     python tools/native-transmit/live_proof.py correct  SEQUENCE OUT_DIR
     python tools/native-transmit/live_proof.py playback SEQUENCE OUT_DIR X Y W H [SECONDS]
     python tools/native-transmit/live_proof.py reader-loop
@@ -123,6 +124,35 @@ def latency(sequence: str, out: Path, n: int) -> dict:
     return {k: v for k, v in result.items() if k != "rows"}
 
 
+def compare(sequence: str, out: Path, n: int) -> dict:
+    """Seek-to-fresh-frame vs export_frame on the same ticks, each timed only when it is the
+    first to touch its tick; two passes swap which side goes first, so both sides get every tick
+    cold and the order alternates within a pass."""
+    premiere_front()
+    reader = open_reader()
+    targets = [f * TICKS_PER_FRAME for f in random.Random(308).sample(range(0, 175), n)]
+    rows = []
+    for run in range(2):
+        for i, ticks in enumerate(targets):
+            transmit_first = (i + run) % 2 == 0
+            for side in ("transmit", "export") if transmit_first else ("export", "transmit"):
+                t = time.perf_counter()
+                if side == "transmit":
+                    frame, _, _ = seek(reader, sequence, ticks)
+                    ok = frame is not None and frame.full_frame_still
+                else:
+                    ok = Path(pp.export_frame(sequence=sequence, ticks=str(ticks))["path"]).exists()
+                ms = (time.perf_counter() - t) * 1000
+                if (side == "transmit") == transmit_first:
+                    rows.append({"run": run, "ticks": ticks, "side": side, "ok": ok, "ms": round(ms, 2)})
+            time.sleep(0.2)
+    result = {side: summary([r["ms"] for r in rows if r["side"] == side and r["ok"]]) for side in ("transmit", "export")}
+    result["errors"] = sum(not r["ok"] for r in rows)
+    (out / "compare.json").write_text(json.dumps({**result, "rows": rows}, indent=1), encoding="utf-8")
+    reader.close()
+    return result
+
+
 def cdv_call(command: str, args: dict) -> dict:
     done = subprocess.run([sys.executable, str(CDV), "call", command, json.dumps(args)], capture_output=True,
                           text=True, encoding="utf-8", check=True, cwd=ROOT)
@@ -215,6 +245,8 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     if command == "latency":
         report = latency(sequence, out, int(sys.argv[4]) if len(sys.argv) > 4 else 30)
+    elif command == "compare":
+        report = compare(sequence, out, int(sys.argv[4]) if len(sys.argv) > 4 else 30)
     elif command == "correct":
         report = correct(sequence, out)
     elif command == "playback":

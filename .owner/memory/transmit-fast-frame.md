@@ -25,7 +25,8 @@ copy of the 22:30 idle-repro fixture copy at `output/transmit/proj/`, scratch se
   pushed while Premiere is not the foreground window.** Premiere calls ActivateDeactivate
   (event ApplicationLostFocus, video 0) on focus loss and pushes the current frame on refocus.
 - **set_playhead to fresh frame is Premiere's render, not the reader:** send to push p50 64 ms,
-  p90 145 ms, max 254 ms over 30 random ticks; it grows with distance into the clip (decode).
+  p90 145 ms, max 254 ms over 30 random ticks; it follows the frames to decode since the last
+  position or the keyframe (the test clip has one keyframe), not the position itself.
   The reader's copy is ~0.3 ms.
 - An edit at the same tick pushes a new frame 4-17 ms after the command returns; a second push of
   the same pixels follows ~250 ms later.
@@ -43,8 +44,9 @@ copy of the 22:30 idle-repro fixture copy at `output/transmit/proj/`, scratch se
 - CutDeck Frame plugin installed and ticked, 2026-12-03 (`tools/native-transmit/live_proof.py`,
   evidence `runs/20261203-001740-transmit-probe/live`): 5 of 5 ticks equal to export_frame's PNG
   (same pixel sha256); the read p50 1.85 ms with 0 bytes written; set_playhead to fresh frame
-  p50 74 ms vs export_frame on cold ticks p50 186 ms (JPG); playback on vs off within the
-  meter's noise; a reader killed mid-copy never stopped playback. Pass line 1 as worded
+  p50 73-118 ms vs export_frame p50 127-199 ms on the same ticks (3 paired runs); the seek
+  time follows the frames Premiere must decode from the clip's one keyframe; playback on vs
+  off within the meter's noise; a reader killed while reading never stopped playback. Pass line 1 as worded
   (15 ms from set_playhead) fails on Premiere's render, not on the read.
 - The playback meter's first runs failed every other time: tapping Alt while Premiere was
   already in front opened its menu bar, and the next space opened the window menu. Tap Alt only
