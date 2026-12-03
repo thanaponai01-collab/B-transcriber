@@ -178,8 +178,9 @@ cdv.py cleanup --keep-helper
 ```
 
 - What each id runs is its case in `docs/research/native-proof-cases.json`: a replay-set case or a
-  setup of its own, the read-back kind (`timeline`, `save`, `frame`, `checkmark`, or `focus`: the
-  window with Premiere's keyboard focus, which shows focus moved but not to which panel) and an
+  setup of its own, the read-back kind (`timeline`, `save`, `frame`, `checkmark`, `selection`: the
+  selected clips, which `timeline` ignores, or `focus`: the window with Premiere's keyboard focus,
+  which shows focus moved but not to which panel) and an
   inverse that takes the change back without Undo. An id with no case is REFUSED; add one.
 - An id whose effect shows only through another command (`cmd.edit.copy`) has a `follow`: steps
   run after the id's 2 s window (the foreground bracket closes first), then the read. It PASSes only

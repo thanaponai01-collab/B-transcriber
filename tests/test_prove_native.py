@@ -63,6 +63,8 @@ class FakeLive:
             return [c.get("disabled", False) for c in f.tracks["V1"]]
         if kind == "focus":
             return f.focus
+        if kind == "selection":
+            return sorted(f"{t}@{start}" for t, start in f.selected)
         raise AssertionError(kind)
 
     def table(self):
@@ -343,3 +345,17 @@ def test_every_case_runs_a_spec_or_a_probe_allowed_id_on_one_command_table_row()
 def test_the_facts_table_is_the_proofs_file():
     text = pn.FACTS.read_text(encoding="utf-8")
     assert f"{pn.FACTS_BEGIN}\n{pn.facts_table(native_registry.load_proofs())}\n{pn.FACTS_END}" in text
+
+
+def test_the_selection_read_back_names_the_selected_clips_of_every_track():
+    timeline = {"tracks": [{"id": "V1", "clips": [{"id": "V1@0", "selected": True}, {"id": "V1@762048000000", "selected": False}]},
+                           {"id": "V2", "clips": []},
+                           {"id": "A1", "clips": [{"id": "A1@0", "selected": True}]}]}
+    live = pn.LivePremiere(lambda command, args: timeline, None, None, None)
+    assert live.read("selection", pn.load_cases()["cmd.tlnav.select.clip.at.playhead"]) == ["A1@0", "V1@0"]
+
+
+def test_select_clip_at_playhead_passes_on_the_selection_and_its_inverse_clears_it(live):
+    [out] = prove(live, "cmd.tlnav.select.clip.at.playhead")
+    assert (out.verdict, out.before, out.after) == ("PASS", [], ["A1@0", "V1@0"]), out.reason
+    assert (out.restore, live.copies, out.proof.readback) == ("inverse", 0, "selection")

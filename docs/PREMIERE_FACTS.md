@@ -762,6 +762,19 @@ included.
 | `cmd.clip.audiooptions.nudgevolumeup3` | global | EFFECT_READ | kept | timeline | 0.025 s | 0.171 s | `20261203-210921-b9c` | 2026-12-03 |
 | `cmd.clip.audiooptions.nudgevolumedown3` | global | EFFECT_READ | kept | timeline | 0.021 s | 4.385 s | `20261203-210921-b9c` | 2026-12-03 |
 | `cmd.monitor.output.composite` | program.monitor | EFFECT_READ | kept | checkmark | 0.229 s | 2.929 s | `20261203-210921-b9c` | 2026-12-03 |
+| `cmd.timeline.nudge.up` | timeline | EFFECT_READ | kept | timeline | 0.061 s | 0.384 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
+| `cmd.sequence.rippletrimpreviousedittoplayhead` | global | EFFECT_READ | kept | timeline | 0.032 s | 2.836 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
+| `cmd.tlnav.select.clip.at.playhead` | global | EFFECT_READ | kept | selection | 0.115 s | 0.469 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
+| `cmd.tlnav.select.next.clip` | global | EFFECT_READ | kept | selection | 0.061 s | 2.925 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
+| `cmd.timeline.paste.to.same.track` | timeline | EFFECT_READ | kept | timeline | 0.044 s | 3.163 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
+| `cmd.edit.label.7` | global | EFFECT_READ | kept | save | 0.112 s | 2.891 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
+| `cmd.timeline.togglelockvideotracks` | timeline | EFFECT_READ | kept | save | 0.122 s | 0.567 s | `20261203-210824-b9a-timeline` | 2026-12-03 |
+| `cmd.multicam.choosenocut.camera1` | global | EFFECT_READ | kept | save | 0.124 s | 0.47 s | `20261203-211015-b8` | 2026-12-03 |
+| `cmd.multicam.choosenocut.camera2` | global | EFFECT_READ | kept | save | 0.115 s | 0.462 s | `20261203-211015-b8` | 2026-12-03 |
+| `cmd.multicam.next.camera` | global | EFFECT_READ | kept | save | 0.113 s | 0.564 s | `20261203-211015-b8` | 2026-12-03 |
+| `cmd.multicam.previous.camera` | global | EFFECT_READ | kept | save | 0.108 s | 0.456 s | `20261203-211015-b8` | 2026-12-03 |
+| `cmd.clip.multicam.toggle` | global | EFFECT_READ | kept | save | 0.114 s | 0.44 s | `20261203-211015-b8` | 2026-12-03 |
+| `cmd.multicam.choose.camera.2` | global | EFFECT_READ | kept | save | 0.127 s | 2.81 s | `20261203-211015-b8` | 2026-12-03 |
 <!-- /native-proofs -->
 
 ## Subclips (27.0.0, 2026-11-30)

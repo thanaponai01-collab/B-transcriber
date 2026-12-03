@@ -4501,6 +4501,12 @@
       "id": 11560
      }
     ],
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.clip.multicam.toggle"
+     }
+    ],
     "context_menu": [
      "HandlerTimeline_Audio_Clip_Menu: Multi-Camera > Enable",
      "HandlerTimeline_AVClip_Menu: Multi-Camera > Enable",
@@ -4526,7 +4532,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.clip.multicam.toggle",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-211015-b8",
+    "evidence": "prove-native-211102.json cmd.clip.multicam.toggle",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.114,
+    "wall_s": 0.44
+   }
   },
   "cmd.clip.nestify": {
    "display": "Nest...",
@@ -9393,6 +9414,12 @@
    "family": "edit",
    "status": "lead-only",
    "routes": {
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.edit.label.7"
+     }
+    ],
     "context_menu": [
      "HandlerProject_Bin_Menu: Label > Mango",
      "HandlerProject_Clip_Menu: Label > Mango",
@@ -9429,7 +9456,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.edit.label.7",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-210824-b9a-timeline",
+    "evidence": "prove-native-210831.json cmd.edit.label.7",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.112,
+    "wall_s": 2.891
+   }
   },
   "cmd.edit.label.8": {
    "display": null,
@@ -26445,6 +26487,12 @@
       "context": "global",
       "keys": "Ctrl+2"
      }
+    ],
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.multicam.choose.camera.2"
+     }
     ]
    },
    "guards": [],
@@ -26462,7 +26510,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.multicam.choose.camera.2",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-211015-b8",
+    "evidence": "prove-native-211102.json cmd.multicam.choose.camera.2",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.127,
+    "wall_s": 2.81
+   }
   },
   "cmd.multicam.choose.camera.3": {
    "display": null,
@@ -26677,6 +26740,12 @@
       "context": "global",
       "keys": "1"
      }
+    ],
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.multicam.choosenocut.camera1"
+     }
     ]
    },
    "guards": [],
@@ -26694,7 +26763,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.multicam.choosenocut.camera1",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-211015-b8",
+    "evidence": "prove-native-211102.json cmd.multicam.choosenocut.camera1",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.124,
+    "wall_s": 0.47
+   }
   },
   "cmd.multicam.choosenocut.camera10": {
    "display": null,
@@ -26861,6 +26945,12 @@
       "context": "global",
       "keys": "2"
      }
+    ],
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.multicam.choosenocut.camera2"
+     }
     ]
    },
    "guards": [],
@@ -26878,7 +26968,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.multicam.choosenocut.camera2",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-211015-b8",
+    "evidence": "prove-native-211102.json cmd.multicam.choosenocut.camera2",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.115,
+    "wall_s": 0.462
+   }
   },
   "cmd.multicam.choosenocut.camera3": {
    "display": null,
@@ -27151,7 +27256,14 @@
    "display": null,
    "family": "global",
    "status": "lead-only",
-   "routes": {},
+   "routes": {
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.multicam.next.camera"
+     }
+    ]
+   },
    "guards": [],
    "in_exe": true,
    "rebound": [],
@@ -27167,7 +27279,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.multicam.next.camera",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-211015-b8",
+    "evidence": "prove-native-211102.json cmd.multicam.next.camera",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.113,
+    "wall_s": 0.564
+   }
   },
   "cmd.multicam.page.first": {
    "display": null,
@@ -27261,7 +27388,14 @@
    "display": null,
    "family": "global",
    "status": "lead-only",
-   "routes": {},
+   "routes": {
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.multicam.previous.camera"
+     }
+    ]
+   },
    "guards": [],
    "in_exe": true,
    "rebound": [],
@@ -27277,7 +27411,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.multicam.previous.camera",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-211015-b8",
+    "evidence": "prove-native-211102.json cmd.multicam.previous.camera",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.108,
+    "wall_s": 0.456
+   }
   },
   "cmd.multicam.selection.top.down": {
    "display": null,
@@ -36470,6 +36619,12 @@
       "context": "global",
       "keys": "Q"
      }
+    ],
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.sequence.rippletrimpreviousedittoplayhead"
+     }
     ]
    },
    "guards": [],
@@ -36489,7 +36644,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.sequence.rippletrimpreviousedittoplayhead",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-210824-b9a-timeline",
+    "evidence": "prove-native-210831.json cmd.sequence.rippletrimpreviousedittoplayhead",
+    "at": "2026-12-03",
+    "readback": "timeline",
+    "latency_s": 0.032,
+    "wall_s": 2.836
+   }
   },
   "cmd.sequence.selectionfollowsplayhead": {
    "display": "Selection Follows Playhead",
@@ -40853,6 +41023,12 @@
       "context": "timeline",
       "keys": "Alt+Right"
      }
+    ],
+    "native": [
+     {
+      "context": "timeline",
+      "command": "cmd.timeline.nudge.right.one"
+     }
     ]
    },
    "guards": [],
@@ -40930,6 +41106,12 @@
       "context": "timeline",
       "keys": "Alt+Up"
      }
+    ],
+    "native": [
+     {
+      "context": "timeline",
+      "command": "cmd.timeline.nudge.up"
+     }
     ]
    },
    "guards": [],
@@ -40947,7 +41129,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "timeline",
+    "id": "cmd.timeline.nudge.up",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-210824-b9a-timeline",
+    "evidence": "prove-native-210831.json cmd.timeline.nudge.up",
+    "at": "2026-12-03",
+    "readback": "timeline",
+    "latency_s": 0.061,
+    "wall_s": 0.384
+   }
   },
   "cmd.timeline.paste.to.same.track": {
    "display": null,
@@ -40959,6 +41156,12 @@
       "mode": "Edit",
       "context": "timeline",
       "keys": "Ctrl+V"
+     }
+    ],
+    "native": [
+     {
+      "context": "timeline",
+      "command": "cmd.timeline.paste.to.same.track"
      }
     ]
    },
@@ -40979,7 +41182,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "timeline",
+    "id": "cmd.timeline.paste.to.same.track",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-210824-b9a-timeline",
+    "evidence": "prove-native-210831.json cmd.timeline.paste.to.same.track",
+    "at": "2026-12-03",
+    "readback": "timeline",
+    "latency_s": 0.044,
+    "wall_s": 3.163
+   }
   },
   "cmd.timeline.pasteinsert.to.same.track": {
    "display": null,
@@ -42301,6 +42519,12 @@
       "context": "timeline",
       "keys": "Ctrl+Alt+T"
      }
+    ],
+    "native": [
+     {
+      "context": "timeline",
+      "command": "cmd.timeline.togglelockvideotracks"
+     }
     ]
    },
    "guards": [],
@@ -42324,7 +42548,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "timeline",
+    "id": "cmd.timeline.togglelockvideotracks",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-210824-b9a-timeline",
+    "evidence": "prove-native-210831.json cmd.timeline.togglelockvideotracks",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.122,
+    "wall_s": 0.567
+   }
   },
   "cmd.timeline.track.height.preset.0": {
    "display": null,
@@ -44661,6 +44900,12 @@
       "context": "global",
       "keys": "D"
      }
+    ],
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.tlnav.select.clip.at.playhead"
+     }
     ]
    },
    "guards": [],
@@ -44680,7 +44925,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.tlnav.select.clip.at.playhead",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-210824-b9a-timeline",
+    "evidence": "prove-native-210831.json cmd.tlnav.select.clip.at.playhead",
+    "at": "2026-12-03",
+    "readback": "selection",
+    "latency_s": 0.115,
+    "wall_s": 0.469
+   }
   },
   "cmd.tlnav.select.in.to.out": {
    "display": null,
@@ -44830,6 +45090,12 @@
       "context": "global",
       "keys": "Ctrl+Down"
      }
+    ],
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.tlnav.select.next.clip"
+     }
     ]
    },
    "guards": [],
@@ -44849,7 +45115,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.tlnav.select.next.clip",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-210824-b9a-timeline",
+    "evidence": "prove-native-210831.json cmd.tlnav.select.next.clip",
+    "at": "2026-12-03",
+    "readback": "selection",
+    "latency_s": 0.061,
+    "wall_s": 2.925
+   }
   },
   "cmd.tlnav.select.previous.clip": {
    "display": null,
