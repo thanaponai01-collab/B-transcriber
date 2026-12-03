@@ -36,8 +36,9 @@
 namespace {
 const char* const kPluginID = "CutDeck.Bridge";
 const char* const kDisplayName = "CutDeck Bridge";
-const char* const kVersion = "0.1.0";
+const char* const kVersion = "0.1.1";
 constexpr int64_t kDefaultTimeoutMs = 2000;
+constexpr auto kFence = std::chrono::milliseconds(1000);  // the longest stop() waits for ticks in flight
 constexpr int64_t kMaxTimeoutMs = 30000;
 constexpr size_t kMaxLine = 64 * 1024;
 constexpr int64_t kDefaultPage = 200;
@@ -49,6 +50,11 @@ SPSuitesSuite* suites = nullptr;
 SPSuiteListRef suiteList = nullptr;
 ADOBESDK_StringSuite1* strings = nullptr;
 std::string pipePath;
+// The most Update calls seen inside one bridge at once since the plugin loaded (host.info).
+std::atomic<int> maxConcurrentTicks{0};
+// Set when stop() gave up waiting for a tick: a verb may still be inside the host, so no host suite
+// and no string suite is released again until the DLL unloads.
+std::atomic<bool> fenceExpired{false};
 
 std::mutex traceMutex;
 void trace(const char* stage, long error = 0) noexcept {
@@ -255,6 +261,7 @@ std::string hostInfo(Host& host, const json::Args&) {
         must(host.suite->GetAppMode(host.ref, &mode), "GetAppMode");
         out.integer("appMode", mode);
     } else out.null("appMode");
+    out.integer("maxConcurrentTicks", maxConcurrentTicks);
     return out.raw("suites", families.done()).done();
 }
 
@@ -585,11 +592,11 @@ struct Job {
     bool claim(JobState from, JobState to) { return state.compare_exchange_strong(from, to); }
 };
 
+// The last holder frees a bridge, on whatever thread that is (Update's included), so the destructor
+// never joins, blocks or calls the SDK: stop() has done all of that first.
 class Bridge {
 public:
     Host host;
-
-    ~Bridge() { stop(); }
 
     SPErr start(ADOBESDK_ControlSurfaceHostRef ref) {
         SPErr error = host.attach(ref);
@@ -600,14 +607,18 @@ public:
         stopEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
         ioEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
         if (!stopEvent || !ioEvent) return kSPOutOfMemoryError;
-        worker = std::thread([this] {
-            try { serve(); } catch (...) { trace("pipe_thread_failed"); }
-        });
+        try {
+            worker = std::thread([this] {
+                try { serve(); } catch (...) { trace("pipe_thread_failed"); }
+            });
+        } catch (...) { return kSPOutOfMemoryError; }
         return kSPNoError;
     }
 
-    // Wakes a waiting request, cancels pending pipe I/O and joins the pipe thread before releasing
-    // the host suites. Safe to call more than once.
+    // Runs once per bridge, before the slot is cleared. It wakes a waiting request and joins the pipe
+    // thread, which never waits without a deadline. Then the host fence: a tick that enters now makes
+    // no host call, and stop() waits at most kFence for the ticks already inside. If one is left, a
+    // verb may still be in the host, so no host suite is released and Shutdown keeps the string suite.
     void stop() {
         {
             std::lock_guard<std::mutex> lock(mutex);
@@ -621,12 +632,28 @@ public:
         if (stopEvent) CloseHandle(stopEvent);
         pipe = INVALID_HANDLE_VALUE;
         ioEvent = stopEvent = nullptr;
-        queue.clear();
-        host.release();
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            queue.clear();
+        }
+        const auto deadline = std::chrono::steady_clock::now() + kFence;
+        bool fenced = ticksIn == 0;
+        while (!fenced && std::chrono::steady_clock::now() < deadline) {
+            Sleep(1);
+            fenced = ticksIn == 0;
+        }
+        if (fenced) host.release();
+        else { fenceExpired = true; trace("fence_expired", ticksIn); }
     }
 
-    // Runs on the host's Update callback: the only place an SDK call is made.
+    // Runs on the host's Update callback: the only place an SDK call is made. Calls may overlap.
     void tick() {
+        // Counted before `stopping` is read, both sequentially consistent, so stop() sees every tick
+        // that read `stopping` as false.
+        const int inFlight = ++ticksIn;
+        const Leave leave{ticksIn};
+        for (int most = maxConcurrentTicks; inFlight > most && !maxConcurrentTicks.compare_exchange_weak(most, inFlight);) {}
+        if (stopping) return;
         if (!updated) { updated = true; trace("first_update"); }
         std::deque<std::shared_ptr<Job>> jobs;
         {
@@ -647,12 +674,17 @@ public:
 
 private:
     enum class Io { Done, Stopped, Failed };
+    struct Leave {
+        std::atomic<int>& count;
+        ~Leave() { --count; }
+    };
 
     HANDLE pipe = INVALID_HANDLE_VALUE, stopEvent = nullptr, ioEvent = nullptr;
     std::thread worker;
     std::mutex mutex;
     std::condition_variable wake;
     std::atomic<bool> stopping{false};
+    std::atomic<int> ticksIn{0};  // tick() calls inside this bridge
     std::deque<std::shared_ptr<Job>> queue;
     bool updated = false;
 
@@ -759,13 +791,29 @@ private:
         if (job->claim(JobState::Pending, JobState::Expired))
             return stopping ? reply(id, Failure{"shutting_down", "the bridge disconnected before the request ran", std::nullopt})
                             : reply(id, Failure{"timeout", "no host tick ran the request within " + std::to_string(timeout) + " ms", std::nullopt});
-        wake.wait(lock, [&] { return job->state == JobState::Done; });
-        return job->reply;
+        // A tick took the job and its verb is still inside the host. Waiting for it with no deadline
+        // would hang Disconnect behind a verb that never returns, so answer now: the caller reads back.
+        return reply(id, Failure{"still_running", (stopping ? std::string("the bridge is disconnecting")
+            : "the request passed its " + std::to_string(timeout) + " ms timeout") + " while running in the host; it may still finish", std::nullopt});
     }
 };
 
-struct Instance { std::unique_ptr<Bridge> bridge; };
+// An instance owns its connected bridge. Update reaches the bridge only through `live`, with one
+// atomic shared_ptr load, and never reads the Instance, which Premiere may delete under it. `live`
+// is static so it outlives deleteInstance. The pipe name allows one bridge per process, so one slot
+// serves every instance. The pipe thread holds no reference: stop() joins it before the slot clears.
+struct Instance { std::shared_ptr<Bridge> bridge; };
 std::vector<Instance*> instances;
+std::atomic<std::shared_ptr<Bridge>> live;
+
+// Disconnect, DeletePluginInstance and Shutdown end a connection here: stop() once, then clear the
+// slot. The bridge is freed on return unless an Update still holds it; then that Update frees it.
+void end(Instance& instance) {
+    const std::shared_ptr<Bridge> bridge = std::move(instance.bridge);
+    if (!bridge) return;
+    bridge->stop();
+    live.store(nullptr);
+}
 
 SPErr connect(ADOBESDK_ControlSurfacePluginRef ref, ADOBESDK_ControlSurfaceHostRef host, ADOBESDK_ControlSurfaceRef* out) {
     if (!ref || !host || !out) return kSPBadParameterError;
@@ -774,11 +822,12 @@ SPErr connect(ADOBESDK_ControlSurfacePluginRef ref, ADOBESDK_ControlSurfaceHostR
     try {
         auto* instance = reinterpret_cast<Instance*>(ref);
         if (instance->bridge) return kSPBadParameterError;
-        auto bridge = std::make_unique<Bridge>();
+        auto bridge = std::make_shared<Bridge>();
         const SPErr error = bridge->start(host);
         trace("connect_result", error);
-        if (error != kSPNoError) return error;
-        instance->bridge = std::move(bridge);
+        if (error != kSPNoError) { bridge->stop(); return error; }
+        instance->bridge = bridge;
+        live.store(std::move(bridge));
         *out = reinterpret_cast<ADOBESDK_ControlSurfaceRef>(instance);
         return kSPNoError;
     } catch (...) { return kSPBadParameterError; }
@@ -786,14 +835,14 @@ SPErr connect(ADOBESDK_ControlSurfacePluginRef ref, ADOBESDK_ControlSurfaceHostR
 SPErr disconnect(ADOBESDK_ControlSurfacePluginRef ref) {
     if (!ref) return kSPBadParameterError;
     trace("disconnect");
-    try { reinterpret_cast<Instance*>(ref)->bridge.reset(); } catch (...) { return kSPBadParameterError; }
+    try { end(*reinterpret_cast<Instance*>(ref)); } catch (...) { return kSPBadParameterError; }
     return kSPNoError;
 }
 SPErr update(ADOBESDK_ControlSurfaceRef ref) {
     if (!ref) return kSPBadParameterError;
-    auto* instance = reinterpret_cast<Instance*>(ref);
-    if (!instance->bridge) return kSPBadParameterError;
-    try { instance->bridge->tick(); } catch (...) { return kSPBadParameterError; }
+    const std::shared_ptr<Bridge> bridge = live.load();
+    if (!bridge) return kSPBadParameterError;
+    try { bridge->tick(); } catch (...) { return kSPBadParameterError; }
     return kSPNoError;
 }
 
@@ -846,10 +895,10 @@ ADOBESDK_ControlSurfacePluginSuite1 pluginSuite = {
 
 SPErr shutdown() {
     trace("shutdown");
-    for (auto* instance : instances) instance->bridge.reset();
+    for (auto* instance : instances) end(*instance);
     if (suiteList) { suites->FreeSuiteList(suiteList); suiteList = nullptr; }
     if (suites) { basic->ReleaseSuite(kSPSuitesSuite, kSPSuitesSuiteVersion); suites = nullptr; }
-    if (strings) { basic->ReleaseSuite(kADOBESDK_StringSuite, 1); strings = nullptr; }
+    if (strings && !fenceExpired) { basic->ReleaseSuite(kADOBESDK_StringSuite, 1); strings = nullptr; }
     return kSPNoError;
 }
 SPErr startup() {
@@ -891,6 +940,7 @@ SPErr createInstance(ADOBESDK_ControlSurfacePluginRef* out) {
 }
 SPErr deleteInstance(ADOBESDK_ControlSurfacePluginRef ref) {
     auto* instance = reinterpret_cast<Instance*>(ref);
+    if (instance) end(*instance);
     instances.erase(std::remove(instances.begin(), instances.end(), instance), instances.end());
     delete instance;
     return kSPNoError;

@@ -3,8 +3,8 @@
 One call opens the pipe, writes one JSON line, reads one JSON line and closes. The plugin runs the
 verb on Premiere's next host tick and answers `timeout` itself when no tick comes. Once the request
 is written the client never reports `unavailable`, because the Bridge may have run it: a pipe that
-closes, or no reply by the deadline (timeout plus 1 s), is `lost`. The native_* commands
-(cutdeck/commands/native.py) call it.
+closes, no reply by the deadline (timeout plus 1 s), or the plugin's `still_running` (its verb was
+still inside the host) is `lost`. The native_* commands (cutdeck/commands/native.py) call it.
 """
 from __future__ import annotations
 
@@ -115,5 +115,7 @@ def call(verb: str, timeout: float = 2.0, **args) -> dict:
         raise NativeBridgeError("bad_reply", None, f"reply id {reply.get('id')!r} does not match {request_id!r}")
     if not reply["ok"]:
         error = reply["error"]
+        if error["code"] == "still_running":
+            raise NativeBridgeError("lost", error["sdk"], error["message"] + _MAY_HAVE_RUN)
         raise NativeBridgeError(error["code"], error["sdk"], error["message"])
     return reply["result"]
