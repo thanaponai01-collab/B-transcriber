@@ -15,6 +15,7 @@ updated: 2026-12-03
 - `open_sequence` (UXP) moves keyboard focus to that sequence's own timeline window, from any panel
   and with Premiere in the background. PREMIERE_FACTS "open_sequence focuses its timeline".
   `keys.run_focused` uses it since 2026-12-03.
+- Every caller of `run_focused` with focus timeline has passed live through the new focus (2026-12-03): paste_from, paste_attributes, multicam_cut, srt_subtitles, dialog, set_speed.
 
 ## Tried
 
@@ -28,5 +29,3 @@ updated: 2026-12-03
 
 - A Premiere build changes how `openSequence` treats focus (an older note, 2026-11-21, said it took
   focus away from the timeline): re-run the probe scripts' cases before trusting run_focused.
-- Not live-proven through the new focus yet: the `dialog` command, `set_speed`. `multicam_cut` and
-  `srt_subtitles` passed live 2026-12-03 (`output/verify-cutdeck/runs/20261203-131817-multicam-srt-focus`).
