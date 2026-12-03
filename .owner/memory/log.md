@@ -61,3 +61,4 @@
 ## [2026-12-03] record | acoustic-hotwords | issue 302: pyctcdecode hotwords over Thai CTC safe but fix 2 of 9+ name misses (CTC hears the same sounds); sherpa-onnx has no Thai+Latin hotword model
 ## [2026-12-03] update | acoustic-hotwords | probe c (prereg ctc-hotwords-02): hotwords invent names from music and silence at weight 16, none at 8; premise of issue 302 false
 ## [2026-12-03] update | acoustic-hotwords | gate ctc-hotwords-03: dolphin and omnilingual CTC write F1 terms in Latin 0/66 and 1/66 at weight 0; issue 302 closed
+## [2026-12-03] record | ctc-aligner-model | judge T13: Dolphin CTC as word_align model, tune 67.9 -> 67.5%, reverted

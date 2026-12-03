@@ -246,8 +246,7 @@ def align_words(words: list[dict], cues: list, audio: np.ndarray, sr: int, devic
         onsets = flux_onsets(audio, sr)
         snap = lambda s, prev: snap_to_flux(s, prev, onsets, lev)
     snap_end = (lambda s, a: snap_end_to_sound(s, a, lev, **ek)) if cfg.get("snap_ends", True) else None
-    model = cfg.get("model", DEFAULT_MODEL)
-    aligner = (DolphinCTCAligner if str(model).endswith(".onnx") else ThaiCTCAligner)(audio, sr, model, device)
+    aligner = ThaiCTCAligner(audio, sr, cfg.get("model", DEFAULT_MODEL), device)
     aligner.load()
     try:
         new = retime_words(words, cues, aligner, aligner.alignable, int(cfg.get("pad_ms", 400)),
@@ -324,91 +323,24 @@ class ThaiCTCAligner:
         x = torch.from_numpy(seg.astype(np.float32))[None].to(self._device)
         with torch.inference_mode():
             logits = self._model(x.half() if self._device == "cuda" else x)[0].float()
-        return _word_spans(torch.log_softmax(logits, -1), ids, owner, self._blank, lo_ms, hi_ms, len(texts))
-
-
-class DolphinCTCAligner:
-    """The same AlignWindow over a Dolphin CTC model (sherpa-onnx export, ONNX on CPU): BPE pieces
-    at 40 ms frames instead of letters at 20 ms. Each word is cut into pieces on its own (greedy
-    longest match), so no piece spans two words. Selected by a ``word_align.model`` ending in .onnx,
-    with its tokens.txt beside it."""
-
-    def __init__(self, audio: np.ndarray, sr: int, model: str, device: str = "cpu"):
-        if sr != 16000:
-            raise ValueError(f"the CTC model needs 16 kHz audio, got {sr} Hz")
-        self._audio, self._sr, self._name = audio, sr, model
-        self._session = None
-
-    def load(self) -> None:
-        import onnxruntime
-        path = model_path(self._name)
-        self._session = onnxruntime.InferenceSession(str(path), providers=["CPUExecutionProvider"])
-        meta = self._session.get_modelmeta().custom_metadata_map
-        self._mean, self._invstd = (np.array(meta[k].split(","), np.float32) for k in ("mean", "invstd"))
-        pieces = [ln.rsplit(" ", 1)[0] for ln in (path.parent / "tokens.txt").read_text(encoding="utf-8").splitlines()]
-        self._blank = 0
-        self._vocab = {p: i for i, p in enumerate(pieces) if i != self._blank and not p.startswith("<")}
-        self._longest = max(map(len, self._vocab))
-
-    def _pieces(self, text: str) -> list[int]:
-        ids, i = [], 0
-        while i < len(text):
-            for n in range(min(self._longest, len(text) - i), 0, -1):
-                if text[i:i + n] in self._vocab:
-                    ids.append(self._vocab[text[i:i + n]])
-                    i += n
-                    break
-            else:
-                i += 1
-        return ids
-
-    def alignable(self, text: str) -> bool:
-        return bool(self._pieces(text))
-
-    def unload(self) -> None:
-        self._session = None
-
-    def __call__(self, lo_ms: int, hi_ms: int, texts: list[str]) -> list[tuple[float, float] | None]:
-        import torch
-        import torchaudio
-        ids, owner = [], []
-        for wi, text in enumerate(texts):
-            for piece in self._pieces(text):
-                ids.append(piece)
-                owner.append(wi)
-        seg = self._audio[lo_ms * self._sr // 1000:hi_ms * self._sr // 1000]
-        if not ids or len(seg) < self._sr // 10:
+        lp = torch.log_softmax(logits, -1)
+        if len(ids) > lp.shape[1]:
             return [None] * len(texts)
-        feats = torchaudio.compliance.kaldi.fbank(torch.from_numpy(seg.astype(np.float32))[None], num_mel_bins=80,
-                                                  dither=0.0, snip_edges=False, sample_frequency=self._sr).numpy()
-        feats = (feats - self._mean) * self._invstd
-        lp = self._session.run(None, {"x": feats[None], "x_len": np.array([len(feats)], np.int64)})[0]
-        return _word_spans(torch.from_numpy(lp), ids, owner, self._blank, lo_ms, hi_ms, len(texts))
-
-
-def _word_spans(lp, ids: list[int], owner: list[int], blank: int, lo_ms: int, hi_ms: int,
-                n_texts: int) -> list[tuple[float, float] | None]:
-    """Forced alignment of the label ids on the log-probs (1, frames, labels); per text, the time
-    from its first label's first frame to its last label's last frame."""
-    import torch
-    import torchaudio
-    if len(ids) > lp.shape[1]:
-        return [None] * n_texts
-    try:
-        path, _ = torchaudio.functional.forced_align(lp, torch.tensor([ids], device=lp.device), blank=blank)
-    except RuntimeError as e:  # more labels than the window can hold once repeats need blanks
-        logger.info("word_align: window %d-%d ms not aligned (%s)", lo_ms, hi_ms, e)
-        return [None] * n_texts
-    frame_ms = (hi_ms - lo_ms) / lp.shape[1]
-    spans: dict[int, tuple[int, int]] = {}
-    k, prev = -1, blank
-    for f, tok in enumerate(path[0].tolist()):
-        if tok != blank:
-            if tok != prev:
-                k += 1
-            w = owner[k]
-            s, e = spans.get(w, (f, f))
-            spans[w] = (min(s, f), max(e, f))
-        prev = tok
-    return [(lo_ms + spans[i][0] * frame_ms, lo_ms + (spans[i][1] + 1) * frame_ms) if i in spans else None
-            for i in range(n_texts)]
+        try:
+            path, _ = torchaudio.functional.forced_align(lp, torch.tensor([ids], device=lp.device), blank=self._blank)
+        except RuntimeError as e:  # more letters than the window can hold once repeats need blanks
+            logger.info("word_align: window %d-%d ms not aligned (%s)", lo_ms, hi_ms, e)
+            return [None] * len(texts)
+        frame_ms = (hi_ms - lo_ms) / lp.shape[1]
+        spans: dict[int, tuple[int, int]] = {}
+        k, prev = -1, self._blank
+        for f, tok in enumerate(path[0].tolist()):
+            if tok != self._blank:
+                if tok != prev:
+                    k += 1
+                w = owner[k]
+                s, e = spans.get(w, (f, f))
+                spans[w] = (min(s, f), max(e, f))
+            prev = tok
+        return [(lo_ms + spans[i][0] * frame_ms, lo_ms + (spans[i][1] + 1) * frame_ms) if i in spans else None
+                for i in range(len(texts))]
