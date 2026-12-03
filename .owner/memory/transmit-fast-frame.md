@@ -40,6 +40,15 @@ copy of the 22:30 idle-repro fixture copy at `output/transmit/proj/`, scratch se
 ## Tried
 
 - Probe plugin, 2026-12-03: answered the four premise questions above.
+- CutDeck Frame plugin installed and ticked, 2026-12-03 (`tools/native-transmit/live_proof.py`,
+  evidence `runs/20261203-001740-transmit-probe/live`): 5 of 5 ticks equal to export_frame's PNG
+  (same pixel sha256); the read p50 1.85 ms with 0 bytes written; set_playhead to fresh frame
+  p50 74 ms vs export_frame on cold ticks p50 186 ms (JPG); playback on vs off within the
+  meter's noise; a reader killed mid-copy never stopped playback. Pass line 1 as worded
+  (15 ms from set_playhead) fails on Premiere's render, not on the read.
+- The playback meter's first runs failed every other time: tapping Alt while Premiere was
+  already in front opened its menu bar, and the next space opened the window menu. Tap Alt only
+  when focus has to move.
 
 ## When to retry
 

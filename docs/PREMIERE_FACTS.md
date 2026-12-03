@@ -680,6 +680,24 @@ Copied project `output/word_ruler/r22live/proj/r22 clean_speech copy.prproj` (1R
 | `clean_speech` with `source_gaps` true vs false, `apply` false | WORKS | Same 20 cuts and 19 skipped; CHECK markers 15 → 12. The 3 dropped were two lines next to each other only because the Rough Cut removed the pause between them (สำหรับ / สำหรับ, ปั๊บปั๊บ, จอห์น). |
 | `clean_speech` `source_gaps` true, `apply` true | WORKS | `read_timeline`, `cut_copy`, `open_sequence`, `add_markers`, `read_timeline` on the copy: 12 markers added, `new_cuts_in_sound` empty. The source project file was not written (mtime unchanged). |
 
+## Transmit plugin: Program Monitor frames from memory (27.0.0.88, 2026-12-03)
+
+`CutDeckTransmit.prm` (`tools/native-transmit/`, C++ Transmit SDK) copies each frame Premiere pushes into the shared memory `Local\CutDeckTransmitFrame`; `cutdeck/transmit_reader.py` reads it. Copied project `output/transmit/proj/copy-20261203-001544.prproj`, sequence `CutDeck verify (scratch)` (1080x1920, 30 fps, 6 s test clip). Evidence: `output/verify-cutdeck/runs/20261203-001740-transmit-probe/` (`live/` for the plugin, `cutdeck_probe.log` for the first probe), all in the worktree `transmit-fast-frame`. Proof script: `tools/native-transmit/live_proof.py`.
+
+| What | Status | Notes |
+|---|---|---|
+| Where Premiere loads a Transmit plugin | WORKS | Only from the MediaCore folder in the registry (`Plug-InsDir`), `C:\Program Files\Adobe\Common\Plug-ins\7.0\MediaCore`; a DLL renamed `.prm` with an exported `xTransmitEntry`, no PiPL. Writing there needs admin and changes Premiere for every project. |
+| Plugin not ticked under Preferences > Playback > Transmit Device Playback | CATCH | Loaded and listed, but no `CreateInstance` and no `PushVideo`. Ticking its Video Stream box is the switch; it is a checkbox list beside Adobe Monitor 1/2 and Adobe SRT, not one exclusive device. Unticked again, the instance is deactivated (`video_active` 0) and the mapping stays. |
+| Instances | WORKS | One `CreateInstance` per open sequence, each with its own `inTimelineID`; only the one in the Program Monitor is activated (`ActivateDeactivate` video true). |
+| Paused `set_playhead` | WORKS | Pushes one stopped frame (`playmode_Stopped`, quality 3, sequence size) whose `inTime` equals the playhead ticks exactly: 4/4 ticks on the probe, 30/30 on the plugin. |
+| `QueryVideoMode` `outPixelFormat` BGRA_4444_8u | WORKS | Premiere sends the asked format; rows come **bottom-up** with padded rowbytes (4352 for 1080 px). Flipped, equal to `export_frame`'s PNG pixel for pixel: MAE 0, same decoded-pixel sha256 at 5 of 5 ticks (frames 0, 37, 60, 101, 149) via `cdv.py call export_frame`. |
+| "Disable video output when in the background" ticked (default) | CATCH | Nothing is pushed while Premiere is not the foreground window: `ActivateDeactivate` event `ApplicationLostFocus`, video 0, on focus loss; the current frame is pushed on refocus. Unticked, a background `set_playhead` pushes. |
+| `set_playhead` to a fresh frame in memory | WORKS | p50 73.7 ms, p90 145.2, min 19.8, max 347.9 (n 30 random ticks): Premiere's render of the frame, longer further into the clip. The read itself (1080x1920 BGRA copy) p50 1.85 ms, max 2.79, 0 bytes written. `export_frame` on cold ticks: JPG p50 186 ms, PNG p50 157 ms (n 15); on a tick just rendered: JPG p50 80 ms, PNG 93 ms. |
+| Playback with the plugin on vs off | WORKS | Distinct Program Monitor pictures per second (GDI grab of the monitor at 60 Hz, 8 runs of 5 s each): on 29.75-29.96, off 28.56-29.77; the 4 s runs had the order reversed, so no measurable cost. Pushes during playback: `playmode_Playing` frames at the monitor's playback resolution (540x960 at 1/2), 30.3-31.2 per second. Past the last clip a frame comes as 1x1. |
+| Reader killed mid-copy during playback | WORKS | 3 of 3: playback went on at 29.5-30.5 pictures and pushes per second, the next `set_playhead` answered in 8-10 ms and pushed a fresh frame; `dropped` 0 after 3389 frames. The plugin never waits on a reader. |
+| An edit at the same tick | WORKS | `set_param` opacity pushed new pixels 11-17 ms after the command returned, Undo 4.5 ms; a second push of the same pixels ~250 ms later. |
+| `open_sequence` to another sequence and back | CATCH | The other sequence's instance activates; back on the first, its instance stayed deactivated (no push, even in front) until playback started. |
+
 ## Not UXP: ExtendScript / QE DOM
 
 Retired. Premiere 26.3 silently ignores QE `razor`/`ripple_delete` on some installs, and the File > Scripts
