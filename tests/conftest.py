@@ -35,6 +35,15 @@ def _temp_in_pytest_dir(tmp_path_factory):
             os.environ[k] = v
 
 
+@pytest.fixture(autouse=True)
+def _no_real_bridge(request, monkeypatch):
+    """menu_command and key_command try the CutDeck Bridge first (cutdeck/native_routes.py). Outside
+    live tests they must never reach a real Premiere: point them at a pipe that does not exist, so
+    the bridge answers `unavailable` and the old route runs, unless a test fakes the bridge."""
+    if not request.node.get_closest_marker("live"):
+        monkeypatch.setenv("CUTDECK_NATIVE_PIPE", "CutDeckNative-absent-in-tests")
+
+
 def pytest_collection_modifyitems(config, items):
     if config.getoption("--live"):
         return

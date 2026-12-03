@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from cutdeck import keys, native_bridge
+from cutdeck import keys, menu, native_bridge, native_routes
 from cutdeck.ai_backend import Backend
 from cutdeck.helper import Jobs, serve
 from cutdeck.native_bridge import NativeBridgeError
@@ -111,3 +111,61 @@ def test_native_command_runs_inside_run_focused_with_its_focus(tmp_path, bridge)
     assert out["status"] == "dispatched" and out["sequence"] == "Edit"
     run(tmp_path, "native_command", {"command": "cmd.edit.undo", "focus": None})
     assert bridge.focused[-1] == (None, None)
+
+
+@pytest.fixture
+def old_routes(monkeypatch):
+    """Record what the menu and key routes would have done, without Premiere."""
+    old = SimpleNamespace(posted=[], pressed=[])
+    monkeypatch.setattr(menu, "invoke", lambda path, front=False: old.posted.append(path) or {"menu": path})
+    monkeypatch.setattr(keys, "press_command", lambda command: old.pressed.append(command) or {"command": command})
+
+    async def run_command(premiere, command, focus, sequence):
+        return {**keys.press_command(command), "focus": focus}
+    monkeypatch.setattr(keys, "run_command", run_command)
+    return old
+
+
+def test_a_proven_menu_item_goes_through_the_bridge_and_posts_nothing(tmp_path, bridge, old_routes):
+    out = run(tmp_path, "menu_command", {"path": "Sequence > Add Edit to All Tracks", "focus": None})
+    assert bridge.sent == [("cmd.run", {"context": "global", "command": "cmd.sequence.razorateditline.all"})]
+    assert out["route"] == "native" and old_routes.posted == []
+    run(tmp_path, "menu_command", {"path": "Edit > Undo", "sequence": "Edit"})
+    assert bridge.focused[-1] == ("timeline", "Edit")  # the same focusing as the menu route
+    assert bridge.sent[-1] == ("cmd.run", {"context": "global", "command": "cmd.edit.undo"})
+
+
+@pytest.mark.parametrize("args", [
+    {"path": "Edit > Redo", "focus": None},  # did nothing through the bridge in the gap probe
+    {"path": "Clip > Unlink", "focus": None},  # never probed
+    {"path": "Sequence > Lift", "focus": "program"},  # the bridge did nothing with another panel focused
+])
+def test_an_unproven_item_or_focus_keeps_the_menu(tmp_path, bridge, old_routes, args):
+    run(tmp_path, "menu_command", args)
+    assert bridge.sent == [] and old_routes.posted == [args["path"]]
+
+
+def test_no_bridge_loaded_falls_back_to_the_menu(tmp_path, bridge, old_routes):
+    bridge.reply = NativeBridgeError("unavailable", None, "pipe absent")
+    out = run(tmp_path, "menu_command", {"path": "Sequence > Lift", "focus": None})
+    assert old_routes.posted == ["Sequence > Lift"] and "pipe absent" in out["native_unavailable"]
+
+
+def test_a_bridge_that_got_the_request_is_never_followed_by_the_menu(tmp_path, bridge, old_routes):
+    bridge.reply = NativeBridgeError("timeout", None, "no host tick")  # it may still run
+    with pytest.raises(NativeBridgeError, match="timeout"):
+        run(tmp_path, "menu_command", {"path": "Sequence > Lift", "focus": None})
+    assert old_routes.posted == []
+
+
+def test_a_proven_key_command_goes_through_the_bridge_and_presses_nothing(tmp_path, bridge, old_routes):
+    out = run(tmp_path, "key_command", {"command": "cmd.timeline.slide.right.one", "sequence": "Edit"})
+    assert bridge.sent == [("cmd.run", {"context": "timeline", "command": "cmd.timeline.slide.right.one"})]
+    assert out["route"] == "native" and old_routes.pressed == []
+    run(tmp_path, "key_command", {"command": "cmd.edit.redo", "sequence": "Edit"})
+    run(tmp_path, "key_command", {"command": "cmd.sequence.lift", "focus": "program"})
+    assert old_routes.pressed == ["cmd.edit.redo", "cmd.sequence.lift"] and len(bridge.sent) == 1
+
+
+def test_every_menu_item_maps_to_a_proven_command():
+    assert set(native_routes.MENU.values()) <= set(native_routes.PROVEN)
