@@ -646,8 +646,8 @@ public:
             Sleep(1);
             fenced = ticksIn == 0;
         }
-        if (fenced) host.release();
-        else { fenceExpired = true; trace("fence_expired", ticksIn); }
+        if (!fenced) { fenceExpired = true; trace("fence_expired", ticksIn); }
+        else if (!fenceExpired) host.release();
     }
 
     // Runs on the host's Update callback: the only place an SDK call is made. Calls may overlap, and

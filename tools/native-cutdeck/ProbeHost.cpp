@@ -792,6 +792,34 @@ void fenceExpires(Plugin& p) {
     std::cout << "PASS fence expired: Disconnect returned in " << took << " ms; the verb ran on after Shutdown\n";
 }
 
+// (d) After a fence expired, the next bridge's fence holds, yet it keeps its host suites too: the
+// verb still inside the host may be using suites the host hands out shared.
+void fenceExpiredThenReconnect(Plugin& p) {
+    holdNext(kHeldCall);
+    Client client(R"({"id":"f3","verb":"transport.get","timeout_ms":200})");
+    entered();
+    expectError(answer(client, "a reply while the verb is held past its deadline"), "still_running", "a verb held past its deadline");
+    disconnect(p);
+    const auto kept = acquisitions;
+    secondHost = GetCurrentThreadId();  // the host's own thread is held inside the verb
+    need(p.connect() == kSPNoError && p.ref, "Connect after an expired fence failed");
+    const std::string host = std::string(kADOBESDK_ControlSurfaceHostSuite) + "#" + std::to_string(kADOBESDK_ControlSurfaceHostSuite_Version3);
+    const int acquired = acquisitions[host] - kept.at(host);
+    disconnect(p);
+    for (const auto& [suite, count] : kept)
+        check(acquisitions[suite] >= count, suite + " fell from " + std::to_string(count) + " to " + std::to_string(acquisitions[suite]) + " across the second bridge");
+    check(acquired == 1 && acquisitions[host] == kept.at(host) + 1, "the second bridge released its host suite after an expired fence");
+    secondHost = 0;
+    ticking = false;
+    need(p.funcs.DeletePluginInstance(p.instance) == kSPNoError, "DeletePluginInstance failed");
+    p.instance = nullptr;
+    need(p.funcs.Shutdown() == kSPNoError, "Shutdown failed");
+    p.shut = true;
+    letGo();
+    acquisitions.clear();
+    std::cout << "PASS after an expired fence the next bridge released no host suite\n";
+}
+
 void overlap(Plugin& p) {
     holdNext(kHeldCall);
     Client client(R"({"id":"o1","verb":"transport.get","timeout_ms":5000})");
@@ -976,6 +1004,7 @@ const HeldCase kHeldCases[] = {
     {"disconnect-during-verb", disconnectDuringVerb, true},
     {"fence-waits", fenceWaits, false},
     {"fence-expires", fenceExpires, true},
+    {"fence-expired-then-reconnect", fenceExpiredThenReconnect, false},
     {"overlap", overlap, false},
     {"one-verb-in-host", oneVerbInHost, false},
     {"fence-storm", fenceStorm, false},
