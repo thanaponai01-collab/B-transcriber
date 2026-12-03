@@ -1,0 +1,32 @@
+gate 1 (every routed id has its own LIVE native proof): 62 routed ids, 0 with a per-id native proof record -> 62 fail
+gate 2 (must-deny classes refused by cmd.run): 59 ids in the 27.0 table, 30 pass v0.1 neverRun
+  leak: global cmd.clip.aeify | Replace with After Effects Composition
+  leak: global cmd.clip.transcribeasset | cmd.clip.transcribeasset
+  leak: global cmd.edit.preferences.audioplugins | cmd.edit.preferences.audioplugins
+  leak: global cmd.edit.preferences.scratchdisks | cmd.edit.preferences.scratchdisks
+  leak: global cmd.edit.redo | Redo
+  leak: global cmd.edit.undo | Undo
+  leak: global cmd.file.save | Save
+  leak: global cmd.file.saveall | Save All
+  leak: global cmd.project.consolidateduplicates | Consolidate Duplicates
+  leak: global cmd.project.removeunused | Remove Unused
+  leak: global cmd.project.settingsviewer | cmd.project.settingsviewer
+  leak: global cmd.sequence.deletevideopreviews | Delete Render Files
+  leak: global cmd.sequence.deleteworkareavideopreviews | Delete Work Area Render Files
+  leak: global cmd.sequence.generatecaptions | cmd.sequence.generatecaptions
+  leak: global cmd.sequence.preview | Render Effects in Work Area
+  leak: global cmd.sequence.previewaudio | Render Audio
+  leak: global cmd.sequence.previewselection | Render Selection
+  leak: global cmd.sequence.previewyellow | Render Entire Work Area
+  leak: global cmd.timecode.managepresets | cmd.timecode.managepresets
+  leak: global cmd.tools.24genextend | Generative Extend Tool
+  leak: global cmd.tools.25rangeselection | Generative Media Tool
+  leak: global cmd.track.bidirectional | Track mask
+  leak: global cmd.window.workspace.delete | cmd.window.workspace.delete
+  leak: project cmd.project.wingtip.closeproject | cmd.project.wingtip.closeproject
+  leak: project cmd.project.wingtip.saveproject | cmd.project.wingtip.saveproject
+  leak: prproduction cmd.prproductionfolder.saveallprojects | cmd.prproductionfolder.saveallprojects
+  leak: history cmd.history.clearhistory | cmd.history.clearhistory
+  leak: history cmd.history.settings | cmd.history.settings
+  leak: history cmd.history.step.backward | cmd.history.step.backward
+  leak: history cmd.history.step.forward | cmd.history.step.forward
