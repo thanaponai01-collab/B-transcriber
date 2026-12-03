@@ -1,0 +1,578 @@
+{
+ "start": {
+  "t": 1796280689.877286,
+  "foreground": 72092520,
+  "foreground_text": "'\u25d1 CutDeck Bridge full-potential epic #324' <CASCADIA_HOSTING_WINDOW_CLASS>",
+  "last_input": 235995031,
+  "premiere": 3479720,
+  "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306 *",
+  "premiere_focus": 989674,
+  "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_active": 3479720
+ },
+ "tick idle 10s": {
+  "ticks": 19380,
+  "samples": 953,
+  "p50_ms": 10.349,
+  "p95_ms": 11.3027,
+  "p99_ms": 11.5061,
+  "max_ms": 11.6431,
+  "min_ms": 9.6221
+ },
+ "noop n=1": {
+  "singles_total_ms": 9.25,
+  "batch_round_trip_ms": 10.16,
+  "batch_tick_ms": 0.0256
+ },
+ "noop n=5": {
+  "singles_total_ms": 52.23,
+  "batch_round_trip_ms": 10.35,
+  "batch_tick_ms": 0.0423
+ },
+ "noop n=15": {
+  "singles_total_ms": 156.61,
+  "batch_round_trip_ms": 12.26,
+  "batch_tick_ms": 0.0831
+ },
+ "noop n=50": {
+  "singles_total_ms": 520.35,
+  "batch_round_trip_ms": 15.57,
+  "batch_tick_ms": 0.2039
+ },
+ "control addvideotrack": {
+  "id": "8805db9b",
+  "ok": true,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "cmd.sequence.addvideotrack",
+   "commandName": "Add Video Track"
+  }
+ },
+ "control tracks": [
+  3,
+  4
+ ],
+ "fader batch stop_on_error=False": {
+  "round_trip_ms": 12.04,
+  "reply": {
+   "ran": 5,
+   "failed": 1,
+   "stoppedAt": -1,
+   "tickMs": 0.2642,
+   "results": [
+    {
+     "index": 0,
+     "ms": 0.0268,
+     "reply": {
+      "id": "0",
+      "ok": true,
+      "result": {
+       "status": "dispatched",
+       "id": 2,
+       "fader": -3
+      }
+     }
+    },
+    {
+     "index": 1,
+     "ms": 0.0487,
+     "reply": {
+      "id": "1",
+      "ok": true,
+      "result": {
+       "status": "dispatched",
+       "id": 3,
+       "fader": -3
+      }
+     }
+    },
+    {
+     "index": 2,
+     "ms": 0.0838,
+     "reply": {
+      "id": "2",
+      "ok": true,
+      "result": {
+       "status": "dispatched",
+       "id": 4,
+       "fader": -3
+      }
+     }
+    },
+    {
+     "index": 3,
+     "ms": 0.073,
+     "reply": {
+      "id": "3",
+      "ok": false,
+      "error": {
+       "code": "sdk_error",
+       "sdk": 1348563565,
+       "message": "SetChannelFaderValue failed"
+      }
+     }
+    },
+    {
+     "index": 4,
+     "ms": 0.00780001,
+     "reply": {
+      "id": "4",
+      "ok": true,
+      "result": {
+       "status": "dispatched",
+       "id": 5,
+       "fader": -3
+      }
+     }
+    }
+   ]
+  },
+  "tick_gap_max_ms_around": 11.2724,
+  "before": {
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "after": {
+   "2": -3,
+   "3": -3,
+   "4": -3,
+   "5": -3
+  }
+ },
+ "fader restored False": {
+  "2": 0,
+  "3": 0,
+  "4": 0,
+  "5": 0
+ },
+ "fader batch stop_on_error=True": {
+  "round_trip_ms": 10.48,
+  "reply": {
+   "ran": 4,
+   "failed": 1,
+   "stoppedAt": 3,
+   "tickMs": 0.2407,
+   "results": [
+    {
+     "index": 0,
+     "ms": 0.1214,
+     "reply": {
+      "id": "0",
+      "ok": true,
+      "result": {
+       "status": "dispatched",
+       "id": 2,
+       "fader": -3
+      }
+     }
+    },
+    {
+     "index": 1,
+     "ms": 0.0445,
+     "reply": {
+      "id": "1",
+      "ok": true,
+      "result": {
+       "status": "dispatched",
+       "id": 3,
+       "fader": -3
+      }
+     }
+    },
+    {
+     "index": 2,
+     "ms": 0.029,
+     "reply": {
+      "id": "2",
+      "ok": true,
+      "result": {
+       "status": "dispatched",
+       "id": 4,
+       "fader": -3
+      }
+     }
+    },
+    {
+     "index": 3,
+     "ms": 0.0272,
+     "reply": {
+      "id": "3",
+      "ok": false,
+      "error": {
+       "code": "sdk_error",
+       "sdk": 1348563565,
+       "message": "SetChannelFaderValue failed"
+      }
+     }
+    }
+   ]
+  },
+  "tick_gap_max_ms_around": 10.2342,
+  "before": {
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "after": {
+   "2": -3,
+   "3": -3,
+   "4": -3,
+   "5": 0
+  }
+ },
+ "fader restored True": {
+  "2": 0,
+  "3": 0,
+  "4": 0,
+  "5": 0
+ },
+ "mixer same tick": {
+  "id": "0cb7fcf2",
+  "ok": true,
+  "result": {
+   "ran": 2,
+   "failed": 0,
+   "stoppedAt": -1,
+   "tickMs": 0.0757,
+   "results": [
+    {
+     "index": 0,
+     "ms": 0.0282,
+     "reply": {
+      "id": "0",
+      "ok": true,
+      "result": {
+       "status": "dispatched",
+       "id": 2,
+       "mute": true
+      }
+     }
+    },
+    {
+     "index": 1,
+     "ms": 0.0328,
+     "reply": {
+      "id": "1",
+      "ok": true,
+      "result": {
+       "id": 2,
+       "name": "Audio 1",
+       "flags": 65735,
+       "fader": 0,
+       "mute": false,
+       "solo": false,
+       "record": false
+      }
+     }
+    }
+   ]
+  }
+ },
+ "mixer next tick": {
+  "id": "55228de5",
+  "ok": true,
+  "result": {
+   "id": 2,
+   "name": "Audio 1",
+   "flags": 65735,
+   "fader": 0,
+   "mute": true,
+   "solo": false,
+   "record": false
+  }
+ },
+ "lumetri batch 15": {
+  "round_trip_ms": 11.76,
+  "tick_ms": 0.1588,
+  "failed": 0,
+  "before": {
+   "Lumetri.HDRWhite": {
+    "parameter": "Lumetri.HDRWhite",
+    "value": 100
+   },
+   "Lumetri.Basic.Temperature": {
+    "parameter": "Lumetri.Basic.Temperature",
+    "value": 0
+   },
+   "Lumetri.Basic.Tint": {
+    "parameter": "Lumetri.Basic.Tint",
+    "value": 0
+   },
+   "Lumetri.Basic.Exposure": {
+    "parameter": "Lumetri.Basic.Exposure",
+    "value": 0
+   },
+   "Lumetri.Basic.Contrast": {
+    "parameter": "Lumetri.Basic.Contrast",
+    "value": 0
+   },
+   "Lumetri.Basic.Highlights": {
+    "parameter": "Lumetri.Basic.Highlights",
+    "value": 0
+   },
+   "Lumetri.Basic.Shadows": {
+    "parameter": "Lumetri.Basic.Shadows",
+    "value": 0
+   },
+   "Lumetri.Basic.Whites": {
+    "parameter": "Lumetri.Basic.Whites",
+    "value": 0
+   },
+   "Lumetri.Basic.Blacks": {
+    "parameter": "Lumetri.Basic.Blacks",
+    "value": 0
+   },
+   "Lumetri.Basic.HDRSpecular": {
+    "parameter": "Lumetri.Basic.HDRSpecular",
+    "value": 0
+   },
+   "Lumetri.Basic.Saturation": {
+    "parameter": "Lumetri.Basic.Saturation",
+    "value": 100
+   },
+   "Lumetri.Creative.Intensity": {
+    "parameter": "Lumetri.Creative.Intensity",
+    "value": 100
+   },
+   "Lumetri.Creative.FadedFilm": {
+    "parameter": "Lumetri.Creative.FadedFilm",
+    "value": 0
+   },
+   "Lumetri.Creative.Sharpen": {
+    "parameter": "Lumetri.Creative.Sharpen",
+    "value": 0
+   },
+   "Lumetri.Creative.Vibrance": {
+    "parameter": "Lumetri.Creative.Vibrance",
+    "value": 0
+   }
+  },
+  "after": {
+   "Lumetri.HDRWhite": {
+    "parameter": "Lumetri.HDRWhite",
+    "value": 100
+   },
+   "Lumetri.Basic.Temperature": {
+    "parameter": "Lumetri.Basic.Temperature",
+    "value": 1
+   },
+   "Lumetri.Basic.Tint": {
+    "parameter": "Lumetri.Basic.Tint",
+    "value": 1
+   },
+   "Lumetri.Basic.Exposure": {
+    "parameter": "Lumetri.Basic.Exposure",
+    "value": 1
+   },
+   "Lumetri.Basic.Contrast": {
+    "parameter": "Lumetri.Basic.Contrast",
+    "value": 1
+   },
+   "Lumetri.Basic.Highlights": {
+    "parameter": "Lumetri.Basic.Highlights",
+    "value": 1
+   },
+   "Lumetri.Basic.Shadows": {
+    "parameter": "Lumetri.Basic.Shadows",
+    "value": 1
+   },
+   "Lumetri.Basic.Whites": {
+    "parameter": "Lumetri.Basic.Whites",
+    "value": 1
+   },
+   "Lumetri.Basic.Blacks": {
+    "parameter": "Lumetri.Basic.Blacks",
+    "value": 1
+   },
+   "Lumetri.Basic.HDRSpecular": {
+    "parameter": "Lumetri.Basic.HDRSpecular",
+    "value": 0
+   },
+   "Lumetri.Basic.Saturation": {
+    "parameter": "Lumetri.Basic.Saturation",
+    "value": 101
+   },
+   "Lumetri.Creative.Intensity": {
+    "parameter": "Lumetri.Creative.Intensity",
+    "value": 101
+   },
+   "Lumetri.Creative.FadedFilm": {
+    "parameter": "Lumetri.Creative.FadedFilm",
+    "value": 1
+   },
+   "Lumetri.Creative.Sharpen": {
+    "parameter": "Lumetri.Creative.Sharpen",
+    "value": 1
+   },
+   "Lumetri.Creative.Vibrance": {
+    "parameter": "Lumetri.Creative.Vibrance",
+    "value": 1
+   }
+  },
+  "inverse_round_trip_ms": 12.66,
+  "restored": {
+   "Lumetri.HDRWhite": {
+    "parameter": "Lumetri.HDRWhite",
+    "value": 100
+   },
+   "Lumetri.Basic.Temperature": {
+    "parameter": "Lumetri.Basic.Temperature",
+    "value": 0
+   },
+   "Lumetri.Basic.Tint": {
+    "parameter": "Lumetri.Basic.Tint",
+    "value": 0
+   },
+   "Lumetri.Basic.Exposure": {
+    "parameter": "Lumetri.Basic.Exposure",
+    "value": 0
+   },
+   "Lumetri.Basic.Contrast": {
+    "parameter": "Lumetri.Basic.Contrast",
+    "value": 0
+   },
+   "Lumetri.Basic.Highlights": {
+    "parameter": "Lumetri.Basic.Highlights",
+    "value": 0
+   },
+   "Lumetri.Basic.Shadows": {
+    "parameter": "Lumetri.Basic.Shadows",
+    "value": 0
+   },
+   "Lumetri.Basic.Whites": {
+    "parameter": "Lumetri.Basic.Whites",
+    "value": 0
+   },
+   "Lumetri.Basic.Blacks": {
+    "parameter": "Lumetri.Basic.Blacks",
+    "value": 0
+   },
+   "Lumetri.Basic.HDRSpecular": {
+    "parameter": "Lumetri.Basic.HDRSpecular",
+    "value": 0
+   },
+   "Lumetri.Basic.Saturation": {
+    "parameter": "Lumetri.Basic.Saturation",
+    "value": 100
+   },
+   "Lumetri.Creative.Intensity": {
+    "parameter": "Lumetri.Creative.Intensity",
+    "value": 100
+   },
+   "Lumetri.Creative.FadedFilm": {
+    "parameter": "Lumetri.Creative.FadedFilm",
+    "value": 0
+   },
+   "Lumetri.Creative.Sharpen": {
+    "parameter": "Lumetri.Creative.Sharpen",
+    "value": 0
+   },
+   "Lumetri.Creative.Vibrance": {
+    "parameter": "Lumetri.Creative.Vibrance",
+    "value": 0
+   }
+  }
+ },
+ "cmd fail continue": {
+  "id": "761929c2",
+  "ok": true,
+  "result": {
+   "ran": 3,
+   "failed": 1,
+   "stoppedAt": -1,
+   "tickMs": 8.8382,
+   "results": [
+    {
+     "index": 0,
+     "ms": 2.1864,
+     "reply": {
+      "id": "0",
+      "ok": true,
+      "result": {
+       "status": "dispatched",
+       "context": "global",
+       "command": "cmd.sequence.addvideotrack",
+       "commandName": "Add Video Track"
+      }
+     }
+    },
+    {
+     "index": 1,
+     "ms": 4.9227,
+     "reply": {
+      "id": "1",
+      "ok": false,
+      "error": {
+       "code": "not_found",
+       "sdk": null,
+       "message": "no command cmd.no.such.command in context global"
+      }
+     }
+    },
+    {
+     "index": 2,
+     "ms": 1.7132,
+     "reply": {
+      "id": "2",
+      "ok": true,
+      "result": {
+       "status": "dispatched",
+       "context": "global",
+       "command": "cmd.sequence.addvideotrack",
+       "commandName": "Add Video Track"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "cmd fail stop": {
+  "id": "1e05eba1",
+  "ok": true,
+  "result": {
+   "ran": 2,
+   "failed": 1,
+   "stoppedAt": 1,
+   "tickMs": 7.379,
+   "results": [
+    {
+     "index": 0,
+     "ms": 2.0281,
+     "reply": {
+      "id": "0",
+      "ok": true,
+      "result": {
+       "status": "dispatched",
+       "context": "global",
+       "command": "cmd.sequence.addvideotrack",
+       "commandName": "Add Video Track"
+      }
+     }
+    },
+    {
+     "index": 1,
+     "ms": 5.3348,
+     "reply": {
+      "id": "1",
+      "ok": false,
+      "error": {
+       "code": "not_found",
+       "sdk": null,
+       "message": "no command cmd.no.such.command in context global"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "cmd tracks": {
+  "before": 4,
+  "after_continue": 6,
+  "after_stop": 7,
+  "after_cleanup": 1
+ }
+}

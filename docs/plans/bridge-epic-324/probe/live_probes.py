@@ -80,7 +80,7 @@ def guard():
     if stem not in title:
         raise SystemExit(f"refusing: active project is not {stem}: {title}")
     lp = pp.list_project()
-    if Path(lp["path"]).resolve() != Path(COPY).resolve():
+    if lp["path"].removeprefix("\\\\?\\").lower() != COPY.lower():
         raise SystemExit(f"refusing: UXP sees {lp['path']}, not {COPY}")
     if s["foreground"] == s["premiere"]:
         raise SystemExit("refusing: Premiere is the foreground window; put another app in front first")

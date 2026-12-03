@@ -1,0 +1,405 @@
+{
+ "start": {
+  "t": 1796280627.4562187,
+  "foreground": 72092520,
+  "foreground_text": "'\u25d0 CutDeck Bridge full-potential epic #324' <CASCADIA_HOSTING_WINDOW_CLASS>",
+  "last_input": 235950328,
+  "premiere": 3479720,
+  "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306",
+  "premiere_focus": 21897104,
+  "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_active": 3479720
+ },
+ "premiere_ui_thread": 42984,
+ "phases": {
+  "idle": {
+   "seconds": 5.01,
+   "counts": {},
+   "rates_hz": {},
+   "threads": [],
+   "sample": [],
+   "dropped": 0
+  },
+  "play 5s": {
+   "seconds": 5.02,
+   "counts": {
+    "transport_SetStopState": 2,
+    "transport_SetPlayState": 2,
+    "transport_SetTimeDisplay": 28,
+    "lumetri_AllChanged": 1,
+    "transport_SetRecordState": 1
+   },
+   "rates_hz": {
+    "transport_SetStopState": 0.4,
+    "transport_SetPlayState": 0.4,
+    "transport_SetTimeDisplay": 5.6,
+    "lumetri_AllChanged": 0.2,
+    "transport_SetRecordState": 0.2
+   },
+   "threads": [
+    7040,
+    18044,
+    26588,
+    33660,
+    42984,
+    49980
+   ],
+   "sample": [
+    {
+     "t": 235956000.0,
+     "thread": 42984,
+     "name": "transport_SetStopState",
+     "detail": " 0"
+    },
+    {
+     "t": 235956000.0,
+     "thread": 42984,
+     "name": "transport_SetPlayState",
+     "detail": " 1"
+    },
+    {
+     "t": 235956000.0,
+     "thread": 49980,
+     "name": "transport_SetTimeDisplay",
+     "detail": " 2 '00:00:05:01'"
+    },
+    {
+     "t": 235956000.0,
+     "thread": 49980,
+     "name": "transport_SetTimeDisplay",
+     "detail": " 2 '00:00:05:03'"
+    },
+    {
+     "t": 235956000.0,
+     "thread": 33660,
+     "name": "transport_SetTimeDisplay",
+     "detail": " 2 '00:00:05:04'"
+    },
+    {
+     "t": 235956000.0,
+     "thread": 33660,
+     "name": "transport_SetTimeDisplay",
+     "detail": " 2 '00:00:05:06'"
+    },
+    {
+     "t": 235956000.0,
+     "thread": 33660,
+     "name": "transport_SetTimeDisplay",
+     "detail": " 2 '00:00:05:07'"
+    },
+    {
+     "t": 235956000.0,
+     "thread": 7040,
+     "name": "transport_SetTimeDisplay",
+     "detail": " 2 '00:00:05:08'"
+    },
+    {
+     "t": 235956000.0,
+     "thread": 49980,
+     "name": "transport_SetTimeDisplay",
+     "detail": " 2 '00:00:05:09'"
+    },
+    {
+     "t": 235956000.0,
+     "thread": 33660,
+     "name": "transport_SetTimeDisplay",
+     "detail": " 2 '00:00:05:10'"
+    },
+    {
+     "t": 235956000.0,
+     "thread": 18044,
+     "name": "transport_SetTimeDisplay",
+     "detail": " 2 '00:00:05:11'"
+    },
+    {
+     "t": 235956000.0,
+     "thread": 26588,
+     "name": "transport_SetTimeDisplay",
+     "detail": " 2 '00:00:05:12'"
+    }
+   ],
+   "dropped": 0
+  },
+  "stop": {
+   "seconds": 1.02,
+   "counts": {},
+   "rates_hz": {},
+   "threads": [],
+   "sample": [],
+   "dropped": 0
+  },
+  "mixer mute": {
+   "seconds": 1.01,
+   "counts": {},
+   "rates_hz": {},
+   "threads": [],
+   "sample": [],
+   "dropped": 0
+  },
+  "mixer unmute": {
+   "seconds": 1.02,
+   "counts": {},
+   "rates_hz": {},
+   "threads": [],
+   "sample": [],
+   "dropped": 0
+  },
+  "select clip": {
+   "seconds": 1.01,
+   "counts": {
+    "lumetri_ModeChanged": 1,
+    "lumetri_AllChanged": 1
+   },
+   "rates_hz": {
+    "lumetri_ModeChanged": 1.0,
+    "lumetri_AllChanged": 1.0
+   },
+   "threads": [
+    42984
+   ],
+   "sample": [
+    {
+     "t": 235964000.0,
+     "thread": 42984,
+     "name": "lumetri_ModeChanged",
+     "detail": " 1"
+    },
+    {
+     "t": 235964000.0,
+     "thread": 42984,
+     "name": "lumetri_AllChanged",
+     "detail": ""
+    }
+   ],
+   "dropped": 0
+  },
+  "lumetri +1": {
+   "seconds": 1.02,
+   "counts": {
+    "lumetri_AllChanged": 2
+   },
+   "rates_hz": {
+    "lumetri_AllChanged": 2.0
+   },
+   "threads": [
+    42984
+   ],
+   "sample": [
+    {
+     "t": 235965000.0,
+     "thread": 42984,
+     "name": "lumetri_AllChanged",
+     "detail": ""
+    },
+    {
+     "t": 235965000.0,
+     "thread": 42984,
+     "name": "lumetri_AllChanged",
+     "detail": ""
+    }
+   ],
+   "dropped": 0
+  },
+  "lumetri -1": {
+   "seconds": 1.02,
+   "counts": {
+    "lumetri_AllChanged": 1
+   },
+   "rates_hz": {
+    "lumetri_AllChanged": 1.0
+   },
+   "threads": [
+    42984
+   ],
+   "sample": [
+    {
+     "t": 235966000.0,
+     "thread": 42984,
+     "name": "lumetri_AllChanged",
+     "detail": ""
+    }
+   ],
+   "dropped": 0
+  },
+  "deselect": {
+   "seconds": 1.01,
+   "counts": {
+    "lumetri_ModeChanged": 1,
+    "lumetri_AllChanged": 1
+   },
+   "rates_hz": {
+    "lumetri_ModeChanged": 1.0,
+    "lumetri_AllChanged": 1.0
+   },
+   "threads": [
+    42984
+   ],
+   "sample": [
+    {
+     "t": 235967000.0,
+     "thread": 42984,
+     "name": "lumetri_ModeChanged",
+     "detail": " 0"
+    },
+    {
+     "t": 235967000.0,
+     "thread": 42984,
+     "name": "lumetri_AllChanged",
+     "detail": ""
+    }
+   ],
+   "dropped": 0
+  },
+  "panel focus Effect Controls": {
+   "seconds": 1.02,
+   "counts": {},
+   "rates_hz": {},
+   "threads": [],
+   "sample": [],
+   "dropped": 0
+  },
+  "panel focus Timelines": {
+   "seconds": 1.02,
+   "counts": {},
+   "rates_hz": {},
+   "threads": [],
+   "sample": [],
+   "dropped": 0
+  },
+  "idle 5s at end": {
+   "seconds": 5.0,
+   "counts": {},
+   "rates_hz": {},
+   "threads": [],
+   "sample": [],
+   "dropped": 0
+  }
+ },
+ "stats": {
+  "id": "96b3649f",
+  "ok": true,
+  "result": {
+   "updateThread": 33660,
+   "pipeThreadNote": 0,
+   "counts": {
+    "lumetri_AllChanged": 6,
+    "lumetri_ModeChanged": 2,
+    "mixer_ChannelConfigChanged": 15,
+    "mixer_SelectionChanged": 1,
+    "mixer_SetAutomationMode": 5,
+    "mixer_SetChannelCount": 1,
+    "mixer_SetChannelState": 15,
+    "mixer_SetComponentParameter": 5,
+    "plugin_Resume": 1,
+    "plugin_Suspend": 1,
+    "surface_GetColorGradeRef": 1,
+    "surface_GetCommandRef": 2,
+    "surface_GetLumetriRef": 1,
+    "surface_GetMarkerRef": 1,
+    "surface_GetMixerRef": 1,
+    "surface_GetTransportRef": 1,
+    "transport_SetPlayState": 2,
+    "transport_SetRecordState": 1,
+    "transport_SetStopState": 2,
+    "transport_SetTimeDisplay": 29
+   },
+   "threads": {
+    "lumetri_AllChanged": [
+     42984
+    ],
+    "lumetri_ModeChanged": [
+     42984
+    ],
+    "mixer_ChannelConfigChanged": [
+     42984
+    ],
+    "mixer_SelectionChanged": [
+     42984
+    ],
+    "mixer_SetAutomationMode": [
+     16492
+    ],
+    "mixer_SetChannelCount": [
+     42984
+    ],
+    "mixer_SetChannelState": [
+     16492
+    ],
+    "mixer_SetComponentParameter": [
+     16492
+    ],
+    "plugin_Resume": [
+     42984
+    ],
+    "plugin_Suspend": [
+     42984
+    ],
+    "surface_GetColorGradeRef": [
+     42984
+    ],
+    "surface_GetCommandRef": [
+     42984
+    ],
+    "surface_GetLumetriRef": [
+     42984
+    ],
+    "surface_GetMarkerRef": [
+     42984
+    ],
+    "surface_GetMixerRef": [
+     42984
+    ],
+    "surface_GetTransportRef": [
+     42984
+    ],
+    "transport_SetPlayState": [
+     42984
+    ],
+    "transport_SetRecordState": [
+     42984
+    ],
+    "transport_SetStopState": [
+     42984
+    ],
+    "transport_SetTimeDisplay": [
+     7040,
+     16492,
+     18044,
+     26588,
+     33660,
+     49980
+    ]
+   },
+   "buffered": 0
+  }
+ },
+ "lifecycle": [
+  "{\"stage\":\"entrypoint\",\"error\":0}",
+  "{\"stage\":\"startup\",\"error\":0}",
+  "{\"stage\":\"startup_result\",\"error\":0}",
+  "{\"stage\":\"connect\",\"error\":0}",
+  "{\"stage\":\"acquire_host_suite\",\"error\":3}",
+  "{\"stage\":\"command_ref\",\"error\":0}",
+  "{\"stage\":\"mixer_ref\",\"error\":0}",
+  "{\"stage\":\"lumetri_ref\",\"error\":0}",
+  "{\"stage\":\"transport_ref\",\"error\":0}",
+  "{\"stage\":\"marker_ref\",\"error\":0}",
+  "{\"stage\":\"colorgrade_ref\",\"error\":0}",
+  "{\"stage\":\"connect_result\",\"error\":0}",
+  "{\"stage\":\"mixer_ChannelConfigChanged\",\"error\":42984}",
+  "{\"stage\":\"mixer_SetChannelCount\",\"error\":42984}",
+  "{\"stage\":\"mixer_SelectionChanged\",\"error\":42984}",
+  "{\"stage\":\"transport_SetTimeDisplay\",\"error\":16492}",
+  "{\"stage\":\"mixer_SetChannelState\",\"error\":16492}",
+  "{\"stage\":\"mixer_SetComponentParameter\",\"error\":16492}",
+  "{\"stage\":\"mixer_SetAutomationMode\",\"error\":16492}",
+  "{\"stage\":\"first_update\",\"error\":0}",
+  "{\"stage\":\"plugin_Suspend\",\"error\":42984}",
+  "{\"stage\":\"plugin_Resume\",\"error\":42984}",
+  "{\"stage\":\"transport_SetStopState\",\"error\":42984}",
+  "{\"stage\":\"transport_SetPlayState\",\"error\":42984}",
+  "{\"stage\":\"lumetri_AllChanged\",\"error\":42984}",
+  "{\"stage\":\"transport_SetRecordState\",\"error\":42984}",
+  "{\"stage\":\"lumetri_ModeChanged\",\"error\":42984}"
+ ]
+}
