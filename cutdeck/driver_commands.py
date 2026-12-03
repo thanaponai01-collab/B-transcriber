@@ -1157,8 +1157,8 @@ HELPER_COMMANDS: dict[str, Command] = {
         and checks it is still active before pressing. Commands act on the playhead, selection and
         targeted tracks as a person's key press would: set them first (premiere_set_playhead,
         premiere_select_clips). A key press is not proof: read the result back. Takes over the
-        keyboard for about a second. Commands in cutdeck/native_routes.py with focus timeline or
-        null go through the CutDeck Bridge instead (`route: native`), pressing no key.
+        keyboard for about a second. Commands in cutdeck/native_routes.py with focus null go
+        through the CutDeck Bridge instead (`route: native`), pressing no key.
         """,
         (("command", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
         run=native_routes.run_key, routes=("keys", "menu", "native", "uxp")),
@@ -1292,7 +1292,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         one) is opened, the timeline focused and checked, then the item runs. Edit > Undo/Redo need
         no focus (focus null). Commands use the playhead, selection and targeted tracks: set them
         first. A posted command is not proof: read the result back. Items in cutdeck/native_routes.py
-        (Undo, Add Edit, Lift, ...) with focus timeline or null go through the CutDeck Bridge
+        (Undo, Add Edit, Lift, ...) with focus null go through the CutDeck Bridge
         (`route: native`); posted when the Bridge is not loaded.
         """,
         (("path", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
