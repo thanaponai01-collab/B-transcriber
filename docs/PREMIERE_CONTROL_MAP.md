@@ -109,6 +109,8 @@ A static read of the 27.0.0 executable found its stored third-party allow-list (
 | Three-point overwrite / insert from the Source monitor | `premiere_key_command` cmd.clip.overlay (.) / cmd.clip.insert (,) | Keys | overwrite LIVE 2026-11-25; source In/Out by key (I/O, focus source) LIVE 2026-11-30 |
 | Paste Insert, labels, range markers, Mark Clip, volume ±1 dB, next/prev edit | menu Edit > Paste Insert, Edit > Label > *, Markers > *, keys ] [ and Shift+↓/↑ | Menu + Keys | LIVE 2026-11-25 (PREMIERE_FACTS) |
 | Track lock | key cmd.timeline.togglelockvideotracks | Keys | LIVE 2026-11-30 (Add Edit skipped the locked V1; pressed again unlocks). CATCH: UXP can't read locks; whether UXP edits ignore them is unproven |
+| Add an empty video track | `premiere_add_video_track` | Native (CutDeck Bridge) + UXP read-back | LIVE 2026-12-03 |
+| Delete every empty track | `premiere_delete_empty_tracks` | Native (CutDeck Bridge) + UXP read-back | LIVE 2026-12-03 |
 | Track targeting toggles | `premiere_key_command` cmd.tlnav.toggle.all.target.video/audio | Keys | LIVE 2026-11-25 (untargeted video: Add Edit cut A1 only); no UXP getter, check with `premiere_screenshot` |
 | Undo / redo | `premiere_menu_command` "Edit > Undo" / "Edit > Redo" (focus null) | Menu | LIVE 2026-11-21 (Ctrl+Z as keys also works, 2026-11-30) |
 | Speed / duration, reverse, ripple | `premiere_set_speed` | Premiere UI: fills the Clip > Speed/Duration... dialog | LIVE 2026-11-21 (200%, 50% + reverse, back to 100%; Undo restores) |
