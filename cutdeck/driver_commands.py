@@ -28,6 +28,7 @@ from cutdeck.commands.core import (Command, PIECE_SUFFIX, Premiere, _flag, _focu
                                    _range_arguments, _sequence, _ticks)
 from cutdeck.commands.dialog import COMMANDS as _DIALOG
 from cutdeck.commands.hks import COMMANDS as _HKS
+from cutdeck.commands.native import COMMANDS as _NATIVE
 from cutdeck.commands.pieces import COMMANDS as _PIECES, CLONE_BATCH, _PASTES_INTO  # noqa: F401 (tests)
 from cutdeck.commands.rough_cut import COMMANDS as _ROUGH_CUT
 from cutdeck.commands.words import COMMANDS as _WORDS, _clean_speech, _plan_pieces, _retake_markers  # noqa: F401 (tests)
@@ -44,6 +45,7 @@ ROUTES = {
     "keys": "the user's keyboard shortcuts, sent with SendInput",
     "premiere_ui": "Premiere's own dialogs, mouse and typing, gated on window pixels",
     "pixels": "a capture of Premiere's window",
+    "native": "the CutDeck Bridge Control Surface plugin's named pipe",
 }
 
 
@@ -1295,6 +1297,11 @@ HELPER_COMMANDS: dict[str, Command] = {
         run=lambda args, premiere: keys.run_focused(premiere, args["focus"], args["sequence"],
                                                     lambda: menu.invoke(args["path"])),
         routes=("menu", "keys", "uxp")),
+    "native_list_commands": _NATIVE["native_list_commands"],
+    "native_command": _NATIVE["native_command"],
+    "native_mixer": _NATIVE["native_mixer"],
+    "native_lumetri": _NATIVE["native_lumetri"],
+    "native_transport": _NATIVE["native_transport"],
     "hks_handover": _HKS["hks_handover"],
     "hks_status": _HKS["hks_status"],
     "dialog": _DIALOG["dialog"],

@@ -2,8 +2,7 @@
 
 One call opens the pipe, writes one JSON line, reads one JSON line and closes. The plugin runs the
 verb on Premiere's next host tick and answers `timeout` itself when no tick comes, so the client
-sets no read deadline of its own. No command in cutdeck/driver_commands.py uses this route until
-it is proven live (CLAUDE.md rule 2).
+sets no read deadline of its own. The native_* commands (cutdeck/commands/native.py) call it.
 """
 from __future__ import annotations
 
