@@ -59,9 +59,9 @@ The ring model checks a ring with a lock, in which writers take the seq. The mer
 - it uses a lock-free queue;
 - the sender thread stamps the seq after draining, which makes D2 hold by construction.
 
-So D1, D3, D4 and D5 carry over, and D2 changes form. **Before B10's C++ is written, the model is
-redone for the merged design** (lock-free slots, sender-stamped seq, a 1 s bounded fence). It must
-hold the same five rules.
+So D1, D3, D4 and D5 carry over, and D2 changes form. The merged design was then modelled on its
+own: see [tla/merged-results.md](tla/merged-results.md). It added S1's host fence and changed how
+gaps are stamped.
 
 ## Not modelled
 

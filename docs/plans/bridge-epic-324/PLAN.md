@@ -92,7 +92,7 @@ The probe build passed all 21 synthetic-host checks of v0.1 before it went live
 | B3b | Re-prove the 58 other imported ids with the foreground asserted | B3, B4 | the zero-theft claim resting on unchecked runs |
 | B5 | Plugin v0.2 dispatch: cached index, generated deny list, table hash | S1, B2, B3 | 2 to 5 ms table scans inside the tick |
 | B7 | ColorGrade verbs (Suite3 registration) | B3, B5 | values on a graded clip |
-| B10 | Event stream on a second pipe | S1, B5, re-run TLA+ model | polling; a callback crashing Premiere |
+| B10 | Event stream on a second pipe | S1, B5 | polling; a callback crashing Premiere |
 | B6 | `batch` verb and `to` setters | C1, B5 | 15 tweaks as 15 ticks |
 | B8 | `multicam_cut` on the Bridge | B3, B4 | 2 foreground grabs per angle switch |
 | B9a-c | Family proof batches: timeline (10), color (8), audio and QC (6) | B3; B9b also B4 and B7; B9c also B4 | routes nobody proved |
@@ -193,6 +193,13 @@ B8 (`multicam_cut`).
   - The overlap counter moves here from B5, so it ships in this reinstall. `tick()` counts the ticks
     in flight at entry and keeps the maximum, and `host.info` reports it as `maxConcurrentTicks`.
     B10 needs that number, and with this move B10 no longer waits behind B1 and B2.
+  - Host fence (from the re-model of the merged design, [design/tla/merged-results.md](design/tla/merged-results.md)).
+    The same in-flight count, kept with sequentially consistent atomics, guards the host suites.
+    `tick()` returns at once when `stopping` is set. After the pipe join, `stop()` waits a bounded
+    time for the count to reach 0, and only then releases the host suites. On timeout it skips
+    `host.release()` and sets `fenceExpired`, so `shutdown()` keeps the string suite too. Without
+    this fence the model breaks: F2 lets the pipe thread answer `still_running` while the command is
+    still inside the host, and Disconnect then releases the suites under it (15 steps).
 - [ ] **Visible result:** none in normal use. A hung verb no longer hangs Premiere's Disconnect.
 - [ ] **Unit:** synthetic-host cases for each model path:
   - A verb that blocks past its deadline. The client gets `still_running`, and `Disconnect` returns.
@@ -202,7 +209,9 @@ B8 (`multicam_cut`).
 
   Trunk baseline: both cases hang or fault. The PR checks this by running them against v0.1 first.
   Failing number: any hang over 2 s or any fault. The TLA+ mutants `JNoDeadlineAgain` and
-  `JFreeWithRefs` must still break.
+  `JFreeWithRefs` must still break. A third case: `Disconnect` while a verb is still inside the host
+  after its `still_running` reply. The suites are released only after the verb returns, or never if
+  the fence times out.
 - [ ] **Live:** install with the receipt (the operator approves). Run 5 routed ids through
   `menu_command`, each with its `read_timeline` read-back, because B3's harness does not exist yet.
   Read `maxConcurrentTicks` after 60 s of playback and 60 s idle. Then disable and re-enable the
@@ -464,8 +473,9 @@ B8 (`multicam_cut`).
 
 ## B10. Event stream on a second pipe
 
-- [ ] **Depends on:** S1 (its `maxConcurrentTicks` number), B5, and the TLA+ model in
-  [design/events-tla.md](design/events-tla.md) passing with the chosen fence.
+- [ ] **Depends on:** S1 (its `maxConcurrentTicks` number and host fence), B5. The TLA+ model of
+  this exact design (`design/tla/Merged.tla`) holds all its rules with S1's host fence and the gap
+  stamping below.
 - [ ] **Files:** `tools/native-cutdeck/CutDeckBridge.cpp`, `ProbeHost.cpp`, `README.md`,
   `cutdeck/native_bridge.py` (`events()`), `cutdeck/helper` fan-out over ws:7891,
   `tests/test_native_bridge.py`.
@@ -479,8 +489,11 @@ B8 (`multicam_cut`).
     does not allocate, lock or log.
   - **Overflow:** drop the newest event and count it. Adjacent `transport.time` events in one drain
     merge into the last. Nothing else merges.
-  - **Gaps:** the sender stamps `seq` after merging, as `seq += 1 + dropped`, so a jump means real
-    loss. `epoch` changes when the plugin restarts.
+  - **Gaps:** the sender stamps each sent event `seq + 1`. It reports drops as their own `gap`
+    line, and only when a drain finds the ring empty; if a slot was claimed meanwhile, it puts the
+    count back. The judge's `seq += 1 + dropped` folded a drop into an older event's stamp, so a
+    client that re-read at the gap then applied an older event and kept a wrong cache (TLA+ re-model,
+    [design/tla/merged-results.md](design/tla/merged-results.md)). `epoch` changes when the plugin restarts.
   - **No client:** the sender still drains, keeps a transport cache, and advances `seq`.
   - **Reconnect:** a new client gets `hello` (epoch, seq, cached transport state, Lumetri mode), then
     live events. Nothing is replayed. The client re-reads mixer and Lumetri through the command pipe
@@ -674,8 +687,13 @@ For each family:
   without knowing.
 - The TLA+ paths in S1 come from a model and code reading. They were not reproduced live. S1's unit
   box reproduces them in the synthetic host first.
-- The event-ring model checks a design with a lock, not the merged lock-free one. B10 re-models it
-  before any C++.
+- The merged-design model (`design/tla/Merged.tla`) holds every rule with S1's host fence. It leaves
+  out: connecting again after a Disconnect (events left in the static ring, a callback still stuck
+  from an expired fence); the DLL unloading while a call is stuck in the host, which only pinning
+  the module would prevent; Shutdown without a Disconnect first; memory ordering weaker than
+  sequentially consistent; ring wrap-around; partial pipe writes; and the host's own thread safety.
+  The model also assumes the string copy happens before a slot is claimed. A copy that hangs after
+  the claim would block the sender for good.
 - ColorGrade values on a graded clip (B7's live box).
 - How many undo steps one batch makes. Measuring it needs Undo, and Undo needs the operator's OK.
 - Whether `open_sequence` sends input. It changed `GetLastInputInfo` in probe b2, but not the
