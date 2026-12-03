@@ -11,8 +11,8 @@ are in [design/](design/), and the decision log is [decisions.tsv](decisions.tsv
 
 ## What changes
 
-- **A retried command can run twice today. C1 fixes that first.** When the pipe closes before a
-  reply, `native_bridge.py:54` raises `unavailable`. `native_routes.py:149` treats `unavailable` as
+- **A retried command can run twice today. C1 fixes that first.** This is a code path, read from
+  the source and not reproduced live. When the pipe closes before a reply, `native_bridge.py:54` raises `unavailable`. `native_routes.py:149` treats `unavailable` as
   "the Bridge got no request", so it sends the same command again through the menu route. The
   first copy may already have run.
 - **Commands move into a typed registry with proof status.** Today routing reads a dict of 62 ids,
@@ -45,7 +45,7 @@ break CI, and the brief asked for a plan, not features.
 | Probe | Verdict | What was observed | Evidence |
 |---|---|---|---|
 | a. Suite3 and ColorGrade | VERIFIED for reads | A test build registered as `ControlSurfaceSuite` 3 loads beside v0.1. The host gave a ColorGrade ref (error 0). The Adjust operation lists 19 float parameters (`ColorGrade.ColorContrast.Contrast`: 0 to 2, default 1, step 0.01). On an ungraded clip the active operation is Unknown, and the zone reads fail with kSPBadParameterError. No value was read or written on a graded clip. | `evidence/probe_a.json`, `evidence/probe-lifecycle-5116.jsonl` |
-| b. Panel focus | VERIFIED: the family lives | With Premiere in the background, `cmd.run global uif.window.<Panel>` moved Premiere's focused HWND in 4 to 14 ms, and the OS foreground window did not change (11 of 11 calls). Add Edit to All Tracks cut only after Timelines focus: Program 1→1, Timelines 1→2, Effect Controls 2→2, Timelines 2→3. Catches: the bare `uif.window.Timelines` switched to the next sequence when a timeline already had focus. `Timelines.0.0` and `Program Monitors.0.0` did not move focus. `Color Controls.0.0` opened a floating panel window. `open_sequence` changed `GetLastInputInfo`. | `evidence/probe_b2.json`, `evidence/probe_b.json` |
+| b. Panel focus | VERIFIED: the family lives | With Premiere in the background, `cmd.run global uif.window.<Panel>` moved Premiere's focused HWND in 4 to 14 ms, and the OS foreground window did not change in 10 of 11 calls. The eleventh was inconclusive: the foreground moved while the user was typing. Add Edit to All Tracks cut only after Timelines focus: Program 1→1, Timelines 1→2, Effect Controls 2→2, Timelines 2→3. Catches: the bare `uif.window.Timelines` switched to the next sequence when a timeline already had focus. `Timelines.0.0` and `Program Monitors.0.0` did not move focus. `Color Controls.0.0` opened a floating panel window. `open_sequence` changed `GetLastInputInfo`. | `evidence/probe_b2.json`, `evidence/probe_b.json` |
 | c. Batch | VERIFIED, and **not atomic** | 50 no-op verbs took 15.6 ms in one tick against 520 ms as single calls. 15 Lumetri deltas took 11.8 ms, and the inverse batch restored all 15 exactly. When verb k fails at the host (sdk_error 1348563565), the verbs before it stay applied. With stop-on-error, 3 of 4 faders stayed changed. A read in the same tick does not see a mixer write, but the next tick does. `cmd.run` spends 2 to 5 ms inside the tick scanning 1,486 rows. | `evidence/probe_c.json` |
 | d. Callbacks | VERIFIED, with one open question | `Update()` runs on a thread pool: 4 threads at idle, 12 in playback. Premiere's UI thread is 42984. Callbacks seen: `SetTimeDisplay` about once per frame from up to 9 threads; play, stop and record state on the UI thread; mixer config and selection on the UI thread; mixer channel state, automation mode and component parameter on thread 16492; Lumetri `ModeChanged` and `AllChanged` on the UI thread; plugin `Suspend` and `Resume`. Not seen: `ParameterValueChanged`, ColorGrade callbacks, `AppModeChanged`, marker callbacks. The plugin's own mixer writes fire no callback. **Open:** whether two `Update()` calls overlap (the smallest gap seen was 7.2 ms). | `evidence/probe_d.json`, `evidence/probe_d_threads.txt` |
 
@@ -57,7 +57,7 @@ The probe build passed all 21 synthetic-host checks of v0.1 before it went live
 
 - **"10.45 ms median per action".** That figure is 50 back-to-back no-op `host.info` calls, which
   wait one tick each. The measured idle tick is p50 10.35 ms and p95 11.30 ms (953 samples). An
-  action's *effect* still needs a read-back on a later tick, which took up to 2 s for track commands.
+  action's *effect* still needs a read-back on a later tick, which nobody has measured yet: the 2 s in `commands/native.py` is a settle timeout, not a latency. B3 records it for every proof.
   The plan measures dispatch and confirmed effect separately.
 - **"23 already-observed gap-probe commands".** PREMIERE_FACTS:437 lists 21 working ids. 2 of them
   are already routed and 2 were shelved because their state cannot be read back. The issue's list also
@@ -77,46 +77,50 @@ The probe build passed all 21 synthetic-host checks of v0.1 before it went live
 |---|---|---|---|
 | B0 | This plan and the probe evidence (docs only) | trunk | the four premises |
 | C1 | Client error taxonomy: `lost`, `busy` loop, read deadline | trunk | a command run twice; a hung client |
-| S1 | Plugin lifetime fixes: no wait without a deadline; reference-counted bridge | trunk | Premiere freezing or crashing on Disconnect |
+| S1 | Plugin lifetime fixes and the tick-overlap counter | C1 | Premiere freezing or crashing on Disconnect; the unknown B10 rests on |
 | B1 | Typed native registry and per-id proof gate | trunk | unproven ids in the routing table |
-| B2 | One deny file for every route; Undo by receipt only | B1 | a denied class reaching any route |
+| B2 | One deny file for every route; native Undo by receipt only | B1 | a denied class reaching any route |
 | B3 | `cdv.py prove-native`: one rerunnable proof per command | B1, B2 | hand-built probes; proofs with no foreground check |
-| B3b | Re-prove the 58 other imported ids with the foreground asserted | B3 | the zero-theft claim resting on unchecked runs |
-| B5 | Plugin v0.2 dispatch: cached index, generated deny list, table hash, overlap counter | S1, B2 | tick stalls; overlapping ticks |
+| B4 | Background panel focus for the native route | B3 | foreground theft, the goal's headline |
+| B3b | Re-prove the 58 other imported ids with the foreground asserted | B3, B4 | the zero-theft claim resting on unchecked runs |
+| B5 | Plugin v0.2 dispatch: cached index, generated deny list, table hash | S1, B2, B3 | 2 to 5 ms table scans inside the tick |
 | B7 | ColorGrade verbs (Suite3 registration) | B3, B5 | values on a graded clip |
-| B10 | Event stream on a second pipe | B5 (its overlap number), TLA+ model | polling; a callback crashing Premiere |
-| B4 | Background panel focus for the native route | B3 | foreground theft |
+| B10 | Event stream on a second pipe | S1, B5, re-run TLA+ model | polling; a callback crashing Premiere |
 | B6 | `batch` verb and `to` setters | C1, B5 | 15 tweaks as 15 ticks |
 | B8 | `multicam_cut` on the Bridge | B3, B4 | 2 foreground grabs per angle switch |
-| B9a-c | Family proof batches: timeline (10), color (8), audio and QC (6) | B3 (B9b also B7) | routes nobody proved |
+| B9a-c | Family proof batches: timeline (10), color (8), audio and QC (6) | B3; B9b also B4 and B7; B9c also B4 | routes nobody proved |
 | B11 | Mixer components, meters and automation | B6, B10 | DSP control |
 | B12 | `Navigate` and the rest of the transport actions | B3, B5 | small gaps |
 
 The order puts the two bug fixes and the gates first (C1, S1, B1, B2, B3). S1 comes from the TLA+
-model, which found a freeze and a use-after-free path in today's plugin. Next come the riskiest live
-unknowns: overlapping ticks and dispatch cost (B5), graded-clip values (B7), and callback
-concurrency inside Premiere (B10). Features that only spend proven ground come after them.
+model, which found a freeze and a use-after-free path in today's plugin. S1 also carries the
+tick-overlap counter, so the plugin unknown that B10 depends on is answered on the first reinstall.
+B4 follows the harness at once: it is Python only, and it retires the goal's headline risk. The
+remaining live unknowns come next: dispatch cost (B5), graded-clip values (B7) and callback
+concurrency inside Premiere (B10). Features that only spend proven ground come last.
 
 ```mermaid
 graph LR
-  trunk --> B0 & C1 & S1 & B1
+  trunk --> B0 & C1 & B1
+  C1 --> S1
   B1 --> B2
   B1 & B2 --> B3
-  S1 & B2 --> B5
-  B3 & B5 --> B7
-  B5 --> B10
   B3 --> B4
+  B3 & B4 --> B3b
+  S1 & B2 & B3 --> B5
+  B3 & B5 --> B7
+  S1 & B5 --> B10
   C1 & B5 --> B6
   B3 & B4 --> B8
-  B3 --> B9a & B9c
-  B3 & B7 --> B9b
+  B3 --> B9a
+  B4 & B7 --> B9b
+  B4 --> B9c
   B6 & B10 --> B11
   B3 & B5 --> B12
-  B3 --> B3b
 ```
 
-**Trunk-only:** B0, C1, S1, B1. B2 adds its deny test on top of B1's registry, so they land in that
-order. B5 needs S1 and B2. B6 needs C1's client fixes because its partial replies use `lost`.
+**Trunk-only:** B0, C1, B1. S1 waits only on C1's error code. B2 adds its deny test on top of B1's
+registry. B6 needs C1's client fixes because its partial replies use `lost`.
 
 **Live work runs one PR at a time.** There is one Premiere. Code and reading fan out: B9a to B9c
 are written in parallel worktrees, one family each, and proved one after another on one scratch
@@ -159,9 +163,9 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
 - [ ] **Live:** none. The cases need a server that misbehaves on purpose, so the harness covers them.
 - [ ] **Perf:** none.
 
-## S1. Plugin lifetime fixes
+## S1. Plugin lifetime fixes and the overlap counter
 
-- [ ] **Depends on:** trunk.
+- [ ] **Depends on:** C1 (it maps `still_running` to C1's `lost`).
 - [ ] **Files:** `tools/native-cutdeck/CutDeckBridge.cpp`, `tools/native-cutdeck/ProbeHost.cpp`,
   `tools/native-cutdeck/README.md`, `cutdeck/native_bridge.py` (maps `still_running` to `lost`).
 - [ ] **One change:** the two fixes from [design/events-tla.md](design/events-tla.md).
@@ -174,6 +178,9 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
     still releases the host suites, after the pipe thread is joined and before the slot is cleared.
     A verb that never returns leaks the bridge rather than freeing it under that verb. `shutdown()`
     clears the static slot before the DLL unloads.
+  - The overlap counter moves here from B5, so it rides this reinstall: `tick()` counts the ticks in
+    flight at entry, keeps the maximum, and `host.info` reports `maxConcurrentTicks`. B10 needs that
+    number, and it no longer waits behind B1 and B2.
 - [ ] **Visible result:** none in normal use. A hung verb no longer hangs Premiere's Disconnect.
 - [ ] **Unit:** synthetic-host cases for each model path:
   - a verb that blocks past its deadline: the client gets `still_running`, and `Disconnect` returns;
@@ -183,7 +190,9 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
   Trunk baseline: both cases hang or fault, checked by running them against v0.1 first. Failing
   number: any hang over 2 s or any fault. The TLA+ mutants `JNoDeadlineAgain` and `JFreeWithRefs`
   must still break.
-- [ ] **Live:** install with the receipt (the operator approves). Re-prove 5 routed ids. Then
+- [ ] **Live:** install with the receipt (the operator approves). Run 5 routed ids through
+  `menu_command` with their `read_timeline` read-back (B3's harness does not exist yet). Read
+  `maxConcurrentTicks` after 60 s of playback and 60 s idle. Then
   disable and re-enable the surface in Preferences 5 times during playback: Premiere stays up, and
   the lifecycle log shows 5 disconnects and 5 connects.
 - [ ] **Perf:** time spent inside `tick()` with an empty queue, p95 over 1,000 ticks. Not measured
@@ -227,7 +236,7 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
   `route: native`, and `read_timeline` shows the cut.
 - [ ] **Perf:** none. It is a dict lookup.
 
-## B2. One deny file for every route; Undo by receipt only
+## B2. One deny file for every route; native Undo by receipt only
 
 - [ ] **Depends on:** B1.
 - [ ] **Files:** `cutdeck/deny.json` (new), `cutdeck/menu.py`, `cutdeck/keys.py`, `tools/premiere/ledger.py`,
@@ -250,15 +259,21 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
     `cmd.track.bidirectional`, `.forward`, `.backward`;
   - AI or credit-spending: every id the ledger's `AI_RULE` matches (assistant, generative, Enhance
     Speech and Audio, translation, credit, Firefly and more), plus `25rangeselection`,
-    `generatecaptions`, `transcribeasset`, `18smartselection`, `add.to.mask.or.selection`,
+    `generatecaptions`, `transcribeasset`, `transcript.generaterandom`, `18smartselection`, `add.to.mask.or.selection`,
     `subtract.from.mask.or.selection`, and `cmd.color.autotone` until it is shown to be local;
   - the ledger's user rules (`USER_RULE_NAME`, `USER_RULE_PATH`): export, quit, close, open,
     save-as, revert, import;
-  - destructive cleanup: `removeunused`, `consolidateduplicates`, `workspace.delete`,
+  - recording: `cmd.transport.record`, `cmd.timeline.voiceover.track.record`;
+  - mask edits that open a dialog or delete: `cmd.edit.rename.mask.or.selection` (both contexts),
+    `cmd.colortools.delete.mask.or.selection`;
+  - destructive cleanup: `deletewithoptions`, `sidenav.deletebin`, `removeunused`, `consolidateduplicates`, `workspace.delete`,
     `deletevideopreviews`, `deleteworkareavideopreviews`, `aeify`.
 
-  The deny list is a floor. The allow side is B1's registry: `native_command` refuses an id outside it
-  with class `unregistered`, except under B3's `ProofSession` on a scratch copy. That refuses the
+  The deny list is a floor. The allow side is B1's registry, checked inside `native_bridge.call`, so
+  `commands/native.py` and `native_routes.py` cannot reach `cmd.run` around it. An id outside the
+  registry is refused with class `unregistered`, except under B3's `ProofSession` on a scratch copy,
+  and only if `deny.json` classes it as probe-allowed. Every one of the 1,486 rows is classed as
+  denied (with its class) or probe-allowed, so an unclassified id is refused everywhere. That refuses the
   bare-id dialogs no name rule can find. It also cuts off the 37 ids that the helper log shows sent
   through free-form `native_command` and that no proof covers (mostly the gap probe's). The PR lists
   them; B9 proves the ones worth keeping. Native Undo runs only as `native_undo(receipt)`, where the receipt
@@ -267,6 +282,7 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
   `save`. An id outside the registry replies `denied` with class `unregistered`. `pp.py native_undo`
   with a receipt from `add_video_track` restores the track count.
 - [ ] **Unit:**
+  - every row of the 1,486-row fixture is classed exactly once, as denied or probe-allowed;
   - every must-deny id in the fixture is refused on every route its class names;
   - no registry id is denied;
   - menu Edit > Undo still runs;
@@ -286,39 +302,75 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
 
 - [ ] **Depends on:** B1, B2.
 - [ ] **Files:** `.claude/skills/verify-cutdeck/scripts/cdv.py`,
-  `.claude/skills/verify-cutdeck/SKILL.md`, `cutdeck/win_input.py` (a foreground and last-input
-  bracket), `cutdeck/native_registry.py` (`ProofSession`), `docs/research/native-proofs.json`,
+  `.claude/skills/verify-cutdeck/SKILL.md`, `cutdeck/win_input.py` (a foreground bracket), `cutdeck/native_registry.py` (`ProofSession`), `docs/research/native-proofs.json`,
   `docs/PREMIERE_FACTS.md`.
 - [ ] **One change:** `cdv.py prove-native <id>...` mints a `ProofSession` after its scratch checks and
   runs these steps for each id:
   1. Check that only the run's copy is open, and that the live helper's command log shows no other
      caller in the last 30 min.
-  2. Run `open_sequence` and the spec's focus.
-  3. Read the state that the spec's `readback` names: a `read_timeline` field, a `prproj_reader` field
+  2. Record the foreground HWND. The bracket opens here, before any focus step, so a foreground
+     change made by `open_sequence`, the focus route or the command itself all count.
+  3. Run `open_sequence` and put the spec's panel in focus.
+  4. Read the state that the spec's `readback` names: a `read_timeline` field, a `prproj_reader` field
      after a save, a `read_frame` diff, a menu check mark, or a mixer or Lumetri get.
-  4. Record the foreground HWND and `GetLastInputInfo`.
-  5. Send `cmd.run`.
-  6. Read back until the change shows or 2 s pass.
-  7. Check the foreground and the last-input time. If either changed while the user was active, the
-     verdict is INCONCLUSIVE, not FAIL.
-  8. Write the `Proof` to `native-proofs.json` (its only writer) and regenerate the PREMIERE_FACTS
-     "Native proofs" table from it.
+  5. Send the verb: `cmd.run`, or a native verb for families such as transport (B12).
+  6. Read back until the change shows or 2 s pass. Record the time from send to the first read that
+     shows the change: the confirmed-effect latency.
+  7. Check the foreground HWND. Changed means FAIL, or INCONCLUSIVE if the user was typing.
+     `GetLastInputInfo` is recorded but is not part of the verdict: it moved in all 4 behaviour rows
+     of probe b2, and PREMIERE_FACTS calls it non-evidence.
+  8. Restore without Undo: by the command's proven inverse (nudge left after nudge right, a second
+     toggle) where one exists, and otherwise by reopening a fresh fixture copy for the next id.
+     Undo runs only under one standing OK the operator gives per run.
+  9. Write the `Proof`, keyed by (context, id), with its panel, foreground verdict, table hash and
+     latency, to `native-proofs.json` (its only writer). Regenerate the PREMIERE_FACTS "Native
+     proofs" table from it.
 
-  It sends Undo only through `native_undo(receipt)`, and only after the operator's OK. The gap probe's
-  `native_replay.py` logic (gitignored today) moves here.
+  Ids outside the registry run here only if `deny.json` classes them as probe-allowed (see B2). The
+  gap probe's `native_replay.py` logic (gitignored today) moves here.
 - [ ] **Visible result:** `cdv.py prove-native cmd.timeline.nudge.right.one` prints PASS with the
   before and after read, and writes one proof with `foreground: kept`.
-- [ ] **Unit:** fake-Premiere tests cover each verdict: PASS, FAIL (no change), INCONCLUSIVE (input
-  inside the window), REFUSED (denied id, a second project open, another caller in the log).
+- [ ] **Unit:** fake-Premiere tests cover each verdict: PASS, FAIL (no change), FAIL (foreground moved
+  during the focus step), INCONCLUSIVE (the user typing), REFUSED (denied or unclassified id, a
+  second project open, another caller in the log).
 - [ ] **Live:** prove `cmd.timeline.nudge.right.one` from nothing, and re-prove 5 imported ids, one
   per read-back kind. The other 58 re-proofs are B3b.
-- [ ] **Perf:** median wall time per id. Not measured on trunk: the gap probe logged dispatch time
+- [ ] **Perf:** two numbers.
+  - Confirmed-effect latency per proof, the epic's real per-action cost. There is no trunk number;
+    this PR produces the first. It is reported, not gated, until B3b has 63 of them.
+  - Median wall time per id. Not measured on trunk: the gap probe logged dispatch time
   (`seconds`, 0.011 s for Add Edit) but not time per case. Measure it from `native_replay.log`
-  timestamps before building. Failing number: a median above 30 s per id.
+  timestamps before building. Failing number: a median above 30 s per id, fresh-copy restores
+    included.
+
+## B4. Background panel focus for the native route
+
+- [ ] **Depends on:** B3.
+- [ ] **Files:** `cutdeck/keys.py`, `cutdeck/native_routes.py`, `cutdeck/native_registry.py`,
+  `tests/test_cutdeck_keys.py`, `tests/fakes/premiere_input.py`, `docs/PREMIERE_FACTS.md`.
+- [ ] **One change:** when a command takes the native route, `run_focused` sets focus without
+  touching the foreground.
+  - The timeline is focused by `open_sequence`, with no `_bring_to_front` after it, and the active
+    sequence is read back.
+  - Any other panel is focused by Bridge `cmd.run global uif.window.<Panel>`, using the bare id.
+  - The registry holds each panel's focus id as a proved spec, and the 4 forms that misbehaved stay
+    out: bare `Timelines` sent to a focused timeline, `Timelines.0.0`, `Program Monitors.0.0` and
+    `Color Controls.0.0`.
+  - The key route keeps its foreground path.
+- [ ] **Visible result:** `native_command command=cmd.sequence.razorateditline.all focus=timeline`
+  cuts while another app stays in front.
+- [ ] **Unit:** the fake counts foreground calls: 0 on the native route, 1 on the key route. The
+  timeline is never focused with the bare Timelines id.
+- [ ] **Live:** probe b2's scenario as a `prove-native` case. With another app in front, focus
+  Program, Timelines, Effect Controls, then Timelines, and run Add Edit to All Tracks after each. It
+  must cut only after Timelines, and the foreground must stay the same at every step.
+- [ ] **Perf:** foreground changes per `native_command focus=timeline`, counted by the `win_input`
+  bracket. Trunk baseline: 1, read from the code (`keys.run_focused` calls `_bring_to_front` after
+  `open_sequence`). Measure it live before building. Failing number: any value above 0.
 
 ## B3b. Re-prove the imported ids
 
-- [ ] **Depends on:** B3.
+- [ ] **Depends on:** B3, B4 (so each re-proof runs on the real, background focus route).
 - [ ] **Files:** `docs/research/native-proofs.json`, `docs/PREMIERE_FACTS.md` (regenerated).
 - [ ] **One change:** run `prove-native` over the 58 imported ids B3 did not re-prove. A verdict
   that matches its import turns `foreground: unasserted` into `kept` and stamps the table hash. A
@@ -328,9 +380,10 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
 - [ ] **Live:** the run itself, one queue on one scratch copy.
 - [ ] **Perf:** total run time. Failing number: a median above B3's 30 s per id.
 
-## B5. Plugin v0.2 dispatch: cached index, generated deny list, table hash, overlap counter
+## B5. Plugin v0.2 dispatch: cached index, generated deny list, table hash
 
-- [ ] **Depends on:** S1, B2 (it generates its deny header from `cutdeck/deny.json`).
+- [ ] **Depends on:** S1, B2 (it generates its deny header from `cutdeck/deny.json`), B3 (its live
+  box uses `prove-native`).
 - [ ] **Files:** `tools/native-cutdeck/CutDeckBridge.cpp`, `tools/native-cutdeck/build.ps1`
   (generates `DenyList.h`), `tools/native-cutdeck/ProbeHost.cpp`, `tools/native-cutdeck/README.md`,
   `tests/test_native_bridge.py`.
@@ -341,19 +394,15 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
     `host.info`. A request carrying `expect_table` is refused with `build_mismatch` when the hashes
     differ.
   - The deny check uses the generated header in place of `neverRun`'s word rule.
-  - `tick()` counts the ticks in flight at entry and keeps the maximum, and `host.info` reports it as
-    `maxConcurrentTicks`. Probe d left this open, and B10 needs the answer.
-- [ ] **Visible result:** `native_command` replies as before. `host.info` shows `version 0.2.0`, the
-  table hash and `maxConcurrentTicks`.
+- [ ] **Visible result:** `native_command` replies as before. `host.info` shows `version 0.2.0` and
+  the table hash.
 - [ ] **Unit:**
   - the harness and the Python evaluator refuse the same set over the 1,486-row fixture;
   - a miss rebuilds the index;
   - `expect_table` mismatch is refused;
-  - a synthetic host that calls `Update` from two threads raises `maxConcurrentTicks` to 2;
   - all 21 existing checks pass.
 - [ ] **Live:** install with the receipt (the operator approves the reinstall). Re-prove 5 routed ids
-  with `prove-native`. Read `maxConcurrentTicks` after 60 s of playback and after 60 s idle. If it is
-  above 1, B10's fence assumes overlapping ticks.
+  with `prove-native`.
 - [ ] **Perf:** time inside the tick for one `cmd.run`, p95 over 100 calls with a fixed id mix (ids
   near the start, middle and end of the table, plus misses). Trunk has only two single samples
   (probe c: 2.0 ms for `addvideotrack`, 5.3 ms for a miss), so measure the same mix on trunk first. Target: p95 under 0.2 ms over 100 calls. Failing
@@ -388,7 +437,7 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
 
 ## B10. Event stream on a second pipe
 
-- [ ] **Depends on:** B5 (its `maxConcurrentTicks` number), and the TLA+ model in
+- [ ] **Depends on:** S1 (its `maxConcurrentTicks` number), B5, and the TLA+ model in
   [design/events-tla.md](design/events-tla.md) passing with the chosen fence.
 - [ ] **Files:** `tools/native-cutdeck/CutDeckBridge.cpp`, `ProbeHost.cpp`, `README.md`,
   `cutdeck/native_bridge.py` (`events()`), `cutdeck/helper` fan-out over ws:7891, `tests/test_native_bridge.py`.
@@ -432,47 +481,21 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
   - play 10 s: the time-event count matches probe d's rate, and `seq` is contiguous;
   - mute with the Audio Track Mixer button gives a `mixer.state` event;
   - a Lumetri change gives `lumetri.changed`;
-  - a client that stops reading during playback leaves the tick near its p95 (11.3 ms) and is
-    kicked;
+  - a client that stops reading during playback is kicked within 2 s;
   - quitting Premiere with a stalled client exits cleanly, and the lifecycle log shows `disconnect`.
 - [ ] **Perf:** two numbers.
   - Callback cost inside Premiere's threads. Trunk baseline: the v0.1 callbacks do nothing, and probe
     d's recorder (a mutex and a deque) was not timed. Failing number: p99 above 20 µs in the harness.
-  - Idle tick p50 with a client connected during playback. Trunk baseline: 10.35 ms (probe c).
-    Failing number: more than 0.5 ms above it.
-
-## B4. Background panel focus for the native route
-
-- [ ] **Depends on:** B3.
-- [ ] **Files:** `cutdeck/keys.py`, `cutdeck/native_routes.py`, `cutdeck/native_registry.py`,
-  `tests/test_cutdeck_keys.py`, `tests/fakes/premiere_input.py`, `docs/PREMIERE_FACTS.md`.
-- [ ] **One change:** when a command takes the native route, `run_focused` sets focus without
-  touching the foreground.
-  - The timeline is focused by `open_sequence`, with no `_bring_to_front` after it, and the active
-    sequence is read back.
-  - Any other panel is focused by Bridge `cmd.run global uif.window.<Panel>`, using the bare id.
-  - The registry holds each panel's focus id as a proved spec, and the 4 forms that misbehaved stay
-    out: bare `Timelines` sent to a focused timeline, `Timelines.0.0`, `Program Monitors.0.0` and
-    `Color Controls.0.0`.
-  - The key route keeps its foreground path.
-- [ ] **Visible result:** `native_command command=cmd.sequence.razorateditline.all focus=timeline`
-  cuts while another app stays in front.
-- [ ] **Unit:** the fake counts foreground calls: 0 on the native route, 1 on the key route. The
-  timeline is never focused with the bare Timelines id.
-- [ ] **Live:** probe b2's scenario as a `prove-native` case. With another app in front, focus
-  Program, Timelines, Effect Controls, then Timelines, and run Add Edit to All Tracks after each. It
-  must cut only after Timelines, and the foreground must stay the same at every step.
-- [ ] **Perf:** foreground changes per `native_command focus=timeline`, counted by the `win_input`
-  bracket. Trunk baseline: 1, read from the code (`keys.run_focused` calls `_bring_to_front` after
-  `open_sequence`). Measure it
-  live before building. Failing number: any value above 0.
+  - Time inside `tick()` during 10 s of playback, p95, with a stalled client against no client. Both
+    are measured on the B10 build. Failing number: the stalled-client p95 more than 10 µs above the
+    no-client p95.
 
 ## B6. `batch` verb and `to` setters
 
 - [ ] **Depends on:** C1, B5.
 - [ ] **Files:** `tools/native-cutdeck/Json.h` (arrays of flat objects), `CutDeckBridge.cpp`,
   `ProbeHost.cpp`, `README.md`, `cutdeck/native_bridge.py` (`batch()`), `cutdeck/commands/native.py`,
-  `tests/test_native_bridge.py`.
+  `.claude/skills/verify-cutdeck/scripts/cdv.py` (`--batched`), `tests/test_native_bridge.py`.
 - [ ] **One change:** the batch protocol in
   [design/protocol-architect.md](design/protocol-architect.md) section 1.
   - It is additive. A v0.1 single line stays valid.
@@ -485,7 +508,9 @@ refuses more, and Undo moves behind a receipt), B4 (focus behaviour), B8 (`multi
     the same tick is stale), and two writes to the same target.
   - The in-tick budget defaults to 4 ms and is capped at 8 ms. The first op always runs.
   - `lumetri.set` and `mixer.set` gain a `{to}` form that converges, like B7's.
-  - `cmd.run` inside a batch is allowed only for ids whose proof has `batched: true`.
+  - `cmd.run` inside a batch is allowed only for ids whose proof has `batched: true`. This PR adds
+    `prove-native --batched`, which runs the id twice inside one batch, reads back, and writes that
+    flag.
   - The read-back goes in the next request. The reply's `tick.seq` shows it ran later.
 - [ ] **Visible result:** `pp.py native_lumetri` takes several parameters in one call.
 - [ ] **Unit:** the harness repeats probe c's cases (op k fails with and without stop, budget stop),
@@ -533,10 +558,10 @@ scratchpad and summarised in `decisions.tsv`.
   `tlnav.select.clip.at.playhead`, `tlnav.select.next.clip`, `timeline.paste.to.same.track`,
   `edit.label.7` (read after a save), and `togglelockvideotracks` (read after a save, then toggled
   back). `read_timeline` has no lock, label or targeting field, so these three read a saved copy.
-- [ ] **B9b color** (depends on B3 and B7): `togglelumetribypass`, `resettone`,
+- [ ] **B9b color** (depends on B4 and B7; these ids live in the `color` context): `togglelumetribypass`, `resettone`,
   `clipgrid.pastegradetoclip.andreplace`, `edit.clipgrid.pastegradetoclip`, `addadjustoperation`,
   `resetoperation`, `set.colorgrade.marker` and `invert.mask`.
-- [ ] **B9c audio and QC** (depends on B3): the four `nudgevolume*` ids, read through the Volume
+- [ ] **B9c audio and QC** (depends on B4; the monitor ids live in the `program.monitor` context): the four `nudgevolume*` ids, read through the Volume
   Level in `read_timeline effects=params`, plus `togglesafearea` and `output.composite`, read through
   the menu check mark. `cmd.monitor.rulers` and `cmd.monitor.guides` are left out: the ledger refuses
   them by rule as preference changes. Open question: do monitor toggles act without Program Monitor
@@ -545,8 +570,7 @@ scratchpad and summarised in `decisions.tsv`.
 For each family:
 - **Unit:** the B1 gate passes on the new rows.
 - **Live:** one `prove-native` PASS per id. An id that fails stays out with its FAIL proof.
-- **Perf:** one number, the median `prove-native` wall time per id from B3. Failing number: above
-  B3's 30 s.
+- **Perf:** none of its own. Dispatch cost is B5's, and the latency per id is recorded in each proof.
 
 ## B11. Mixer components, meters and automation
 
@@ -568,7 +592,8 @@ For each family:
 
 - [ ] **Depends on:** B3, B5.
 - [ ] **Files:** `tools/native-cutdeck/CutDeckBridge.cpp`, `ProbeHost.cpp`, `README.md`,
-  `cutdeck/commands/native.py` (`native_transport`), `cutdeck/native_registry.py`.
+  `cutdeck/commands/native.py` (`native_transport`), `cutdeck/native_registry.py`,
+  `.claude/skills/verify-cutdeck/scripts/cdv.py` (transport verbs in `prove-native`).
 - [ ] **One change:** expose the transport suite's `Navigate`, then prove `pause`, `goto_next`,
   `goto_previous` and the shuttle actions with `prove-native`. The read-back is `transport.get` plus
   the UXP playhead.
@@ -594,7 +619,7 @@ For each family:
   blocks for each line. That keeps the SDK calls serial while tick overlap is unproven, and it lets a
   batch's leading reads see every earlier write. A held connection on the one pipe instance would
   also shut out other sessions. The open cost hides inside the tick wait: 50 single calls took 520 ms,
-  which is 50 ticks. Two numbers would reopen it, and only once B5 shows `maxConcurrentTicks` is 1:
+  which is 50 ticks. Two numbers would reopen it, and only once S1 shows `maxConcurrentTicks` is 1:
   more than 1% of write-then-read pairs needing a second read tick, or `busy` wait p95 above one tick
   with several helper sessions running. See [design/protocol-architect.md](design/protocol-architect.md)
   section 2.
@@ -611,7 +636,7 @@ For each family:
 
 ## What stays unproven
 
-- Whether two `Update()` calls overlap. B5 measures it, and B10's fence assumes they can until then.
+- Whether two `Update()` calls overlap. S1 measures it, and B10's fence assumes they can until then.
 - Whether Premiere calls Disconnect during an `Update()` or a callback. S1 and B10 guard against it
   without knowing.
 - The TLA+ paths in S1 are from a model and code reading. They were not reproduced live, and S1's
