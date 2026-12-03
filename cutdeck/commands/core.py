@@ -8,8 +8,6 @@ import re
 from dataclasses import dataclass
 from typing import Awaitable, Callable
 
-from cutdeck import keys
-
 # Runs one command through the helper and returns its result: the helper's own dispatch, or
 # `Backend().premiere` in a script.
 Premiere = Callable[[str, dict], Awaitable]
@@ -70,6 +68,7 @@ def _sequence(args: dict) -> dict:
 
 
 def _focus_arguments(args: dict) -> dict:
+    from cutdeck import keys  # here, so a family that never checks a focus loads no Win32 input code
     focus = args.get("focus", "timeline")
     if focus is not None and focus not in keys.FOCUS:
         raise ValueError(f"focus must be one of {', '.join(keys.FOCUS)}, or null")

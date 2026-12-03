@@ -5,7 +5,8 @@ from types import SimpleNamespace
 import pytest
 
 from cutdeck import keys, native_bridge
-from cutdeck.helper import Jobs
+from cutdeck.ai_backend import Backend
+from cutdeck.helper import Jobs, serve
 from cutdeck.native_bridge import NativeBridgeError
 
 
@@ -88,10 +89,18 @@ def test_bad_arguments_are_refused_before_the_bridge(tmp_path, bridge, command, 
     assert bridge.sent == []
 
 
-def test_a_bridge_error_is_the_commands_error_with_its_code_and_is_not_retried(tmp_path, bridge):
+def test_a_bridge_error_reaches_the_caller_with_its_code_and_is_not_retried(tmp_path, bridge):
     bridge.reply = NativeBridgeError("sdk_error", 1348563565, "GetMenuValue failed")
-    with pytest.raises(NativeBridgeError, match=r"sdk_error: GetMenuValue failed \(SPErr 1348563565\)"):
-        run(tmp_path, "native_lumetri", {"menu": "no.such.menu"})
+
+    async def go():  # a helper on a free port, asked as pp.py and Backend ask
+        server = await serve(Jobs(tmp_path), 0)
+        try:
+            await Backend(server.sockets[0].getsockname()[1]).premiere("native_lumetri", {"menu": "no.such.menu"})
+        finally:
+            server.close()
+            await server.wait_closed()
+    with pytest.raises(ValueError, match=r"sdk_error: GetMenuValue failed \(SPErr 1348563565\)"):
+        asyncio.run(go())
     assert len(bridge.sent) == 1
 
 
