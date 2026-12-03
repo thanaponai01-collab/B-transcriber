@@ -4,7 +4,7 @@ Bridge instead of posting the menu item or pressing the key (docs/PREMIERE_CONTR
 Only commands the Bridge has proved equal to the menu route are listed: the gap probe's
 SAME-AS-MENU cases (PREMIERE_FACTS "Bridge `cmd.run` against the menu route's goldens",
 output/verify-cutdeck/runs/20261203-104917-native-gap-probe/native_replay.json) plus Undo
-(PREMIERE_FACTS route proof row `native_command`). Redo, the paused 1/8 and 1/16 resolutions and
+(PREMIERE_FACTS route proof row `native_command`) and Copy (PREMIERE_FACTS "Bridge `cmd.edit.copy` against Edit > Copy"). Redo, the paused 1/8 and 1/16 resolutions and
 the comparison view did nothing through the Bridge in that run, so they stay on the menu. Commands
 act on the focused panel; the seam was proved with focus null after open_sequence and with focus
 timeline (live runs output/verify-cutdeck/runs/20261203-114927-native-seam and
@@ -35,6 +35,7 @@ PROVEN: dict[str, str] = {
     "cmd.marker.setsequenceinoutmarkeraroundselection.out": "global",
     "cmd.clear.inandout": "global",
     "cmd.edit.cut": "global",
+    "cmd.edit.copy": "global",
     "cmd.clip.linkaudioandvideo": "global",
     "cmd.clip.videooptions.addframehold": "global",
     "cmd.clip.videooptions.insertframeholdsegment": "global",
@@ -87,6 +88,7 @@ MENU: dict[str, str] = {
     "Edit > Undo": "cmd.edit.undo",
     "Edit > Clear": "cmd.edit.clear",
     "Edit > Cut": "cmd.edit.cut",
+    "Edit > Copy": "cmd.edit.copy",
     "Edit > Paste": "cmd.edit.paste",
     "Edit > Paste Insert": "cmd.edit.pasteinsert",
     "Edit > Ripple Delete": "cmd.edit.rippledelete",

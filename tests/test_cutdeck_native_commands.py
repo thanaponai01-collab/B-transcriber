@@ -167,5 +167,12 @@ def test_a_proven_key_command_goes_through_the_bridge_and_presses_nothing(tmp_pa
     assert old_routes.pressed == ["cmd.edit.redo", "cmd.sequence.lift"] and len(bridge.sent) == 1
 
 
+def test_edit_copy_goes_through_the_bridge(tmp_path, bridge, old_routes):
+    """paste_from's copy step (cutdeck/commands/pieces.py) sends this with focus timeline."""
+    out = run(tmp_path, "menu_command", {"path": "Edit > Copy", "sequence": "piece"})
+    assert bridge.sent == [("cmd.run", {"context": "global", "command": "cmd.edit.copy"})]
+    assert out["route"] == "native" and old_routes.posted == []
+
+
 def test_every_menu_item_maps_to_a_proven_command():
     assert set(native_routes.MENU.values()) <= set(native_routes.PROVEN)
