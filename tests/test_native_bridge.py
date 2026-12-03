@@ -24,7 +24,7 @@ def _test_pipe(monkeypatch):
 
 
 @pytest.fixture(scope="module")
-def bridge(tmp_path_factory):
+def _harness(tmp_path_factory):
     if not (HARNESS.exists() and PLUGIN.exists()):
         pytest.skip(f"{HARNESS.name} is not built: run powershell -File tools/native-cutdeck/verify.ps1 -SdkRoot <Premiere C++ SDK>")
     with pytest.MonkeyPatch.context() as monkeypatch:
@@ -34,12 +34,18 @@ def bridge(tmp_path_factory):
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         try:
             assert host.stdout.readline().strip() == "READY"
-            yield host
+            yield os.environ["CUTDECK_NATIVE_PIPE"]
         finally:
             host.stdin.close()
             output = host.stdout.read()
             assert host.wait(timeout=10) == 0, output
         assert "CLEAN" in output, output
+
+
+@pytest.fixture
+def bridge(_harness, monkeypatch):
+    """conftest's autouse _no_real_bridge points every test at an absent pipe; point back at the harness."""
+    monkeypatch.setenv("CUTDECK_NATIVE_PIPE", _harness)
 
 
 def test_absent_pipe_is_unavailable(monkeypatch):
