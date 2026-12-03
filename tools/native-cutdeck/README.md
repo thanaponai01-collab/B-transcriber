@@ -192,6 +192,12 @@ It checks:
     keeps every host suite and the string suite;
 - `maxConcurrentTicks`: 1 with serial ticks, and 2 after a second thread calls `Update` during a
   verb;
+- a client that writes without pause, empty lines or one endless line, while `Disconnect` runs:
+  `Disconnect` returns within 1.5 s;
+- the tick path: four threads call `Update` on an empty queue while the host thread disconnects
+  and reconnects for 2 s. The harness patches the plugin's import table to count each allocation,
+  free, lock, wait, sleep and C++ throw made inside `Update`. Every count must be 0. An `Update`
+  that runs `host.info` must count some, which proves the hooks work;
 - HostSuite 1 only, a failed mixer ref, a failed host suite, a pipe name already in use, and a
   failed `Startup`;
 - that every SDK call ran on the host thread, and that every suite and string was released.
@@ -199,7 +205,8 @@ It checks:
 Once the plugin releases the host suite or the string suite, the synthetic host refuses every later
 call into it and fails the run. Each held-verb case loads the plugin DLL again, because an expired
 fence stays set in the plugin's statics. Run one case alone with
-`CutDeckBridgeHarness <plugin.acsrf> <scratch> <case>`. A case that hangs prints `FAIL` after 2 s
+`CutDeckBridgeHarness <plugin.acsrf> <scratch> <case>`, where `<case>` is a held-verb or flood case
+name or `tick-path`. A case that hangs prints `FAIL` after 2 s
 and ends the process.
 
 The transcript is saved to `output/native-cutdeck/harness-proof.txt`.

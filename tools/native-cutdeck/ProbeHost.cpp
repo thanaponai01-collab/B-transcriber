@@ -1,7 +1,7 @@
 // Loads the real compiled plugin against a synthetic SDK host, not Premiere, and drives it over the
 // real named pipe.
 //   CutDeckBridgeHarness <plugin.acsrf> <scratch>                 every scenario; prints PASS lines
-//   CutDeckBridgeHarness <plugin.acsrf> <scratch> <case>...       only the named held-verb cases
+//   CutDeckBridgeHarness <plugin.acsrf> <scratch> <case>...       only the named held-verb cases, or tick-path
 //   CutDeckBridgeHarness serve <plugin.acsrf> <scratch> <seconds> ticks every 10 ms for tests/test_native_bridge.py
 //   CutDeckBridgeHarness perf <plugin.acsrf> <scratch> <ticks>    time each empty-queue Update, 10 ms apart
 // CUTDECK_NATIVE_PIPE must name a test pipe, and TMP points at the scratch folder, so nothing reaches
@@ -860,6 +860,68 @@ void runHeld(const ADOBESDK_ControlSurfacePluginFuncs& funcs, const std::string&
     std::cout << "PASS " << name << '\n';
 }
 
+// A client writes without pause, `fill` bytes and never a request, while Disconnect runs on another
+// thread. It keeps four writes outstanding, so every read the plugin makes finds bytes waiting.
+// Disconnect must return within kFloodBound however fast the bytes arrive.
+constexpr long long kFloodBound = 1500;
+void flood(Plugin& p, char fill, const std::string& what) {
+    HANDLE pipe = INVALID_HANDLE_VALUE;
+    for (int attempt = 0; attempt < 50 && pipe == INVALID_HANDLE_VALUE; ++attempt) {
+        pipe = CreateFileW(pipePath.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, nullptr);
+        if (pipe == INVALID_HANDLE_VALUE) WaitNamedPipeW(pipePath.c_str(), 100);
+    }
+    need(pipe != INVALID_HANDLE_VALUE, "could not open the pipe");
+    std::atomic<bool> stop{false};
+    std::atomic<long long> sent{0};
+    std::thread writer([&] {
+        const std::string block(1024 * 1024, fill);
+        OVERLAPPED writes[4]{};
+        HANDLE events[4]{};
+        bool pending[4]{};
+        for (int i = 0; i < 4; ++i) events[i] = writes[i].hEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        for (bool broken = false; !stop && !broken;) {
+            for (int i = 0; i < 4 && !broken; ++i) {
+                if (pending[i]) continue;
+                ResetEvent(events[i]);
+                broken = !WriteFile(pipe, block.data(), DWORD(block.size()), nullptr, &writes[i]) && GetLastError() != ERROR_IO_PENDING;
+                pending[i] = !broken;
+            }
+            WaitForMultipleObjects(4, events, FALSE, 50);
+            for (int i = 0; i < 4; ++i) {
+                DWORD written = 0;
+                if (!pending[i] || WaitForSingleObject(events[i], 0) != WAIT_OBJECT_0) continue;
+                pending[i] = false;
+                if (GetOverlappedResult(pipe, &writes[i], &written, FALSE)) sent += written; else broken = true;
+            }
+        }
+        CancelIoEx(pipe, nullptr);
+        for (int i = 0; i < 4; ++i) {
+            DWORD written = 0;
+            if (pending[i]) GetOverlappedResult(pipe, &writes[i], &written, TRUE);
+            CloseHandle(events[i]);
+        }
+    });
+    await([&] { return sent > 0; }, "the plugin read the client's bytes");
+    const auto began = Clock::now();
+    std::atomic<long long> took{-1};
+    std::thread call([&] { need(p.plugin->Disconnect(p.instance) == kSPNoError, "Disconnect failed"); took = since(began); });
+    while (took < 0 && since(began) <= kHang) Sleep(1);
+    const long long stuck = since(began);
+    stop = true;
+    if (took < 0) {
+        const auto stopped = Clock::now();
+        while (took < 0 && since(stopped) <= kHang) Sleep(1);
+        die("Disconnect still inside after " + std::to_string(stuck) + " ms while the client wrote " + what + "; " +
+            (took < 0 ? "still inside " + std::to_string(kHang) + " ms after the client stopped"
+                      : "it returned " + std::to_string(since(stopped)) + " ms after the client stopped"));
+    }
+    call.join();
+    writer.join();
+    CloseHandle(pipe);
+    need(took <= kFloodBound, "Disconnect took " + std::to_string(took) + " ms while the client wrote " + what);
+    std::cout << "PASS Disconnect returned in " << took << " ms while the client wrote " << what << " (" << sent / 1024 << " KiB sent)\n";
+}
+
 struct HeldCase { const char* name; void (*body)(Plugin&); bool fenceExpires; };
 const HeldCase kHeldCases[] = {
     {"stuck-verb", stuckVerb, true},
@@ -867,7 +929,127 @@ const HeldCase kHeldCases[] = {
     {"fence-waits", fenceWaits, false},
     {"fence-expires", fenceExpires, true},
     {"overlap", overlap, false},
+    {"flood-nl", [](Plugin& p) { flood(p, '\n', "empty lines"); }, false},
+    {"flood-x", [](Plugin& p) { flood(p, 'x', "one endless line"); }, false},
 };
+
+// ---- Tick path: what an Update with an empty queue calls ----
+// The plugin's own import table is patched, so a call counts only when the plugin makes it on a
+// thread inside Update: an allocation, a free, a lock, a wait or sleep, or a C++ throw.
+thread_local bool inUpdate = false;
+std::atomic<long long> allocs{0}, frees{0}, locks{0}, waits{0}, throws{0};
+#define COUNTED(counter, ret, name, params, args) \
+    ret (*real_##name) params = nullptr; \
+    ret hook_##name params { if (inUpdate) ++counter; return real_##name args; }
+COUNTED(allocs, void*, malloc, (size_t size), (size))
+COUNTED(allocs, void*, calloc, (size_t count, size_t size), (count, size))
+COUNTED(locks, int, _Mtx_lock, (void* mutex), (mutex))
+COUNTED(locks, void, AcquireSRWLockExclusive, (PSRWLOCK lock), (lock))
+COUNTED(locks, void, AcquireSRWLockShared, (PSRWLOCK lock), (lock))
+COUNTED(waits, int, __std_atomic_wait_direct, (const void* storage, void* comparand, size_t size, unsigned long ms), (storage, comparand, size, ms))
+COUNTED(waits, void, Sleep, (DWORD ms), (ms))
+COUNTED(waits, DWORD, WaitForSingleObject, (HANDLE handle, DWORD ms), (handle, ms))
+COUNTED(waits, DWORD, WaitForMultipleObjects, (DWORD count, const HANDLE* handles, BOOL all, DWORD ms), (count, handles, all, ms))
+COUNTED(waits, BOOL, SleepConditionVariableSRW, (PCONDITION_VARIABLE variable, PSRWLOCK lock, DWORD ms, ULONG flags), (variable, lock, ms, flags))
+COUNTED(throws, void, _CxxThrowException, (void* object, void* info), (object, info))
+#undef COUNTED
+void (*real_free)(void*) = nullptr;
+void hook_free(void* block) { if (inUpdate && block) ++frees; real_free(block); }
+
+struct Import { const char* name; void* hook; void** real; bool required; };
+#define IMPORT(name, required) {#name, reinterpret_cast<void*>(hook_##name), reinterpret_cast<void**>(&real_##name), required}
+const Import kImports[] = {
+    IMPORT(malloc, true), IMPORT(calloc, false), IMPORT(free, true), IMPORT(_Mtx_lock, true),
+    IMPORT(AcquireSRWLockExclusive, false), IMPORT(AcquireSRWLockShared, false), IMPORT(__std_atomic_wait_direct, false),
+    IMPORT(Sleep, false), IMPORT(WaitForSingleObject, false), IMPORT(WaitForMultipleObjects, false),
+    IMPORT(SleepConditionVariableSRW, false), IMPORT(_CxxThrowException, false),
+};
+#undef IMPORT
+HMODULE pluginModule = nullptr;
+std::vector<std::pair<ULONGLONG*, ULONGLONG>> patched;  // import slots and their original targets
+
+void writeSlot(ULONGLONG* slot, ULONGLONG value) {
+    DWORD old = 0;
+    VirtualProtect(slot, sizeof *slot, PAGE_READWRITE, &old);
+    *slot = value;
+    VirtualProtect(slot, sizeof *slot, old, &old);
+}
+// Points every import slot of `import` in the plugin at its hook. False when the plugin does not import it.
+bool hookImport(const Import& import) {
+    auto* base = reinterpret_cast<BYTE*>(pluginModule);
+    auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
+    const auto& directory = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    bool found = false;
+    for (auto* dll = reinterpret_cast<IMAGE_IMPORT_DESCRIPTOR*>(base + directory.VirtualAddress); dll->Name; ++dll) {
+        auto* names = reinterpret_cast<IMAGE_THUNK_DATA*>(base + dll->OriginalFirstThunk);
+        auto* slots = reinterpret_cast<IMAGE_THUNK_DATA*>(base + dll->FirstThunk);
+        for (; names->u1.AddressOfData; ++names, ++slots) {
+            if (IMAGE_SNAP_BY_ORDINAL(names->u1.Ordinal)) continue;
+            if (strcmp(reinterpret_cast<IMAGE_IMPORT_BY_NAME*>(base + names->u1.AddressOfData)->Name, import.name) != 0) continue;
+            patched.emplace_back(&slots->u1.Function, slots->u1.Function);
+            *import.real = reinterpret_cast<void*>(slots->u1.Function);
+            writeSlot(&slots->u1.Function, reinterpret_cast<ULONGLONG>(import.hook));
+            found = true;
+        }
+    }
+    return found;
+}
+
+// Four threads call Update without pause on an empty queue while this, the host thread, disconnects
+// and reconnects. A positive control first proves the hooks count: an Update that runs host.info
+// allocates and locks.
+void tickPath(Plugin& p) {
+    std::string absent;
+    for (const auto& import : kImports) {
+        const bool found = hookImport(import);
+        check(found || !import.required, std::string("the plugin does not import ") + import.name);
+        if (!found) absent += std::string(" ") + import.name;
+    }
+    const auto reset = [] { allocs = frees = locks = waits = throws = 0; };
+    reset();
+    Client client(R"({"id":"tp","verb":"host.info"})");
+    while (!client.done()) { inUpdate = true; p.surface->Update(p.ref); inUpdate = false; Sleep(1); }
+    expectOk(client.join(), {}, "host.info");
+    const long long controlAllocs = allocs, controlLocks = locks;
+    check(controlAllocs > 0 && controlLocks > 0, "the hooks counted no allocation or lock in an Update that ran host.info");
+    reset();
+    const ADOBESDK_ControlSurfaceRef ref = p.ref;
+    std::atomic<bool> go{true};
+    std::atomic<long long> updates{0}, served{0};
+    std::vector<std::thread> tickers;
+    for (int i = 0; i < 4; ++i) tickers.emplace_back([&] {
+        while (go) {
+            inUpdate = true;
+            const SPErr error = p.surface->Update(ref);
+            inUpdate = false;
+            ++updates;
+            if (error == kSPNoError) ++served;
+        }
+    });
+    const auto began = Clock::now();
+    int cycles = 0;
+    long long worst = 0;
+    while (since(began) < 2000) {
+        const auto cycle = Clock::now();
+        need(p.plugin->Disconnect(p.instance) == kSPNoError, "Disconnect failed");
+        worst = std::max(worst, since(cycle));
+        ADOBESDK_ControlSurfaceRef again = nullptr;
+        need(p.plugin->Connect(p.instance, reinterpret_cast<ADOBESDK_ControlSurfaceHostRef>(&hostSuite), &again) == kSPNoError, "reconnect failed");
+        ++cycles;
+    }
+    go = false;
+    for (auto& ticker : tickers) ticker.join();
+    for (auto it = patched.rbegin(); it != patched.rend(); ++it) writeSlot(it->first, it->second);
+    patched.clear();
+    const std::string counts = std::to_string(allocs) + " allocations, " + std::to_string(frees) + " frees, " + std::to_string(locks) +
+        " locks, " + std::to_string(waits) + " waits, " + std::to_string(throws) + " throws";
+    check(cycles >= 10 && served > 0, std::to_string(cycles) + " Disconnect/Connect cycles, " + std::to_string(served) + " Updates served");
+    check(allocs + frees + locks + waits + throws == 0, counts + " inside " + std::to_string(updates) + " empty-queue Updates");
+    check(worst < 500, "a Disconnect took " + std::to_string(worst) + " ms while Updates overlapped");
+    std::cout << "PASS tick path: " << counts << " in " << updates << " empty-queue Updates on 4 threads across " << cycles
+              << " Disconnect/Connect cycles (worst Disconnect " << worst << " ms); the host.info control counted " << controlAllocs
+              << " allocations and " << controlLocks << " locks; not imported:" << (absent.empty() ? " none" : absent) << '\n';
+}
 
 // The perf box: QueryPerformanceCounter around each Update with an empty queue, 10 ms apart as in
 // serve mode, after one warm-up tick (the first tick writes the lifecycle trace).
@@ -943,6 +1125,7 @@ int wmain(int argc, wchar_t** argv) {
         check(SetEnvironmentVariableW(L"TMP", scratch) && SetEnvironmentVariableW(L"TEMP", scratch), "could not redirect TMP");
         HMODULE module = LoadLibraryW(pluginPath);
         check(module != nullptr, "Windows loader rejected the plugin");
+        pluginModule = module;
         auto entry = reinterpret_cast<ADOBESDK_ControlSurfaceEntryPoint>(GetProcAddress(module, "EntryPoint"));
         check(entry != nullptr, "EntryPoint export missing");
         hostThread = GetCurrentThreadId();
@@ -964,6 +1147,7 @@ int wmain(int argc, wchar_t** argv) {
             FreeLibrary(module);
             module = LoadLibraryW(pluginPath);
             check(module != nullptr, "Windows loader rejected the plugin on reload");
+            pluginModule = module;
             entry = reinterpret_cast<ADOBESDK_ControlSurfaceEntryPoint>(GetProcAddress(module, "EntryPoint"));
             check(entry && entry(&basic, 1, 0, kADOBESDK_ControlSurfaceHost_PremierePro, &funcs) == kSPNoError, "reloaded plugin rejected");
             runHeld(funcs, c.name, c.body, c.fenceExpires);
@@ -971,6 +1155,7 @@ int wmain(int argc, wchar_t** argv) {
         if (argc > 3) {
             for (int i = 3; i < argc; ++i) {
                 const std::wstring wanted = argv[i];
+                if (wanted == L"tick-path") { run(funcs, "tick-path", tickPath); continue; }
                 const auto found = std::find_if(std::begin(kHeldCases), std::end(kHeldCases),
                     [&](const HeldCase& c) { return wanted == std::wstring(c.name, c.name + strlen(c.name)); });
                 check(found != std::end(kHeldCases), "no such case");
@@ -1001,6 +1186,7 @@ int wmain(int argc, wchar_t** argv) {
         run(funcs, "disconnect-mid-request", [](Plugin& p) { teardownMidRequest(p, "Disconnect"); });
         run(funcs, "delete-mid-request", [](Plugin& p) { teardownMidRequest(p, "DeletePluginInstance"); });
         run(funcs, "shutdown-mid-request", [](Plugin& p) { teardownMidRequest(p, "Shutdown"); });
+        run(funcs, "tick-path", tickPath);
         for (const auto& c : kHeldCases) heldCase(c);
         FreeLibrary(module);
         std::cout << "PASS host identity, every verb, refusals, timeout, teardown, suite and string release\n";
