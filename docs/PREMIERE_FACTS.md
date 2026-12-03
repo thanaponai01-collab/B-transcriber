@@ -757,6 +757,12 @@ included.
 | `cmd.timeline.nudge.right.one` | timeline | EFFECT_READ | kept | timeline | 0.106 s | 0.441 s | `20261203-175754-prove-native` | 2026-12-03 |
 | `uif.window.Program Monitors` | global | EFFECT_READ | kept | focus | 0.012 s | 0.211 s | `20261203-193145-b4-focus` | 2026-12-03 |
 | `uif.window.Effect Controls` | global | EFFECT_READ | kept | focus | 0.014 s | 0.152 s | `20261203-193145-b4-focus` | 2026-12-03 |
+| `cmd.multicam.choosenocut.camera1` | global | EFFECT_READ | kept | save | 0.124 s | 0.47 s | `20261203-211015-b8` | 2026-12-03 |
+| `cmd.multicam.choosenocut.camera2` | global | EFFECT_READ | kept | save | 0.115 s | 0.462 s | `20261203-211015-b8` | 2026-12-03 |
+| `cmd.multicam.next.camera` | global | EFFECT_READ | kept | save | 0.113 s | 0.564 s | `20261203-211015-b8` | 2026-12-03 |
+| `cmd.multicam.previous.camera` | global | EFFECT_READ | kept | save | 0.108 s | 0.456 s | `20261203-211015-b8` | 2026-12-03 |
+| `cmd.clip.multicam.toggle` | global | EFFECT_READ | kept | save | 0.114 s | 0.44 s | `20261203-211015-b8` | 2026-12-03 |
+| `cmd.multicam.choose.camera.2` | global | EFFECT_READ | kept | save | 0.127 s | 2.81 s | `20261203-211015-b8` | 2026-12-03 |
 <!-- /native-proofs -->
 
 ## Subclips (27.0.0, 2026-11-30)

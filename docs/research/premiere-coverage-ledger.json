@@ -4415,6 +4415,12 @@
       "id": 11560
      }
     ],
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.clip.multicam.toggle"
+     }
+    ],
     "context_menu": [
      "HandlerTimeline_Audio_Clip_Menu: Multi-Camera > Enable",
      "HandlerTimeline_AVClip_Menu: Multi-Camera > Enable",
@@ -4440,7 +4446,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.clip.multicam.toggle",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-211015-b8",
+    "evidence": "prove-native-211102.json cmd.clip.multicam.toggle",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.114,
+    "wall_s": 0.44
+   }
   },
   "cmd.clip.nestify": {
    "display": "Nest...",
@@ -26338,6 +26359,12 @@
       "context": "global",
       "keys": "Ctrl+2"
      }
+    ],
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.multicam.choose.camera.2"
+     }
     ]
    },
    "guards": [],
@@ -26355,7 +26382,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.multicam.choose.camera.2",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-211015-b8",
+    "evidence": "prove-native-211102.json cmd.multicam.choose.camera.2",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.127,
+    "wall_s": 2.81
+   }
   },
   "cmd.multicam.choose.camera.3": {
    "display": null,
@@ -26570,6 +26612,12 @@
       "context": "global",
       "keys": "1"
      }
+    ],
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.multicam.choosenocut.camera1"
+     }
     ]
    },
    "guards": [],
@@ -26587,7 +26635,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.multicam.choosenocut.camera1",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-211015-b8",
+    "evidence": "prove-native-211102.json cmd.multicam.choosenocut.camera1",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.124,
+    "wall_s": 0.47
+   }
   },
   "cmd.multicam.choosenocut.camera10": {
    "display": null,
@@ -26754,6 +26817,12 @@
       "context": "global",
       "keys": "2"
      }
+    ],
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.multicam.choosenocut.camera2"
+     }
     ]
    },
    "guards": [],
@@ -26771,7 +26840,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.multicam.choosenocut.camera2",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-211015-b8",
+    "evidence": "prove-native-211102.json cmd.multicam.choosenocut.camera2",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.115,
+    "wall_s": 0.462
+   }
   },
   "cmd.multicam.choosenocut.camera3": {
    "display": null,
@@ -27044,7 +27128,14 @@
    "display": null,
    "family": "global",
    "status": "lead-only",
-   "routes": {},
+   "routes": {
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.multicam.next.camera"
+     }
+    ]
+   },
    "guards": [],
    "in_exe": true,
    "rebound": [],
@@ -27060,7 +27151,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.multicam.next.camera",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-211015-b8",
+    "evidence": "prove-native-211102.json cmd.multicam.next.camera",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.113,
+    "wall_s": 0.564
+   }
   },
   "cmd.multicam.page.first": {
    "display": null,
@@ -27154,7 +27260,14 @@
    "display": null,
    "family": "global",
    "status": "lead-only",
-   "routes": {},
+   "routes": {
+    "native": [
+     {
+      "context": "global",
+      "command": "cmd.multicam.previous.camera"
+     }
+    ]
+   },
    "guards": [],
    "in_exe": true,
    "rebound": [],
@@ -27170,7 +27283,22 @@
     "cost": null,
     "golden": null
    },
-   "proof": null
+   "proof": {
+    "context": "global",
+    "id": "cmd.multicam.previous.camera",
+    "effect": "EFFECT_READ",
+    "undo": "unmeasured",
+    "foreground": "kept",
+    "panel": "timeline",
+    "table_hash": null,
+    "premiere": "27.0.0.88",
+    "run": "20261203-211015-b8",
+    "evidence": "prove-native-211102.json cmd.multicam.previous.camera",
+    "at": "2026-12-03",
+    "readback": "save",
+    "latency_s": 0.108,
+    "wall_s": 0.456
+   }
   },
   "cmd.multicam.selection.top.down": {
    "display": null,
