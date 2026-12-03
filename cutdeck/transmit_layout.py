@@ -10,7 +10,8 @@ Mapping `Local\\CutDeckTransmitFrame`, made by the plugin: one Header, then SLOT
 
 Writer, per frame: pick the slot that is not `latest_slot`; bump its `seq` to odd; write the
 pixels and fields; bump `seq` to even; then set `latest_slot` and `published` to the frame's
-`frame_no`. Reader: read `latest_slot`, read that slot's `seq` (must be even), copy, read `seq`
+`frame_no`. `timeline_id` is the pushing instance's PrTimelineID (one per open sequence; 0 when
+no player drives it). Reader: read `latest_slot`, read that slot's `seq` (must be even), copy, read `seq`
 again; a changed `seq` is a torn copy and is retried. Counters are compared only for equality,
 so they may wrap. x86-64 only: stores and loads are not reordered with each other there.
 """
@@ -58,7 +59,7 @@ class Slot(ctypes.Structure):
         ("quality", ctypes.c_uint32),
         ("timeline_width", ctypes.c_uint32),
         ("timeline_height", ctypes.c_uint32),
-        ("reserved", ctypes.c_uint32),
+        ("timeline_id", ctypes.c_int32),
     ]
 
 
@@ -68,6 +69,7 @@ MAPPING_BYTES = SLOTS_OFFSET + SLOT_COUNT * SLOT_BYTES
 
 _C_TYPES = {
     ctypes.c_uint32: "uint32_t",
+    ctypes.c_int32: "int32_t",
     ctypes.c_uint64: "uint64_t",
     ctypes.c_int64: "int64_t",
 }

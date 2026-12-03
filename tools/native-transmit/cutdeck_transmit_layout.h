@@ -56,7 +56,7 @@ struct Slot {
     uint32_t quality;
     uint32_t timeline_width;
     uint32_t timeline_height;
-    uint32_t reserved;
+    int32_t timeline_id;
 };
 static_assert(sizeof(Slot) == 64, "Slot size");
 static_assert(offsetof(Slot, seq) == 0, "Slot.seq");
@@ -70,6 +70,6 @@ static_assert(offsetof(Slot, play_mode) == 44, "Slot.play_mode");
 static_assert(offsetof(Slot, quality) == 48, "Slot.quality");
 static_assert(offsetof(Slot, timeline_width) == 52, "Slot.timeline_width");
 static_assert(offsetof(Slot, timeline_height) == 56, "Slot.timeline_height");
-static_assert(offsetof(Slot, reserved) == 60, "Slot.reserved");
+static_assert(offsetof(Slot, timeline_id) == 60, "Slot.timeline_id");
 
 }  // namespace cutdeck_transmit

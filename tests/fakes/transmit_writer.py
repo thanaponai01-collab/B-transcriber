@@ -48,12 +48,13 @@ class FakeWriter:
         return index
 
     def fill(self, index: int, ticks: int, width: int, height: int, bgra: bytes,
-             play_mode: int = 0, size: tuple[int, int] | None = None) -> None:
+             play_mode: int = 0, size: tuple[int, int] | None = None, timeline_id: int = 7) -> None:
         self.frame_no = (self.frame_no + 1) & MASK
         slot = self._slot(index)
         slot.frame_no, slot.ticks, slot.width, slot.height = self.frame_no, ticks, width, height
         slot.pixel_format, slot.play_mode, slot.quality = layout.PIXEL_FORMAT_BGRA8, play_mode, 3
         slot.timeline_width, slot.timeline_height = size or (width, height)
+        slot.timeline_id = timeline_id
         start = self._offset(index) + _SLOT
         self.map[start: start + len(bgra)] = bgra
 

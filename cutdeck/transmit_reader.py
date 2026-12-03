@@ -51,6 +51,7 @@ class Frame:
     quality: int
     timeline_width: int
     timeline_height: int
+    timeline_id: int
     written_us: int
     bgra: bytes
 
@@ -136,7 +137,7 @@ class TransmitReader:
             if slot.seq == seq and live.seq == seq:
                 return Frame(
                     slot.frame_no, slot.ticks, slot.width, slot.height, slot.play_mode, slot.quality,
-                    slot.timeline_width, slot.timeline_height, slot.written_us, bgra,
+                    slot.timeline_width, slot.timeline_height, slot.timeline_id, slot.written_us, bgra,
                 )
         return None
 

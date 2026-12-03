@@ -41,10 +41,10 @@ def test_pixels_come_back_byte_for_byte(pair):
     writer, reader = pair
     width, height = 1080, 1920
     bgra = random.Random(308).randbytes(width * height * 4)
-    frame_no = writer.publish(508032000000, width, height, bgra)
+    frame_no = writer.publish(508032000000, width, height, bgra, timeline_id=-5)
     frame = reader.latest()
     assert frame.bgra == bgra
-    assert (frame.frame_no, frame.ticks, frame.width, frame.height) == (frame_no, 508032000000, width, height)
+    assert (frame.frame_no, frame.ticks, frame.width, frame.height, frame.timeline_id) == (frame_no, 508032000000, width, height, -5)
     assert frame.full_frame_still
 
 
