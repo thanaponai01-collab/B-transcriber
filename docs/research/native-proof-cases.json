@@ -516,6 +516,181 @@
      }
     }
    ]
+  },
+  {
+   "id": "cmd.multicam.choosenocut.camera1",
+   "context": "global",
+   "readback": "save",
+   "sequence": "fixture mc edit",
+   "setup": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture mc edit"
+     }
+    },
+    {
+     "command": "select_clips",
+     "args": {
+      "sequence": "fixture mc edit",
+      "clips": [
+       "V1@1270080000000"
+      ]
+     }
+    }
+   ],
+   "inverse": [
+    {
+     "native": "cmd.multicam.choosenocut.camera2",
+     "context": "global"
+    }
+   ]
+  },
+  {
+   "id": "cmd.multicam.choosenocut.camera2",
+   "context": "global",
+   "readback": "save",
+   "sequence": "fixture mc edit",
+   "setup": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture mc edit"
+     }
+    },
+    {
+     "command": "select_clips",
+     "args": {
+      "sequence": "fixture mc edit",
+      "clips": [
+       "V1@0"
+      ]
+     }
+    }
+   ],
+   "inverse": [
+    {
+     "native": "cmd.multicam.choosenocut.camera1",
+     "context": "global"
+    }
+   ]
+  },
+  {
+   "id": "cmd.multicam.next.camera",
+   "context": "global",
+   "readback": "save",
+   "sequence": "fixture mc edit",
+   "setup": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture mc edit"
+     }
+    },
+    {
+     "command": "select_clips",
+     "args": {
+      "sequence": "fixture mc edit",
+      "clips": [
+       "V1@0"
+      ]
+     }
+    }
+   ],
+   "inverse": [
+    {
+     "native": "cmd.multicam.previous.camera",
+     "context": "global"
+    }
+   ]
+  },
+  {
+   "id": "cmd.multicam.previous.camera",
+   "context": "global",
+   "readback": "save",
+   "sequence": "fixture mc edit",
+   "setup": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture mc edit"
+     }
+    },
+    {
+     "command": "select_clips",
+     "args": {
+      "sequence": "fixture mc edit",
+      "clips": [
+       "V1@1270080000000"
+      ]
+     }
+    }
+   ],
+   "inverse": [
+    {
+     "native": "cmd.multicam.next.camera",
+     "context": "global"
+    }
+   ]
+  },
+  {
+   "id": "cmd.clip.multicam.toggle",
+   "context": "global",
+   "readback": "save",
+   "sequence": "fixture mc edit",
+   "setup": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture mc edit"
+     }
+    },
+    {
+     "command": "select_clips",
+     "args": {
+      "sequence": "fixture mc edit",
+      "clips": [
+       "V1@0"
+      ]
+     }
+    }
+   ],
+   "inverse": [
+    {
+     "native": "cmd.clip.multicam.toggle",
+     "context": "global"
+    }
+   ]
+  },
+  {
+   "id": "cmd.multicam.choose.camera.2",
+   "context": "global",
+   "readback": "save",
+   "sequence": "fixture mc edit",
+   "setup": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture mc edit"
+     }
+    },
+    {
+     "command": "set_playhead",
+     "args": {
+      "sequence": "fixture mc edit",
+      "ticks": "508032000000"
+     }
+    },
+    {
+     "command": "select_clips",
+     "args": {
+      "sequence": "fixture mc edit",
+      "clips": [
+       "V1@0"
+      ]
+     }
+    }
+   ]
   }
  ]
 }
