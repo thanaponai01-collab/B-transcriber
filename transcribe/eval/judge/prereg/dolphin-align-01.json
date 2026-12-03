@@ -1,0 +1,17 @@
+{
+  "name": "dolphin-align-01",
+  "trial": "T13",
+  "written": "2026-12-03",
+  "question": "Does the Dolphin small CTC model (sherpa-onnx int8 export, BPE pieces, 40 ms frames) place word starts and ends closer to the marked edges than the sakares wav2vec2 CTC (letters, 20 ms frames) that word_align uses now?",
+  "cause_targeted": "CTC placement (as T2): word_align aligns Whisper's text on a model that hears Thai poorly; Dolphin small has Thai CER 0.190-0.198 vs sakares greedy 0.479 on the 65 CFD gold cues padded 250 ms (ctc-hotwords-03)",
+  "seen_before_writing": [
+    "T13-base (this worktree, master config, sakares): tune w1 0.679 of 271 edges, cue_w1 0.532, median -12 ms; same as master's recorded 67.9%.",
+    "Dolphin output frames are 40 ms (measured: 1000 fbank frames -> 249). One 25 fps frame is 40 ms, one 30 fps frame 33 ms: frame quantisation alone is +/- 20 ms before the snaps.",
+    "The aligner's own fbank (torchaudio kaldi, snip_edges false, model mean/invstd) is not sherpa's exactly: CER 0.211 vs sherpa's 0.198 on the CFD cues; no option tried matched sherpa's greedy text.",
+    "No Dolphin alignment has been scored on any judge clip."
+  ],
+  "change": "word_align.model = the Dolphin model.int8.onnx (absolute path); DolphinCTCAligner, snaps and every other key unchanged",
+  "procedure": "TRIALS.md rules: score run --split tune, score compare against T13-base; heldout only if the tune gain passes",
+  "pass": "tune: paired 95% CI of the within-1-frame change above 0. Then heldout: change CI above -0.02, and same_text. Anything else: reverted (not wired, not a default).",
+  "not_changed_without_asking": "config.yaml default model, regression_tolerance, the judge's clips and marks"
+}
