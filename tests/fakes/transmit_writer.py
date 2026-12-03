@@ -5,6 +5,7 @@ import ctypes
 import mmap
 import os
 import sys
+import time
 import uuid
 
 from cutdeck import transmit_layout as layout
@@ -55,6 +56,7 @@ class FakeWriter:
         slot.pixel_format, slot.play_mode, slot.quality = layout.PIXEL_FORMAT_BGRA8, play_mode, 3
         slot.timeline_width, slot.timeline_height = size or (width, height)
         slot.timeline_id = timeline_id
+        slot.written_us = int(time.perf_counter() * 1e6)
         start = self._offset(index) + _SLOT
         self.map[start: start + len(bgra)] = bgra
 

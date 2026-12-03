@@ -44,3 +44,11 @@ def pytest_collection_modifyitems(config, items):
     if dropped:
         config.hook.pytest_deselected(items=dropped)
         items[:] = keep
+
+
+@pytest.fixture(autouse=True)
+def _no_live_transmit_frames(monkeypatch):
+    """export_frame's fast path reads the CutDeck Frame plugin's shared memory; with Premiere running
+    on this machine that would be the real one. Tests see none unless they make their own."""
+    from cutdeck import program_frame
+    monkeypatch.setattr(program_frame, "MAPPING", "Local\\CutDeckTransmitTest-none")

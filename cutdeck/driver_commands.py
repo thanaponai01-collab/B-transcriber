@@ -44,6 +44,7 @@ ROUTES = {
     "keys": "the user's keyboard shortcuts, sent with SendInput",
     "premiere_ui": "Premiere's own dialogs, mouse and typing, gated on window pixels",
     "pixels": "a capture of Premiere's window",
+    "transmit": "the Program Monitor's frame in shared memory, from the CutDeck Frame Transmit plugin",
 }
 
 
@@ -928,13 +929,13 @@ CONTROL_COMMANDS: dict[str, Command] = {
     "export_frame": Command(
         60, _export_frame_arguments, "read",
         """
-        Render one sequence frame (default: at the playhead) to `CutDeck\\Frames` beside the
-        .prproj and return its path; open it to see the picture. Defaults to JPEG (`format: "jpg"`)
-        and auto-prunes `CutDeck\\Frames` to the newest 30 check frames. Pass `format: "png"` for
-        lossless RGBA (transparency or pixel diffs), and `scale` (0.1 to 1.0, e.g. 0.5) for compact
-        scan frames. Not an export of the video.
+        Render one sequence frame (default: at the playhead) to `CutDeck\\Frames` beside the .prproj and return its path;
+        open it to see the picture. Defaults to JPEG (`format: "jpg"`) and auto-prunes `CutDeck\\Frames` to the newest 30
+        check frames. Pass `format: "png"` for lossless RGBA (transparency or pixel diffs), and `scale` (0.1 to 1.0, e.g. 0.5)
+        for compact scan frames. Not an export of the video. A full-size PNG with `sequence` and `ticks` comes from the
+        Program Monitor's frame in memory when the CutDeck Frame plugin has a fresh one (`"via": "transmit"`).
         """,
-        (("ticks", str | None, None), ("sequence", str | None, None), ("format", str | None, None), ("scale", float | None, None))),
+        (("ticks", str | None, None), ("sequence", str | None, None), ("format", str | None, None), ("scale", float | None, None)), routes=("uxp", "transmit")),
 }
 COMMANDS.update(CONTROL_COMMANDS)
 
