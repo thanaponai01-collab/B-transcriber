@@ -28,5 +28,5 @@ updated: 2026-12-03
 
 - A Premiere build changes how `openSequence` treats focus (an older note, 2026-11-21, said it took
   focus away from the timeline): re-run the probe scripts' cases before trusting run_focused.
-- Not live-proven through the new focus yet: `multicam_cut` (camera switch), `srt_subtitles` (drag),
-  the `dialog` command, `set_speed`.
+- Not live-proven through the new focus yet: the `dialog` command, `set_speed`. `multicam_cut` and
+  `srt_subtitles` passed live 2026-12-03 (`output/verify-cutdeck/runs/20261203-131817-multicam-srt-focus`).
