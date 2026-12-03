@@ -1,0 +1,457 @@
+[
+ {
+  "id": "cmd.timeline.nudge.right.one",
+  "verdict": "PASS",
+  "reason": "the timeline read changed and the foreground stayed",
+  "context": "timeline",
+  "readback": "timeline",
+  "before": {
+   "name": "fixture simple",
+   "sequence_id": "c5125d89-9613-4ceb-ba73-fcb670edb37e",
+   "width": 1080,
+   "height": 1920,
+   "ticks_per_frame": "8467200000",
+   "in_ticks": "-101606400000000000",
+   "out_ticks": "-101606400000000000",
+   "end_ticks": "1524096000000",
+   "tracks": [
+    {
+     "id": "V1",
+     "kind": "video",
+     "name": "Video 1",
+     "muted": false,
+     "clips": [
+      {
+       "id": "V1@0",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "0",
+       "end_ticks": "1524096000000",
+       "in_ticks": "0",
+       "out_ticks": "1524096000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "adjustment_layer": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "AE.ADBE Opacity",
+         "name": "Opacity",
+         "params": [
+          {
+           "index": 0,
+           "name": "Opacity",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Blend Mode",
+           "value": 18,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Blend Mode",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        },
+        {
+         "index": 1,
+         "match_name": "AE.ADBE Motion",
+         "name": "Motion",
+         "params": [
+          {
+           "index": 0,
+           "name": "Position",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Scale",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Scale Width",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 3,
+           "name": " ",
+           "value": true,
+           "keyframes": 0
+          },
+          {
+           "index": 4,
+           "name": "Rotation",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 5,
+           "name": "Anchor Point",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 6,
+           "name": "Anti-flicker Filter",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 7,
+           "name": "Crop Left",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 8,
+           "name": "Crop Top",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 9,
+           "name": "Crop Right",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 10,
+           "name": "Crop Bottom",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "V2",
+     "kind": "video",
+     "name": "Video 2",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "V3",
+     "kind": "video",
+     "name": "Video 3",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "A1",
+     "kind": "audio",
+     "name": "Audio 1",
+     "muted": false,
+     "clips": [
+      {
+       "id": "A1@0",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "0",
+       "end_ticks": "1524096000000",
+       "in_ticks": "0",
+       "out_ticks": "1524096000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "Internal Volume Mono",
+         "name": "Volume",
+         "params": [
+          {
+           "index": 0,
+           "name": "Mute",
+           "value": false,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Level",
+           "value": 0.17782793939113617,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "A2",
+     "kind": "audio",
+     "name": "Audio 2",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "A3",
+     "kind": "audio",
+     "name": "Audio 3",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "A4",
+     "kind": "audio",
+     "name": "Audio 4",
+     "muted": false,
+     "clips": []
+    }
+   ],
+   "markers": []
+  },
+  "after": {
+   "name": "fixture simple",
+   "sequence_id": "c5125d89-9613-4ceb-ba73-fcb670edb37e",
+   "width": 1080,
+   "height": 1920,
+   "ticks_per_frame": "8467200000",
+   "in_ticks": "-101606400000000000",
+   "out_ticks": "-101606400000000000",
+   "end_ticks": "1524096000000",
+   "tracks": [
+    {
+     "id": "V1",
+     "kind": "video",
+     "name": "Video 1",
+     "muted": false,
+     "clips": [
+      {
+       "id": "V1@8467200000",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "8467200000",
+       "end_ticks": "1532563200000",
+       "in_ticks": "0",
+       "out_ticks": "1524096000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "adjustment_layer": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "AE.ADBE Opacity",
+         "name": "Opacity",
+         "params": [
+          {
+           "index": 0,
+           "name": "Opacity",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Blend Mode",
+           "value": 18,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Blend Mode",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        },
+        {
+         "index": 1,
+         "match_name": "AE.ADBE Motion",
+         "name": "Motion",
+         "params": [
+          {
+           "index": 0,
+           "name": "Position",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Scale",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Scale Width",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 3,
+           "name": " ",
+           "value": true,
+           "keyframes": 0
+          },
+          {
+           "index": 4,
+           "name": "Rotation",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 5,
+           "name": "Anchor Point",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 6,
+           "name": "Anti-flicker Filter",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 7,
+           "name": "Crop Left",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 8,
+           "name": "Crop Top",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 9,
+           "name": "Crop Right",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 10,
+           "name": "Crop Bottom",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "V2",
+     "kind": "video",
+     "name": "Video 2",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "V3",
+     "kind": "video",
+     "name": "Video 3",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "A1",
+     "kind": "audio",
+     "name": "Audio 1",
+     "muted": false,
+     "clips": [
+      {
+       "id": "A1@8467200000",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "8467200000",
+       "end_ticks": "1532563200000",
+       "in_ticks": "0",
+       "out_ticks": "1524096000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "Internal Volume Mono",
+         "name": "Volume",
+         "params": [
+          {
+           "index": 0,
+           "name": "Mute",
+           "value": false,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Level",
+           "value": 0.17782793939113617,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "A2",
+     "kind": "audio",
+     "name": "Audio 2",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "A3",
+     "kind": "audio",
+     "name": "Audio 3",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "A4",
+     "kind": "audio",
+     "name": "Audio 4",
+     "muted": false,
+     "clips": []
+    }
+   ],
+   "markers": []
+  },
+  "foreground": "kept",
+  "latency_s": 0.106,
+  "wall_s": 0.441,
+  "restore": "inverse",
+  "proof": {
+   "context": "timeline",
+   "id": "cmd.timeline.nudge.right.one",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
+   "panel": "timeline",
+   "table_hash": null,
+   "premiere": "27.0.0.88",
+   "run": "20261203-175754-prove-native",
+   "evidence": "prove-native-185643.json cmd.timeline.nudge.right.one",
+   "at": "2026-12-03",
+   "readback": "timeline",
+   "latency_s": 0.106,
+   "wall_s": 0.441
+  }
+ }
+]
