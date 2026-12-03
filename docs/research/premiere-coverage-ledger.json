@@ -3144,6 +3144,7 @@
    "facts": [
     "MENTION: Menu route, no input (focus null after `open_sequence`), round 20 batch",
     "MENTION: View > Display Mode through the menu check marks, round 27",
+    "MENTION: Bridge `cmd.run` and panel focus",
     "MENTION: Menu Clip > Group, V1's two halves selected with `select_clips`"
    ],
    "usage": {
@@ -4735,6 +4736,7 @@
     "Ctrl+Alt+2"
    ],
    "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)",
     "WORKS: Premiere UI route: Clip > Speed/Duration... and Clip > Nest... dialogs"
    ],
    "usage": {
@@ -8516,6 +8518,7 @@
     "WORKS: `paste_from` (helper): Make Subsequence of a range → `select_clips` + Edit > Copy → `set_p",
     "WORKS: Edit > Copy in one sequence, Edit > Paste in another (menu route)",
     "WORKS: Edit > Copy in an imported donor sequence, Edit > Paste in another, for a clip with a **ma",
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)",
     "WORKS: Edit > Copy of a template Invert adjustment-layer pair, Edit > Paste past the end, `build_",
     "WORKS: `Edit > Copy` then `Edit > Paste Insert` with the playhead at 5.0 (V2+A1 clip selected)",
     "WORKS: Premiere UI route: Edit > Copy then Edit > Paste Attributes..."
@@ -8760,7 +8763,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -9203,7 +9208,9 @@
    "rebound": [
     "Ctrl+Shift+8"
    ],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -9321,7 +9328,9 @@
    "rebound": [
     "Ctrl+Shift+5"
    ],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` against the menu route's goldens (every `menu_command` / `key_command` re"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -11334,7 +11343,9 @@
    "facts": [
     "MENTION: Edit > Select All + Upgrade Caption to Graphic to clear captions",
     "MENTION: Edit / Markers GAP batch 7, round 29 (menu route, no input)",
-    "WORKS: Edit > Redo, Sequence > Show Through Edits, Sequence > Selection Follows Playhead, Markers"
+    "WORKS: Edit > Redo, Sequence > Show Through Edits, Sequence > Selection Follows Playhead, Markers",
+    "MENTION: Bridge reads: `host.info`, `cmd.list`, `transport.get`, `marker.list`, `mixer.list`, `lume",
+    "MENTION: Bridge `cmd.run` against the menu route's goldens (every `menu_command` / `key_command` re"
    ],
    "usage": {
     "calls": 0,
@@ -11736,10 +11747,13 @@
     "MENTION: Premiere's menu bar is a real Win32 menu",
     "WORKS: Menu: Edit > Undo / Redo",
     "MENTION: Menu, keys and window capture from the CutDeck **helper** process (hidden, started by Star",
+    "MENTION: Bridge reads: `host.info`, `cmd.list`, `transport.get`, `marker.list`, `mixer.list`, `lume",
+    "WORKS (one run): Bridge `cmd.run` Add Edit to All Tracks, then `cmd.run` Undo (`global`/`cmd.edit.undo`)",
     "WORKS: ↳ Edit > Undo (`menu_command`) right after the import",
     "WORKS: Key `cmd.edit.undo` (Ctrl+Z), focus timeline",
     "CATCH: Blind Edit > Undo after a key that did nothing",
     "MENTION: Key `cmd.marker.setsequenceinoutmarkeraroundtargetclip` (X)",
+    "MENTION: `native_command`",
     "MENTION: `ClipProjectItem.createSubClipAction(name, start, end, hard, {takeVideo, takeAudio})`",
     "MENTION: Clip > Multi-Camera > [N] on a selected segment (after Sequence > Add Edit to All Tracks)",
     "MENTION: Graphics and Titles menu on a selected Graphic (`premiere_menu_command`, focus timeline)",
@@ -16289,7 +16303,9 @@
    ],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: `native_command`"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -25493,7 +25509,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` against the menu route's goldens (every `menu_command` / `key_command` re"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -26998,7 +27016,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` against the menu route's goldens (every `menu_command` / `key_command` re"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -36338,7 +36358,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -36417,7 +36439,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -36772,6 +36796,7 @@
    "in_exe": true,
    "rebound": [],
    "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)",
     "CATCH: Menu `Sequence > Close Gap`, playhead in a gap on V2+A1"
    ],
    "usage": {
@@ -37005,7 +37030,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -38075,7 +38102,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -38122,6 +38151,7 @@
    "rebound": [],
    "facts": [
     "MENTION: Control Surface command catalog (native C++ plugin, 26.5.2)",
+    "MENTION: Bridge reads: `host.info`, `cmd.list`, `transport.get`, `marker.list`, `mixer.list`, `lume",
     "WORKS, MATCH: Lift: In/Out 3-5 s, menu Sequence > Lift vs `edit_clips` A `trim_out` 3 s + B `trim_in` 2 "
    ],
    "usage": {
@@ -38181,6 +38211,7 @@
    "rebound": [],
    "facts": [
     "MENTION: Edit / Markers GAP batch 7, round 29 (menu route, no input)",
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)",
     "MENTION: `Edit > Clear` with only the video half selected (`select_clips`)"
    ],
    "usage": {
@@ -38682,6 +38713,7 @@
    ],
    "facts": [
     "MENTION: Control Surface command catalog (native C++ plugin, 26.5.2)",
+    "MENTION: Bridge reads: `host.info`, `cmd.list`, `transport.get`, `marker.list`, `mixer.list`, `lume",
     "WORKS: Key `cmd.tlnav.toggle.all.target.video` (Ctrl+0) then `Sequence > Add Edit` at 20.0",
     "DID-NOTHING: Menu `Sequence > Add Edit` as WM_COMMAND, `focus: null`, Premiere in the background, no `o",
     "WORKS: Menu `Sequence > Add Edit` as WM_COMMAND, `focus: null`, after UXP `open_sequence`, Premie",
@@ -38962,7 +38994,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -39297,7 +39331,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -39323,7 +39359,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -39353,7 +39391,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -43789,7 +43829,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -43891,7 +43933,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -43959,7 +44003,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -45356,6 +45402,7 @@
     "Ctrl+Alt+T"
    ],
    "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)",
     "CATCH: Key `cmd.timeline.togglelockvideotracks` (Ctrl+Alt+T)",
     "WORKS: Key `cmd.timeline.togglelockvideotracks` (Ctrl+Alt+T)"
    ],
@@ -48078,7 +48125,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -48273,7 +48322,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -48828,7 +48879,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
@@ -51438,7 +51491,9 @@
    "guards": [],
    "in_exe": true,
    "rebound": [],
-   "facts": [],
+   "facts": [
+    "MENTION: Bridge `cmd.run` on commands with no replay case (focus null after `open_sequence`)"
+   ],
    "usage": {
     "calls": 0,
     "notes": 0
