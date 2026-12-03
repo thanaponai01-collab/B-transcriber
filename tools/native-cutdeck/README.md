@@ -4,8 +4,9 @@ CutDeck Bridge is a Premiere Pro Control Surface plugin (`CutDeckBridge.acsrf`).
 host's command, mixer, Lumetri, transport and marker suites as JSON lines over a local named pipe.
 The Python client is `cutdeck/native_bridge.py`.
 
-The bridge is not live-proven. No CutDeck command may use it until the [Live gate](#live-gate)
-passes and its rows are in `docs/PREMIERE_FACTS.md` (CLAUDE.md rule 2).
+The bridge passed its [Live gate](#live-gate) on Premiere 27.0 on 2026-12-03 (`docs/PREMIERE_FACTS.md`,
+the "Bridge ..." rows). The marker suite is the exception: it saw no sequence markers. Agents reach the
+bridge through the `native_*` commands (`python pp.py help native_command`).
 
 ## How a request runs
 

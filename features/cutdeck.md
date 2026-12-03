@@ -185,7 +185,7 @@
 - trace: `call` @ pp.py (native_mixer) > `premiere` @ cutdeck/helper.py > `_call` @ cutdeck/commands/native.py > `call` @ cutdeck/native_bridge.py
 - needs: Premiere 27.0 on Windows with CutDeck Bridge installed and added under Preferences > Control Surface, and the helper running. `native_command` with focus timeline also needs the CutDeck panel.
 - verify: CutDeck helper
-- status: tested offline (tests/test_cutdeck_native_commands.py, fake bridge); the bridge verbs ran live 2026-12-03 on 27.0 (PREMIERE_FACTS "Bridge ..."), the commands not yet, so they have no route proof rows.
+- status: live-proven 2026-12-03 on Premiere 27.0.0 through pp.py on a fixture copy (PREMIERE_FACTS route proof): Add Edit and Undo with focus null, mixer mute, Lumetri on a selected clip, transport. `native_command` with focus timeline was not run through this command. Offline: tests/test_cutdeck_native_commands.py (fake bridge).
 
 ## Live Premiere CLI
 - what: Send one live command (status, read_sequence, apply_cuts, add_markers, run_probe, inspect_selection) to the panel through the helper.
