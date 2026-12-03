@@ -1,0 +1,28 @@
+{
+ "n": 3,
+ "command": "menu_command",
+ "args": {
+  "path": "Sequence > Add Edit to All Tracks",
+  "focus": null,
+  "sequence": "fixture simple"
+ },
+ "at": "2026-12-03T17:14:45.790648",
+ "result": {
+  "route": "native",
+  "command": "cmd.sequence.razorateditline.all",
+  "context": "global",
+  "reply": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "cmd.sequence.razorateditline.all",
+   "commandName": "Add Edit to All Tracks"
+  },
+  "note": "The bridge reports only dispatched: read the result back (premiere_read_timeline).",
+  "sequence": "fixture simple",
+  "focus": {
+   "focused": "timeline",
+   "via": "open_sequence"
+  }
+ },
+ "ok": true
+}

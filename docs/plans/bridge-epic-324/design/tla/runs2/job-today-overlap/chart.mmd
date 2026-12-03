@@ -1,0 +1,83 @@
+---
+title: "CutDeck Bridge command job"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: live
+    lg1: closing
+    lg2: bug
+    lg3: Breaks DisconnectReturns or NoUseAfterFree or PipeWaitEnds
+    lg4: Path to the DisconnectReturns or NoUseAfterFree or PipeWaitEnds bug
+  }
+  class lg0 blue
+  class lg1 yellow
+  class lg2 orange
+  class lg3 breaks
+  class lg4 bugPath
+  state "live" as s0 {
+    s1: no request
+    s2: no request, Update in flight
+    s3: pipe waits (deadline), Update in flight
+    s4: pipe waits (deadline)
+    s5: pipe waits (deadline), verb running
+    s6: pipe waits (deadline), verb hung
+    s7: pipe waits (no deadline), verb hung
+    [*] --> s1
+  }
+  state "Disconnect waiting for pipe thread" as s8 {
+    s9: no request, Update in flight
+    s10: pipe thread gone, Update in flight
+    s11: pipe waits (no deadline), verb hung
+  }
+  state "Disconnect past join" as s12 {
+    s13: pipe thread gone, Update in flight
+    [*] --> s13
+  }
+  state "freed" as s14 {
+    s15: pipe thread gone, Update in flight
+    s16: pipe thread gone, Update used the freed bridge
+    [*] --> s15
+  }
+  [*] --> s0
+  s1 --> s2: an Update() call starts
+  s2 --> s9: Premiere calls Disconnect
+  s2 --> s3: a request arrives
+  s9 --> s10: the pipe thread exits
+  s3 --> s4: Update takes the queue
+  s10 --> s12: Disconnect joins the pipe thread
+  s4 --> s5: Update claims the job
+  s13 --> s14: the bridge is freed
+  s5 --> s6: the verb blocks forever
+  s15 --> s16: Update takes the queue
+  s6 --> s7: the deadline passes while the verb runs
+  s7 --> s11: Premiere calls Disconnect
+  classDef breaks fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834
+  class s1 blue
+  class s1 bugPath
+  class s2 blue
+  class s2 bugPath
+  class s3 blue
+  class s3 bugPath
+  class s4 blue
+  class s4 bugPath
+  class s5 blue
+  class s5 bugPath
+  class s6 blue
+  class s6 bugPath
+  class s7 blue
+  class s7 breaks
+  class s7 bugPath
+  class s9 yellow
+  class s9 bugPath
+  class s10 yellow
+  class s10 bugPath
+  class s11 yellow
+  class s11 breaks
+  class s11 bugPath
+  class s13 yellow
+  class s13 bugPath
+  class s15 yellow
+  class s15 bugPath
+  class s16 orange
+  class s16 breaks
+  class s16 bugPath

@@ -1,0 +1,19 @@
+{
+ "n": 23,
+ "command": "menu_command",
+ "args": {
+  "path": "Edit > Undo",
+  "focus": null
+ },
+ "at": "2026-12-03T17:25:39.454459",
+ "result": {
+  "menu": "Edit > Undo",
+  "id": 57643,
+  "keys": "Ctrl+Z",
+  "enabled_hint": true,
+  "note": "A posted menu command is not proof: read the result back (premiere_read_timeline).",
+  "sequence": null,
+  "focus": null
+ },
+ "ok": true
+}

@@ -1,0 +1,8708 @@
+[
+ {
+  "id": "cmd.multicam.choosenocut.camera1",
+  "verdict": "PASS",
+  "reason": "the save read changed and the foreground stayed",
+  "context": "global",
+  "readback": "save",
+  "before": {
+   "sequences": [
+    {
+     "name": "fixture simple",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture layered",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "Graphic",
+         "start": 0.0,
+         "end": 4.9,
+         "source_in": 3599.9666666666667,
+         "source_out": 3604.9333333333334,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "effects": [
+          {
+           "name": "Text",
+           "match_name": "AE.ADBE Text",
+           "bypass": false,
+           "text": {
+            "text": "fixture text",
+            "font": "MyriadPro-Regular",
+            "size": 100.0,
+            "leading": 0.0,
+            "box_width": 0.0,
+            "alignment": "center",
+            "shadow": false,
+            "runs": [
+             {
+              "text": "fixture text",
+              "font": "MyriadPro-Regular",
+              "size": 100.0,
+              "tracking": 0.0,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "fill": [
+               255,
+               255,
+               255
+              ],
+              "stroke": null,
+              "stroke_width": 4.0
+             }
+            ]
+           },
+           "params": {
+            "position": {
+             "value": [
+              0.5,
+              0.5273148119449615
+             ]
+            },
+            "scale": {
+             "value": 56.25
+            },
+            "scale_width": {
+             "value": 56.25
+            },
+            "rotation": {
+             "value": 0.0
+            },
+            "opacity": {
+             "value": 100.0
+            },
+            "anchor": {
+             "value": [
+              0.0,
+              0.0
+             ]
+            }
+           }
+          }
+         ],
+         "unlinked": true
+        }
+       ]
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": [
+          {
+           "name": "Tint",
+           "match_name": "AE.ADBE Tint",
+           "bypass": false,
+           "params": {
+            "Map Black To": {
+             "value": 0.0
+            },
+            "Map White To": {
+             "value": 280379743338240.0
+            },
+            "Amount to Tint": {
+             "value": 50.0,
+             "range": [
+              0.0,
+              100.0
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture nest",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "FT mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 2,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    }
+   ]
+  },
+  "after": {
+   "sequences": [
+    {
+     "name": "fixture simple",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture layered",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "Graphic",
+         "start": 0.0,
+         "end": 4.9,
+         "source_in": 3599.9666666666667,
+         "source_out": 3604.9333333333334,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "effects": [
+          {
+           "name": "Text",
+           "match_name": "AE.ADBE Text",
+           "bypass": false,
+           "text": {
+            "text": "fixture text",
+            "font": "MyriadPro-Regular",
+            "size": 100.0,
+            "leading": 0.0,
+            "box_width": 0.0,
+            "alignment": "center",
+            "shadow": false,
+            "runs": [
+             {
+              "text": "fixture text",
+              "font": "MyriadPro-Regular",
+              "size": 100.0,
+              "tracking": 0.0,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "fill": [
+               255,
+               255,
+               255
+              ],
+              "stroke": null,
+              "stroke_width": 4.0
+             }
+            ]
+           },
+           "params": {
+            "position": {
+             "value": [
+              0.5,
+              0.5273148119449615
+             ]
+            },
+            "scale": {
+             "value": 56.25
+            },
+            "scale_width": {
+             "value": 56.25
+            },
+            "rotation": {
+             "value": 0.0
+            },
+            "opacity": {
+             "value": 100.0
+            },
+            "anchor": {
+             "value": [
+              0.0,
+              0.0
+             ]
+            }
+           }
+          }
+         ],
+         "unlinked": true
+        }
+       ]
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": [
+          {
+           "name": "Tint",
+           "match_name": "AE.ADBE Tint",
+           "bypass": false,
+           "params": {
+            "Map Black To": {
+             "value": 0.0
+            },
+            "Map White To": {
+             "value": 280379743338240.0
+            },
+            "Amount to Tint": {
+             "value": 50.0,
+             "range": [
+              0.0,
+              100.0
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture nest",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "FT mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    }
+   ]
+  },
+  "foreground": "kept",
+  "latency_s": 0.124,
+  "wall_s": 0.47,
+  "restore": "inverse",
+  "proof": {
+   "context": "global",
+   "id": "cmd.multicam.choosenocut.camera1",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
+   "panel": "timeline",
+   "table_hash": null,
+   "premiere": "27.0.0.88",
+   "run": "20261203-211015-b8",
+   "evidence": "prove-native-211102.json cmd.multicam.choosenocut.camera1",
+   "at": "2026-12-03",
+   "readback": "save",
+   "latency_s": 0.124,
+   "wall_s": 0.47
+  }
+ },
+ {
+  "id": "cmd.multicam.choosenocut.camera2",
+  "verdict": "PASS",
+  "reason": "the save read changed and the foreground stayed",
+  "context": "global",
+  "readback": "save",
+  "before": {
+   "sequences": [
+    {
+     "name": "fixture simple",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture layered",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "Graphic",
+         "start": 0.0,
+         "end": 4.9,
+         "source_in": 3599.9666666666667,
+         "source_out": 3604.9333333333334,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "effects": [
+          {
+           "name": "Text",
+           "match_name": "AE.ADBE Text",
+           "bypass": false,
+           "text": {
+            "text": "fixture text",
+            "font": "MyriadPro-Regular",
+            "size": 100.0,
+            "leading": 0.0,
+            "box_width": 0.0,
+            "alignment": "center",
+            "shadow": false,
+            "runs": [
+             {
+              "text": "fixture text",
+              "font": "MyriadPro-Regular",
+              "size": 100.0,
+              "tracking": 0.0,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "fill": [
+               255,
+               255,
+               255
+              ],
+              "stroke": null,
+              "stroke_width": 4.0
+             }
+            ]
+           },
+           "params": {
+            "position": {
+             "value": [
+              0.5,
+              0.5273148119449615
+             ]
+            },
+            "scale": {
+             "value": 56.25
+            },
+            "scale_width": {
+             "value": 56.25
+            },
+            "rotation": {
+             "value": 0.0
+            },
+            "opacity": {
+             "value": 100.0
+            },
+            "anchor": {
+             "value": [
+              0.0,
+              0.0
+             ]
+            }
+           }
+          }
+         ],
+         "unlinked": true
+        }
+       ]
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": [
+          {
+           "name": "Tint",
+           "match_name": "AE.ADBE Tint",
+           "bypass": false,
+           "params": {
+            "Map Black To": {
+             "value": 0.0
+            },
+            "Map White To": {
+             "value": 280379743338240.0
+            },
+            "Amount to Tint": {
+             "value": 50.0,
+             "range": [
+              0.0,
+              100.0
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture nest",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "FT mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 2,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    }
+   ]
+  },
+  "after": {
+   "sequences": [
+    {
+     "name": "fixture simple",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture layered",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "Graphic",
+         "start": 0.0,
+         "end": 4.9,
+         "source_in": 3599.9666666666667,
+         "source_out": 3604.9333333333334,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "effects": [
+          {
+           "name": "Text",
+           "match_name": "AE.ADBE Text",
+           "bypass": false,
+           "text": {
+            "text": "fixture text",
+            "font": "MyriadPro-Regular",
+            "size": 100.0,
+            "leading": 0.0,
+            "box_width": 0.0,
+            "alignment": "center",
+            "shadow": false,
+            "runs": [
+             {
+              "text": "fixture text",
+              "font": "MyriadPro-Regular",
+              "size": 100.0,
+              "tracking": 0.0,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "fill": [
+               255,
+               255,
+               255
+              ],
+              "stroke": null,
+              "stroke_width": 4.0
+             }
+            ]
+           },
+           "params": {
+            "position": {
+             "value": [
+              0.5,
+              0.5273148119449615
+             ]
+            },
+            "scale": {
+             "value": 56.25
+            },
+            "scale_width": {
+             "value": 56.25
+            },
+            "rotation": {
+             "value": 0.0
+            },
+            "opacity": {
+             "value": 100.0
+            },
+            "anchor": {
+             "value": [
+              0.0,
+              0.0
+             ]
+            }
+           }
+          }
+         ],
+         "unlinked": true
+        }
+       ]
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": [
+          {
+           "name": "Tint",
+           "match_name": "AE.ADBE Tint",
+           "bypass": false,
+           "params": {
+            "Map Black To": {
+             "value": 0.0
+            },
+            "Map White To": {
+             "value": 280379743338240.0
+            },
+            "Amount to Tint": {
+             "value": 50.0,
+             "range": [
+              0.0,
+              100.0
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture nest",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "FT mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 2,
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 2,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    }
+   ]
+  },
+  "foreground": "kept",
+  "latency_s": 0.115,
+  "wall_s": 0.462,
+  "restore": "inverse",
+  "proof": {
+   "context": "global",
+   "id": "cmd.multicam.choosenocut.camera2",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
+   "panel": "timeline",
+   "table_hash": null,
+   "premiere": "27.0.0.88",
+   "run": "20261203-211015-b8",
+   "evidence": "prove-native-211102.json cmd.multicam.choosenocut.camera2",
+   "at": "2026-12-03",
+   "readback": "save",
+   "latency_s": 0.115,
+   "wall_s": 0.462
+  }
+ },
+ {
+  "id": "cmd.multicam.next.camera",
+  "verdict": "PASS",
+  "reason": "the save read changed and the foreground stayed",
+  "context": "global",
+  "readback": "save",
+  "before": {
+   "sequences": [
+    {
+     "name": "fixture simple",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture layered",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "Graphic",
+         "start": 0.0,
+         "end": 4.9,
+         "source_in": 3599.9666666666667,
+         "source_out": 3604.9333333333334,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "effects": [
+          {
+           "name": "Text",
+           "match_name": "AE.ADBE Text",
+           "bypass": false,
+           "text": {
+            "text": "fixture text",
+            "font": "MyriadPro-Regular",
+            "size": 100.0,
+            "leading": 0.0,
+            "box_width": 0.0,
+            "alignment": "center",
+            "shadow": false,
+            "runs": [
+             {
+              "text": "fixture text",
+              "font": "MyriadPro-Regular",
+              "size": 100.0,
+              "tracking": 0.0,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "fill": [
+               255,
+               255,
+               255
+              ],
+              "stroke": null,
+              "stroke_width": 4.0
+             }
+            ]
+           },
+           "params": {
+            "position": {
+             "value": [
+              0.5,
+              0.5273148119449615
+             ]
+            },
+            "scale": {
+             "value": 56.25
+            },
+            "scale_width": {
+             "value": 56.25
+            },
+            "rotation": {
+             "value": 0.0
+            },
+            "opacity": {
+             "value": 100.0
+            },
+            "anchor": {
+             "value": [
+              0.0,
+              0.0
+             ]
+            }
+           }
+          }
+         ],
+         "unlinked": true
+        }
+       ]
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": [
+          {
+           "name": "Tint",
+           "match_name": "AE.ADBE Tint",
+           "bypass": false,
+           "params": {
+            "Map Black To": {
+             "value": 0.0
+            },
+            "Map White To": {
+             "value": 280379743338240.0
+            },
+            "Amount to Tint": {
+             "value": 50.0,
+             "range": [
+              0.0,
+              100.0
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture nest",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "FT mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 2,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    }
+   ]
+  },
+  "after": {
+   "sequences": [
+    {
+     "name": "fixture simple",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture layered",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "Graphic",
+         "start": 0.0,
+         "end": 4.9,
+         "source_in": 3599.9666666666667,
+         "source_out": 3604.9333333333334,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "effects": [
+          {
+           "name": "Text",
+           "match_name": "AE.ADBE Text",
+           "bypass": false,
+           "text": {
+            "text": "fixture text",
+            "font": "MyriadPro-Regular",
+            "size": 100.0,
+            "leading": 0.0,
+            "box_width": 0.0,
+            "alignment": "center",
+            "shadow": false,
+            "runs": [
+             {
+              "text": "fixture text",
+              "font": "MyriadPro-Regular",
+              "size": 100.0,
+              "tracking": 0.0,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "fill": [
+               255,
+               255,
+               255
+              ],
+              "stroke": null,
+              "stroke_width": 4.0
+             }
+            ]
+           },
+           "params": {
+            "position": {
+             "value": [
+              0.5,
+              0.5273148119449615
+             ]
+            },
+            "scale": {
+             "value": 56.25
+            },
+            "scale_width": {
+             "value": 56.25
+            },
+            "rotation": {
+             "value": 0.0
+            },
+            "opacity": {
+             "value": 100.0
+            },
+            "anchor": {
+             "value": [
+              0.0,
+              0.0
+             ]
+            }
+           }
+          }
+         ],
+         "unlinked": true
+        }
+       ]
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": [
+          {
+           "name": "Tint",
+           "match_name": "AE.ADBE Tint",
+           "bypass": false,
+           "params": {
+            "Map Black To": {
+             "value": 0.0
+            },
+            "Map White To": {
+             "value": 280379743338240.0
+            },
+            "Amount to Tint": {
+             "value": 50.0,
+             "range": [
+              0.0,
+              100.0
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture nest",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "FT mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 2,
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 2,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    }
+   ]
+  },
+  "foreground": "kept",
+  "latency_s": 0.113,
+  "wall_s": 0.564,
+  "restore": "inverse",
+  "proof": {
+   "context": "global",
+   "id": "cmd.multicam.next.camera",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
+   "panel": "timeline",
+   "table_hash": null,
+   "premiere": "27.0.0.88",
+   "run": "20261203-211015-b8",
+   "evidence": "prove-native-211102.json cmd.multicam.next.camera",
+   "at": "2026-12-03",
+   "readback": "save",
+   "latency_s": 0.113,
+   "wall_s": 0.564
+  }
+ },
+ {
+  "id": "cmd.multicam.previous.camera",
+  "verdict": "PASS",
+  "reason": "the save read changed and the foreground stayed",
+  "context": "global",
+  "readback": "save",
+  "before": {
+   "sequences": [
+    {
+     "name": "fixture simple",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture layered",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "Graphic",
+         "start": 0.0,
+         "end": 4.9,
+         "source_in": 3599.9666666666667,
+         "source_out": 3604.9333333333334,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "effects": [
+          {
+           "name": "Text",
+           "match_name": "AE.ADBE Text",
+           "bypass": false,
+           "text": {
+            "text": "fixture text",
+            "font": "MyriadPro-Regular",
+            "size": 100.0,
+            "leading": 0.0,
+            "box_width": 0.0,
+            "alignment": "center",
+            "shadow": false,
+            "runs": [
+             {
+              "text": "fixture text",
+              "font": "MyriadPro-Regular",
+              "size": 100.0,
+              "tracking": 0.0,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "fill": [
+               255,
+               255,
+               255
+              ],
+              "stroke": null,
+              "stroke_width": 4.0
+             }
+            ]
+           },
+           "params": {
+            "position": {
+             "value": [
+              0.5,
+              0.5273148119449615
+             ]
+            },
+            "scale": {
+             "value": 56.25
+            },
+            "scale_width": {
+             "value": 56.25
+            },
+            "rotation": {
+             "value": 0.0
+            },
+            "opacity": {
+             "value": 100.0
+            },
+            "anchor": {
+             "value": [
+              0.0,
+              0.0
+             ]
+            }
+           }
+          }
+         ],
+         "unlinked": true
+        }
+       ]
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": [
+          {
+           "name": "Tint",
+           "match_name": "AE.ADBE Tint",
+           "bypass": false,
+           "params": {
+            "Map Black To": {
+             "value": 0.0
+            },
+            "Map White To": {
+             "value": 280379743338240.0
+            },
+            "Amount to Tint": {
+             "value": 50.0,
+             "range": [
+              0.0,
+              100.0
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture nest",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "FT mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 2,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    }
+   ]
+  },
+  "after": {
+   "sequences": [
+    {
+     "name": "fixture simple",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture layered",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "Graphic",
+         "start": 0.0,
+         "end": 4.9,
+         "source_in": 3599.9666666666667,
+         "source_out": 3604.9333333333334,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "effects": [
+          {
+           "name": "Text",
+           "match_name": "AE.ADBE Text",
+           "bypass": false,
+           "text": {
+            "text": "fixture text",
+            "font": "MyriadPro-Regular",
+            "size": 100.0,
+            "leading": 0.0,
+            "box_width": 0.0,
+            "alignment": "center",
+            "shadow": false,
+            "runs": [
+             {
+              "text": "fixture text",
+              "font": "MyriadPro-Regular",
+              "size": 100.0,
+              "tracking": 0.0,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "fill": [
+               255,
+               255,
+               255
+              ],
+              "stroke": null,
+              "stroke_width": 4.0
+             }
+            ]
+           },
+           "params": {
+            "position": {
+             "value": [
+              0.5,
+              0.5273148119449615
+             ]
+            },
+            "scale": {
+             "value": 56.25
+            },
+            "scale_width": {
+             "value": 56.25
+            },
+            "rotation": {
+             "value": 0.0
+            },
+            "opacity": {
+             "value": 100.0
+            },
+            "anchor": {
+             "value": [
+              0.0,
+              0.0
+             ]
+            }
+           }
+          }
+         ],
+         "unlinked": true
+        }
+       ]
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": [
+          {
+           "name": "Tint",
+           "match_name": "AE.ADBE Tint",
+           "bypass": false,
+           "params": {
+            "Map Black To": {
+             "value": 0.0
+            },
+            "Map White To": {
+             "value": 280379743338240.0
+            },
+            "Amount to Tint": {
+             "value": 50.0,
+             "range": [
+              0.0,
+              100.0
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture nest",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "FT mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    }
+   ]
+  },
+  "foreground": "kept",
+  "latency_s": 0.108,
+  "wall_s": 0.456,
+  "restore": "inverse",
+  "proof": {
+   "context": "global",
+   "id": "cmd.multicam.previous.camera",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
+   "panel": "timeline",
+   "table_hash": null,
+   "premiere": "27.0.0.88",
+   "run": "20261203-211015-b8",
+   "evidence": "prove-native-211102.json cmd.multicam.previous.camera",
+   "at": "2026-12-03",
+   "readback": "save",
+   "latency_s": 0.108,
+   "wall_s": 0.456
+  }
+ },
+ {
+  "id": "cmd.clip.multicam.toggle",
+  "verdict": "PASS",
+  "reason": "the save read changed and the foreground stayed",
+  "context": "global",
+  "readback": "save",
+  "before": {
+   "sequences": [
+    {
+     "name": "fixture simple",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture layered",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "Graphic",
+         "start": 0.0,
+         "end": 4.9,
+         "source_in": 3599.9666666666667,
+         "source_out": 3604.9333333333334,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "effects": [
+          {
+           "name": "Text",
+           "match_name": "AE.ADBE Text",
+           "bypass": false,
+           "text": {
+            "text": "fixture text",
+            "font": "MyriadPro-Regular",
+            "size": 100.0,
+            "leading": 0.0,
+            "box_width": 0.0,
+            "alignment": "center",
+            "shadow": false,
+            "runs": [
+             {
+              "text": "fixture text",
+              "font": "MyriadPro-Regular",
+              "size": 100.0,
+              "tracking": 0.0,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "fill": [
+               255,
+               255,
+               255
+              ],
+              "stroke": null,
+              "stroke_width": 4.0
+             }
+            ]
+           },
+           "params": {
+            "position": {
+             "value": [
+              0.5,
+              0.5273148119449615
+             ]
+            },
+            "scale": {
+             "value": 56.25
+            },
+            "scale_width": {
+             "value": 56.25
+            },
+            "rotation": {
+             "value": 0.0
+            },
+            "opacity": {
+             "value": 100.0
+            },
+            "anchor": {
+             "value": [
+              0.0,
+              0.0
+             ]
+            }
+           }
+          }
+         ],
+         "unlinked": true
+        }
+       ]
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": [
+          {
+           "name": "Tint",
+           "match_name": "AE.ADBE Tint",
+           "bypass": false,
+           "params": {
+            "Map Black To": {
+             "value": 0.0
+            },
+            "Map White To": {
+             "value": 280379743338240.0
+            },
+            "Amount to Tint": {
+             "value": 50.0,
+             "range": [
+              0.0,
+              100.0
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture nest",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "FT mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 2,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    }
+   ]
+  },
+  "after": {
+   "sequences": [
+    {
+     "name": "fixture simple",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture layered",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "Graphic",
+         "start": 0.0,
+         "end": 4.9,
+         "source_in": 3599.9666666666667,
+         "source_out": 3604.9333333333334,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "effects": [
+          {
+           "name": "Text",
+           "match_name": "AE.ADBE Text",
+           "bypass": false,
+           "text": {
+            "text": "fixture text",
+            "font": "MyriadPro-Regular",
+            "size": 100.0,
+            "leading": 0.0,
+            "box_width": 0.0,
+            "alignment": "center",
+            "shadow": false,
+            "runs": [
+             {
+              "text": "fixture text",
+              "font": "MyriadPro-Regular",
+              "size": 100.0,
+              "tracking": 0.0,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "fill": [
+               255,
+               255,
+               255
+              ],
+              "stroke": null,
+              "stroke_width": 4.0
+             }
+            ]
+           },
+           "params": {
+            "position": {
+             "value": [
+              0.5,
+              0.5273148119449615
+             ]
+            },
+            "scale": {
+             "value": 56.25
+            },
+            "scale_width": {
+             "value": 56.25
+            },
+            "rotation": {
+             "value": 0.0
+            },
+            "opacity": {
+             "value": 100.0
+            },
+            "anchor": {
+             "value": [
+              0.0,
+              0.0
+             ]
+            }
+           }
+          }
+         ],
+         "unlinked": true
+        }
+       ]
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": [
+          {
+           "name": "Tint",
+           "match_name": "AE.ADBE Tint",
+           "bypass": false,
+           "params": {
+            "Map Black To": {
+             "value": 0.0
+            },
+            "Map White To": {
+             "value": 280379743338240.0
+            },
+            "Amount to Tint": {
+             "value": 50.0,
+             "range": [
+              0.0,
+              100.0
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture nest",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "FT mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 2,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    }
+   ]
+  },
+  "foreground": "kept",
+  "latency_s": 0.114,
+  "wall_s": 0.44,
+  "restore": "inverse",
+  "proof": {
+   "context": "global",
+   "id": "cmd.clip.multicam.toggle",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
+   "panel": "timeline",
+   "table_hash": null,
+   "premiere": "27.0.0.88",
+   "run": "20261203-211015-b8",
+   "evidence": "prove-native-211102.json cmd.clip.multicam.toggle",
+   "at": "2026-12-03",
+   "readback": "save",
+   "latency_s": 0.114,
+   "wall_s": 0.44
+  }
+ },
+ {
+  "id": "cmd.multicam.choose.camera.2",
+  "verdict": "PASS",
+  "reason": "the save read changed and the foreground stayed",
+  "context": "global",
+  "readback": "save",
+  "before": {
+   "sequences": [
+    {
+     "name": "fixture simple",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture layered",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "Graphic",
+         "start": 0.0,
+         "end": 4.9,
+         "source_in": 3599.9666666666667,
+         "source_out": 3604.9333333333334,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "effects": [
+          {
+           "name": "Text",
+           "match_name": "AE.ADBE Text",
+           "bypass": false,
+           "text": {
+            "text": "fixture text",
+            "font": "MyriadPro-Regular",
+            "size": 100.0,
+            "leading": 0.0,
+            "box_width": 0.0,
+            "alignment": "center",
+            "shadow": false,
+            "runs": [
+             {
+              "text": "fixture text",
+              "font": "MyriadPro-Regular",
+              "size": 100.0,
+              "tracking": 0.0,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "fill": [
+               255,
+               255,
+               255
+              ],
+              "stroke": null,
+              "stroke_width": 4.0
+             }
+            ]
+           },
+           "params": {
+            "position": {
+             "value": [
+              0.5,
+              0.5273148119449615
+             ]
+            },
+            "scale": {
+             "value": 56.25
+            },
+            "scale_width": {
+             "value": 56.25
+            },
+            "rotation": {
+             "value": 0.0
+            },
+            "opacity": {
+             "value": 100.0
+            },
+            "anchor": {
+             "value": [
+              0.0,
+              0.0
+             ]
+            }
+           }
+          }
+         ],
+         "unlinked": true
+        }
+       ]
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": [
+          {
+           "name": "Tint",
+           "match_name": "AE.ADBE Tint",
+           "bypass": false,
+           "params": {
+            "Map Black To": {
+             "value": 0.0
+            },
+            "Map White To": {
+             "value": 280379743338240.0
+            },
+            "Amount to Tint": {
+             "value": 50.0,
+             "range": [
+              0.0,
+              100.0
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture nest",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "FT mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 2,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    }
+   ]
+  },
+  "after": {
+   "sequences": [
+    {
+     "name": "fixture simple",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture layered",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "Graphic",
+         "start": 0.0,
+         "end": 4.9,
+         "source_in": 3599.9666666666667,
+         "source_out": 3604.9333333333334,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "effects": [
+          {
+           "name": "Text",
+           "match_name": "AE.ADBE Text",
+           "bypass": false,
+           "text": {
+            "text": "fixture text",
+            "font": "MyriadPro-Regular",
+            "size": 100.0,
+            "leading": 0.0,
+            "box_width": 0.0,
+            "alignment": "center",
+            "shadow": false,
+            "runs": [
+             {
+              "text": "fixture text",
+              "font": "MyriadPro-Regular",
+              "size": 100.0,
+              "tracking": 0.0,
+              "bold": false,
+              "italic": false,
+              "underline": false,
+              "fill": [
+               255,
+               255,
+               255
+              ],
+              "stroke": null,
+              "stroke_width": 4.0
+             }
+            ]
+           },
+           "params": {
+            "position": {
+             "value": [
+              0.5,
+              0.5273148119449615
+             ]
+            },
+            "scale": {
+             "value": 56.25
+            },
+            "scale_width": {
+             "value": 56.25
+            },
+            "rotation": {
+             "value": 0.0
+            },
+            "opacity": {
+             "value": 100.0
+            },
+            "anchor": {
+             "value": [
+              0.0,
+              0.0
+             ]
+            }
+           }
+          }
+         ],
+         "unlinked": true
+        }
+       ]
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": [
+          {
+           "name": "Tint",
+           "match_name": "AE.ADBE Tint",
+           "bypass": false,
+           "params": {
+            "Map Black To": {
+             "value": 0.0
+            },
+            "Map White To": {
+             "value": 280379743338240.0
+            },
+            "Amount to Tint": {
+             "value": 50.0,
+             "range": [
+              0.0,
+              100.0
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture-clip-2-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 3.0,
+         "source_in": 0.0,
+         "source_out": 3.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "verify-clip-1080x1920-30fps.mp4",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "source_frame": [
+          1080,
+          1920
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture nest",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture simple",
+         "start": 0.0,
+         "end": 6.0,
+         "source_in": 0.0,
+         "source_out": 6.0,
+         "disabled": false,
+         "nested_sequence": "fixture simple",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 3,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      1080,
+      1920
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camA.mp4",
+         "start": 0.0,
+         "end": 10.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "camB.mp4",
+         "start": 2.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 10.0,
+         "disabled": false,
+         "source_frame": [
+          540,
+          960
+         ],
+         "label": 14,
+         "effects": []
+        }
+       ]
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "FT mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 12.0,
+         "source_in": 0.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    },
+    {
+     "name": "fixture mc edit",
+     "video_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 2.0,
+         "source_in": 0.0,
+         "source_out": 2.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 1,
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 2.0,
+         "end": 5.0,
+         "source_in": 2.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 2,
+         "label": 7,
+         "effects": [],
+         "unlinked": true
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "camera": 2,
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "audio_tracks": [
+      {
+       "index": 0,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 1,
+       "muted": false,
+       "locked": false,
+       "clips": [
+        {
+         "name": "fixture mc",
+         "start": 0.0,
+         "end": 5.0,
+         "source_in": 0.0,
+         "source_out": 5.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        },
+        {
+         "name": "fixture mc",
+         "start": 5.0,
+         "end": 12.0,
+         "source_in": 5.0,
+         "source_out": 12.0,
+         "disabled": false,
+         "nested_sequence": "fixture mc",
+         "label": 7,
+         "effects": []
+        }
+       ]
+      },
+      {
+       "index": 2,
+       "muted": false,
+       "locked": false,
+       "clips": []
+      }
+     ],
+     "frame": [
+      540,
+      960
+     ],
+     "markers": []
+    }
+   ]
+  },
+  "foreground": "kept",
+  "latency_s": 0.127,
+  "wall_s": 2.81,
+  "restore": "fresh copy",
+  "proof": {
+   "context": "global",
+   "id": "cmd.multicam.choose.camera.2",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
+   "panel": "timeline",
+   "table_hash": null,
+   "premiere": "27.0.0.88",
+   "run": "20261203-211015-b8",
+   "evidence": "prove-native-211102.json cmd.multicam.choose.camera.2",
+   "at": "2026-12-03",
+   "readback": "save",
+   "latency_s": 0.127,
+   "wall_s": 2.81
+  }
+ }
+]

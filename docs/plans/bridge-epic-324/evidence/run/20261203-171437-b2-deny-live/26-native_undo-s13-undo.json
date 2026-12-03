@@ -1,0 +1,26 @@
+{
+ "n": 26,
+ "command": "native_undo",
+ "args": {
+  "receipt": "undo-3ee3ebec5728"
+ },
+ "at": "2026-12-03T17:25:45.213134",
+ "result": {
+  "sequence": "fixture simple",
+  "undid": "cmd.sequence.deletetracks.empty",
+  "restored": true,
+  "before": {
+   "video": 1,
+   "audio": 1
+  },
+  "after": {
+   "video": 3,
+   "audio": 4
+  },
+  "expected": {
+   "video": 3,
+   "audio": 4
+  }
+ },
+ "ok": true
+}

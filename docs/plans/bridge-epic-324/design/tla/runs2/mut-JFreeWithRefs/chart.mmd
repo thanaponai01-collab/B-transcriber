@@ -1,0 +1,58 @@
+---
+title: "CutDeck Bridge command job"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: live
+    lg1: closing
+    lg2: bug
+    lg3: Breaks NoUseAfterFree
+    lg4: Path to the NoUseAfterFree bug
+  }
+  class lg0 blue
+  class lg1 yellow
+  class lg2 orange
+  class lg3 breaks
+  class lg4 bugPath
+  state "live" as s0 {
+    s1: no request
+    s2: no request, Update in flight
+    [*] --> s1
+  }
+  state "Disconnect waiting for pipe thread" as s3 {
+    s4: no request, Update in flight
+    s5: pipe thread gone, Update in flight
+    [*] --> s4
+  }
+  state "Disconnect past join" as s6 {
+    s7: pipe thread gone, Update in flight
+    [*] --> s7
+  }
+  state "freed" as s8 {
+    s9: pipe thread gone, Update in flight
+    s10: pipe thread gone, Update used the freed bridge
+    [*] --> s9
+  }
+  [*] --> s0
+  s1 --> s2: an Update() call starts
+  s2 --> s3: Premiere calls Disconnect
+  s4 --> s5: the pipe thread exits
+  s5 --> s6: Disconnect joins the pipe thread
+  s7 --> s8: the bridge is freed
+  s9 --> s10: Update takes the queue
+  classDef breaks fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834
+  class s1 blue
+  class s1 bugPath
+  class s2 blue
+  class s2 bugPath
+  class s4 yellow
+  class s4 bugPath
+  class s5 yellow
+  class s5 bugPath
+  class s7 yellow
+  class s7 bugPath
+  class s9 yellow
+  class s9 bugPath
+  class s10 orange
+  class s10 breaks
+  class s10 bugPath

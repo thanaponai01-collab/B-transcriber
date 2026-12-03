@@ -1,0 +1,27 @@
+{
+ "n": 27,
+ "command": "read_sequence",
+ "args": {},
+ "at": "2026-12-03T17:25:45.446823",
+ "result": {
+  "name": "fixture simple",
+  "sequence_id": "c5125d89-9613-4ceb-ba73-fcb670edb37e",
+  "project_id": "45b4a1c8-1e46-4fba-8823-9d68ec30949e",
+  "project_path": "\\\\?\\E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-171311.prproj",
+  "in_ticks": null,
+  "out_ticks": null,
+  "end_ticks": "1524096000000",
+  "in_seconds": null,
+  "out_seconds": null,
+  "end_seconds": 6,
+  "ticks_per_frame": "8467200000",
+  "audio_track_count": 4,
+  "video_track_count": 3,
+  "all_sequences": [
+   "fixture layered",
+   "fixture simple",
+   "fixture nest"
+  ]
+ },
+ "ok": true
+}

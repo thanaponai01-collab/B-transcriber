@@ -1,0 +1,20 @@
+{
+ "at": "2026-12-03T21:12:00.271428",
+ "notes": [
+  "reopened 'fixture nest'"
+ ],
+ "evidence": [
+  "01-create_multicam-mc-create.json",
+  "02-duplicate_sequence-mc-dup.json",
+  "03-multicam_cut-mc-cut0.json",
+  "04-save_project-mc-save.json",
+  "b8-1.json",
+  "b8-2.json",
+  "b8-3.json",
+  "prove-native-211102.json",
+  "run.json",
+  "trunk-1.json",
+  "trunk-2.json",
+  "trunk-3.json"
+ ]
+}

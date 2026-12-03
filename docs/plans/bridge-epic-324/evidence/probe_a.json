@@ -1,0 +1,511 @@
+{
+ "start": {
+  "t": 1796280728.5944028,
+  "foreground": 72092520,
+  "foreground_text": "'\u25d1 CutDeck Bridge full-potential epic #324' <CASCADIA_HOSTING_WINDOW_CLASS>",
+  "last_input": 235995031,
+  "premiere": 3479720,
+  "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306 *",
+  "premiere_focus": 989674,
+  "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_active": 3479720
+ },
+ "lifecycle": [
+  "{\"stage\":\"entrypoint\",\"error\":0}",
+  "{\"stage\":\"startup\",\"error\":0}",
+  "{\"stage\":\"startup_result\",\"error\":0}",
+  "{\"stage\":\"connect\",\"error\":0}",
+  "{\"stage\":\"acquire_host_suite\",\"error\":3}",
+  "{\"stage\":\"command_ref\",\"error\":0}",
+  "{\"stage\":\"mixer_ref\",\"error\":0}",
+  "{\"stage\":\"lumetri_ref\",\"error\":0}",
+  "{\"stage\":\"transport_ref\",\"error\":0}",
+  "{\"stage\":\"marker_ref\",\"error\":0}",
+  "{\"stage\":\"colorgrade_ref\",\"error\":0}",
+  "{\"stage\":\"connect_result\",\"error\":0}",
+  "{\"stage\":\"mixer_ChannelConfigChanged\",\"error\":42984}",
+  "{\"stage\":\"mixer_SetChannelCount\",\"error\":42984}",
+  "{\"stage\":\"mixer_SelectionChanged\",\"error\":42984}",
+  "{\"stage\":\"transport_SetTimeDisplay\",\"error\":16492}",
+  "{\"stage\":\"mixer_SetChannelState\",\"error\":16492}",
+  "{\"stage\":\"mixer_SetComponentParameter\",\"error\":16492}",
+  "{\"stage\":\"mixer_SetAutomationMode\",\"error\":16492}",
+  "{\"stage\":\"first_update\",\"error\":0}",
+  "{\"stage\":\"plugin_Suspend\",\"error\":42984}",
+  "{\"stage\":\"plugin_Resume\",\"error\":42984}",
+  "{\"stage\":\"transport_SetStopState\",\"error\":42984}",
+  "{\"stage\":\"transport_SetPlayState\",\"error\":42984}",
+  "{\"stage\":\"lumetri_AllChanged\",\"error\":42984}",
+  "{\"stage\":\"transport_SetRecordState\",\"error\":42984}",
+  "{\"stage\":\"lumetri_ModeChanged\",\"error\":42984}"
+ ],
+ "host.info": {
+  "id": "6a885919",
+  "ok": true,
+  "result": {
+   "plugin": "CutDeck Bridge Probe",
+   "version": "0.2.0-probe",
+   "pipe": "\\\\.\\pipe\\CutDeckNativeProbe",
+   "hostSuiteVersion": 3,
+   "appMode": 0,
+   "suites": {
+    "command": true,
+    "mixer": true,
+    "lumetri": true,
+    "transport": true,
+    "marker": true,
+    "colorgrade": true
+   }
+  }
+ },
+ "acquire retry": {
+  "id": "09b6a10c",
+  "ok": true,
+  "result": {
+   "hostSuiteVersion": 3,
+   "alreadyHeld": true,
+   "held": true
+  }
+ },
+ "selected": "V1@0",
+ "colorgrade.info selected": {
+  "id": "3525db3e",
+  "ok": true,
+  "result": {
+   "opError": 0,
+   "activeOperation": 0,
+   "lumaZoneError": 1348563565,
+   "lumaZone": 0,
+   "hueZoneError": 1348563565,
+   "hueZone": 0,
+   "countError": 0,
+   "operation": 0,
+   "module": 0,
+   "count": 0,
+   "parameters": []
+  }
+ },
+ "colorgrade.info op1": {
+  "id": "f321a2f4",
+  "ok": true,
+  "result": {
+   "opError": 0,
+   "activeOperation": 0,
+   "lumaZoneError": 1348563565,
+   "lumaZone": 0,
+   "hueZoneError": 1348563565,
+   "hueZone": 0,
+   "countError": 0,
+   "operation": 1,
+   "module": 0,
+   "count": 19,
+   "parameters": [
+    {
+     "index": 0,
+     "id": "ColorGrade.ColorContrast.Contrast",
+     "name": "Contrast",
+     "short": "Contrast",
+     "default": 1,
+     "min": 0,
+     "max": 2,
+     "zones": 2,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 1,
+     "id": "ColorGrade.ColorContrast.Pivot",
+     "name": "Pivot",
+     "short": "Pivot",
+     "default": 0,
+     "min": -3,
+     "max": 3,
+     "zones": 2,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 2,
+     "id": "ColorGrade.ColorContrast.Exposure",
+     "name": "Exposure",
+     "short": "Exposure",
+     "default": 0,
+     "min": -5,
+     "max": 5,
+     "zones": 1,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 3,
+     "id": "ColorGrade.ColorContrast.BlackLevel",
+     "name": "BlackLevel",
+     "short": "Black",
+     "default": 0,
+     "min": -1,
+     "max": 1,
+     "zones": 2,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 4,
+     "id": "ColorGrade.ColorContrast.Temperature",
+     "name": "Temperature",
+     "short": "Temp",
+     "default": 0,
+     "min": -100,
+     "max": 100,
+     "zones": 1,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 5,
+     "id": "ColorGrade.ColorContrast.Tint",
+     "name": "Tint",
+     "short": "Tint",
+     "default": 0,
+     "min": -100,
+     "max": 100,
+     "zones": 1,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 6,
+     "id": "ColorGrade.ColorContrast.BalanceX",
+     "name": "Balance X",
+     "short": "BalanceX",
+     "default": 0,
+     "min": -1,
+     "max": 1,
+     "zones": 1,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 7,
+     "id": "ColorGrade.ColorContrast.BalanceY",
+     "name": "Balance Y",
+     "short": "BalanceY",
+     "default": 0,
+     "min": -1,
+     "max": 1,
+     "zones": 1,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 8,
+     "id": "ColorGrade.ColorContrast.Saturation",
+     "name": "Saturation",
+     "short": "Sat",
+     "default": 1,
+     "min": 0,
+     "max": 2,
+     "zones": 1,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 9,
+     "id": "ColorGrade.ColorShift.SatRange",
+     "name": "Sat Range",
+     "short": "SatRange",
+     "default": 6.06061,
+     "min": 0,
+     "max": 100,
+     "zones": 0,
+     "step": 0.01,
+     "display": 3
+    },
+    {
+     "index": 10,
+     "id": "ColorGrade.ColorShift.SatAmplitude",
+     "name": "Sat Amplitude",
+     "short": "SatAmp",
+     "default": 0,
+     "min": -100,
+     "max": 100,
+     "zones": 0,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 11,
+     "id": "ColorGrade.ColorShift.HueRange",
+     "name": "Hue Range",
+     "short": "HueRange",
+     "default": 6.06061,
+     "min": 0,
+     "max": 100,
+     "zones": 0,
+     "step": 0.01,
+     "display": 3
+    },
+    {
+     "index": 12,
+     "id": "ColorGrade.ColorShift.HueAmplitude",
+     "name": "Hue Amplitude",
+     "short": "HueAmp",
+     "default": 0,
+     "min": -100,
+     "max": 100,
+     "zones": 0,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 13,
+     "id": "ColorGrade.ColorShift.LumRange",
+     "name": "Lum Range",
+     "short": "LumRange",
+     "default": 6.06061,
+     "min": 0,
+     "max": 100,
+     "zones": 0,
+     "step": 0.01,
+     "display": 3
+    },
+    {
+     "index": 14,
+     "id": "ColorGrade.ColorShift.LumAmplitude",
+     "name": "Lum Amplitude",
+     "short": "LumAmp",
+     "default": 0,
+     "min": -100,
+     "max": 100,
+     "zones": 0,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 15,
+     "id": "ColorGrade.Detail.Texture",
+     "name": "Texture",
+     "short": "Texture",
+     "default": 0,
+     "min": -100,
+     "max": 100,
+     "zones": 0,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 16,
+     "id": "ColorGrade.Detail.SharpnessAmount",
+     "name": "Sharpness Amount",
+     "short": "SharpAmt",
+     "default": 0,
+     "min": -500,
+     "max": 500,
+     "zones": 0,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 17,
+     "id": "ColorGrade.Detail.SharpnessRadius",
+     "name": "Sharpness Radius",
+     "short": "SharpRad",
+     "default": 1,
+     "min": 0.100006,
+     "max": 20,
+     "zones": 0,
+     "step": 0.01,
+     "display": 1
+    },
+    {
+     "index": 18,
+     "id": "ColorGrade.Detail.SharpnessThreshold",
+     "name": "Sharpness Threshold",
+     "short": "SharpThr",
+     "default": 0,
+     "min": 0,
+     "max": 1,
+     "zones": 0,
+     "step": 0.01,
+     "display": 1
+    }
+   ]
+  }
+ },
+ "colorgrade.info op2": {
+  "id": "c32e8ab6",
+  "ok": true,
+  "result": {
+   "opError": 0,
+   "activeOperation": 0,
+   "lumaZoneError": 1348563565,
+   "lumaZone": 0,
+   "hueZoneError": 1348563565,
+   "hueZone": 0,
+   "countError": 0,
+   "operation": 2,
+   "module": 0,
+   "count": 0,
+   "parameters": []
+  }
+ },
+ "colorgrade.info op3": {
+  "id": "75186f6c",
+  "ok": true,
+  "result": {
+   "opError": 0,
+   "activeOperation": 0,
+   "lumaZoneError": 1348563565,
+   "lumaZone": 0,
+   "hueZoneError": 1348563565,
+   "hueZone": 0,
+   "countError": 0,
+   "operation": 3,
+   "module": 0,
+   "count": 0,
+   "parameters": []
+  }
+ },
+ "events.stats": {
+  "id": "6b1dac11",
+  "ok": true,
+  "result": {
+   "updateThread": 36820,
+   "pipeThreadNote": 0,
+   "counts": {
+    "lumetri_AllChanged": 37,
+    "lumetri_ModeChanged": 5,
+    "mixer_ChannelConfigChanged": 37,
+    "mixer_SelectionChanged": 6,
+    "mixer_SetAutomationMode": 27,
+    "mixer_SetChannelCount": 2,
+    "mixer_SetChannelState": 81,
+    "mixer_SetComponentParameter": 42,
+    "plugin_Resume": 1,
+    "plugin_Suspend": 1,
+    "surface_GetColorGradeRef": 1,
+    "surface_GetCommandRef": 2,
+    "surface_GetLumetriRef": 1,
+    "surface_GetMarkerRef": 1,
+    "surface_GetMixerRef": 1,
+    "surface_GetTransportRef": 1,
+    "transport_SetPlayState": 4,
+    "transport_SetRecordState": 2,
+    "transport_SetStopState": 4,
+    "transport_SetTimeDisplay": 123
+   },
+   "threads": {
+    "lumetri_AllChanged": [
+     42984
+    ],
+    "lumetri_ModeChanged": [
+     42984
+    ],
+    "mixer_ChannelConfigChanged": [
+     42984
+    ],
+    "mixer_SelectionChanged": [
+     42984
+    ],
+    "mixer_SetAutomationMode": [
+     16492,
+     37868,
+     47416,
+     48424
+    ],
+    "mixer_SetChannelCount": [
+     42984
+    ],
+    "mixer_SetChannelState": [
+     16492,
+     37868,
+     47416,
+     48424
+    ],
+    "mixer_SetComponentParameter": [
+     7040,
+     16492,
+     37868,
+     47416,
+     48424
+    ],
+    "plugin_Resume": [
+     42984
+    ],
+    "plugin_Suspend": [
+     42984
+    ],
+    "surface_GetColorGradeRef": [
+     42984
+    ],
+    "surface_GetCommandRef": [
+     42984
+    ],
+    "surface_GetLumetriRef": [
+     42984
+    ],
+    "surface_GetMarkerRef": [
+     42984
+    ],
+    "surface_GetMixerRef": [
+     42984
+    ],
+    "surface_GetTransportRef": [
+     42984
+    ],
+    "transport_SetPlayState": [
+     42984
+    ],
+    "transport_SetRecordState": [
+     42984
+    ],
+    "transport_SetStopState": [
+     42984
+    ],
+    "transport_SetTimeDisplay": [
+     7040,
+     9968,
+     16492,
+     18044,
+     26588,
+     29880,
+     32692,
+     33660,
+     37868,
+     39452,
+     47416,
+     49980
+    ]
+   },
+   "buffered": 189
+  }
+ },
+ "lifecycle_after": [
+  "{\"stage\":\"entrypoint\",\"error\":0}",
+  "{\"stage\":\"startup\",\"error\":0}",
+  "{\"stage\":\"startup_result\",\"error\":0}",
+  "{\"stage\":\"connect\",\"error\":0}",
+  "{\"stage\":\"acquire_host_suite\",\"error\":3}",
+  "{\"stage\":\"command_ref\",\"error\":0}",
+  "{\"stage\":\"mixer_ref\",\"error\":0}",
+  "{\"stage\":\"lumetri_ref\",\"error\":0}",
+  "{\"stage\":\"transport_ref\",\"error\":0}",
+  "{\"stage\":\"marker_ref\",\"error\":0}",
+  "{\"stage\":\"colorgrade_ref\",\"error\":0}",
+  "{\"stage\":\"connect_result\",\"error\":0}",
+  "{\"stage\":\"mixer_ChannelConfigChanged\",\"error\":42984}",
+  "{\"stage\":\"mixer_SetChannelCount\",\"error\":42984}",
+  "{\"stage\":\"mixer_SelectionChanged\",\"error\":42984}",
+  "{\"stage\":\"transport_SetTimeDisplay\",\"error\":16492}",
+  "{\"stage\":\"mixer_SetChannelState\",\"error\":16492}",
+  "{\"stage\":\"mixer_SetComponentParameter\",\"error\":16492}",
+  "{\"stage\":\"mixer_SetAutomationMode\",\"error\":16492}",
+  "{\"stage\":\"first_update\",\"error\":0}",
+  "{\"stage\":\"plugin_Suspend\",\"error\":42984}",
+  "{\"stage\":\"plugin_Resume\",\"error\":42984}",
+  "{\"stage\":\"transport_SetStopState\",\"error\":42984}",
+  "{\"stage\":\"transport_SetPlayState\",\"error\":42984}",
+  "{\"stage\":\"lumetri_AllChanged\",\"error\":42984}",
+  "{\"stage\":\"transport_SetRecordState\",\"error\":42984}",
+  "{\"stage\":\"lumetri_ModeChanged\",\"error\":42984}"
+ ]
+}

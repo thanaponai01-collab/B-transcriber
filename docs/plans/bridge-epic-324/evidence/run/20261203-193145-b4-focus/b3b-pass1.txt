@@ -1,0 +1,169 @@
+PASS  fixture copy open and active: E:\Me\5.Claude\Transcriber_v2\.claude\worktrees\b4-focus\output\verify-cutdeck\fixture\copy-20261203-193237.prproj
+PASS  closed copy-20261203-193133.prproj
+PASS  open now: copy-20261203-193237.prproj
+REFUSED      cmd.edit.clear: unclassified: the live command table has no such id
+REFUSED      cmd.edit.cut: unclassified: the live command table has no such id
+REFUSED      cmd.edit.copy: unclassified: the live command table has no such id
+REFUSED      cmd.edit.paste: unclassified: the live command table has no such id
+REFUSED      cmd.edit.pasteinsert: unclassified: the live command table has no such id
+REFUSED      cmd.clip.linkaudioandvideo: unclassified: the live command table has no such id
+REFUSED      cmd.clip.videooptions.addframehold: unclassified: the live command table has no such id
+REFUSED      cmd.clip.videooptions.insertframeholdsegment: unclassified: the live command table has no such id
+REFUSED      cmd.clip.opticalflow: unclassified: the live command table has no such id
+REFUSED      cmd.clip.framesample: unclassified: the live command table has no such id
+REFUSED      cmd.sequence.razorateditline.all: unclassified: the live command table has no such id
+REFUSED      cmd.sequence.applydefaultaudiotransition: unclassified: the live command table has no such id
+REFUSED      cmd.sequence.applydefaultvideotransition: unclassified: the live command table has no such id
+REFUSED      cmd.sequence.applydefaulttransitions: unclassified: the live command table has no such id
+REFUSED      cmd.sequence.lift: unclassified: the live command table has no such id
+REFUSED      cmd.sequence.extract: unclassified: the live command table has no such id
+REFUSED      cmd.sequence.selectionfollowsplayhead: unclassified: the live command table has no such id
+REFUSED      cmd.set.marker: unclassified: the live command table has no such id
+REFUSED      cmd.marker.clearmarker.all: unclassified: the live command table has no such id
+REFUSED      cmd.common.setin: unclassified: the live command table has no such id
+REFUSED      cmd.common.setout: unclassified: the live command table has no such id
+REFUSED      cmd.marker.setsequenceinoutmarkeraroundselection.out: unclassified: the live command table has no such id
+REFUSED      cmd.marker.setsequenceinoutmarkeraroundtargetclip: unclassified: the live command table has no such id
+REFUSED      cmd.clear.inandout: unclassified: the live command table has no such id
+REFUSED      cmd.clear.in: unclassified: the live command table has no such id
+REFUSED      cmd.clear.out: unclassified: the live command table has no such id
+REFUSED      cmd.marker.clearmarker.current: unclassified: the live command table has no such id
+REFUSED      cmd.set.rangedmarker: unclassified: the live command table has no such id
+REFUSED      cmd.set.rangedmarker.inandout: unclassified: the live command table has no such id
+REFUSED      cmd.set.colorgrade.marker: unclassified: the live command table has no such id
+REFUSED      cmd.marker.copypaste.includessequencemarkers: unclassified: the live command table has no such id
+REFUSED      cmd.graphics.add.text: unclassified: the live command table has no such id
+REFUSED      cmd.graphics.add.text.vertical: unclassified: the live command table has no such id
+REFUSED      cmd.graphics.add.shape.rectangle: unclassified: the live command table has no such id
+REFUSED      cmd.graphics.add.shape.ellipse: unclassified: the live command table has no such id
+REFUSED      cmd.graphics.add.shape.polygon: unclassified: the live command table has no such id
+REFUSED      cmd.graphics.alignment.horizontal.left: unclassified: the live command table has no such id
+REFUSED      cmd.graphics.alignment.horizontal.center: unclassified: the live command table has no such id
+REFUSED      cmd.graphics.alignment.horizontal.right: unclassified: the live command table has no such id
+REFUSED      cmd.graphics.alignment.vertical.top: unclassified: the live command table has no such id
+REFUSED      cmd.graphics.alignment.vertical.center: unclassified: the live command table has no such id
+REFUSED      cmd.graphics.alignment.vertical.bottom: unclassified: the live command table has no such id
+REFUSED      cmd.monitor.playback.resolution.full: unclassified: the live command table has no such id
+REFUSED      cmd.monitor.playback.resolution.quarter: unclassified: the live command table has no such id
+REFUSED      cmd.monitor.playback.resolution.eighth: unclassified: the live command table has no such id
+REFUSED      cmd.monitor.playback.resolution.sixteenth: unclassified: the live command table has no such id
+REFUSED      cmd.monitor.paused.resolution.half: unclassified: the live command table has no such id
+REFUSED      cmd.monitor.paused.resolution.quarter: unclassified: the live command table has no such id
+REFUSED      cmd.monitor.output.red: unclassified: the live command table has no such id
+REFUSED      cmd.monitor.output.green: unclassified: the live command table has no such id
+REFUSED      cmd.monitor.output.blue: unclassified: the live command table has no such id
+REFUSED      cmd.sequence.increaseclipvolume: unclassified: the live command table has no such id
+REFUSED      cmd.sequence.decreaseclipvolume: unclassified: the live command table has no such id
+REFUSED      cmd.timeline.slide.right.one: unclassified: the live command table has no such id
+REFUSED      cmd.timeline.slip.left.one: unclassified: the live command table has no such id
+REFUSED      cmd.sequence.rippletrimnextedittoplayhead: unclassified: the live command table has no such id
+REFUSED      cmd.sequence.addvideotrack: unclassified: the live command table has no such id
+PASS         cmd.sequence.deletetracks.empty: the timeline read changed and the foreground stayed (confirmed effect 0.051 s, wall 2.197 s, restore fresh copy)
+    timeline .tracks: [{"id": "V1", "kind": "video", "name": "Video 1", "muted": false, "clips": [{"id": "V1@0", "name": "verify-clip-1080x1920-30fps.mp4", "start_ticks": "0", "end_ticks": "508032000000", "in_ticks": "0", "out_ticks": "508032000000", "disabled": false, "speed": 1, "reversed": false, "adjustment_layer": false, "effects": [{"index": 0, "match_name": "AE.ADBE Opacity", "name": "Opacity", "params": [{"index": 0, "name": "Opacity", "value": 100, "keyframes": 0}, {"index": 1, "name": "Blend Mode", "value": 18, "keyframes": 0}, {"index": 2, "name": "Blend Mode", "value": 0, "keyframes": 0}]}, {"index": 1, "match_name": "AE.ADBE Motion", "name": "Motion", "params": [{"index": 0, "name": "Position", "value": [0.5, 0.5], "keyframes": 0}, {"index": 1, "name": "Scale", "value": 100, "keyframes": 0}, {"index": 2, "name": "Scale Width", "value": 100, "keyframes": 0}, {"index": 3, "name": " ", "value": true, "keyframes": 0}, {"index": 4, "name": "Rotation", "value": 0, "keyframes": 0}, {"index": 5, "name": "Anchor Point", "value": [0.5, 0.5], "keyframes": 0}, {"index": 6, "name": "Anti-flicker Filter", "value": 0, "keyframes": 0}, {"index": 7, "name": "Crop Left", "value": 0, "keyframes": 0}, {"index": 8, "name": "Crop Top", "value": 0, "keyframes": 0}, {"index": 9, "name": "Crop Right", "value": 0, "keyframes": 0}, {"index": 10, "name": "Crop Bottom", "value": 0, "keyframes": 0}]}]}, {"id": "V1@508032000000", "name": "verify-clip-1080x1920-30fps.mp4", "start_ticks": "508032000000", "end_ticks": "1016064000000", "in_ticks": "508032000000", "out_ticks": "1016064000000", "disabled": false, "speed": 1, "reversed": false, "adjustment_layer": false, "effects": [{"index": 0, "match_name": "AE.ADBE Opacity", "name": "Opacity", "params": [{"index": 0, "name": "Opacity", "value": 100, "keyframes": 0}, {"index": 1, "name": "Blend Mode", "value": 18, "keyframes": 0}, {"index": 2, "name": "Blend Mode", "value": 0, "keyframes": 0}]}, {"index": 1, "match_name": "AE.ADBE Motion", "name": "Motion", "params": [{"index": 0, "name": "Position", "value": [0.5, 0.5], "keyframes": 0}, {"index": 1, "name": "Scale", "value": 100, "keyframes": 0}, {"index": 2, "name": "Scale Width", "value": 100, "keyframes": 0}, {"index": 3, "name": " ", "value": true, "keyframes": 0}, {"index": 4, "name": "Rotation", "value": 0, "keyframes": 0}, {"index": 5, "name": "Anchor Point", "value": [0.5, 0.5], "keyframes": 0}, {"index": 6, "name": "Anti-flicker Filter", "value": 0, "keyframes": 0}, {"index": 7, "name": "Crop Left", "value": 0, "keyframes": 0}, {"index": 8, "name": "Crop Top", "value": 0, "keyframes": 0}, {"index": 9, "name": "Crop Right", "value": 0, "keyframes": 0}, {"index": 10, "name": "Crop Bottom", "value": 0, "keyframes": 0}]}]}, {"id": "V1@1016064000000", "name": "verify-clip-1080x1920-30fps.mp4", "start_ticks": "1016064000000", "end_ticks": "1524096000000", "in_ticks": "1016064000000", "out_ticks": "1524096000000", "disabled": false, "speed": 1, "reversed": false, "adjustment_layer": false, "effects": [{"index": 0, "match_name": "AE.ADBE Opacity", "name": "Opacity", "params": [{"index": 0, "name": "Opacity", "value": 100, "keyframes": 0}, {"index": 1, "name": "Blend Mode", "value": 18, "keyframes": 0}, {"index": 2, "name": "Blend Mode", "value": 0, "keyframes": 0}]}, {"index": 1, "match_name": "AE.ADBE Motion", "name": "Motion", "params": [{"index": 0, "name": "Position", "value": [0.5, 0.5], "keyframes": 0}, {"index": 1, "name": "Scale", "value": 100, "keyframes": 0}, {"index": 2, "name": "Scale Width", "value": 100, "keyframes": 0}, {"index": 3, "name": " ", "value": true, "keyframes": 0}, {"index": 4, "name": "Rotation", "value": 0, "keyframes": 0}, {"index": 5, "name": "Anchor Point", "value": [0.5, 0.5], "keyframes": 0}, {"index": 6, "name": "Anti-flicker Filter", "value": 0, "keyframes": 0}, {"index": 7, "name": "Crop Left", "value": 0, "keyframes": 0}, {"index": 8, "name": "Crop Top", "value": 0, "keyframes": 0}, {"index": 9, "name": "Crop Right", "value": 0, "keyframes": 0}, {"index": 10, "name": "Crop Bottom", "value": 0, "keyframes": 0}]}]}]}, {"id": "V2", "kind": "video", "name": "Video 2", "muted": false, "clips": []}, {"id": "V3", "kind": "video", "name": "Video 3", "muted": false, "clips": []}, {"id": "A1", "kind": "audio", "name": "Audio 1", "muted": false, "clips": [{"id": "A1@0", "name": "verify-clip-1080x1920-30fps.mp4", "start_ticks": "0", "end_ticks": "508032000000", "in_ticks": "0", "out_ticks": "508032000000", "disabled": false, "speed": 1, "reversed": false, "effects": [{"index": 0, "match_name": "Internal Volume Mono", "name": "Volume", "params": [{"index": 0, "name": "Mute", "value": false, "keyframes": 0}, {"index": 1, "name": "Level", "value": 0.17782793939113617, "keyframes": 0}]}]}, {"id": "A1@508032000000", "name": "verify-clip-1080x1920-30fps.mp4", "start_ticks": "508032000000", "end_ticks": "1016064000000", "in_ticks": "508032000000", "out_ticks": "1016064000000", "disabled": false, "speed": 1, "reversed": false, "effects": [{"index": 0, "match_name": "Internal Volume Mono", "name": "Volume", "params": [{"index": 0, "name": "Mute", "value": false, "keyframes": 0}, {"index": 1, "name": "Level", "value": 0.17782793939113617, "keyframes": 0}]}]}, {"id": "A1@1016064000000", "name": "verify-clip-1080x1920-30fps.mp4", "start_ticks": "1016064000000", "end_ticks": "1524096000000", "in_ticks": "1016064000000", "out_ticks": "1524096000000", "disabled": false, "speed": 1, "reversed": false, "effects": [{"index": 0, "match_name": "Internal Volume Mono", "name": "Volume", "params": [{"index": 0, "name": "Mute", "value": false, "keyframes": 0}, {"index": 1, "name": "Level", "value": 0.17782793939113617, "keyframes": 0}]}]}]}, {"id": "A2", "kind": "audio", "name": "Audio 2", "muted": false, "clips": []}, {"id": "A3", "kind": "audio", "name": "Audio 3", "muted": false, "clips": []}, {"id": "A4", "kind": "audio", "name": "Audio 4", "muted": false, "clips": []}] -> [{"id": "V1", "kind": "video", "name": "Video 1", "muted": false, "clips": [{"id": "V1@0", "name": "verify-clip-1080x1920-30fps.mp4", "start_ticks": "0", "end_ticks": "508032000000", "in_ticks": "0", "out_ticks": "508032000000", "disabled": false, "speed": 1, "reversed": false, "adjustment_layer": false, "effects": [{"index": 0, "match_name": "AE.ADBE Opacity", "name": "Opacity", "params": [{"index": 0, "name": "Opacity", "value": 100, "keyframes": 0}, {"index": 1, "name": "Blend Mode", "value": 18, "keyframes": 0}, {"index": 2, "name": "Blend Mode", "value": 0, "keyframes": 0}]}, {"index": 1, "match_name": "AE.ADBE Motion", "name": "Motion", "params": [{"index": 0, "name": "Position", "value": [0.5, 0.5], "keyframes": 0}, {"index": 1, "name": "Scale", "value": 100, "keyframes": 0}, {"index": 2, "name": "Scale Width", "value": 100, "keyframes": 0}, {"index": 3, "name": " ", "value": true, "keyframes": 0}, {"index": 4, "name": "Rotation", "value": 0, "keyframes": 0}, {"index": 5, "name": "Anchor Point", "value": [0.5, 0.5], "keyframes": 0}, {"index": 6, "name": "Anti-flicker Filter", "value": 0, "keyframes": 0}, {"index": 7, "name": "Crop Left", "value": 0, "keyframes": 0}, {"index": 8, "name": "Crop Top", "value": 0, "keyframes": 0}, {"index": 9, "name": "Crop Right", "value": 0, "keyframes": 0}, {"index": 10, "name": "Crop Bottom", "value": 0, "keyframes": 0}]}]}, {"id": "V1@508032000000", "name": "verify-clip-1080x1920-30fps.mp4", "start_ticks": "508032000000", "end_ticks": "1016064000000", "in_ticks": "508032000000", "out_ticks": "1016064000000", "disabled": false, "speed": 1, "reversed": false, "adjustment_layer": false, "effects": [{"index": 0, "match_name": "AE.ADBE Opacity", "name": "Opacity", "params": [{"index": 0, "name": "Opacity", "value": 100, "keyframes": 0}, {"index": 1, "name": "Blend Mode", "value": 18, "keyframes": 0}, {"index": 2, "name": "Blend Mode", "value": 0, "keyframes": 0}]}, {"index": 1, "match_name": "AE.ADBE Motion", "name": "Motion", "params": [{"index": 0, "name": "Position", "value": [0.5, 0.5], "keyframes": 0}, {"index": 1, "name": "Scale", "value": 100, "keyframes": 0}, {"index": 2, "name": "Scale Width", "value": 100, "keyframes": 0}, {"index": 3, "name": " ", "value": true, "keyframes": 0}, {"index": 4, "name": "Rotation", "value": 0, "keyframes": 0}, {"index": 5, "name": "Anchor Point", "value": [0.5, 0.5], "keyframes": 0}, {"index": 6, "name": "Anti-flicker Filter", "value": 0, "keyframes": 0}, {"index": 7, "name": "Crop Left", "value": 0, "keyframes": 0}, {"index": 8, "name": "Crop Top", "value": 0, "keyframes": 0}, {"index": 9, "name": "Crop Right", "value": 0, "keyframes": 0}, {"index": 10, "name": "Crop Bottom", "value": 0, "keyframes": 0}]}]}, {"id": "V1@1016064000000", "name": "verify-clip-1080x1920-30fps.mp4", "start_ticks": "1016064000000", "end_ticks": "1524096000000", "in_ticks": "1016064000000", "out_ticks": "1524096000000", "disabled": false, "speed": 1, "reversed": false, "adjustment_layer": false, "effects": [{"index": 0, "match_name": "AE.ADBE Opacity", "name": "Opacity", "params": [{"index": 0, "name": "Opacity", "value": 100, "keyframes": 0}, {"index": 1, "name": "Blend Mode", "value": 18, "keyframes": 0}, {"index": 2, "name": "Blend Mode", "value": 0, "keyframes": 0}]}, {"index": 1, "match_name": "AE.ADBE Motion", "name": "Motion", "params": [{"index": 0, "name": "Position", "value": [0.5, 0.5], "keyframes": 0}, {"index": 1, "name": "Scale", "value": 100, "keyframes": 0}, {"index": 2, "name": "Scale Width", "value": 100, "keyframes": 0}, {"index": 3, "name": " ", "value": true, "keyframes": 0}, {"index": 4, "name": "Rotation", "value": 0, "keyframes": 0}, {"index": 5, "name": "Anchor Point", "value": [0.5, 0.5], "keyframes": 0}, {"index": 6, "name": "Anti-flicker Filter", "value": 0, "keyframes": 0}, {"index": 7, "name": "Crop Left", "value": 0, "keyframes": 0}, {"index": 8, "name": "Crop Top", "value": 0, "keyframes": 0}, {"index": 9, "name": "Crop Right", "value": 0, "keyframes": 0}, {"index": 10, "name": "Crop Bottom", "value": 0, "keyframes": 0}]}]}]}, {"id": "A1", "kind": "audio", "name": "Audio 1", "muted": false, "clips": [{"id": "A1@0", "name": "verify-clip-1080x1920-30fps.mp4", "start_ticks": "0", "end_ticks": "508032000000", "in_ticks": "0", "out_ticks": "508032000000", "disabled": false, "speed": 1, "reversed": false, "effects": [{"index": 0, "match_name": "Internal Volume Mono", "name": "Volume", "params": [{"index": 0, "name": "Mute", "value": false, "keyframes": 0}, {"index": 1, "name": "Level", "value": 0.17782793939113617, "keyframes": 0}]}]}, {"id": "A1@508032000000", "name": "verify-clip-1080x1920-30fps.mp4", "start_ticks": "508032000000", "end_ticks": "1016064000000", "in_ticks": "508032000000", "out_ticks": "1016064000000", "disabled": false, "speed": 1, "reversed": false, "effects": [{"index": 0, "match_name": "Internal Volume Mono", "name": "Volume", "params": [{"index": 0, "name": "Mute", "value": false, "keyframes": 0}, {"index": 1, "name": "Level", "value": 0.17782793939113617, "keyframes": 0}]}]}, {"id": "A1@1016064000000", "name": "verify-clip-1080x1920-30fps.mp4", "start_ticks": "1016064000000", "end_ticks": "1524096000000", "in_ticks": "1016064000000", "out_ticks": "1524096000000", "disabled": false, "speed": 1, "reversed": false, "effects": [{"index": 0, "match_name": "Internal Volume Mono", "name": "Volume", "params": [{"index": 0, "name": "Mute", "value": false, "keyframes": 0}, {"index": 1, "name": "Level", "value": 0.17782793939113617, "keyframes": 0}]}]}]}]FAIL  prove-native: 57 of 58 not PASS: cmd.edit.clear, cmd.edit.cut, cmd.edit.copy, cmd.edit.paste, cmd.edit.pasteinsert, cmd.clip.linkaudioandvideo, cmd.clip.videooptions.addframehold, cmd.clip.videooptions.insertframeholdsegment, cmd.clip.opticalflow, cmd.clip.framesample, cmd.sequence.razorateditline.all, cmd.sequence.applydefaultaudiotransition, cmd.sequence.applydefaultvideotransition, cmd.sequence.applydefaulttransitions, cmd.sequence.lift, cmd.sequence.extract, cmd.sequence.selectionfollowsplayhead, cmd.set.marker, cmd.marker.clearmarker.all, cmd.common.setin, cmd.common.setout, cmd.marker.setsequenceinoutmarkeraroundselection.out, cmd.marker.setsequenceinoutmarkeraroundtargetclip, cmd.clear.inandout, cmd.clear.in, cmd.clear.out, cmd.marker.clearmarker.current, cmd.set.rangedmarker, cmd.set.rangedmarker.inandout, cmd.set.colorgrade.marker, cmd.marker.copypaste.includessequencemarkers, cmd.graphics.add.text, cmd.graphics.add.text.vertical, cmd.graphics.add.shape.rectangle, cmd.graphics.add.shape.ellipse, cmd.graphics.add.shape.polygon, cmd.graphics.alignment.horizontal.left, cmd.graphics.alignment.horizontal.center, cmd.graphics.alignment.horizontal.right, cmd.graphics.alignment.vertical.top, cmd.graphics.alignment.vertical.center, cmd.graphics.alignment.vertical.bottom, cmd.monitor.playback.resolution.full, cmd.monitor.playback.resolution.quarter, cmd.monitor.playback.resolution.eighth, cmd.monitor.playback.resolution.sixteenth, cmd.monitor.paused.resolution.half, cmd.monitor.paused.resolution.quarter, cmd.monitor.output.red, cmd.monitor.output.green, cmd.monitor.output.blue, cmd.sequence.increaseclipvolume, cmd.sequence.decreaseclipvolume, cmd.timeline.slide.right.one, cmd.timeline.slip.left.one, cmd.sequence.rippletrimnextedittoplayhead, cmd.sequence.addvideotrack
+
+# Premiere coverage ledger
+
+Generated by `python tools/premiere/ledger.py` from `premiere-catalogue.json`, `docs/PREMIERE_FACTS.md` and the command log. Do not edit by hand.
+
+Premiere 27.0.0.88, command table `913fd2610eaf8217`.
+
+| Status | Commands |
+| --- | --- |
+| LIVE-MODELLED | 100 |
+| LIVE | 19 |
+| DID-NOTHING | 7 |
+| REFUSED-by-rule | 190 |
+| GAP | 476 |
+| lead-only | 970 |
+| total | 1762 |
+
+## Most used, not yet modelled
+
+| Command | Display | Status | Calls | Notes | Rebound |
+| --- | --- | --- | --- | --- | --- |
+| `cmd.edit.undo` | Undo | LIVE | 16 | 0 |  |
+| `cmd.edit.copy` | Copy | LIVE | 3 | 6 |  |
+| `cmd.sequence.matchframe` | Match Frame | LIVE | 0 | 5 |  |
+| `menu:Window > UXP Plugins > CutDeck` |  | LIVE | 2 | 1 |  |
+| `cmd.transport.sequence.end` |  | GAP | 1 | 0 |  |
+| `cmd.clip.aeify` | Replace with After Effects Composition | GAP | 0 | 0 | Ctrl+Alt+1 |
+| `cmd.clip.audiooptions.nudgevolumedown3` |  | GAP | 0 | 0 | code 0xc0000036 |
+| `cmd.clip.audiooptions.nudgevolumeup3` |  | GAP | 0 | 0 | code 0xc0000039 |
+| `cmd.clip.fittoframe` | Fit to frame | GAP | 0 | 0 | Ctrl+Alt+5 |
+| `cmd.clip.nestify` | Nest... | LIVE | 0 | 0 | Ctrl+Alt+2 |
+| `cmd.clip.synchronizeclips` | Synchronize... | GAP | 0 | 0 | Ctrl+Alt+4 |
+| `cmd.edit.label.0` | Violet | GAP | 0 | 0 | Ctrl+Shift+8 |
+| `cmd.edit.label.1` | Iris | GAP | 0 | 0 | Ctrl+Shift+1 |
+| `cmd.edit.label.11` | Magenta | GAP | 0 | 0 | Ctrl+Shift+7 |
+| `cmd.edit.label.12` | Tan | GAP | 0 | 0 | Ctrl+Shift+9 |
+| `cmd.edit.label.2` | Caribbean | GAP | 0 | 0 | Ctrl+Shift+2 |
+| `cmd.edit.label.4` | Cerulean | GAP | 0 | 0 | Ctrl+Shift+3 |
+| `cmd.edit.label.8` |  | GAP | 0 | 0 | Ctrl+Shift+4 |
+| `cmd.edit.label.9` |  | GAP | 0 | 0 | Ctrl+Shift+6 |
+| `cmd.edit.selectall` | Select All | LIVE | 0 | 1 |  |
+| `cmd.file.batchcapture` |  | GAP | 0 | 0 | code 0xc |
+| `cmd.file.capture` |  | GAP | 0 | 0 | code 0xb |
+| `cmd.file.save` | Save | GAP | 0 | 1 |  |
+| `cmd.marker.add.1` |  | GAP | 0 | 0 | code 0xc0000032 |
+| `cmd.sequence.previewyellow` | Render Entire Work Area | GAP | 0 | 0 | Ctrl+Alt+Enter |
+| `cmd.timeline.togglelockaudiotracks` |  | GAP | 0 | 0 | Ctrl+Alt+Y |
+| `cmd.timeline.togglelockvideotracks` |  | LIVE | 0 | 0 | Ctrl+Alt+T |
+| `cmd.titler.menu.templates` |  | GAP | 0 | 0 | Ctrl+J |
+| `cmd.tlnav.reveal.nested.sequence` |  | GAP | 0 | 0 | Ctrl+Shift+F |
+| `cmd.toggle.fullscreen.monitor` |  | GAP | 0 | 0 | code 0x10 |
+
+## Panel-value commands with goldens (not in the totals)
+
+| Golden | Command | Preconditions | Changes | Undo |
+| --- | --- | --- | --- | --- |
+| `effect-controls-add-effect-tint.json` | `cutdeck:add_effect` | - | 1 | restores all |
+| `effect-controls-add-transition-cross-dissolve.json` | `cutdeck:add_transition` | - | 1 | restores all |
+| `transitions-single-sided-both.json` | `cutdeck:add_transition` | open_sequence, select_clips, set_playhead, menu_command, add_transition | 1 | restores all |
+| `transitions-single-sided-chain-heads-first.json` | `cutdeck:add_transition` | open_sequence, select_clips, set_playhead, menu_command, set_playhead, menu_command, add_transition | 1 | restores all |
+| `transitions-single-sided-chain-tails-first.json` | `cutdeck:add_transition` | open_sequence, select_clips, set_playhead, menu_command, set_playhead, menu_command, add_transition | 1 | restores all |
+| `transitions-single-sided-head.json` | `cutdeck:add_transition` | open_sequence, select_clips, set_playhead, menu_command | 1 | restores all |
+| `transitions-single-sided-tail.json` | `cutdeck:add_transition` | open_sequence, select_clips, set_playhead, menu_command | 1 | restores all |
+| `effect-controls-set-param-blur-dimensions.json` | `cutdeck:set_param` | open_sequence, add_effect | 1 | restores all |
+| `effect-controls-set-param-repeat-edge-pixels.json` | `cutdeck:set_param` | open_sequence, add_effect | 1 | restores all |
+| `effect-controls-set-param-tint-amount.json` | `cutdeck:set_param` | add_effect | 1 | restores all |
+| `effect-controls-set-param-tint-map-black-to.json` | `cutdeck:set_param` | open_sequence, add_effect | 1 | restores all |
+| `effect-controls-set-param-tint-map-white-to.json` | `cutdeck:set_param` | open_sequence, add_effect | 1 | restores all |
+| `effect-controls-set-param-uniform-scale.json` | `cutdeck:set_param` | open_sequence | 1 | restores all |
+| `effect-controls-set-transition-duration.json` | `cutdeck:set_transition` | add_transition | 1 | restores all |
+| `effect-controls-ui-audio-transition-alignment.json` | `cutdeck:set_transition_setting` | open_sequence, select_clips, set_playhead, menu_command, menu_command | 1 | restores all |
+| `effect-controls-ui-audio-transition-duration.json` | `cutdeck:set_transition_setting` | open_sequence, select_clips, set_playhead, menu_command, menu_command | 1 | restores all |
+| `effect-controls-ui-audio-transition-fade-shape.json` | `cutdeck:set_transition_setting` | open_sequence, select_clips, set_playhead, menu_command, menu_command | 1 | restores all |
+| `effect-controls-ui-audio-transition-fade-value.json` | `cutdeck:set_transition_setting` | open_sequence, select_clips, set_playhead, menu_command, menu_command | 1 | restores all |
+| `effect-controls-ui-transition-duration.json` | `cutdeck:set_transition_setting` | open_sequence, select_clips, set_playhead, menu_command, add_transition | 1 | restores all |
+| `effect-controls-ui-transition-ease-in.json` | `cutdeck:set_transition_setting` | open_sequence, add_transition | 1 | restores all |
+| `effect-controls-ui-transition-invert-focus.json` | `cutdeck:set_transition_setting` | open_sequence, add_transition | 1 | restores all |
+| `effect-controls-ui-transition-start.json` | `cutdeck:set_transition_setting` | open_sequence, add_transition | 1 | restores all |
+| `effect-controls-ui-transition-type.json` | `cutdeck:set_transition_setting` | open_sequence, add_transition | 1 | restores all |
+
+## CutDeck commands by agent calls
+
+| Command | Calls |
+| --- | --- |
+| `hks_status` | 3853 |
+| `list_project` | 3676 |
+| `set_param` | 762 |
+| `export_frame` | 498 |
+| `read_timeline` | 232 |
+| `read_sequence` | 83 |
+| `save_project` | 39 |
+| `open_sequence` | 37 |
+| `menu_command` | 31 |
+| `edit_clips` | 30 |
+| `build_sequence` | 28 |
+| `timeline_transcript` | 28 |
+| `remove_piece` | 19 |
+| `set_playhead` | 15 |
+| `inspect_selection` | 15 |
+| `cut_copy` | 13 |
+| `add_transition` | 13 |
+| `export_sequence` | 8 |
+| `select_clips` | 7 |
+| `duplicate_sequence` | 7 |
+
+9 ledger feature files: ledger-clip.md, ledger-edit.md, ledger-global.md, ledger-graphics-and-titles.md, ledger-markers.md, ledger-sequence.md, ledger-timeline.md, ledger-view.md, ledger-window.md
+INFO  1 proof(s) written to docs/research/native-proofs.json; evidence E:\Me\5.Claude\Transcriber_v2\.claude\worktrees\b4-focus\output\verify-cutdeck\runs\20261203-193145-b4-focus\prove-native-193237.json

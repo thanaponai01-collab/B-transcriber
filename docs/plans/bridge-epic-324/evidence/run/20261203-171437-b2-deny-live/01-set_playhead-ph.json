@@ -1,0 +1,15 @@
+{
+ "n": 1,
+ "command": "set_playhead",
+ "args": {
+  "sequence": "fixture simple",
+  "ticks": "762048000000"
+ },
+ "at": "2026-12-03T17:14:45.325272",
+ "result": {
+  "name": "fixture simple",
+  "set": true,
+  "playhead_ticks": "762048000000"
+ },
+ "ok": true
+}

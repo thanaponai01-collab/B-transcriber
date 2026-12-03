@@ -1,0 +1,10 @@
+{
+ "n": 11,
+ "command": "native_undo",
+ "args": {
+  "receipt": "undo-af9f33a00c8c"
+ },
+ "at": "2026-12-03T17:15:09.958304",
+ "error": "denied: history: native Undo runs only for the receipt just redeemed; nothing was sent",
+ "ok": false
+}

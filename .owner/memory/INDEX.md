@@ -31,6 +31,10 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 - [open] [Cheaper to grow and to use](command-layer.md) — oracle at 0 differences; shared check helpers and a words family built; schema, typed params, batch, idempotency key, spec hash not worth it
 
+## CutDeck Bridge
+
+- [open] [Bridge full potential, issue 324](bridge-epic-324.md) — probes a-d live 2026-12-03 (Suite3/ColorGrade reads, background panel focus, non-atomic batch, callback threads); plan with C1/S1 bug fixes first
+
 ## Premiere crashes
 
 - [open] [Premiere dies after a panel command](premiere-crash-after-command.md) — remove-then-build recipe 3 times, exact replay passed twice; helper now keeps Premiere's crash data (output/premiere/crashes)

@@ -1,0 +1,197 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 0 and seed -895768933404507326 with 1 worker on 24 cores with 8128MB heap and 64MB offheap memory [pid: 27352] (Windows 11 10.0 amd64, Eclipse Adoptium 25.0.5 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file C:\Users\thana\AppData\Local\Temp\claude\b61dc8d64717bad2\a3107af2-7795-4123-8c84-b0126766c312\scratchpad\tla\mut\RFreeWithRefs.tla
+Parsing file C:\Users\thana\AppData\Local\Temp\statechart-gD7eEY\statechart-RQ5yMA\tmp-verdict-1\Naturals.tla
+Parsing file C:\Users\thana\AppData\Local\Temp\statechart-gD7eEY\statechart-RQ5yMA\tmp-verdict-1\Sequences.tla
+Parsing file C:\Users\thana\AppData\Local\Temp\statechart-gD7eEY\statechart-RQ5yMA\tmp-verdict-1\FiniteSets.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module RFreeWithRefs
+Starting... (2026-12-03 14:08:47)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-03 14:08:47.
+Error: Invariant NoUseAfterFree is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ listening = TRUE
+/\ mySeq = <<0, 0>>
+/\ refs = 0
+/\ dropped = FALSE
+/\ drops = 0
+/\ told = {}
+/\ fired = 0
+/\ touchedFreed = FALSE
+/\ cursor = 1
+/\ have = 0
+/\ senderHolds = FALSE
+/\ got = <<>>
+/\ shut = "live"
+/\ resume = 1
+/\ nextSeq = 1
+/\ spc = "idle"
+/\ gen = 0
+/\ wpc = <<"idle", "idle">>
+/\ freed = FALSE
+/\ ring = <<>>
+/\ batch = <<>>
+/\ sgen = 0
+/\ connected = FALSE
+
+State 2: <CallbackFires line 83, col 5 to line 89, col 53 of module RFreeWithRefs>
+/\ listening = TRUE
+/\ mySeq = <<0, 0>>
+/\ refs = 1
+/\ dropped = FALSE
+/\ drops = 0
+/\ told = {}
+/\ fired = 1
+/\ touchedFreed = FALSE
+/\ cursor = 1
+/\ have = 0
+/\ senderHolds = FALSE
+/\ got = <<>>
+/\ shut = "live"
+/\ resume = 1
+/\ nextSeq = 1
+/\ spc = "idle"
+/\ gen = 0
+/\ wpc = <<"entered", "idle">>
+/\ freed = FALSE
+/\ ring = <<>>
+/\ batch = <<>>
+/\ sgen = 0
+/\ connected = FALSE
+
+State 3: <ShutdownBegins line 184, col 5 to line 185, col 62 of module RFreeWithRefs>
+/\ listening = TRUE
+/\ mySeq = <<0, 0>>
+/\ refs = 1
+/\ dropped = TRUE
+/\ drops = 0
+/\ told = {}
+/\ fired = 1
+/\ touchedFreed = FALSE
+/\ cursor = 1
+/\ have = 0
+/\ senderHolds = FALSE
+/\ got = <<>>
+/\ shut = "joining"
+/\ resume = 1
+/\ nextSeq = 1
+/\ spc = "idle"
+/\ gen = 0
+/\ wpc = <<"entered", "idle">>
+/\ freed = FALSE
+/\ ring = <<>>
+/\ batch = <<>>
+/\ sgen = 0
+/\ connected = FALSE
+
+State 4: <SenderExits line 164, col 5 to line 166, col 98 of module RFreeWithRefs>
+/\ listening = TRUE
+/\ mySeq = <<0, 0>>
+/\ refs = 1
+/\ dropped = TRUE
+/\ drops = 0
+/\ told = {}
+/\ fired = 1
+/\ touchedFreed = FALSE
+/\ cursor = 1
+/\ have = 0
+/\ senderHolds = FALSE
+/\ got = <<>>
+/\ shut = "joining"
+/\ resume = 1
+/\ nextSeq = 1
+/\ spc = "exited"
+/\ gen = 0
+/\ wpc = <<"entered", "idle">>
+/\ freed = FALSE
+/\ ring = <<>>
+/\ batch = <<>>
+/\ sgen = 0
+/\ connected = FALSE
+
+State 5: <ShutdownJoinsSender line 188, col 5 to line 189, col 71 of module RFreeWithRefs>
+/\ listening = TRUE
+/\ mySeq = <<0, 0>>
+/\ refs = 1
+/\ dropped = TRUE
+/\ drops = 0
+/\ told = {}
+/\ fired = 1
+/\ touchedFreed = FALSE
+/\ cursor = 1
+/\ have = 0
+/\ senderHolds = FALSE
+/\ got = <<>>
+/\ shut = "returned"
+/\ resume = 1
+/\ nextSeq = 1
+/\ spc = "exited"
+/\ gen = 0
+/\ wpc = <<"entered", "idle">>
+/\ freed = FALSE
+/\ ring = <<>>
+/\ batch = <<>>
+/\ sgen = 0
+/\ connected = FALSE
+
+State 6: <RingFreed line 193, col 5 to line 195, col 64 of module RFreeWithRefs>
+/\ listening = TRUE
+/\ mySeq = <<0, 0>>
+/\ refs = 1
+/\ dropped = TRUE
+/\ drops = 0
+/\ told = {}
+/\ fired = 1
+/\ touchedFreed = FALSE
+/\ cursor = 1
+/\ have = 0
+/\ senderHolds = FALSE
+/\ got = <<>>
+/\ shut = "gone"
+/\ resume = 1
+/\ nextSeq = 1
+/\ spc = "exited"
+/\ gen = 0
+/\ wpc = <<"entered", "idle">>
+/\ freed = TRUE
+/\ ring = <<>>
+/\ batch = <<>>
+/\ sgen = 0
+/\ connected = FALSE
+
+State 7: <CallbackAppends line 101, col 5 to line 111, col 60 of module RFreeWithRefs>
+/\ listening = TRUE
+/\ mySeq = <<0, 0>>
+/\ refs = 0
+/\ dropped = TRUE
+/\ drops = 0
+/\ told = {}
+/\ fired = 1
+/\ touchedFreed = TRUE
+/\ cursor = 1
+/\ have = 0
+/\ senderHolds = FALSE
+/\ got = <<>>
+/\ shut = "gone"
+/\ resume = 1
+/\ nextSeq = 2
+/\ spc = "exited"
+/\ gen = 0
+/\ wpc = <<"idle", "idle">>
+/\ freed = TRUE
+/\ ring = <<1>>
+/\ batch = <<>>
+/\ sgen = 0
+/\ connected = FALSE
+
+486 states generated, 249 distinct states found, 113 states left on queue.
+The depth of the complete state graph search is 7.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 4 and the 95th percentile is 3).
+Finished in 00s at (2026-12-03 14:08:47)
+

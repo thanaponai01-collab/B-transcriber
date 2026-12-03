@@ -1,0 +1,207 @@
+{
+ "start": {
+  "t": 1796280312.556626,
+  "foreground": 2170486,
+  "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+  "last_input": 235635500,
+  "premiere": 2170486,
+  "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+  "premiere_focus": 2170486,
+  "premiere_focus_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+  "premiere_active": 2170486
+ },
+ "setup": {
+  "open_sequence": {
+   "foreground_unchanged": true,
+   "last_input_unchanged": false,
+   "error": null,
+   "fg_after": "'' <DroverLord - Window Class>"
+  },
+  "set_playhead": {
+   "foreground_unchanged": true,
+   "last_input_unchanged": true,
+   "error": null,
+   "fg_after": "'' <DroverLord - Window Class>"
+  },
+  "select_clips []": {
+   "foreground_unchanged": true,
+   "last_input_unchanged": true,
+   "error": null,
+   "fg_after": "'' <DroverLord - Window Class>"
+  },
+  "read_timeline": {
+   "foreground_unchanged": true,
+   "last_input_unchanged": true,
+   "error": null,
+   "fg_after": "'\u25d1 CutDeck Bridge full-potential epic #324' <CASCADIA_HOSTING_WINDOW_CLASS>"
+  },
+  "screenshot": {
+   "foreground_unchanged": true,
+   "last_input_unchanged": true,
+   "error": null,
+   "fg_after": "'Untitled - Notepad' <Notepad>"
+  }
+ },
+ "loop": [
+  {
+   "panel": "Program Monitors",
+   "fg_unchanged": true,
+   "last_input_unchanged": false,
+   "fg_after": "'Untitled - Notepad' <Notepad>",
+   "focus_hwnd_after": 4396228,
+   "focus_text_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "sequence_after": "fixture nest",
+   "ms": 11.2
+  },
+  {
+   "panel": "Effect Controls",
+   "fg_unchanged": true,
+   "last_input_unchanged": true,
+   "fg_after": "'Untitled - Notepad' <Notepad>",
+   "focus_hwnd_after": 9641660,
+   "focus_text_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "sequence_after": "fixture nest",
+   "ms": 11.99
+  },
+  {
+   "panel": "Timelines",
+   "fg_unchanged": true,
+   "last_input_unchanged": true,
+   "fg_after": "'Untitled - Notepad' <Notepad>",
+   "focus_hwnd_after": 3739252,
+   "focus_text_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "sequence_after": "fixture nest",
+   "ms": 12.1
+  },
+  {
+   "panel": "Projects",
+   "fg_unchanged": true,
+   "last_input_unchanged": true,
+   "fg_after": "'Untitled - Notepad' <Notepad>",
+   "focus_hwnd_after": 4592030,
+   "focus_text_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "sequence_after": "fixture nest",
+   "ms": 11.87
+  },
+  {
+   "panel": "Properties2",
+   "fg_unchanged": true,
+   "last_input_unchanged": true,
+   "fg_after": "'Untitled - Notepad' <Notepad>",
+   "focus_hwnd_after": 2956130,
+   "focus_text_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "sequence_after": "fixture nest",
+   "ms": 10.41
+  },
+  {
+   "panel": "MarkerList",
+   "fg_unchanged": true,
+   "last_input_unchanged": true,
+   "fg_after": "'Untitled - Notepad' <Notepad>",
+   "focus_hwnd_after": 854946,
+   "focus_text_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "sequence_after": "fixture nest",
+   "ms": 6.37
+  },
+  {
+   "panel": "Effects",
+   "fg_unchanged": true,
+   "last_input_unchanged": true,
+   "fg_after": "'Untitled - Notepad' <Notepad>",
+   "focus_hwnd_after": 11997110,
+   "focus_text_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "sequence_after": "fixture nest",
+   "ms": 7.98
+  },
+  {
+   "panel": "Timelines",
+   "fg_unchanged": true,
+   "last_input_unchanged": true,
+   "fg_after": "'Untitled - Notepad' <Notepad>",
+   "focus_hwnd_after": 3739252,
+   "focus_text_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "sequence_after": "fixture nest",
+   "ms": 7.68
+  },
+  {
+   "panel": "Timelines.0.0",
+   "fg_unchanged": true,
+   "last_input_unchanged": true,
+   "fg_after": "'Untitled - Notepad' <Notepad>",
+   "focus_hwnd_after": 3739252,
+   "focus_text_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "sequence_after": "fixture nest",
+   "ms": 13.83
+  },
+  {
+   "panel": "Effect Controls.0.0",
+   "fg_unchanged": true,
+   "last_input_unchanged": true,
+   "fg_after": "'Untitled - Notepad' <Notepad>",
+   "focus_hwnd_after": 9641660,
+   "focus_text_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "sequence_after": "fixture nest",
+   "ms": 4.15
+  },
+  {
+   "panel": "Color Controls.0.0",
+   "fg_unchanged": true,
+   "last_input_unchanged": true,
+   "fg_after": "'Untitled - Notepad' <Notepad>",
+   "focus_hwnd_after": 1775410,
+   "focus_text_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "sequence_after": "fixture nest",
+   "ms": 12.48
+  }
+ ],
+ "behaviour": [
+  {
+   "panel": "Program Monitors",
+   "at": "508032000000",
+   "sequence_before": "fixture nest",
+   "sequence_after": "fixture nest",
+   "v_clips_before": 1,
+   "v_clips_after": 1,
+   "focus_fg_unchanged": true,
+   "cut_fg_unchanged": true,
+   "focus_hwnd": 4396228,
+   "last_input_unchanged": false
+  },
+  {
+   "panel": "Timelines",
+   "at": "762048000000",
+   "sequence_before": "fixture nest",
+   "sequence_after": "fixture nest",
+   "v_clips_before": 1,
+   "v_clips_after": 2,
+   "focus_fg_unchanged": true,
+   "cut_fg_unchanged": true,
+   "focus_hwnd": 3739252,
+   "last_input_unchanged": false
+  },
+  {
+   "panel": "Effect Controls",
+   "at": "1016064000000",
+   "sequence_before": "fixture nest",
+   "sequence_after": "fixture nest",
+   "v_clips_before": 2,
+   "v_clips_after": 2,
+   "focus_fg_unchanged": true,
+   "cut_fg_unchanged": false,
+   "focus_hwnd": 9641660,
+   "last_input_unchanged": false
+  },
+  {
+   "panel": "Timelines",
+   "at": "1270080000000",
+   "sequence_before": "fixture nest",
+   "sequence_after": "fixture nest",
+   "v_clips_before": 2,
+   "v_clips_after": 3,
+   "focus_fg_unchanged": true,
+   "cut_fg_unchanged": true,
+   "focus_hwnd": 3739252,
+   "last_input_unchanged": false
+  }
+ ]
+}

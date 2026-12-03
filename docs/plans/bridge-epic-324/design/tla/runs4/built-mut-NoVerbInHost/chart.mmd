@@ -1,0 +1,54 @@
+---
+title: "CutDeck Bridge as built (PR ﬂ°°35¶ß332): lifetime"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: live
+    lg1: bug
+    lg2: Breaks OneVerbInHost
+    lg3: Path to the OneVerbInHost bug
+  }
+  class lg0 blue
+  class lg1 orange
+  class lg2 breaks
+  class lg3 bugPath
+  state "starting" as s0 {
+    s1: quiet
+    [*] --> s1
+  }
+  state "bridge 1: none" as s2 {
+    s3: quiet
+    [*] --> s3
+  }
+  state "bridge 1: started" as s4 {
+    s5: quiet
+    [*] --> s5
+  }
+  state "bridge 1: live" as s6 {
+    s7: quiet
+    s8: 1 verb(s) in the host
+    s9: 2 verb(s) in the host
+    [*] --> s7
+  }
+  [*] --> s0
+  s1 --> s2: Premiere calls Connect
+  s3 --> s4: start() spawns the pipe thread
+  s5 --> s6: Connect publishes the bridge in live
+  s7 --> s7: the pipe thread checks stopping and reads or the client sends a request line or the pipe thread queues the request or Premiere calls Update (live.load) or Update counts itself in or Update reads stopping or Update reads queued or Update sets verbInHost or Update takes the queue
+  s7 --> s8: Update claims the next job
+  s8 --> s8: the pipe thread's wait ends or the pipe thread writes the reply or the pipe thread checks stopping and reads or the client sends a request line or the pipe thread queues the request or Premiere calls Update (live.load) or Update counts itself in or Update reads stopping or Update reads queued or Update sets verbInHost or Update takes the queue
+  s8 --> s9: Update claims the next job
+  classDef breaks fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834
+  class s1 blue
+  class s1 bugPath
+  class s3 blue
+  class s3 bugPath
+  class s5 blue
+  class s5 bugPath
+  class s7 blue
+  class s7 bugPath
+  class s8 blue
+  class s8 bugPath
+  class s9 orange
+  class s9 breaks
+  class s9 bugPath

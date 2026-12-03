@@ -1,0 +1,26 @@
+{
+ "segments": [
+  [
+   "0",
+   "762048000000",
+   2
+  ],
+  [
+   "762048000000",
+   "1778112000000",
+   1
+  ],
+  [
+   "1778112000000",
+   "3048192000000",
+   2
+  ]
+ ],
+ "same_cut_list": true,
+ "native_switches": 3,
+ "premiere_grabs": 0,
+ "foreground_kept": true,
+ "wall_s": 1.541,
+ "wall_per_cut_s": 0.514,
+ "error": null
+}

@@ -1,0 +1,10 @@
+{
+ "n": 22,
+ "command": "native_undo",
+ "args": {
+  "receipt": "undo-3a18d79528aa"
+ },
+ "at": "2026-12-03T17:25:39.337328",
+ "error": "denied: history: no live undo receipt 'undo-3a18d79528aa': a receipt comes from a native write that read back a change (add_video_track, delete_empty_tracks), is used once, and any later write command voids it. Undo otherwise with premiere_menu_command \"Edit > Undo\"; nothing was sent",
+ "ok": false
+}

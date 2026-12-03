@@ -1,0 +1,139 @@
+{
+ "n": 4,
+ "command": "read_timeline",
+ "args": {
+  "sequence": "fixture simple"
+ },
+ "at": "2026-12-03T17:14:46.105893",
+ "result": {
+  "name": "fixture simple",
+  "sequence_id": "c5125d89-9613-4ceb-ba73-fcb670edb37e",
+  "active": true,
+  "width": 1080,
+  "height": 1920,
+  "ticks_per_frame": "8467200000",
+  "in_ticks": "-101606400000000000",
+  "out_ticks": "-101606400000000000",
+  "end_ticks": "1524096000000",
+  "playhead_ticks": "762048000000",
+  "tracks": [
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "Video 1",
+    "muted": false,
+    "clips": [
+     {
+      "id": "V1@0",
+      "name": "verify-clip-1080x1920-30fps.mp4",
+      "start_ticks": "0",
+      "end_ticks": "762048000000",
+      "in_ticks": "0",
+      "out_ticks": "762048000000",
+      "disabled": false,
+      "selected": false,
+      "speed": 1,
+      "reversed": false,
+      "adjustment_layer": false,
+      "media": "E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\media\\verify-clip-1080x1920-30fps.mp4"
+     },
+     {
+      "id": "V1@762048000000",
+      "name": "verify-clip-1080x1920-30fps.mp4",
+      "start_ticks": "762048000000",
+      "end_ticks": "1524096000000",
+      "in_ticks": "762048000000",
+      "out_ticks": "1524096000000",
+      "disabled": false,
+      "selected": false,
+      "speed": 1,
+      "reversed": false,
+      "adjustment_layer": false,
+      "media": "E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\media\\verify-clip-1080x1920-30fps.mp4"
+     }
+    ]
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "Video 2",
+    "muted": false,
+    "clips": []
+   },
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "Video 3",
+    "muted": false,
+    "clips": []
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "Audio 1",
+    "muted": false,
+    "clips": [
+     {
+      "id": "A1@0",
+      "name": "verify-clip-1080x1920-30fps.mp4",
+      "start_ticks": "0",
+      "end_ticks": "762048000000",
+      "in_ticks": "0",
+      "out_ticks": "762048000000",
+      "disabled": false,
+      "selected": false,
+      "speed": 1,
+      "reversed": false,
+      "media": "E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\media\\verify-clip-1080x1920-30fps.mp4"
+     },
+     {
+      "id": "A1@762048000000",
+      "name": "verify-clip-1080x1920-30fps.mp4",
+      "start_ticks": "762048000000",
+      "end_ticks": "1524096000000",
+      "in_ticks": "762048000000",
+      "out_ticks": "1524096000000",
+      "disabled": false,
+      "selected": false,
+      "speed": 1,
+      "reversed": false,
+      "media": "E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\media\\verify-clip-1080x1920-30fps.mp4"
+     }
+    ]
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "Audio 2",
+    "muted": false,
+    "clips": []
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "Audio 3",
+    "muted": false,
+    "clips": []
+   },
+   {
+    "id": "A4",
+    "kind": "audio",
+    "name": "Audio 4",
+    "muted": false,
+    "clips": []
+   }
+  ],
+  "markers": [],
+  "timings": {
+   "clips": 4,
+   "sequence": 0,
+   "header": 0.005,
+   "track_items": 0.002,
+   "range": 0,
+   "read_clips": 0.002,
+   "transitions": 0,
+   "total": 0.009
+  }
+ },
+ "ok": true
+}

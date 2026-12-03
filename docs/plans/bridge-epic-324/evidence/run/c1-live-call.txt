@@ -1,0 +1,2 @@
+reply {'route': 'native', 'command': 'cmd.sequence.razorateditline.all', 'context': 'global', 'reply': {'status': 'dispatched', 'context': 'global', 'command': 'cmd.sequence.razorateditline.all', 'commandName': 'Add Edit to All Tracks'}, 'note': 'The bridge reports only dispatched: read the result back (premiere_read_timeline).'} menu_called [] ms 11.27
+module E:\Me\5.Claude\Transcriber_v2\.claude\worktrees\c1-lost\cutdeck\native_bridge.py

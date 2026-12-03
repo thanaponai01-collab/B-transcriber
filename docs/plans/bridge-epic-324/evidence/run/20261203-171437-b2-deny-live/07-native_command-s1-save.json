@@ -1,0 +1,11 @@
+{
+ "n": 7,
+ "command": "native_command",
+ "args": {
+  "command": "cmd.file.save",
+  "focus": null
+ },
+ "at": "2026-12-03T17:14:58.785098",
+ "error": "denied: save: cmd.file.save is never run through the Bridge: A save writes the user's .prproj. Agents save with save_project (UXP), or File > Save on the menu when no panel is open.; nothing was sent",
+ "ok": false
+}

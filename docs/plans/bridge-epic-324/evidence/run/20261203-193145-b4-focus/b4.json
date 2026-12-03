@@ -1,0 +1,42 @@
+[
+ {
+  "focus": "program",
+  "at_s": 1,
+  "clips_before": 1,
+  "clips_after": 1,
+  "cut": false,
+  "foreground_kept": true,
+  "error": null,
+  "pass": true
+ },
+ {
+  "focus": "timeline",
+  "at_s": 2,
+  "clips_before": 1,
+  "clips_after": 2,
+  "cut": true,
+  "foreground_kept": true,
+  "error": null,
+  "pass": true
+ },
+ {
+  "focus": "effect_controls",
+  "at_s": 3,
+  "clips_before": 2,
+  "clips_after": 2,
+  "cut": false,
+  "foreground_kept": true,
+  "error": null,
+  "pass": true
+ },
+ {
+  "focus": "timeline",
+  "at_s": 4,
+  "clips_before": 2,
+  "clips_after": 3,
+  "cut": true,
+  "foreground_kept": true,
+  "error": null,
+  "pass": true
+ }
+]

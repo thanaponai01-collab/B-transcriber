@@ -1,0 +1,24 @@
+{
+ "n": 25,
+ "command": "delete_empty_tracks",
+ "args": {
+  "sequence": "fixture simple"
+ },
+ "at": "2026-12-03T17:25:44.526402",
+ "result": {
+  "sequence": "fixture simple",
+  "project_path": "\\\\?\\E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-171311.prproj",
+  "command": "cmd.sequence.deletetracks.empty",
+  "changed": true,
+  "before": {
+   "video": 3,
+   "audio": 4
+  },
+  "after": {
+   "video": 1,
+   "audio": 1
+  },
+  "undo_receipt": "undo-3ee3ebec5728"
+ },
+ "ok": true
+}

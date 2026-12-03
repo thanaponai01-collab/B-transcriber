@@ -1,0 +1,575 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Warning: Please run the Java VM which executes TLC with a throughput optimized garbage collector by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 0 and seed -2844933350990494603 with 1 worker on 24 cores with 8128MB heap and 64MB offheap memory [pid: 12368] (Windows 11 10.0 amd64, Eclipse Adoptium 25.0.5 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file E:\Me\5.Claude\Transcriber_v2\.claude\worktrees\bridge-epic-324\docs\plans\bridge-epic-324\design\tla\Built.tla
+Parsing file C:\Users\thana\AppData\Local\Temp\statechart-AyMYK6\statechart-orl6Ei\tmp-verdict-1\Naturals.tla
+Parsing file C:\Users\thana\AppData\Local\Temp\statechart-AyMYK6\statechart-orl6Ei\tmp-verdict-1\FiniteSets.tla
+Parsing file C:\Users\thana\AppData\Local\Temp\statechart-AyMYK6\statechart-orl6Ei\tmp-verdict-1\Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module Built
+Starting... (2026-12-03 23:14:54)
+Implied-temporal checking--satisfiability problem has 4 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-03 23:14:54.
+Progress(17) at 2026-12-03 23:14:57: 17,315 states generated (17,315 s/min), 6,256 distinct states found (6,256 ds/min), 1,712 states left on queue.
+Error: Invariant QueuedTracksQueue is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ fenceExpired = FALSE
+/\ cur = 0
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"none", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<0, 0>>
+/\ updates = 0
+/\ pipe = <<"none", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"none", "none">>
+/\ tick = <<"out", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<0, 0>>
+/\ queue = <<{}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 0
+/\ vih = <<FALSE, FALSE>>
+/\ live = 0
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<FALSE, FALSE>>
+
+State 2: <NextConnect line 75, col 5 to line 78, col 50 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"none", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<0, 0>>
+/\ updates = 0
+/\ pipe = <<"none", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"none", "none">>
+/\ tick = <<"out", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<0, 0>>
+/\ queue = <<{}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 0
+/\ vih = <<FALSE, FALSE>>
+/\ live = 0
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<FALSE, FALSE>>
+
+State 3: <StartSpawns line 82, col 5 to line 85, col 58 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"none", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<0, 0>>
+/\ updates = 0
+/\ pipe = <<"top", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"started", "none">>
+/\ tick = <<"out", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<0, 0>>
+/\ queue = <<{}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 0
+/\ vih = <<FALSE, FALSE>>
+/\ live = 0
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<FALSE, FALSE>>
+
+State 4: <Publish line 94, col 5 to line 96, col 114 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"none", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<0, 0>>
+/\ updates = 0
+/\ pipe = <<"top", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"out", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<0, 0>>
+/\ queue = <<{}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 0
+/\ vih = <<FALSE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<FALSE, FALSE>>
+
+State 5: <PipeTop line 147, col 5 to line 149, col 65 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"none", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<0, 0>>
+/\ updates = 0
+/\ pipe = <<"reading", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"out", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<0, 0>>
+/\ queue = <<{}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 0
+/\ vih = <<FALSE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<FALSE, FALSE>>
+
+State 6: <ClientLine line 164, col 5 to line 166, col 65 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"none", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<0, 0>>
+/\ updates = 0
+/\ pipe = <<"answering", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"out", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<0, 0>>
+/\ queue = <<{}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 0
+/\ vih = <<FALSE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<FALSE, FALSE>>
+
+State 7: <Answer line 170, col 5 to line 177, col 41 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"Pending", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<1, 0>>
+/\ updates = 0
+/\ pipe = <<"waiting", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"out", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<0, 0>>
+/\ queue = <<{1}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 1
+/\ vih = <<FALSE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<TRUE, FALSE>>
+
+State 8: <WaitEnds line 182, col 5 to line 185, col 60 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"Expired", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<1, 0>>
+/\ updates = 0
+/\ pipe = <<"replying", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"out", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<0, 0>>
+/\ queue = <<{1}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 1
+/\ vih = <<FALSE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<TRUE, FALSE>>
+
+State 9: <Reply line 189, col 5 to line 191, col 65 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"Expired", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<1, 0>>
+/\ updates = 0
+/\ pipe = <<"top", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"out", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<0, 0>>
+/\ queue = <<{1}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 1
+/\ vih = <<FALSE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<TRUE, FALSE>>
+
+State 10: <PipeTop line 147, col 5 to line 149, col 65 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"Expired", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<1, 0>>
+/\ updates = 0
+/\ pipe = <<"reading", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"out", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<0, 0>>
+/\ queue = <<{1}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 1
+/\ vih = <<FALSE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<TRUE, FALSE>>
+
+State 11: <ClientLine line 164, col 5 to line 166, col 65 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"Expired", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<1, 0>>
+/\ updates = 0
+/\ pipe = <<"answering", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"out", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<0, 0>>
+/\ queue = <<{1}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 1
+/\ vih = <<FALSE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<TRUE, FALSE>>
+
+State 12: <UpdateEnters line 200, col 5 to line 205, col 76 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"Expired", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<1, 0>>
+/\ updates = 1
+/\ pipe = <<"answering", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"loaded", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<1, 0>>
+/\ queue = <<{1}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 1
+/\ vih = <<FALSE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<TRUE, FALSE>>
+
+State 13: <Count line 209, col 5 to line 211, col 118 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"Expired", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<1, 0>>
+/\ updates = 1
+/\ pipe = <<"answering", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"counted", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<1, 0>>
+/\ queue = <<{1}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 1
+/\ vih = <<FALSE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<TRUE, FALSE>>
+
+State 14: <ReadStopping line 225, col 5 to line 227, col 118 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"Expired", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<1, 0>>
+/\ updates = 1
+/\ pipe = <<"answering", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"checkQueued", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<1, 0>>
+/\ queue = <<{1}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 1
+/\ vih = <<FALSE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<TRUE, FALSE>>
+
+State 15: <ReadQueued line 230, col 5 to line 233, col 114 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"Expired", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<1, 0>>
+/\ updates = 1
+/\ pipe = <<"answering", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"flagging", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<1, 0>>
+/\ queue = <<{1}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 1
+/\ vih = <<FALSE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<TRUE, FALSE>>
+
+State 16: <Flag line 236, col 5 to line 240, col 84 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"Expired", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<1, 0>>
+/\ updates = 1
+/\ pipe = <<"answering", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"swapping", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<1, 0>>
+/\ queue = <<{1}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 1
+/\ vih = <<TRUE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{}, {}>>
+/\ queued = <<TRUE, FALSE>>
+
+State 17: <Swap line 244, col 5 to line 250, col 95 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"Expired", "none">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<1, 0>>
+/\ updates = 1
+/\ pipe = <<"answering", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"unflagging", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<1, 0>>
+/\ queue = <<{}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 1
+/\ vih = <<TRUE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{1}, {}>>
+/\ queued = <<TRUE, FALSE>>
+
+State 18: <Answer line 170, col 5 to line 177, col 41 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"Expired", "Pending">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<2, 0>>
+/\ updates = 1
+/\ pipe = <<"waiting", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"unflagging", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<1, 0>>
+/\ queue = <<{2}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 2
+/\ vih = <<TRUE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{1}, {}>>
+/\ queued = <<TRUE, FALSE>>
+
+State 19: <Unflag line 253, col 5 to line 256, col 36 of module Built>
+/\ fenceExpired = FALSE
+/\ cur = 1
+/\ stringAfterRelease = FALSE
+/\ hung = <<FALSE, FALSE>>
+/\ job = <<"Expired", "Pending">>
+/\ shutDone = FALSE
+/\ dpc = <<"none", "none">>
+/\ stopping = <<FALSE, FALSE>>
+/\ pj = <<2, 0>>
+/\ updates = 1
+/\ pipe = <<"waiting", "none">>
+/\ stringsGone = FALSE
+/\ hostGone = <<FALSE, FALSE>>
+/\ life = <<"live", "none">>
+/\ tick = <<"looping", "out">>
+/\ touchedFreed = FALSE
+/\ tb = <<1, 0>>
+/\ queue = <<{2}, {}>>
+/\ tj = <<0, 0>>
+/\ tq = <<TRUE, TRUE>>
+/\ jobs = 2
+/\ vih = <<TRUE, FALSE>>
+/\ live = 1
+/\ freed = <<FALSE, FALSE>>
+/\ emptyTickLocked = FALSE
+/\ local = <<{1}, {}>>
+/\ queued = <<FALSE, FALSE>>
+
+31674 states generated, 11383 distinct states found, 2829 states left on queue.
+The depth of the complete state graph search is 19.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 4 and the 95th percentile is 3).
+Finished in 05s at (2026-12-03 23:14:59)
+

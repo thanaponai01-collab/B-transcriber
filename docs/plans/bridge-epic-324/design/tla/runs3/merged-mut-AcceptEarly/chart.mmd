@@ -1,0 +1,48 @@
+---
+title: "CutDeck Bridge v0.2: events and lifetime"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: live
+    lg1: closing
+    lg2: bug
+    lg3: Breaks NoStringAfterRelease
+    lg4: Path to the NoStringAfterRelease bug
+  }
+  class lg0 blue
+  class lg1 yellow
+  class lg2 orange
+  class lg3 breaks
+  class lg4 bugPath
+  state "starting" as s0 {
+    s1: quiet
+    [*] --> s1
+  }
+  state "Connect failed" as s2 {
+    s3: quiet
+    s4: a callback is about to copy a string
+    [*] --> s3
+  }
+  state "Premiere shut the plugin down" as s5 {
+    s6: a callback is about to copy a string, strings released
+    s7: strings released
+    [*] --> s6
+  }
+  [*] --> s0
+  s1 --> s2: Connect fails
+  s3 --> s3: a callback fires
+  s3 --> s4: the callback checks it is accepted
+  s4 --> s5: Premiere calls Shutdown
+  s6 --> s7: the callback copies its string
+  classDef breaks fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834
+  class s1 blue
+  class s1 bugPath
+  class s3 blue
+  class s3 bugPath
+  class s4 blue
+  class s4 bugPath
+  class s6 yellow
+  class s6 bugPath
+  class s7 orange
+  class s7 breaks
+  class s7 bugPath

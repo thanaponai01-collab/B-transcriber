@@ -1,0 +1,41 @@
+{
+ "n": 1,
+ "command": "create_multicam",
+ "args": {
+  "media": [
+   "E:/Me/5.Claude/Transcriber_v2/output/verify-cutdeck/media/multicam/camA.mp4",
+   "E:/Me/5.Claude/Transcriber_v2/output/verify-cutdeck/media/multicam/camB.mp4"
+  ],
+  "name": "fixture mc",
+  "edit_sequence": "FT mc edit"
+ },
+ "at": "2026-12-03T21:10:19.559981",
+ "result": {
+  "name": "fixture mc",
+  "bin": [],
+  "multicam": true,
+  "edit_sequence": {
+   "name": "FT mc edit",
+   "sequence_id": "0b21b993-28ce-489b-b36c-506031d8c8af"
+  },
+  "cameras": [
+   {
+    "camera": 1,
+    "media": "E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\media\\multicam\\camA.mp4",
+    "start_ticks": "0",
+    "end_ticks": "2540160000000",
+    "source_in_ticks": "0"
+   },
+   {
+    "camera": 2,
+    "media": "E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\media\\multicam\\camB.mp4",
+    "start_ticks": "508032000000",
+    "end_ticks": "3048192000000",
+    "source_in_ticks": "0"
+   }
+  ],
+  "sync": "audio",
+  "note": "Cameras read back from the saved project (the project was saved); start_ticks is where Premiere's audio sync placed each one. The camera files were imported again for the dialog: the project holds one more item per file."
+ },
+ "ok": true
+}

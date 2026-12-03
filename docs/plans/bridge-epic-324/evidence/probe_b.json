@@ -1,0 +1,1299 @@
+{
+ "start": {
+  "t": 1796280235.2421746,
+  "foreground": 1575914,
+  "foreground_text": "'Untitled - Notepad' <Notepad>",
+  "last_input": 235553343,
+  "premiere": 2170486,
+  "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+  "premiere_focus": null,
+  "premiere_focus_text": null,
+  "premiere_active": null
+ },
+ "active_sequence_start": [
+  "fixture nest",
+  "de03cc9a-7429-4d45-9c1c-d52b760e7daa"
+ ],
+ "control": {
+  "label": "control: select at playhead after open_sequence",
+  "ms": 7.92,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "cmd.tlnav.select.clip.at.playhead",
+   "commandName": "Select Clip at Playhead"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280235.364949,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 3739252,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280235.7740195,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 3739252,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "selection_after": {
+   "selected": 2
+  }
+ },
+ "uif.window.Timelines": {
+  "label": "uif.window.Timelines",
+  "ms": 12.55,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Timelines",
+   "commandName": "&Timelines"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280235.799259,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 3739252,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280236.213168,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 7346490,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280236287.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Program Monitors": {
+  "label": "uif.window.Program Monitors",
+  "ms": 7.51,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Program Monitors",
+   "commandName": "&Program Monitor"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280236.350943,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 7346490,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280236.7598414,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 4396228,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280236817.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Effect Controls": {
+  "label": "uif.window.Effect Controls",
+  "ms": 13.01,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Effect Controls",
+   "commandName": "Effect Controls"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280236.8484259,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 4396228,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280237.2630134,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 9641660,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280237318.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Source Monitors": {
+  "label": "uif.window.Source Monitors",
+  "ms": 4.81,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Source Monitors",
+   "commandName": "&Source Monitor"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280237.3495271,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 9641660,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280237.7557302,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 10296830,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280237818.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Projects": {
+  "label": "uif.window.Projects",
+  "ms": 8.68,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Projects",
+   "commandName": "Projects"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280237.850795,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 10296830,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280238.2608652,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 4592030,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280238320.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Audio Mixers": {
+  "label": "uif.window.Audio Mixers",
+  "ms": 4.47,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Audio Mixers",
+   "commandName": "Audio Track Mixer"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280238.3511086,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 4592030,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280238.7570975,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 28315524,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280238821.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Properties2": {
+  "label": "uif.window.Properties2",
+  "ms": 8.42,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Properties2",
+   "commandName": "Unknown"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280238.86841,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 28315524,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280239.2781951,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 2956130,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280239355.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Scopes": {
+  "label": "uif.window.Scopes",
+  "ms": 7.12,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Scopes",
+   "commandName": "Scopes"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280239.3890371,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 2956130,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280239.7973115,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 10296830,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280239876.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.MarkerList": {
+  "label": "uif.window.MarkerList",
+  "ms": 11.04,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.MarkerList",
+   "commandName": "Unknown"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280239.913736,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 10296830,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280240.3268728,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 854946,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280240407.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Effects": {
+  "label": "uif.window.Effects",
+  "ms": 12.44,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Effects",
+   "commandName": "Effects"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280240.453472,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 854946,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280240.8674843,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 11997110,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280240948.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Color Controls": {
+  "label": "uif.window.Color Controls",
+  "ms": 14.9,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Color Controls",
+   "commandName": "Unknown"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280240.9948473,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 11997110,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280241.4111068,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 11997110,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280241494.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Timelines.0.0": {
+  "label": "uif.window.Timelines.0.0",
+  "ms": 7.58,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Timelines.0.0",
+   "commandName": "Timeline"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280241.536081,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 11997110,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280241.9453819,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 11997110,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280242011.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Program Monitors.0.0": {
+  "label": "uif.window.Program Monitors.0.0",
+  "ms": 5.58,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Program Monitors.0.0",
+   "commandName": "Program Monitor"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280242.048157,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 11997110,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280242.455195,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 11997110,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280242527.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Effect Controls.0.0": {
+  "label": "uif.window.Effect Controls.0.0",
+  "ms": 3.6,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Effect Controls.0.0",
+   "commandName": "Effect Controls"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280242.5706015,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 11997110,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280242.9754336,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 9641660,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280243051.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Source Monitors.0.0": {
+  "label": "uif.window.Source Monitors.0.0",
+  "ms": 11.92,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Source Monitors.0.0",
+   "commandName": "Source Monitor"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280243.0876613,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 9641660,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280243.5008101,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 10296830,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280243599.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Projects.0.0": {
+  "label": "uif.window.Projects.0.0",
+  "ms": 6.0,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Projects.0.0",
+   "commandName": "Project"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "premiere_focus_after": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280243.646466,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 10296830,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280244.0539546,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 10296830,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280244132.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Audio Mixers.0.0": {
+  "label": "uif.window.Audio Mixers.0.0",
+  "ms": 13.9,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Audio Mixers.0.0",
+   "commandName": "Audio Track Mixer"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "premiere_focus_after": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280244.1677837,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 10296830,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280244.583463,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 10296830,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280244666.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Properties2.0.0": {
+  "label": "uif.window.Properties2.0.0",
+  "ms": 5.17,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Properties2.0.0",
+   "commandName": "Properties"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280244.699154,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 10296830,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280245.1059468,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 2956130,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280245201.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Scopes.0.0": {
+  "label": "uif.window.Scopes.0.0",
+  "ms": 4.5,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Scopes.0.0",
+   "commandName": "Video Scopes"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280245.2378683,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 2956130,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280245.6438308,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 10296830,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280245736.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.MarkerList.0.0": {
+  "label": "uif.window.MarkerList.0.0",
+  "ms": 10.87,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.MarkerList.0.0",
+   "commandName": "Markers"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'OS_ViewContainer' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280245.7816699,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 10296830,
+   "premiere_focus_text": "'OS_ViewContainer' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280246.1938128,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 854946,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280246271.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Effects.0.0": {
+  "label": "uif.window.Effects.0.0",
+  "ms": 13.63,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Effects.0.0",
+   "commandName": "Effects"
+  },
+  "error": null,
+  "foreground_unchanged": true,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280246.310501,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 854946,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280246.7251706,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 11997110,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280246808.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "uif.window.Color Controls.0.0": {
+  "label": "uif.window.Color Controls.0.0",
+  "ms": 13.73,
+  "result": {
+   "status": "dispatched",
+   "context": "global",
+   "command": "uif.window.Color Controls.0.0",
+   "commandName": "Color Controls"
+  },
+  "error": null,
+  "foreground_unchanged": false,
+  "last_input_unchanged": true,
+  "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+  "before": {
+   "t": 1796280246.865072,
+   "foreground": 2170486,
+   "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 11997110,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 2170486
+  },
+  "after": {
+   "t": 1796280247.2801535,
+   "foreground": 4922570,
+   "foreground_text": "'' <DroverLord - Window Class>",
+   "last_input": 235553343,
+   "premiere": 2170486,
+   "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+   "premiere_focus": 1775410,
+   "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+   "premiere_active": 4922570
+  },
+  "shot": "C:\\Users\\thana\\AppData\\Local\\Temp\\cutdeck-premiere-1796280247353.png",
+  "active_sequence_after": [
+   "fixture simple",
+   "c5125d89-9613-4ceb-ba73-fcb670edb37e"
+  ]
+ },
+ "behaviour": {
+  "Program Monitors#0": {
+   "focus": {
+    "label": "focus Program Monitors",
+    "ms": 8.76,
+    "result": {
+     "status": "dispatched",
+     "context": "global",
+     "command": "uif.window.Program Monitors",
+     "commandName": "&Program Monitor"
+    },
+    "error": null,
+    "foreground_unchanged": false,
+    "last_input_unchanged": true,
+    "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "before": {
+     "t": 1796280247.4091516,
+     "foreground": 4922570,
+     "foreground_text": "'' <DroverLord - Window Class>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 1775410,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 4922570
+    },
+    "after": {
+     "t": 1796280247.8190823,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 4396228,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    }
+   },
+   "select": {
+    "label": "select at playhead",
+    "ms": 7.25,
+    "result": {
+     "status": "dispatched",
+     "context": "global",
+     "command": "cmd.tlnav.select.clip.at.playhead",
+     "commandName": "Select Clip at Playhead"
+    },
+    "error": null,
+    "foreground_unchanged": true,
+    "last_input_unchanged": true,
+    "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "before": {
+     "t": 1796280247.819858,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 4396228,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    },
+    "after": {
+     "t": 1796280248.2286046,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 4396228,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    }
+   },
+   "selection_after": {
+    "selected": 2
+   }
+  },
+  "Timelines#1": {
+   "focus": {
+    "label": "focus Timelines",
+    "ms": 10.64,
+    "result": {
+     "status": "dispatched",
+     "context": "global",
+     "command": "uif.window.Timelines",
+     "commandName": "&Timelines"
+    },
+    "error": null,
+    "foreground_unchanged": true,
+    "last_input_unchanged": true,
+    "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "before": {
+     "t": 1796280248.2463596,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 4396228,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    },
+    "after": {
+     "t": 1796280248.6598825,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 7346490,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    }
+   },
+   "select": {
+    "label": "select at playhead",
+    "ms": 5.03,
+    "result": {
+     "status": "dispatched",
+     "context": "global",
+     "command": "cmd.tlnav.select.clip.at.playhead",
+     "commandName": "Select Clip at Playhead"
+    },
+    "error": null,
+    "foreground_unchanged": true,
+    "last_input_unchanged": true,
+    "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "before": {
+     "t": 1796280248.660836,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 7346490,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    },
+    "after": {
+     "t": 1796280249.067238,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 7346490,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    }
+   },
+   "selection_after": {
+    "selected": 2
+   }
+  },
+  "Effect Controls#2": {
+   "focus": {
+    "label": "focus Effect Controls",
+    "ms": 11.55,
+    "result": {
+     "status": "dispatched",
+     "context": "global",
+     "command": "uif.window.Effect Controls",
+     "commandName": "Effect Controls"
+    },
+    "error": null,
+    "foreground_unchanged": true,
+    "last_input_unchanged": true,
+    "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "before": {
+     "t": 1796280249.083768,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 7346490,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    },
+    "after": {
+     "t": 1796280249.4965885,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 9641660,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    }
+   },
+   "select": {
+    "label": "select at playhead",
+    "ms": 5.61,
+    "result": {
+     "status": "dispatched",
+     "context": "global",
+     "command": "cmd.tlnav.select.clip.at.playhead",
+     "commandName": "Select Clip at Playhead"
+    },
+    "error": null,
+    "foreground_unchanged": true,
+    "last_input_unchanged": true,
+    "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "before": {
+     "t": 1796280249.4974797,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 9641660,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    },
+    "after": {
+     "t": 1796280249.9043174,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 9641660,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    }
+   },
+   "selection_after": {
+    "selected": 2
+   }
+  },
+  "Timelines#3": {
+   "focus": {
+    "label": "focus Timelines",
+    "ms": 13.58,
+    "result": {
+     "status": "dispatched",
+     "context": "global",
+     "command": "uif.window.Timelines",
+     "commandName": "&Timelines"
+    },
+    "error": null,
+    "foreground_unchanged": true,
+    "last_input_unchanged": true,
+    "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "before": {
+     "t": 1796280249.9201405,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 9641660,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    },
+    "after": {
+     "t": 1796280250.3354738,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 7346490,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    }
+   },
+   "select": {
+    "label": "select at playhead",
+    "ms": 14.34,
+    "result": {
+     "status": "dispatched",
+     "context": "global",
+     "command": "cmd.tlnav.select.clip.at.playhead",
+     "commandName": "Select Clip at Playhead"
+    },
+    "error": null,
+    "foreground_unchanged": true,
+    "last_input_unchanged": true,
+    "premiere_focus_before": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "premiere_focus_after": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+    "before": {
+     "t": 1796280250.3363552,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 7346490,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    },
+    "after": {
+     "t": 1796280250.7520502,
+     "foreground": 2170486,
+     "foreground_text": "'Adobe Premiere - E:\\\\Me\\\\5.Claude\\\\Transcriber_v2\\\\output\\\\verify-cutdeck\\\\fixture\\\\copy-20261203-134306.prproj' <Premiere Pro>",
+     "last_input": 235553343,
+     "premiere": 2170486,
+     "premiere_title": "Adobe Premiere - E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-134306.prproj",
+     "premiere_focus": 7346490,
+     "premiere_focus_text": "'DroverLord - TabPanel Window' <DroverLord - Window Class>",
+     "premiere_active": 2170486
+    }
+   },
+   "selection_after": {
+    "selected": 2
+   }
+  }
+ }
+}

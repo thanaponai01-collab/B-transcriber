@@ -1,0 +1,264 @@
+---
+title: "CutDeck Bridge command job"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: live
+    lg1: closing
+    lg2: bug
+    lg3: Breaks DisconnectReturns or NoUseAfterFree or PipeWaitEnds
+    lg4: Path to the DisconnectReturns or NoUseAfterFree or PipeWaitEnds bug
+  }
+  class lg0 blue
+  class lg1 yellow
+  class lg2 orange
+  class lg3 breaks
+  class lg4 bugPath
+  state "live" as s0 {
+    s1: no request
+    s2: pipe waits (deadline)
+    s3: no request, Update in flight
+    s4: pipe waits (deadline), Update in flight
+    s5: answered (timeout)
+    s6: answered (timeout), Update in flight
+    s7: pipe waits (deadline), verb running
+    s8: pipe waits (deadline), verb hung
+    s9: pipe waits (no deadline), verb running
+    s10: pipe waits (no deadline), verb hung
+    s11: pipe waits (no deadline), Update in flight
+    s12: answered (result), Update in flight
+    s13: pipe waits (no deadline)
+    s14: answered (result)
+    [*] --> s1
+  }
+  state "Disconnect waiting for pipe thread" as s15 {
+    s16: no request
+    s17: pipe waits (deadline)
+    s18: pipe thread gone
+    s19: no request, Update in flight
+    s20: answered (shutting down)
+    s21: pipe waits (deadline), Update in flight
+    s22: pipe thread gone, Update in flight
+    s23: pipe thread gone (shutting down)
+    s24: answered (shutting down), Update in flight
+    s25: answered (timeout)
+    s26: pipe thread gone (shutting down), Update in flight
+    s27: pipe thread gone (timeout)
+    s28: answered (timeout), Update in flight
+    s29: pipe waits (deadline), verb running
+    s30: pipe thread gone (timeout), Update in flight
+    s31: pipe waits (deadline), verb hung
+    s32: pipe waits (no deadline), verb running
+    s33: pipe waits (no deadline), verb hung
+    s34: pipe waits (no deadline), Update in flight
+    s35: answered (result), Update in flight
+    s36: pipe waits (no deadline)
+    s37: pipe thread gone (result), Update in flight
+    s38: answered (result)
+    s39: pipe thread gone (result)
+  }
+  state "Disconnect past join" as s40 {
+    s41: pipe thread gone
+    s42: pipe thread gone, Update in flight
+    s43: pipe thread gone (shutting down)
+    s44: pipe thread gone (shutting down), Update in flight
+    s45: pipe thread gone (timeout)
+    s46: pipe thread gone (timeout), Update in flight
+    s47: pipe thread gone (result), Update in flight
+    s48: pipe thread gone (result)
+  }
+  state "freed" as s49 {
+    s50: pipe thread gone
+    s51: pipe thread gone, Update in flight
+    s52: pipe thread gone (shutting down)
+    s53: pipe thread gone, Update used the freed bridge
+    s54: pipe thread gone (shutting down), Update in flight
+    s55: pipe thread gone (timeout)
+    s56: pipe thread gone (shutting down), Update used the freed bridge
+    s57: pipe thread gone (timeout), Update in flight
+    s58: pipe thread gone (timeout), Update used the freed bridge
+    s59: pipe thread gone (result), Update in flight
+    s60: pipe thread gone (result)
+    s61: pipe thread gone (result), Update used the freed bridge
+  }
+  [*] --> s0
+  s1 --> s2: a request arrives
+  s1 --> s3: an Update() call starts
+  s1 --> s16: Premiere calls Disconnect
+  s2 --> s4: an Update() call starts
+  s2 --> s17: Premiere calls Disconnect
+  s2 --> s5: the deadline passes
+  s3 --> s4: a request arrives
+  s3 --> s1: Update takes the queue
+  s3 --> s19: Premiere calls Disconnect
+  s16 --> s18: the pipe thread exits
+  s16 --> s20: a request arrives
+  s4 --> s2: Update takes the queue or Update wakes the pipe thread
+  s4 --> s21: Premiere calls Disconnect
+  s4 --> s6: the deadline passes
+  s17 --> s20: Disconnect wakes the pipe thread
+  s18 --> s41: Disconnect joins the pipe thread
+  s19 --> s16: Update takes the queue
+  s19 --> s22: the pipe thread exits
+  s19 --> s24: a request arrives
+  s20 --> s23: the pipe thread exits
+  s5 --> s6: an Update() call starts
+  s5 --> s25: Premiere calls Disconnect
+  s2 --> s7: Update claims the job
+  s21 --> s17: Update takes the queue or Update wakes the pipe thread
+  s21 --> s24: Disconnect wakes the pipe thread
+  s41 --> s50: the bridge is freed
+  s22 --> s18: Update takes the queue
+  s22 --> s42: Disconnect joins the pipe thread
+  s23 --> s43: Disconnect joins the pipe thread
+  s24 --> s20: Update takes the queue
+  s24 --> s26: the pipe thread exits
+  s6 --> s5: Update takes the queue
+  s6 --> s28: Premiere calls Disconnect
+  s25 --> s27: the pipe thread exits
+  s17 --> s29: Update claims the job
+  s42 --> s41: Update takes the queue
+  s42 --> s51: the bridge is freed
+  s7 --> s8: the verb blocks forever
+  s7 --> s4: the verb returns
+  s7 --> s9: the deadline passes while the verb runs
+  s7 --> s29: Premiere calls Disconnect
+  s43 --> s52: the bridge is freed
+  s26 --> s23: Update takes the queue
+  s26 --> s44: Disconnect joins the pipe thread
+  s27 --> s45: Disconnect joins the pipe thread
+  s28 --> s30: the pipe thread exits
+  s28 --> s25: Update takes the queue
+  s8 --> s10: the deadline passes while the verb runs
+  s8 --> s31: Premiere calls Disconnect
+  s4 --> s11: the deadline passes while the verb runs
+  s9 --> s10: the verb blocks forever
+  s9 --> s11: the verb returns
+  s9 --> s32: Premiere calls Disconnect
+  s29 --> s31: the verb blocks forever
+  s29 --> s21: the verb returns
+  s29 --> s32: the deadline passes while the verb runs
+  s44 --> s43: Update takes the queue
+  s44 --> s54: the bridge is freed
+  s45 --> s55: the bridge is freed
+  s30 --> s27: Update takes the queue
+  s30 --> s46: Disconnect joins the pipe thread
+  s51 --> s53: Update takes the queue
+  s4 --> s12: the job is done
+  s10 --> s33: Premiere calls Disconnect
+  s11 --> s34: Premiere calls Disconnect
+  s31 --> s33: the deadline passes while the verb runs
+  s21 --> s34: the deadline passes while the verb runs
+  s32 --> s33: the verb blocks forever
+  s32 --> s34: the verb returns
+  s46 --> s45: Update takes the queue
+  s46 --> s57: the bridge is freed
+  s54 --> s56: Update takes the queue
+  s2 --> s14: the job is done
+  s11 --> s12: the job is done
+  s11 --> s13: Update wakes the pipe thread or Update takes the queue
+  s21 --> s35: the job is done
+  s12 --> s14: Update wakes the pipe thread or Update takes the queue
+  s12 --> s35: Premiere calls Disconnect
+  s57 --> s58: Update takes the queue
+  s13 --> s14: the job is done
+  s13 --> s11: an Update() call starts
+  s13 --> s36: Premiere calls Disconnect
+  s17 --> s38: the job is done
+  s34 --> s35: the job is done
+  s34 --> s36: Update wakes the pipe thread or Update takes the queue
+  s14 --> s12: an Update() call starts
+  s14 --> s38: Premiere calls Disconnect
+  s35 --> s37: the pipe thread exits
+  s35 --> s38: Update wakes the pipe thread or Update takes the queue
+  s36 --> s38: the job is done
+  s37 --> s39: Update wakes the pipe thread or Update takes the queue
+  s37 --> s47: Disconnect joins the pipe thread
+  s38 --> s39: the pipe thread exits
+  s39 --> s48: Disconnect joins the pipe thread
+  s47 --> s48: Update wakes the pipe thread or Update takes the queue
+  s47 --> s59: the bridge is freed
+  s48 --> s60: the bridge is freed
+  s59 --> s61: Update wakes the pipe thread or Update takes the queue
+  classDef breaks fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834
+  class s1 blue
+  class s1 bugPath
+  class s2 blue
+  class s2 bugPath
+  class s3 blue
+  class s3 bugPath
+  class s4 blue
+  class s4 bugPath
+  class s5 blue
+  class s6 blue
+  class s7 blue
+  class s7 bugPath
+  class s8 blue
+  class s8 bugPath
+  class s9 blue
+  class s10 blue
+  class s10 breaks
+  class s10 bugPath
+  class s11 blue
+  class s12 blue
+  class s13 blue
+  class s14 blue
+  class s16 yellow
+  class s17 yellow
+  class s17 bugPath
+  class s18 yellow
+  class s19 yellow
+  class s19 bugPath
+  class s20 yellow
+  class s21 yellow
+  class s21 bugPath
+  class s22 yellow
+  class s22 bugPath
+  class s23 yellow
+  class s24 yellow
+  class s25 yellow
+  class s26 yellow
+  class s27 yellow
+  class s28 yellow
+  class s29 yellow
+  class s29 bugPath
+  class s30 yellow
+  class s31 yellow
+  class s31 bugPath
+  class s32 yellow
+  class s33 yellow
+  class s33 breaks
+  class s33 bugPath
+  class s34 yellow
+  class s35 yellow
+  class s36 yellow
+  class s37 yellow
+  class s38 yellow
+  class s39 yellow
+  class s41 yellow
+  class s42 yellow
+  class s42 bugPath
+  class s43 yellow
+  class s44 yellow
+  class s45 yellow
+  class s46 yellow
+  class s47 yellow
+  class s48 yellow
+  class s50 yellow
+  class s51 yellow
+  class s51 bugPath
+  class s52 yellow
+  class s53 orange
+  class s53 breaks
+  class s53 bugPath
+  class s54 yellow
+  class s55 yellow
+  class s56 orange
+  class s56 breaks
+  class s57 yellow
+  class s58 orange
+  class s58 breaks
+  class s59 yellow
+  class s60 yellow
+  class s61 orange
+  class s61 breaks

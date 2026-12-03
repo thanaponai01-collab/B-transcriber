@@ -1,0 +1,11 @@
+{
+ "n": 8,
+ "command": "native_command",
+ "args": {
+  "command": "cmd.timeline.nudge.right.one",
+  "focus": null
+ },
+ "at": "2026-12-03T17:15:05.247499",
+ "error": "denied: unregistered: global cmd.timeline.nudge.right.one has no Route in cutdeck/native_registry.py (a live proof that routes); nothing was sent",
+ "ok": false
+}

@@ -1,0 +1,41 @@
+---
+title: "CutDeck Bridge command job"
+---
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: live
+    lg1: Breaks ExpiredNeverRuns
+    lg2: Path to the ExpiredNeverRuns bug
+  }
+  class lg0 blue
+  class lg1 breaks
+  class lg2 bugPath
+  state "live" as s0 {
+    s1: no request
+    s2: no request, Update in flight
+    s3: pipe waits (deadline), Update in flight
+    s4: pipe waits (deadline)
+    s5: answered (timeout)
+    s6: answered (timeout), verb running
+    [*] --> s1
+  }
+  [*] --> s0
+  s1 --> s2: an Update() call starts
+  s2 --> s3: a request arrives
+  s3 --> s4: Update takes the queue
+  s4 --> s5: the deadline passes
+  s5 --> s6: Update claims the job
+  classDef breaks fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834
+  class s1 blue
+  class s1 bugPath
+  class s2 blue
+  class s2 bugPath
+  class s3 blue
+  class s3 bugPath
+  class s4 blue
+  class s4 bugPath
+  class s5 blue
+  class s5 bugPath
+  class s6 blue
+  class s6 breaks
+  class s6 bugPath
