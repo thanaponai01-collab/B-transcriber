@@ -30,17 +30,18 @@ def _test_pipe(monkeypatch):
 
 
 @pytest.fixture(scope="module")
-def _harness(tmp_path_factory):
+def harness(tmp_path_factory):
     if not (HARNESS.exists() and PLUGIN.exists()):
         pytest.skip(f"{HARNESS.name} is not built: run powershell -File tools/native-cutdeck/verify.ps1 -SdkRoot <Premiere C++ SDK>")
     with pytest.MonkeyPatch.context() as monkeypatch:
         _test_pipe(monkeypatch)
+        pipe = os.environ["CUTDECK_NATIVE_PIPE"]
         scratch = tmp_path_factory.mktemp("native-bridge")
         host = subprocess.Popen([str(HARNESS), "serve", str(PLUGIN), str(scratch), "120"],
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         try:
             assert host.stdout.readline().strip() == "READY"
-            yield os.environ["CUTDECK_NATIVE_PIPE"]
+            yield pipe
         finally:
             host.stdin.close()
             output = host.stdout.read()
@@ -49,9 +50,8 @@ def _harness(tmp_path_factory):
 
 
 @pytest.fixture
-def bridge(_harness, monkeypatch):
-    """conftest's autouse _no_real_bridge points every test at an absent pipe; point back at the harness."""
-    monkeypatch.setenv("CUTDECK_NATIVE_PIPE", _harness)
+def bridge(harness, monkeypatch):
+    monkeypatch.setenv("CUTDECK_NATIVE_PIPE", harness)
 
 
 def test_absent_pipe_is_unavailable(monkeypatch):
@@ -118,6 +118,25 @@ def test_a_reply_then_close_is_still_read(monkeypatch):
     assert raised.value.code == "shutting_down"
 
 
+def test_still_running_is_lost_and_never_reaches_the_menu(monkeypatch):
+    menu_calls = []
+    still = b'{"id":null,"ok":false,"error":{"code":"still_running","sdk":null,"message":"the request passed its timeout"}}\n'
+    with fake_bridge(monkeypatch, still):
+        with pytest.raises(NativeBridgeError) as raised:
+            run_or_menu(menu_calls)
+    assert raised.value.code == "lost" and "may have run" in raised.value.message and menu_calls == []
+
+
+@pytest.mark.parametrize("code", ["busy", "timeout"])
+def test_a_request_that_did_not_run_keeps_its_code_and_never_reaches_the_menu(monkeypatch, code):
+    menu_calls = []
+    reply = b'{"id":null,"ok":false,"error":{"code":"%s","sdk":null,"message":"this request did not run"}}\n' % code.encode()
+    with fake_bridge(monkeypatch, reply):
+        with pytest.raises(NativeBridgeError) as raised:
+            run_or_menu(menu_calls)
+    assert raised.value.code == code and "may have run" not in str(raised.value) and menu_calls == []
+
+
 def test_a_bridge_that_never_replies_is_lost_by_the_deadline(monkeypatch):
     with fake_bridge(monkeypatch, 0.2 + 1 + 2.0):
         start = time.monotonic()
@@ -144,6 +163,7 @@ def test_host_info(bridge):
     assert info["plugin"] == "CutDeck Bridge"
     assert info["pipe"] == native_bridge.pipe_path()
     assert info["suites"] == {"command": True, "mixer": True, "lumetri": True, "transport": True, "marker": True}
+    assert info["maxConcurrentTicks"] == 1
 
 
 def test_command_list_pages(bridge):

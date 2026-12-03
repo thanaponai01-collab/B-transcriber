@@ -1,4 +1,4 @@
-param([string]$SdkRoot = '', [switch]$Test)
+param([string]$SdkRoot = '', [switch]$Test, [switch]$Asan)
 $ErrorActionPreference = 'Stop'
 if (-not $SdkRoot) {
   # The newest owner-supplied SDK under files/. A worktree has no files/, so pass -SdkRoot there.
@@ -14,5 +14,6 @@ $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer
 if (-not (Test-Path -LiteralPath $vswhere)) { throw 'Microsoft C++ Build Tools are not installed' }
 $msbuild = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'MSBuild\**\Bin\MSBuild.exe'
 if (-not $msbuild) { throw 'No MSBuild installation with the C++ toolchain was found' }
-& ($msbuild | Select-Object -First 1) (Join-Path $PSScriptRoot 'CutDeckBridge.vcxproj') /nologo /m:1 /t:Build /p:Configuration=Release /p:Platform=x64 "/p:SdkRoot=$SdkRoot" "/p:Harness=$($Test.IsPresent.ToString().ToLowerInvariant())" /verbosity:minimal
+$asanArgs = if ($Asan) { @('/p:EnableASAN=true', "/p:OutDir=$(Join-Path $PSScriptRoot '..\..\output\native-cutdeck\asan\')") } else { @() }
+& ($msbuild | Select-Object -First 1) (Join-Path $PSScriptRoot 'CutDeckBridge.vcxproj') /nologo /m:1 /t:Build /p:Configuration=Release /p:Platform=x64 "/p:SdkRoot=$SdkRoot" "/p:Harness=$($Test.IsPresent.ToString().ToLowerInvariant())" @asanArgs /verbosity:minimal
 if ($LASTEXITCODE -ne 0) { throw "CutDeck Bridge build failed: $LASTEXITCODE" }

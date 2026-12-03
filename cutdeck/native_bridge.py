@@ -3,8 +3,10 @@
 One call opens the pipe, writes one JSON line, reads one JSON line and closes. The plugin runs the
 verb on Premiere's next host tick and answers `timeout` itself when no tick comes. Once the request
 is written the client never reports `unavailable`, because the Bridge may have run it: a pipe that
-closes, or no reply by the deadline (timeout plus 1 s), is `lost`. The native_* commands
-(cutdeck/commands/native.py) call it.
+closes, no reply by the deadline (timeout plus 1 s), or the plugin's `still_running` (its verb was
+still inside the host) is `lost`. The plugin's `busy` (another verb was inside the host) and
+`timeout` say the request did not run and are raised as they are, like the client's own `busy`. The
+native_* commands (cutdeck/commands/native.py) call it.
 
 Every `cmd.run` passes one gate here, so no caller reaches the pipe around it (issue 324 B2): an id in
 a cutdeck/deny.json class for the native route is `denied` with that class, and an id with no Route
@@ -237,5 +239,7 @@ def _send(verb: str, timeout: float, args: dict) -> dict:
         raise NativeBridgeError("bad_reply", None, f"reply id {reply.get('id')!r} does not match {request_id!r}")
     if not reply["ok"]:
         error = reply["error"]
+        if error["code"] == "still_running":
+            raise NativeBridgeError("lost", error["sdk"], error["message"] + _MAY_HAVE_RUN)
         raise NativeBridgeError(error["code"], error["sdk"], error["message"])
     return reply["result"]
