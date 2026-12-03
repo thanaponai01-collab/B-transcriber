@@ -29,11 +29,10 @@ import ctypes
 from dataclasses import dataclass
 from pathlib import Path
 import os
-import re
 import time
 import xml.etree.ElementTree as ET
 
-from cutdeck import screenshot
+from cutdeck import deny, screenshot
 from cutdeck.win_input import _KEYBDINPUT, _bring_to_front, _send  # noqa: F401  (_KEYBDINPUT: premiere_ui)
 
 DEFAULTS = Path(r"C:\Program Files\Adobe\Adobe Premiere Pro 2027\Keyboard Shortcuts\en\Adobe Premiere Pro Defaults.kys")
@@ -65,8 +64,6 @@ FOCUS = {  # panel -> the command that focuses it (Window menu shortcuts)
     "project": "uif.window.Projects",
     "effect_controls": "uif.window.Effect Controls",
 }
-# Never pressed for an agent: quitting/closing loses work, and exports are the user's (memory rule).
-BLOCKED = re.compile(r"exit|quit|close|export|saveas|save\.as|file\.new|file\.open|revert|render\.(all|inout)|cmd\.file\.save$", re.I)
 
 
 @dataclass(frozen=True)
@@ -117,13 +114,17 @@ def load(path: Path | None = None, mode: str = "Edit") -> dict[str, list[Shortcu
     return table
 
 
+def blocked(command: str) -> deny.DenyClass | None:
+    return deny.keys(command)
+
+
 def pressable(sc: Shortcut) -> bool:
     return (sc.code & 0x80000000 and not sc.code & 0x40000000) or sc.code in KEY_CODES
 
 
 def pick(table: dict[str, list[Shortcut]], command: str) -> Shortcut:
-    if BLOCKED.search(command):
-        raise ValueError(f"{command} is never pressed for an agent (quit, close, open, export or save-as)")
+    if (refused := blocked(command)) is not None:
+        raise ValueError(f"{command} is never pressed for an agent ({refused.name}: {refused.reason})")
     options = [s for s in table.get(command, []) if pressable(s)]
     if not options:
         bound = table.get(command)
@@ -136,7 +137,7 @@ def pick(table: dict[str, list[Shortcut]], command: str) -> Shortcut:
 def list_commands(query: str = "", path: Path | None = None) -> list[dict]:
     q = query.lower()
     return [{"command": c, "keys": [s.keys() for s in shortcuts], "context": shortcuts[0].context,
-             "pressable": any(pressable(s) for s in shortcuts) and not BLOCKED.search(c)}
+             "pressable": any(pressable(s) for s in shortcuts) and blocked(c) is None}
             for c, shortcuts in sorted(load(path).items()) if q in c.lower()]
 
 

@@ -18,13 +18,16 @@ REPO = Path(__file__).resolve().parents[2]
 LEDGER = REPO / "docs" / "research" / "premiere-coverage-ledger.json"
 FEATURES = REPO / ".claude" / "skills" / "verify-cutdeck" / "features"
 PROVEN = ("LIVE-MODELLED", "LIVE", "DID-NOTHING")
+sys.path.insert(0, str(REPO))
+from cutdeck import deny  # noqa: E402
 
 
 def drive(name: str, row: dict) -> str | None:
     if "menu" in row["routes"]:
         path = row["routes"]["menu"][0]["path"]
-        return f"C call menu_command '{json.dumps({'path': path})}'"
-    if "keys" in row["routes"]:
+        if (refused := deny.menu(path)) is None or refused.name == "dialog":
+            return f"C call menu_command '{json.dumps({'path': path})}'"
+    if "keys" in row["routes"] and deny.keys(name) is None:
         return f"C call key_command '{json.dumps({'command': name})}'"
     return None
 
@@ -51,7 +54,8 @@ def render_family(family: str, rows: list[tuple[str, dict]]) -> str:
                   f"{e['timeline']} timeline changes, golden `{r['model']['golden']}`; one Undo {r['model']['undo']}"
                   if e else "not modelled yet: read back with `C call read_timeline` and a save diff")
         out.append(f"- **{r['display'] or name}.** Run `{step}`. Expect: {effect}." if step
-                   else f"- **{r['display'] or name}.** No agent route.")
+                   else f"- **{r['display'] or name}.** No agent route"
+                        + (f" ({', '.join(r['guards'])}: cutdeck/deny.json)." if r["guards"] else "."))
     out += ["", "## Gotchas", ""]
     for name, r in rows:
         notes = []
