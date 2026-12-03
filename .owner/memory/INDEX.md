@@ -14,7 +14,7 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 - [failed] [Second opinion from one engine](second-opinion-from-one-engine.md) — shifted or pooled decodes differ, but a vote gains only 4%
 - [worked] [Windows cut at the token limit](window-token-cap.md) — 224-token cap cut dense Thai mid-word; limit 880 + loop fallback; four failed variants
-- [failed] [Acoustic hotwords](acoustic-hotwords.md) — CTC hotwords invent names from music/silence at w16, fix 2 of 9+ at w8; no CTC writes Latin
+- [failed] [Acoustic hotwords](acoustic-hotwords.md) — CTC hotwords invent names from music/silence at w16, fix 2 of 9+ at w8; Latin CTCs fail w0 gate
 
 ## CutDeck speed
 
