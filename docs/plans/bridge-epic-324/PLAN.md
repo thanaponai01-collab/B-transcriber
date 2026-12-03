@@ -576,7 +576,8 @@ scratchpad and summarised in `decisions.tsv`.
   foreground asserted), `nudge.right.one`, `nudge.up`, `rippletrimpreviousedittoplayhead`,
   `tlnav.select.clip.at.playhead`, `tlnav.select.next.clip`, `timeline.paste.to.same.track`,
   `edit.label.7` (read after a save), and `togglelockvideotracks` (read after a save, then toggled
-  back). `read_timeline` has no lock, label or targeting field, so these three read a saved copy.
+  back). `read_timeline` has no lock or label field, so the label and lock ids read a saved copy. Track
+  targeting has no field in `prproj_reader` either, so `toggle.target.*` waits for a reader change.
 - [ ] **B9b color** (depends on B4 and B7; these ids live in the `color` context):
   `togglelumetribypass`, `resettone`, `clipgrid.pastegradetoclip.andreplace`,
   `edit.clipgrid.pastegradetoclip`, `addadjustoperation`, `resetoperation`, `set.colorgrade.marker`
