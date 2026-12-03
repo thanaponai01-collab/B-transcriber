@@ -1,0 +1,22 @@
+{
+ "n": 2,
+ "command": "duplicate_sequence",
+ "args": {
+  "sequence_name": "FT mc edit",
+  "result_name": "fixture mc edit"
+ },
+ "at": "2026-12-03T21:10:26.428087",
+ "result": {
+  "name": "fixture mc edit",
+  "sequence_id": "c1a9288e-0d18-42a5-aee9-0b71db203f69",
+  "source_id": "0b21b993-28ce-489b-b36c-506031d8c8af",
+  "width": 540,
+  "height": 960,
+  "video_tracks": 3,
+  "audio_tracks": 3,
+  "video_clips": 1,
+  "audio_clips": 2,
+  "end_ticks": "3048192000000"
+ },
+ "ok": true
+}

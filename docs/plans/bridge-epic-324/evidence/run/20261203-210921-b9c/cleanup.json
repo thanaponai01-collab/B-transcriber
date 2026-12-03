@@ -1,0 +1,10 @@
+{
+ "at": "2026-12-03T21:12:00.573747",
+ "notes": [
+  "reopened 'fixture nest'"
+ ],
+ "evidence": [
+  "prove-native-210922.json",
+  "run.json"
+ ]
+}

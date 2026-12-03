@@ -1,0 +1,11 @@
+{
+ "n": 4,
+ "command": "save_project",
+ "args": {},
+ "at": "2026-12-03T21:10:32.844191",
+ "result": {
+  "saved": true,
+  "path": "\\\\?\\E:\\Me\\5.Claude\\Transcriber_v2\\.claude\\worktrees\\b8-multicam\\output\\verify-cutdeck\\fixture\\copy-20261203-211006.prproj"
+ },
+ "ok": true
+}

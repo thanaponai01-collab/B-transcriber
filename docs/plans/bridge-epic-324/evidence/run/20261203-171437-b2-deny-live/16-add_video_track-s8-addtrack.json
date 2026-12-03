@@ -1,0 +1,24 @@
+{
+ "n": 16,
+ "command": "add_video_track",
+ "args": {
+  "sequence": "fixture simple"
+ },
+ "at": "2026-12-03T17:25:29.882175",
+ "result": {
+  "sequence": "fixture simple",
+  "project_path": "\\\\?\\E:\\Me\\5.Claude\\Transcriber_v2\\output\\verify-cutdeck\\fixture\\copy-20261203-171311.prproj",
+  "command": "cmd.sequence.addvideotrack",
+  "changed": true,
+  "before": {
+   "video": 3,
+   "audio": 4
+  },
+  "after": {
+   "video": 4,
+   "audio": 4
+  },
+  "undo_receipt": "undo-8170bc661dcb"
+ },
+ "ok": true
+}

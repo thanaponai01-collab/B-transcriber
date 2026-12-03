@@ -1,0 +1,11 @@
+{
+ "at": "2026-12-03T19:54:12.359594",
+ "notes": [
+  "reopened 'fixture nest'",
+  "stopped helper pid 8224 (this run started it)"
+ ],
+ "evidence": [
+  "prove-native-195256.json",
+  "run.json"
+ ]
+}

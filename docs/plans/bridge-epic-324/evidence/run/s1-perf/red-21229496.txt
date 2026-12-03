@@ -1,0 +1,11 @@
+﻿harness at 8477a951; plugin built from 21229496
+== flood-nl (exit 1, 2093 ms)
+FAIL flood-nl: Disconnect still inside after 2002 ms while the client wrote empty lines; it returned 12 ms after the client stopped
+== flood-x (exit 1, 2016 ms)
+FAIL flood-x: Disconnect still inside after 2002 ms while the client wrote one endless line; it returned 2 ms after the client stopped
+== tick-path (exit 1, 2014 ms)
+FAIL tick-path: 431708 allocations, 432348 frees, 426728 locks, 5495603 waits, 0 throws inside 16537431 empty-queue Updates
+== full run (exit 1)
+PASS Shutdown mid-request in 0 ms; client told shutting_down
+PASS shutdown-mid-request
+FAIL tick-path: 438091 allocations, 438541 frees, 433429 locks, 5401419 waits, 0 throws inside 16961753 empty-queue Updates

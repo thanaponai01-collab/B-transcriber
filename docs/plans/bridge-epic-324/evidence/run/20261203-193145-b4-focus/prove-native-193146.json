@@ -1,0 +1,30 @@
+[
+ {
+  "id": "uif.window.Program Monitors",
+  "verdict": "REFUSED",
+  "reason": "Premiere is in front, so the bracket could not see a theft: put another window in front",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "uif.window.Effect Controls",
+  "verdict": "REFUSED",
+  "reason": "Premiere is in front, so the bracket could not see a theft: put another window in front",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ }
+]

@@ -1,0 +1,1820 @@
+[
+ {
+  "id": "cmd.edit.clear\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.edit.cut\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.edit.copy\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.edit.paste\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.edit.pasteinsert\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.clip.linkaudioandvideo\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.clip.videooptions.addframehold\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.clip.videooptions.insertframeholdsegment\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.clip.opticalflow\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.clip.framesample\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.sequence.razorateditline.all\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.sequence.applydefaultaudiotransition\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.sequence.applydefaultvideotransition\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.sequence.applydefaulttransitions\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.sequence.lift\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.sequence.extract\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.sequence.selectionfollowsplayhead\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.set.marker\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.marker.clearmarker.all\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.common.setin\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.common.setout\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.marker.setsequenceinoutmarkeraroundselection.out\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.marker.setsequenceinoutmarkeraroundtargetclip\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.clear.inandout\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.clear.in\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.clear.out\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.marker.clearmarker.current\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.set.rangedmarker\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.set.rangedmarker.inandout\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.set.colorgrade.marker\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.marker.copypaste.includessequencemarkers\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.graphics.add.text\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.graphics.add.text.vertical\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.graphics.add.shape.rectangle\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.graphics.add.shape.ellipse\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.graphics.add.shape.polygon\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.graphics.alignment.horizontal.left\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.graphics.alignment.horizontal.center\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.graphics.alignment.horizontal.right\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.graphics.alignment.vertical.top\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.graphics.alignment.vertical.center\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.graphics.alignment.vertical.bottom\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.monitor.playback.resolution.full\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.monitor.playback.resolution.quarter\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.monitor.playback.resolution.eighth\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.monitor.playback.resolution.sixteenth\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.monitor.paused.resolution.half\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.monitor.paused.resolution.quarter\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.monitor.output.red\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.monitor.output.green\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.monitor.output.blue\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.sequence.increaseclipvolume\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.sequence.decreaseclipvolume\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.timeline.slide.right.one\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.timeline.slip.left.one\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.sequence.rippletrimnextedittoplayhead\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.sequence.addvideotrack\r",
+  "verdict": "REFUSED",
+  "reason": "unclassified: the live command table has no such id",
+  "context": null,
+  "readback": null,
+  "before": null,
+  "after": null,
+  "foreground": null,
+  "latency_s": null,
+  "wall_s": null,
+  "restore": null,
+  "proof": null
+ },
+ {
+  "id": "cmd.sequence.deletetracks.empty",
+  "verdict": "PASS",
+  "reason": "the timeline read changed and the foreground stayed",
+  "context": "global",
+  "readback": "timeline",
+  "before": {
+   "name": "fixture simple",
+   "sequence_id": "c5125d89-9613-4ceb-ba73-fcb670edb37e",
+   "width": 1080,
+   "height": 1920,
+   "ticks_per_frame": "8467200000",
+   "in_ticks": "-101606400000000000",
+   "out_ticks": "-101606400000000000",
+   "end_ticks": "1524096000000",
+   "tracks": [
+    {
+     "id": "V1",
+     "kind": "video",
+     "name": "Video 1",
+     "muted": false,
+     "clips": [
+      {
+       "id": "V1@0",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "0",
+       "end_ticks": "508032000000",
+       "in_ticks": "0",
+       "out_ticks": "508032000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "adjustment_layer": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "AE.ADBE Opacity",
+         "name": "Opacity",
+         "params": [
+          {
+           "index": 0,
+           "name": "Opacity",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Blend Mode",
+           "value": 18,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Blend Mode",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        },
+        {
+         "index": 1,
+         "match_name": "AE.ADBE Motion",
+         "name": "Motion",
+         "params": [
+          {
+           "index": 0,
+           "name": "Position",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Scale",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Scale Width",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 3,
+           "name": " ",
+           "value": true,
+           "keyframes": 0
+          },
+          {
+           "index": 4,
+           "name": "Rotation",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 5,
+           "name": "Anchor Point",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 6,
+           "name": "Anti-flicker Filter",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 7,
+           "name": "Crop Left",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 8,
+           "name": "Crop Top",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 9,
+           "name": "Crop Right",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 10,
+           "name": "Crop Bottom",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "V1@508032000000",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "508032000000",
+       "end_ticks": "1016064000000",
+       "in_ticks": "508032000000",
+       "out_ticks": "1016064000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "adjustment_layer": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "AE.ADBE Opacity",
+         "name": "Opacity",
+         "params": [
+          {
+           "index": 0,
+           "name": "Opacity",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Blend Mode",
+           "value": 18,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Blend Mode",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        },
+        {
+         "index": 1,
+         "match_name": "AE.ADBE Motion",
+         "name": "Motion",
+         "params": [
+          {
+           "index": 0,
+           "name": "Position",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Scale",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Scale Width",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 3,
+           "name": " ",
+           "value": true,
+           "keyframes": 0
+          },
+          {
+           "index": 4,
+           "name": "Rotation",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 5,
+           "name": "Anchor Point",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 6,
+           "name": "Anti-flicker Filter",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 7,
+           "name": "Crop Left",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 8,
+           "name": "Crop Top",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 9,
+           "name": "Crop Right",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 10,
+           "name": "Crop Bottom",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "V1@1016064000000",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "1016064000000",
+       "end_ticks": "1524096000000",
+       "in_ticks": "1016064000000",
+       "out_ticks": "1524096000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "adjustment_layer": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "AE.ADBE Opacity",
+         "name": "Opacity",
+         "params": [
+          {
+           "index": 0,
+           "name": "Opacity",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Blend Mode",
+           "value": 18,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Blend Mode",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        },
+        {
+         "index": 1,
+         "match_name": "AE.ADBE Motion",
+         "name": "Motion",
+         "params": [
+          {
+           "index": 0,
+           "name": "Position",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Scale",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Scale Width",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 3,
+           "name": " ",
+           "value": true,
+           "keyframes": 0
+          },
+          {
+           "index": 4,
+           "name": "Rotation",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 5,
+           "name": "Anchor Point",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 6,
+           "name": "Anti-flicker Filter",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 7,
+           "name": "Crop Left",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 8,
+           "name": "Crop Top",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 9,
+           "name": "Crop Right",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 10,
+           "name": "Crop Bottom",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "V2",
+     "kind": "video",
+     "name": "Video 2",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "V3",
+     "kind": "video",
+     "name": "Video 3",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "A1",
+     "kind": "audio",
+     "name": "Audio 1",
+     "muted": false,
+     "clips": [
+      {
+       "id": "A1@0",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "0",
+       "end_ticks": "508032000000",
+       "in_ticks": "0",
+       "out_ticks": "508032000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "Internal Volume Mono",
+         "name": "Volume",
+         "params": [
+          {
+           "index": 0,
+           "name": "Mute",
+           "value": false,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Level",
+           "value": 0.17782793939113617,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "A1@508032000000",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "508032000000",
+       "end_ticks": "1016064000000",
+       "in_ticks": "508032000000",
+       "out_ticks": "1016064000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "Internal Volume Mono",
+         "name": "Volume",
+         "params": [
+          {
+           "index": 0,
+           "name": "Mute",
+           "value": false,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Level",
+           "value": 0.17782793939113617,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "A1@1016064000000",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "1016064000000",
+       "end_ticks": "1524096000000",
+       "in_ticks": "1016064000000",
+       "out_ticks": "1524096000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "Internal Volume Mono",
+         "name": "Volume",
+         "params": [
+          {
+           "index": 0,
+           "name": "Mute",
+           "value": false,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Level",
+           "value": 0.17782793939113617,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "A2",
+     "kind": "audio",
+     "name": "Audio 2",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "A3",
+     "kind": "audio",
+     "name": "Audio 3",
+     "muted": false,
+     "clips": []
+    },
+    {
+     "id": "A4",
+     "kind": "audio",
+     "name": "Audio 4",
+     "muted": false,
+     "clips": []
+    }
+   ],
+   "markers": []
+  },
+  "after": {
+   "name": "fixture simple",
+   "sequence_id": "c5125d89-9613-4ceb-ba73-fcb670edb37e",
+   "width": 1080,
+   "height": 1920,
+   "ticks_per_frame": "8467200000",
+   "in_ticks": "-101606400000000000",
+   "out_ticks": "-101606400000000000",
+   "end_ticks": "1524096000000",
+   "tracks": [
+    {
+     "id": "V1",
+     "kind": "video",
+     "name": "Video 1",
+     "muted": false,
+     "clips": [
+      {
+       "id": "V1@0",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "0",
+       "end_ticks": "508032000000",
+       "in_ticks": "0",
+       "out_ticks": "508032000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "adjustment_layer": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "AE.ADBE Opacity",
+         "name": "Opacity",
+         "params": [
+          {
+           "index": 0,
+           "name": "Opacity",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Blend Mode",
+           "value": 18,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Blend Mode",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        },
+        {
+         "index": 1,
+         "match_name": "AE.ADBE Motion",
+         "name": "Motion",
+         "params": [
+          {
+           "index": 0,
+           "name": "Position",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Scale",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Scale Width",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 3,
+           "name": " ",
+           "value": true,
+           "keyframes": 0
+          },
+          {
+           "index": 4,
+           "name": "Rotation",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 5,
+           "name": "Anchor Point",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 6,
+           "name": "Anti-flicker Filter",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 7,
+           "name": "Crop Left",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 8,
+           "name": "Crop Top",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 9,
+           "name": "Crop Right",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 10,
+           "name": "Crop Bottom",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "V1@508032000000",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "508032000000",
+       "end_ticks": "1016064000000",
+       "in_ticks": "508032000000",
+       "out_ticks": "1016064000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "adjustment_layer": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "AE.ADBE Opacity",
+         "name": "Opacity",
+         "params": [
+          {
+           "index": 0,
+           "name": "Opacity",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Blend Mode",
+           "value": 18,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Blend Mode",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        },
+        {
+         "index": 1,
+         "match_name": "AE.ADBE Motion",
+         "name": "Motion",
+         "params": [
+          {
+           "index": 0,
+           "name": "Position",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Scale",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Scale Width",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 3,
+           "name": " ",
+           "value": true,
+           "keyframes": 0
+          },
+          {
+           "index": 4,
+           "name": "Rotation",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 5,
+           "name": "Anchor Point",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 6,
+           "name": "Anti-flicker Filter",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 7,
+           "name": "Crop Left",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 8,
+           "name": "Crop Top",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 9,
+           "name": "Crop Right",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 10,
+           "name": "Crop Bottom",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "V1@1016064000000",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "1016064000000",
+       "end_ticks": "1524096000000",
+       "in_ticks": "1016064000000",
+       "out_ticks": "1524096000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "adjustment_layer": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "AE.ADBE Opacity",
+         "name": "Opacity",
+         "params": [
+          {
+           "index": 0,
+           "name": "Opacity",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Blend Mode",
+           "value": 18,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Blend Mode",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        },
+        {
+         "index": 1,
+         "match_name": "AE.ADBE Motion",
+         "name": "Motion",
+         "params": [
+          {
+           "index": 0,
+           "name": "Position",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Scale",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 2,
+           "name": "Scale Width",
+           "value": 100,
+           "keyframes": 0
+          },
+          {
+           "index": 3,
+           "name": " ",
+           "value": true,
+           "keyframes": 0
+          },
+          {
+           "index": 4,
+           "name": "Rotation",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 5,
+           "name": "Anchor Point",
+           "value": [
+            0.5,
+            0.5
+           ],
+           "keyframes": 0
+          },
+          {
+           "index": 6,
+           "name": "Anti-flicker Filter",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 7,
+           "name": "Crop Left",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 8,
+           "name": "Crop Top",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 9,
+           "name": "Crop Right",
+           "value": 0,
+           "keyframes": 0
+          },
+          {
+           "index": 10,
+           "name": "Crop Bottom",
+           "value": 0,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "A1",
+     "kind": "audio",
+     "name": "Audio 1",
+     "muted": false,
+     "clips": [
+      {
+       "id": "A1@0",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "0",
+       "end_ticks": "508032000000",
+       "in_ticks": "0",
+       "out_ticks": "508032000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "Internal Volume Mono",
+         "name": "Volume",
+         "params": [
+          {
+           "index": 0,
+           "name": "Mute",
+           "value": false,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Level",
+           "value": 0.17782793939113617,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "A1@508032000000",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "508032000000",
+       "end_ticks": "1016064000000",
+       "in_ticks": "508032000000",
+       "out_ticks": "1016064000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "Internal Volume Mono",
+         "name": "Volume",
+         "params": [
+          {
+           "index": 0,
+           "name": "Mute",
+           "value": false,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Level",
+           "value": 0.17782793939113617,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "A1@1016064000000",
+       "name": "verify-clip-1080x1920-30fps.mp4",
+       "start_ticks": "1016064000000",
+       "end_ticks": "1524096000000",
+       "in_ticks": "1016064000000",
+       "out_ticks": "1524096000000",
+       "disabled": false,
+       "speed": 1,
+       "reversed": false,
+       "effects": [
+        {
+         "index": 0,
+         "match_name": "Internal Volume Mono",
+         "name": "Volume",
+         "params": [
+          {
+           "index": 0,
+           "name": "Mute",
+           "value": false,
+           "keyframes": 0
+          },
+          {
+           "index": 1,
+           "name": "Level",
+           "value": 0.17782793939113617,
+           "keyframes": 0
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "markers": []
+  },
+  "foreground": "kept",
+  "latency_s": 0.051,
+  "wall_s": 2.197,
+  "restore": "fresh copy",
+  "proof": {
+   "context": "global",
+   "id": "cmd.sequence.deletetracks.empty",
+   "effect": "EFFECT_READ",
+   "undo": "unmeasured",
+   "foreground": "kept",
+   "panel": "timeline",
+   "table_hash": null,
+   "premiere": "27.0.0.88",
+   "run": "20261203-193145-b4-focus",
+   "evidence": "prove-native-193237.json cmd.sequence.deletetracks.empty",
+   "at": "2026-12-03",
+   "readback": "timeline",
+   "latency_s": 0.051,
+   "wall_s": 2.197
+  }
+ }
+]

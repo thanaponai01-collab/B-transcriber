@@ -1,0 +1,37 @@
+{
+ "n": 3,
+ "command": "multicam_cut",
+ "args": {
+  "sequence": "fixture mc edit",
+  "cuts": [
+   {
+    "at_ticks": "0",
+    "camera": 1
+   },
+   {
+    "at_ticks": "1270080000000",
+    "camera": 2
+   }
+  ]
+ },
+ "at": "2026-12-03T21:10:26.575081",
+ "result": {
+  "sequence": "fixture mc edit",
+  "track": "V1",
+  "segments": [
+   {
+    "start_ticks": "0",
+    "end_ticks": "1270080000000",
+    "camera": 1
+   },
+   {
+    "start_ticks": "1270080000000",
+    "end_ticks": "3048192000000",
+    "camera": 2
+   }
+  ],
+  "undo_steps": 3,
+  "note": "Cameras read back from the saved project (the project was saved). 3 Edit > Undo steps revert it."
+ },
+ "ok": true
+}

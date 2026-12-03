@@ -1,0 +1,11 @@
+plugin SHA256 1dab0297bf6a3d9d1854a00291282e84c13b7d771ddadb52b8caa1433ac0a131
+run 1 trunk: UPDATE_US n 1000 p50 6 p95 28.8 max 104.3
+run 1 fix: UPDATE_US n 1000 p50 1.5 p95 2.7 max 67.4
+run 2 trunk: UPDATE_US n 1000 p50 5.9 p95 31.2 max 104.8
+run 2 fix: UPDATE_US n 1000 p50 1.4 p95 2.6 max 72.1
+run 3 trunk: UPDATE_US n 1000 p50 6 p95 24.3 max 77.4
+run 3 fix: UPDATE_US n 1000 p50 1.3 p95 2.2 max 52.3
+run 4 trunk: UPDATE_US n 1000 p50 6.2 p95 29.1 max 88.2
+run 4 fix: UPDATE_US n 1000 p50 1.4 p95 2.7 max 90.3
+run 5 trunk: UPDATE_US n 1000 p50 5.1 p95 10.5 max 135
+run 5 fix: UPDATE_US n 1000 p50 1.4 p95 2.6 max 81.9
