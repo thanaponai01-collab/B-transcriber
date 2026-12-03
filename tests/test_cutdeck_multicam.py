@@ -144,7 +144,7 @@ def test_create_multicam_arguments(tmp_path):
 # --- the angle switch through the CutDeck Bridge (issue 324 B8), on the helper-side fake ---------------
 
 sys.path.insert(0, str(Path(__file__).parent / "fakes"))
-from premiere_input import FOREGROUND_START  # noqa: E402
+from premiere_input import FOREGROUND_START, PREMIERE_HWND  # noqa: E402
 from premiere_multicam import FakeMulticamPremiere  # noqa: E402
 
 REF_CUTS = [{"at_ticks": "0", "camera": 2}, {"at_ticks": "762048000000", "camera": 1},
@@ -217,13 +217,14 @@ def test_the_bridge_path_checks_the_save_before_any_cut(fast, proved, monkeypatc
     assert len(fake.tracks["V1"]) == 1 and fake.bridge_sent == [] and fake.history == []
 
 
-@pytest.mark.parametrize("routed, changes", [(False, 1), (True, 0)], ids=["trunk-menu", "bridge"])
-def test_the_live_scenario_compares_the_cut_list_and_counts_foreground_changes(fast, monkeypatch, request, routed, changes):
+@pytest.mark.parametrize("routed, grabs", [(False, 1), (True, 0)], ids=["trunk-menu", "bridge"])
+def test_the_live_scenario_compares_the_cut_list_and_counts_premiere_grabs(fast, monkeypatch, request, routed, grabs):
     if routed:
         request.getfixturevalue("proved")
     fake = FakeMulticamPremiere()
     monkeypatch.setattr(multicam.prproj_reader, "read_project", fake.saved)
     with fake.installed(bridge=True):
-        r = multicam_scenario.scenario(lambda c, a: asyncio.run(fake.premiere(c, a)), lambda: fake.foreground, fake.name)
+        r = multicam_scenario.scenario(lambda c, a: asyncio.run(fake.premiere(c, a)), lambda: fake.foreground,
+                                       lambda hwnd: hwnd == PREMIERE_HWND, fake.name)
     assert r["same_cut_list"] and r["error"] is None
-    assert (r["foreground_changes"], r["foreground_kept"], r["native_switches"]) == (changes, not changes, 3 if routed else 0)
+    assert (r["premiere_grabs"], r["foreground_kept"], r["native_switches"]) == (grabs, not grabs, 3 if routed else 0)

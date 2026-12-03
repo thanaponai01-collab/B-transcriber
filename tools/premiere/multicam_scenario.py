@@ -3,10 +3,10 @@ and counts what it does to the user's foreground and how long each cut takes.
 
 With another app in front, on the open fixture copy holding an unswitched multicam edit sequence, it runs
 premiere_multicam_cut once (cameras 2 / 1 / 2 at 0 / 3 / 7 s) while a thread polls the foreground window
-every 10 ms. It prints the saved camera per segment against that run's, the foreground changes seen, and
-the wall time per cut. Run it on the trunk helper first for the baseline (Premiere comes to the front at
-the first switch and stays, so a poll sees 1 change however many grabs follow; the code takes 2 per
-switch), then on B8 with the multicam ids proved (target: 0 changes, native_switches 3).
+every 10 ms. It prints the saved camera per segment against that run's, how often Premiere took the
+foreground (a change to another app, such as the user's click, is not counted), and the wall time per cut. Run it on the trunk helper first for the baseline (Premiere comes to the front at
+the first switch and stays, so a poll sees 1 grab however many follow; the code takes 2 per
+switch), then on B8 with the multicam ids proved (target: 0 grabs, native_switches 3).
 
     python tools/premiere/multicam_scenario.py --sequence "FT mc edit" [--out run.json]
 
@@ -31,7 +31,7 @@ SEGMENTS = [["0", "762048000000", 2], ["762048000000", "1778112000000", 1], ["17
 POLL_S = 0.01
 
 
-def scenario(call, foreground, sequence: str, cuts=CUTS, clock=time.monotonic) -> dict:
+def scenario(call, foreground, is_premiere, sequence: str, cuts=CUTS, clock=time.monotonic) -> dict:
     seen, stop = [foreground()], threading.Event()
 
     def watch():
@@ -52,7 +52,7 @@ def scenario(call, foreground, sequence: str, cuts=CUTS, clock=time.monotonic) -
         seen.append(now)
     segments = [[s["start_ticks"], s["end_ticks"], s["camera"]] for s in out["segments"]] if out else None
     return {"segments": segments, "same_cut_list": segments == SEGMENTS if cuts == CUTS else None,
-            "native_switches": (out or {}).get("native_switches", 0), "foreground_changes": len(seen) - 1,
+            "native_switches": (out or {}).get("native_switches", 0), "premiere_grabs": sum(map(is_premiere, seen[1:])),
             "foreground_kept": seen[-1] == seen[0], "wall_s": round(wall, 3), "wall_per_cut_s": round(wall / len(cuts), 3),
             "error": error}
 
@@ -69,14 +69,16 @@ def main() -> None:
     snapshot.guard_fixture(pp.list_project()["path"])
     if len(projects := menu.open_projects()) != 1:
         sys.exit(f"REFUSED  open projects {projects}: only the run's fixture copy may be open")
-    if win_input.window_pid(win_input.foreground()) == win_input.window_pid(screenshot.premiere_window()):
+    premiere_pid = win_input.window_pid(screenshot.premiere_window())
+    is_premiere = lambda hwnd: win_input.window_pid(hwnd) == premiere_pid  # noqa: E731
+    if is_premiere(win_input.foreground()):
         sys.exit("REFUSED  Premiere is in front, so no theft could be seen: put another window in front")
 
-    r = scenario(lambda command, a: getattr(pp, command)(**a), win_input.foreground, args.sequence)
+    r = scenario(lambda command, a: getattr(pp, command)(**a), win_input.foreground, is_premiere, args.sequence)
     print(json.dumps(r, indent=1))
     if args.out:
         args.out.write_text(json.dumps(r, indent=1), encoding="utf-8")
-    print(f"INFO  foreground changes {r['foreground_changes']} (kept {r['foreground_kept']}), "
+    print(f"INFO  Premiere took the foreground {r['premiere_grabs']} time(s) (kept {r['foreground_kept']}), "
           f"{r['native_switches']} switches through the Bridge, {r['wall_per_cut_s']} s per cut")
     if not r["same_cut_list"]:
         sys.exit(f"FAIL  segments {r['segments']}, reference {SEGMENTS}" + (f": {r['error']}" if r["error"] else ""))
