@@ -169,7 +169,8 @@ Full rules: `transcribe/eval/README.md` and `STYLE_GUIDE.md`.
   `docs/PREMIERE_CONTROL_MAP.md`.
 - **Commands**: run any one with `python pp.py <command> key=value ...` from the repo root
   (`-q EXPR` prints part of the result `r`); in Python, `from pp import pp` then
-  `pp.read_timeline(sequence=...)`. `python pp.py help` lists every command; `python pp.py help
+  `pp.read_timeline(sequence=...)`. A script reading frames at many ticks uses
+  `cutdeck.program_frame.read_frame` (verify-cutdeck skill, "Frames at many ticks"). `python pp.py help` lists every command; `python pp.py help
   <command>` gives its arguments.
 - **Panel** `uxp/cutdeck/` (UXP) calls the helper through `core/rpc.js`. Rule 2 applies to every route.
 - **Offline project reads**: `cutdeck/prproj_reader.py` reads a saved `.prproj`.
