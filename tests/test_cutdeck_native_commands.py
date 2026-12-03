@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from cutdeck import keys, menu, native_bridge, native_routes
+from cutdeck import keys, menu, native_bridge, native_registry
 from cutdeck.ai_backend import Backend
 from cutdeck.helper import Jobs, serve
 from cutdeck.native_bridge import NativeBridgeError
@@ -13,7 +13,7 @@ from cutdeck.native_bridge import NativeBridgeError
 @pytest.fixture(autouse=True)
 def bridge(monkeypatch):
     """A fake bridge: records (verb, args) and answers like the plugin. No test reaches the pipe."""
-    fake = SimpleNamespace(sent=[], focused=[], reply=None)
+    fake = SimpleNamespace(sent=[], focused=[], fronts=[], reply=None)
 
     def call(verb, timeout=2.0, **args):
         fake.sent.append((verb, args))
@@ -21,8 +21,9 @@ def bridge(monkeypatch):
             raise fake.reply
         return {"status": "dispatched", **args}
 
-    async def run_focused(premiere, focus, sequence, action):
+    async def run_focused(premiere, focus, sequence, action, front=True):
         fake.focused.append((focus, sequence))
+        fake.fronts.append(front)
         return {**action(), "sequence": sequence, "focus": focus}
     monkeypatch.setattr(native_bridge, "call", call)
     monkeypatch.setattr(keys, "run_focused", run_focused)
@@ -130,9 +131,21 @@ def test_a_proven_menu_item_goes_through_the_bridge_and_posts_nothing(tmp_path, 
     out = run(tmp_path, "menu_command", {"path": "Sequence > Add Edit to All Tracks", "focus": None})
     assert bridge.sent == [("cmd.run", {"context": "global", "command": "cmd.sequence.razorateditline.all"})]
     assert out["route"] == "native" and old_routes.posted == []
-    run(tmp_path, "menu_command", {"path": "Edit > Undo", "sequence": "Edit"})
-    assert bridge.focused[-1] == ("timeline", "Edit")  # the same focusing as the menu route
-    assert bridge.sent[-1] == ("cmd.run", {"context": "global", "command": "cmd.edit.undo"})
+    assert bridge.focused == [("timeline", None)] and bridge.fronts == [False]
+    run(tmp_path, "menu_command", {"path": "Sequence > Lift", "sequence": "Edit"})
+    assert bridge.focused[-1] == ("timeline", "Edit") and bridge.fronts[-1] is True
+    assert bridge.sent[-1] == ("cmd.run", {"context": "global", "command": "cmd.sequence.lift"})
+
+
+def test_undo_is_posted_from_the_menu_not_sent_to_the_bridge(tmp_path, bridge, old_routes):
+    out = run(tmp_path, "menu_command", {"path": "Edit > Undo", "focus": None})
+    assert bridge.sent == [] and old_routes.posted == ["Edit > Undo"] and out["focus"] is None
+
+
+def test_deleting_a_proof_sends_its_item_back_to_the_menu(tmp_path, bridge, old_routes, monkeypatch):
+    monkeypatch.setattr(native_registry, "ROUTED", {k: r for k, r in native_registry.ROUTED.items() if k != "cmd.sequence.lift"})
+    run(tmp_path, "menu_command", {"path": "Sequence > Lift", "focus": None})
+    assert bridge.sent == [] and old_routes.posted == ["Sequence > Lift"]
 
 
 @pytest.mark.parametrize("args", [
@@ -176,10 +189,6 @@ def test_edit_copy_goes_through_the_bridge(tmp_path, bridge, old_routes):
     assert out["route"] == "native" and old_routes.posted == []
 
 
-def test_every_menu_item_maps_to_a_proven_command():
-    assert set(native_routes.MENU.values()) <= set(native_routes.PROVEN)
-
-
 class TrackPanel:
     """A fake panel: read_sequence answers the counts in `reads`, one per call (the last repeats)."""
 
@@ -201,7 +210,7 @@ def track_run(name, args, panel, monkeypatch):
 def test_add_video_track_opens_runs_and_reads_until_the_counts_change(bridge, monkeypatch):
     panel = TrackPanel((3, 4), (3, 4), (3, 4), (4, 4))
     out = track_run("add_video_track", {"sequence": "Edit"}, panel, monkeypatch)
-    assert panel.calls[:2] == ["open_sequence", "read_sequence"]
+    assert bridge.focused == [("timeline", "Edit")] and bridge.fronts == [False]
     assert bridge.sent == [("cmd.run", {"context": "global", "command": "cmd.sequence.addvideotrack"})]
     assert out["changed"] and out["before"] == {"video": 3, "audio": 4} and out["after"] == {"video": 4, "audio": 4}
 
@@ -220,3 +229,11 @@ def test_a_track_command_with_no_bridge_fails_and_reads_nothing_more(bridge, mon
     with pytest.raises(NativeBridgeError, match="unavailable"):
         track_run("add_video_track", {}, panel, monkeypatch)
     assert panel.calls == ["read_sequence"]
+
+
+def test_a_track_command_without_a_proof_is_refused_and_sends_nothing(bridge, monkeypatch):
+    monkeypatch.setattr(native_registry, "ROUTED", {})
+    panel = TrackPanel((3, 4))
+    with pytest.raises(ValueError, match="no proof that routes"):
+        track_run("add_video_track", {}, panel, monkeypatch)
+    assert bridge.sent == [] and panel.calls == []

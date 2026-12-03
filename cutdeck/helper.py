@@ -615,7 +615,10 @@ class Jobs:
         if driver is None:
             since = f" since {self.driver_lost_at}" if self.driver_lost_at else ""
             raise ValueError(f"No CutDeck panel is connected{since}: open the CutDeck panel in Premiere "
-                             f"(Window > UXP Plugins > CutDeck). These run without it: {', '.join(PANEL_FREE)}")
+                             f"(Window > UXP Plugins > CutDeck). These run without it: {', '.join(PANEL_FREE)}. "
+                             f"menu_command with focus null works without the panel only for items not routed "
+                             f"through the Bridge (e.g. Edit > Undo, File > Save); routed ones open the sequence "
+                             f"first, which needs the panel")
         if command not in self.driver_commands:
             raise ValueError(f"The connected panel does not offer {command}; update the panel")
         return driver

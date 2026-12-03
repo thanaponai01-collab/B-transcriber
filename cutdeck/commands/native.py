@@ -7,10 +7,10 @@ table."""
 from __future__ import annotations
 
 import asyncio
-
+import textwrap
 import time
 
-from cutdeck import keys, native_bridge
+from cutdeck import keys, native_bridge, native_registry
 from cutdeck.commands.core import Command, Premiere, _flag, _focus_arguments, _nonblank, _sequence
 
 MAX_PAGE = 500  # the bridge's cmd.list limit
@@ -99,14 +99,14 @@ def _track_counts(sequence: dict) -> dict:
 
 
 def _track_command(command: str):
-    """Open the sequence, run `command` with focus null (the gap probe's recipe, PREMIERE_FACTS "Bridge
-    `cmd.run` on commands with no replay case"), then read the track counts until they change or
-    SETTLE_S passes. `changed` false means nothing happened: send no Undo for it."""
+    """`changed` false means nothing happened: send no Undo for it."""
     async def run(args: dict, premiere: Premiere) -> dict:
-        if args.get("sequence") is not None:
-            await premiere("open_sequence", {"sequence": args["sequence"]})
+        route = native_registry.ROUTED.get(command)
+        if route is None:
+            raise ValueError(f"{command} has no proof that routes (docs/research/native-proofs.json); nothing was sent")
+        await keys.run_focused(premiere, route.proof.panel, args.get("sequence"), lambda: {}, front=False)
         before = await premiere("read_sequence", {})
-        await asyncio.to_thread(native_bridge.call, "cmd.run", context="global", command=command)
+        await asyncio.to_thread(native_bridge.call, "cmd.run", context=route.spec.context, command=command)
         after, deadline = before, time.monotonic() + SETTLE_S
         while _track_counts(after) == _track_counts(before) and time.monotonic() < deadline:
             await asyncio.sleep(POLL_S)
@@ -130,6 +130,12 @@ async def _run_command(args: dict, premiere: Premiere) -> dict:
                                   lambda: native_bridge.call(args["verb"], **args["args"]))
 
 
+_ROUTED_DOC = """
+        premiere_menu_command and premiere_key_command send these ids through the Bridge, each on its
+        own live proof (cutdeck/native_registry.py, docs/research/native-proofs.json). Every proof ran
+        with the timeline focused, so with focus null the helper first opens the sequence:
+""" + textwrap.indent(native_registry.describe(), " " * 8)
+
 COMMANDS: dict[str, Command] = {
     "native_list_commands": Command(
         30, _list_commands_arguments, "read",
@@ -137,7 +143,7 @@ COMMANDS: dict[str, Command] = {
         Premiere's whole command table through the CutDeck Bridge plugin (1,486 commands in 20
         contexts on 27.0): `total` and rows of contextID, contextName, commandID, commandName, from
         `offset`, at most `limit` (1 to 500) per call. The ids are what premiere_native_command
-        runs: Undo is global cmd.edit.undo, Add Edit cmd.sequence.razorateditline (.all for all
+        runs: Add Edit cmd.sequence.razorateditline (.all for all
         tracks). Needs the bridge installed and added under Preferences > Control Surface
         (tools/native-cutdeck/README.md), not the CutDeck panel.
         """,
@@ -155,11 +161,12 @@ COMMANDS: dict[str, Command] = {
         active one) is opened, which focuses its timeline, as
         premiere_menu_command does, which brings Premiere to the front; another focus presses that
         panel's shortcut. With focus null nothing but the command is sent: no input, no foreground.
-        Undo is cmd.edit.undo with focus null. Use it for Undo, Redo and Add Edit (after
+        Edit > Undo is posted from the menu (premiere_menu_command path "Edit > Undo", focus null);
+        native Undo waits for a receipt (issue 324 B2). Use this command for Add Edit (after
         premiere_open_sequence, focus null), for a command in neither the menu (premiere_list_menu)
         nor the shortcut file (premiere_list_key_commands), or when no input and no foreground are
         wanted; otherwise use premiere_menu_command. Send Undo only after a read-back shows a change.
-        """,
+        """ + _ROUTED_DOC,
         (("context", str, "global"), ("command", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
         run=_run_command, routes=("native", "menu", "keys", "uxp")),
     "native_mixer": Command(
