@@ -181,6 +181,10 @@ cdv.py cleanup --keep-helper
   setup of its own, the read-back kind (`timeline`, `save`, `frame`, `checkmark`, or `focus`: the
   window with Premiere's keyboard focus, which shows focus moved but not to which panel) and an
   inverse that takes the change back without Undo. An id with no case is REFUSED; add one.
+- An id whose effect shows only through another command (`cmd.edit.copy`) has a `follow`: steps
+  run after the id's 2 s window (the foreground bracket closes first), then the read. It PASSes only
+  if that read changed and differs from the same setup and `follow` on a fresh copy without the id.
+  The setup primes the clipboard with other clips, so a copy that did nothing pastes those.
 - Panel focus (issue 324 B4): prove `"uif.window.Program Monitors" "uif.window.Effect Controls"`, restart
   the helper (proofs load at import), then `python tools/premiere/focus_scenario.py` with another
   window in front: Add Edit to All Tracks after each focus must cut only after timeline focus, with

@@ -13,6 +13,71 @@
    "replay": "edit-cut"
   },
   {
+   "id": "cmd.edit.copy",
+   "context": "global",
+   "readback": "timeline",
+   "sequence": "fixture simple",
+   "setup": [
+    {
+     "command": "open_sequence",
+     "args": {
+      "sequence": "fixture simple"
+     }
+    },
+    {
+     "command": "select_clips",
+     "args": {
+      "sequence": "fixture simple",
+      "clips": [
+       "V1@0"
+      ]
+     }
+    },
+    {
+     "command": "menu_command",
+     "args": {
+      "path": "Edit > Copy",
+      "sequence": "fixture simple",
+      "focus": null
+     }
+    },
+    {
+     "command": "select_clips",
+     "args": {
+      "sequence": "fixture simple",
+      "clips": [
+       "V1@0",
+       "A1@0"
+      ]
+     }
+    }
+   ],
+   "follow": [
+    {
+     "command": "select_clips",
+     "args": {
+      "sequence": "fixture simple",
+      "clips": []
+     }
+    },
+    {
+     "command": "set_playhead",
+     "args": {
+      "sequence": "fixture simple",
+      "ticks": "1524096000000"
+     }
+    },
+    {
+     "command": "menu_command",
+     "args": {
+      "path": "Edit > Paste",
+      "sequence": "fixture simple",
+      "focus": null
+     }
+    }
+   ]
+  },
+  {
    "id": "cmd.edit.paste",
    "context": "global",
    "readback": "timeline",

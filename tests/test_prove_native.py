@@ -83,7 +83,9 @@ class FakeLive:
     def fresh_copy(self):
         self.copies += 1
         self.window = PREMIERE
+        clipboard = self.fake.clipboard  # Premiere's clipboard outlives the project
         self.fake, self.pending = FakePremiere(), []
+        self.fake.clipboard = clipboard
         self.active = str(snapshot.FIXTURE_DIR / f"copy-20261203-00000{self.copies}.prproj")
 
     def front(self, window):
@@ -184,7 +186,7 @@ def test_a_read_that_fails_after_the_send_is_inconclusive_and_the_next_id_gets_a
 @pytest.mark.parametrize("id, arrange, reason", [
     ("cmd.file.save", None, "denied, class save"),
     ("cmd.sequence.close.gaps.notreal", None, "unclassified"),
-    ("cmd.edit.copy", None, "no proof case"),
+    ("cmd.edit.duplicate", None, "no proof case"),
     ("cmd.sequence.razorateditline", lambda f: setattr(f, "open", ["copy-20261203-000000.prproj", "user project.prproj"]), "only the run's fixture copy"),
     ("cmd.sequence.razorateditline", lambda f: setattr(f, "active", "E:/work/user project.prproj"), "not a fixture copy"),
     ("cmd.sequence.razorateditline", lambda f: f.logged("pp.py session-2", 10), "pp.py session-2"),
@@ -245,6 +247,36 @@ def test_a_panel_focus_id_proves_on_the_focus_read_and_its_proof_routes_that_foc
     assert native_registry._route(spec, {(spec.context, spec.id): out.proof}) is not None
 
 
+def test_an_id_read_from_a_crlf_file_proves_as_the_bare_id(live):
+    [out] = prove(live, "cmd.sequence.razorateditline\r")
+    assert (out.id, out.verdict, out.proof.id) == ("cmd.sequence.razorateditline", "PASS", "cmd.sequence.razorateditline")
+
+
+COPIED = ("V1@0", "A1@0")
+
+
+def test_copy_passes_when_the_follow_up_paste_shows_the_copied_clips(live):
+    [out] = prove(live, "cmd.edit.copy")
+    assert (out.verdict, out.readback, out.restore) == ("PASS", "timeline", "fresh copy")
+    assert (out.proof.effect, out.proof.foreground) == ("EFFECT_READ", "kept")
+    assert live.sent == ["cmd.edit.copy"]
+    assert {t: len(cs) for t, cs in out.after["tracks"].items() if cs} == {"V1": 2, "A1": 2}
+
+
+@pytest.mark.parametrize("clipboard", ["primed", "empty", "stale"])
+def test_a_copy_that_did_nothing_fails_whatever_the_clipboard_held(live, clipboard):
+    cases = pn.load_cases()
+    if clipboard != "primed":  # no prime: the paste pastes what an earlier run left, or nothing
+        select = {"command": "select_clips", "args": {"sequence": "fixture simple", "clips": list(COPIED)}}
+        cases["cmd.edit.copy"] = dataclasses.replace(cases["cmd.edit.copy"], setup=cases["cmd.edit.copy"].setup[:1] + (select,))
+    if clipboard == "stale":  # an earlier copy of the very clips this one copies
+        live.fake.selected = {(c.split("@")[0], 0) for c in COPIED}
+        live.fake.run("Edit > Copy")
+    live.on_send = lambda f: f.pending.pop()  # the Bridge answered dispatched and nothing ran
+    [out] = prove(live, "cmd.edit.copy", cases=cases)
+    assert (out.verdict, out.proof.effect, out.proof.foreground) == ("FAIL", "DID_NOTHING", "kept"), out.reason
+
+
 def test_the_save_read_back_sees_frame_blending_and_not_its_undo():
     pair = REPO / "docs/research/premiere-goldens/pairs/clip-frame-blending"
     before, after, undo = (pn.saved_state(pair / f"{n}.prproj") for n in ("before", "after", "undo"))
@@ -260,7 +292,7 @@ def test_no_undo_or_history_command_is_ever_sent(live):
 def test_every_case_runs_a_spec_or_a_probe_allowed_id_on_one_command_table_row():
     cases = pn.load_cases()
     specs = {s.id: s.context for s in native_registry.SPECS}
-    assert set(specs) - set(cases) == {"cmd.edit.copy"}
+    assert set(specs) <= set(cases)
     for case in cases.values():
         assert case.setup[0] == {"command": "open_sequence", "args": {"sequence": case.sequence}}
         assert case.context == specs.get(case.id, case.context)
