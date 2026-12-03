@@ -1159,6 +1159,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         premiere_select_clips). A key press is not proof: read the result back. Takes over the
         keyboard for about a second. Commands in cutdeck/native_routes.py with focus timeline
         or null go through the CutDeck Bridge instead (`route: native`), pressing no key.
+        A `lost` reply means the Bridge may have run the command: read back before retrying, never retry blind.
         """,
         (("command", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
         run=native_routes.run_key, routes=("keys", "menu", "native", "uxp")),
@@ -1294,6 +1295,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         first. A posted command is not proof: read the result back. Items in cutdeck/native_routes.py
         (Undo, Add Edit, Lift, ...) with focus timeline or null go through the Bridge
         (`route: native`); posted when the Bridge is not loaded.
+        A `lost` reply means the Bridge may have run the command: read back before retrying, never retry blind.
         """,
         (("path", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
         run=native_routes.run_menu, routes=("menu", "keys", "native", "uxp")),

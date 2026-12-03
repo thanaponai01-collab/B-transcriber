@@ -67,7 +67,8 @@ host refused, and `null` otherwise.
 | `timeout` | No host tick ran the request in time. It will not run later. |
 | `shutting_down` | The plugin disconnected before the request ran. |
 | `internal` | A handler threw an unexpected C++ exception. |
-| `busy` | Client only: another client held the pipe for the whole timeout. |
+| `busy` | Client only: another client held the pipe for the whole timeout. The menu route does not take over. |
+| `lost` | Client only: the pipe closed after the request was written, or no reply came within the timeout plus 1 s. The request may have run, so the menu route does not take over: read the result back. |
 
 From Python:
 
