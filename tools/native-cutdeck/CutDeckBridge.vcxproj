@@ -14,11 +14,10 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <PropertyGroup>
-    <SdkRoot Condition="'$(SdkRoot)'==''">$(MSBuildThisFileDirectory)..\..\files\Premiere Pro 26.0 C++ SDK</SdkRoot>
-    <OutDir>$(MSBuildThisFileDirectory)..\..\output\native-cutter-spike\</OutDir>
+    <OutDir>$(MSBuildThisFileDirectory)..\..\output\native-cutdeck\</OutDir>
     <IntDir>$(OutDir)obj\$(TargetName)\</IntDir>
-    <TargetName>CutDeckCutterProbe</TargetName>
-    <TargetExt>.acsrf</TargetExt><TargetName Condition="'$(Harness)'=='true'">CutterProbeHarness</TargetName><TargetExt Condition="'$(Harness)'=='true'">.exe</TargetExt>
+    <TargetName>CutDeckBridge</TargetName>
+    <TargetExt>.acsrf</TargetExt><TargetName Condition="'$(Harness)'=='true'">CutDeckBridgeHarness</TargetName><TargetExt Condition="'$(Harness)'=='true'">.exe</TargetExt>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
@@ -32,6 +31,6 @@
     </ClCompile>
     <Link><TargetMachine>MachineX64</TargetMachine><GenerateDebugInformation>true</GenerateDebugInformation></Link>
   </ItemDefinitionGroup>
-  <ItemGroup Condition="'$(Harness)'!='true'"><ClCompile Include="CutterProbe.cpp" /></ItemGroup><ItemGroup Condition="'$(Harness)'=='true'"><ClCompile Include="ProbeHost.cpp" /></ItemGroup>
+  <ItemGroup Condition="'$(Harness)'!='true'"><ClCompile Include="CutDeckBridge.cpp" /></ItemGroup><ItemGroup Condition="'$(Harness)'=='true'"><ClCompile Include="ProbeHost.cpp" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

@@ -100,6 +100,18 @@ Don't feed name lists to the decoder. Fix names after decoding, with a reviewed 
 and measure on the gold set. Scripts and outputs are in
 `output/timeline_listen/glossary/`.
 
+**Hotwords grounded in the audio do not fix names either (2026-12-03, issue 302).** CTC beam search
+(pyctcdecode) with the same glossary as hotwords, over the Thai wav2vec2 CTC models, fixes 2 of the 9+
+names Whisper got wrong at weight 8. The Russell and Hamilton misses (ราเซล ×3, แฮมบริตัน) stay at every
+weight, because the CTC hears the same sounds. It is not safe either. On audio with no glossary term
+(15 min of HKS talk, CFD gold clips, silence gaps, the music bed) weight 16 writes names out of music and
+gap audio ("นอริส นอริส กาสลี่"), and weight 32 also inside unrelated speech. Weight 8 adds none there.
+Both checkpoints have Thai labels only, so this path cannot write a Latin name. The CTC models that have
+Thai and Latin labels stop at the weight-0 gate, before any hotword run: on the 47 purity terms both score
+0/47 in Latin against 2/47 for production Whisper. Sherpa-onnx dolphin small writes the loanwords in Thai
+script. Omnilingual-asr 1B puts Latin letters at most terms but spells one whole ("ladbo" for RedBull).
+`.owner/memory/acoustic-hotwords.md` has the numbers.
+
 **English audio needs `language: en` (2026-11-22).** The pipeline hard-coded Thai as the decode
 language. On an English F1 broadcast (`2026-11-21 10-55-45.mp4`) the Thai checkpoint then translated
 much of the speech into Thai and looped ("รถหัวแข็งของรถหัวแข็ง…"). The same checkpoint told "en"

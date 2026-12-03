@@ -1,0 +1,174 @@
+"""The native commands: each passes one verb family of the CutDeck Bridge, a Control Surface plugin
+serving Premiere's command table and its mixer, Lumetri and transport suites over a named pipe
+(tools/native-cutdeck/README.md, client cutdeck/native_bridge.py). A bridge error is the command's
+error, with its code, and is never retried. The marker suite has no command: it saw no sequence
+markers live (PREMIERE_FACTS "Bridge marker.list"). cutdeck/driver_commands.py lists them in the one
+table."""
+from __future__ import annotations
+
+import asyncio
+
+from cutdeck import keys, native_bridge
+from cutdeck.commands.core import Command, Premiere, _flag, _focus_arguments, _nonblank
+
+MAX_PAGE = 500  # the bridge's cmd.list limit
+# transport.do actions with a live run (PREMIERE_FACTS "Bridge transport.do"); the bridge has more.
+TRANSPORT_ACTIONS = ("play", "stop", "goto_start", "jog")
+BOOLEAN, NUMBER, WHOLE = "true or false", "a number", "a whole number from 0"
+MIXER_SETS = {"mute": BOOLEAN, "solo": BOOLEAN, "record": BOOLEAN, "fader": NUMBER, "select": WHOLE,
+              "clip_mixer_mode": BOOLEAN}
+
+
+def _is(value, kind: str) -> bool:
+    if kind == BOOLEAN:
+        return type(value) is bool
+    return type(value) in (int, float) if kind == NUMBER else type(value) is int and value >= 0
+
+
+def _list_commands_arguments(args: dict, jobs) -> dict:
+    offset, limit = args.get("offset", 0), args.get("limit", MAX_PAGE)
+    if not _is(offset, WHOLE) or not _is(limit, WHOLE) or not 1 <= limit <= MAX_PAGE:
+        raise ValueError(f"offset must be a whole number from 0 and limit 1 to {MAX_PAGE}")
+    return {"verb": "cmd.list", "args": {"offset": offset, "limit": limit}}
+
+
+def _command_arguments(args: dict, jobs) -> dict:
+    context = _nonblank(args.get("context", "global"), "context must be a context id (premiere_native_list_commands)")
+    command = _nonblank(args.get("command"), "command must be a command id (premiere_native_list_commands)")
+    return {"verb": "cmd.run", "args": {"context": context, "command": command}, **_focus_arguments(args)}
+
+
+def _mixer_arguments(args: dict, jobs) -> dict:
+    channel = args.get("channel")
+    if channel is not None and not _is(channel, WHOLE):
+        raise ValueError("channel must be a mixer channel id (premiere_native_mixer with no arguments lists them)")
+    sets = [name for name in MIXER_SETS if args.get(name) is not None]
+    if len(sets) > 1:
+        raise ValueError(f"set one of {', '.join(MIXER_SETS)} per call, not {', '.join(sets)}")
+    if not sets:
+        return {"verb": "mixer.get", "args": {"channel": channel}} if channel is not None else {"verb": "mixer.list", "args": {}}
+    name = sets[0]
+    if not _is(args[name], MIXER_SETS[name]):
+        raise ValueError(f"{name} must be {MIXER_SETS[name]}")
+    if (channel is None) == (name in ("mute", "solo", "record", "fader")):
+        raise ValueError(f"{name} {'needs' if channel is None else 'takes no'} channel")
+    return {"verb": "mixer.set", "args": {**({} if channel is None else {"channel": channel}), name: args[name]}}
+
+
+def _lumetri_arguments(args: dict, jobs) -> dict:
+    named = [name for name in ("parameter", "menu") if args.get(name) is not None]
+    delta, reset = args.get("delta"), _flag(args, "reset")
+    if len(named) > 1:
+        raise ValueError("name a parameter or a menu, not both")
+    if not named:
+        if delta is not None or reset:
+            raise ValueError("delta and reset need a parameter or a menu (premiere_native_lumetri with no arguments lists them)")
+        return {"verb": "lumetri.list", "args": {}}
+    name = named[0]
+    target = {name: _nonblank(args[name], f"{name} must be an id from premiere_native_lumetri")}
+    if delta is not None and reset:
+        raise ValueError("give delta or reset, not both")
+    if delta is None:
+        return {"verb": "lumetri.reset" if reset else "lumetri.get", "args": target}
+    if not (type(delta) is int if name == "menu" else _is(delta, NUMBER)):
+        raise ValueError("delta must be a number (a whole number for a menu)")
+    return {"verb": "lumetri.set", "args": {**target, "delta": delta}}
+
+
+def _transport_arguments(args: dict, jobs) -> dict:
+    action, jog = args.get("action"), {k: args[k] for k in ("ticks", "ticks_per_revolution") if args.get(k) is not None}
+    if action is None and not jog:
+        return {"verb": "transport.get", "args": {}}
+    if action not in TRANSPORT_ACTIONS:
+        raise ValueError(f"action must be one of {', '.join(TRANSPORT_ACTIONS)} (the actions proven live)")
+    if action == "jog":
+        if len(jog) < 2 or not all(_is(v, NUMBER) for v in jog.values()) or jog["ticks_per_revolution"] <= 0:
+            raise ValueError("jog needs ticks (a number, negative goes back) and ticks_per_revolution (above 0)")
+    elif jog:
+        raise ValueError("ticks and ticks_per_revolution are for action jog")
+    return {"verb": "transport.do", "args": {"action": action, **jog}}
+
+
+async def _call(args: dict, premiere: Premiere) -> dict:
+    return await asyncio.to_thread(native_bridge.call, args["verb"], **args["args"])
+
+
+async def _run_command(args: dict, premiere: Premiere) -> dict:
+    return await keys.run_focused(premiere, args["focus"], args["sequence"],
+                                  lambda: native_bridge.call(args["verb"], **args["args"]))
+
+
+COMMANDS: dict[str, Command] = {
+    "native_list_commands": Command(
+        30, _list_commands_arguments, "read",
+        """
+        Premiere's whole command table through the CutDeck Bridge plugin (1,486 commands in 20
+        contexts on 27.0): `total` and rows of contextID, contextName, commandID, commandName, from
+        `offset`, at most `limit` (1 to 500) per call. The ids are what premiere_native_command
+        runs: Undo is global cmd.edit.undo, Add Edit cmd.sequence.razorateditline (.all for all
+        tracks). Needs the bridge installed and added under Preferences > Control Surface
+        (tools/native-cutdeck/README.md), not the CutDeck panel.
+        """,
+        (("offset", int, 0), ("limit", int, MAX_PAGE)),
+        run=_call, routes=("native",)),
+    "native_command": Command(
+        60, _command_arguments, "destructive",
+        """
+        Run one of Premiere's own commands by its id, through the CutDeck Bridge plugin, e.g.
+        context global, command cmd.sequence.razorateditline.all (Add Edit to All Tracks). Ids come
+        from premiere_native_list_commands. The bridge refuses dialog commands ("...") and quit,
+        close, open, new, import, export, save as, revert and help. The command acts on the focused
+        panel and the bridge reports only "dispatched", never whether it did anything: read the
+        result back (premiere_read_timeline). With focus timeline (default) `sequence` (default: the
+        active one) is opened and its timeline focused through Window > Timelines, as
+        premiere_menu_command does, which brings Premiere to the front; another focus presses that
+        panel's shortcut. With focus null nothing but the command is sent: no input, no foreground.
+        Undo is cmd.edit.undo with focus null. Use it instead of premiere_menu_command for a command
+        in neither the menu (premiere_list_menu) nor the shortcut file (premiere_list_key_commands),
+        or when no input and no foreground are wanted; otherwise use premiere_menu_command.
+        """,
+        (("context", str, "global"), ("command", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
+        run=_run_command, routes=("native", "menu", "keys", "uxp")),
+    "native_mixer": Command(
+        30, _mixer_arguments, "write",
+        """
+        Premiere's audio track mixer through the CutDeck Bridge plugin. No arguments: every
+        channel (id, name, flags), the master and selected channel ids, and clipMixerMode. Channel
+        ids are the mixer's own, not CutDeck track ids. `channel` alone: its name, flags, fader
+        (dB) and mute, solo and record (null when the channel has none). `channel` with one of
+        mute, solo, record (true or false) or fader (dB): set it. select (a channel id) or
+        clip_mixer_mode (true: the clip mixer), without a channel: set that. One setting per call.
+        A setting replies "dispatched" with the value asked for, and Premiere applies it a tick
+        later: read it back with `channel` alone.
+        """,
+        (("channel", int | None, None), ("mute", bool | None, None), ("solo", bool | None, None),
+         ("record", bool | None, None), ("fader", float | None, None), ("select", int | None, None),
+         ("clip_mixer_mode", bool | None, None)),
+        run=_call, routes=("native",)),
+    "native_lumetri": Command(
+        30, _lumetri_arguments, "write",
+        """
+        Lumetri Color through the CutDeck Bridge plugin. It acts on the clip the Lumetri panel is
+        bound to, not the clip under the playhead: select the clip first (premiere_select_clips)
+        and read it back on the timeline (premiere_read_timeline). With nothing selected a change
+        may land on a clip outside the timeline, and that change makes no undo step. No name: every
+        parameter (id, name, min, max) and menu (id, name). `parameter` or `menu` (an id from that
+        list) alone: its value. With `delta`: change it by that much (a whole number for a menu;
+        there is no absolute setter), which adds Lumetri Color to a clip without it. With `reset`:
+        reset it.
+        """,
+        (("parameter", str | None, None), ("menu", str | None, None), ("delta", float | None, None), ("reset", bool, False)),
+        run=_call, routes=("native",)),
+    "native_transport": Command(
+        30, _transport_arguments, "write",
+        """
+        Premiere's transport through the CutDeck Bridge plugin. No action: play, stop, record and
+        solo states, timeDisplayMode, and the playhead as the displayed time (a timecode string).
+        action play, stop, goto_start, or jog with ticks and ticks_per_revolution (10 at 100 moved
+        10 frames live). The bridge's other actions have no live run and are refused. It replies
+        "dispatched": read the time back with no action. There is no absolute seek: use
+        premiere_set_playhead.
+        """,
+        (("action", str | None, None), ("ticks", float | None, None), ("ticks_per_revolution", float | None, None)),
+        run=_call, routes=("native",)),
+}

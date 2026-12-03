@@ -1,0 +1,24 @@
+{
+  "round": "ctc-hotwords-01",
+  "issue": 302,
+  "kind": "offline probe, no engine or pipeline change unless it passes",
+  "written": "2026-12-03",
+  "seen_before_writing": [
+    "Both Thai CTC checkpoints (models/wav2vec2-th-ctc.pt, -airesearch.pt) have Thai-only vocabularies: no Latin, no digits. MVP and F1 cannot be hotwords; Latin recall on f1_terms.json cannot move through this path.",
+    "pyctcdecode 0.5.0 scores a hotword only as a whole '|'-delimited word (regex (?<!\\S)w(?!\\S) plus a word-start prefix trie).",
+    "Greedy CTC on the window, cut into the 130 base.db cues +/- 250 ms: 2,624 / 2,645 chars, 3.9 / 3.6 chars per word, 0 glossary names (whole word or substring) in either checkpoint.",
+    "Whisper no-glossary text of the window (base.txt): 2,579 chars, 1 x รัสเซล plus ราเซล and รัสเซีย (docs/ENGINES.md)."
+  ],
+  "hypothesis": "CTC beam search with the 19 Thai glossary terms as hotwords adds glossary names only where the audio supports them, so it can propose names Whisper misheard without inventing names out of unrelated speech.",
+  "arms": "per checkpoint: beam_width in {20, 50, 100} x hotword_weight in {0 (control), 1, 2, 4, 8}; no KenLM (no Windows 3.13 wheel); hotwords = the 19 in-vocabulary terms of output/timeline_listen/glossary/run.py",
+  "measures": {
+    "chars_vs_w0": "non-space chars of the arm / its beam's weight-0 arm - 1",
+    "agreement_vs_w0": "difflib ratio of the joined text against the weight-0 arm",
+    "added_names": "glossary names in the arm beyond the weight-0 arm, listed per changed cue with the Whisper cue text",
+    "invented": "an added name in a cue whose Whisper text has no spelling of that name or a near variant (hand-judged from the listed cue; the same judgement for every arm)",
+    "recovered": "an added name in a cue whose Whisper text has a near variant but not the name (e.g. ราเซล -> รัสเซล)"
+  },
+  "pass_window": "the best arm (most recovered, ties to the lower weight) has invented <= 1, chars_vs_w0 within +/- 5%, and recovered >= 3; recovered < 3 means too little to be worth a span proposer on this window",
+  "next_if_pass": "a reviewed-substitution span proposer feeding reconcile.py (select-only kept), scored on the gold harness and the any-script term_recall metric; not part of this round",
+  "wrong_if": "every arm with recovered >= 3 also has invented > 1, or no arm reaches recovered >= 3"
+}

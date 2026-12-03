@@ -1,0 +1,19 @@
+{
+  "name": "dolphin-align-01",
+  "trial": "T13",
+  "scored": "2026-12-03",
+  "runs": {
+    "base": "output/judge_runs/20261203-094710-tune-T13-base.json (sakares, master config)",
+    "dolphin": "output/judge_runs/20261203-094811-tune-T13-dolphin.json (code: commit 9cc3c678, reverted)"
+  },
+  "tune": {
+    "w1": "0.679 -> 0.675 (delta -0.004, CI -0.030 to +0.026; 30 edges better, 24 worse by a frame)",
+    "w2": "0.727 -> 0.742 (delta +0.015, CI -0.017 to +0.045)",
+    "starts": "0.726 -> 0.733 (n 135, missed 14 -> 13)",
+    "ends": "0.632 -> 0.618 (n 136, missed 11 -> 9)",
+    "cue_w1": "0.532 (109 cues) -> 0.461 (115 cues), unpaired",
+    "same_text": true
+  },
+  "heldout": "not run (tune gain did not pass)",
+  "verdict": "reverted: no timing gain. Better Thai hearing (CER 0.19-0.21 vs 0.48) does not reach the edges: after the T5 snaps the CTC only seeds where the snap looks, and Dolphin's 40 ms frames are coarser than sakares' 20 ms. Not a default, not wired."
+}

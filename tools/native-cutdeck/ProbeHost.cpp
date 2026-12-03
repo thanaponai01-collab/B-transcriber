@@ -1,0 +1,729 @@
+// Loads the real compiled plugin against a synthetic SDK host, not Premiere, and drives it over the
+// real named pipe.
+//   CutDeckBridgeHarness <plugin.acsrf> <scratch>                 every scenario; prints PASS lines
+//   CutDeckBridgeHarness serve <plugin.acsrf> <scratch> <seconds> ticks every 10 ms for tests/test_native_bridge.py
+// CUTDECK_NATIVE_PIPE must name a test pipe, and TMP points at the scratch folder, so nothing reaches
+// a running Premiere.
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <Windows.h>
+#include <timeapi.h>
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cstring>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <thread>
+#include <vector>
+#include <adobesdk/AdobesdkStringSuite.h>
+#include <adobesdk/controlsurface/host/ControlSurfaceHostCommandSuite.h>
+#include <adobesdk/controlsurface/host/ControlSurfaceHostLumetriSuite.h>
+#include <adobesdk/controlsurface/host/ControlSurfaceHostMarkerSuite.h>
+#include <adobesdk/controlsurface/host/ControlSurfaceHostMixerSuite.h>
+#include <adobesdk/controlsurface/host/ControlSurfaceHostSuite.h>
+#include <adobesdk/controlsurface/host/ControlSurfaceHostTransportSuite.h>
+#include <adobesdk/controlsurface/plugin/ControlSurfaceCommandSuite.h>
+#include <adobesdk/controlsurface/plugin/ControlSurfaceLumetriSuite.h>
+#include <adobesdk/controlsurface/plugin/ControlSurfaceMarkerSuite.h>
+#include <adobesdk/controlsurface/plugin/ControlSurfaceMixerSuite.h>
+#include <adobesdk/controlsurface/plugin/ControlSurfacePluginSuite.h>
+#include <adobesdk/controlsurface/plugin/ControlSurfaceSuite.h>
+#include <adobesdk/controlsurface/plugin/ControlSurfaceTransportSuite.h>
+#pragma comment(lib, "winmm.lib")
+
+namespace {
+std::string scenario;
+std::wstring pipePath;
+std::map<std::string, int> acquisitions;  // "<suite>#<version>" -> outstanding count
+std::map<std::string, const void*> registrations;
+int liveStrings = 0, lists = 0;
+int emptyDisposals = 0;                  // DisposeString calls on a string the host never filled
+std::vector<std::string> calls;          // host functions the plugin called, with their arguments
+std::map<std::string, SPErr> faults;     // host function name -> error it returns
+DWORD hostThread = 0;
+std::atomic<int> offThread{0};           // SDK calls made on a thread other than the host's
+
+void check(bool condition, const std::string& message) { if (!condition) throw std::runtime_error(scenario + ": " + message); }
+bool contains(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
+bool called(const std::string& call) { return std::find(calls.begin(), calls.end(), call) != calls.end(); }
+std::string number(double value) { char text[32]; snprintf(text, sizeof text, "%g", value); return text; }
+
+SPErr enter(const std::string& call) {
+    if (GetCurrentThreadId() != hostThread) { ++offThread; return kSPBadParameterError; }
+    calls.push_back(call);
+    const auto fault = faults.find(call.substr(0, call.find('(')));
+    return fault == faults.end() ? kSPNoError : fault->second;
+}
+
+SPErr allocate(const ADOBESDK_UTF8Char* text, ADOBESDK_String* out) {
+    if (GetCurrentThreadId() != hostThread) ++offThread;
+    out->opaque[0] = reinterpret_cast<int64_t>(new std::string(reinterpret_cast<const char*>(text)));
+    ++liveStrings;
+    return kSPNoError;
+}
+SPErr give(const std::string& text, ADOBESDK_String* out) { return allocate(reinterpret_cast<const ADOBESDK_UTF8Char*>(text.c_str()), out); }
+SPErr dispose(const ADOBESDK_String* value) {
+    if (!value->opaque[0]) { ++emptyDisposals; return kSPNoError; }
+    delete reinterpret_cast<std::string*>(value->opaque[0]);
+    --liveStrings;
+    return kSPNoError;
+}
+SPErr copyString(const ADOBESDK_String* value, ADOBESDK_UTF8Char* out, uint32_t* count) {
+    const std::string text = value->opaque[0] ? *reinterpret_cast<std::string*>(value->opaque[0]) : "";
+    const uint32_t needed = static_cast<uint32_t>(text.size()) + 1;
+    if (*count < needed) { *count = needed; return kADOBESDK_Error_StringBufferTooSmall; }
+    memcpy(out, text.c_str(), needed);
+    *count = needed;
+    return kSPNoError;
+}
+std::string text(const ADOBESDK_String* value) { return value && value->opaque[0] ? *reinterpret_cast<std::string*>(value->opaque[0]) : ""; }
+
+// The synthetic command table. Rows 3 to 8 are the ones the cmd.list and cmd.run checks name.
+struct Row { const char* context; const char* contextName; std::string command, name; };
+Row commandRow(uint32_t index) {
+    switch (index) {
+        case 3: return {"global", "Application", "cmd.sequence.razorateditline.all", "Add Edit to All Tracks"};
+        case 4: return {"global", "Application", "cmd.edit.undo", "Undo"};
+        case 5: return {"global", "Application", "cmd.file.exportmedia", "Export Media..."};
+        case 6: return {"global", "Application", "cmd.app.exit", "Exit"};
+        case 7: return {"global", "Application", "cmd.clip.speed", "Speed/Duration\xE2\x80\xA6"};
+        case 8: return {"context.timeline", "Timeline", "cmd.timeline.label", "Label \xE0\xB8\x81"};
+        default: return {"context.timeline", "Timeline", "test.command." + std::to_string(index), std::string(280, 'x') + "\n\"\\"};
+    }
+}
+SPErr commandCount(ADOBESDK_ControlSurfaceHostCommandRef, uint32_t* out) { *out = 130; return enter("GetCommandCount"); }
+SPErr getCommand(ADOBESDK_ControlSurfaceHostCommandRef, uint32_t index, ADOBESDK_String* context, ADOBESDK_String* contextName,
+                 ADOBESDK_String* command, ADOBESDK_String* name) {
+    if (SPErr error = enter("GetCommand(" + std::to_string(index) + ")")) return error;
+    const Row row = commandRow(index);
+    give(row.context, context); give(row.contextName, contextName); give(row.command, command); give(row.name, name);
+    return kSPNoError;
+}
+SPErr execute(ADOBESDK_ControlSurfaceHostCommandRef, const ADOBESDK_String* context, const ADOBESDK_String* command) {
+    return enter("ExecuteCommand(" + text(context) + "," + text(command) + ")");
+}
+
+struct Channel { const char* name; uint32_t flags; float fader; bool states[3]; };
+std::map<ADOBESDK_ControlSurfaceChannelID, Channel> channels;
+const ADOBESDK_ControlSurfaceChannelID kChannelIDs[] = {11, 12, 13};
+ADOBESDK_ControlSurfaceChannelID selectedChannel = 11;
+bool clipMixerMode = false;
+void resetMixer() {
+    channels = {
+        {11, {"Audio 1", kADOBESDK_ControlSurfaceChannelFlag_HasMute | kADOBESDK_ControlSurfaceChannelFlag_HasSolo | kADOBESDK_ControlSurfaceChannelFlag_HasRecord, 0.f, {}}},
+        {12, {"Audio 2", kADOBESDK_ControlSurfaceChannelFlag_HasMute | kADOBESDK_ControlSurfaceChannelFlag_HasSolo | kADOBESDK_ControlSurfaceChannelFlag_IsAudioClip, -6.f, {}}},
+        {13, {"Bus \xE0\xB8\x81", kADOBESDK_ControlSurfaceChannelFlag_HasMute | kADOBESDK_ControlSurfaceChannelFlag_IsBus, 0.f, {}}},
+        {99, {"Master", kADOBESDK_ControlSurfaceChannelFlag_IsMaster, 0.f, {}}},
+    };
+    selectedChannel = 11;
+    clipMixerMode = false;
+}
+SPErr setClipMode(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_Boolean mode) { clipMixerMode = mode; return enter("SetClipMixerMode(" + std::to_string(mode) + ")"); }
+SPErr getClipMode(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_Boolean* out) { *out = clipMixerMode; return enter("GetClipMixerMode"); }
+SPErr channelCount(ADOBESDK_ControlSurfaceHostMixerRef, uint32_t* out) { *out = 3; return enter("GetChannelCount"); }
+SPErr channelForIndex(ADOBESDK_ControlSurfaceHostMixerRef, uint32_t index, ADOBESDK_ControlSurfaceChannelID* out) {
+    *out = kChannelIDs[index];
+    return enter("GetChannelIDForIndex(" + std::to_string(index) + ")");
+}
+SPErr masterChannel(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID* out) { *out = 99; return enter("GetMasterChannelID"); }
+SPErr setState(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t index, ADOBESDK_Boolean value) {
+    channels.at(id).states[index] = value;
+    return enter("SetChannelState(" + std::to_string(id) + "," + std::to_string(index) + "," + std::to_string(value) + ")");
+}
+SPErr getState(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t index, ADOBESDK_Boolean* out) {
+    *out = channels.at(id).states[index];
+    return enter("GetChannelState(" + std::to_string(id) + "," + std::to_string(index) + ")");
+}
+SPErr channelFlags(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t* out) { *out = channels.at(id).flags; return enter("GetChannelFlags(" + std::to_string(id) + ")"); }
+SPErr selectChannel(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id) { selectedChannel = id; return enter("SetSelectedChannelID(" + std::to_string(id) + ")"); }
+SPErr selected(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID* out) { *out = selectedChannel; return enter("GetSelectedChannelID"); }
+SPErr addOffset(ADOBESDK_ControlSurfaceHostMixerRef, int32_t offset) { return enter("AddChannelOffset(" + std::to_string(offset) + ")"); }
+SPErr setFader(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, float db) {
+    channels.at(id).fader = db;
+    return enter("SetChannelFaderValue(" + std::to_string(id) + "," + number(db) + ")");
+}
+SPErr getFader(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, float* out) { *out = channels.at(id).fader; return enter("GetChannelFaderValue(" + std::to_string(id) + ")"); }
+SPErr channelName(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t length, ADOBESDK_String* out) {
+    if (SPErr error = enter("GetChannelName(" + std::to_string(id) + "," + std::to_string(length) + ")")) return error;
+    return give(channels.at(id).name, out);
+}
+
+std::map<std::string, float> parameters;
+const char* const kLooks[] = {"None", "SL BLUE"};
+int look = 0;
+void resetLumetri() { parameters = {{"basic.exposure", 0.5f}, {"basic.contrast", 0.f}}; look = 0; }
+SPErr parameterCount(ADOBESDK_ControlSurfaceHostLumetriRef, uint32_t* out) { *out = 2; return enter("GetParameterCount"); }
+SPErr parameter(ADOBESDK_ControlSurfaceHostLumetriRef, uint32_t index, ADOBESDK_String* id, ADOBESDK_String* name, float* minimum, float* maximum) {
+    if (SPErr error = enter("GetParameter(" + std::to_string(index) + ")")) return error;
+    give(index ? "basic.contrast" : "basic.exposure", id);
+    give(index ? "Contrast" : "Exposure", name);
+    *minimum = index ? -100.f : -4.f;
+    *maximum = index ? 100.f : 4.f;
+    return kSPNoError;
+}
+SPErr parameterValue(ADOBESDK_ControlSurfaceHostLumetriRef, const ADOBESDK_String* id, float* out) {
+    if (SPErr error = enter("GetParameterValue(" + text(id) + ")")) return error;
+    *out = parameters.at(text(id));
+    return kSPNoError;
+}
+SPErr changeParameter(ADOBESDK_ControlSurfaceHostLumetriRef, const ADOBESDK_String* id, float delta, float* out) {
+    if (SPErr error = enter("ChangeParameterValue(" + text(id) + "," + number(delta) + ")")) return error;
+    *out = parameters.at(text(id)) += delta;
+    return kSPNoError;
+}
+SPErr resetParameter(ADOBESDK_ControlSurfaceHostLumetriRef, const ADOBESDK_String* id, float* out) {
+    if (SPErr error = enter("ResetParameter(" + text(id) + ")")) return error;
+    *out = parameters.at(text(id)) = 0.f;
+    return kSPNoError;
+}
+SPErr menuCount(ADOBESDK_ControlSurfaceHostLumetriRef, uint32_t* out) { *out = 1; return enter("GetMenuCount"); }
+SPErr menu(ADOBESDK_ControlSurfaceHostLumetriRef, uint32_t index, ADOBESDK_String* id, ADOBESDK_String* name) {
+    if (SPErr error = enter("GetMenu(" + std::to_string(index) + ")")) return error;
+    give("creative.look", id);
+    return give("Look", name);
+}
+SPErr menuValue(ADOBESDK_ControlSurfaceHostLumetriRef, const ADOBESDK_String* id, ADOBESDK_String* out) {
+    if (SPErr error = enter("GetMenuValue(" + text(id) + ")")) return error;
+    return give(kLooks[look], out);
+}
+SPErr changeMenu(ADOBESDK_ControlSurfaceHostLumetriRef, const ADOBESDK_String* id, int32_t delta, ADOBESDK_String* out) {
+    if (SPErr error = enter("ChangeMenuValue(" + text(id) + "," + std::to_string(delta) + ")")) return error;
+    look = std::clamp(look + delta, 0, 1);
+    return give(kLooks[look], out);
+}
+SPErr resetMenu(ADOBESDK_ControlSurfaceHostLumetriRef, const ADOBESDK_String* id, ADOBESDK_String* out) {
+    if (SPErr error = enter("ResetMenu(" + text(id) + ")")) return error;
+    look = 0;
+    return give(kLooks[look], out);
+}
+SPErr setMode(ADOBESDK_ControlSurfaceHostLumetriRef, uint32_t mode, uint32_t* out) { *out = mode; return enter("SetMode(" + std::to_string(mode) + ")"); }
+
+// The synthetic transport: every action only records its name.
+template<const char* Name> SPErr action(ADOBESDK_ControlSurfaceHostTransportRef) { return enter(Name); }
+#define TRANSPORT_ACTION(name) constexpr char k##name[] = #name;
+TRANSPORT_ACTION(BeginRewind) TRANSPORT_ACTION(EndRewind) TRANSPORT_ACTION(BeginForward) TRANSPORT_ACTION(EndForward)
+TRANSPORT_ACTION(Stop) TRANSPORT_ACTION(Play) TRANSPORT_ACTION(Record) TRANSPORT_ACTION(Pause) TRANSPORT_ACTION(ToggleCycle)
+TRANSPORT_ACTION(GotoPrevious) TRANSPORT_ACTION(GotoNext) TRANSPORT_ACTION(GotoStart)
+TRANSPORT_ACTION(ShuttleLeft) TRANSPORT_ACTION(ShuttleStop) TRANSPORT_ACTION(ShuttleRight)
+SPErr jog(ADOBESDK_ControlSurfaceHostTransportRef, float ticks, float perRevolution, ADOBESDK_Boolean shuttle) {
+    return enter("JogDial(" + number(ticks) + "," + number(perRevolution) + "," + std::to_string(shuttle) + ")");
+}
+SPErr timeDisplay(ADOBESDK_ControlSurfaceHostTransportRef, uint32_t* mode, uint32_t length, ADOBESDK_String* out) {
+    if (SPErr error = enter("GetTimeDisplayString(" + std::to_string(length) + ")")) return error;
+    *mode = kADOBESDK_ControlSurfaceTimeDisplayMode_SMPTE;
+    return give("00:00:04:00", out);
+}
+template<bool Value> SPErr state(ADOBESDK_ControlSurfaceHostTransportRef, ADOBESDK_Boolean* out) { *out = Value; return enter("TransportState"); }
+
+std::vector<std::string> markers = {"Intro", "\xE0\xB8\x81 marker"};
+SPErr markerCount(ADOBESDK_ControlSurfaceHostMarkerRef, uint32_t* out) { *out = uint32_t(markers.size()); return enter("GetMarkerCount"); }
+SPErr markerName(ADOBESDK_ControlSurfaceHostMarkerRef, uint32_t index, uint32_t length, ADOBESDK_String* out) {
+    if (SPErr error = enter("GetMarkerName(" + std::to_string(index) + "," + std::to_string(length) + ")")) return error;
+    return give(markers.at(index), out);
+}
+SPErr gotoMarker(ADOBESDK_ControlSurfaceHostMarkerRef, uint32_t index) { return enter("GotoMarker(" + std::to_string(index) + ")"); }
+
+ADOBESDK_StringSuite1 stringSuite{};
+SPSuitesSuite suitesSuite{};
+ADOBESDK_ControlSurfaceHostSuite3 hostSuite{};
+ADOBESDK_ControlSurfaceHostCommandSuite1 commandSuite{};
+ADOBESDK_ControlSurfaceHostMixerSuite1 mixerSuite{};
+ADOBESDK_ControlSurfaceHostLumetriSuite1 lumetriSuite{};
+ADOBESDK_ControlSurfaceHostTransportSuite1 transportSuite{};
+ADOBESDK_ControlSurfaceHostMarkerSuite1 markerSuite{};
+
+template<class Ref> SPErr hostRef(const char* name, void* suite, Ref* out) {
+    if (SPErr error = enter(name)) return error;
+    *out = reinterpret_cast<Ref>(suite);
+    return kSPNoError;
+}
+SPErr commandRef(ADOBESDK_ControlSurfaceHostRef, ADOBESDK_ControlSurfaceHostCommandRef* out) { return hostRef("GetCommandRef", &commandSuite, out); }
+SPErr mixerRef(ADOBESDK_ControlSurfaceHostRef, ADOBESDK_ControlSurfaceHostMixerRef* out) { return hostRef("GetMixerRef", &mixerSuite, out); }
+SPErr lumetriRef(ADOBESDK_ControlSurfaceHostRef, ADOBESDK_ControlSurfaceHostLumetriRef* out) { return hostRef("GetLumetriRef", &lumetriSuite, out); }
+SPErr transportRef(ADOBESDK_ControlSurfaceHostRef, ADOBESDK_ControlSurfaceHostTransportRef* out) { return hostRef("GetTransportRef", &transportSuite, out); }
+SPErr markerRef(ADOBESDK_ControlSurfaceHostRef, ADOBESDK_ControlSurfaceHostMarkerRef* out) { return hostRef("GetMarkerRef", &markerSuite, out); }
+SPErr appMode(ADOBESDK_ControlSurfaceHostRef, uint32_t* out) { *out = kADOBESDK_ControlSurfaceAppMode_Color; return enter("GetAppMode"); }
+
+SPErr allocateList(SPStringPoolRef, SPPluginListRef, SPSuiteListRef* out) { *out = reinterpret_cast<SPSuiteListRef>(new int(1)); ++lists; return kSPNoError; }
+SPErr freeList(SPSuiteListRef ref) { delete reinterpret_cast<int*>(ref); --lists; registrations.clear(); return kSPNoError; }
+SPErr addSuite(SPSuiteListRef, SPPluginRef, const char* name, int version, int, const void* methods, SPSuiteRef* out) {
+    registrations[std::string(name) + "#" + std::to_string(version)] = methods;
+    *out = reinterpret_cast<SPSuiteRef>(&suitesSuite);
+    return kSPNoError;
+}
+SPErr acquire(const char* name, int version, const void** out) {
+    *out = nullptr;
+    const std::string suite = name;
+    if (scenario == "startup-failure" && suite == kSPSuitesSuite) return kSPCantAcquirePluginError;
+    if (suite == kADOBESDK_ControlSurfaceHostSuite && (scenario == "host-failure" || (scenario == "host-v1" && version > 1))) return kSPCantAcquirePluginError;
+    const std::map<std::string, const void*> offered = {
+        {kADOBESDK_StringSuite, &stringSuite}, {kSPSuitesSuite, &suitesSuite}, {kADOBESDK_ControlSurfaceHostSuite, &hostSuite},
+        {kADOBESDK_ControlSurfaceHostCommandSuite, &commandSuite}, {kADOBESDK_ControlSurfaceHostMixerSuite, &mixerSuite},
+        {kADOBESDK_ControlSurfaceHostLumetriSuite, &lumetriSuite}, {kADOBESDK_ControlSurfaceHostTransportSuite, &transportSuite},
+        {kADOBESDK_ControlSurfaceHostMarkerSuite, &markerSuite}};
+    const auto found = offered.find(suite);
+    if (found == offered.end()) return kSPCantAcquirePluginError;
+    *out = found->second;
+    ++acquisitions[suite + "#" + std::to_string(version)];
+    return kSPNoError;
+}
+SPErr release(const char* name, int version) { --acquisitions[std::string(name) + "#" + std::to_string(version)]; return kSPNoError; }
+
+void installFakes(SPBasicSuite& basic) {
+    stringSuite.AllocateFromUTF8 = allocate; stringSuite.DisposeString = dispose; stringSuite.CopyToUTF8String = copyString;
+    suitesSuite.AllocateSuiteList = allocateList; suitesSuite.FreeSuiteList = freeList; suitesSuite.AddSuite = addSuite;
+    hostSuite.GetCommandRef = commandRef; hostSuite.GetMixerRef = mixerRef; hostSuite.GetLumetriRef = lumetriRef;
+    hostSuite.GetTransportRef = transportRef; hostSuite.GetMarkerRef = markerRef; hostSuite.GetAppMode = appMode;
+    commandSuite.GetCommandCount = commandCount; commandSuite.GetCommand = getCommand; commandSuite.ExecuteCommand = execute;
+    mixerSuite.SetClipMixerMode = setClipMode; mixerSuite.GetClipMixerMode = getClipMode; mixerSuite.GetChannelCount = channelCount;
+    mixerSuite.GetChannelIDForIndex = channelForIndex; mixerSuite.GetMasterChannelID = masterChannel;
+    mixerSuite.SetChannelState = setState; mixerSuite.GetChannelState = getState; mixerSuite.GetChannelFlags = channelFlags;
+    mixerSuite.SetSelectedChannelID = selectChannel; mixerSuite.GetSelectedChannelID = selected; mixerSuite.AddChannelOffset = addOffset;
+    mixerSuite.SetChannelFaderValue = setFader; mixerSuite.GetChannelFaderValue = getFader; mixerSuite.GetChannelName = channelName;
+    lumetriSuite.GetParameterCount = parameterCount; lumetriSuite.GetParameter = parameter; lumetriSuite.GetParameterValue = parameterValue;
+    lumetriSuite.ChangeParameterValue = changeParameter; lumetriSuite.ResetParameter = resetParameter; lumetriSuite.GetMenuCount = menuCount;
+    lumetriSuite.GetMenu = menu; lumetriSuite.GetMenuValue = menuValue; lumetriSuite.ChangeMenuValue = changeMenu;
+    lumetriSuite.ResetMenu = resetMenu; lumetriSuite.SetMode = setMode;
+    transportSuite.BeginRewind = action<kBeginRewind>; transportSuite.EndRewind = action<kEndRewind>;
+    transportSuite.BeginForward = action<kBeginForward>; transportSuite.EndForward = action<kEndForward>;
+    transportSuite.Stop = action<kStop>; transportSuite.Play = action<kPlay>; transportSuite.Record = action<kRecord>;
+    transportSuite.Pause = action<kPause>; transportSuite.ToggleCycle = action<kToggleCycle>;
+    transportSuite.GotoPrevious = action<kGotoPrevious>; transportSuite.GotoNext = action<kGotoNext>; transportSuite.GotoStart = action<kGotoStart>;
+    transportSuite.ShuttleLeft = action<kShuttleLeft>; transportSuite.ShuttleStop = action<kShuttleStop>; transportSuite.ShuttleRight = action<kShuttleRight>;
+    transportSuite.JogDial = jog; transportSuite.GetTimeDisplayString = timeDisplay;
+    transportSuite.GetRecordState = state<false>; transportSuite.GetStopState = state<true>;
+    transportSuite.GetPlayState = state<false>; transportSuite.GetSoloState = state<false>;
+    markerSuite.GetMarkerCount = markerCount; markerSuite.GetMarkerName = markerName; markerSuite.GotoMarker = gotoMarker;
+    basic.AcquireSuite = acquire;
+    basic.ReleaseSuite = release;
+}
+
+void clean() {
+    check(offThread == 0, std::to_string(offThread) + " SDK calls ran off the host thread");
+    check(liveStrings == 0, std::to_string(liveStrings) + " SDK strings leaked");
+    check(emptyDisposals == 0, std::to_string(emptyDisposals) + " strings the host never filled were disposed");
+    check(lists == 0, "suite list leaked");
+    for (const auto& entry : acquisitions) check(entry.second == 0, "suite acquisitions unbalanced for " + entry.first);
+}
+
+// A pipe client, as the Python helper is: open, one line out, one line back.
+HANDLE openPipe() {
+    for (int attempt = 0; attempt < 50; ++attempt) {
+        HANDLE pipe = CreateFileW(pipePath.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+        if (pipe != INVALID_HANDLE_VALUE || GetLastError() != ERROR_PIPE_BUSY) return pipe;
+        WaitNamedPipeW(pipePath.c_str(), 100);
+    }
+    return INVALID_HANDLE_VALUE;
+}
+bool sendLine(HANDLE pipe, const std::string& line) {
+    const std::string data = line + '\n';
+    DWORD written = 0;
+    return WriteFile(pipe, data.data(), DWORD(data.size()), &written, nullptr) && written == data.size();
+}
+std::string readLine(HANDLE pipe) {
+    std::string data;
+    char chunk[4096];
+    DWORD read = 0;
+    while (data.find('\n') == std::string::npos && ReadFile(pipe, chunk, sizeof chunk, &read, nullptr) && read) data.append(chunk, read);
+    return data.substr(0, data.find('\n'));
+}
+bool pipeExists() {
+    HANDLE pipe = CreateFileW(pipePath.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (pipe != INVALID_HANDLE_VALUE) { CloseHandle(pipe); return true; }
+    return GetLastError() != ERROR_FILE_NOT_FOUND;
+}
+
+// Runs a client on its own thread so this thread can be Premiere's host thread.
+class Client {
+    std::thread thread;
+    std::atomic<bool> finished{false};
+public:
+    std::string reply, failure;
+    Client(const std::string& line, bool readOnly = false) {
+        thread = std::thread([this, line, readOnly] {
+            HANDLE pipe = openPipe();
+            if (pipe == INVALID_HANDLE_VALUE) failure = "could not open the pipe: " + std::to_string(GetLastError());
+            else {
+                if (!readOnly && !sendLine(pipe, line)) failure = "could not write the request";
+                else reply = readLine(pipe);
+                CloseHandle(pipe);
+            }
+            finished = true;
+        });
+    }
+    ~Client() { if (thread.joinable()) thread.join(); }
+    bool done() const { return finished; }
+    std::string join() { thread.join(); check(failure.empty(), failure); return reply; }
+};
+
+struct Plugin {
+    ADOBESDK_ControlSurfacePluginFuncs funcs{};
+    const ADOBESDK_ControlSurfacePluginSuite1* plugin = nullptr;
+    const ADOBESDK_ControlSurfaceSuite2* surface = nullptr;
+    ADOBESDK_ControlSurfacePluginRef instance = nullptr;
+    ADOBESDK_ControlSurfaceRef ref = nullptr;
+
+    template<class T> const T* registered(const char* name, int version) {
+        const auto found = registrations.find(std::string(name) + "#" + std::to_string(version));
+        check(found != registrations.end(), std::string("plugin did not register ") + name + " " + std::to_string(version));
+        return static_cast<const T*>(found->second);
+    }
+    void start() {
+        check(funcs.Startup() == kSPNoError, "Startup failed");
+        plugin = registered<ADOBESDK_ControlSurfacePluginSuite1>(kADOBESDK_ControlSurfacePluginSuite, 1);
+        surface = registered<ADOBESDK_ControlSurfaceSuite2>(kADOBESDK_ControlSurfaceSuite, 2);
+        check(registered<ADOBESDK_ControlSurfaceSuite2>(kADOBESDK_ControlSurfaceSuite, 1) == surface, "surface suite 1 differs");
+        check(funcs.CreatePluginInstance(&instance) == kSPNoError && instance, "CreatePluginInstance failed");
+    }
+    SPErr connect() {
+        ref = nullptr;
+        return plugin->Connect(instance, reinterpret_cast<ADOBESDK_ControlSurfaceHostRef>(&hostSuite), &ref);
+    }
+    void tick() { check(surface->Update(ref) == kSPNoError, "Update failed"); }
+    void stop() {
+        check(plugin->Disconnect(instance) == kSPNoError, "Disconnect failed");
+        check(funcs.DeletePluginInstance(instance) == kSPNoError, "DeletePluginInstance failed");
+        check(funcs.Shutdown() == kSPNoError, "Shutdown failed");
+    }
+    std::string call(const std::string& line) {
+        Client client(line);
+        while (!client.done()) { tick(); Sleep(1); }
+        return client.join();
+    }
+};
+
+void expectOk(const std::string& reply, const std::vector<std::string>& parts, const std::string& request) {
+    check(contains(reply, "\"ok\":true"), "not ok: " + request + " -> " + reply);
+    for (const auto& part : parts) check(contains(reply, part), "missing " + part + " in " + reply);
+}
+void expectError(const std::string& reply, const std::string& code, const std::string& request) {
+    check(contains(reply, "\"ok\":false") && contains(reply, "\"code\":\"" + code + "\""), "wanted " + code + ": " + request + " -> " + reply);
+}
+
+struct Case { std::string request; std::vector<std::string> reply, calls, absent; };
+
+void verbs(Plugin& p) {
+    const std::vector<Case> cases = {
+        {R"({"id":"a1","verb":"host.info"})",
+         {R"("id":"a1")", R"("plugin":"CutDeck Bridge")", R"("version":"0.1.0")", R"("hostSuiteVersion":3)", R"("appMode":1)",
+          R"("suites":{"command":true,"mixer":true,"lumetri":true,"transport":true,"marker":true})"}, {"GetAppMode"}},
+        {R"({"id":"a2","verb":"cmd.list","args":{"offset":2,"limit":3}})",
+         {R"("total":130,"offset":2)", R"({"index":2,"contextID":"context.timeline")",
+          R"({"index":4,"contextID":"global","contextName":"Application","commandID":"cmd.edit.undo","commandName":"Undo"})"},
+         {"GetCommandCount", "GetCommand(2)", "GetCommand(4)"}, {"GetCommand(5)", "GetCommand(1)"}},
+        {R"({"id":"a3","verb":"cmd.list","args":{"offset":8,"limit":2}})",
+         {"\"commandName\":\"Label \xE0\xB8\x81\"", R"(xx\u000a\"\\"})"}, {"GetCommand(9)"}},
+        {R"({"id":"a4","verb":"cmd.run","args":{"context":"global","command":"cmd.sequence.razorateditline.all"}})",
+         {R"("status":"dispatched")", R"("commandName":"Add Edit to All Tracks")"}, {"ExecuteCommand(global,cmd.sequence.razorateditline.all)"}},
+        {R"({"id":"a6","verb":"host.info","timeout_ms":99999})", {R"("id":"a6")"}, {"GetAppMode"}},
+        {R"({"id":"a5","verb":"cmd.run","args":{"context":"global","command":"cmd.edit.undo"}})",
+         {R"("status":"dispatched")"}, {"ExecuteCommand(global,cmd.edit.undo)"}},
+        {R"({"id":"m1","verb":"mixer.list"})",
+         {R"("clipMixerMode":false,"master":99,"selected":11)", R"({"index":0,"id":11,"name":"Audio 1","flags":7})",
+          "{\"index\":2,\"id\":13,\"name\":\"Bus \xE0\xB8\x81\""}, {"GetChannelIDForIndex(2)", "GetChannelName(13,256)"}},
+        {R"({"id":"m2","verb":"mixer.get","args":{"channel":12}})",
+         {R"("id":12,"name":"Audio 2")", R"("fader":-6)", R"("mute":false,"solo":false,"record":null)"},
+         {"GetChannelState(12,0)", "GetChannelState(12,1)"}, {"GetChannelState(12,2)"}},
+        {R"({"id":"m3","verb":"mixer.set","args":{"channel":12,"mute":true}})", {R"("status":"dispatched","id":12,"mute":true)"}, {"SetChannelState(12,0,1)"}, {"GetChannelState(12,0)"}},
+        {R"({"id":"m4","verb":"mixer.set","args":{"channel":11,"fader":-3.5}})", {R"("fader":-3.5)"}, {"SetChannelFaderValue(11,-3.5)"}, {"GetChannelFaderValue(11)"}},
+        {R"({"id":"m5","verb":"mixer.set","args":{"clip_mixer_mode":true}})", {R"("clipMixerMode":true)"}, {"SetClipMixerMode(1)"}},
+        {R"({"id":"m6","verb":"mixer.set","args":{"select":13}})", {R"("selected":13)"}, {"SetSelectedChannelID(13)"}},
+        {R"({"id":"m7","verb":"mixer.set","args":{"offset":-2}})", {R"("offsetAdded":-2)"}, {"AddChannelOffset(-2)"}},
+        {R"({"id":"l1","verb":"lumetri.list"})",
+         {R"({"id":"basic.exposure","name":"Exposure","min":-4,"max":4})", R"("menus":[{"id":"creative.look","name":"Look"}])"}, {"GetParameter(1)", "GetMenu(0)"}},
+        {R"({"id":"l2","verb":"lumetri.get","args":{"parameter":"basic.exposure"}})", {R"("value":0.5)"}, {"GetParameterValue(basic.exposure)"}},
+        {R"({"id":"l3","verb":"lumetri.get","args":{"menu":"creative.look"}})", {R"("value":"None")"}, {"GetMenuValue(creative.look)"}},
+        {R"({"id":"l4","verb":"lumetri.set","args":{"parameter":"basic.exposure","delta":0.25}})", {R"("value":0.75)"}, {"ChangeParameterValue(basic.exposure,0.25)"}},
+        {R"({"id":"l5","verb":"lumetri.set","args":{"menu":"creative.look","delta":1}})", {R"("value":"SL BLUE")"}, {"ChangeMenuValue(creative.look,1)"}},
+        {R"({"id":"l6","verb":"lumetri.set","args":{"mode":3}})", {R"("mode":3)"}, {"SetMode(3)"}},
+        {R"({"id":"l7","verb":"lumetri.reset","args":{"parameter":"basic.exposure"}})", {R"("value":0)"}, {"ResetParameter(basic.exposure)"}},
+        {R"({"id":"l8","verb":"lumetri.reset","args":{"menu":"creative.look"}})", {R"("value":"None")"}, {"ResetMenu(creative.look)"}},
+        {R"({"id":"t1","verb":"transport.get"})",
+         {R"("play":false,"stop":true,"record":false,"solo":false,"timeDisplayMode":2,"time":"00:00:04:00")"}, {"GetTimeDisplayString(64)"}},
+        {R"({"id":"t2","verb":"transport.do","args":{"action":"jog","ticks":-12,"ticks_per_revolution":360,"shuttle":true}})",
+         {R"("status":"dispatched","action":"jog")"}, {"JogDial(-12,360,1)"}},
+        {R"({"id":"k1","verb":"marker.list"})", {"{\"index\":1,\"name\":\"\xE0\xB8\x81 marker\"}"}, {"GetMarkerName(1,256)"}},
+        {R"({"id":"k2","verb":"marker.goto","args":{"index":1}})", {R"("status":"dispatched","index":1)"}, {"GotoMarker(1)"}},
+        {R"({"id":"ก\"x😀","verb":"host.info","timeout_ms":5000})", {"\"id\":\"\xE0\xB8\x81\\\"x\xF0\x9F\x98\x80\""}, {}},
+    };
+    std::vector<Case> all = cases;
+    const std::pair<const char*, const char*> actions[] = {
+        {"play", "Play"}, {"stop", "Stop"}, {"pause", "Pause"}, {"record", "Record"}, {"toggle_cycle", "ToggleCycle"},
+        {"goto_start", "GotoStart"}, {"goto_previous", "GotoPrevious"}, {"goto_next", "GotoNext"},
+        {"shuttle_left", "ShuttleLeft"}, {"shuttle_stop", "ShuttleStop"}, {"shuttle_right", "ShuttleRight"},
+        {"rewind_begin", "BeginRewind"}, {"rewind_end", "EndRewind"}, {"forward_begin", "BeginForward"}, {"forward_end", "EndForward"}};
+    for (const auto& [name, function] : actions)
+        all.push_back({std::string(R"({"id":"ta","verb":"transport.do","args":{"action":")") + name + "\"}}", {R"("status":"dispatched")"}, {function}});
+    for (const auto& c : all) {
+        calls.clear();
+        const std::string reply = p.call(c.request);
+        expectOk(reply, c.reply, c.request);
+        for (const auto& call : c.calls) check(called(call), c.request + " did not call " + call);
+        for (const auto& call : c.absent) check(!called(call), c.request + " called " + call);
+    }
+    std::cout << "PASS " << all.size() << " verb requests, each checked against the host call it made\n";
+}
+
+void errors(Plugin& p) {
+    const std::pair<std::string, std::string> refusals[] = {
+        {"not json", "bad_request"},
+        {R"({"id":"e1","verb":"host.info","args":{"x":{"y":1}}})", "bad_request"},
+        {R"({"id":"e2","verb":"host.info","args":{"x":null}})", "bad_request"},
+        {R"({"id":"e3","verb":"host.info","extra":1})", "bad_request"},
+        {R"({"id":"e4","verb":"cmd.list","args":{"limit":"3"}})", "bad_request"},
+        {R"({"id":"e5","verb":"cmd.list","args":{"bogus":1}})", "bad_request"},
+        {R"({"id":"e6","verb":"mixer.get"})", "bad_request"},
+        {R"({"id":"e7","verb":"mixer.set","args":{"channel":11,"mute":true,"solo":true}})", "bad_request"},
+        {R"({"id":"e8","verb":"host.info","timeout_ms":0})", "bad_request"},
+        {R"({"id":"e9","verb":"host.info"} x)", "bad_request"},
+        {R"({"id":"e10","verb":"host.info","id":"again"})", "bad_request"},
+        {R"({"id":"e11","verb":"cmd.list","args":{"limit":501}})", "bad_request"},
+        {R"({"id":"e12","verb":"transport.do","args":{"action":"warp"}})", "bad_request"},
+        {R"({"id":"e13","verb":"lumetri.set","args":{"mode":3,"delta":1}})", "bad_request"},
+        {R"({"id":"e14","verb":"nope.nope"})", "unknown_verb"},
+        {R"({"id":"d1","verb":"cmd.run","args":{"context":"global","command":"cmd.file.exportmedia"}})", "denied"},
+        {R"({"id":"d2","verb":"cmd.run","args":{"context":"global","command":"cmd.app.exit"}})", "denied"},
+        {R"({"id":"d3","verb":"cmd.run","args":{"context":"global","command":"cmd.clip.speed"}})", "denied"},
+        {R"({"id":"d4","verb":"cmd.run","args":{"context":"context.timeline","command":"cmd.edit.undo"}})", "not_found"},
+    };
+    for (const auto& [request, code] : refusals) {
+        calls.clear();
+        expectError(p.call(request), code, request);
+        for (const auto& call : calls) check(call.rfind("ExecuteCommand", 0) != 0, request + " executed a command");
+    }
+    check(contains(p.call("not json"), "\"id\":null"), "a request that did not parse must answer id null");
+
+    faults["GetMarkerCount"] = kSPBadParameterError;
+    faults["ExecuteCommand"] = kSPUnimplementedError;
+    faults["GetMenuValue"] = kSPBadParameterError;
+    const std::string markerReply = p.call(R"({"id":"s1","verb":"marker.list"})");
+    const std::string run = p.call(R"({"id":"s2","verb":"cmd.run","args":{"context":"global","command":"cmd.edit.undo"}})");
+    expectError(p.call(R"({"id":"s3","verb":"lumetri.get","args":{"menu":"creative.look"}})"), "sdk_error", "GetMenuValue failure");
+    faults.clear();
+    expectError(markerReply, "sdk_error", "marker.list");
+    check(contains(markerReply, "\"sdk\":" + std::to_string(kSPBadParameterError)), "SDK error code lost: " + markerReply);
+    check(contains(run, "\"sdk\":" + std::to_string(kSPUnimplementedError)) && contains(run, "ExecuteCommand failed"), "SDK error code lost: " + run);
+
+    // An oversized line is refused, and the same connection still serves the next line.
+    HANDLE pipe = openPipe();
+    check(pipe != INVALID_HANDLE_VALUE, "could not open the pipe");
+    std::string first, second;
+    std::atomic<bool> finished{false};
+    std::thread talk([&] {
+        sendLine(pipe, std::string(70000, 'x'));
+        first = readLine(pipe);
+        sendLine(pipe, R"({"id":"after","verb":"host.info"})");
+        second = readLine(pipe);
+        finished = true;
+    });
+    for (int i = 0; i < 5000 && !finished; ++i) { p.tick(); Sleep(1); }
+    talk.join();
+    CloseHandle(pipe);
+    expectError(first, "bad_request", "70000-byte line");
+    expectOk(second, {R"("id":"after")"}, "host.info after an oversized line");
+    std::cout << "PASS " << std::size(refusals) << " refusals, SDK error codes passed through, oversized line\n";
+}
+
+void timeout(Plugin& p) {
+    calls.clear();
+    Client client(R"({"id":"late","verb":"transport.do","args":{"action":"play"},"timeout_ms":100})");
+    const auto began = std::chrono::steady_clock::now();
+    while (!client.done()) Sleep(1);
+    const auto waited = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - began).count();
+    expectError(client.join(), "timeout", "play with no ticks");
+    check(waited >= 90 && waited < 2000, "timeout took " + std::to_string(waited) + " ms");
+    for (int i = 0; i < 5; ++i) p.tick();
+    check(!called("Play"), "an expired request ran when ticks resumed");
+    expectOk(p.call(R"({"id":"next","verb":"transport.do","args":{"action":"play"}})"), {}, "play after the timeout");
+    check(std::count(calls.begin(), calls.end(), "Play") == 1, "Play ran other than once");
+    std::cout << "PASS timeout after " << waited << " ms; the expired request never ran\n";
+}
+
+// Disconnect while a client sits idle on the pipe, then reconnect on the same pipe name: with
+// FILE_FLAG_FIRST_PIPE_INSTANCE that only succeeds if the old pipe handle was closed.
+void disconnectIdle(Plugin& p) {
+    Client client("", true);
+    Sleep(100);
+    const auto began = std::chrono::steady_clock::now();
+    check(p.plugin->Disconnect(p.instance) == kSPNoError, "Disconnect failed");
+    const auto took = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - began).count();
+    check(client.join().empty(), "idle client got a reply");
+    check(took < 1000, "Disconnect took " + std::to_string(took) + " ms");
+    check(!pipeExists(), "pipe still exists after Disconnect");
+    check(p.connect() == kSPNoError && p.ref, "reconnect on the same pipe name failed");
+    expectOk(p.call(R"({"id":"again","verb":"host.info"})"), {}, "host.info after reconnect");
+    std::cout << "PASS Disconnect with an idle client in " << took << " ms; reconnect on the same pipe\n";
+}
+
+// A request waits for a tick that never comes, and the host tears the plugin down instead.
+void teardownMidRequest(Plugin& p, const char* how) {
+    calls.clear();
+    Client client(R"({"id":"cut","verb":"transport.do","args":{"action":"play"},"timeout_ms":10000})");
+    Sleep(200);
+    const auto began = std::chrono::steady_clock::now();
+    if (std::string(how) == "Disconnect") check(p.plugin->Disconnect(p.instance) == kSPNoError, "Disconnect failed");
+    else if (std::string(how) == "DeletePluginInstance") { check(p.funcs.DeletePluginInstance(p.instance) == kSPNoError, "Delete failed"); p.instance = nullptr; }
+    else check(p.funcs.Shutdown() == kSPNoError, "Shutdown failed");
+    const auto took = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - began).count();
+    expectError(client.join(), "shutting_down", std::string(how) + " mid-request");
+    check(took < 1000, how + std::string(" took ") + std::to_string(took) + " ms");
+    check(!called("Play"), "the request ran during teardown");
+    check(!pipeExists(), "pipe still exists after teardown");
+    std::cout << "PASS " << how << " mid-request in " << took << " ms; client told shutting_down\n";
+}
+
+void pluginSuites(Plugin& p) {
+    for (const auto& [name, version] : std::vector<std::pair<const char*, int>>{
+             {kADOBESDK_ControlSurfaceCommandSuite, 1}, {kADOBESDK_ControlSurfaceTransportSuite, 1}, {kADOBESDK_ControlSurfaceMixerSuite, 2},
+             {kADOBESDK_ControlSurfaceMixerSuite, 1}, {kADOBESDK_ControlSurfaceMarkerSuite, 1}, {kADOBESDK_ControlSurfaceLumetriSuite, 1}})
+        p.registered<void>(name, version);
+    ADOBESDK_ControlSurfaceTransportRef transport = nullptr;
+    ADOBESDK_ControlSurfaceMixerRef mixer = nullptr;
+    ADOBESDK_ControlSurfaceMarkerRef marker = nullptr;
+    ADOBESDK_ControlSurfaceCommandRef command = nullptr;
+    ADOBESDK_ControlSurfaceLumetriRef lumetri = nullptr;
+    auto colorGrade = reinterpret_cast<ADOBESDK_ControlSurfaceColorGradeRef>(&hostSuite);
+    check(p.surface->GetTransportRef(p.ref, &transport) == kSPNoError && transport, "no plugin transport ref");
+    check(p.surface->GetMixerRef(p.ref, &mixer) == kSPNoError && mixer, "no plugin mixer ref");
+    check(p.surface->GetMarkerRef(p.ref, &marker) == kSPNoError && marker, "no plugin marker ref");
+    check(p.surface->GetCommandRef(p.ref, &command) == kSPNoError && command, "no plugin command ref");
+    check(p.surface->GetLumetriRef(p.ref, &lumetri) == kSPNoError && lumetri, "no plugin Lumetri ref");
+    check(p.surface->GetColorGradeRef(p.ref, &colorGrade) == kSPNoError && !colorGrade, "ColorGrade ref offered");
+    auto* pluginMixer = p.registered<ADOBESDK_ControlSurfaceMixerSuite2>(kADOBESDK_ControlSurfaceMixerSuite, 2);
+    uint32_t strips = 0;
+    ADOBESDK_Boolean master = kAdobesdk_True;
+    check(pluginMixer->GetMaxChannelStripCount(mixer, &strips) == kSPNoError && strips == kADOBESDK_ControlSurfaceChannelChannelCount_Indeterminate, "strip count");
+    check(pluginMixer->AddMasterFaderAsRegularChannel(mixer, &master) == kSPNoError && !master, "master fader");
+    check(pluginMixer->SetChannelState(mixer, 11, 0, kAdobesdk_True) == kSPNoError, "mixer notification refused");
+    auto* buttons = p.registered<ADOBESDK_ControlSurfaceCommandSuite1>(kADOBESDK_ControlSurfaceCommandSuite, 1);
+    uint32_t buttonTotal = 99;
+    check(buttons->GetUserButtonCount(command, &buttonTotal) == kSPNoError && buttonTotal == 0, "plugin exposed buttons");
+    uint32_t flags = 0;
+    check(p.surface->GetControlSurfaceFlags(p.ref, &flags) == kSPNoError && flags == kADOBESDK_ControlSurfaceFlag_CanDisplayUnicode, "flags");
+    std::cout << "PASS plugin-side suites registered; surface hands out every ref but ColorGrade\n";
+}
+
+// One scenario: Startup, Connect, run `body`, then the host's normal teardown and leak checks.
+void run(const ADOBESDK_ControlSurfacePluginFuncs& funcs, const std::string& name, const std::function<void(Plugin&)>& body,
+         SPErr expectConnect = kSPNoError) {
+    scenario = name;
+    calls.clear();
+    faults.clear();
+    if (name == "partial") faults["GetMixerRef"] = kSPBadParameterError;
+    resetMixer();
+    resetLumetri();
+    Plugin p;
+    p.funcs = funcs;
+    if (name == "startup-failure") {
+        check(p.funcs.Startup() != kSPNoError, "Startup failure hidden");
+        clean();
+        std::cout << "PASS " << name << '\n';
+        return;
+    }
+    p.start();
+    const SPErr error = p.connect();
+    if (expectConnect != kSPNoError) {
+        check(error != kSPNoError && !p.ref, "Connect failure hidden");
+    } else {
+        check(error == kSPNoError && p.ref, "Connect failed: " + std::to_string(error));
+        body(p);
+    }
+    if (p.instance) {
+        check(p.plugin->Disconnect(p.instance) == kSPNoError, "Disconnect failed");
+        check(p.funcs.DeletePluginInstance(p.instance) == kSPNoError, "DeletePluginInstance failed");
+    }
+    check(p.funcs.Shutdown() == kSPNoError, "Shutdown failed");
+    clean();
+    check(name == "pipe-in-use" || !pipeExists(), "pipe outlived the plugin");
+    std::cout << "PASS " << name << '\n';
+}
+
+std::atomic<bool> stopServing{false};
+BOOL WINAPI onConsoleSignal(DWORD) { stopServing = true; return TRUE; }
+
+int serve(const ADOBESDK_ControlSurfacePluginFuncs& funcs, double seconds) {
+    scenario = "serve";
+    resetMixer();
+    resetLumetri();
+    Plugin p;
+    p.funcs = funcs;
+    p.start();
+    check(p.connect() == kSPNoError, "Connect failed");
+    SetConsoleCtrlHandler(onConsoleSignal, TRUE);
+    std::thread([] { while (std::cin.get() != EOF) {} stopServing = true; }).detach();
+    timeBeginPeriod(1);
+    std::cout << "READY" << std::endl;
+    const auto began = std::chrono::steady_clock::now();
+    const auto deadline = began + std::chrono::milliseconds(int64_t(seconds * 1000));
+    uint64_t ticks = 0;
+    while (!stopServing && std::chrono::steady_clock::now() < deadline) { p.tick(); ++ticks; Sleep(10); }
+    const double elapsed = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - began).count();
+    timeEndPeriod(1);
+    p.stop();
+    clean();
+    std::cout << "TICKS " << ticks << " mean_interval_ms " << (ticks ? elapsed / double(ticks) : 0) << "\nCLEAN" << std::endl;
+    return 0;
+}
+}
+
+int wmain(int argc, wchar_t** argv) {
+    try {
+        const bool serving = argc == 5 && std::wstring(argv[1]) == L"serve";
+        check(argc == 3 || serving, "pass <plugin.acsrf> <scratch>, or serve <plugin.acsrf> <scratch> <seconds>");
+        const wchar_t* pluginPath = argv[serving ? 2 : 1];
+        const wchar_t* scratch = argv[serving ? 3 : 2];
+        wchar_t name[256]{};
+        const DWORD length = GetEnvironmentVariableW(L"CUTDECK_NATIVE_PIPE", name, 256);
+        check(length && length < 256 && std::wstring(name) != L"CutDeckNative", "set CUTDECK_NATIVE_PIPE to a test pipe name");
+        pipePath = std::wstring(L"\\\\.\\pipe\\") + name;
+        check(SetEnvironmentVariableW(L"TMP", scratch) && SetEnvironmentVariableW(L"TEMP", scratch), "could not redirect TMP");
+        HMODULE module = LoadLibraryW(pluginPath);
+        check(module != nullptr, "Windows loader rejected the plugin");
+        auto entry = reinterpret_cast<ADOBESDK_ControlSurfaceEntryPoint>(GetProcAddress(module, "EntryPoint"));
+        check(entry != nullptr, "EntryPoint export missing");
+        hostThread = GetCurrentThreadId();
+        SPBasicSuite basic{};
+        installFakes(basic);
+        ADOBESDK_ControlSurfacePluginFuncs funcs{};
+        check(entry(nullptr, 1, 0, 1, &funcs) != kSPNoError, "null basic suite accepted");
+        check(entry(&basic, 1, 0, kADOBESDK_ControlSurfaceHost_Audition, &funcs) != kSPNoError, "Audition accepted");
+        check(entry(&basic, 1, 0, kADOBESDK_ControlSurfaceHost_PremierePro, &funcs) == kSPNoError, "Premiere rejected");
+        if (serving) {
+            const int result = serve(funcs, _wtof(argv[4]));
+            FreeLibrary(module);
+            return result;
+        }
+        run(funcs, "startup-failure", nullptr);
+        run(funcs, "host-failure", nullptr, kSPCantAcquirePluginError);
+        HANDLE squatter = CreateNamedPipeW(pipePath.c_str(), PIPE_ACCESS_DUPLEX, PIPE_TYPE_BYTE, 1, 0, 0, 0, nullptr);
+        run(funcs, "pipe-in-use", nullptr, kSPBadParameterError);
+        CloseHandle(squatter);
+        run(funcs, "verbs", [](Plugin& p) { pluginSuites(p); verbs(p); });
+        run(funcs, "errors", errors);
+        run(funcs, "timeout", timeout);
+        run(funcs, "host-v1", [](Plugin& p) {
+            expectOk(p.call(R"({"id":"v1","verb":"host.info"})"), {R"("hostSuiteVersion":1,"appMode":null)", R"("lumetri":false)"}, "host.info on v1");
+            expectError(p.call(R"({"id":"v2","verb":"lumetri.list"})"), "unavailable", "lumetri.list on v1");
+            check(!called("GetLumetriRef") && !called("GetAppMode"), "a HostSuite 2/3 member was called on HostSuite 1");
+        });
+        run(funcs, "partial", [](Plugin& p) {
+            expectOk(p.call(R"({"id":"p1","verb":"host.info"})"), {R"("mixer":false)"}, "host.info without mixer");
+            expectError(p.call(R"({"id":"p2","verb":"mixer.list"})"), "unavailable", "mixer.list without mixer");
+            expectOk(p.call(R"({"id":"p3","verb":"transport.get"})"), {}, "transport.get without mixer");
+        });
+        run(funcs, "disconnect-idle", disconnectIdle);
+        run(funcs, "disconnect-mid-request", [](Plugin& p) { teardownMidRequest(p, "Disconnect"); });
+        run(funcs, "delete-mid-request", [](Plugin& p) { teardownMidRequest(p, "DeletePluginInstance"); });
+        run(funcs, "shutdown-mid-request", [](Plugin& p) { teardownMidRequest(p, "Shutdown"); });
+        FreeLibrary(module);
+        std::cout << "PASS host identity, every verb, refusals, timeout, teardown, suite and string release\n";
+        return 0;
+    } catch (const std::exception& error) {
+        std::cout << "FAIL " << error.what() << std::endl;
+        return 1;
+    }
+}

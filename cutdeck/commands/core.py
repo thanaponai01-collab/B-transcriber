@@ -67,6 +67,14 @@ def _sequence(args: dict) -> dict:
     return {"sequence": _nonblank(name, "sequence must be a sequence name (omit it for the active sequence)")}
 
 
+def _focus_arguments(args: dict) -> dict:
+    from cutdeck import keys  # here, so a family that never checks a focus loads no Win32 input code
+    focus = args.get("focus", "timeline")
+    if focus is not None and focus not in keys.FOCUS:
+        raise ValueError(f"focus must be one of {', '.join(keys.FOCUS)}, or null")
+    return {"focus": focus, "sequence": _sequence(args).get("sequence")}
+
+
 def _range_arguments(args: dict) -> dict:
     result = {"in_ticks": _ticks(args.get("in_ticks"), "in_ticks"), "out_ticks": _ticks(args.get("out_ticks"), "out_ticks")}
     if int(result["out_ticks"]) <= int(result["in_ticks"]):

@@ -1,7 +1,7 @@
 param([string]$SdkRoot = '', [switch]$Test)
 $ErrorActionPreference = 'Stop'
 if (-not $SdkRoot) {
-  # The newest owner-supplied SDK under files/ (26.0 until 2026-11-21, then 27.0).
+  # The newest owner-supplied SDK under files/. A worktree has no files/, so pass -SdkRoot there.
   $SdkRoot = Get-ChildItem -Directory (Join-Path $PSScriptRoot '..\..\files') -Filter 'Premiere Pro * C++ SDK' |
     Sort-Object { [version]($_.Name -replace '^Premiere Pro ([\d.]+) C\+\+ SDK$', '$1') } |
     Select-Object -Last 1 -ExpandProperty FullName
@@ -14,5 +14,5 @@ $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer
 if (-not (Test-Path -LiteralPath $vswhere)) { throw 'Microsoft C++ Build Tools are not installed' }
 $msbuild = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'MSBuild\**\Bin\MSBuild.exe'
 if (-not $msbuild) { throw 'No MSBuild installation with the C++ toolchain was found' }
-& ($msbuild | Select-Object -First 1) (Join-Path $PSScriptRoot 'CutterProbe.vcxproj') /nologo /m:1 /t:Build /p:Configuration=Release /p:Platform=x64 "/p:SdkRoot=$SdkRoot" "/p:Harness=$($Test.IsPresent.ToString().ToLowerInvariant())" /verbosity:minimal
-if ($LASTEXITCODE -ne 0) { throw "Native spike build failed: $LASTEXITCODE" }
+& ($msbuild | Select-Object -First 1) (Join-Path $PSScriptRoot 'CutDeckBridge.vcxproj') /nologo /m:1 /t:Build /p:Configuration=Release /p:Platform=x64 "/p:SdkRoot=$SdkRoot" "/p:Harness=$($Test.IsPresent.ToString().ToLowerInvariant())" /verbosity:minimal
+if ($LASTEXITCODE -ne 0) { throw "CutDeck Bridge build failed: $LASTEXITCODE" }
