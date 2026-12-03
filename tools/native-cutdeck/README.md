@@ -284,7 +284,8 @@ To uninstall:
 3. In an administrator PowerShell, delete the file only if its hash matches the receipt:
 
 ```powershell
-$receipt = Get-Content output\native-cutdeck\install-receipt.json | ConvertFrom-Json
+$state = '<main checkout>\output\native-cutdeck'
+$receipt = Get-Content -LiteralPath (Join-Path $state 'install-receipt.json') -Raw | ConvertFrom-Json
 if ((Get-FileHash -LiteralPath $receipt.Path -Algorithm SHA256).Hash -eq $receipt.Hash) { Remove-Item -LiteralPath $receipt.Path }
 ```
 
