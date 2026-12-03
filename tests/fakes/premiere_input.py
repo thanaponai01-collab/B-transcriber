@@ -97,7 +97,7 @@ class FakePremiere:
         self.history: list = []
         self.redo: list = []  # what Undo took back, for Edit > Redo
         self.unmodelled: list[str] = []
-        self.by_id = {it["id"]: it["path"] for it in _menu_items()} | {999001: f"Window > Timelines > {name}"}
+        self.by_id = {it["id"]: it["path"] for it in _menu_items()}
 
     # --- the panel commands the helper calls on the way ------------------------------------------
     async def premiere(self, command: str, args: dict | None = None):
@@ -157,8 +157,7 @@ class FakePremiere:
     def items(self, window=None) -> list[dict]:
         """The menu as Premiere shows it now: Clip > Link reads Clip > Unlink while a linked clip is selected."""
         unlink = self._linked_selected()
-        return [{**it, "path": "Clip > Unlink"} if it["path"] == "Clip > Link" and unlink else it for it in _menu_items()] + [
-            {"path": f"Window > Timelines > {self.name}", "keys": None, "id": 999001, "enabled_hint": True}]
+        return [{**it, "path": "Clip > Unlink"} if it["path"] == "Clip > Link" and unlink else it for it in _menu_items()]
 
     def press_key(self, shortcut) -> None:
         if shortcut.command.startswith("uif.window."):
@@ -248,8 +247,6 @@ class FakePremiere:
 
     def run(self, path: str) -> None:
         before = self.snapshot()
-        if path.startswith("Window > Timelines > "):
-            return  # focuses the timeline; changes nothing
         if path == "Edit > Undo":
             if self.history:
                 self.redo.append(self.snapshot())
@@ -424,7 +421,7 @@ class FakePremiere:
                    (screenshot, "premiere_window", lambda: 1), (keys, "load", lambda: {}), (keys, "pick", shortcut),
                    (keys, "press", self.press_key), (keys, "_bring_to_front", lambda h: True),
                    (keys, "window_title", lambda h: "fake"), (keys, "active_kys", lambda: Path("fake.kys")),
-                   (keys, "focus_settled", lambda *a: 0.0), (keys.time, "sleep", lambda s: None)]
+                   (keys.time, "sleep", lambda s: None)]
         from contextlib import ExitStack
         with ExitStack() as stack:
             for target, attr, value in patches:

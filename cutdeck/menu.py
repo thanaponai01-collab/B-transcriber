@@ -7,7 +7,7 @@ press: `Edit > Undo` / `Redo` worked this way when Ctrl+Z sent as keys did not, 
 with Shift until 2026-11-27, PREMIERE_FACTS "Keys sent letters with Shift"; not re-run).
 
 Timeline commands act on the FOCUSED panel, as with keys (Add Edit did nothing with the Project
-panel focused), so `cutdeck.keys.run_focused` focuses and checks the sequence first. The enabled
+panel focused), so `cutdeck.keys.run_focused` opens the sequence (which focuses its timeline) and checks it first. The enabled
 flag read from the menu without opening it can be stale (Redo read disabled and then ran), so it
 is reported as a hint only. Items ending in "..." open a dialog, so menu_command refuses them;
 the dialogs CutDeck fills (Speed/Duration, Paste Attributes) run through cutdeck/premiere_ui.py.

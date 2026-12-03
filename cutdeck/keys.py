@@ -9,10 +9,11 @@ Pressing keys proves nothing: read the result back (premiere_read_timeline).
 
 Live rules (Premiere 27.0, 2026-11-21, docs/PREMIERE_FACTS.md "Keyboard route"):
 - The Timelines shortcut pressed while a timeline already has focus switches to the NEXT open
-  sequence. So the timeline is focused through the menu instead (Window > Timelines > <name>,
-  cutdeck/menu.py), which names the sequence; focus_panel's Project-then-Timelines keys are the
-  fallback for other panels.
-- `Project.openSequence` from the panel takes focus away from the timeline.
+  sequence. So the timeline is focused by `open_sequence` instead, which names the sequence: live
+  2026-12-03 (27.0.0.88) it moved keyboard focus to that sequence's own timeline window from another
+  timeline, the Project, Program, Source, Effect Controls and CutDeck panels, with Premiere in the
+  background too (PREMIERE_FACTS "open_sequence focuses its timeline"). Window > Timelines > <name>,
+  the old way, lists stale timelines and never the sequences made since (PREMIERE_FACTS).
 - A Ctrl+Alt binding (the user's Ctrl+Alt+Z for Add Edit to All Tracks) did nothing when sent,
   while the same command's Ctrl+Shift+K cut exactly at the playhead. Ctrl+Alt bindings are
   picked last. Unproven since 2026-11-27: that press went out with Shift (the letter bug), so
@@ -32,8 +33,8 @@ import re
 import time
 import xml.etree.ElementTree as ET
 
-from cutdeck import menu, screenshot
-from cutdeck.win_input import _KEYBDINPUT, _bring_to_front, _class, _send, _thread_info  # noqa: F401  (_KEYBDINPUT: premiere_ui)
+from cutdeck import screenshot
+from cutdeck.win_input import _KEYBDINPUT, _bring_to_front, _send  # noqa: F401  (_KEYBDINPUT: premiere_ui)
 
 DEFAULTS = Path(r"C:\Program Files\Adobe\Adobe Premiere Pro 2027\Keyboard Shortcuts\en\Adobe Premiere Pro Defaults.kys")
 # Documents may live under OneDrive (it does on the user's PC, 2026-11-27): look in both.
@@ -204,57 +205,26 @@ def press_command(command: str, settle_s: float = 0.5) -> dict:
             "note": "A pressed key is not proof: read the result back (premiere_read_timeline)."}
 
 
-FOCUS_SETTLE_S = 0.4  # the most run_focused waits for Window > Timelines > name to take focus
-FOCUS_STEADY_S = 0.03
-
-
-def focus_settled(timeout_s: float = FOCUS_SETTLE_S) -> float:
-    """Wait until Premiere's keyboard focus, after Window > Timelines > name, has left the main
-    window and sat on one panel window for FOCUS_STEADY_S; at most timeout_s. Live 2026-11-29
-    (27.0.0, 9 posts): focus went main window -> the timeline's own window within 0.08-0.13 s and
-    stayed there. Returns the seconds waited."""
-    hwnd = screenshot.premiere_window()
-
-    def on_main(focus) -> bool:
-        return focus == hwnd or (bool(focus) and _class(focus) == "Premiere Pro")
-
-    t0 = time.perf_counter()
-    left_main, last, since = False, None, t0
-    while (now := time.perf_counter()) - t0 < timeout_s:
-        info = _thread_info(hwnd)
-        focus = info.hwndFocus if info else None
-        left_main = left_main or on_main(focus)
-        if focus != last:
-            last, since = focus, now
-        elif left_main and focus and not on_main(focus) and now - since >= FOCUS_STEADY_S:
-            return now - t0
-        time.sleep(0.005)
-    return time.perf_counter() - t0
-
-
 async def run_focused(premiere, focus: str | None, sequence: str | None, action) -> dict:
-    """Run `action()` (a blocking call that presses or posts the command) on the right sequence:
-    open `sequence` (or keep the active one), focus the panel, check the active sequence did not
-    move, and only then act. Shared by the key route and the menu route (cutdeck/menu.py).
+    """Run `action()` (a blocking call that presses or posts the command) on the right sequence.
+    With focus timeline: open `sequence` (or the active one), which focuses its timeline, bring
+    Premiere to the front, check the active sequence is still it, and only then act. Another focus
+    presses that panel's shortcut. Shared by the key route and the menu route (cutdeck/menu.py).
     `premiere(command, args)` runs a panel command (cutdeck/driver_commands.py `Premiere`)."""
     import asyncio
     expected = None
     if focus == "timeline":
-        if sequence is not None:
-            await premiere("open_sequence", {"sequence": sequence})
-        expected = (await premiere("read_sequence"))["name"]
-    if expected is not None:
-        # Window > Timelines > <name> focuses exactly that timeline, no key press (live 2026-11-21).
-        await asyncio.to_thread(menu.invoke, f"Window > Timelines > {expected}", True)
-        await asyncio.to_thread(focus_settled)  # was a fixed 0.4 s sleep (speed loop round 6)
-        focused = {"focused": "timeline", "via": f"Window > Timelines > {expected}"}
-    else:
-        focused = await asyncio.to_thread(focus_panel, focus) if focus else None
-    if expected is not None:
+        expected = sequence if sequence is not None else (await premiere("read_sequence"))["name"]
+        # open_sequence focuses exactly that sequence's timeline (live 2026-12-03, module docstring).
+        await premiere("open_sequence", {"sequence": expected})
+        await asyncio.to_thread(_bring_to_front, screenshot.premiere_window())
+        focused = {"focused": "timeline", "via": "open_sequence"}
         now = (await premiere("read_sequence"))["name"]
         if now != expected:
             await premiere("open_sequence", {"sequence": expected})
             raise RuntimeError(f"Focusing the timeline switched to '{now}'; '{expected}' was reopened and nothing was run. Try again.")
+    else:
+        focused = await asyncio.to_thread(focus_panel, focus) if focus else None
     result = await asyncio.to_thread(action)
     return {**result, "sequence": expected, "focus": focused}
 

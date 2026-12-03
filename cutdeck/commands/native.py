@@ -152,7 +152,7 @@ COMMANDS: dict[str, Command] = {
         close, open, new, import, export, save as, revert and help. The command acts on the focused
         panel and the bridge reports only "dispatched", never whether it did anything: read the
         result back (premiere_read_timeline). With focus timeline (default) `sequence` (default: the
-        active one) is opened and its timeline focused through Window > Timelines, as
+        active one) is opened, which focuses its timeline, as
         premiere_menu_command does, which brings Premiere to the front; another focus presses that
         panel's shortcut. With focus null nothing but the command is sent: no input, no foreground.
         Undo is cmd.edit.undo with focus null. Use it for Undo, Redo and Add Edit (after

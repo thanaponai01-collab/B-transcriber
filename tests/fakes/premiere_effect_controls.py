@@ -113,8 +113,6 @@ class FakeEffectControlsPremiere(FakePremiere):
         return await super().premiere(command, args)
 
     def run(self, path: str) -> None:
-        if path.startswith("Window > Timelines > "):
-            return
         before = {t: set(v) for t, v in self.transitions.items()}
         super().run(path)  # its undo step is this class's snapshot(), taken before ec changes below
         if path == "Sequence > Apply Audio Transition":
@@ -300,10 +298,10 @@ class FakeEffectControlsPremiere(FakePremiere):
     @contextmanager
     def installed(self):
         from cutdeck import keys, menu, ocr, premiere_ui as ui, screenshot
-        items = premiere_input._menu_items() + [{"path": f"Window > Timelines > {self.name}", "keys": None, "id": 999001, "enabled_hint": True}]
+        items = premiere_input._menu_items()
         self.by_id = {it["id"]: it["path"] for it in items}
         patches = [premiere_input.no_bridge(),
-            (menu, "items", lambda window=None: items), (menu, "_user32", lambda: self), (menu, "_bring_to_front", lambda h: None),
+            (menu, "items", lambda window=None: items), (menu, "_user32", lambda: self), (menu, "_bring_to_front", lambda h: None), (keys, "_bring_to_front", lambda h: True),
             (screenshot, "premiere_window", lambda: MAIN), (ui, "_user32", lambda: self), (ui, "_pid", lambda h: 7),
             (ui, "_rect", lambda h: (10, 600, 200, 700) if h == POPUP else (0, 0, 1280, 1400)),
             (ui, "window_when", self.window_when), (ui, "playhead_column", self.playhead_column), (ui, "track_band", self.track_band),
@@ -312,7 +310,7 @@ class FakeEffectControlsPremiere(FakePremiere):
             (ui, "checkbox_at", self.checkbox_at), (ui, "box_ticked", self.box_ticked),
             (ui, "_click_main", self.click_main), (ui, "click", self.click), (ui, "press", self.press), (ui, "type_text", self.type_text),
             (ui, "grab", self.grab), (ocr, "read", self.ocr_read),
-            (keys, "focus_settled", lambda: None), (ui.time, "sleep", lambda s: None),
+            (ui.time, "sleep", lambda s: None),
         ]
         with ExitStack() as stack:
             for target, name, value in patches:

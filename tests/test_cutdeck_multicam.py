@@ -20,7 +20,7 @@ class _Host:
         self.selected = None
         self.calls = []
 
-    async def premiere(self, command, args):
+    async def premiere(self, command, args=None):
         self.calls.append(command)
         if command == "list_project":
             return {"sequences": [], "items": [dict(it) for it in self.items]}
@@ -46,6 +46,8 @@ class _Host:
             self.clips.insert(self.clips.index(c) + 1, {**c, "start": self.playhead})
             c["end"] = self.playhead
             return {}
+        if command in ("open_sequence", "read_sequence"):  # keys.run_focused focuses the timeline
+            return {"name": "Edit"}
         if command == "select_clips":
             self.selected = int(args["clips"][0].split("@")[1])
             return {}
@@ -66,6 +68,8 @@ def host(monkeypatch):
     h = _Host()
     monkeypatch.setattr(multicam.prproj_reader, "read_project", h.saved)
     monkeypatch.setattr(multicam.menu, "invoke", lambda path, front=False: {})
+    monkeypatch.setattr(multicam.keys, "_bring_to_front", lambda hwnd: True)
+    monkeypatch.setattr(multicam.keys.screenshot, "premiere_window", lambda: 1)
     monkeypatch.setattr(multicam.menu, "items", lambda: [{"path": "Clip > Multi-Camera > [1] camA.mp4"},
                                                          {"path": "Clip > Multi-Camera > [2] camB.mp4"}])
     real_sleep = asyncio.sleep

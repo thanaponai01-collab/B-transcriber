@@ -227,7 +227,8 @@ def test_without_a_panel_the_routes_the_refusal_names_still_run(tmp_path, monkey
     from cutdeck import keys, menu, screenshot
     posted = []
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: posted.append(path) or {"menu": path})
-    monkeypatch.setattr(keys, "focus_settled", lambda: 0.0)  # no real Premiere focus to wait for
+    monkeypatch.setattr(keys, "_bring_to_front", lambda hwnd: True)  # no real Premiere to bring forward
+    monkeypatch.setattr(keys.screenshot, "premiere_window", lambda: 1)
     monkeypatch.setattr(menu, "list_items", lambda query: [{"path": "File > Save"}])
     monkeypatch.setattr(keys, "list_commands", lambda query: [])
     monkeypatch.setattr(keys, "active_kys", lambda: "Win.kys")
@@ -335,7 +336,8 @@ def test_menu_and_key_routes_run_in_the_helper_and_reach_the_panel_through_it(tm
     from cutdeck import keys, menu, screenshot
     posted = []
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: posted.append(path) or {"menu": path})
-    monkeypatch.setattr(keys, "focus_settled", lambda: 0.0)  # no real Premiere focus to wait for
+    monkeypatch.setattr(keys, "_bring_to_front", lambda hwnd: True)  # no real Premiere to bring forward
+    monkeypatch.setattr(keys.screenshot, "premiere_window", lambda: 1)
     monkeypatch.setattr(screenshot, "capture", lambda: {"path": "C:/shot.png"})
 
     async def body(port):
@@ -345,8 +347,8 @@ def test_menu_and_key_routes_run_in_the_helper_and_reach_the_panel_through_it(tm
                                         commands=["read_sequence", "open_sequence"])
         out = await backend.premiere("menu_command", {"path": "Clip > Unlink"})
         assert out["menu"] == "Clip > Unlink" and out["sequence"] == "Edit"
-        assert posted == ["Window > Timelines > Edit", "Clip > Unlink"]
-        assert [c["command"] for c in calls] == ["read_sequence", "read_sequence"]
+        assert posted == ["Clip > Unlink"]
+        assert [c["command"] for c in calls] == ["read_sequence", "open_sequence", "read_sequence"]
         with pytest.raises(ValueError, match="focus must be one of"):
             await backend.premiere("key_command", {"command": "cmd.edit.rippledelete", "focus": "anywhere"})
         async with _connect(port) as other:  # a panel cannot claim a helper command
