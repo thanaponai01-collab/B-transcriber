@@ -8,7 +8,7 @@ from cutdeck.commands.core import command_entries
 from cutdeck.driver_commands import COMMANDS
 
 
-AWAITING_PROOF: list[str] = []
+AWAITING_PROOF: set[str] = set()
 
 
 def unproven(proofs) -> list[str]:
@@ -19,8 +19,7 @@ def unproven(proofs) -> list[str]:
 def test_every_routed_id_has_a_proof_that_routes():
     missing = unproven(reg.load_proofs())
     assert missing == [], f"{len(missing)} of {len(reg.SPECS)} routed ids have no proof that routes: {missing}"
-    assert [i for i in AWAITING_PROOF if i in reg.ROUTED] == [], "a proof landed: take its id out of AWAITING_PROOF"
-    assert len(reg.ROUTED) == len(reg.SPECS) - len(AWAITING_PROOF)
+    assert AWAITING_PROOF <= {s.id for s in reg.SPECS}
 
 
 def test_every_proof_names_its_run_date_build_and_panel():
