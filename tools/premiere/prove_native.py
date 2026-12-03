@@ -37,10 +37,11 @@ class Case:
     setup: tuple[dict, ...]
     inverse: tuple[dict, ...]
     frame_ticks: str = "0"
+    follow: tuple[dict, ...] = ()  # run after the id when its effect shows only through another command
 
     @property
     def leaves_edit(self) -> bool:
-        return any(step.get("undo") for step in self.setup)
+        return bool(self.follow) or any(step.get("undo") for step in self.setup)
 
 
 def load_cases(path: Path = CASES, replay: Path = REPLAY_SET) -> dict[str, Case]:
@@ -56,7 +57,8 @@ def load_cases(path: Path = CASES, replay: Path = REPLAY_SET) -> dict[str, Case]
         if setup[:1] != [focus]:
             setup.insert(0, focus)
         cases[row["id"]] = Case(row["id"], row["context"], row["readback"], sequence, tuple(setup),
-                                tuple(row.get("inverse", base.get("restore", ()))), base.get("frame_ticks", ["0"])[0])
+                                tuple(row.get("inverse", base.get("restore", ()))), base.get("frame_ticks", ["0"])[0],
+                                tuple(row.get("follow", ())))
     return cases
 
 
@@ -115,7 +117,7 @@ def _refusal(id: str, live: Live, table: dict, cases: dict[str, Case]) -> str | 
     if refused is not None:
         return f"denied, class {refused.name}: {refused.reason}"
     if not names:
-        return "unclassified: the live command table has no such id"
+        return f"unclassified: the live command table has no {id!r}"
     case = cases.get(id)
     if case is None:
         return f"no proof case in {CASES.relative_to(REPO).as_posix()}"
@@ -142,6 +144,30 @@ def _settle(live: Live, kind: str, case: Case, since: float, done) -> tuple[obje
             return value, live.clock() - since
         if live.clock() - since >= SETTLE_S:
             return value, None
+
+
+def _run(live: Live, steps: tuple[dict, ...]) -> None:
+    for step in steps:
+        live.premiere(step["command"], step.get("args", {}))
+
+
+def _follow(live: Live, case: Case, before) -> tuple[object, float | None]:
+    started = live.clock()
+    _run(live, case.follow)
+    return _settle(live, case.readback, case, started, lambda v: _changed(case.readback, before, v))
+
+
+def _through_follow_up(live: Live, case: Case, before, sent: float) -> tuple[object, float | None, Window]:
+    """The id's effect read through the case's follow-up: it counts only if the follow-up reads otherwise on a
+    fresh copy with the same setup and no id (a copy that did nothing pastes the clipboard the setup left)."""
+    _settle(live, case.readback, case, sent, lambda v: False)  # nothing shows the id landing: give it the whole window
+    closed = live.foreground()
+    after, landed = _follow(live, case, before)
+    live.fresh_copy()
+    _run(live, case.setup)
+    control, _ = _follow(live, case, before)
+    changed = landed is not None and _changed(case.readback, control, after)
+    return after, (live.clock() - sent if changed else None), closed
 
 
 def _restore(live: Live, session: ProofSession, case: Case, table: dict, before, changed: bool) -> str | None:
@@ -173,15 +199,19 @@ def prove_one(id: str, live: Live, table: dict, cases: dict[str, Case], run: str
         return Outcome(id, "REFUSED", "Premiere is in front, so the bracket could not see a theft: put another window in front")
     common = {"context": case.context, "readback": kind}
     try:
-        for step in case.setup:
-            live.premiere(step["command"], step.get("args", {}))
+        _run(live, case.setup)
         before = live.read(kind, case)
         sent = live.clock()
         live.send(session, case.context, id, table[(case.context, id)])
-        after, latency = _settle(live, kind, case, sent, lambda v: _changed(kind, before, v))
+        if case.follow:
+            after, latency, closed = _through_follow_up(live, case, before, sent)
+        else:
+            after, latency = _settle(live, kind, case, sent, lambda v: _changed(kind, before, v))
+            closed = live.foreground()
     except FAILURES as error:
         return Outcome(id, "INCONCLUSIVE", f"the setup, the send or a read failed: {error}", **common, restore="fresh copy")
-    verdict, reason, foreground = judge(latency is not None, opened, live.foreground(), kind)
+    label = f"{kind} (after the follow-up, against a fresh copy without the id)" if case.follow else kind
+    verdict, reason, foreground = judge(latency is not None, opened, closed, label)
     return Outcome(id, verdict, reason, **common, before=before, after=after, foreground=foreground,
                    latency_s=None if latency is None else round(latency, 3),
                    restore=_restore(live, session, case, table, before, latency is not None))
@@ -192,7 +222,7 @@ def prove(ids: list[str], live: Live, run: str, premiere: str, today: str, evide
     cases = load_cases() if cases is None else cases
     table, home = live.table(), live.foreground()
     outcomes: list[Outcome] = []
-    for id in ids:
+    for id in (i.strip() for i in ids):  # ids from a CRLF file: 57 of 58 kept a carriage return (B3b pass 1)
         started = live.clock()
         outcome = prove_one(id, live, table, cases, run)
         if outcome.restore == "fresh copy":
