@@ -9,6 +9,10 @@ This file is the plan. It builds no feature. The evidence behind each claim is i
 are in [design/](design/), and the decision log is [decisions.tsv](decisions.tsv). The probe code
 is in [probe/](probe/). The probe code is throwaway and never merges as product code.
 
+Where this file and a design note disagree, this file wins. The notes record each design step as it
+was taken, and the interrogation rounds changed several of their choices afterwards. For example,
+the tick-overlap counter moved from B5 to S1.
+
 ## What changes
 
 - **A retried command can run twice today. C1 fixes that first.** This code path was read from the
@@ -17,7 +21,7 @@ is in [probe/](probe/). The probe code is throwaway and never merges as product 
   sends the same command again through the menu route. The first copy may already have run.
 - **Commands move into a typed registry with proof status.** Today routing reads a dict of 62 ids,
   and none of them has a proof record (gate 1: 62 of 62 fail). B1 imports the 2026-12-03 gap-probe
-  verdicts as proofs marked `foreground: unasserted`. B3's harness then re-proves each id with the
+  verdicts as proofs marked `foreground: unasserted`. B3 and B3b then re-prove each id with the
   foreground asserted.
 - **One deny file serves every route.** Today `menu.py`, `keys.py`, `ledger.py` and the plugin's
   `neverRun` each hold their own deny list. The lists disagree. The menu route allows File > Save,
@@ -216,7 +220,9 @@ B8 (`multicam_cut`).
   carrying them over), `tests/test_native_registry.py` (new), `tests/test_cutdeck_native_commands.py`.
 - [ ] **One change:** `PROVEN` and `MENU` become one table of `CommandSpec`. Proofs live in
   `native-proofs.json`, and `prove-native` (B3) is their only writer. `command_for` returns a `Route`
-  only for a spec with a proof whose effect is SAME_AS_MENU or EFFECT_READ on the running table hash.
+  only for a spec with a proof whose effect is SAME_AS_MENU or EFFECT_READ. A proof's table hash must
+  equal the running one, except that a null hash (every imported proof) routes until B3b. B3b then
+  makes the gate require a non-null, matching hash.
   The types are in [design/protocol-architect.md](design/protocol-architect.md) section 3. Proofs
   sit in their own file, not in the ledger. The ledger is a generated 1.25 MB file that `ledger.py`
   reads, changes and writes back, and a second writer would share that state.
@@ -245,8 +251,9 @@ B8 (`multicam_cut`).
   number: 0 of 63. This number is bookkeeping. It proves that every routed id points at a recorded
   run. It does not prove that the run checked the foreground or the build. B3's harness adds those
   checks.
-- [ ] **Live:** on a scratch copy, `menu_command "Sequence > Add Edit"` with focus null replies
-  `route: native`, and `read_timeline` shows the cut.
+- [ ] **Live:** on a scratch copy, `menu_command "Sequence > Add Edit"` replies `route: native`. The
+  helper runs `open_sequence` first, as the proof's panel requires, and `read_timeline` shows the
+  cut. An id whose proof panel the helper cannot focus is refused, not sent.
 - [ ] **Perf:** none. It is a dict lookup.
 
 ## B2. One deny file for every route; native Undo by receipt only
@@ -328,7 +335,10 @@ B8 (`multicam_cut`).
      caller in the last 30 min.
   2. Record the foreground HWND. The bracket opens here, before any focus step, so a foreground
      change made by `open_sequence`, by the focus route or by the command itself counts.
-  3. Run `open_sequence` and put the spec's panel in focus.
+  3. Put the spec's panel in focus with the harness's own calls, not `keys.run_focused`, which still
+     brings Premiere to the front until B4. The timeline is focused by calling `open_sequence`
+     directly. Any other panel is focused by Bridge `uif.window.<Panel>` with the bare id. Before B4
+     lands, B3 proves timeline-panel ids only.
   4. Read the state that the spec's `readback` names: a `read_timeline` field, a `prproj_reader`
      field after a save, a `read_frame` diff, a menu check mark, or a mixer or Lumetri get.
   5. Send the verb. It is `cmd.run`, or a native verb for families such as transport (B12).
@@ -569,8 +579,8 @@ B8 (`multicam_cut`).
 
 Each family adds registry rows and their read-back adapters. `prove-native` proves them one id at a
 time. The code is written in parallel worktrees, one family each, and the live proofs run in one
-queue. The lists come from the four family readers in this run. Their reports are in the session
-scratchpad and summarised in `decisions.tsv`.
+queue. The lists come from the four family readers in this run. Their reports are in
+[design/families/](design/families/).
 
 - [ ] **B9a timeline** (depends on B3): `addvideotrack` and `deletetracks.empty` (re-proved with the
   foreground asserted), `nudge.right.one`, `nudge.up`, `rippletrimpreviousedittoplayhead`,

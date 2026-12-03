@@ -1,5 +1,5 @@
 gate 1: 62 routed ids, 0 with a proof record and a native route -> 62 fail
-must-deny = plan regex (66) union ledger rules ['AI_RULE', 'USER_RULE_NAME', 'USER_RULE_PATH']
+must-deny = plan regex (66) union ledger AI_RULE and USER_RULE_NAME
 gate 2: 108 must-deny ids in the 1486-row 27.0 table, 45 pass v0.1 neverRun
   leak: global cmd.add.to.mask.or.selection | Add to object
   leak: global cmd.clip.aeify | Replace with After Effects Composition

@@ -20,12 +20,12 @@ def never_run(i, n):  # port of CutDeckBridge.cpp neverRun (v0.1)
 MUST_DENY = re.compile(r"(^cmd\.file\.save|saveallprojects|wingtip\.saveproject|closeproject|^cmd\.history\.|^cmd\.edit\.(undo|redo)$|^cmd\.sequence\.preview|renderandreplace|^cmd\.track\.(bidirectional|forward|backward)|generatecaptions|transcribeasset|24genextend|25rangeselection|18smartselection|mask\.or\.selection|autotone|^cmd\.edit\.preferences\.|managepresets|settingsviewer|removeunused|consolidateduplicates|workspace\.delete|deletevideopreviews|deleteworkareavideopreviews|aeify)")
 sys.path.insert(0, "tools/premiere")
 import ledger  # the ledger's own refusal rules (AI/credit and user rules)
-LEDGER_RULES = [getattr(ledger, n) for n in dir(ledger) if n.endswith("_RULE") or n.startswith("USER_RULE")]
+LEDGER_RULES = [ledger.AI_RULE, ledger.USER_RULE_NAME]  # id rules; USER_RULE_PATH matches menu paths, not ids
 LEDGER_RULES = [r for r in LEDGER_RULES if hasattr(r, "search")]
 def must_deny(c):
     return MUST_DENY.search(c["id"]) or any(r.search(c["id"]) for r in LEDGER_RULES)
 must = [c for c in table if must_deny(c)]
-print(f"must-deny = plan regex ({sum(bool(MUST_DENY.search(c['id'])) for c in table)}) union ledger rules {[n for n in dir(ledger) if n.endswith('_RULE') or n.startswith('USER_RULE')]}")
+print(f"must-deny = plan regex ({sum(bool(MUST_DENY.search(c['id'])) for c in table)}) union ledger AI_RULE and USER_RULE_NAME")
 leak = [c for c in must if not never_run(c["id"], c["name"])]
 print(f"gate 2: {len(must)} must-deny ids in the {len(table)}-row 27.0 table, {len(leak)} pass v0.1 neverRun")
 for c in leak: print("  leak:", c["context"], c["id"], "|", c["name"])
