@@ -1,0 +1,30 @@
+{
+  "round": "ctc-hotwords-03",
+  "scored": "2026-12-03",
+  "command": "python -m transcribe.eval.ctc_hotwords latin <model dir> --segments output/ctc_hotwords_302/segments-02.json --sakares-cfd output/ctc_hotwords_302/null-cfd-wav2vec2-th-ctc.npz --out output/ctc_hotwords_302/latin-03-<model>.json",
+  "setup": "sherpa-onnx 2.0.3 needs the onnxruntime.dll of sherpa-onnx-core 2.0.3 beside its extension; without it Windows loads System32\\onnxruntime.dll (1.17.1) and recognizer creation crashes. Probe d of round 02 only imported the module.",
+  "baseline": "production whole-file hyps, 40 purity items: latin 2/47, any 13/47",
+  "results": {
+    "dolphin-small-ctc-int8": {
+      "labels": "40,002 tokens: 3,746 with a Latin letter, 1,879 with a Thai letter",
+      "latin_recall": "0/66",
+      "any_recall": "7/66",
+      "latin_present": "0/66",
+      "vs_production_purity": "latin -0.0426 (CI -0.111 to 0.0); any -0.170 (CI -0.306 to -0.040)",
+      "thai_cer": "singapore 0.368; cfd 0.190 (sakares greedy 0.479)",
+      "null": "gaps: Japanese and Chinese ('ああ', 'はい', '共会。') and 'phảiเลย'; music: '。'",
+      "reading": "writes every English term in Thai script ('เลสบู' for RedBull, 'ไฮสปีต' for Highspeed), the Qwen3-ASR failure"
+    },
+    "omnilingual-asr-1B-ctc-v2-int8": {
+      "labels": "10,288 tokens (characters): 56 with a Latin letter, 65 with a Thai letter",
+      "latin_recall": "1/66",
+      "any_recall": "2/66",
+      "latin_present": "57/66, but these are stray Latin letters inside Thai words ('ladbo' for RedBull, 'neวeล ชีเคn', 'outไซi'), not script switches: 90 spurious Latin runs",
+      "vs_production_purity": "latin -0.0426 (CI -0.111 to 0.0); any -0.255 (CI -0.378 to -0.135)",
+      "thai_cer": "singapore 0.384; cfd 0.285 (sakares greedy 0.479)",
+      "null": "gaps: '啊', '嗯', '拜'; music: nothing"
+    }
+  },
+  "verdict": "stop, by the prereg rule: for both models the latin paired CI vs production includes 0 (both are 1 to 2 terms below it), and dolphin also has latin_present 0/66. Neither model writes the English F1 terms in Latin unaided. A hotword would have to force multi-letter spellings over the acoustics, the regime where ctc-hotwords-02 measured invented names. Issue 302 closes: no checkpoint tried so far gives CTC hotwords a path to Latin F1 terms.",
+  "aside": "dolphin small writes better Thai than the production CTC aligner on the CFD cues (CER 0.190 vs 0.479 greedy). Not an issue 302 result; a lead only if word_align ever needs a better Thai CTC, and dolphin's labels are BPE pieces, not characters."
+}

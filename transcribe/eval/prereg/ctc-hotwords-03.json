@@ -1,0 +1,29 @@
+{
+  "round": "ctc-hotwords-03",
+  "issue": 302,
+  "kind": "gate probe, weight 0 only: does a CTC model with Latin labels write the English F1 terms in Latin at all?",
+  "written": "2026-12-03",
+  "seen_before_writing": [
+    "ctc-hotwords-02: the Thai wav2vec2 CTC models have no Latin labels; hotwords invent names from music and gap audio at weight 16.",
+    "term_recall score, production whole-file hyps, purity items: latin 2/47 (0.0426, CI 0 to 0.111), any 13/47.",
+    "sherpa-onnx asr-models release: omnilingual-asr 1600-languages CTC (300M, 1B, v2) and dolphin CTC (base, small) exist; no other assets seen, no output decoded."
+  ],
+  "models": [
+    "sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05",
+    "sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02"
+  ],
+  "decode": "sherpa-onnx OfflineRecognizer greedy_search, CPU, no hotwords, no LM. Each f1_terms item cut from its source at start_ms-250 to end_ms+250, 16 kHz mono.",
+  "measures": {
+    "labels": "count of tokens with a Latin letter and with a Thai letter in tokens.txt",
+    "latin_recall": "term_recall.score_item latin field over all 66 term occurrences (85 items)",
+    "latin_vs_production": "term_recall.paired over the 40 purity items with terms, model minus production_hyp, field latin and any",
+    "latin_present": "share of the term occurrences whose item hyp holds any Latin run of 2+ letters (spelling-agnostic: does it switch script at all)",
+    "spurious": "Latin runs matching no reference term",
+    "thai_cer": "metrics._error_rate on the Thai character streams of the 24 singapore reference cues and the CFD Short1-3 reference cues, beside the sakares wav2vec2 greedy decode of the same cues"
+  },
+  "verdict_rule": {
+    "stop": "labels lack Latin or Thai, or latin_present < 0.5, or the latin paired CI vs production includes 0",
+    "continue": "otherwise: next round runs the ctc-hotwords-02 null sets on this model with hotwords before any F1-window or recall sweep",
+    "note": "weight 0 is the floor a hotword starts from; a model that does not switch to Latin unaided gives hotwords only spellings to force, the failure ctc-hotwords-02 measured"
+  }
+}

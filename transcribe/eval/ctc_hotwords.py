@@ -1,16 +1,20 @@
 """Issue 302: hotword boosting by CTC beam search (pyctcdecode) over the Thai wav2vec2 CTC models.
 
 Preregs: transcribe/eval/prereg/ctc-hotwords-01.json (the F1 window sweep) and ctc-hotwords-02.json
-(null sets: does a hotword invent a name where none is spoken?).
+(null sets: does a hotword invent a name where none is spoken?), ctc-hotwords-03.json (weight-0 gate: do
+the sherpa-onnx CTC models with Latin labels write the English F1 terms in Latin?).
 
     python -m transcribe.eval.ctc_hotwords freeze --out S.json                        # segment lists, once
     python -m transcribe.eval.ctc_hotwords emit  --ckpt models/wav2vec2-th-ctc.pt --segments S.json --set hks --out E.npz  # GPU
     python -m transcribe.eval.ctc_hotwords gate  E.npz                                 # word-delimiter rate
     python -m transcribe.eval.ctc_hotwords sweep E.npz --out R.json                    # CPU, the 01 arms
     python -m transcribe.eval.ctc_hotwords null  E.npz [E2.npz ...] --out N.json       # CPU, the 02 arms
+    python -m transcribe.eval.ctc_hotwords latin SHERPA_MODEL_DIR --segments S.json --sakares-cfd E.npz --out L.json  # CPU, 03
 
 pyctcdecode is not a project dependency: it pins numpy<2. Install it outside site-packages with
-`pip install --no-deps --target DIR pyctcdecode==0.5.0 pygtrie` and put DIR on PYTHONPATH.
+`pip install --no-deps --target DIR pyctcdecode==0.5.0 pygtrie` and put DIR on PYTHONPATH. sherpa-onnx goes
+there the same way; copy the DLLs of `sherpa-onnx-core` into DIR/sherpa_onnx/lib, or Windows loads
+System32's older onnxruntime.dll and recognizer creation crashes.
 """
 from __future__ import annotations
 
@@ -219,6 +223,71 @@ def invented_names(path: Path) -> dict:
     return report
 
 
+def _cut(path: str, start_ms: int, end_ms: int) -> np.ndarray:
+    import subprocess
+    start_ms = max(0, start_ms)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{start_ms / 1000:.3f}", "-t", f"{(end_ms - start_ms) / 1000:.3f}",
+                          "-i", path, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32)
+
+
+def _recognizer(model_dir: Path):
+    import sherpa_onnx
+    model, tokens = str(next(model_dir.glob("model*.onnx"))), str(model_dir / "tokens.txt")
+    if "dolphin" in model_dir.name:
+        return sherpa_onnx.OfflineRecognizer.from_dolphin_ctc(model=model, tokens=tokens, num_threads=8)
+    return sherpa_onnx.OfflineRecognizer.from_omnilingual_asr_ctc(model=model, tokens=tokens, num_threads=8)
+
+
+def _decode(rec, x: np.ndarray) -> str:
+    s = rec.create_stream()
+    s.accept_waveform(16_000, x)
+    rec.decode_stream(s)
+    return s.result.text
+
+
+def latin_probe(model_dir: Path, segments: dict, sakares_cfd: Path) -> dict:
+    """ctc-hotwords-03: weight-0 decode of a CTC model with Latin labels on f1_terms, Thai CER, null-set Latin."""
+    import re
+    from transcribe.eval import metrics, term_recall
+    tokens = [ln.rsplit(" ", 1)[0] for ln in (model_dir / "tokens.txt").read_text(encoding="utf-8").splitlines()]
+    has = lambda pat: sum(1 for t in tokens if re.search(pat, t))
+    rec = _recognizer(model_dir)
+    termset = json.loads(term_recall.TERMSET.read_text(encoding="utf-8"))
+    source = lambda s: str(GOLD / s.split(":", 1)[1]) if s.startswith("goldenset:") else s
+    hyps = {it["id"]: _decode(rec, _cut(source(it["source"]), it["start_ms"] - PAD_MS, it["end_ms"] + PAD_MS))
+            for it in termset["items"]}
+    rows = term_recall.score_rows(termset, hyps)
+    prod = term_recall.score_rows(termset, {it["id"]: it["production_hyp"] for it in termset["items"] if "production_hyp" in it})
+    with_terms = [r for r in rows if r["terms"]]
+    present = sum(len(r["terms"]) for r in with_terms if re.search(r"[A-Za-z]{2,}", r["hyp"]))
+    thai = lambda texts: metrics._thai_char_stream([{"text": t} for t in texts])
+    sing = [it for it in termset["items"] if it["id"].startswith("singapore")]
+    cfd_meta, cfd_lp = load(sakares_cfd)
+    cfd = segments["cfd"]
+    cfd_hyp = [_decode(rec, _cut(sg["wav"], sg["start_ms"] - sg["pad_ms"], sg["end_ms"] + sg["pad_ms"])) for sg in cfd]
+    null = {name: [_decode(rec, _cut(sg["wav"], sg["start_ms"] - sg["pad_ms"], sg["end_ms"] + sg["pad_ms"])) for sg in segments[name]]
+            for name in ("gaps", "music")}
+    return {
+        "model": model_dir.name,
+        "labels": {"tokens": len(tokens), "with_latin_letter": has(r"[A-Za-z]"), "with_thai_letter": has(r"[฀-๿]")},
+        "latin_recall_all": term_recall._rate(rows, "latin"),
+        "any_recall_all": term_recall._rate(rows, "any"),
+        "latin_present": f"{present}/{sum(len(r['terms']) for r in with_terms)}",
+        "spurious": sum(r["spurious"] for r in rows),
+        "vs_production_purity": {f: term_recall.paired({"items": prod}, {"items": [r for r in rows if r["id"].startswith("purity")]}, f)
+                                 for f in ("latin", "any")},
+        "thai_cer": {"singapore": round(metrics._error_rate(thai([it["ref"] for it in sing]), thai([hyps[it["id"]] for it in sing])), 4),
+                     "cfd": round(metrics._error_rate(thai([s["text"] for s in cfd]), thai(cfd_hyp)), 4),
+                     "cfd_sakares_greedy": round(metrics._error_rate(thai([s["text"] for s in cfd]),
+                                                                     thai([greedy(cfd_meta, lp) for lp in cfd_lp])), 4)},
+        "null_latin_runs": {k: sum(len(re.findall(r"[A-Za-z]{2,}", t)) for t in v) for k, v in null.items()},
+        "null_text": {k: [t for t in v if t.strip()] for k, v in null.items()},
+        "items": [{"id": r["id"], "ref": it["ref"], "hyp": r["hyp"], "terms": r["terms"], "latin": r["latin"], "any": r["any"]}
+                  for r, it in zip(rows, termset["items"])],
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -237,8 +306,17 @@ def main() -> None:
     n = sub.add_parser("null")
     n.add_argument("npz", type=Path, nargs="+")
     n.add_argument("--out", type=Path, required=True)
+    lp_ = sub.add_parser("latin")
+    lp_.add_argument("model_dir", type=Path)
+    lp_.add_argument("--segments", type=Path, required=True)
+    lp_.add_argument("--sakares-cfd", type=Path, required=True)
+    lp_.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    if a.cmd == "freeze":
+    if a.cmd == "latin":
+        r = latin_probe(a.model_dir, json.loads(a.segments.read_text(encoding="utf-8")), a.sakares_cfd)
+        a.out.write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(json.dumps({k: v for k, v in r.items() if k not in ("items", "null_text")}, ensure_ascii=False, indent=1))
+    elif a.cmd == "freeze":
         a.out.write_text(json.dumps(freeze(), ensure_ascii=False, indent=1), encoding="utf-8")
     elif a.cmd == "emit":
         emit(a.ckpt, json.loads(a.segments.read_text(encoding="utf-8"))[a.set], a.out)

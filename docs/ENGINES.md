@@ -106,8 +106,10 @@ names Whisper got wrong at weight 8. The Russell and Hamilton misses (ราเ�
 weight, because the CTC hears the same sounds. It is not safe either. On audio with no glossary term
 (15 min of HKS talk, CFD gold clips, silence gaps, the music bed) weight 16 writes names out of music and
 gap audio ("นอริส นอริส กาสลี่"), and weight 32 also inside unrelated speech. Weight 8 adds none there.
-Both checkpoints have Thai labels only, so this path cannot write a Latin name. No sherpa-onnx model has
-hotwords, Thai and Latin together.
+Both checkpoints have Thai labels only, so this path cannot write a Latin name. The CTC models that have
+Thai and Latin labels fail before any hotword: at weight 0, sherpa-onnx dolphin small writes the English
+F1 terms in Thai script (Latin recall 0/66) and omnilingual-asr 1B scatters Latin letters inside Thai words
+(1/66, "ladbo" for RedBull), against 2/47 for production Whisper.
 `.owner/memory/acoustic-hotwords.md` has the numbers.
 
 **English audio needs `language: en` (2026-11-22).** The pipeline hard-coded Thai as the decode
