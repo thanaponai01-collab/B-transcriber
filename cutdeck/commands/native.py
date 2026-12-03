@@ -99,15 +99,39 @@ def _track_counts(sequence: dict) -> dict:
     return {"video": sequence["video_track_count"], "audio": sequence["audio_track_count"]}
 
 
+def _state(timeline: dict) -> dict:
+    """What of a read_timeline an edit or an Undo changes: all of it but the playhead, the clip
+    selection, which sequence is active and the read's own timings."""
+    tracks = [{**t, "clips": [{k: v for k, v in c.items() if k != "selected"} for c in t["clips"]]} for t in timeline["tracks"]]
+    return {**{k: v for k, v in timeline.items() if k not in ("playhead_ticks", "active", "timings")}, "tracks": tracks}
+
+
+async def _read_state(premiere: Premiere) -> dict:
+    return _state(await premiere("read_timeline", {}))
+
+
+def _state_counts(state: dict) -> dict:
+    return {kind: sum(t["kind"] == kind for t in state["tracks"]) for kind in ("video", "audio")}
+
+
+def _differences(now: dict, then: dict) -> list[str]:
+    """The fields and track ids where two states differ."""
+    a, b = ({t["id"]: t for t in s["tracks"]} for s in (now, then))
+    return ([k for k in sorted(now.keys() | then.keys()) if k != "tracks" and now.get(k) != then.get(k)]
+            + sorted(i for i in a.keys() | b.keys() if a.get(i) != b.get(i)))
+
+
 def _track_command(command: str):
     """`changed` false means nothing happened: send no Undo for it. A change mints an undo receipt for
-    native_undo."""
+    native_undo holding the sequence's state before and after."""
     async def run(args: dict, premiere: Premiere) -> dict:
         route = native_registry.ROUTED.get(command)
         if route is None:
             raise ValueError(f"{command} has no proof that routes (docs/research/native-proofs.json); nothing was sent")
         await keys.run_focused(premiere, route.proof.panel, args.get("sequence"), lambda: {}, front=False)
+        writes = native_bridge.writes()  # another write command beginning from here on voids the receipt
         before = await premiere("read_sequence", {})
+        before_state = await _read_state(premiere)
         await asyncio.to_thread(native_bridge.call, "cmd.run", context=route.spec.context, command=command)
         after, deadline = before, time.monotonic() + SETTLE_S
         while _track_counts(after) == _track_counts(before) and time.monotonic() < deadline:
@@ -118,8 +142,11 @@ def _track_command(command: str):
         if changed:
             refused = await _not_one_project() or (None if after.get("project_path") else "the project has no saved path")
             if refused is None:
-                receipt = native_bridge.mint_receipt(command, after["project_path"], after["name"],
-                                                     _track_counts(before), _track_counts(after))
+                after_state = await _read_state(premiere)
+                if native_bridge.writes() != writes:
+                    refused = "another write command began during this one, and Undo could revert it"
+                else:
+                    receipt = native_bridge.mint_receipt(command, after["project_path"], after["name"], before_state, after_state)
         return {"sequence": after["name"], "project_path": after.get("project_path"), "command": command,
                 "changed": changed, "before": _track_counts(before), "after": _track_counts(after),
                 "undo_receipt": receipt, **({"undo_receipt_refused": refused} if refused else {})}
@@ -144,23 +171,32 @@ def _undo_arguments(args: dict, jobs) -> dict:
 
 async def _native_undo(args: dict, premiere: Premiere) -> dict:
     """Undo the change a receipt records, through the Bridge, once. Refused unless exactly one project is
-    open and the sequence's track counts still read as the write left them."""
-    receipt = native_bridge.redeem(args["receipt"])
-    if (refused := await _not_one_project()) is not None:
-        raise native_bridge.denied("history", refused)
-    await keys.run_focused(premiere, "timeline", receipt.sequence, lambda: {}, front=False)
-    now = await premiere("read_sequence", {})
-    if now.get("project_path") != receipt.project or _track_counts(now) != receipt.after:
-        raise native_bridge.denied("history", f"{now['name']} reads {_track_counts(now)} in {now.get('project_path')}, not "
-                                              f"{receipt.after} in {receipt.project} as {receipt.command} left it: "
-                                              "something changed since, and Undo would revert that")
-    await asyncio.to_thread(native_bridge.undo, receipt)
-    after, deadline = now, time.monotonic() + SETTLE_S
-    while _track_counts(after) != receipt.before and time.monotonic() < deadline:
-        await asyncio.sleep(POLL_S)
-        after = await premiere("read_sequence", {})
-    return {"sequence": after["name"], "undid": receipt.command, "restored": _track_counts(after) == receipt.before,
-            "before": receipt.after, "after": _track_counts(after), "expected": receipt.before}
+    open and the sequence still reads as the write left it; `restored` when it then reads as before."""
+    token = native_bridge.UNDOING.set(True)  # opening the sequence on the way keeps the receipt
+    try:
+        receipt = native_bridge.redeem(args["receipt"])
+        if (refused := await _not_one_project()) is not None:
+            raise native_bridge.denied("history", refused)
+        await keys.run_focused(premiere, "timeline", receipt.sequence, lambda: {}, front=False)
+        now = await premiere("read_sequence", {})
+        state = await _read_state(premiere)
+        if now.get("project_path") != receipt.project or state != receipt.after:
+            differs = _differences(state, receipt.after) or ["project_path"]
+            raise native_bridge.denied("history", f"{now['name']} in {now.get('project_path')} no longer reads as "
+                                                  f"{receipt.command} left it in {receipt.project} (differs: {', '.join(differs)}): "
+                                                  "something changed since, and Undo would revert that")
+        await asyncio.to_thread(native_bridge.undo, receipt)
+        expected = _state_counts(receipt.before)
+        after, deadline = now, time.monotonic() + SETTLE_S
+        while _track_counts(after) != expected and time.monotonic() < deadline:
+            await asyncio.sleep(POLL_S)
+            after = await premiere("read_sequence", {})
+        differs = _differences(await _read_state(premiere), receipt.before)
+        return {"sequence": after["name"], "undid": receipt.command, "restored": not differs,
+                "before": _state_counts(receipt.after), "after": _track_counts(after), "expected": expected,
+                **({"differs": differs} if differs else {})}
+    finally:
+        native_bridge.UNDOING.reset(token)
 
 
 def _track_arguments(args: dict, jobs) -> dict:
@@ -259,43 +295,44 @@ COMMANDS: dict[str, Command] = {
         (("action", str | None, None), ("ticks", float | None, None), ("ticks_per_revolution", float | None, None)),
         run=_call, routes=("native",)),
     "add_video_track": Command(
-        30, _track_arguments, "write",
+        60, _track_arguments, "write",
         """
         Add one empty video track at the top of `sequence` (default: the active one), through the
         CutDeck Bridge (Sequence > Add Video Track; no UXP call adds an empty track on 27.0). Opens the
         sequence, takes no input and no foreground. Replies the video and audio track counts before
         and after and `changed`; when `changed` is false nothing happened, so send no Undo. A change
         replies an `undo_receipt` (null, with `undo_receipt_refused`, unless exactly one project is
-        open): premiere_native_undo with it reverts this change, once. Else Undo with
-        premiere_menu_command "Edit > Undo", focus null.
+        open and no other write began meanwhile): premiere_native_undo with it reverts this change,
+        once. Else Undo with premiere_menu_command "Edit > Undo", focus null.
         """,
         (("sequence", str | None, None),),
         run=_track_command("cmd.sequence.addvideotrack"), routes=("native", "uxp", "menu")),
     "delete_empty_tracks": Command(
-        30, _track_arguments, "destructive",
+        60, _track_arguments, "destructive",
         """
         Delete every empty video and audio track of `sequence` (default: the active one), through the
         CutDeck Bridge (Premiere's Delete Empty Tracks; no UXP call removes a track on 27.0). Opens
         the sequence, takes no input and no foreground. Replies the track counts before and after and
         `changed`; false (no empty track) means nothing happened, so send no Undo. A change replies an
-        `undo_receipt` for premiere_native_undo (null unless exactly one project is open). Else Undo
-        with premiere_menu_command "Edit > Undo", focus null.
+        `undo_receipt` for premiere_native_undo (null unless exactly one project is open and no other
+        write began meanwhile). Else Undo with premiere_menu_command "Edit > Undo", focus null.
         """,
         (("sequence", str | None, None),),
         run=_track_command("cmd.sequence.deletetracks.empty"), routes=("native", "uxp", "menu")),
     "native_undo": Command(
-        30, _undo_arguments, "destructive",
+        60, _undo_arguments, "destructive",
         """
         Undo, through the CutDeck Bridge, the one change a native write read back: `receipt` is
         that write's `undo_receipt` (add_video_track, delete_empty_tracks). A receipt works once,
-        only the newest is live, and any later Bridge write voids it. Refused (`denied`, class
-        history, nothing sent, the receipt used up) without a live receipt, when not exactly one
-        project is open (Window > Projects), or when the sequence's track counts no longer read as
-        the write left them: Undo would then revert something else. Only the counts are compared, so
-        an edit in between that keeps them (a clip moved by hand or by another command) would be the
-        one undone. Opens the sequence,
-        takes no input and no foreground. Replies `restored` with the counts read back. Any other
-        Undo: premiere_menu_command "Edit > Undo", focus null.
+        only the newest is live, and any later write command (panel, menu, keys or Bridge) voids it.
+        Refused (`denied`, class history, nothing sent, the receipt used up) without a live receipt,
+        when not exactly one project is open (Window > Projects), or when the sequence no longer
+        reads (premiere_read_timeline: tracks, clips, In/Out, markers) as the write left it: Undo
+        would then revert something else. An edit that read cannot show (another sequence, effect
+        settings, the bins), made by hand in Premiere in between, is not seen and would be the one
+        undone. Opens the sequence, takes no input and no foreground. Replies `restored` when the
+        sequence reads as before the write, else `differs` names what does not. Any other Undo:
+        premiere_menu_command "Edit > Undo", focus null.
         """,
         (("receipt", str),),
         run=_native_undo, routes=("native", "menu", "uxp")),

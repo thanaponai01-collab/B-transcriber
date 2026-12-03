@@ -14,6 +14,7 @@ with its own leave: `undo(receipt)` runs Undo once for the change its receipt re
 """
 from __future__ import annotations
 
+import contextvars
 import ctypes
 import itertools
 import json
@@ -79,18 +80,34 @@ def denied(deny_class: str, message: str) -> NativeBridgeError:
 @dataclass(frozen=True)
 class UndoReceipt:
     """A native write whose read-back showed a change: the one change native Undo may revert. The
-    helper holds only the newest, in memory; any later Bridge write voids it, and `redeem` takes it
-    once. `id` is all an agent holds."""
+    helper holds only the newest, in memory; any later write command (`void_receipt`) or Bridge write
+    voids it, and `redeem` takes it once. `id` is all an agent holds."""
     id: str
     command: str
     project: str | None  # the project path the read-back named
     sequence: str
-    before: dict  # the state read before the write
-    after: dict  # the state the write left: Undo runs only while it still reads so
+    before: dict  # the sequence as read_timeline showed it before the write (native._state)
+    after: dict  # as the write left it: Undo runs only while it still reads so
 
 
 _receipt: UndoReceipt | None = None  # the newest write's receipt, until redeemed or voided
 _redeeming: UndoReceipt | None = None  # taken by redeem, until undo sends it
+_writes = 0  # write commands the helper has begun (void_receipt): a write that saw this move mints no receipt
+UNDOING = contextvars.ContextVar("native_undo", default=False)  # true inside native_undo (cutdeck/commands/native.py)
+
+
+def void_receipt() -> None:
+    """A write command is about to run: Undo could then revert it instead, so the receipt goes. The
+    helper calls this for every write it dispatches; native_undo's own calls on its way (opening its
+    sequence) keep the receipt it holds."""
+    global _receipt, _redeeming, _writes
+    if not UNDOING.get():
+        _writes += 1
+        _receipt = _redeeming = None
+
+
+def writes() -> int:
+    return _writes
 
 
 def mint_receipt(command: str, project: str | None, sequence: str, before: dict, after: dict) -> str:
@@ -104,7 +121,7 @@ def redeem(receipt_id) -> UndoReceipt:
     global _receipt, _redeeming
     if _receipt is None or receipt_id != _receipt.id:
         raise denied("history", f"no live undo receipt {receipt_id!r}: a receipt comes from a native write that read back a "
-                                "change (add_video_track, delete_empty_tracks), is used once, and any later Bridge write voids it. "
+                                "change (add_video_track, delete_empty_tracks), is used once, and any later write command voids it. "
                                 'Undo otherwise with premiere_menu_command "Edit > Undo"')
     _redeeming, _receipt = _receipt, None
     return _redeeming

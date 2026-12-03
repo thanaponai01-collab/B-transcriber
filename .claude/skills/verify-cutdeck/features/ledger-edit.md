@@ -81,7 +81,7 @@ Preconditions:
 - **Ripple Delete.** Run `C call menu_command '{"path": "Edit > Ripple Delete"}'`. Expect: 4 save changes (source_in, source_out), 3 timeline changes, golden `edit-ripple-delete.json`; one Undo restores all.
 - **Select All.** Run `C call menu_command '{"path": "Edit > Select All"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
 - **Undo.** Run `C call menu_command '{"path": "Edit > Undo"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
-- **Consolidate Duplicates.** Run `C call menu_command '{"path": "Edit > Consolidate Duplicates"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
+- **Consolidate Duplicates.** No agent route (menu.blocked, keys.blocked: cutdeck/deny.json).
 - **Generate Source Clips for Media.** Run `C call menu_command '{"path": "Edit > Generate Source Clips for Media"}'`. Expect: not modelled yet: read back with `C call read_timeline` and a save diff.
 - **menu:Edit > Label > B.** Run `C call menu_command '{"path": "Edit > Label > B"}'`. Expect: 1 save changes (label), 0 timeline changes, golden `edit-label-b.json`; one Undo restores all.
 - **menu:Edit > Label > Blue.** Run `C call menu_command '{"path": "Edit > Label > Blue"}'`. Expect: 1 save changes (label), 0 timeline changes, golden `edit-label-blue.json`; one Undo restores all.

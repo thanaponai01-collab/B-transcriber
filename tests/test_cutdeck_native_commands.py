@@ -204,15 +204,27 @@ def test_edit_copy_goes_through_the_bridge(tmp_path, bridge, old_routes):
 
 
 class TrackPanel:
-    """A fake panel: read_sequence answers the counts in `reads`, one per call (the last repeats)."""
+    """A fake panel: read_sequence answers the counts in `reads`, one per call (the last repeats), and
+    read_timeline those tracks, each with one clip ending at `clip_end`. The playhead, the selection
+    and the timings change on every read, as live; any other command answers {}."""
 
-    def __init__(self, *reads):
-        self.reads, self.calls = list(reads), []
+    def __init__(self, *reads, clip_end="100"):
+        self.reads, self.calls, self.counts, self.clip_end = list(reads), [], reads[0], clip_end
 
     async def __call__(self, command, args):
         self.calls.append(command)
-        counts = self.reads.pop(0) if len(self.reads) > 1 else self.reads[0]
-        return {"name": "Edit", "project_path": "p.prproj", "video_track_count": counts[0], "audio_track_count": counts[1]}
+        n = len(self.calls)
+        if command == "read_timeline":
+            tracks = [{"id": f"{kind[0].upper()}{i + 1}", "kind": kind, "name": "", "muted": False,
+                       "clips": [{"id": f"{kind[0].upper()}{i + 1}@0", "start_ticks": "0", "end_ticks": self.clip_end,
+                                  "selected": n % 2 == 0}]}
+                      for kind, count in zip(("video", "audio"), self.counts) for i in range(count)]
+            return {"name": "Edit", "sequence_id": "s-1", "active": True, "in_ticks": "0", "out_ticks": "100",
+                    "playhead_ticks": str(n), "markers": [], "tracks": tracks, "timings": {"total": n / 100}}
+        if command != "read_sequence":
+            return {}
+        self.counts = self.reads.pop(0) if len(self.reads) > 1 else self.reads[0]
+        return {"name": "Edit", "project_path": "p.prproj", "video_track_count": self.counts[0], "audio_track_count": self.counts[1]}
 
 
 def track_run(name, args, panel, monkeypatch):
@@ -242,7 +254,7 @@ def test_a_track_command_with_no_bridge_fails_and_reads_nothing_more(bridge, mon
     panel = TrackPanel((3, 4))
     with pytest.raises(NativeBridgeError, match="unavailable"):
         track_run("add_video_track", {}, panel, monkeypatch)
-    assert panel.calls == ["read_sequence"]
+    assert panel.calls == ["read_sequence", "read_timeline"]  # the state before, and nothing after
 
 
 def test_a_track_command_without_a_proof_is_refused_and_sends_nothing(bridge, monkeypatch):
@@ -317,3 +329,55 @@ def test_native_undo_is_refused_and_sends_nothing(bridge, monkeypatch, why):
     with pytest.raises(NativeBridgeError, match="denied: history: "):
         undo_run(args, panel, monkeypatch, projects)
     assert len(bridge.sent) == sent
+
+
+def test_native_undo_refuses_a_clip_change_that_keeps_the_track_counts(bridge, monkeypatch):
+    receipt = track_run("add_video_track", {"sequence": "Edit"}, TrackPanel((3, 4), (4, 4)), monkeypatch)["undo_receipt"]
+    sent = len(bridge.sent)
+    with pytest.raises(NativeBridgeError, match=r"denied: history: .*differs: A1, A2, A3, A4, V1"):
+        undo_run({"receipt": receipt}, TrackPanel((4, 4), clip_end="200"), monkeypatch)
+    assert len(bridge.sent) == sent
+
+
+def helper_run(tmp_path, monkeypatch, panel, command, args):
+    """Through the helper's one dispatch: panel commands answer from `panel`, and focusing the
+    timeline opens the sequence with a panel write, as live."""
+    from cutdeck.commands import native
+
+    async def driver(self, command, args):
+        return await panel(command, args)
+
+    async def run_focused(premiere, focus, sequence, action, front=True):
+        await premiere("open_sequence", {"sequence": sequence})
+        return action()
+    monkeypatch.setattr(Jobs, "_call_driver", driver)
+    monkeypatch.setattr(keys, "run_focused", run_focused)
+    monkeypatch.setattr(native, "POLL_S", 0)
+    return asyncio.run(Jobs(tmp_path).premiere(command, args))
+
+
+def test_native_undo_through_the_helper_restores_and_a_read_in_between_keeps_the_receipt(tmp_path, bridge, monkeypatch):
+    receipt = helper_run(tmp_path, monkeypatch, TrackPanel((3, 4), (4, 4)), "add_video_track", {"sequence": "Edit"})["undo_receipt"]
+    helper_run(tmp_path, monkeypatch, TrackPanel((4, 4)), "read_timeline", {})
+    out = helper_run(tmp_path, monkeypatch, TrackPanel((4, 4), (4, 4), (3, 4)), "native_undo", {"receipt": receipt})
+    assert out["restored"] and out["after"] == {"video": 3, "audio": 4} and "differs" not in out
+    assert bridge.sent[-1] == ("cmd.run", {"context": "global", "command": "cmd.edit.undo"})
+
+
+def test_a_panel_write_between_the_receipt_and_native_undo_voids_it(tmp_path, bridge, monkeypatch):
+    receipt = helper_run(tmp_path, monkeypatch, TrackPanel((3, 4), (4, 4)), "add_video_track", {"sequence": "Edit"})["undo_receipt"]
+    helper_run(tmp_path, monkeypatch, TrackPanel((4, 4)), "set_playhead", {"ticks": "0"})
+    sent = len(bridge.sent)
+    with pytest.raises(NativeBridgeError, match="denied: history: no live undo receipt"):
+        helper_run(tmp_path, monkeypatch, TrackPanel((4, 4), (4, 4), (3, 4)), "native_undo", {"receipt": receipt})
+    assert len(bridge.sent) == sent
+
+
+def test_a_write_command_beginning_during_a_track_command_leaves_it_no_receipt(bridge, monkeypatch):
+    class Racing(TrackPanel):
+        async def __call__(self, command, args):
+            if command == "read_timeline" and self.counts == (4, 4):
+                native_bridge.void_receipt()  # another caller's write begins before the after read
+            return await super().__call__(command, args)
+    out = track_run("add_video_track", {"sequence": "Edit"}, Racing((3, 4), (4, 4)), monkeypatch)
+    assert out["changed"] and out["undo_receipt"] is None and "another write command" in out["undo_receipt_refused"]
