@@ -38,7 +38,7 @@ class Case:
     inverse: tuple[dict, ...]
     frame_ticks: str = "0"
     follow: tuple[dict, ...] = ()  # run after the id when its effect shows only through another command
-    panel: str = PANEL  # focused after the setup: the timeline by its open_sequence, another by its FOCUS_SPECS id
+    panel: str = PANEL
 
     @property
     def leaves_edit(self) -> bool:

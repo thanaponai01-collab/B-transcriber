@@ -253,7 +253,7 @@ NUDGES = {"up": "down", "down": "up", "up3": "down3", "down3": "up3"}
 @pytest.mark.parametrize("nudge", NUDGES)
 def test_a_volume_nudge_proves_on_the_clip_level_and_its_opposite_nudge_restores_it(live, nudge):
     id = f"cmd.clip.audiooptions.nudgevolume{nudge}"
-    live.fake.tracks["A1"][0]["volume"] = 0  # read_timeline effects=params gives every clip its Level
+    live.fake.tracks["A1"][0]["volume"] = 0
     [out] = prove(live, id)
     assert (out.verdict, out.readback, out.restore, live.copies) == ("PASS", "timeline", "inverse", 0)
     assert live.sent == [id, f"cmd.clip.audiooptions.nudgevolume{NUDGES[nudge]}"]

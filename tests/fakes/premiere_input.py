@@ -34,8 +34,6 @@ faked here too: `keys.press` of a command's shortcut runs the command by name.
 
 `installed(bridge=True)` adds the CutDeck Bridge: a `cmd.run` of a `uif.window.*` id focuses that panel,
 and any other id runs its menu item only while the timeline has focus, as Add Edit to All Tracks did live.
-A `program.monitor` id runs only while the Program Monitor has focus: assumed, not measured; the B9c live
-run (issue 324) answers it.
 """
 from __future__ import annotations
 
@@ -60,8 +58,8 @@ FRAME_LEFT, FRAME_TOP = 0.1388888955116272, 0.052083343267440796  # a new shape'
 INTERPOLATION = {"Frame Sampling": None, "Frame Blending": 1, "Optical Flow": 2}  # saved TimeInterpolationType; Sampling is the default, saved as nothing (round 20)
 WM_COMMAND = 0x0111
 FOREGROUND_START, PREMIERE_HWND = 7, 1
-BRIDGE_FOCUS = {"program.monitor": "uif.window.Program Monitors"}  # see the module docstring
-NUDGE_DB = {"up": 1, "down": -1, "up3": 3, "down3": -3}  # the table's names ("Nudge Volume +1dB"), not a live run
+BRIDGE_FOCUS = {"program.monitor": "uif.window.Program Monitors"}
+NUDGE_DB = {"up": 1, "down": -1, "up3": 3, "down3": -3}
 
 
 def no_bridge() -> tuple:

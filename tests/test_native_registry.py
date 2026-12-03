@@ -8,7 +8,6 @@ from cutdeck.commands.core import command_entries
 from cutdeck.driver_commands import COMMANDS
 
 
-# Specs that wait for their first live proof (issue 324 B9c): no route until `cdv.py prove-native` writes one.
 AWAITING_PROOF: set[str] = set()
 
 

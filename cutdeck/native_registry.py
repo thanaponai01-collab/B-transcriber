@@ -30,7 +30,7 @@ Effect = Literal["SAME_AS_MENU", "EFFECT_READ", "DID_NOTHING", "DIFFERS", "INCON
 Undo = Literal["restores", "incomplete", "unmeasured"]
 Foreground = Literal["kept", "moved"]
 ROUTING_EFFECTS = ("SAME_AS_MENU", "EFFECT_READ")
-FOCUSABLE = ("timeline", "program")  # the timeline by open_sequence; program by its FOCUS_SPECS id (keys.run_focused)
+FOCUSABLE = ("timeline", "program")
 
 
 @dataclass(frozen=True)
