@@ -325,7 +325,7 @@ class LivePremiere:
         if kind == "timeline":
             timeline = self.premiere("read_timeline", {"sequence": case.sequence, "effects": "params"})
             return snapshot._strip(timeline, snapshot.NOISE + snapshot.VIEW)
-        if kind == "selection":  # the timeline read drops `selected` (snapshot.VIEW); the gap probe's view() read it
+        if kind == "selection":
             timeline = self.premiere("read_timeline", {"sequence": case.sequence})
             return sorted(c["id"] for t in timeline["tracks"] for c in t["clips"] if c.get("selected"))
         if kind == "checkmark":
