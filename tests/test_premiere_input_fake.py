@@ -16,6 +16,27 @@ CASES = [c for c in json.loads((REPO / "docs/research/premiere-replay-set.json")
          if fake.replayable(c) and (REPO / "docs/research/premiere-goldens" / f"{c['id']}.json").exists()]
 
 
+def test_no_helper_side_fake_opens_the_real_bridge_pipe(monkeypatch):
+    """cdv.py replay's offline tier sets no CUTDECK_NATIVE_PIPE: each fake itself must keep the Bridge out,
+    for its drive and its Undo (both go through menu_command, which tries the Bridge first)."""
+    import premiere_dialogs
+    import premiere_effect_controls
+    from cutdeck import native_bridge
+    opened = []
+    monkeypatch.setattr(native_bridge, "_open", lambda *a: opened.append(a) or pytest.fail("a fake opened the Bridge pipe"))
+    cases = json.loads((REPO / "docs/research/premiere-replay-set.json").read_text(encoding="utf-8"))
+    ran = 0
+    for c in cases:
+        for m in (fake, premiere_dialogs, premiere_effect_controls):
+            if m.replayable(c) and (REPO / "docs/research/premiere-goldens" / f"{c['id']}.json").exists():
+                try:
+                    asyncio.run(m.replay(c))
+                except NotImplementedError:
+                    pass
+                ran += 1
+    assert ran > 50 and opened == []
+
+
 def test_the_fake_covers_the_menu_route_cases():
     assert {c["id"] for c in CASES} >= {"sequence-add-edit", "edit-label-green", "transitions-apply-audio-at-edit",
                                          "transitions-apply-video-at-edit", "transitions-apply-default-to-selection"}
