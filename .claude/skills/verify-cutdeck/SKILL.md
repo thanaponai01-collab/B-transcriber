@@ -197,6 +197,36 @@ deletes evidence, never saves the project, and never deletes the scratch sequenc
 `scratch` reuses and resets it next run). It cannot undo edits: undo them yourself during the run.
 Run it after every run, failed ones too.
 
+## Frames at many ticks
+
+A script that looks at frames across a cut (ends of pieces, every shot, holds, safe zones) reads
+them with `read_frame`, not `export_frame`: from memory it takes p50 38.5 ms against 115.6 ms,
+with the same pixels (PREMIERE_FACTS "Transmit plugin"). Open one reader for the whole scan:
+
+```python
+from pp import call
+from cutdeck.program_frame import read_frame
+from cutdeck.transmit_reader import TransmitReader
+
+reader = TransmitReader.open()  # None when the CutDeck Frame plugin is off: every read falls back
+try:
+    for ticks in ticks_list:
+        image, via = read_frame(call, sequence, ticks, reader)  # RGBA PIL image; via "transmit" | "export_frame"
+finally:
+    if reader:
+        reader.close()
+```
+
+- It moves the playhead to each tick. A read at the tick the playhead is already on gets no frame
+  from Premiere and falls back to `export_frame` after a 60 ms wait, so it only pays when the ticks
+  change: a scan, not before/after reads at one tick (`shot --frame`, the replay snapshots and
+  `edit_text` keep `export_frame`).
+- The sequence must be the one in the Program Monitor (`open_sequence` it first); after switching
+  sequences and back, reads fall back until playback runs once.
+- No file is written. Save a PNG yourself only for the frames you keep as evidence.
+- Count `via`: if every read says `export_frame`, the plugin is off or Premiere's "Disable video
+  output when in the background" is ticked.
+
 ## Helpers
 
 - `scripts/cdv.py`: the steps above (`--help` on any step).
