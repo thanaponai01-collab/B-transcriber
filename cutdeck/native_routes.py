@@ -5,7 +5,9 @@ Only commands the Bridge has proved equal to the menu route are listed: the gap 
 SAME-AS-MENU cases (PREMIERE_FACTS "Bridge `cmd.run` against the menu route's goldens",
 output/verify-cutdeck/runs/20261203-104917-native-gap-probe/native_replay.json) plus Undo
 (PREMIERE_FACTS route proof row `native_command`). Redo, the paused 1/8 and 1/16 resolutions and
-the comparison view did nothing through the Bridge in that run, so they stay on the menu. Commands
+the comparison view did nothing through the Bridge in that run, so they stay on the menu. Ripple
+Delete and Make Subsequence stay on the menu too: their Undo after a Bridge run left the timeline
+changed (gap probe UNDO-INCOMPLETE; replay CHANGED again 2026-12-03, gap-batch3). Commands
 act on the focused panel; the seam was proved with focus null after open_sequence and with focus
 timeline (live runs output/verify-cutdeck/runs/20261203-114927-native-seam and
 20261203-120321-native-seam-timeline), so every other focus keeps the old route. When the Bridge
@@ -38,7 +40,6 @@ PROVEN: dict[str, str] = {
     "cmd.clip.linkaudioandvideo": "global",
     "cmd.clip.videooptions.addframehold": "global",
     "cmd.clip.videooptions.insertframeholdsegment": "global",
-    "cmd.edit.rippledelete": "global",
     "cmd.sequence.lift": "global",
     "cmd.sequence.extract": "global",
     "cmd.set.rangedmarker.inandout": "global",
@@ -48,7 +49,6 @@ PROVEN: dict[str, str] = {
     "cmd.marker.clearmarker.current": "global",
     "cmd.edit.paste": "global",
     "cmd.edit.pasteinsert": "global",
-    "cmd.sequence.makesubsequence": "global",
     "cmd.sequence.increaseclipvolume": "global",
     "cmd.sequence.decreaseclipvolume": "global",
     "cmd.timeline.slide.right.one": "timeline",
@@ -89,7 +89,6 @@ MENU: dict[str, str] = {
     "Edit > Cut": "cmd.edit.cut",
     "Edit > Paste": "cmd.edit.paste",
     "Edit > Paste Insert": "cmd.edit.pasteinsert",
-    "Edit > Ripple Delete": "cmd.edit.rippledelete",
     "Clip > Enable": "cmd.clip.enable",
     "Clip > Link": "cmd.clip.linkaudioandvideo",
     "Clip > Video Options > Add Frame Hold": "cmd.clip.videooptions.addframehold",
@@ -104,7 +103,6 @@ MENU: dict[str, str] = {
     "Sequence > Apply Default Transitions to Selection": "cmd.sequence.applydefaulttransitions",
     "Sequence > Lift": "cmd.sequence.lift",
     "Sequence > Extract": "cmd.sequence.extract",
-    "Sequence > Make Subsequence": "cmd.sequence.makesubsequence",
     "Sequence > Show Through Edits": "cmd.sequence.showthroughedits",
     "Sequence > Selection Follows Playhead": "cmd.sequence.selectionfollowsplayhead",
     "Markers > Add Marker": "cmd.set.marker",
