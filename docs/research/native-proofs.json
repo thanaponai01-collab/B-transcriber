@@ -37,13 +37,16 @@
    "id": "cmd.edit.copy",
    "effect": "EFFECT_READ",
    "undo": "unmeasured",
-   "foreground": "unasserted",
+   "foreground": "kept",
    "panel": "timeline",
    "table_hash": null,
    "premiere": "27.0.0.88",
-   "run": "20261203-122500-bridge-copy",
-   "evidence": "06-open_sequence-d1.json, 09-menu_command-d-copy.json, 12-menu_command-d-paste.json, 13-read_timeline-d-after.json",
-   "at": "2026-12-03"
+   "run": "20261203-195256-b3b-copy",
+   "evidence": "prove-native-195256.json cmd.edit.copy",
+   "at": "2026-12-03",
+   "readback": "timeline",
+   "latency_s": 4.024,
+   "wall_s": 6.395
   },
   {
    "context": "global",

@@ -693,7 +693,7 @@ included.
 |---|---|---|---|---|---|---|---|---|
 | `cmd.edit.clear` | global | EFFECT_READ | kept | timeline | 0.019 s | 2.261 s | `20261203-193145-b4-focus` | 2026-12-03 |
 | `cmd.edit.cut` | global | EFFECT_READ | kept | timeline | 0.044 s | 2.266 s | `20261203-193145-b4-focus` | 2026-12-03 |
-| `cmd.edit.copy` | global | EFFECT_READ | unasserted | - | - | - | `20261203-122500-bridge-copy` | 2026-12-03 |
+| `cmd.edit.copy` | global | EFFECT_READ | kept | timeline | 4.024 s | 6.395 s | `20261203-195256-b3b-copy` | 2026-12-03 |
 | `cmd.edit.paste` | global | EFFECT_READ | kept | timeline | 0.03 s | 1.991 s | `20261203-193145-b4-focus` | 2026-12-03 |
 | `cmd.edit.pasteinsert` | global | EFFECT_READ | kept | timeline | 0.04 s | 2.422 s | `20261203-193145-b4-focus` | 2026-12-03 |
 | `cmd.clip.enable` | global | EFFECT_READ | kept | frame | 0.147 s | 0.722 s | `20261203-175754-prove-native` | 2026-12-03 |
