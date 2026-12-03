@@ -28,7 +28,7 @@ PROOFS = Path(__file__).resolve().parents[1] / "docs" / "research" / "native-pro
 
 Effect = Literal["SAME_AS_MENU", "EFFECT_READ", "DID_NOTHING", "DIFFERS", "INCONCLUSIVE"]
 Undo = Literal["restores", "incomplete", "unmeasured"]
-Foreground = Literal["kept", "unasserted", "moved"]
+Foreground = Literal["kept", "moved"]
 ROUTING_EFFECTS = ("SAME_AS_MENU", "EFFECT_READ")
 FOCUSABLE = ("timeline",)
 
@@ -171,7 +171,7 @@ def imported_unstamped(proof: Proof) -> bool:
 
 
 def routes(proof: Proof) -> bool:
-    return (proof.effect in ROUTING_EFFECTS and proof.panel in FOCUSABLE and proof.foreground != "moved"
+    return (proof.effect in ROUTING_EFFECTS and proof.panel in FOCUSABLE and proof.foreground == "kept"
             and imported_unstamped(proof))
 
 

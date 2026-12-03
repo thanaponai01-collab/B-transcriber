@@ -23,7 +23,7 @@ def test_every_proof_names_its_run_date_build_and_panel():
     for p in reg.load_proofs().values():
         assert p.run and p.evidence and p.premiere and p.panel, p
         assert p.table_hash is None
-        assert (p.foreground == "unasserted") == (p.wall_s is None), p
+        assert p.foreground == "kept" and p.wall_s is not None, p
 
 
 def test_deleting_one_proof_sends_its_id_back_to_the_menu():
@@ -70,6 +70,7 @@ def test_command_for_routes_only_with_the_proof_panel_or_no_focus():
 @pytest.mark.parametrize("row, message", [
     ({"effect": "SAME-AS-MENU"}, "effect 'SAME-AS-MENU' is not one of"),
     ({"foreground": "yes"}, "foreground 'yes' is not one of"),
+    ({"foreground": "unasserted"}, "foreground 'unasserted' is not one of"),
     ({"at": "2026-13-03"}, "month"),
 ])
 def test_a_bad_proof_row_is_refused_on_load(tmp_path, row, message):

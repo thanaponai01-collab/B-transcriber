@@ -683,8 +683,8 @@ yet Ctrl+Z and a Ctrl+Alt binding did nothing live (*Menu and keyboard routes*) 
 
 One row per proof in `docs/research/native-proofs.json`: the live run that lets a Bridge command id
 route (`cutdeck/native_registry.py`). `cdv.py prove-native <id>...` writes the file and this table;
-do not edit either by hand. Rows with foreground `unasserted` were imported from the 2026-12-03 gap
-probe, which neither checked the foreground nor timed the effect. Confirmed effect is the time from
+do not edit either by hand. Every row was proved with another window in front (issue 324 B3b);
+only a row with foreground `kept` routes. Confirmed effect is the time from
 the send to the first read-back that showed the change; wall is the whole proof of one id, restore
 included.
 
