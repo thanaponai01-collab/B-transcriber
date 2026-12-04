@@ -1416,6 +1416,62 @@
    ],
    "status": "kept",
    "by": "K80"
+  },
+  {
+   "pair": [
+    "HKS-16",
+    "HKS-X117"
+   ],
+   "status": "kept",
+   "by": "K81"
+  },
+  {
+   "pair": [
+    "HKS-R6",
+    "HKS-X117"
+   ],
+   "status": "kept",
+   "by": "K81"
+  },
+  {
+   "pair": [
+    "HKS-X13",
+    "HKS-X117"
+   ],
+   "status": "kept",
+   "by": "K81"
+  },
+  {
+   "pair": [
+    "HKS-X14",
+    "HKS-X117"
+   ],
+   "status": "kept",
+   "by": "K81"
+  },
+  {
+   "pair": [
+    "HKS-X77",
+    "HKS-X117"
+   ],
+   "status": "kept",
+   "by": "K81"
+  },
+  {
+   "pair": [
+    "HKS-X69",
+    "HKS-X117"
+   ],
+   "status": "kept",
+   "by": "K81"
+  },
+  {
+   "pair": [
+    "HKS-X106",
+    "HKS-X117"
+   ],
+   "status": "kept",
+   "by": "K81"
   }
  ]
 }

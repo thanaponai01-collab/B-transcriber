@@ -68,3 +68,20 @@ def test_day_setup_says_when_the_finder_has_not_run():
     clips = [_clip(100 + i, 101 + i) for i in range(5)]
     assert "static-person finder not run (hks_still_people)" in hks_gates.day_setup(_project(clips), {})["items"]
     assert not any("static" in m for m in hks_gates.day_setup(_project(clips))["items"])  # no store given
+
+
+def _at(clip, start):
+    return {**clip, "start": start}
+
+
+def test_day_setup_wants_the_static_people_first_and_enough_of_them():
+    runs = {"hks x full.mp4": [[500.0, 600.0, "listening"]]}
+    people = [_at(_clip(500 + i, 501 + i), i) for i in range(20)]
+    inserts = [_at(_clip(100 + i, 101 + i), 20 + i) for i in range(5)]
+    got = hks_gates.day_setup(_project(people + inserts), runs)["items"]
+    assert not any("static" in m for m in got)
+    late = [_at(c, c["start"] + 5) for c in people[10:]]
+    got = hks_gates.day_setup(_project(people[:10] + [_at(c, 10 + j) for j, c in enumerate(inserts)] + late), runs)["items"]
+    assert "static people not first in Backup (HKS-X117: people, then inserts)" in got
+    got = hks_gates.day_setup(_project(people[:3] + inserts), runs)["items"]
+    assert any(m.startswith("only 3 static people") for m in got)
