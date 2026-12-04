@@ -33,7 +33,7 @@ What was tried on this system and what came of it. Read before starting a task; 
 
 ## Premiere crashes
 
-- [open] [Premiere dies after a panel command](premiere-crash-after-command.md) — remove-then-build recipe 3 times, exact replay passed twice; helper now keeps Premiere's crash data (output/premiere/crashes)
+- [open] [Premiere dies after a panel command](premiere-crash-after-command.md) — remove-then-build recipe 3 times, exact replay passed twice; helper now keeps Premiere's crash data (output/premiere/crashes); first dump read 2026-12-02: WININET called a pointer that was not code, 9 ms after a read began; no scripting thread or napi frame on the faulting stack; the call is a completion callback for 95 bytes, the exact size of the list_project WebSocket frame, after 55 idle min; 56 idle min alone did not reproduce it (7 runs on a small project, two Premiere starts); untried: an HKS project with media
 
 ## Premiere command coverage
 
