@@ -152,3 +152,81 @@ template ending) exported as D1. What CFD 99 taught, now in memory:
 - Export with BAS7 and backslash paths, only when asked ([shorts-export](memory/shorts-export.md)).
 - Still open for the next episode: a proven route to move a caption track's position (two-line cues), and a
   route that razors V2 only, so the agent can cut the reframe instead of handing over a cut list.
+
+## 2026-12-04 — CFD100 Shorts 1-3 picked and cut (agent)
+
+- User: long form done on `Editing`; build the Shorts on `Shorts` (1080x1920, 29.97 fps, was empty).
+- Picks (CFD-R6a, by story): Short 1 = clip 7 (husband + her own sister; opens on the sister's "พี่กับน้องตัดขาดได้
+  ยอมไหมล่ะ"), Short 2 = clip 3 (the other woman calls: "ผัวพี่อยู่ห้องหนู อยากมาดูไหม"), Short 3 = clip 1 (male caller,
+  "พี่ครับ ผมชอบพี่นะ"). Alternate offered: clip 9 (not taken: family betrayal again, like clip 7). User: "build 7, 3, 1".
+- Cut from Editing's V1/V2/A1 only (no long-form quotes, banner, title, transitions): Short 1 at 0 (59.5 s, 8 pieces),
+  Short 2 at 120 s (60.9 s, 6), Short 3 at 240 s (61.9 s, 8). Hook first, story, the host's advice last (R6b, R9).
+  Plan and items: `output/cfd100_shorts/` (plan.json, compile_items.json, cues.py).
+- Route: `paste_pieces` refused ("razor filler on audio track 0 ... in-point off a frame"); `paste_from` of a compiled
+  sequence landed a tenth of a frame off. What worked: `compile_sequence` (seed Shorts) → select all → Edit > Copy →
+  Shorts playhead 0 → Edit > Paste: 55/55 clips exact. Temporary sequences removed.
+- Listened back (timeline_transcript): Short 2's advice moved to start on "เพราะฉะนั้น" (it began on "ได้เลย").
+  Short 3's "เธอไม่ใช่หัวหอมนะคะ" overlaps the caller's "คือ"; its end is tight either way.
+- Subtitles: 129 one-line captions (≤19 chars), CFD SUBTITLE, `upgrade: false`, `CutDeck\Shorts 1-3.srt`; words
+  cross-checked with typhoon-large-v3. Doubts named to the user: 122.5 "ผัวพี่" (engine ตั๋ว, typhoon ตัว), 159.9
+  "ผัวพี่จูบหนูนะ", 167.6 "ที่หนูไม่รู้", 29.8 "ไม่ถึงว่า", 275.9 words before "ลองหอมหัวพี่ไหม" left out (unclear).
+- Not done: reframe (V2 cut copies), advice Graphic, gradient bars, guide, music, sting and end card.
+
+
+## 2026-12-04 — CFD100 Short 1: user's edit and correction
+
+- The user tightened Short 1 (59.5 → 52.4 s): removed the pauses inside pieces (the gap before "พี่กับน้องตัดขาดได้",
+  between "ช่วงตุลา" and "จับได้") and the "ไปค่ะ" lead-in. Shorts 2-3 rippled earlier with it (Short 2 now at 112.85 s).
+- Correction: "u missed like main context before going in to story, like before they desire to do that, it jumps to
+  like conclude". The agent cut the setup: in Short 1 the husband's change ("กลับบ้านดึก บอกว่ามีงานเยอะขึ้น") and the
+  deal ("มีข้อตกลง… โทรไปหาน้องสาว ขอให้เลิกยุ่ง… อยากให้เอรับได้") that leads to "ขอให้รับได้ที่จะมีทั้งเอ และน้องสาว".
+  The agent had the same lesson in auto-memory from 1RaceClub (context first) and did not apply it.
+- → rules CFD-R6c (setup before the twist; read the Short's transcript alone) and CFD-R6d (tighten pauses).
+
+## 2026-12-04 — CFD100 Shorts 1-3: setup pieces inserted (CFD-R6c)
+
+- User: "insert all". Five setup pieces from Editing went in by ripple, after the user's Short 1 edit:
+  Short 1 "สามีเปลี่ยนไป กลับบ้านดึก" (5.4 s, at 14.08) and the deal "มีข้อตกลง… อยากให้เอรับได้" (15.2 s, before
+  "ไม่ถึงว่าสามีเรา"); Short 2 "ครั้งที่ 2… ไปทำงานอีกที่… กลับมารู้สึกว่าแฟนแปลกๆ เราก็ท้อง" (14.5 s) and the warning
+  "พี่ระวังด้วยนะ แฟนพี่อาจจะคบกับคนที่พี่รู้จัก" (10.1 s); Short 3 his wife: "ไปทานข้าวก็ไปคนเดียว… ปรึกษาเขาไม่ได้…
+  ผมก็ปรึกษาเขาหมด" (21.9 s). Bodies now 72.9 / 85.5 / 83.9 s (Shorts at 0, 133.37, 277.98).
+- Route (proved first on a duplicate): compile the pieces into a temp sequence, select a group, Edit > Copy, playhead on
+  the insert point in Shorts, **Edit > Paste Insert**: clips land exact and every later clip **and caption** moves by the
+  piece's length (captiontiming before/after, 128 captions). Done last point first; temp sequences removed.
+- Also fixed the agent's own bug: 4 frames of the CFD100 intro comp at the start of Short 3's second piece (no audio),
+  replaced by trimming the hook's clip out over its silent tail.
+- 40 new captions (CFD SUBTITLE, `upgrade: false`) on a second caption track, `CutDeck\Shorts 1-3 setup.srt`.
+  Doubt: Short 1 ~38.2 s "แต่ผู้ชายไม่ยุ่ง" (both models; meaning unclear). Short 3 has word tails at 310.4 ("เลย")
+  and 316.9 ("อย่างเงี้ย"), 2-4 frames.
+- Shorts 2-3 pauses not tightened yet (CFD-R6d), and the inserted pieces keep their inner pauses.
+
+## 2026-12-04: Shorts 2-3 pauses tightened (CFD-R6d)
+
+- 17 cuts, 3.87 s: every gap of 0.3 s or more between transcript lines, keeping 0.09 s each side, by In/Out + Extract
+  back to front (`output/cfd100_shorts/tighten.py`). Short 2 85.5 → 83.1 s, Short 3 83.9 → 82.5 s; captions moved with
+  the clips (4 captions across a cut now show as two pieces of the same text).
+- `rough_cut` does not fit CFD call-in audio: it finds no pause quiet enough inside speech.
+- A first loop without landing reads wiped most of `Shorts`; restored by Undo, clip for clip (PREMIERE_FACTS row).
+- 4 new edges touch sound, each 13-55 ms from quiet.
+
+## 2026-12-04: Shorts 1-3 reframed (CFD-R7)
+
+- Asked: "read the rules and change angle camera on shorts". The user had re-cut Short 3 (271.4-308.9) and moved Shorts 2-3 before this.
+- 45 video-only copies on **V3** (V1 and V2 both hold source pieces here: V2 has the HL/ADVICE pieces), one per camera shot inside each piece.
+  Camera cuts by frame difference, faces by MediaPipe on full-size half frames (the hosts are small in this wide camera).
+  Who is in frame: the host whose mouth moves; while the caller talks, hold the listener for up to 3 shots, then switch.
+  Close-ups of one host: Scale 241. Wide: 374 (native scale, like CFD 99). Face centred, nose at about 42% height.
+- Picks are guesses from mouth movement (Short 1's caller stretch has no talking host found): the user may change who is in frame.
+- Frames: `output/cfd100_shorts/reframe_live_all.jpg` (one exported frame per copy).
+- User fixed Short 1 against the guide layer (V7 `guideline.png`, Short 1 only): hair top on the guide's top edge, face centred on
+  each cut's last frame, the same Scale/Position for a person's cuts. Agent re-placed Shorts 2-3 the same way (28 copies,
+  one scale per back-to-back run, position kept while every last frame stays within 50 px). Frames with the guide laid over:
+  `output/cfd100_shorts/reframe_guide_lastframes.jpg`. Shorts 2-3 have no guide clip of their own.
+- User: still jumping between cuts. Their fix: one Scale/Position per host for the whole Short (Short 2 left host S347.5 [1.7702, 0.3989]
+  on every cut; 156.06 switched to the right host; Short 3 left host S288.7 [1.8398, 0.3921]). Agent set the cuts the user had not
+  touched to the user's value for that host (Short 2 133-152, 154-156 close-up, 195-198; Short 3 301.97-308.94). Rule CFD-R7 updated.
+  Frames at each cut's first and last frame: `output/cfd100_shorts/reframe_onevalue_edges.jpg`.
+- User: Short 2's head line jumps. Measured the hair top per cut (first/middle/last frame): y −15 to 256 with one Position per
+  host. Set Position y per cut so the median hair top is y 191 (scale and x kept per host): 19 cuts. `output/cfd100_shorts/short2_headline.jpg`.
+- User: "the value needs to be the same if there is a same shot". Short 2 regrouped into 7 shots (cuts whose hair top sat within
+  45 px under one value), each shot one identical Position (scale and x per host): `output/cfd100_shorts/short2_sameshot.jpg`.
