@@ -7,7 +7,7 @@ GENERATED from projects/hks/registry by tools/hks_registry_build.py; do not edit
 
 # HKS day setup: rules and do-confirm
 
-The 14 active `day_setup` rules in [the registry](../../../projects/hks/registry/rules/). A gate id names the `hks_gates` check that measures the rule.
+The 15 active `day_setup` rules in [the registry](../../../projects/hks/registry/rules/). A gate id names the `hks_gates` check that measures the rule.
 
 ## First: decode the day's footage once
 
@@ -33,6 +33,7 @@ Once the layout and cut points are in the episode store, run `python -m cutdeck.
 - **HKS-X88** Mark the hot spots yellow on `Editing`, not just the question colours: the loud arguments (raised voices, people talking over each other), the clash, the admissions, the lines the story can't lose. Mark the closing lines orange. Yellow is the must-keep list for the YT and the pool for the hook and highlight. Use the audio level to find the loud stretches, then listen to each one. On 20261125 I coloured only per question and marked no yellow at all. (gate `day_setup`)
 - **HKS-X105** `Backup` is 1920x1080, built at the YT frame size, never from `Editing` (720p). Every insert is scaled to fill it: full-screen footage Scale 150 centred; a boxed split screen zoomed to its box, centred, about 8 % past the box edge; no studio shot of the host or a guest, no edge of the show frame. Render the frames and look before using any as a cover. On 20261126 I built it at 1280x720 from `Editing`, unzoomed, and the user had to tell me ("make sure the backup is 1920x1080 and all broll scale up and fit the rules").
 - **HKS-X110** **A piece's audio carries its video's label colour.** A piece's audio carries the same label colour as its video, on `Editing` and in every draft (user, 20261123: the agent coloured the V2 pictures and left their audio unlabelled).
+- **HKS-X117** **Backup: every static person, first.** Backup starts with the static people (listening faces, wide shots, people on screen not talking), then the inserts after them. Find all of them, not a few: the day has many more than the finder's longest runs; use a written finding logic and check each one on picture. (gate `day_setup`)
 
 ## Do–confirm
 
@@ -52,3 +53,4 @@ Each question needs a written answer in the handover, keyed by its rule id.
 12. **HKS-X88** Which stretches are yellow and orange on Editing, and how were the loud ones found?
 13. **HKS-X105** What frame size is Backup, what is each insert's scale and position, and which rendered frames did you look at?
 14. **HKS-X110** Do the audio pieces carry the same label colours as their video?
+15. **HKS-X117** Does Backup start with the static people, inserts after, and how many static shots were found and checked versus placed?

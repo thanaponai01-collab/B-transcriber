@@ -17,3 +17,4 @@ One line per memory file: `- [Title](file.md) — hook`. Format and upkeep: [pro
 - [20261201 day setup](setup-20261201.md) — romance-scam day: who is who, razor/V2/link route, Backup zooms (two-box 288, three-box 263), stale-object recovery
 - [20261202 day setup](setup-20261202.md) — พิมพิมล account / DSI day: roster, 114 pieces, label menu names, Backup layouts (tilt 288, side-by-side 343, silhouette 436), detector misses
 - [20261203 day setup](setup-20261203.md) — lawsuits / ธนกฤษ–กัน day: roster (PINK ธนกฤษ kept), razor route via Bridge in seconds, hks_day leaves layout unwritten, side-by-side zoom 275
+- [20261204 day setup](setup-20261204.md) — บอยสติกเกอร์ / ปอนด์ day: shared PURPLE, select_clips needs sequence=, Backup box re-centred (0.828, 0.661), boxed posts excluded

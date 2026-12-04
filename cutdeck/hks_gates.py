@@ -36,6 +36,7 @@ YELLOW = 10
 # hks_still_people kinds that show a person. ``no_face`` does not: on 20261202 two Backup inserts
 # (full-screen footage hks_layout reads as studio) sat in no_face runs and passed the gate.
 PERSON_KINDS = ("listening", "wide")
+MIN_STILL_PEOPLE = 20  # HKS-X117 (K81, 20261204): the day had about 90 usable; 3 was "not enough"
 
 
 def registry() -> dict:
@@ -130,11 +131,21 @@ def day_setup(project: dict, still_people: dict | None = None) -> dict:
     if still_people is not None:
         if not still_people:
             missing.append("static-person finder not run (hks_still_people)")
-        elif backup is None or not any(
-                a <= (c["source_in"] + c["source_out"]) / 2 < b and kind in PERSON_KINDS
-                for t in backup["video_tracks"] for c in t["clips"] if not c.get("disabled") and c.get("source_out") is not None
-                for a, b, kind in still_people.get(Path((c.get("media_path") or "").replace("\\", "/")).name.lower(), [])):
-            missing.append("no static person in Backup")
+        else:
+            def person(c):
+                return any(a <= (c["source_in"] + c["source_out"]) / 2 < b and kind in PERSON_KINDS
+                           for a, b, kind in still_people.get(Path((c.get("media_path") or "").replace("\\", "/")).name.lower(), []))
+            order = sorted((c for t in (backup["video_tracks"] if backup else []) for c in t["clips"]
+                            if not c.get("disabled") and c.get("source_out") is not None), key=lambda c: c.get("start", 0))
+            flags = [person(c) for c in order]
+            if not any(flags):
+                missing.append("no static person in Backup")
+            else:
+                # HKS-X117 (K81): every static person the day has, all of them before the inserts
+                if sum(flags) < MIN_STILL_PEOPLE:
+                    missing.append(f"only {sum(flags)} static people in Backup (HKS-X117: at least {MIN_STILL_PEOPLE})")
+                if False in flags and True in flags[flags.index(False):]:
+                    missing.append("static people not first in Backup (HKS-X117: people, then inserts)")
     return {"value": len(missing), "items": missing}
 
 

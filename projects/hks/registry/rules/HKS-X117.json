@@ -1,0 +1,26 @@
+{
+ "id": "HKS-X117",
+ "aliases": [],
+ "title": "Backup: every static person, first",
+ "text": "Backup starts with the static people (listening faces, wide shots, people on screen not talking), then the inserts after them. Find all of them, not a few: the day has many more than the finder's longest runs; use a written finding logic and check each one on picture.",
+ "source": {
+  "file": "projects/hks/registry/corrections/K81.json",
+  "heading": "K81"
+ },
+ "status": "active",
+ "superseded_by": null,
+ "confirmed": true,
+ "kind": "do_confirm",
+ "kind_source": "hks_correct",
+ "stage": "day_setup",
+ "corrections": [
+  "K81"
+ ],
+ "gate": "day_setup",
+ "confirm": "Does Backup start with the static people, inserts after, and how many static shots were found and checked versus placed?",
+ "probe": [
+  "do the static person first, and move all the people to the f"
+ ],
+ "commit": null,
+ "added": "2026-12-04"
+}
