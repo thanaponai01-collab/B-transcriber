@@ -33,3 +33,9 @@ leave. *(confirmed, 2026-11-26: "not strongest advice, but strongest story, like
 really unique"; "some words that the case speaks that quite catch … gain retention"; "advice comes
 around the end … just keep the shorts interesting")* Related: the watch-time candidate in
 [PRINCIPLES.md](../PRINCIPLES.md).
+
+**CFD-6. On-screen text never covers a face and stays inside the frame.** Every title, quote and caption
+sits where no host or guest's head is, inside the 5% title-safe margin, and reads as one block (quote marks
+on the text, lines balanced). A template's sample position is a starting point, not the answer: it was set
+for the sample's words and that shot. *(confirmed, 2026-12-04: "look at the composition, position on text,
+make it fit the frame, dont overlap with hosts"; "create a rule yourself so next time you dont forget it")*
