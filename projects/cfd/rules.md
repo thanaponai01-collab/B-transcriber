@@ -24,6 +24,7 @@ How each principle is applied today. Values are examples, not presets.
 | CFD-R9 | One advice text per Short, the one that fits its story; it comes near the end. | CFD-2, CFD-5 | confirmed |
 | CFD-R10 | End each Short with the template ending: 3.84 s sting (adjustment layer, film damage, boom), CG transition + SFX, 5 s end card comp; music under all. Layout: [memory/shorts-layout.md](memory/shorts-layout.md). | — | seen (CFD 99, user-built) |
 | CFD-R11 | Export only when asked: BAS7, one In/Out per Short incl. end card, `Short<k>_ClubFriday EP.<ep> D<n>.mp4`. How: [memory/shorts-export.md](memory/shorts-export.md). | — | confirmed 2026-11-27 |
+| CFD-R12 | **Titles fit the shot (cold open, clip titles, host quotes).** After any text is placed or retyped: (1) no text over a head; (2) inside the 5% title-safe margin; (3) the opening “ about 20 px before line 1 and the closing ” about 20 px after the **end of line 2**: move the ” (its Text layer's Position) each time the words change, since the template keeps it where the sample's line ended; (4) scale line 1 so the two lines are about the same width. **Gate:** `python tools/title_check.py --track V5 --from 0 --to 20` (cold open) and `--track V9 --from 20 --safe 0` (clip titles, inside the banner) → 0 FAIL, then look at its `sheet.jpg` for (3)-(4). Where the user put them: [memory/cold-open-titles.md](memory/cold-open-titles.md). | CFD-6, M-5, M-6 | confirmed 2026-12-04 (rule); quote and size spacing seen from the user's fixes |
 
 ## Scope today
 

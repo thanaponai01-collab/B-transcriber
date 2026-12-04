@@ -19,6 +19,8 @@ Seen on CFD 98, sequence `Editing`, quote at 6:05 (365.4–370.2 s) ([frame](hos
 - Font **DBEEStrokeX**; host fill (32, 110, 143), stroke (177, 225, 250); caller pink fill (255, 55, 243).
   Every quote on CFD 98, word for word: [cfd98-quotes.md](cfd98-quotes.md).
 
+Every quote graphic has a **Chroma Leak** (Impact, `AE.AE_Impact_Chroma_Leaks`) on both ends, 9 frames, single-sided, in the user's own settings (Angle 220.8, Distance 40, Thickness 3, Color Smear 63, Desaturate 26, Temperature 95, Exposure 7, Dissolve Time 51), and a **Wiggle** (Impact; H/V range 5, speed 38, motion blur 10). *(user, CFD100 2026-12-04: "add chroma leaks on every text")* To apply: `add_transition` both ends, then copy one styled transition and paste it over each (PREMIERE_FACTS "Copy a styled transition").
+
 **How to apply:** reuse the user's own graphic (copy it and change the text), don't rebuild the style.
 How to place it by command is still to prove: `premiere_place_text` needs a .mogrt; `edit_text`
 changes text of a graphic already on the timeline.

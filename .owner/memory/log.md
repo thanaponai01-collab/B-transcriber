@@ -57,6 +57,10 @@
 ## [2026-12-02] update | clean-speech | round 26: 1RaceClub hand removals are asides/abandoned phrases (16/24), not restarts; 2 skipped line-start fillers were cut by the user
 ## [2026-12-02] decision | clean-speech | user: line-start เอ่อ with no quiet frame may be cut if the next words are heard the same
 ## [2026-12-02] update | clean-speech | round 27 failed: cutting no-quiet fillers at the word edge adds wrong cuts and heard joins on HKS (user keeps 44/45); per-show question asked
+## [2026-12-02] update | premiere-crash-after-command | first real dump read: execute fault in a call made by WININET, no Adobe frame on the stack, 9 ms after list_project began (55 min idle before); reader at output/premiere/crash-evidence/tools/read_dump.py (not in git)
+## [2026-12-02] update | premiere-crash-after-command | imports read: no module registers a WinINet status callback; crash call is a completion callback for 95 bytes = the list_project WebSocket frame, on a socket idle 55 min
+## [2026-12-02] update | premiere-crash-after-command | idle-socket run failed to reproduce: 56 min idle then the same 95-byte read, Premiere survived (1 run)
+## [2026-12-03] update | premiere-crash-after-command | six more idle runs survived (7 in all, small project, two Premiere starts; another session restarted Premiere at 00:15, so they ran on its copy); untried: HKS project with media
 ## [2026-11-28] record | text-repair-after-decode | new topic: blind text repair of English terms after decoding, recall up, invention line failed
 ## [2026-12-03] record | acoustic-hotwords | issue 302: pyctcdecode hotwords over Thai CTC safe but fix 2 of 9+ name misses (CTC hears the same sounds); sherpa-onnx has no Thai+Latin hotword model
 ## [2026-12-03] update | acoustic-hotwords | probe c (prereg ctc-hotwords-02): hotwords invent names from music and silence at weight 16, none at 8; premise of issue 302 false

@@ -16,3 +16,4 @@ One line per memory file: `- [Title](file.md) — hook`. Format and upkeep: [pro
 - [YT 20261126 draft](yt-20261126-draft.md) — คุณกัน at DSI: day setup, paper edit + cold read, v1 route, wrong same-named copy, Backup 1920x1080 correction, clock blur, diff vs the user's D1 (176 word-level cuts, length by tightening)
 - [20261201 day setup](setup-20261201.md) — romance-scam day: who is who, razor/V2/link route, Backup zooms (two-box 288, three-box 263), stale-object recovery
 - [20261202 day setup](setup-20261202.md) — พิมพิมล account / DSI day: roster, 114 pieces, label menu names, Backup layouts (tilt 288, side-by-side 343, silhouette 436), detector misses
+- [20261203 day setup](setup-20261203.md) — lawsuits / ธนกฤษ–กัน day: roster (PINK ธนกฤษ kept), razor route via Bridge in seconds, hks_day leaves layout unwritten, side-by-side zoom 275

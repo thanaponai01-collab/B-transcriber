@@ -12,3 +12,4 @@ One line per memory file: `- [Title](file.md) — hook`. Format and upkeep: [pro
 - [Shorts export](shorts-export.md) — BAS7 preset, In/Out per Short incl. end card, Short<k>_ClubFriday EP.<ep> D<n>.mp4, backslash paths
 - [Cold-open titles](cold-open-titles.md) — user builds the cold open + In/Out; agent titles each piece, caller pink #FF37F3 / host blue, from the template .mogrt
 - [Wording check](wording-check.md) — engine words cross-checked with 2–3 Thai models, fillers dropped, doubtful words named to the user
+- [Clip titles](clip-titles.md) — banner title per clip: setup + twist from the story, CFD100 light setup + bold twist, ≤31 width, typed run by run
