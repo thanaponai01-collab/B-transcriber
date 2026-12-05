@@ -85,3 +85,20 @@ def test_day_setup_wants_the_static_people_first_and_enough_of_them():
     assert "static people not first in Backup (HKS-X117: people, then inserts)" in got
     got = hks_gates.day_setup(_project(people[:3] + inserts), runs)["items"]
     assert any(m.startswith("only 3 static people") for m in got)
+
+
+def test_video_dims_caches_ffprobe_per_path(monkeypatch):
+    calls = {"n": 0}
+
+    class _Res:
+        stdout = "1920,1080\n"
+
+    def fake_run(*a, **k):
+        calls["n"] += 1
+        return _Res()
+
+    sp._dims_cache.clear()
+    monkeypatch.setattr(sp.subprocess, "run", fake_run)
+    assert sp._video_dims("fake_clip.mp4") == (1920, 1080)
+    assert sp._video_dims("fake_clip.mp4") == (1920, 1080)
+    assert calls["n"] == 1

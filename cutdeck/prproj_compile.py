@@ -57,6 +57,67 @@ def _parse_ticks(value, what: str) -> int:
     raise ValueError(f"{what} must be a non-negative integer number of ticks, got {value!r}")
 
 
+_OBJ_HEAD_RE = re.compile(r'<([A-Za-z_][\w.-]*)\s+(ObjectID|ObjectUID)="([^"]+)"')
+_DUPLICATE_SPAN = (-1, -1)
+
+
+def _find_element_end(xml: str, tag: str, head_end: int) -> int:
+    gt = xml.find(">", head_end)
+    if gt == -1:
+        raise ValueError(f"unterminated <{tag}> element")
+    if xml[gt - 1] == "/":
+        return gt + 1
+    open_prefix = f"<{tag}"
+    close_tag = f"</{tag}>"
+    c = xml.find(close_tag, gt + 1)
+    if c == -1:
+        raise ValueError(f"missing closing {close_tag}")
+    if xml.find(open_prefix, gt + 1, c) == -1:
+        return c + len(close_tag)
+    depth = 1
+    pos = gt + 1
+    while depth > 0:
+        o = xml.find(open_prefix, pos)
+        c = xml.find(close_tag, pos)
+        if c == -1:
+            raise ValueError(f"missing closing {close_tag}")
+        if o != -1 and o < c:
+            nxt = xml[o + len(open_prefix):o + len(open_prefix) + 1]
+            if nxt in (" ", "\t", "\r", "\n", "/", ">"):
+                gt2 = xml.find(">", o + len(open_prefix))
+                if gt2 == -1:
+                    raise ValueError(f"unterminated <{tag}> element")
+                if xml[gt2 - 1] != "/":
+                    depth += 1
+                pos = gt2 + 1
+            else:
+                pos = o + len(open_prefix)
+        else:
+            depth -= 1
+            pos = c + len(close_tag)
+    return pos
+
+
+def _index_object_spans(
+    xml: str,
+) -> tuple[dict[tuple[str, str], tuple[int, int]], dict[tuple[str, str], tuple[int, int]]]:
+    """Single-pass index of top-level XML objects keyed by (tag, ObjectID) and (tag, ObjectUID)."""
+    oid_spans: dict[tuple[str, str], tuple[int, int]] = {}
+    uid_spans: dict[tuple[str, str], tuple[int, int]] = {}
+    cursor = 0
+    for m in _OBJ_HEAD_RE.finditer(xml):
+        start = m.start()
+        if start < cursor:
+            continue
+        tag, attr, key = m.group(1), m.group(2), m.group(3)
+        end = _find_element_end(xml, tag, m.end())
+        cursor = end
+        target = oid_spans if attr == "ObjectID" else uid_spans
+        k = (tag, key)
+        target[k] = _DUPLICATE_SPAN if k in target else (start, end)
+    return oid_spans, uid_spans
+
+
 def _uid_object_text(xml: str, el: ET.Element) -> str:
     """The raw text of a top-level object keyed by ``ObjectUID``."""
     tag, uid = el.tag, el.get("ObjectUID")
@@ -215,6 +276,8 @@ class _Compiler:
     next_node_id: int
     proto_by_path: dict[tuple[str, str], ET.Element]
     proto_basenames: dict[tuple[str, str], list[str]]
+    oid_spans: dict[tuple[str, str], tuple[int, int]] = field(default_factory=dict)
+    uid_spans: dict[tuple[str, str], tuple[int, int]] = field(default_factory=dict)
     appended: list[str] = field(default_factory=list)
     _default_motion_comp: ET.Element | None = None
     _checked_default_motion: bool = False
@@ -231,7 +294,32 @@ class _Compiler:
         ]
         next_node_id = max(node_ids, default=1_000_000) + 1
         by_path, basenames = _index_prototypes(root, objs)
-        return cls(xml, root, objs, next_oid, next_node_id, by_path, basenames)
+        oid_spans, uid_spans = _index_object_spans(xml)
+        return cls(xml, root, objs, next_oid, next_node_id, by_path, basenames, oid_spans, uid_spans)
+
+    def object_span(self, el: ET.Element) -> tuple[int, int]:
+        tag, oid = el.tag, el.get("ObjectID")
+        span = self.oid_spans.get((tag, oid)) if oid else None
+        if span is None:
+            raise ValueError(f"expected one <{tag} ObjectID={oid}>, found 0")
+        if span == _DUPLICATE_SPAN:
+            raise ValueError(f"expected one <{tag} ObjectID={oid}>, found >1")
+        return span
+
+    def object_text(self, el: ET.Element) -> str:
+        start, end = self.object_span(el)
+        return self.xml[start:end]
+
+    def uid_span(self, el: ET.Element) -> tuple[int, int]:
+        tag, uid = el.tag, el.get("ObjectUID")
+        if not uid:
+            raise ValueError(f"<{tag}> has no ObjectUID")
+        span = self.uid_spans.get((tag, uid))
+        if span is None:
+            raise ValueError(f"expected one <{tag} ObjectUID={uid}>, found 0")
+        if span == _DUPLICATE_SPAN:
+            raise ValueError(f"expected one <{tag} ObjectUID={uid}>, found >1")
+        return span
 
     def alloc_oid(self) -> str:
         oid = str(self.next_oid)
@@ -303,7 +391,7 @@ class _Compiler:
         cloned: dict[str, str] = {}
         for el in order:
             new_oid = id_map[el.get("ObjectID")]
-            cloned[new_oid] = re.sub(r'(ObjectID|ObjectRef)="(\d+)"', swap, _object_text(self.xml, el))
+            cloned[new_oid] = re.sub(r'(ObjectID|ObjectRef)="(\d+)"', swap, self.object_text(el))
         new_root_oid = id_map[comp_el.get("ObjectID")]
         new_comp_id = max(used_comp_ids, default=0) + 1
         used_comp_ids.append(new_comp_id)
@@ -416,7 +504,7 @@ class _Compiler:
         id_map = {el.get("ObjectID"): self.alloc_oid() for el in all_els}
         swap = lambda m: f'{m.group(1)}="{id_map.get(m.group(2), m.group(2))}"'
         cloned = {
-            id_map[el.get("ObjectID")]: re.sub(r'(ObjectID|ObjectRef)="(\d+)"', swap, _object_text(self.xml, el))
+            id_map[el.get("ObjectID")]: re.sub(r'(ObjectID|ObjectRef)="(\d+)"', swap, self.object_text(el))
             for el in all_els
         }
 
@@ -817,17 +905,19 @@ def compile_sequence(
         duration_ticks = max(duration_ticks, item["end_ticks"])
 
     out_xml = comp.xml
+    edits: list[tuple[int, int, str]] = []
     for t_idx, track_el in enumerate(video_tracks):
         oids = [oid for _, oid in sorted(v_placed.get(t_idx, []), key=lambda p: p[0])]
-        old_track = _uid_object_text(out_xml, track_el)
-        out_xml = _replace_once(out_xml, old_track, _patch_track_xml(old_track, oids), f"V{t_idx + 1}")
+        start, end = comp.uid_span(track_el)
+        edits.append((start, end, _patch_track_xml(out_xml[start:end], oids)))
 
     for t_idx, track_el in enumerate(audio_tracks):
         oids = [oid for _, oid in sorted(a_placed.get(t_idx, []), key=lambda p: p[0])]
-        old_track = _uid_object_text(out_xml, track_el)
-        out_xml = _replace_once(out_xml, old_track, _patch_track_xml(old_track, oids), f"A{t_idx + 1}")
+        start, end = comp.uid_span(track_el)
+        edits.append((start, end, _patch_track_xml(out_xml[start:end], oids)))
 
-    old_seq = _uid_object_text(out_xml, seed_el)
+    seq_start, seq_end = comp.uid_span(seed_el)
+    old_seq = out_xml[seq_start:seq_end]
     links_block = _build_links_block(links)
     if "<PersistentGroupContainer" in old_seq:
         new_seq = re.sub(
@@ -838,7 +928,19 @@ def compile_sequence(
         )
     else:
         new_seq = _replace_once(old_seq, "<TrackGroups", f"{links_block}\n\t\t<TrackGroups", "<TrackGroups")
-    out_xml = _replace_once(out_xml, old_seq, new_seq, f"sequence {seed!r}")
+    edits.append((seq_start, seq_end, new_seq))
+
+    edits.sort(key=lambda e: e[0])
+    parts: list[str] = []
+    pos = 0
+    for start, end, repl in edits:
+        if start < pos:
+            raise ValueError(f"overlapping XML span edit at {start} < {pos}")
+        parts.append(out_xml[pos:start])
+        parts.append(repl)
+        pos = end
+    parts.append(out_xml[pos:])
+    out_xml = "".join(parts)
 
     old_tag, new_tag = f"<Name>{escape(seed)}</Name>", f"<Name>{escape(seq_name)}</Name>"
     if old_tag not in out_xml:
@@ -853,7 +955,7 @@ def compile_sequence(
     out_xml = _replace_once(out_xml, "</PremiereData>", added_text + "</PremiereData>", "</PremiereData>")
 
     Path(dst).parent.mkdir(parents=True, exist_ok=True)
-    Path(dst).write_bytes(gzip.compress(out_xml.encode("utf-8")))
+    Path(dst).write_bytes(gzip.compress(out_xml.encode("utf-8"), compresslevel=1))
 
     if verify:
         problems = verify_compiled(src, dst, spec, name=seq_name)

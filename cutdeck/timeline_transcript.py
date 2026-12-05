@@ -14,6 +14,7 @@ Pure apart from `source_words` (reads the store) and `build` (the helper entry p
 from __future__ import annotations
 
 import bisect
+from collections import OrderedDict
 import json
 import os
 import re
@@ -640,7 +641,7 @@ def word_holes(words: list[SourceWord], levels, min_ms: int = HOLE_MS) -> list[t
     return out
 
 
-def source_levels(media: str, cache: Path, sample_rate: int = 16000):
+def source_levels(media: str, cache: Path, sample_rate: int = 16000, audio=None):
     """The 10 ms level envelope of a source file's audio, decoded once (streamed, so a long
     file never sits in memory) and kept as ``cache`` (.npy)."""
     import shutil
@@ -652,22 +653,32 @@ def source_levels(media: str, cache: Path, sample_rate: int = 16000):
             return np.load(cache)
         except (OSError, ValueError):
             pass  # a half-written cache: decode again
-    if shutil.which("ffmpeg") is None:
-        raise RuntimeError("ffmpeg not found on PATH")
-    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-i", media, "-vn",
-           "-af", "aresample=ochl=mono:rematrix_maxval=1.0", "-ar", str(sample_rate), "-f", "f32le", "pipe:1"]
-    window_bytes = sample_rate * ENVELOPE_MS // 1000 * 4
     chunks = []
-    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                          **({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {})) as proc:
-        while True:
-            block = proc.stdout.read(window_bytes * 6000)  # one minute
-            if not block:
-                break
-            usable = len(block) - len(block) % window_bytes
-            chunks.append(level_db(np.frombuffer(block[:usable], dtype=np.float32), sample_rate))
-    if proc.returncode:
-        raise RuntimeError(f"ffmpeg could not decode the audio of {media}")
+    if audio is not None:
+        arr = np.asarray(audio, dtype=np.float32)
+        window_samples = sample_rate * ENVELOPE_MS // 1000
+        chunk_samples = window_samples * 6000
+        for i in range(0, len(arr), chunk_samples):
+            block = arr[i:i + chunk_samples]
+            usable = len(block) - len(block) % window_samples
+            if usable:
+                chunks.append(level_db(block[:usable], sample_rate))
+    else:
+        if shutil.which("ffmpeg") is None:
+            raise RuntimeError("ffmpeg not found on PATH")
+        cmd = ["ffmpeg", "-nostdin", "-v", "error", "-i", media, "-vn",
+               "-af", "aresample=ochl=mono:rematrix_maxval=1.0", "-ar", str(sample_rate), "-f", "f32le", "pipe:1"]
+        window_bytes = sample_rate * ENVELOPE_MS // 1000 * 4
+        with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              **({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {})) as proc:
+            while True:
+                block = proc.stdout.read(window_bytes * 6000)  # one minute
+                if not block:
+                    break
+                usable = len(block) - len(block) % window_bytes
+                chunks.append(level_db(np.frombuffer(block[:usable], dtype=np.float32), sample_rate))
+        if proc.returncode:
+            raise RuntimeError(f"ffmpeg could not decode the audio of {media}")
     levels = np.concatenate(chunks) if chunks else np.zeros(0, dtype=np.float32)
     cache.parent.mkdir(parents=True, exist_ok=True)
     tmp = cache.with_name(f"{cache.stem}.{os.getpid()}.{id(levels)}.tmp.npy")
@@ -703,6 +714,22 @@ def audio_stream_count(media: str) -> int | None:
 
 # ── sources: the store ───────────────────────────────────────────────────────
 
+_SOURCE_CACHE_MAX = 16
+_HOLES_CACHE_MAX = 16
+_SOURCE_CACHE: OrderedDict[tuple, tuple] = OrderedDict()
+_HOLES_CACHE: OrderedDict[tuple[int, int], tuple[list[SourceWord], object, list]] = OrderedDict()
+_sha_cache: dict[tuple[str, str], str] = {}
+_inited_dbs: set[str] = set()
+
+
+def clear_source_cache() -> None:
+    """Clear in-process transcript/levels/holes/sha caches (for tests)."""
+    _SOURCE_CACHE.clear()
+    _HOLES_CACHE.clear()
+    _sha_cache.clear()
+    _inited_dbs.clear()
+
+
 def _sha_index_path(db_path: Path) -> Path:
     return db_path.with_name(db_path.name + ".sha256-index.json")
 
@@ -713,6 +740,9 @@ def media_sha256(path: str, db_path: Path) -> str:
     from transcribe.db import store
     st = os.stat(path)
     key = f"{os.path.abspath(path)}|{st.st_size}|{st.st_mtime_ns}"
+    mem_key = (str(db_path), key)
+    if mem_key in _sha_cache:
+        return _sha_cache[mem_key]
     index_path = _sha_index_path(db_path)
     try:
         index = json.loads(index_path.read_text(encoding="utf-8"))
@@ -726,7 +756,21 @@ def media_sha256(path: str, db_path: Path) -> str:
             os.replace(tmp, index_path)
         except OSError:  # another writer won the race; this entry is re-hashed next time
             tmp.unlink(missing_ok=True)
+    _sha_cache[mem_key] = index[key]
     return index[key]
+
+
+def _cached_word_holes(words: list[SourceWord], levels) -> list[tuple[int, int, list[str], bool]]:
+    key = (id(words), id(levels))
+    hit = _HOLES_CACHE.get(key)
+    if hit is not None and hit[0] is words and hit[1] is levels:
+        _HOLES_CACHE.move_to_end(key)
+        return hit[2]
+    holes = word_holes(words, levels)
+    _HOLES_CACHE[key] = (words, levels, holes)
+    if len(_HOLES_CACHE) > _HOLES_CACHE_MAX:
+        _HOLES_CACHE.popitem(last=False)
+    return holes
 
 
 def source_words(media: str, db_path: Path, levels_dir: Path | None = None,
@@ -743,12 +787,30 @@ def source_words(media: str, db_path: Path, levels_dir: Path | None = None,
     from transcribe.db import store
     from transcribe.retime import aligned
     sha = media_sha256(media, db_path)
-    store.init_db(db_path)  # a store made before job.chosen_at gets the column (idempotent)
+    db_key = str(db_path)
+    if db_key not in _inited_dbs:
+        store.init_db(db_path)  # a store made before job.chosen_at gets the column (idempotent)
+        _inited_dbs.add(db_key)
     conn = store.connect(db_path)
     try:
         job = store.latest_transcript_job(conn, sha)
         if job is None:
             return None
+        corrections = store.get_corrections(conn, job.id)
+        scripts = store.transcript_scripts(conn, sha)
+        cache_key = (
+            db_key,
+            sha,
+            job.id,
+            tuple((c.token_idx, c.corrected_text) for c in corrections),
+            tuple(sorted(scripts.items())),
+            str(levels_dir) if levels_dir is not None else None,
+            bool(bars),
+        )
+        cached = _SOURCE_CACHE.get(cache_key)
+        if cached is not None:
+            _SOURCE_CACHE.move_to_end(cache_key)
+            return cached
         cues = [{"idx": t.idx, "text": t.text, "start_ms": t.start_ms, "end_ms": t.end_ms}
                 for t in store.get_tokens(conn, job.id)]
         words = source_word_list(words_for_job(conn, job.id), cues)
@@ -757,14 +819,13 @@ def source_words(media: str, db_path: Path, levels_dir: Path | None = None,
         ctc = aligned(raw, _json.loads(result.tokens_json) if result and result.tokens_json else [])
         if ctc:
             words = placed_words(words, raw)
-        words = apply_corrections(words, {c.token_idx: c.corrected_text
-                                          for c in store.get_corrections(conn, job.id)})
+        words = apply_corrections(words, {c.token_idx: c.corrected_text for c in corrections})
         # Speech the VAD heard that no cue covers: the engine dropped it (transcribe.service's
         # coverage_gaps). On the timeline an agent would otherwise read it as a pause.
         from transcribe.pipeline import coverage
         speech = [(sp.start_ms, sp.end_ms) for sp in store.get_speech_spans(conn, job.id) if sp.kind == "speech"]
         gaps = [(g.start_ms, g.end_ms) for g in coverage.find_gaps(speech, cues)]
-        note = _other_language_note(store.transcript_scripts(conn, sha), job.id)
+        note = _other_language_note(scripts, job.id)
     finally:
         conn.close()
     levels = None
@@ -777,7 +838,11 @@ def source_words(media: str, db_path: Path, levels_dir: Path | None = None,
             words = fit_to_sound(words, levels, ctc)
     if bars:
         words = with_bars(words, levels)
-    return job.id, words, levels, gaps, note, "ctc" if ctc else "tightened" if levels is not None else None
+    entry = (job.id, words, levels, gaps, note, "ctc" if ctc else "tightened" if levels is not None else None)
+    _SOURCE_CACHE[cache_key] = entry
+    if len(_SOURCE_CACHE) > _SOURCE_CACHE_MAX:
+        _SOURCE_CACHE.popitem(last=False)
+    return entry
 
 
 _LANGUAGES = {"thai": ("Thai", "th"), "latin": ("English", "en")}
@@ -850,7 +915,7 @@ def build(timeline: dict, *, track: str | None = None, query: str | None = None,
             notes[media] = found[4]
         if len(found) > 5:
             timing[media] = found[5]
-    holes_by_media = {m: word_holes(words_by_media[m], lv_) for m, lv_ in levels_by_media.items()}
+    holes_by_media = {m: _cached_word_holes(words_by_media[m], lv_) for m, lv_ in levels_by_media.items()}
     words = project(clips, words_by_media)
     cuts = edges(clips, words_by_media, tpf, levels_by_media=levels_by_media)
     if levels_by_media:
@@ -893,7 +958,7 @@ def build(timeline: dict, *, track: str | None = None, query: str | None = None,
     result["line_count"] = len(all_lines)
     result["lines"] = all_lines[offset:offset + limit]
     result["next_offset"] = offset + limit if offset + limit < len(all_lines) else None
-    if out_dir is not None:
+    if out_dir is not None and not keep_words:
         out_dir.mkdir(parents=True, exist_ok=True)
         safe = re.sub(r"[^\w.-]+", "_", str(timeline.get("name") or "sequence"))[:60]
         path = out_dir / f"{safe}-{track_id}.json"

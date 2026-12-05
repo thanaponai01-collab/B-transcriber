@@ -12,8 +12,6 @@ import logging
 import time
 from pathlib import Path
 
-from PIL import Image, ImageChops
-
 logger = logging.getLogger(__name__)
 
 # Two renders of the same frame are NOT always identical: other clips' video can differ by 1/255
@@ -29,6 +27,7 @@ MARGIN = 8
 def _open_image(path: str, wait_s: float = 5.0):
     """Image.open, retried while Premiere still holds the PNG it just exported: the panel sees the
     file stop growing, but Windows refuses to open it (Errno 13) until Premiere lets go."""
+    from PIL import Image
     deadline = time.monotonic() + wait_s
     while True:
         try:
@@ -42,6 +41,7 @@ def _open_image(path: str, wait_s: float = 5.0):
 def drawn_bounds(on_path: str, off_path: str | None = None) -> dict | None:
     """Box of the pixels that differ between the two frames, or non-empty pixels in a single frame,
     as sequence pixels ``{left, top, right, bottom}`` (right/bottom exclusive), or None when nothing differs."""
+    from PIL import ImageChops
     if off_path is not None:
         with _open_image(on_path) as on_image, _open_image(off_path) as off_image:
             # Premultiplied ("RGBa"): a fully transparent pixel is (0,0,0,0) whatever colour it

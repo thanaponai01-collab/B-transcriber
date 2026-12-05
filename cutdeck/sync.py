@@ -105,30 +105,33 @@ def correlate_gcc_phat_detail(
     if len(ref_audio) == 0 or len(clip_audio) == 0:
         return 0.0, 0.0, 0.0
 
+    import scipy.fft as sp_fft
+
     n_ref = len(ref_audio)
     n_clip = len(clip_audio)
     n_total = n_ref + n_clip
 
-    # Next power of 2 for fast FFT
-    n_fft = int(2 ** np.ceil(np.log2(n_total)))
+    # Next smooth length for fast real FFT (always >= n_total)
+    n_fft = sp_fft.next_fast_len(n_total, real=True)
+
+    ref_f32 = np.asarray(ref_audio, dtype=np.float32)
+    clip_f32 = np.asarray(clip_audio, dtype=np.float32)
 
     # Compute FFT
     if ref_spectra is not None and n_fft in ref_spectra:
         X_ref = ref_spectra[n_fft]
     else:
-        X_ref = np.fft.rfft(ref_audio, n_fft)
+        X_ref = sp_fft.rfft(ref_f32, n=n_fft, workers=-1)
         if ref_spectra is not None:
             ref_spectra[n_fft] = X_ref
-    X_clip = np.fft.rfft(clip_audio, n_fft)
+    X_clip = sp_fft.rfft(clip_f32, n=n_fft, workers=-1)
 
-    # Cross-power spectrum
+    # Cross-power spectrum + Phase Transform (whitening) in float32/complex64
     R = X_ref * np.conj(X_clip)
-
-    # Phase Transform (whitening)
-    R_phat = R / (np.abs(R) + 1e-12)
+    R /= np.abs(R) + np.float32(1e-12)
 
     # Inverse FFT to get generalized cross-correlation
-    cc = np.fft.irfft(R_phat, n_fft)
+    cc = sp_fft.irfft(R, n=n_fft, workers=-1)
 
     # Peak detection
     peak_idx = int(np.argmax(cc))

@@ -20,6 +20,8 @@ import contextvars
 from datetime import datetime
 import json
 import os
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 from pathlib import Path
 import re
 import shutil
@@ -263,7 +265,7 @@ class Jobs:
             return await getattr(self, handler)(req, client)
         job = self._job(req.get("job_id"))
         if kind == "status":
-            return dict(job)
+            return self._hydrate_cuts(job)
         if kind == "start":
             if job["state"] != "prepared":
                 return dict(job)  # duplicate request must never run a second time
@@ -320,7 +322,7 @@ class Jobs:
         job = self._job(req.get("job_id"))
         if client is not None and job["state"] not in TERMINAL_STATES:
             self.watchers.setdefault(job["job_id"], set()).add(client)
-        return dict(job)
+        return self._hydrate_cuts(job)
 
     async def _on_prepare(self, req: dict, client: Client | None) -> dict:
         # Everything is checked before a job folder is claimed: a refused prepare leaves nothing.
@@ -481,16 +483,31 @@ class Jobs:
         task.add_done_callback(self.tasks.discard)
         return dict(job)
 
+    def _hydrate_cuts(self, job: dict) -> dict:
+        """Load finished `cuts` from disk on demand so `self.jobs` never retains multi-MB blobs."""
+        if "cuts" not in job and job.get("cuts_path"):
+            try:
+                return {**job, "cuts": json.loads(Path(job["cuts_path"]).read_text(encoding="utf-8"))}
+            except (OSError, ValueError):
+                pass
+        return dict(job)
+
+    def _hydrated_job(self, job_id) -> dict:
+        return self._hydrate_cuts(self._job(job_id))
+
     def _save(self, job):
         (self.directory / job["job_id"] / "job.json").write_text(
             json.dumps(job, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    def _notify(self, job):
+    def _notify(self, job, extra: dict | None = None):
         """Push the job's current state to every connection watching it."""
         done = job["state"] in TERMINAL_STATES
         watchers = self.watchers.pop(job["job_id"], set()) if done else self.watchers.get(job["job_id"], set())
+        if not watchers:
+            return
+        payload = {**job, **(extra or {})}
         for client in watchers:
-            client.push({"event": "job", "job": dict(job)})
+            client.push({"event": "job", "job": payload})
 
     async def premiere(self, command, args=None) -> object:
         """Run one fixed Premiere command: the helper's own (menu, keys, window pixels) here,
@@ -523,7 +540,7 @@ class Jobs:
                 token = PARENT.set(call)
                 try:
                     extra = (self.dispatch,) if spec.jobs else ()
-                    result = await asyncio.wait_for(spec.run(spec.prepare(args, self._job), self.premiere, *extra),
+                    result = await asyncio.wait_for(spec.run(spec.prepare(args, self._hydrated_job), self.premiere, *extra),
                                                     spec.timeout_s)
                 except asyncio.TimeoutError:
                     raise ValueError(f"{command} did not finish in time") from None
@@ -587,7 +604,7 @@ class Jobs:
         that gets its turn gets its whole timeout, so it is never sent with too little time left, or a
         write could be applied and still reported as failed."""
         self._check_driver(command)
-        args = COMMANDS[command].prepare(args, self._job)
+        args = COMMANDS[command].prepare(args, self._hydrated_job)
         timeout = COMMANDS[command].timeout_s
         wait = min(timeout, LINE_WAIT_S)
         try:
@@ -654,6 +671,7 @@ class Jobs:
 
     async def _run(self, job):
         process = None
+        cuts = None
         try:
             folder = self.directory / job["job_id"]
             job["progress"] = {"pct": 2, "stage": "Checking source media"}
@@ -681,7 +699,8 @@ class Jobs:
                 args.append("--asr")
             if job["reference_track"] is not None:
                 args += ["--audio-track", str(job["reference_track"])]
-            env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+            env = {**os.environ, "PYTHONIOENCODING": "utf-8",
+                   "OPENBLAS_NUM_THREADS": os.environ.get("CUTDECK_WORKER_BLAS_THREADS", "4")}
             with open(job["log_path"], "wb") as log:
                 process = await asyncio.create_subprocess_exec(
                     *args, cwd=ROOT, env=env, stdout=asyncio.subprocess.PIPE,
@@ -703,8 +722,10 @@ class Jobs:
                                    + (f": {detail}" if detail else "")
                                    + f". See {job['log_path']}")
             cuts = json.loads(cuts_path.read_text(encoding="utf-8"))
-            cuts.setdefault("source_sequence", source_snapshot)
-            job["cuts"] = cuts
+            if "source_sequence" not in cuts:
+                cuts["source_sequence"] = source_snapshot
+                cuts_path.write_text(json.dumps(cuts, ensure_ascii=False), encoding="utf-8")
+            job["cuts_path"] = str(cuts_path)
             job["report"] = cuts["report"]
             job["state"] = "ready" if cuts["cuts_frames"] else "no_cuts"
         except asyncio.CancelledError:
@@ -724,7 +745,7 @@ class Jobs:
         finally:
             self.active = None
             self._save(job)
-            self._notify(job)
+            self._notify(job, extra={"cuts": cuts} if cuts is not None else None)
 
     async def _run_transcribe(self, job):
         """Whole-file ASR in the existing worker subprocess; its result.json is the record."""
@@ -734,7 +755,8 @@ class Jobs:
             with open(job["log_path"], "wb") as log:
                 process = await asyncio.create_subprocess_exec(
                     sys.executable, "-u", "-m", "cutdeck.ai_worker", str(folder),
-                    cwd=ROOT, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+                    cwd=ROOT, env={**os.environ, "PYTHONIOENCODING": "utf-8",
+                                   "OPENBLAS_NUM_THREADS": os.environ.get("CUTDECK_WORKER_BLAS_THREADS", "4")},
                     stdout=log, stderr=subprocess.STDOUT,
                     **({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}))
                 code = await process.wait()
@@ -785,11 +807,15 @@ class Jobs:
             self._notify(job)
 
     async def _run_camera_cuts(self, job):
+        cuts_data = None
         try:
             from cutdeck import camera_cuts
             cuts = await asyncio.to_thread(camera_cuts.detect_file, job["media_path"])
+            cuts_data = camera_cuts.as_json(cuts)
+            cuts_path = self.directory / job["job_id"] / "cuts.json"
+            cuts_path.write_text(json.dumps(cuts_data, ensure_ascii=False), encoding="utf-8")
             job["fps"] = cuts.fps
-            job["cuts"] = camera_cuts.as_json(cuts)
+            job["cuts_path"] = str(cuts_path)
             job["state"] = "ready"
         except asyncio.CancelledError:
             job["state"] = "failed"
@@ -801,7 +827,7 @@ class Jobs:
         finally:
             self.cpu_active = None
             self._save(job)
-            self._notify(job)
+            self._notify(job, extra={"cuts": cuts_data} if cuts_data is not None else None)
 
 
 async def serve(jobs: Jobs, port: int = PORT):

@@ -81,36 +81,27 @@ def _load_audio_av(path: str) -> tuple[np.ndarray, int]:
     import av
     chunks: list[np.ndarray] = []
     offset_sec = 0.0
+    resampler = av.AudioResampler(format="flt", layout="mono", rate=_TARGET_SR)
     with av.open(path) as container:
         stream = next((s for s in container.streams if s.type == "audio"), None)
         if stream is None:
             raise ValueError(f"No audio stream found in {path}")
-        native_sr = stream.codec_context.sample_rate
         container_start_us = container.start_time or 0
         first_pts = None
         for frame in container.decode(stream):
             if first_pts is None and frame.pts is not None:
                 first_pts = frame.pts
-            # Packed formats (camera PCM: s16/s32) arrive as one interleaved row
-            # of raw integers.
-            arr = frame.to_ndarray()
-            if not frame.format.is_planar:
-                arr = arr.reshape(-1, len(frame.layout.channels)).T
-            if arr.dtype.kind == "i":
-                arr = arr.astype(np.float32) / float(np.iinfo(arr.dtype).max + 1)
-            elif arr.dtype.kind == "u":
-                arr = (arr.astype(np.float32) - 128.0) / 128.0
-            chunks.append(arr.astype(np.float32).mean(axis=0))
+            for rframe in resampler.resample(frame):
+                chunks.append(rframe.to_ndarray().reshape(-1))
+        for rframe in resampler.resample(None):
+            chunks.append(rframe.to_ndarray().reshape(-1))
         if first_pts is not None:
             offset_sec = _stream_start_offset_sec(first_pts, stream.time_base, container_start_us)
     if not chunks:
         raise ValueError(f"No audio frames decoded from {path}")
-    audio = np.concatenate(chunks)
-    audio = _align_audio_start(audio, native_sr, offset_sec)
-    if native_sr != _TARGET_SR:
-        import librosa
-        audio = librosa.resample(audio, orig_sr=native_sr, target_sr=_TARGET_SR)
-    return audio.astype(np.float32), _TARGET_SR
+    audio = np.concatenate(chunks).astype(np.float32, copy=False)
+    audio = _align_audio_start(audio, _TARGET_SR, offset_sec)
+    return audio.astype(np.float32, copy=False), _TARGET_SR
 
 
 def _rms_db(window: np.ndarray) -> float:
@@ -253,9 +244,10 @@ def _vad_chunks(audio: np.ndarray, sr: int,
     try:
         import torch
         model, get_speech_ts = _load_silero()
-        if lanes > 1:
+        eff_lanes = min(lanes, len(audio) // (_VAD_WARM_WINDOWS * _VAD_WIN)) if lanes > 1 else 0
+        if eff_lanes > 1:
             try:
-                model = _ReplayProbs(_vad_probs_batched(model, audio, sr, lanes))
+                model = _ReplayProbs(_vad_probs_batched(model, audio, sr, eff_lanes))
             except Exception as e:  # the straight pass below still gives the same spans, only slower
                 logger.warning("Batched VAD failed (%s); running the straight pass", e)
         speech_timestamps = get_speech_ts(
@@ -434,6 +426,7 @@ def ingest_settings(config: dict) -> dict:
                            if config.get("rms_gate_floor_db") is not None else None),
         rms_gate_floor_percentile=float(config.get("rms_gate_floor_percentile", 10.0)),
         rms_gate_min_gap_ms=int(config.get("rms_gate_min_gap_ms", 300)),
+        vad_lanes=int(config.get("vad_lanes", 32)),
     )
 
 

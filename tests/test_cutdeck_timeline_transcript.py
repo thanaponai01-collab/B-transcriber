@@ -533,3 +533,45 @@ def test_video_tracks_do_not_change_the_transcript(tmp_path):
     audio = {**full, "tracks": [t for t in full["tracks"] if t["kind"] == "audio"]}
     for track in (None, "A1", "A2"):
         assert run(full, track=track) == run(audio, track=track), track
+
+
+def test_source_words_caches_and_invalidates_on_correction(tmp_path, monkeypatch):
+    import numpy as np
+    from transcribe.db import store
+    tt.clear_source_cache()
+    media = tmp_path / "a.wav"
+    media.write_bytes(b"audio")
+    db, conn, (thai, _eng) = _two_language_store(tmp_path, str(media))
+    store.mark_transcript_chosen(conn, thai)
+    conn.close()
+    calls = {"fit": 0}
+    orig_fit = tt.fit_to_sound
+
+    def counted_fit(*a, **k):
+        calls["fit"] += 1
+        return orig_fit(*a, **k)
+
+    monkeypatch.setattr(tt, "fit_to_sound", counted_fit)
+    monkeypatch.setattr(tt, "source_levels", lambda m, cache: np.full(300, -70.0, dtype=np.float32))
+    first = tt.source_words(str(media), db, tmp_path / "lv", bars=True)
+    second = tt.source_words(str(media), db, tmp_path / "lv", bars=True)
+    assert first == second and calls["fit"] == 1
+
+    conn = store.connect(db)
+    store.create_correction(conn, thai, 0, "ดังนั้นคุณต้องขับรถเร็ว", "แก้คำ", "a")
+    conn.close()
+    third = tt.source_words(str(media), db, tmp_path / "lv", bars=True)
+    assert calls["fit"] == 2
+    assert "".join(w.text for w in third[1]) == "แก้คำ"
+
+
+def test_build_skips_full_path_json_when_keep_words_is_true(tmp_path):
+    media = str(tmp_path / "a.mp4")
+    (tmp_path / "a.mp4").write_bytes(b"")
+    tl = timeline(clip("A1@0", 0, 0, 7000, media))
+    out_dir = tmp_path / "out"
+    r_internal = run(tl, out_dir=out_dir, keep_words=True)
+    assert "full_path" not in r_internal
+    assert not (out_dir / "seq-A1.json").exists()
+    r_public = run(tl, out_dir=out_dir, keep_words=False)
+    assert "full_path" in r_public and (out_dir / "seq-A1.json").exists()

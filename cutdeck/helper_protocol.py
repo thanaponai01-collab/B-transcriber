@@ -38,11 +38,10 @@ def exchange(messages: list[dict], port: int = PORT, open_timeout: float = 10, c
         sock = socket.create_connection((b"127.0.0.1", port), timeout=open_timeout)  # bytes: no idna codec import
     except OSError as exc:
         raise RuntimeError(NOT_RUNNING.format(port=port)) from exc
-    with sock:
+    with sock, sock.makefile("rb") as stream:
         key = base64.b64encode(os.urandom(16)).decode()
         sock.sendall(f"GET / HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                      f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n".encode())
-        stream = sock.makefile("rb")
         status = stream.readline()
         if b" 101 " not in status:
             raise ConnectionError(f"helper refused the websocket upgrade: {status.decode(errors='replace').strip()}")

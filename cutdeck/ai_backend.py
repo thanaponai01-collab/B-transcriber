@@ -7,11 +7,12 @@ CutDeck panel, which must be open (docs/archive/arch-design-helper-v2.md move 3)
 """
 from __future__ import annotations
 
+import asyncio
 import json
 from pathlib import Path
 import re
 
-from cutdeck.helper_protocol import NOT_RUNNING, PORT, VERSION, caller, checked
+from cutdeck.helper_protocol import NOT_RUNNING, PORT, VERSION, caller, checked, exchange
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,15 +37,9 @@ class Backend:
         self.port = port
 
     async def _ask(self, request: dict) -> dict:
-        from websockets.asyncio.client import connect
-        try:
-            async with connect(f"ws://127.0.0.1:{self.port}", max_size=1 << 24) as socket:
-                for message in ({"type": "hello", "version": VERSION}, request):
-                    await socket.send(json.dumps(message))
-                    reply = checked(json.loads(await socket.recv()))
-        except OSError as exc:
-            raise RuntimeError(NOT_RUNNING.format(port=self.port)) from exc
-        return reply
+        return await asyncio.to_thread(
+            exchange, [{"type": "hello", "version": VERSION}, request], self.port
+        )
 
     @staticmethod
     def _view(job: dict) -> dict:

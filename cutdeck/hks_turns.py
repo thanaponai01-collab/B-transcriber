@@ -63,17 +63,20 @@ def load_audio(media: Path) -> np.ndarray:
     return np.frombuffer(raw, np.float32)
 
 
-def windows(media: Path, cache: Path = CACHE) -> tuple[np.ndarray, np.ndarray]:
+def windows(media: Path, cache: Path = CACHE, audio: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Speech window starts and unit speaker embeddings of one footage file, cached per file."""
     path = cache / f"{media.parent.parent.name[:8]} {media.stem} {media.stat().st_size} h{HOP_S}.npz"
     if path.exists():
         analysis_cache.touch(path)
         z = np.load(path)
         return z["starts"], z["emb"]
-    audio = load_audio(media)
+    loaded = audio is None
+    if loaded:
+        audio = load_audio(media)
     starts = np.array(speech_window_starts(audio, HOP_S))
     emb = embed_windows(audio, list(starts))  # loads, runs and frees the GPU model
-    del audio
+    if loaded:
+        del audio
     cache.mkdir(parents=True, exist_ok=True)
     np.savez(path, starts=starts, emb=emb)
     analysis_cache.trim(cache.parent)

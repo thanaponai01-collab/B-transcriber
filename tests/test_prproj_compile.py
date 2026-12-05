@@ -359,3 +359,27 @@ def test_compile_sequence_command_runner_imports_and_cleans_temp_file():
     assert [c[0] for c in calls] == ["list_project", "import_sequences", "open_sequence"]
     assert res2["opened"] is True
 
+
+def test_index_object_spans_handles_nested_same_tags_and_duplicates():
+    from xml.etree import ElementTree as ET
+    from cutdeck.prproj_compile import _Compiler, _index_object_spans
+
+    xml = (
+        '<PremiereData Version="3">\n'
+        '\t<Track ObjectID="1"><Track><Track/></Track><Items><Track ObjectRef="9"/></Items></Track>\n'
+        '\t<Leaf ObjectID="2" />\n'
+        '\t<Dup ObjectID="3">a</Dup>\n'
+        '\t<Dup ObjectID="3">b</Dup>\n'
+        '\t<Sequence ObjectUID="u1"><Name>S</Name></Sequence>\n'
+        '</PremiereData>'
+    )
+    oid_spans, uid_spans = _index_object_spans(xml)
+    assert xml[slice(*oid_spans[("Track", "1")])] == '<Track ObjectID="1"><Track><Track/></Track><Items><Track ObjectRef="9"/></Items></Track>'
+    assert xml[slice(*oid_spans[("Leaf", "2")])] == '<Leaf ObjectID="2" />'
+    assert xml[slice(*uid_spans[("Sequence", "u1")])] == '<Sequence ObjectUID="u1"><Name>S</Name></Sequence>'
+    comp = _Compiler.from_xml(xml)
+    with pytest.raises(ValueError, match="found >1"):
+        comp.object_text(ET.Element("Dup", {"ObjectID": "3"}))
+    with pytest.raises(ValueError, match="found 0"):
+        comp.object_text(ET.Element("Leaf", {"ObjectID": "999"}))
+

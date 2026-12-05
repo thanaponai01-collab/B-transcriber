@@ -75,6 +75,42 @@ def prime(path: str | Path, root: Path = Path(tempfile.gettempdir())) -> list[st
     return need
 
 
+def prime_audio(
+    path: str | Path,
+    *,
+    breaks_cache: Path | None = None,
+    levels_path: Path | None = None,
+    turns_cache: Path | None = None,
+) -> list[str]:
+    """Fill missing HKS audio caches (`breaks`, `levels`, `turns`) from ONE 16 kHz mono decode."""
+    from cutdeck import hks_breaks, hks_turns, timeline_transcript
+    from cutdeck.sync import extract_mono_audio
+
+    src = Path(path)
+    src_str = str(src)
+    b_cache = hks_breaks.CACHE if breaks_cache is None else breaks_cache
+    need: list[str] = []
+    if not (b_cache / f"{hks_breaks._key(src_str)}.{hks_breaks.FEATURES}.npz").exists():
+        need.append("breaks")
+    if levels_path is not None and not Path(levels_path).is_file():
+        need.append("levels")
+    if turns_cache is not None:
+        t_file = Path(turns_cache) / f"{src.parent.parent.name[:8]} {src.stem} {src.stat().st_size} h{hks_turns.HOP_S}.npz"
+        if not t_file.exists():
+            need.append("turns")
+    if not need:
+        return []
+
+    audio = extract_mono_audio(src, sample_rate=16000)
+    if "breaks" in need:
+        hks_breaks.audio_features(src_str, cache=b_cache, audio=audio)
+    if "levels" in need:
+        timeline_transcript.source_levels(src_str, Path(levels_path), sample_rate=16000, audio=audio)
+    if "turns" in need:
+        hks_turns.windows(src, cache=Path(turns_cache), audio=audio)
+    return need
+
+
 def footage(target: Path) -> list[Path]:
     if target.is_file():
         return [target]

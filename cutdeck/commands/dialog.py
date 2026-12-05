@@ -12,11 +12,12 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from PIL import Image
-
-from cutdeck import keys, menu, ocr, premiere_ui as ui, screenshot
 from cutdeck.commands.core import Command
+
+if TYPE_CHECKING:
+    from PIL import Image
 
 TEMPLATES = Path(__file__).resolve().parents[2] / "docs" / "research" / "premiere-dialogs.json"
 NUMBER = ("inline_edit_number", "edit_number")
@@ -67,6 +68,8 @@ def check(template: dict, fields: dict) -> list[tuple[str, dict, object]]:
 
 def read_lines(image: Image.Image) -> list[dict]:
     """OCR lines of a dialog at x1 and x2: a focused field's label was read only at x2 (live 2026-11-30)."""
+    from PIL import Image
+    from cutdeck import ocr
     lines = ocr.read(image)
     for l in ocr.read(image.resize((image.width * 2, image.height * 2), Image.LANCZOS)):
         box = tuple(v // 2 for v in l["box"])
@@ -109,6 +112,7 @@ def focused_text(hwnd: int) -> str:
     """The text of the dialog's focused Win32 Edit control (WM_GETTEXT): exact, no OCR. A focused
     number field is a real Edit (cutdeck.premiere_ui._replace_field; live 2026-11-30)."""
     import ctypes
+    from cutdeck import premiere_ui as ui
     info = ui._thread_info(hwnd)
     if not (info and info.hwndFocus and ui._class(info.hwndFocus) == "Edit"):
         got = ui._class(info.hwndFocus) if info and info.hwndFocus else None
@@ -150,6 +154,7 @@ def value_right_of(lines: list[dict], label) -> dict | None:
 def popup_window(owner: int, timeout_s: float = 2.0) -> int:
     """The popup list Premiere opens over a dialog: its own window (`DroverLord - Window Class`,
     title OS_PopupWindow) in front (live 2026-11-30)."""
+    from cutdeck import keys, premiere_ui as ui
     end = time.monotonic() + timeout_s
     while time.monotonic() < end:
         h = ui._user32().GetForegroundWindow()
@@ -161,6 +166,7 @@ def popup_window(owner: int, timeout_s: float = 2.0) -> int:
 
 
 def set_popup(hwnd: int, title: str, lines: list[dict], label, value: str) -> tuple[str, str]:
+    from cutdeck import premiere_ui as ui
     left, top, _, _ = ui._rect(hwnd)
     shown = value_right_of(lines, label)
     before = shown["text"] if shown else ""
@@ -185,6 +191,7 @@ def set_checkbox(hwnd: int, title: str, label, value: bool) -> tuple[bool, bool]
     """Click the box left of the label when its state differs, and read the state back from pixels.
     The box's centre is 15 px left of the label: Reverse speed's label starts at 328 and its box
     (premiere_ui.REVERSE_BOX) is at 313, Ripple edit's at 292 and 277."""
+    from cutdeck import premiere_ui as ui
     left, top, _, _ = ui._rect(hwnd)
     x, y = label[0] - 15, (label[1] + label[3]) // 2
     before = ui.ticked(ui.grab(hwnd), x, y)
@@ -197,6 +204,7 @@ def set_checkbox(hwnd: int, title: str, label, value: bool) -> tuple[bool, bool]
 
 def fill(path: str, fields: dict) -> dict:
     """Open the dialog behind menu item `path`, fill `fields`, read each back, press OK (blocking)."""
+    from cutdeck import keys, menu, premiere_ui as ui, screenshot
     item = next((it for it in menu.items() if it["path"] == path), None)
     if item is None:
         raise RuntimeError(f"Premiere has no menu item {path}")
@@ -254,6 +262,7 @@ def fill(path: str, fields: dict) -> dict:
 
 
 async def dialog(premiere, args: dict) -> dict:
+    from cutdeck import keys
     return await keys.run_focused(premiere, "timeline" if args.get("sequence") else None, args.get("sequence"),
                                   lambda: fill(args["path"], args["fields"]))
 

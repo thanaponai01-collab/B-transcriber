@@ -610,3 +610,54 @@ def test_a_panel_closed_with_nothing_in_flight_captures_nothing(tmp_path):
     jobs.on_loss = lambda folder, commands: seen.append(commands)
     asyncio.run(_with_helper(jobs, body))
     assert seen == []
+
+
+def test_finished_cuts_evicted_from_jobs_memory_but_hydrated_for_status_and_apply_cuts(tmp_path, monkeypatch):
+    jobs = Jobs(tmp_path / "jobs")
+    job_id = "e" * 32
+    folder = jobs.directory / job_id
+    folder.mkdir()
+    seq_snap = {"name": "Interview", "sequence_id": "seq-1", "tracks": [{"kind": "audio", "clips": [{"media": "a.wav"}]}]}
+    seq_path = folder / "sequence.json"
+    seq_path.write_text(json.dumps(seq_snap), encoding="utf-8")
+    cuts_payload = {"cuts_frames": [[10, 20]], "ticks_per_frame": "8475667200",
+                    "sequence_duration_frames": 900, "report": {"kept": 1}}
+    (folder / "cuts.json").write_text(json.dumps(cuts_payload), encoding="utf-8")
+    monkeypatch.setattr(helper, "check_reference_audio", lambda seq, trk: {"track": 0, "files": ["a.wav"]})
+    monkeypatch.setattr(helper.sequence_model, "from_panel_json", lambda snap: snap)
+
+    class _DoneProc:
+        returncode = 0
+        def __init__(self):
+            self.stdout = self._lines()
+        async def _lines(self):
+            if False:
+                yield b""
+        async def wait(self):
+            return 0
+
+    async def fake_subproc(*a, **k):
+        return _DoneProc()
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", fake_subproc)
+    job = {"job_id": job_id, "job_type": "cut", "state": "running", "source_path": str(seq_path),
+           "log_path": str(folder / "process.log"), "reference_track": None,
+           "context": {"sequence_id": "seq-1", "sequence_name": "Interview", "asr": False},
+           "result_name": "Interview — CutDeck eeeeeeee"}
+    jobs.jobs[job_id] = job
+
+    async def body(port):
+        await jobs._run(job)
+        assert "cuts" not in jobs.jobs[job_id]
+        assert "cuts_path" in jobs.jobs[job_id]
+        status = await jobs.dispatch({"type": "status", "job_id": job_id})
+        assert status["cuts"]["cuts_frames"] == [[10, 20]]
+        assert status["cuts"]["source_sequence"] == seq_snap
+
+        ws, calls, task = await _driver(port, lambda c: {"ok": True, "result": {"cuts": 1}})
+        assert await Backend(port).premiere("apply_cuts", {"job_id": job_id}) == {"cuts": 1}
+        assert calls[0]["args"]["cuts"]["cuts_frames"] == [[10, 20]]
+        task.cancel()
+        await ws.close()
+
+    asyncio.run(_with_helper(jobs, body))
