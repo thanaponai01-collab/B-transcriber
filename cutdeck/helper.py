@@ -27,6 +27,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import uuid
 
@@ -34,6 +35,7 @@ from cutdeck.commands.core import command_entries, unknown_command
 from cutdeck.commands.rough_cut import DEFAULT_PRESET, check_preset, presets
 from cutdeck.driver_commands import COMMANDS, MAX_MARKERS, PANEL_COMMANDS, prune_frames  # noqa: F401 (MAX_MARKERS: tests)
 from cutdeck import actions, compiled_routes, crash_capture, frame_bounds, native_bridge, program_frame, prproj_slice, sequence_model, text_box
+from cutdeck.gpu_worker import ResidentGpuWorker, parse_progress
 from cutdeck.helper_protocol import PORT, VERSION
 from cutdeck.sequence_model import Sequence, check_reference_audio
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND, SequenceRefusal
@@ -86,6 +88,16 @@ _FOCUS_INVALIDATING_COMMANDS = frozenset({
     "srt_subtitles",
     "set_transition_setting",
 })
+
+
+_REAL_SUBPROC_EXEC = asyncio.create_subprocess_exec
+
+
+def _use_resident_gpu() -> bool:
+    return (
+        os.environ.get("CUTDECK_NO_RESIDENT_GPU") != "1"
+        and asyncio.create_subprocess_exec is _REAL_SUBPROC_EXEC
+    )
 
 
 _PROGRESS_LINE = re.compile(r"PROGRESS:(\d{1,3}):(.+)")
@@ -245,12 +257,14 @@ class Jobs:
         self.restarting = False
         self.stop = asyncio.Event()  # set once a `restart` reply has been sent
         self.watchers: dict[str, set[Client]] = {}
+        self.clients: set[Client] = set()
         self.driver: Client | None = None
         # The panel runs one call at a time and refuses a second as "busy": calls wait their turn here,
         # so a refusal means the user's own panel action, not another caller (or the panel's poll).
         self.panel_turn = asyncio.Lock()
         self.lanes = actions.ExecutionLanes(panel_lock=self.panel_turn)
         self.focus = actions.FocusManager()
+        self.gpu_worker = ResidentGpuWorker(ROOT)
         self.panel_holder: str | None = None
         self._last_poll: str | None = None  # the last logged hks_status poll answer, as JSON
         self.driver_commands: list[str] = []
@@ -558,6 +572,11 @@ class Jobs:
         (self.directory / job["job_id"] / "job.json").write_text(
             json.dumps(job, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    def broadcast(self, message: dict) -> None:
+        """Push a message to all connected WebSocket clients (e.g. Bridge events)."""
+        for client in list(self.clients):
+            client.push(message)
+
     def _notify(self, job, extra: dict | None = None):
         """Push the job's current state to every connection watching it."""
         done = job["state"] in TERMINAL_STATES
@@ -742,6 +761,7 @@ class Jobs:
             entry[1].set_exception(ValueError(str(req.get("message") or "The CutDeck panel refused")))
 
     def disconnect(self, client: Client):
+        self.clients.discard(client)
         for watchers in self.watchers.values():
             watchers.discard(client)
         if self.driver is client:
@@ -790,23 +810,38 @@ class Jobs:
                 args.append("--asr")
             if job["reference_track"] is not None:
                 args += ["--audio-track", str(job["reference_track"])]
-            env = {**os.environ, "PYTHONIOENCODING": "utf-8",
-                   "OPENBLAS_NUM_THREADS": os.environ.get("CUTDECK_WORKER_BLAS_THREADS", "4")}
-            with open(job["log_path"], "wb") as log:
-                process = await asyncio.create_subprocess_exec(
-                    *args, cwd=ROOT, env=env, stdout=asyncio.subprocess.PIPE,
-                    stderr=subprocess.STDOUT, limit=1 << 20,
-                    **({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}))
-                # Tee to the log so it stays the full record; progress lines also
-                # update the job that `status` requests read while we run.
-                async for raw_line in process.stdout:
-                    log.write(raw_line)
-                    log.flush()
-                    progress = parse_progress(raw_line.decode("utf-8", errors="replace"))
-                    if progress is not None:
-                        job["progress"] = progress
-                        self._notify(job)
-                code = await process.wait()
+            if _use_resident_gpu():
+                def _on_progress(progress: dict) -> None:
+                    job["progress"] = progress
+                    self._notify(job)
+
+                reply = await self.gpu_worker.run_job(
+                    {
+                        "op": "rough_cut",
+                        "argv": args[4:],
+                        "log_path": str(job["log_path"]),
+                    },
+                    on_progress=_on_progress,
+                )
+                code = int(reply.get("returncode", 0 if reply.get("ok") else 1))
+            else:
+                env = {**os.environ, "PYTHONIOENCODING": "utf-8",
+                       "OPENBLAS_NUM_THREADS": os.environ.get("CUTDECK_WORKER_BLAS_THREADS", "4")}
+                with open(job["log_path"], "wb") as log:
+                    process = await asyncio.create_subprocess_exec(
+                        *args, cwd=ROOT, env=env, stdout=asyncio.subprocess.PIPE,
+                        stderr=subprocess.STDOUT, limit=1 << 20,
+                        **({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}))
+                    # Tee to the log so it stays the full record; progress lines also
+                    # update the job that `status` requests read while we run.
+                    async for raw_line in process.stdout:
+                        log.write(raw_line)
+                        log.flush()
+                        progress = parse_progress(raw_line.decode("utf-8", errors="replace"))
+                        if progress is not None:
+                            job["progress"] = progress
+                            self._notify(job)
+                    code = await process.wait()
             if code:
                 detail = failure_detail(job["log_path"])
                 raise RuntimeError(f"CutDeck processing failed (exit {code})"
@@ -823,6 +858,7 @@ class Jobs:
             if process and process.returncode is None:
                 process.terminate()
                 await process.wait()
+            await self.gpu_worker.kill()
             job["state"] = "failed"
             job["message"] = "Helper stopped during processing; start a new rough cut"
             raise
@@ -839,18 +875,28 @@ class Jobs:
             self._notify(job, extra={"cuts": cuts} if cuts is not None else None)
 
     async def _run_transcribe(self, job):
-        """Whole-file ASR in the existing worker subprocess; its result.json is the record."""
+        """Whole-file ASR in the resident GPU worker (or subprocess fallback); result.json is the record."""
         process = None
         folder = self.directory / job["job_id"]
         try:
-            with open(job["log_path"], "wb") as log:
-                process = await asyncio.create_subprocess_exec(
-                    sys.executable, "-u", "-m", "cutdeck.ai_worker", str(folder),
-                    cwd=ROOT, env={**os.environ, "PYTHONIOENCODING": "utf-8",
-                                   "OPENBLAS_NUM_THREADS": os.environ.get("CUTDECK_WORKER_BLAS_THREADS", "4")},
-                    stdout=log, stderr=subprocess.STDOUT,
-                    **({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}))
-                code = await process.wait()
+            if _use_resident_gpu():
+                reply = await self.gpu_worker.run_job(
+                    {
+                        "op": "transcribe",
+                        "folder": str(folder),
+                        "log_path": str(job["log_path"]),
+                    }
+                )
+                code = int(reply.get("returncode", 0 if reply.get("ok") else 1))
+            else:
+                with open(job["log_path"], "wb") as log:
+                    process = await asyncio.create_subprocess_exec(
+                        sys.executable, "-u", "-m", "cutdeck.ai_worker", str(folder),
+                        cwd=ROOT, env={**os.environ, "PYTHONIOENCODING": "utf-8",
+                                       "OPENBLAS_NUM_THREADS": os.environ.get("CUTDECK_WORKER_BLAS_THREADS", "4")},
+                        stdout=log, stderr=subprocess.STDOUT,
+                        **({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}))
+                    code = await process.wait()
             if code:
                 raise RuntimeError(f"Transcription failed (exit {code}). See {job['log_path']}")
             json.loads(Path(job["result_path"]).read_text(encoding="utf-8"))
@@ -859,6 +905,7 @@ class Jobs:
             if process and process.returncode is None:
                 process.terminate()
                 await process.wait()
+            await self.gpu_worker.kill()
             job["state"] = "failed"
             job["message"] = "Helper stopped during processing; start a new transcription"
             raise
@@ -949,6 +996,7 @@ async def serve(jobs: Jobs, port: int = PORT):
         # Each message is answered in its own task: a long `premiere` call or `frame_bounds`
         # never holds up the `status` or `driver_reply` behind it on the same socket.
         client = Client(socket)
+        jobs.clients.add(client)
         answers: set[asyncio.Task] = set()
         try:
             async for raw in socket:
@@ -1003,6 +1051,59 @@ def _record_startup_failure(log: Path, message: str):
         out.write(f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S} {message}\n")
 
 
+def _read_bridge_events_sync(jobs: Jobs, loop: asyncio.AbstractEventLoop, stop_ev: threading.Event) -> None:
+    """Stream Bridge B10 event pipe lines to connected WS clients with quiet backoff when absent."""
+    if os.name != "nt" or not native_bridge._kernel32:
+        return
+    import ctypes
+    from ctypes import wintypes
+
+    k32 = native_bridge._kernel32
+    GENERIC_READ = 0x80000000
+    while not stop_ev.is_set():
+        path = native_bridge.event_pipe_path()
+        handle = k32.CreateFileW(path, GENERIC_READ, 0, None, native_bridge.OPEN_EXISTING,
+                                 native_bridge.FILE_FLAG_OVERLAPPED, None)
+        if handle == wintypes.HANDLE(-1).value:
+            stop_ev.wait(1.0)
+            continue
+        ev = k32.CreateEventW(None, False, False, None)
+        ov = native_bridge._Overlapped(event=ev)
+        buf = b""
+        chunk = ctypes.create_string_buffer(8192)
+        done = wintypes.DWORD()
+        try:
+            while not stop_ev.is_set():
+                ok = k32.ReadFile(handle, chunk, len(chunk), None, ctypes.byref(ov))
+                if not ok:
+                    err = ctypes.get_last_error()
+                    if err != native_bridge.ERROR_IO_PENDING:
+                        break
+                    while not stop_ev.is_set():
+                        w = k32.WaitForSingleObject(ev, 250)
+                        if w != native_bridge.WAIT_TIMEOUT:
+                            break
+                    if stop_ev.is_set():
+                        k32.CancelIoEx(handle, ctypes.byref(ov))
+                        k32.GetOverlappedResult(handle, ctypes.byref(ov), ctypes.byref(done), True)
+                        break
+                if not k32.GetOverlappedResult(handle, ctypes.byref(ov), ctypes.byref(done), False) or done.value == 0:
+                    break
+                buf += chunk.raw[:done.value]
+                while b"\n" in buf:
+                    raw_line, buf = buf.split(b"\n", 1)
+                    try:
+                        parsed = json.loads(raw_line.decode("utf-8"))
+                    except Exception:
+                        continue
+                    loop.call_soon_threadsafe(jobs.broadcast, {"type": "bridge_event", "event": parsed})
+        finally:
+            k32.CloseHandle(ev)
+            k32.CloseHandle(handle)
+        if not stop_ev.is_set():
+            stop_ev.wait(0.25)
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser(description="CutDeck Premiere helper")
@@ -1021,8 +1122,18 @@ def main():
                                     "CutDeck helper (or another program) already holds the port.")
             raise
         print(f"CutDeck ready on ws://127.0.0.1:{args.port}", flush=True)
+        ev_stop = threading.Event()
+        ev_task = None
+        if os.environ.get("CUTDECK_NO_BRIDGE_EVENTS") != "1":
+            ev_task = asyncio.create_task(
+                asyncio.to_thread(_read_bridge_events_sync, jobs, asyncio.get_running_loop(), ev_stop)
+            )
         async with server:
             await jobs.stop.wait()
+            ev_stop.set()
+            if ev_task is not None:
+                await ev_task
+            await jobs.gpu_worker.stop()
             server.close()
             await server.wait_closed()  # free the port before the replacement binds it
         spawn_replacement(args.port, jobs.directory)

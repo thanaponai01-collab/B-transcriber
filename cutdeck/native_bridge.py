@@ -41,7 +41,13 @@ WAIT_TIMEOUT = 0x102
 WAIT_FAILED = 0xFFFFFFFF
 _MAY_HAVE_RUN = ": the command may have run, read the result back before any retry"
 _ids = itertools.count(1)
-READS = ("host.info", "cmd.list", "mixer.list", "mixer.get", "lumetri.list", "lumetri.get", "transport.get", "marker.list")
+READS = (
+    "host.info", "cmd.list",
+    "mixer.list", "mixer.get", "mixer.meters", "mixer.components", "mixer.component_get",
+    "lumetri.list", "lumetri.get",
+    "colorgrade.info", "colorgrade.list", "colorgrade.get",
+    "transport.get", "marker.list",
+)
 _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True) if os.name == "nt" else None
 
 
@@ -172,6 +178,13 @@ def pipe_path() -> str:
     return "\\\\.\\pipe\\" + os.environ.get("CUTDECK_NATIVE_PIPE", DEFAULT_PIPE)
 
 
+def event_pipe_path() -> str:
+    ev = os.environ.get("CUTDECK_NATIVE_EVENTS_PIPE")
+    if ev:
+        return "\\\\.\\pipe\\" + ev
+    return pipe_path() + "Events"
+
+
 def _open(path: str, deadline: float):
     while True:
         handle = _kernel32.CreateFileW(path, GENERIC_READ_WRITE, 0, None, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, None)
@@ -213,6 +226,31 @@ def call(verb: str, timeout: float = 2.0, **args) -> dict:
     return _write(verb, timeout, args)
 
 
+def batch(ops: list[dict], timeout: float = 2.0) -> dict:
+    """Run 1..64 ops sequentially inside one Bridge tick (B6)."""
+    if not isinstance(ops, list) or not (1 <= len(ops) <= 64):
+        raise NativeBridgeError("bad_request", None, "batch requires 1 to 64 ops")
+    normalized: list[dict] = []
+    any_write = False
+    for idx, op in enumerate(ops):
+        if not isinstance(op, dict) or not isinstance(op.get("verb"), str):
+            raise NativeBridgeError("bad_request", None, f"batch op {idx} requires a string verb")
+        v = op["verb"]
+        op_args = op.get("args") or {}
+        if not isinstance(op_args, dict):
+            raise NativeBridgeError("bad_request", None, f"batch op {idx} args must be a dict")
+        if v == "batch":
+            raise NativeBridgeError("bad_request", None, "batch cannot be nested")
+        if v == "cmd.run":
+            admit(op_args.get("context"), op_args.get("command"))
+        if v not in READS:
+            any_write = True
+        normalized.append({"verb": v, "args": op_args})
+    if any_write:
+        receipts.void()
+    return _send_payload({"verb": "batch", "ops": normalized}, timeout)
+
+
 def _write(verb: str, timeout: float, args: dict) -> dict:
     if verb not in READS:
         receipts.void()
@@ -220,9 +258,13 @@ def _write(verb: str, timeout: float, args: dict) -> dict:
 
 
 def _send(verb: str, timeout: float, args: dict) -> dict:
+    return _send_payload({"verb": verb, "args": args}, timeout)
+
+
+def _send_payload(body: dict, timeout: float) -> dict:
     request_id = str(next(_ids))
     timeout_ms = max(1, round(timeout * 1000))
-    line = json.dumps({"id": request_id, "verb": verb, "args": args, "timeout_ms": timeout_ms}, ensure_ascii=False)
+    line = json.dumps({"id": request_id, **body, "timeout_ms": timeout_ms}, ensure_ascii=False)
     handle = _open(pipe_path(), time.monotonic() + timeout)
     overlapped = _Overlapped(event=_kernel32.CreateEventW(None, True, False, None))
     try:

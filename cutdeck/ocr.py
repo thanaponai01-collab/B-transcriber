@@ -11,8 +11,47 @@ from pathlib import Path
 
 from PIL import Image
 
+from cutdeck._native_core import get_core
+
 SCRIPT = Path(__file__).with_name("ocr.ps1")
 UPSCALE = 2
+
+
+def _lines_from_words(
+    raw_lines: list[list[tuple[str, int, int, int, int]]],
+    scale: float,
+    offset: tuple[int, int],
+) -> list[dict]:
+    ox, oy = offset
+    lines = []
+    for raw_words in raw_lines:
+        words = [
+            {
+                "text": text,
+                "box": (
+                    round(x / scale) + ox,
+                    round(y / scale) + oy,
+                    round((x + w) / scale) + ox,
+                    round((y + h) / scale) + oy,
+                ),
+            }
+            for text, x, y, w, h in raw_words
+        ]
+        if words:
+            boxes = [w["box"] for w in words]
+            lines.append(
+                {
+                    "text": " ".join(w["text"] for w in words),
+                    "words": words,
+                    "box": (
+                        min(b[0] for b in boxes),
+                        min(b[1] for b in boxes),
+                        max(b[2] for b in boxes),
+                        max(b[3] for b in boxes),
+                    ),
+                }
+            )
+    return lines
 
 
 def parse(out: str, scale: float = 1.0, offset: tuple[int, int] = (0, 0)) -> list[dict]:
@@ -41,6 +80,11 @@ def parse(out: str, scale: float = 1.0, offset: tuple[int, int] = (0, 0)) -> lis
 def read(image: Image.Image, offset: tuple[int, int] = (0, 0)) -> list[dict]:
     """Every line of text in `image` (boxes in its pixels, plus `offset`)."""
     big = image.convert("RGB").resize((image.width * UPSCALE, image.height * UPSCALE), Image.LANCZOS)
+    core = get_core()
+    if core is not None:
+        rgba = big.convert("RGBA")
+        raw_lines = core.ocr_rgba(rgba.tobytes(), rgba.width, rgba.height)
+        return _lines_from_words(raw_lines, UPSCALE, offset)
     fd, path = tempfile.mkstemp(suffix=".png", prefix="cutdeck-ocr-")
     os.close(fd)
     try:

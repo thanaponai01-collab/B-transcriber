@@ -89,3 +89,6 @@ files/
 
 # Robustness music bed (licensed track, local only; its sha256 is part of every music clip key)
 transcribe/eval/beds/
+
+# Rust build artifacts
+tools/cutdeck-core/target/

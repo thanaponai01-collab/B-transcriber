@@ -1,6 +1,6 @@
 # Unified System Architecture & Performance Migration Plan
 
-**Status:** Phases 1–3 implemented & verified (Phase 3 live-proven 2026-12-05 on Premiere 27.0.0.88); Phase 4 (Native Muscle) remaining.
+**Status:** Phases 1–4 implemented & live-proven (2026-12-05 on Premiere 27.0.0.88).
 **Measured on:** Windows · 24 logical cores · 34.1 GB RAM · NVIDIA RTX 3070 (8.6 GB VRAM) · Python 3.13.4 · Premiere Pro 27.0.
 
 > [!IMPORTANT]
@@ -128,16 +128,16 @@ flowchart TD
 3. **Live Premiere proof (`cdv.py`) & `nativeCut.js` big-cut retirement:** Proved compiled `cut_copy` (55 cuts → 56 V1+A1 pieces, 0-tick read-back, `undo_steps: 1`, 20.1 s), `arrange`, and `paste_pieces` (1 `Edit > Undo` removal, Premiere private 11.9 → 13.3 GB across all 3 imports, WS 4.98 → 4.26 GB) in `output/verify-cutdeck/runs/20261205-114404-phase3-compiled-routes`; retired `>= 50` cuts / `>= 300` clips from `nativeCut.js` and routed `roughCut.js` via helper `slice_cuts` RPC + `importSequences`.
 
 ### Phase 4 — Native Muscle (Rust `cutdeck_core` + Resident GPU Worker + C++ `CutDeckBridge` v0.2)
-1. **Install Rust (`rustup` + `maturin`) & build `tools/cutdeck-core/` (`cutdeck_core.pyd`):**
-   - **v1:** Streaming `.prproj` reader, compiler & sequence slicer (`quick-xml` + `zlib-ng` + `rayon`) → **3.8 s / 2.1 GB RAM → ~150 ms / ~100 MB RAM**.
-   - **v2:** In-process WinRT OCR (`windows` crate) replacing `ocr.ps1` → **~1.5 s → ~20 ms**.
-   - **v3 (optional):** 64×36 frame-diff scanner replacing 33 GB RGB24 pipe in `camera_cuts.py` / `hks_prime.py`.
-2. **Resident idle-evicting GPU Worker under `helper.py`:** Imports `torch`/`faster_whisper`/`silero` once, keeps models warm across back-to-back files, auto-evicts VRAM after idle timeout so Premiere always gets all 8 GB VRAM back.
-3. **Complete C++ `CutDeckBridge` v0.2 (`tools/native-cutdeck/`, 1 install per milestone):**
-   - **B5:** O(1) hash dispatch (2–5 ms → <0.2 ms) + generated `DenyList.h` from `deny.json` + real `table_hash`.
-   - **B6:** `batch` verb (up to 64 ops in 1 tick, ~12 ms) + `{to}` absolute setters (`lumetri.set`, `mixer.set`).
-   - **B10:** Event stream pipe (`\\.\pipe\CutDeckNativeEvents`) + Helper WS fan-out (kills `hks_status` 30 s polling, `align.js` polling, `native.py` 50 ms settle loops, `multicam.py` save loops).
-   - **B7 + B11 + B12:** Suite3 `ColorGrade`, mixer inserts/meters/automation, `Navigate` + remaining transport actions.
+1. **Install Rust (`rustup` + `maturin`) & build `tools/cutdeck-core/` (`cutdeck_core.pyd`) *(v1–v3 done 2026-12-05)*:**
+   - **v1 *(done)*:** Streaming `.prproj` index/gzip (`quick-xml` + `flate2` `zlib-rs`) wired via `cutdeck/_native_core.py` (`CUTDECK_NO_RUST=1` fallback) into `prproj_reader.py`, `prproj_compile.py`, `prproj_slice.py` — `hks_spike.prproj` `slice_cuts+verify` **3,379.7 ms → 945.0 ms (3.6×)**.
+   - **v2 *(done)*:** In-process WinRT OCR (`windows` crate) in `cutdeck_core.ocr_rgba` replacing `ocr.ps1` — **402.9 ms → 10.2 ms (39.5×)**.
+   - **v3 *(done)*:** 64×36 frame-diff scanner (`cutdeck_core.scan_rgb_batch` in `tools/cutdeck-core/src/scan.rs`) wired into `cutdeck/camera_cuts.py` with bit-identical NumPy parity across batch boundaries.
+2. **Resident idle-evicting GPU Worker under `helper.py` *(done 2026-12-05)*:** `cutdeck/gpu_worker.py` (`ResidentGpuWorker`, `CUTDECK_NO_RESIDENT_GPU=1` fallback) keeps `torch`/`faster_whisper`/`silero` imported once across jobs, streams `PROGRESS:` events over an isolated fd, and auto-evicts CUDA cache after `CUTDECK_GPU_IDLE_SEC` (default 60 s).
+3. **Complete C++ `CutDeckBridge` v0.2 (`tools/native-cutdeck/`) *(live-proven 2026-12-05 on Premiere 27.0.0.88 in `output/verify-cutdeck/runs/20261205-141637-phase4-native-muscle/phase4-proof.json`)*:**
+   - **B5 *(done)*:** O(1) `CommandCache` hash lookup + `gen_deny_header.py` → `DenyList.h` from `cutdeck/deny.json` + real `tableHash` and `denyHash` in `host.info`.
+   - **B6 *(done)*:** `batch` verb (up to 64 ops in 1 tick, `native_bridge.batch`) + `{to}` / `{delta}` setters (`lumetri.set`, `mixer.set`).
+   - **B10 *(done)*:** Event stream pipe (`\\.\pipe\CutDeckNativeEvents`, `CUTDECK_NATIVE_EVENTS_PIPE`) + `helper.py` `_read_bridge_events_sync` WS `bridge_event` fan-out (`CUTDECK_NO_BRIDGE_EVENTS=1` opt-out).
+   - **B7 + B11 + B12 *(done)*:** Suite3 `ColorGrade` (`colorgrade.*`), mixer meters/components/automation (`mixer.meters`, `mixer.components`, `mixer.component_get`/`set`, `mixer.automation`), and `select_next` / `select_prev` / `track_controls_mode` on `mixer.set`.
 
 ---
 

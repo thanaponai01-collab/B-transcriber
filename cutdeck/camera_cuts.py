@@ -52,6 +52,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 from PIL import Image
 
 from cutdeck import analysis_cache
+from cutdeck._native_core import get_core
 
 CACHE = Path(tempfile.gettempdir()) / "hks_cutpoints"
 
@@ -153,6 +154,7 @@ def _scan_stream(src, thumbs_f: Path, pairs_f: Path) -> tuple[list[float], list[
     diffs: list[float] = []
     pair_at: list[int] = []
     buf, prev_frac, n_done = None, 1.0, 0
+    core = get_core()
     with ThreadPoolExecutor(SCAN_WORKERS) as pool, open(thumbs_f, "wb") as tf, open(pairs_f, "wb") as pf:
         while True:
             i, got = full.get()
@@ -164,6 +166,21 @@ def _scan_stream(src, thumbs_f: Path, pairs_f: Path) -> tuple[list[float], list[
             buf, prev_i, m = bufs[i], i, got // size
             if m == 0:
                 break
+            if core is not None:
+                thumbs_b, batch_diffs, hit_offsets, pairs_b, prev_frac = core.scan_rgb_batch(
+                    buf[:m + 1], m, n_done > 0, prev_frac,
+                    SCAN_W, SCAN_H, THUMB, PAIR,
+                    float(LOOSE_DELTA), float(LOOSE_FRAC), float(LOOSE_RATIO),
+                )
+                tf.write(thumbs_b)
+                diffs.extend(batch_diffs)
+                pair_at.extend(n_done + h for h in hit_offsets)
+                if pairs_b:
+                    pf.write(pairs_b)
+                n_done += m
+                if got < SCAN_BATCH * size:
+                    break
+                continue
             lo = 2 if n_done == 0 else 1  # buf index of the first frame with one before it
             step = -(-m // SCAN_WORKERS)
             list(pool.map(lambda a: _batch_features(buf, gbuf, dbuf, a, min(a + step, m + 1), lo),
