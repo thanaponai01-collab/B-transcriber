@@ -161,6 +161,7 @@ denoise: true
 vad_threshold: 0.35        # Thai sentence-final particles (ครับ/ค่ะ) get cut at 0.5
 vad_min_speech_ms: 250
 vad_min_silence_ms: 500    # wider silence window keeps soft particles intact
+vad_lanes: 32              # batched Silero VAD lanes (>1 runs ranges in parallel)
 # RMS silence gate (2026-08-03): a second, energy-only pass that sub-splits a VAD
 # "speech" span wherever raw loudness drops below a floor for at least
 # rms_gate_min_gap_ms — independent of vad_threshold. Fixes multi-second "speech"
