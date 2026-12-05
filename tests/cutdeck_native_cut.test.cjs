@@ -161,29 +161,28 @@ test("a split never harms the next clip on the same track (clones park past the 
   ].map((x) => JSON.stringify(x)).sort());
 });
 
-test("scale: 432 cuts across a 5-track synced clip — exact result, no long clones parked", async () => {
-  const len = 45000;
-  const rows = [["video", 0, 0, len, 0], ...[0, 1, 2, 3].map((t) => ["audio", t, 0, len, 0])];
-  const cuts_frames = Array.from({ length: 432 }, (_, i) => [100 * i + 50, 100 * i + 60 + (i % 7)]);
-  const h = fakeHost(rows);
-  const r = await applyNativeCut(h.ppro, h.project, h.source, { cuts_frames, ticks_per_frame: golden.ticks_per_frame }, "big");
-  assert.equal(r.cuts, 432);
-  assert.ok(r.steps <= 8); // 5 fixed steps + one extra per 3,000-action batch (split, close gaps)
-  const { planCutApply } = require("../uxp/cutdeck/timeline/cutPlanApply.js");
-  const items = rows.map(([k, t, s, e, i]) => ({ id: `${k}${t}`, mediaType: k, track: t, startTicks: BigInt(s) * TPF, endTicks: BigInt(e) * TPF, inTicks: BigInt(i) * TPF }));
-  const plan = planCutApply(items, cuts_frames.map(([a, b]) => [BigInt(a) * TPF, BigInt(b) * TPF]));
-  const want = items.flatMap((it, i) => plan.edits[i].pieces.map((p) =>
-    JSON.stringify([it.mediaType, it.track, Number(p.startTicks / TPF), Number(p.endTicks / TPF), Number(p.inTicks / TPF)]))).sort();
-  assert.deepEqual(h.rowsOf(h.sequences.find((s) => s.name === "big")), want);
-  const long = h.clones.filter((n) => n > TPF);
-  assert.equal(long.length, 5, "only one full-length clone per track (the razor filler's source)");
-  // Review 2026-09-24: this was 75,950 before (7 full reads, flags and paths on each). Middle
-  // reads now skip paths, flags are read only under a cut, the copy is not pre-read.
-  console.log(`scale test host reads: ${h.hostReads}`);
-  assert.deepEqual(Object.keys(r.timings).sort(), ["close gaps", "copy sequence", "file in bin", "make razor fillers", "move markers", "name copy", "open copy", "read source",
-    "read-back", "reads", "reads razor", "reads remove", "remove cut pieces", "save project", "split at cut edges", "total", "trim razor fillers"]);
-  // Split and close-gaps run in 3,000-action batches; since 2026-12-01 they share one read each.
-  assert.ok(h.hostReads < 50000, `host reads ${h.hostReads}`);
+test("big-cut retirement: applyNativeCut refuses >= 50 cuts or >= 300 clips in favor of compiled route", async () => {
+  const { MAX_LIVE_CUTS, MAX_LIVE_CLIPS } = require("../uxp/cutdeck/timeline/nativeCut.js");
+  assert.equal(MAX_LIVE_CUTS, 50);
+  assert.equal(MAX_LIVE_CLIPS, 300);
+
+  // >= 50 cuts refused before editing
+  const h1 = fakeHost([["video", 0, 0, 10000, 0]]);
+  const manyCuts = Array.from({ length: MAX_LIVE_CUTS }, (_, i) => [10 * i + 1, 10 * i + 2]);
+  await assert.rejects(
+    applyNativeCut(h1.ppro, h1.project, h1.source, { cuts_frames: manyCuts, ticks_per_frame: golden.ticks_per_frame }, "big-cuts"),
+    /exceeds live limit/
+  );
+  assert.equal(h1.sequences.length, 1);
+
+  // >= 300 clips refused before editing
+  const manyClips = Array.from({ length: MAX_LIVE_CLIPS }, (_, i) => ["video", 0, i * 10, i * 10 + 5, 0]);
+  const h2 = fakeHost(manyClips);
+  await assert.rejects(
+    applyNativeCut(h2.ppro, h2.project, h2.source, { cuts_frames: [[1, 2]], ticks_per_frame: golden.ticks_per_frame }, "big-clips"),
+    /exceeds live limit/
+  );
+  assert.equal(h2.sequences.length, 1);
 });
 
 test("an audio clip between frames (Native Sync) still gets a razor filler, and the cut is exact", async () => {

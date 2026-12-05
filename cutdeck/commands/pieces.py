@@ -2,8 +2,13 @@
 and reorder them. cutdeck/driver_commands.py lists them in the one table."""
 from __future__ import annotations
 
+import asyncio
 import sys
+import tempfile
+import uuid
+from pathlib import Path
 
+from cutdeck import prproj_slice
 from cutdeck.commands.core import Command, PIECE_SUFFIX, Premiere, _flag, _nonblank, _range_arguments, _ticks
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND
 
@@ -162,14 +167,27 @@ async def _arrange(args: dict, premiere: Premiere) -> dict:
     if crossing:
         raise ValueError(f"these clips cross a block edge; cut there first (Add Edit) or move the edge: {crossing[:10]}")
     expected = _arranged(_clips(source), blocks)
-    await premiere("duplicate_sequence", {"sequence_name": args["sequence"], "result_name": args["result_name"]})
-    park = max(int(source["end_ticks"]), end) + PARK_GAP_TICKS
-    project = (await premiere("list_project", {"depth": 1}))["path"]
-    await premiere("build_sequence", {"project": project, "base": args["result_name"], "name": args["result_name"],
-                                      "items": [], "options": {"into": True, "steps": arrange_steps(blocks, park)}})
+    saved = await premiere("save_project", {})
+    src_path = (saved.get("path") or "").removeprefix("\\\\?\\")
+    if not src_path or not Path(src_path).is_file():
+        raise ValueError("open project is not saved on disk")
+    with tempfile.TemporaryDirectory(prefix="cutdeck-arrange-") as tmpdir:
+        dst_path = Path(tmpdir) / f"{uuid.uuid4().hex}.prproj"
+        sliced = await asyncio.to_thread(
+            prproj_slice.slice_arrange,
+            src_path,
+            dst_path,
+            sequence_name=args["sequence"],
+            result_name=args["result_name"],
+            blocks=blocks,
+            verify=True,
+        )
+        await premiere("import_sequences", {"path": str(dst_path), "sequence_ids": [sliced["sequence_id"]]})
+    await premiere("open_sequence", {"sequence": args["result_name"]})
     after = _clips(await premiere("read_timeline", {"sequence": args["result_name"]}))
     return {"sequence": args["result_name"], "blocks": [[str(f), str(t)] for f, t in blocks],
-            "missing": sorted(set(expected) - set(after)), "unexpected": sorted(set(after) - set(expected))}
+            "missing": sorted(set(expected) - set(after)), "unexpected": sorted(set(after) - set(expected)),
+            "route": "compiled"}
 
 
 MAX_PIECES = 500
@@ -245,16 +263,11 @@ async def _remove_temporaries(premiere: Premiere, show: str, temps: list[str]) -
 
 
 async def _paste_pieces(args: dict, premiere: Premiere) -> dict:
-    """Fixed cost whatever the piece count: make_subsequence of the span, cut_copy to the pieces,
-    arrange into play order (four steps up to CLONE_BATCH pieces), one paste_from of the whole into the target (a new copy
-    of the template when one is given); every temporary sequence removed. Never falls back to a
-    piece-by-piece route."""
+    """Compile the requested ``source`` pieces offline via ``prproj_slice.slice_pieces`` and
+    import once (with ``template``: zero temporaries, 1 Undo step; without ``template``: imports
+    one temporary piece sequence, copies/pastes into ``target`` at ``at_ticks``, and removes it)."""
     parent, template, name, pieces = args["source"], args["template"], args["target"], args["pieces"]
     at = int(args["at_ticks"])
-    free = _commit_free_gb()
-    if free is not None and free < MIN_COMMIT_FREE_GB:
-        raise ValueError(f"only {free:.1f} GB of memory left to commit; Premiere keeps what every cut used until it "
-                         "quits, and a build now could crash it. Save, restart Premiere, then run again.")
     names = {s["name"] for s in (await premiere("list_project", {"depth": 1}))["sequences"]}
     exists = name in names
     if template and template not in names:
@@ -269,76 +282,84 @@ async def _paste_pieces(args: dict, premiere: Premiere) -> dict:
     if any(x % tpf for p in pieces for x in p):
         raise ValueError(f"every piece edge must sit on a frame of {parent!r} ({tpf} ticks)")
     inside = [c for c in _clips(source) if c[2] < b and c[3] > a]
-    if not inside or min(c[2] for c in inside) > a:
-        raise ValueError(f"the first piece must start on a clip of {parent!r} (Make Subsequence drops a leading gap)")
-    # cut_copy splits clips only where it cuts, so a clip across an edge two pieces share stays whole,
-    # and arrange can't reorder across it. Pieces that still follow each other play as one.
+    if not inside:
+        raise ValueError(f"{parent!r} has no clips inside the requested pieces")
     runs: list[tuple[int, int]] = []
     for f, t in pieces:
         if runs and runs[-1][1] == f:
             runs[-1] = (runs[-1][0], t)
         else:
             runs.append((f, t))
-    across = sorted(x for x in {t for _, t in runs} & {f for f, _ in runs} if any(c[2] < x < c[3] for c in inside))
-    if across:
-        raise ValueError(f"two pieces meet at {across[0]} ticks, inside a clip of {parent!r}, and play in a new order: "
-                         "leave a frame between them, or cut the clip there first (Add Edit)")
-    await premiere("save_project", {})
+
+    own = _with_in(await premiere("read_timeline", {"sequence": template or name}))
+    saved = await premiere("save_project", {})
+    src_path = (saved.get("path") or "").removeprefix("\\\\?\\")
+    if not src_path or not Path(src_path).is_file():
+        raise ValueError("open project is not saved on disk")
+
     temps: list[str] = []
-    made_target = False
-    try:
-        span = f"{name} span{PIECE_SUFFIX}"
-        await premiere("make_subsequence", {"sequence": parent, "in_ticks": str(a), "out_ticks": str(b), "result_name": span})
-        temps.append(span)
-        kept = sorted((f - a, t - a) for f, t in runs)
-        edges = [0] + [x for k in kept for x in k] + [b - a]
-        cuts = [[f // tpf, t // tpf] for f, t in zip(edges[::2], edges[1::2]) if t > f]
-        cut = span
-        if cuts:
-            cut = f"{name} cut{PIECE_SUFFIX}"
-            await premiere("cut_copy", {"sequence_name": span, "result_name": cut,
-                                        "cuts": {"ticks_per_frame": str(tpf), "cuts_frames": cuts}})
-            temps.append(cut)
-        where, end = {}, 0
-        for f, t in kept:
-            where[(f, t)] = (end, end + t - f)
-            end += t - f
-        blocks = [where[(f - a, t - a)] for f, t in runs]
-        whole = cut
-        if blocks != sorted(blocks):
-            whole = f"{name} order{PIECE_SUFFIX}"
-            temps.append(whole)
-            arranged = await _arrange({"sequence": cut, "result_name": whole, "blocks": blocks}, premiere)
-            if arranged["missing"] or arranged["unexpected"]:
-                raise ValueError(f"the reorder did not land: missing {arranged['missing'][:5]}, unexpected {arranged['unexpected'][:5]}")
+    left: list[str] = []
+    with tempfile.TemporaryDirectory(prefix="cutdeck-pieces-") as tmpdir:
+        dst_path = Path(tmpdir) / f"{uuid.uuid4().hex}.prproj"
         if template:
-            await premiere("duplicate_sequence", {"sequence_name": template, "result_name": name})
-            made_target = True
-        own = _with_in(await premiere("read_timeline", {"sequence": name}))
-        temps.append(_piece_name(whole, 0, end))  # paste_from keeps it; removed below with the rest
-        pasted = await _paste_from({"source": whole, "target": name, "in_ticks": "0", "out_ticks": str(end),
-                                    "at_ticks": str(at), "v_offset": 0, "keep_piece": True}, premiere)
-        if pasted["missing"] or pasted["left_at_park"]:
-            raise ValueError(f"the paste into {name!r} did not land: missing {pasted['missing'][:5]}, "
-                             f"left at the park {pasted['left_at_park'][:5]}")
-    except Exception as exc:
-        left = await _remove_temporaries(premiere, parent, temps)
-        note = f" ({name!r} was made from the template and is only partly built: delete it before running again)" if made_target else ""
-        if left:
-            note += f" (left in the project, remove by hand: {left})"
-        raise ValueError(f"{exc}{note}") from exc
-    left = await _remove_temporaries(premiere, name, temps)
+            sliced = await asyncio.to_thread(
+                prproj_slice.slice_pieces,
+                src_path,
+                dst_path,
+                source_sequence=parent,
+                target_sequence=template,
+                result_name=name,
+                pieces=runs,
+                at_ticks=at,
+                keep_target_clips=True,
+                verify=True,
+            )
+            await premiere("import_sequences", {"path": str(dst_path), "sequence_ids": [sliced["sequence_id"]]})
+            await premiere("open_sequence", {"sequence": name})
+        else:
+            temp = f"{name} pieces{PIECE_SUFFIX}"
+            if temp in names:
+                await premiere("remove_piece", {"name": temp})
+            temps.append(temp)
+            sliced = await asyncio.to_thread(
+                prproj_slice.slice_pieces,
+                src_path,
+                dst_path,
+                source_sequence=parent,
+                target_sequence=parent,
+                result_name=temp,
+                pieces=runs,
+                at_ticks=0,
+                keep_target_clips=False,
+                verify=True,
+            )
+            try:
+                await premiere("import_sequences", {"path": str(dst_path), "sequence_ids": [sliced["sequence_id"]]})
+                temp_tl = await premiere("read_timeline", {"sequence": temp})
+                clip_ids = [c["id"] for t in temp_tl["tracks"] for c in t["clips"]]
+                await premiere("select_clips", {"sequence": temp, "clips": clip_ids})
+                await premiere("menu_command", {"path": "Edit > Copy", "sequence": temp})
+                await premiere("open_sequence", {"sequence": name})
+                await premiere("set_playhead", {"sequence": name, "ticks": str(at)})
+                await premiere("menu_command", {"path": "Edit > Paste", "sequence": name})
+            except Exception as exc:
+                left = await _remove_temporaries(premiere, parent, temps)
+                note = f" (left in the project, remove by hand: {left})" if left else ""
+                raise ValueError(f"{exc}{note}") from exc
+            left = await _remove_temporaries(premiere, name, temps)
+
     plan, shift = [], at
     for f, t in runs:
         plan += [(k, n, max(s, f) - f + shift, min(e, t) - f + shift) for k, n, s, e in inside if s < t and e > f]
         shift += t - f
-    # What is left of a target clip the paste overwrote is the target's own, not a pasted one.
+    # What is left of a target clip the paste kept or trimmed is the target's own, not a pasted one.
     built = [c[:4] for c in _with_in(await premiere("read_timeline", {"sequence": name}))
-             if not any(o[:2] == c[:2] and o[2] <= c[2] and c[3] <= o[3] and c[4] - o[4] == c[2] - o[2] for o in own)]
+             if not any(o[:2] == c[:2] and o[2] <= c[2] and c[3] <= o[3] and o[4] - c[4] == o[2] - c[2] for o in own)]
     await premiere("save_project", {})
-    return {"sequence": name, "pieces": len(pieces), "length_ticks": str(end),
+    return {"sequence": name, "pieces": len(pieces), "length_ticks": sliced["length_ticks"],
             "missing": sorted(set(plan) - set(built))[:50], "unexpected": sorted(set(built) - set(plan))[:50],
-            "temporaries_removed": [t for t in temps if t not in left], "temporaries_left": left}
+            "temporaries_removed": [t for t in temps if t not in left], "temporaries_left": left,
+            "route": "compiled"}
 
 
 async def _paste_from_guarded(args: dict, premiere: Premiere) -> dict:

@@ -1,6 +1,6 @@
 # Unified System Architecture & Performance Migration Plan
 
-**Status:** Merged master design from both sessions (Python & Hardware Audit (`83b2a50a`) + Helper & CutDeck Bridge Audit (`0bf55baf`)) — **not yet built**.
+**Status:** Phases 1–3 implemented & verified (Phase 3 live-proven 2026-12-05 on Premiere 27.0.0.88); Phase 4 (Native Muscle) remaining.
 **Measured on:** Windows · 24 logical cores · 34.1 GB RAM · NVIDIA RTX 3070 (8.6 GB VRAM) · Python 3.13.4 · Premiere Pro 27.0.
 
 > [!IMPORTANT]
@@ -120,12 +120,12 @@ flowchart TD
    - Drive `native_*` action allow-lists from proof metadata instead of hardcoded Python tuples.
 5. **Wire `CutDeckTransmit` into `export_frame` / `read_frame`:** Transmit shared-memory first (**~38 ms**) → fallback UXP `exportSequenceFrame` (**~115 ms**).
 
-### Phase 3 — Migrate Heavy Sequence Commands to Compiled Route
-1. **Build offline Sequence Slicer** (clones existing saved sequence clip subgraphs, trims `<InPoint>`/`<OutPoint>`/`<Start>`/`<End>` around cut spans or reordered pieces, preserving all effects, masks, keyframes, and links).
-2. **Wire Always-Compiled & Auto-Routed policy:**
-   - Always compiled: `rough_cut`, `apply_cuts`, `paste_pieces`, `arrange`, `build_sequence`.
-   - Auto-routed (`< 50` cuts & `< 300` clips = live; else compiled): `cut_words`, `clean_speech`, `keep_words`, `cut_copy`.
-3. **Live Premiere proof (`cdv.py`)** on a scratch copy of a real 2 h project: verify 0-tick read-back, 1 Undo step, and **~0 GB Premiere RAM delta** vs +4–8 GB before; then retire `nativeCut.js` big-cut path.
+### Phase 3 — Migrate Heavy Sequence Commands to Compiled Route *(Done & live-proven 2026-12-05)*
+1. **Build offline Sequence Slicer (`cutdeck/prproj_slice.py`):** Clones existing saved sequence clip subgraphs (`slice_cuts`, `slice_arrange`, `slice_pieces`), trims `<InPoint>`/`<OutPoint>`/`<Start>`/`<End>` around cut spans or reordered pieces, preserving effects, masks, keyframes, disabled state, N-way links, non-overlapping transitions, and shifted markers.
+2. **Wire Always-Compiled & Auto-Routed policy (`cutdeck/compiled_routes.py`, `cutdeck/helper.py`, `cutdeck/commands/pieces.py`):**
+   - Always compiled: `apply_cuts`, `paste_pieces`, `arrange`, `build_sequence` (new builds).
+   - Auto-routed (`< 50` cuts & `< 300` clips = live; else compiled): `cut_copy` (covering `cut_words`, `clean_speech`, `keep_words`).
+3. **Live Premiere proof (`cdv.py`) & `nativeCut.js` big-cut retirement:** Proved compiled `cut_copy` (55 cuts → 56 V1+A1 pieces, 0-tick read-back, `undo_steps: 1`, 20.1 s), `arrange`, and `paste_pieces` (1 `Edit > Undo` removal, Premiere private 11.9 → 13.3 GB across all 3 imports, WS 4.98 → 4.26 GB) in `output/verify-cutdeck/runs/20261205-114404-phase3-compiled-routes`; retired `>= 50` cuts / `>= 300` clips from `nativeCut.js` and routed `roughCut.js` via helper `slice_cuts` RPC + `importSequences`.
 
 ### Phase 4 — Native Muscle (Rust `cutdeck_core` + Resident GPU Worker + C++ `CutDeckBridge` v0.2)
 1. **Install Rust (`rustup` + `maturin`) & build `tools/cutdeck-core/` (`cutdeck_core.pyd`):**

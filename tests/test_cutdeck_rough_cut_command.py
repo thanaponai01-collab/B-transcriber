@@ -4,6 +4,7 @@ entries of cutdeck/rough_cut_presets.yaml, nothing else."""
 import asyncio
 import json
 import sys
+import uuid
 from pathlib import Path
 
 import pytest
@@ -36,22 +37,42 @@ def _helper(tmp_path, monkeypatch, frames=((10, 20),)):
                                json.dumps([list(f) for f in frames]), **kwargs)
 
     monkeypatch.setattr(asyncio, "create_subprocess_exec", stub_exec)
+    proj_file = tmp_path / "live.prproj"
+    proj_file.parent.mkdir(parents=True, exist_ok=True)
+    proj_file.write_bytes(b"stub")
+    sliced_calls = []
+
+    def stub_slice_cuts(src, dst, **kwargs):
+        sliced_calls.append(kwargs)
+        Path(dst).write_bytes(b"donor")
+        return {"sequence_id": str(uuid.uuid4()), "name": kwargs["result_name"], "cuts": 1,
+                "removed_seconds": 0.3, "splits": 0}
+
+    monkeypatch.setattr("cutdeck.compiled_routes.prproj_slice.slice_cuts", stub_slice_cuts)
     jobs = Jobs(tmp_path)
 
     async def call_driver(command, args):
-        panel.append((command, COMMANDS[command].prepare(args, jobs._job)))
-        return {"read_audio_range": _CAPTURE, "apply_cuts": _APPLIED}.get(command, {})
+        panel.append((command, COMMANDS[command].prepare(args, jobs._hydrated_job)))
+        return {
+            "read_audio_range": _CAPTURE,
+            "read_sequence": {"sequence_id": "sequence", "name": "Live"},
+            "save_project": {"path": str(proj_file), "saved": True},
+            "import_sequences": {"imported": True},
+        }.get(command, {})
 
     monkeypatch.setattr(jobs, "_call_driver", call_driver)
+    jobs._test_sliced_calls = sliced_calls
     return jobs, panel, children
 
 
 def test_one_call_reads_the_range_analyses_and_cuts_a_copy(tmp_path, monkeypatch):
     jobs, panel, children = _helper(tmp_path, monkeypatch)
     result = asyncio.run(jobs.premiere("rough_cut", {"speech_protection": False}))
-    assert [c for c, _ in panel] == ["read_audio_range", "apply_cuts"]
-    assert panel[1][1]["sequence_id"] == "sequence" and panel[1][1]["cuts"]["cuts_frames"] == [[10, 20]]
-    assert result["state"] == "applied" and result["sequence"] == _APPLIED["name"]
+    assert [c for c, _ in panel] == ["read_audio_range", "read_sequence", "save_project", "import_sequences", "open_sequence"]
+    assert jobs._test_sliced_calls[0]["sequence_id"] == "sequence"
+    assert jobs._test_sliced_calls[0]["cuts_frames"] == [[10, 20]]
+    assert result["state"] == "applied" and result["sequence"].startswith("Live")
+    assert result["applied"]["route"] == "compiled" and result["applied"]["undo_steps"] == 1
     assert result["total_cuts"] == 1 and result["removed_seconds"] == 0.3
     assert result["preset"] == "aggressive" and result["speech_protection"] is False
     assert "--asr" not in children[0]

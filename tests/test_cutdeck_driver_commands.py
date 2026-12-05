@@ -251,12 +251,14 @@ class _PasteHost:
     `land_v` tracks up); build_sequence clone overwrites, lift removes clips starting in range."""
     S = 254016000000
 
-    def __init__(self, land_v=0):
+    def __init__(self, land_v=0, prproj_path=None):
         self.seqs = {"Split": [("V", 1, 0, 6 * self.S), ("V", 2, 2 * self.S, 8 * self.S), ("A", 1, 0, 6 * self.S)],
                      "YT": [("V", 1, 0, 10 * self.S), ("A", 1, 0, 10 * self.S)]}
         self.land_v, self.clipboard, self.playhead, self.calls = land_v, None, {}, []
         self.transactions = 0
         self.active, self.fail_paste, self.fail_on = None, False, set()
+        self.prproj_path = prproj_path
+        self.donors = {}
 
     def timeline(self, name):
         tracks = {}
@@ -288,7 +290,15 @@ class _PasteHost:
             at = self.playhead[args["sequence"]] - min(s for _, _, s, _ in self.clipboard)  # earliest clip at the playhead
             self.seqs[args["sequence"]] += [(k, n + (self.land_v if k == "V" else 0), s + at, e + at) for k, n, s, e in self.clipboard]
         elif command == "list_project":
-            return {"path": "E:/day.prproj", "sequences": [{"name": n} for n in self.seqs]}
+            return {"path": str(self.prproj_path or "E:/day.prproj"), "sequences": [{"name": n} for n in self.seqs]}
+        elif command == "save_project":
+            return {"path": str(self.prproj_path or "E:/day.prproj"), "saved": True}
+        elif command == "import_sequences":
+            for sid in args["sequence_ids"]:
+                name, clips = self.donors[sid]
+                self.seqs[name] = clips
+        elif command == "select_clips":
+            pass
         elif command == "build_sequence":
             seq = self.seqs[args["base"]]
             for st in args["options"]["steps"]:
@@ -364,15 +374,57 @@ def _arrange(host, blocks, sequence="Cut"):
     return asyncio.run(driver_commands.COMMANDS["arrange"].run(args, host))
 
 
-def test_arrange_plays_the_blocks_in_the_new_order_on_a_copy():
+def _wire_compiled_host(host, tmp_path, monkeypatch):
+    proj = tmp_path / "day.prproj"
+    proj.write_bytes(b"stub")
+    host.prproj_path = proj
+
+    def fake_slice_arrange(src, dst, *, sequence_name, result_name, blocks, verify=False):
+        sid = f"arr-{result_name}"
+        stretch_s, stretch_e = min(f for f, _ in blocks), max(t for _, t in blocks)
+        shifts, at = [], stretch_s
+        for f, t in blocks:
+            shifts.append((f, t, at - f))
+            at += t - f
+        out = []
+        for k, n, s, e in host.seqs[sequence_name]:
+            if e <= stretch_s or s >= stretch_e:
+                out.append((k, n, s, e))
+            else:
+                delta = next(d for f, t, d in shifts if f <= s and e <= t)
+                out.append((k, n, s + delta, e + delta))
+        host.donors[sid] = (result_name, out)
+        Path(dst).write_bytes(b"donor")
+        return {"sequence_id": sid, "name": result_name}
+
+    def fake_slice_pieces(src, dst, *, source_sequence, target_sequence, result_name, pieces, at_ticks=0, keep_target_clips=True, verify=False):
+        sid = f"pcs-{result_name}"
+        out = list(host.seqs[target_sequence]) if keep_target_clips else []
+        cursor = at_ticks
+        for f, t in pieces:
+            for k, n, s, e in host.seqs[source_sequence]:
+                lo, hi = max(s, f), min(e, t)
+                if lo < hi:
+                    out.append((k, n, cursor + (lo - f), cursor + (hi - f)))
+            cursor += t - f
+        host.donors[sid] = (result_name, out)
+        Path(dst).write_bytes(b"donor")
+        return {"sequence_id": sid, "name": result_name, "length_ticks": str(cursor - at_ticks)}
+
+    monkeypatch.setattr("cutdeck.commands.pieces.prproj_slice.slice_arrange", fake_slice_arrange)
+    monkeypatch.setattr("cutdeck.commands.pieces.prproj_slice.slice_pieces", fake_slice_pieces)
+
+
+def test_arrange_plays_the_blocks_in_the_new_order_on_a_copy(tmp_path, monkeypatch):
     S = _PasteHost.S
     host = _PasteHost()
+    _wire_compiled_host(host, tmp_path, monkeypatch)
     # A 2 s intro left alone, then three pieces A (2-4), B (4-7, with a V2 cover), C (7-8); an outro.
     cut = [("V", 1, 0, 2 * S), ("V", 1, 2 * S, 4 * S), ("V", 1, 4 * S, 7 * S), ("V", 2, 5 * S, 6 * S),
            ("V", 1, 7 * S, 8 * S), ("A", 1, 2 * S, 4 * S), ("A", 1, 4 * S, 7 * S), ("V", 1, 8 * S, 9 * S)]
     host.seqs["Cut"] = list(cut)
     out = _arrange(host, [(7 * S, 8 * S), (4 * S, 7 * S), (2 * S, 4 * S)])  # C, B, A
-    assert out["missing"] == [] and out["unexpected"] == []
+    assert out["missing"] == [] and out["unexpected"] == [] and out["route"] == "compiled"
     assert sorted(host.seqs["Cut v2"]) == sorted([
         ("V", 1, 0, 2 * S), ("V", 1, 2 * S, 3 * S),                          # intro, C
         ("V", 1, 3 * S, 6 * S), ("V", 2, 4 * S, 5 * S), ("A", 1, 3 * S, 6 * S),  # B with its cover
@@ -447,18 +499,19 @@ def _parent(host, seconds):
     return S
 
 
-def test_paste_pieces_plays_the_pieces_in_order_on_a_template_copy_and_cleans_up():
+def test_paste_pieces_plays_the_pieces_in_order_on_a_template_copy_and_cleans_up(tmp_path, monkeypatch):
     host = _PasteHost()
+    _wire_compiled_host(host, tmp_path, monkeypatch)
     S = _parent(host, 20)
     half = S // 2
     out = _derive(host, [(10 * S, 12 * S + half), (2 * S, 3 * S), (15 * S + half, 17 * S)])
-    assert out["missing"] == [] and out["unexpected"] == []
+    assert out["missing"] == [] and out["unexpected"] == [] and out["route"] == "compiled"
     short = sorted(host.seqs["Short"])
     assert ("V", 6, 0, 3 * S) in short  # the template's title stays
     assert ("A", 1, 0, S) in short and ("A", 1, 2 * S, 2 * S + half) in short  # piece 1 at 0
     assert ("V", 2, 2 * S + half, 3 * S + half) in short  # piece 2 right after piece 1
     assert ("V", 1, 3 * S + half, 4 * S) in short and ("V", 1, 4 * S, 5 * S) in short  # piece 3
-    assert not any(n.endswith(driver_commands.PIECE_SUFFIX) for n in host.seqs)  # every temporary removed
+    assert not any(n.endswith(driver_commands.PIECE_SUFFIX) for n in host.seqs)  # zero temporaries
     assert host.seqs["Template"] == [("V", 6, 0, 3 * S)] and len(host.seqs["Parent"]) == 60  # never edited
     assert host.calls.count("save_project") == 2
 
@@ -483,22 +536,9 @@ def test_paste_pieces_refuses_overlapping_pieces_and_an_existing_name():
         raise AssertionError("overwrote an existing sequence")
 
 
-def test_a_failed_paste_pieces_removes_its_temporaries_and_names_the_half_built_target():
+def test_paste_pieces_plays_touching_pieces_that_still_follow_each_other_as_one_block(tmp_path, monkeypatch):
     host = _PasteHost()
-    S = _parent(host, 20)
-    host.fail_paste = True
-    before = set(host.seqs)
-    try:
-        _derive(host, [(10 * S, 12 * S), (2 * S, 3 * S)])
-    except ValueError as e:
-        assert "no clip starts at" in str(e) and "'Short' was made from the template" in str(e)
-    else:
-        raise AssertionError("a failed paste reported success")
-    assert set(host.seqs) - before == {"Short"}  # every temporary removed, even the active one
-
-
-def test_paste_pieces_plays_touching_pieces_that_still_follow_each_other_as_one_block():
-    host = _PasteHost()
+    _wire_compiled_host(host, tmp_path, monkeypatch)
     S = _parent(host, 20)
     half = S // 2
     out = _derive(host, [(10 * S, 11 * S + half), (11 * S + half, 13 * S), (2 * S, 3 * S)])
@@ -506,78 +546,33 @@ def test_paste_pieces_plays_touching_pieces_that_still_follow_each_other_as_one_
     assert ("V", 1, S, 2 * S) in host.seqs["Short"]  # the clip across the shared edge, whole
 
 
-def test_paste_pieces_refuses_touching_pieces_in_a_new_order_before_touching_premiere():
+def test_paste_pieces_without_template_cleans_up_temp_and_pastes_into_target(tmp_path, monkeypatch):
     host = _PasteHost()
+    _wire_compiled_host(host, tmp_path, monkeypatch)
     S = _parent(host, 20)
-    half = S // 2
-    try:
-        _derive(host, [(3 * S + half, 5 * S), (2 * S, 3 * S + half)])
-    except ValueError as e:
-        assert "meet at" in str(e) and "leave a frame" in str(e) and "made from the template" not in str(e)
-    else:
-        raise AssertionError("reordered across a clip")
-    assert "make_subsequence" not in host.calls and "Short" not in host.seqs
+    host.seqs["Existing"] = [("V", 6, 0, 3 * S)]
+    args = driver_commands.COMMANDS["paste_pieces"].prepare(
+        {"source": "Parent", "target": "Existing",
+         "pieces": [{"from_ticks": str(10 * S), "to_ticks": str(12 * S)},
+                    {"from_ticks": str(2 * S), "to_ticks": str(3 * S)}]}, None)
+    out = asyncio.run(driver_commands.COMMANDS["paste_pieces"].run(args, host))
+    assert out["missing"] == [] and out["unexpected"] == [] and out["route"] == "compiled"
+    assert out["temporaries_left"] == []
+    assert not any(n.endswith(driver_commands.PIECE_SUFFIX) for n in host.seqs)
+    assert host.active == "Existing"
 
 
-def test_a_paste_pieces_failure_before_the_template_copy_does_not_name_a_target():
+def test_paste_pieces_names_temp_it_could_not_remove_without_template(tmp_path, monkeypatch):
     host = _PasteHost()
+    _wire_compiled_host(host, tmp_path, monkeypatch)
     S = _parent(host, 20)
-    host.fail_on = {"cut_copy"}
-    before = set(host.seqs)
-    try:
-        _derive(host, [(10 * S, 12 * S), (2 * S, 3 * S)])
-    except ValueError as e:
-        assert "cut_copy failed" in str(e) and "made from the template" not in str(e)
-    else:
-        raise AssertionError("a failed cut reported success")
-    assert set(host.seqs) == before
-
-
-def test_paste_pieces_names_the_temporaries_it_could_not_remove():
-    # Live 2026-11-26: in a Premiere session a few minutes old every remove_piece threw "The script
-    # object is no longer valid." for a minute, and the temporaries stayed with nothing said.
-    host = _PasteHost()
-    S = _parent(host, 20)
+    host.seqs["Existing"] = [("V", 6, 0, 3 * S)]
     host.fail_on = {"remove_piece"}
-    out = _derive(host, [(10 * S, 12 * S), (2 * S, 3 * S)])
-    assert out["missing"] == [] and out["unexpected"] == []
-    assert out["temporaries_left"] == ["Short span (CutDeck piece)", "Short cut (CutDeck piece)", "Short order (CutDeck piece)",
-                                       "Short order (CutDeck piece) 0.000-3.000s (CutDeck piece)"]
-    host = _PasteHost()
-    S = _parent(host, 20)
-    host.fail_on = {"remove_piece", "cut_copy"}
-    try:
-        _derive(host, [(10 * S, 12 * S), (2 * S, 3 * S)])
-    except ValueError as e:
-        assert "cut_copy failed" in str(e) and "Short span (CutDeck piece)" in str(e) and "remove by hand" in str(e)
-    else:
-        raise AssertionError("a failed cut reported success")
-
-
-def test_paste_pieces_removes_only_its_own_pieces_and_leaves_the_short_open():
-    host = _PasteHost()
-    S = _parent(host, 20)
-    kept = {"Short yt 1.000-3.000s (CutDeck piece)", "Short 2 span (CutDeck piece)"}  # a kept piece; another run's
-    for n in kept:
-        host.seqs[n] = []
-    out = _derive(host, [(10 * S, 12 * S), (2 * S, 3 * S)])
-    assert out["missing"] == [] and out["unexpected"] == []
-    assert kept <= set(host.seqs) and host.active == "Short"
-
-
-def test_paste_pieces_refuses_to_start_when_memory_is_nearly_gone(monkeypatch):
-    # Live 2026-11-26: 17 soak runs took Premiere to 41 GB private with 0.6 GB of commit left;
-    # Premiere keeps what each cut used until it quits, so the next run would have crashed it.
-    monkeypatch.setattr("cutdeck.commands.pieces._commit_free_gb", lambda: 2.0)
-    host = _PasteHost()
-    S = _parent(host, 5)
-    try:
-        _derive(host, [(0, S)])
-    except ValueError as e:
-        assert "restart Premiere" in str(e) and "2.0 GB" in str(e)
-    else:
-        raise AssertionError("started a build with no memory left")
-    assert host.calls == []  # refused before touching Premiere
+    args = driver_commands.COMMANDS["paste_pieces"].prepare(
+        {"source": "Parent", "target": "Existing",
+         "pieces": [{"from_ticks": str(10 * S), "to_ticks": str(12 * S)}]}, None)
+    out = asyncio.run(driver_commands.COMMANDS["paste_pieces"].run(args, host))
+    assert out["temporaries_left"] == ["Existing pieces (CutDeck piece)"]
 
 
 def test_paste_pieces_without_a_template_needs_an_existing_target():
