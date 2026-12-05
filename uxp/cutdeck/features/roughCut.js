@@ -121,7 +121,7 @@ function createRoughCutFeature({
     });
     await project.importSequences(sliced.donor_path, [ppro.Guid.fromString(sliced.sequence_id)]);
     const imported = (await project.getSequences()).find((s) => String(s.guid) === sliced.sequence_id);
-    if (imported) await openAndActivate(ppro, project, imported);
+    if (imported) await openAndActivate(project, imported);
     return {
       cuts: sliced.cuts,
       removedTicks: BigInt(sliced.removed_ticks || 0),
