@@ -830,6 +830,30 @@ async function saveProject(ppro) {
   return { saved: await project.save(), path: project.path };
 }
 
+/* close_project / open_project: silent close and reopen of the active project for in-place
+   compiled .prproj updates (avoids Project.importSequences's PProHeadless.exe RAM leak).
+   APIs (reference/adobe/api/premierepro.txt): Project.close (:488), Project.open (:512),
+   CloseProjectOptions (:144-151), OpenProjectOptions (:465-472). Proven live 2026-12-05 (27.0.0.88). */
+async function closeProject(ppro) {
+  const project = await activeProject(ppro);
+  const path = project.path;
+  const opts = new ppro.CloseProjectOptions();
+  opts.setPromptIfDirty(false);
+  opts.setShowCancelButton(false);
+  const closed = await project.close(opts);
+  return { closed, path };
+}
+
+async function openProject(ppro, { path }) {
+  const opts = new ppro.OpenProjectOptions();
+  opts.setAddToMRUList(false);
+  opts.setShowWarningDialog(false);
+  opts.setShowConvertProjectDialog(false);
+  opts.setShowLocateFileDialog(false);
+  const opened = await ppro.Project.open(path, opts);
+  return { opened: !!opened, path: opened ? opened.path : null };
+}
+
 /* export_frame: the sequence at `ticks` (default: the playhead) as a JPEG (default) or PNG
    (Exporter.exportSequenceFrame supports bmp, dpx, gif, jpg, exr, png, tga, tif per
    reference/adobe/docs/ppro-reference/classes/exporter.md:19 and
@@ -896,6 +920,8 @@ function controlHandlers(ppro) {
     add_subclip: (args) => addSubclip(ppro, args),
     finish_multicam: (args) => finishMulticam(ppro, args),
     save_project: () => saveProject(ppro),
+    close_project: () => closeProject(ppro),
+    open_project: (args) => openProject(ppro, args),
     create_project: (args) => createProject(ppro, args),
     export_frame: (args) => exportFrame(ppro, args),
   };

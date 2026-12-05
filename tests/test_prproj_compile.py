@@ -318,9 +318,14 @@ def test_compile_sequence_command_prepare_validates_args(tmp_path):
             prepare(bad, None)
 
 
-def test_compile_sequence_command_runner_imports_and_cleans_temp_file():
+def test_compile_sequence_command_runner_imports_and_cleans_temp_file(tmp_path, monkeypatch):
     import asyncio
-    from cutdeck import driver_commands
+    import shutil
+    from cutdeck import compiled_routes, driver_commands, prproj_donor
+
+    monkeypatch.setattr(compiled_routes, "BACKUP_DIR", tmp_path / "_backups")
+    proj_copy = tmp_path / "proj.prproj"
+    shutil.copyfile(SRC, proj_copy)
 
     cmd = driver_commands.COMMANDS["compile_sequence"]
     calls = []
@@ -328,8 +333,15 @@ def test_compile_sequence_command_runner_imports_and_cleans_temp_file():
 
     async def fake_premiere(name, args):
         calls.append((name, args))
-        if name == "list_project":
-            return {"path": rf"\\?\{SRC}"}
+        if name == "duplicate_sequence":
+            res = prproj_donor.write_donor(proj_copy, proj_copy, sequence=args["sequence_name"], name=args["result_name"])
+            return {"name": res["name"], "sequence_id": res["sequence_id"]}
+        if name == "save_project":
+            return {"path": rf"\\?\{proj_copy}", "saved": True}
+        if name == "close_project":
+            return {"closed": True, "path": str(proj_copy)}
+        if name == "open_project":
+            return {"opened": True, "path": args["path"]}
         if name == "import_sequences":
             donor = Path(args["path"])
             seen_donor["path"] = donor
@@ -342,7 +354,7 @@ def test_compile_sequence_command_runner_imports_and_cleans_temp_file():
 
     items = [{"media": MEDIA, "in_ticks": "0", "out_ticks": _ticks(1.5), "at_ticks": "0", "v": 0, "a": 0}]
 
-    # 1. Explicit src: only import_sequences is called (never list_project or save_project).
+    # 1. Explicit external src: only import_sequences is called (never list_project or save_project).
     args1 = cmd.prepare({"seed_sequence": "Sequence 01", "name": "Compiled Cmd", "items": items, "src": str(SRC)}, None)
     res1 = asyncio.run(cmd.run(args1, fake_premiere))
     assert [c[0] for c in calls] == ["import_sequences"]
@@ -352,12 +364,13 @@ def test_compile_sequence_command_runner_imports_and_cleans_temp_file():
     assert res1["imported"] == {"imported": ["Compiled Cmd"]}
     assert res1["opened"] is False
 
-    # 2. Omitted src with save=False and open=True: list_project -> import_sequences -> open_sequence.
+    # 2. Omitted src (open project) with open=True: duplicate -> save -> close -> open -> open_sequence (no import_sequences).
     calls.clear()
     args2 = cmd.prepare({"seed_sequence": "Sequence 01", "name": "Compiled Cmd", "items": items, "open": True}, None)
     res2 = asyncio.run(cmd.run(args2, fake_premiere))
-    assert [c[0] for c in calls] == ["list_project", "import_sequences", "open_sequence"]
+    assert [c[0] for c in calls] == ["duplicate_sequence", "save_project", "close_project", "open_project", "open_sequence"]
     assert res2["opened"] is True
+    assert any(s["name"] == "Compiled Cmd" for s in read_project(proj_copy)["sequences"])
 
 
 def test_index_object_spans_handles_nested_same_tags_and_duplicates():

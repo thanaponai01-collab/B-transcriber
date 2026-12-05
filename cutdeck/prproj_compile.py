@@ -873,6 +873,7 @@ def compile_sequence(
     seed_sequence: str | None = None,
     name: str | None = None,
     verify: bool = False,
+    in_place: bool = False,
 ) -> dict:
     """Compile ``spec`` onto ``seed_sequence`` from ``src``, writing a donor ``.prproj`` at ``dst``."""
     seed = seed_sequence or spec.get("seed_sequence")
@@ -881,7 +882,7 @@ def compile_sequence(
         raise ValueError("seed_sequence is required")
     if not seq_name or not isinstance(seq_name, str):
         raise ValueError("output sequence name is required")
-    if seq_name == seed:
+    if not in_place and seq_name == seed:
         raise ValueError("output sequence name must differ from seed_sequence")
 
     comp = _Compiler.from_path(src, index_prototypes=True)
@@ -984,13 +985,16 @@ def compile_sequence(
     parts.append(out_xml[pos:])
     out_xml = "".join(parts)
 
-    old_tag, new_tag = f"<Name>{escape(seed)}</Name>", f"<Name>{escape(seq_name)}</Name>"
-    if old_tag not in out_xml:
-        raise ValueError(f"no {old_tag} to rename")
-    out_xml = out_xml.replace(old_tag, new_tag)
     old_id = seed_el.get("ObjectUID")
-    new_id = str(uuid.uuid4())
-    out_xml = out_xml.replace(old_id, new_id)
+    if in_place:
+        new_id = old_id
+    else:
+        old_tag, new_tag = f"<Name>{escape(seed)}</Name>", f"<Name>{escape(seq_name)}</Name>"
+        if old_tag not in out_xml:
+            raise ValueError(f"no {old_tag} to rename")
+        out_xml = out_xml.replace(old_tag, new_tag)
+        new_id = str(uuid.uuid4())
+        out_xml = out_xml.replace(old_id, new_id)
 
     link_blocks = [_link_object_xml(oid, v_oid, a_oid) for oid, v_oid, a_oid in links]
     added_text = "".join(f"\t{blk}\n" for blk in [*comp.appended, *link_blocks])

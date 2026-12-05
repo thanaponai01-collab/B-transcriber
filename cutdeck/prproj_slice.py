@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
 import re
+import shutil
+import time
 import uuid
 from bisect import bisect_right
 from pathlib import Path
@@ -336,6 +339,8 @@ def _finalize_donor(
     result_name: str,
     edits: list[tuple[int, int, str]],
     links: list[tuple[str, list[str]]],
+    *,
+    in_place: bool = False,
 ) -> str:
     out_xml = comp.xml
     old_tag, new_tag = f"<Name>{escape(target_name)}</Name>", f"<Name>{escape(result_name)}</Name>"
@@ -348,7 +353,7 @@ def _finalize_donor(
     for start, end, repl in edits:
         if start < pos:
             raise ValueError(f"overlapping XML span edit at {start} < {pos}")
-        if multi_same_name and start == seq_start and end == seq_end:
+        if not in_place and multi_same_name and start == seq_start and end == seq_end:
             repl = _replace_once(repl, old_tag, new_tag, "sequence Name")
         parts.append(out_xml[pos:start])
         parts.append(repl)
@@ -356,13 +361,16 @@ def _finalize_donor(
     parts.append(out_xml[pos:])
     out_xml = "".join(parts)
 
-    if not multi_same_name:
-        if old_tag not in out_xml:
-            raise ValueError(f"no {old_tag} to rename")
-        out_xml = out_xml.replace(old_tag, new_tag)
     old_id = target_el.get("ObjectUID")
-    new_id = str(uuid.uuid4())
-    out_xml = out_xml.replace(old_id, new_id)
+    if in_place:
+        new_id = old_id
+    else:
+        if not multi_same_name:
+            if old_tag not in out_xml:
+                raise ValueError(f"no {old_tag} to rename")
+            out_xml = out_xml.replace(old_tag, new_tag)
+        new_id = str(uuid.uuid4())
+        out_xml = out_xml.replace(old_id, new_id)
 
     link_blocks = [_link_object_xml_n(oid, item_oids) for oid, item_oids in links]
     added_text = "".join(f"\t{blk}\n" for blk in [*comp.appended, *link_blocks])
@@ -375,6 +383,33 @@ def _finalize_donor(
         Path(dst).parent.mkdir(parents=True, exist_ok=True)
         Path(dst).write_bytes(gzip.compress(out_xml.encode("utf-8"), compresslevel=1))
     return new_id
+
+
+def backup_and_replace_prproj(
+    src: str | Path,
+    patched_tmp: str | Path,
+    *,
+    backup_dir: str | Path | None = None,
+    keep_backups: int = 10,
+) -> Path | None:
+    """Copy ``src`` to ``backup_dir`` (pruning old backups) and atomically replace ``src`` with ``patched_tmp``."""
+    src_path = Path(src)
+    tmp_path = Path(patched_tmp)
+    backup_path: Path | None = None
+    if backup_dir is not None:
+        bdir = Path(backup_dir)
+        bdir.mkdir(parents=True, exist_ok=True)
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        backup_path = bdir / f"{src_path.stem}-{stamp}-{uuid.uuid4().hex[:6]}.prproj"
+        shutil.copy2(src_path, backup_path)
+        existing = sorted(bdir.glob("*.prproj"), key=lambda p: p.stat().st_mtime, reverse=True)
+        for old in existing[keep_backups:]:
+            try:
+                old.unlink()
+            except OSError:
+                pass
+    os.replace(tmp_path, src_path)
+    return backup_path
 
 
 def _patch_sequence_links(seq_xml: str, links: list[tuple[str, list[str]]]) -> str:
@@ -487,6 +522,7 @@ def slice_cuts(
     ticks_per_frame: int | str,
     sequence_id: str | None = None,
     verify: bool = False,
+    in_place: bool = False,
 ) -> dict:
     """Apply frame cuts offline to a copy of ``sequence_name`` (or ``sequence_id``) in ``src``."""
     tpf = int(ticks_per_frame) if str(ticks_per_frame).isdigit() else 0
@@ -507,7 +543,8 @@ def slice_cuts(
     comp = _Compiler.from_path(src, index_prototypes=False)
     seq_el = _locate_sequence(comp, sequence_name, sequence_id)
     source_name = seq_el.findtext("Name") or ""
-    _check_result_name(comp, source_name, result_name)
+    if not in_place:
+        _check_result_name(comp, source_name, result_name)
 
     video_tracks, audio_tracks, v_frame_rate = _track_groups(comp, seq_el)
     if v_frame_rate is not None and v_frame_rate != tpf:
@@ -633,7 +670,7 @@ def slice_cuts(
     )
     edits.append((seq_start, seq_end, seq_xml))
 
-    new_id = _finalize_donor(comp, dst, seq_el, source_name, result_name, edits, links)
+    new_id = _finalize_donor(comp, dst, seq_el, source_name, result_name, edits, links, in_place=in_place)
     if verify:
         _verify_sliced(comp, dst, new_id, result_name, expected_v, expected_a, [oids for _, oids in links])
 
