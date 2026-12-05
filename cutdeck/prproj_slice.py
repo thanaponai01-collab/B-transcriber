@@ -15,6 +15,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
 
+from cutdeck._native_core import get_core
 from cutdeck.prproj_compile import (
     _Compiler,
     _build_links_block,
@@ -24,7 +25,7 @@ from cutdeck.prproj_compile import (
     _set_clip_points,
     _set_track_item_timing,
 )
-from cutdeck.prproj_reader import PPRO_TICKS_PER_SECOND, _Objects, _sequence
+from cutdeck.prproj_reader import PPRO_TICKS_PER_SECOND, _LazyObjects, _LazyRoot, _Objects, _sequence
 
 
 def _link_object_xml_n(link_oid: str, item_oids: list[str]) -> str:
@@ -80,7 +81,7 @@ def _track_groups(comp: _Compiler, seq_el: ET.Element) -> tuple[list[ET.Element]
 
 def _locate_sequence(comp: _Compiler, sequence_name: str | None, sequence_id: str | None) -> ET.Element:
     if sequence_id:
-        matches = [el for el in comp.root if el.tag == "Sequence" and el.get("ObjectUID") == sequence_id]
+        matches = [el for el in comp.root.findall("Sequence") if el.get("ObjectUID") == sequence_id]
         if len(matches) != 1:
             raise ValueError(f"expected one sequence with ObjectUID={sequence_id!r}, found {len(matches)}")
         return matches[0]
@@ -94,7 +95,7 @@ def _check_result_name(comp: _Compiler, source_name: str, result_name: str) -> N
         raise ValueError("result_name is required")
     if result_name == source_name:
         raise ValueError(f"result_name must differ from source sequence ({source_name!r} is never edited)")
-    if any(el.tag == "Sequence" and el.findtext("Name") == result_name for el in comp.root):
+    if any(el.findtext("Name") == result_name for el in comp.root.findall("Sequence")):
         raise ValueError(f"a sequence named {result_name!r} already exists in the project")
 
 
@@ -338,7 +339,7 @@ def _finalize_donor(
 ) -> str:
     out_xml = comp.xml
     old_tag, new_tag = f"<Name>{escape(target_name)}</Name>", f"<Name>{escape(result_name)}</Name>"
-    multi_same_name = sum(1 for el in comp.root if el.tag == "Sequence" and el.findtext("Name") == target_name) > 1
+    multi_same_name = sum(1 for el in comp.root.findall("Sequence") if el.findtext("Name") == target_name) > 1
     seq_start, seq_end = comp.uid_span(target_el)
 
     edits.sort(key=lambda e: e[0])
@@ -367,8 +368,12 @@ def _finalize_donor(
     added_text = "".join(f"\t{blk}\n" for blk in [*comp.appended, *link_blocks])
     out_xml = _replace_once(out_xml, "</PremiereData>", added_text + "</PremiereData>", "</PremiereData>")
 
-    Path(dst).parent.mkdir(parents=True, exist_ok=True)
-    Path(dst).write_bytes(gzip.compress(out_xml.encode("utf-8"), compresslevel=1))
+    core = get_core()
+    if core is not None:
+        core.write_gzip(str(dst), out_xml.encode("utf-8"), 1)
+    else:
+        Path(dst).parent.mkdir(parents=True, exist_ok=True)
+        Path(dst).write_bytes(gzip.compress(out_xml.encode("utf-8"), compresslevel=1))
     return new_id
 
 
@@ -395,26 +400,39 @@ def _verify_sliced(
 ) -> None:
     """Verify XML integrity and exact 0-tick read-back fidelity against expected clip specs."""
     problems: list[str] = []
-    src_dangling = {
-        d.get("ObjectRef")
-        for d in comp.root.iter()
-        if d.get("ObjectRef") and d.get("ObjectRef") not in comp.objs.by_id
-    }
-    dst_root = ET.fromstring(gzip.decompress(Path(dst).read_bytes()).decode("utf-8"))
-    ids = [el.get("ObjectID") for el in dst_root if el.get("ObjectID")]
-    if len(ids) != len(set(ids)):
-        problems.append(f"duplicate ObjectID count: {len(ids) - len(set(ids))}")
+    core = get_core()
+    if core is not None and comp._doc is not None:
+        src_dangling = set(comp._doc.dangling_refs())
+        dst_doc = core.PrprojDoc.open(str(dst))
+        if dst_doc.duplicate_oid_count:
+            problems.append(f"duplicate ObjectID count: {dst_doc.duplicate_oid_count}")
+        extra_dangling = set(dst_doc.dangling_refs()) - src_dangling
+        if extra_dangling:
+            problems.append(f"new dangling ObjectRef(s): {sorted(extra_dangling)}")
+        dst_root = _LazyRoot(dst_doc)
+        dst_objs = _LazyObjects(dst_doc)
+        seqs = [el for el in dst_root.findall("Sequence") if el.get("ObjectUID") == result_id]
+    else:
+        src_dangling = {
+            d.get("ObjectRef")
+            for d in comp.root.iter()
+            if d.get("ObjectRef") and d.get("ObjectRef") not in comp.objs.by_id
+        }
+        dst_root = ET.fromstring(gzip.decompress(Path(dst).read_bytes()).decode("utf-8"))
+        ids = [el.get("ObjectID") for el in dst_root if el.get("ObjectID")]
+        if len(ids) != len(set(ids)):
+            problems.append(f"duplicate ObjectID count: {len(ids) - len(set(ids))}")
 
-    dst_objs = _Objects(dst_root)
-    extra_dangling = {
-        d.get("ObjectRef")
-        for d in dst_root.iter()
-        if d.get("ObjectRef") and d.get("ObjectRef") not in dst_objs.by_id
-    } - src_dangling
-    if extra_dangling:
-        problems.append(f"new dangling ObjectRef(s): {sorted(extra_dangling)}")
+        dst_objs = _Objects(dst_root)
+        extra_dangling = {
+            d.get("ObjectRef")
+            for d in dst_root.iter()
+            if d.get("ObjectRef") and d.get("ObjectRef") not in dst_objs.by_id
+        } - src_dangling
+        if extra_dangling:
+            problems.append(f"new dangling ObjectRef(s): {sorted(extra_dangling)}")
 
-    seqs = [el for el in dst_root if el.tag == "Sequence" and el.get("ObjectUID") == result_id]
+        seqs = [el for el in dst_root if el.tag == "Sequence" and el.get("ObjectUID") == result_id]
     if len(seqs) != 1 or seqs[0].findtext("Name") != result_name:
         problems.append(f"expected one sequence {result_name!r} with ObjectUID={result_id!r}, found {len(seqs)}")
         raise ValueError("sliced sequence failed verification: " + "; ".join(problems))
@@ -486,8 +504,7 @@ def slice_cuts(
             raise ValueError(f"cut {i + 1} overlaps or precedes cut {i}")
         cuts.append((a, b))
 
-    xml = gzip.decompress(Path(src).read_bytes()).decode("utf-8")
-    comp = _Compiler.from_xml(xml)
+    comp = _Compiler.from_path(src, index_prototypes=False)
     seq_el = _locate_sequence(comp, sequence_name, sequence_id)
     source_name = seq_el.findtext("Name") or ""
     _check_result_name(comp, source_name, result_name)
@@ -667,8 +684,7 @@ def slice_arrange(
                 return delta
         raise ValueError(f"clip/transition {s}..{e} crosses a block boundary")
 
-    xml = gzip.decompress(Path(src).read_bytes()).decode("utf-8")
-    comp = _Compiler.from_xml(xml)
+    comp = _Compiler.from_path(src, index_prototypes=False)
     seq_el = _locate_sequence(comp, sequence_name, None)
     _check_result_name(comp, sequence_name, result_name)
     video_tracks, audio_tracks, _ = _track_groups(comp, seq_el)
@@ -805,8 +821,7 @@ def slice_pieces(
     if at_ticks < 0:
         raise ValueError("at_ticks must be >= 0")
 
-    xml = gzip.decompress(Path(src).read_bytes()).decode("utf-8")
-    comp = _Compiler.from_xml(xml)
+    comp = _Compiler.from_path(src, index_prototypes=False)
     src_seq = _locate_sequence(comp, source_sequence, None)
     tgt_seq = _locate_sequence(comp, target_sequence, None)
     _check_result_name(comp, target_sequence, result_name)

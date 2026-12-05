@@ -20,13 +20,18 @@ import json
 import re
 import struct
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from cutdeck._native_core import get_core
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND
 
 
 def load_root(path: str | Path) -> ET.Element:
+    core = get_core()
+    if core is not None:
+        return ET.fromstring(core.read_gzip_str(str(path)))
     data = Path(path).read_bytes()
     if data[:2] == b"\x1f\x8b":
         data = gzip.decompress(data)
@@ -56,12 +61,107 @@ class _Objects:
         return self.by_id.get(key) if key else None
 
 
+class _LazyById(Mapping):
+    """On-demand top-level object parser backed by ``cutdeck_core.PrprojDoc``."""
+
+    def __init__(self, doc):
+        self._doc = doc
+        self._cache: dict[str, ET.Element] = {}
+        self._full_keys: list[str] | None = None
+
+    def _ensure_keys(self) -> list[str]:
+        if self._full_keys is None:
+            root = ET.fromstring(self._doc.xml)
+            keys: list[str] = []
+            for el in root:
+                key = el.get("ObjectID") or el.get("ObjectUID")
+                if key:
+                    self._cache.setdefault(key, el)
+                    keys.append(key)
+            self._full_keys = list(dict.fromkeys(keys))
+        return self._full_keys
+
+    def __getitem__(self, key: str) -> ET.Element:
+        if key in self._cache:
+            return self._cache[key]
+        raw = self._doc.get_object_xml(key)
+        if raw is None:
+            raise KeyError(key)
+        el = ET.fromstring(raw)
+        self._cache[key] = el
+        return el
+
+    def get(self, key: str, default=None):
+        if not isinstance(key, str):
+            return default
+        if key in self._cache:
+            return self._cache[key]
+        raw = self._doc.get_object_xml(key)
+        if raw is None:
+            return default
+        el = ET.fromstring(raw)
+        self._cache[key] = el
+        return el
+
+    def __contains__(self, key: object) -> bool:
+        return isinstance(key, str) and (key in self._cache or self._doc.has_id(key))
+
+    def __iter__(self):
+        return iter(self._ensure_keys())
+
+    def __len__(self) -> int:
+        return len(self._ensure_keys())
+
+
+class _LazyObjects:
+    """Drop-in replacement for ``_Objects`` backed by ``cutdeck_core.PrprojDoc``."""
+
+    def __init__(self, doc):
+        self._doc = doc
+        self.by_id = _LazyById(doc)
+        self._blobs: dict[str, str] | None = None
+
+    @property
+    def blobs(self) -> dict[str, str]:
+        if self._blobs is None:
+            self._blobs = self._doc.blobs()
+        return self._blobs
+
+    def ref(self, el: ET.Element | None) -> ET.Element | None:
+        if el is None:
+            return None
+        key = el.get("ObjectRef") or el.get("ObjectURef")
+        return self.by_id.get(key) if key else None
+
+
+class _LazyRoot:
+    """Root proxy backed by ``cutdeck_core.PrprojDoc`` so ``findall(tag)`` skips full DOM parse."""
+
+    def __init__(self, doc):
+        self._doc = doc
+        self._tag_cache: dict[str, list[ET.Element]] = {}
+
+    def findall(self, tag: str) -> list[ET.Element]:
+        if tag not in self._tag_cache:
+            self._tag_cache[tag] = [ET.fromstring(x) for x in self._doc.tag_xmls(tag)]
+        return self._tag_cache[tag]
+
+    def __iter__(self):
+        return iter(ET.fromstring(self._doc.xml))
+
+
 def subclips(path: str | Path) -> dict[str, dict]:
     """Each subclip by name: its sides and its boundaries in the file's time. A subclip is a
     MasterClip whose clips' media sources carry StartBoundary/EndBoundary (mapped live 2026-11-30:
     UXP reads a subclip's In/Out as unset and its Media as the whole file)."""
-    root = load_root(path)
-    objs = _Objects(root)
+    core = get_core()
+    if core is not None:
+        doc = core.PrprojDoc.open(str(path))
+        root = _LazyRoot(doc)
+        objs = _LazyObjects(doc)
+    else:
+        root = load_root(path)
+        objs = _Objects(root)
     out: dict[str, dict] = {}
     for master in root.findall("MasterClip"):
         sides = {}
@@ -543,6 +643,13 @@ def _sequence(objs: _Objects, seq: ET.Element) -> dict:
 
 
 def read_project(path: str | Path) -> dict:
+    core = get_core()
+    if core is not None:
+        doc = core.PrprojDoc.open(str(path))
+        root = _LazyRoot(doc)
+        objs = _LazyObjects(doc)
+        sequences = [_sequence(objs, el) for el in root.findall("Sequence")]
+        return {"path": str(path), "sequences": sequences}
     root = load_root(path)
     objs = _Objects(root)
     sequences = [_sequence(objs, el) for el in root if el.tag == "Sequence"]

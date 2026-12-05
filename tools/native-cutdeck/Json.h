@@ -16,9 +16,15 @@ namespace json {
 using Arg = std::variant<std::string, int64_t, double, bool>;
 using Args = std::map<std::string, Arg>;
 
+struct Op {
+    std::string verb;
+    Args args;
+};
+
 struct Request {
     std::string id, verb;
     Args args;
+    std::vector<Op> ops;
     std::optional<int64_t> timeoutMs;
 };
 
@@ -180,23 +186,51 @@ class Parser {
         return expect('}');
     }
 
+    bool opList(std::vector<Op>& out) {
+        if (!expect('[')) return false;
+        if (eat(']')) return true;
+        do {
+            if (out.size() >= 64) return fail("batch accepts at most 64 ops");
+            Op op;
+            bool seenVerb = false, seenArgs = false;
+            if (!expect('{')) return false;
+            if (!eat('}')) {
+                do {
+                    std::string name;
+                    if (!string(name) || !expect(':')) return false;
+                    bool* seen = name == "verb" ? &seenVerb : name == "args" ? &seenArgs : nullptr;
+                    if (!seen) return fail("unknown op key " + name);
+                    if (*seen) return fail("repeated op key " + name);
+                    *seen = true;
+                    if (name == "args") { if (!args(op.args)) return false; continue; }
+                    if (!string(op.verb)) return false;
+                } while (eat(','));
+                if (!expect('}')) return false;
+            }
+            if (!seenVerb) return fail("each batch op requires verb");
+            out.push_back(std::move(op));
+        } while (eat(','));
+        return expect(']');
+    }
+
 public:
     explicit Parser(std::string_view text) : s(text) {}
     const std::string& message() const { return error; }
 
     bool request(Request& out) {
-        bool seenId = false, seenVerb = false, seenArgs = false, seenTimeout = false;
+        bool seenId = false, seenVerb = false, seenArgs = false, seenOps = false, seenTimeout = false;
         if (!expect('{')) return false;
         if (!eat('}')) {
             do {
                 std::string name;
                 if (!string(name) || !expect(':')) return false;
                 bool* seen = name == "id" ? &seenId : name == "verb" ? &seenVerb : name == "args" ? &seenArgs
-                    : name == "timeout_ms" ? &seenTimeout : nullptr;
+                    : name == "ops" ? &seenOps : name == "timeout_ms" ? &seenTimeout : nullptr;
                 if (!seen) return fail("unknown key " + name);
                 if (*seen) return fail("repeated key " + name);
                 *seen = true;
                 if (name == "args") { if (!args(out.args)) return false; continue; }
+                if (name == "ops") { if (!opList(out.ops)) return false; continue; }
                 Arg value;
                 if (!scalar(value)) return false;
                 if (name == "timeout_ms") {

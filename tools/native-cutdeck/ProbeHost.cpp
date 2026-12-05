@@ -22,12 +22,14 @@
 #include <thread>
 #include <vector>
 #include <adobesdk/AdobesdkStringSuite.h>
+#include <adobesdk/controlsurface/host/ControlSurfaceHostColorGradeSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostCommandSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostLumetriSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostMarkerSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostMixerSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostTransportSuite.h>
+#include <adobesdk/controlsurface/plugin/ControlSurfaceColorGradeSuite.h>
 #include <adobesdk/controlsurface/plugin/ControlSurfaceCommandSuite.h>
 #include <adobesdk/controlsurface/plugin/ControlSurfaceLumetriSuite.h>
 #include <adobesdk/controlsurface/plugin/ControlSurfaceMarkerSuite.h>
@@ -109,7 +111,7 @@ Row commandRow(uint32_t index) {
         case 3: return {"global", "Application", "cmd.sequence.razorateditline.all", "Add Edit to All Tracks"};
         case 4: return {"global", "Application", "cmd.edit.undo", "Undo"};
         case 5: return {"global", "Application", "cmd.file.exportmedia", "Export Media..."};
-        case 6: return {"global", "Application", "cmd.app.exit", "Exit"};
+        case 6: return {"global", "Application", "cmd.file.exit", "Exit"};
         case 7: return {"global", "Application", "cmd.clip.speed", "Speed/Duration\xE2\x80\xA6"};
         case 8: return {"context.timeline", "Timeline", "cmd.timeline.label", "Label \xE0\xB8\x81"};
         default: return {"context.timeline", "Timeline", "test.command." + std::to_string(index), std::string(280, 'x') + "\n\"\\"};
@@ -127,20 +129,25 @@ SPErr execute(ADOBESDK_ControlSurfaceHostCommandRef, const ADOBESDK_String* cont
     return enter("ExecuteCommand(" + text(context) + "," + text(command) + ")");
 }
 
-struct Channel { const char* name; uint32_t flags; float fader; bool states[3]; };
+struct Channel {
+    const char* name; uint32_t flags; float fader; bool states[3];
+    uint32_t automationMode; bool compBypass; float compParam;
+};
 std::map<ADOBESDK_ControlSurfaceChannelID, Channel> channels;
 const ADOBESDK_ControlSurfaceChannelID kChannelIDs[] = {11, 12, 13};
 ADOBESDK_ControlSurfaceChannelID selectedChannel = 11;
 bool clipMixerMode = false;
+uint32_t trackControlsMode = 0;
 void resetMixer() {
     channels = {
-        {11, {"Audio 1", kADOBESDK_ControlSurfaceChannelFlag_HasMute | kADOBESDK_ControlSurfaceChannelFlag_HasSolo | kADOBESDK_ControlSurfaceChannelFlag_HasRecord, 0.f, {}}},
-        {12, {"Audio 2", kADOBESDK_ControlSurfaceChannelFlag_HasMute | kADOBESDK_ControlSurfaceChannelFlag_HasSolo | kADOBESDK_ControlSurfaceChannelFlag_IsAudioClip, -6.f, {}}},
-        {13, {"Bus \xE0\xB8\x81", kADOBESDK_ControlSurfaceChannelFlag_HasMute | kADOBESDK_ControlSurfaceChannelFlag_IsBus, 0.f, {}}},
-        {99, {"Master", kADOBESDK_ControlSurfaceChannelFlag_IsMaster, 0.f, {}}},
+        {11, {"Audio 1", kADOBESDK_ControlSurfaceChannelFlag_HasMute | kADOBESDK_ControlSurfaceChannelFlag_HasSolo | kADOBESDK_ControlSurfaceChannelFlag_HasRecord, 0.f, {}, 1, false, 0.5f}},
+        {12, {"Audio 2", kADOBESDK_ControlSurfaceChannelFlag_HasMute | kADOBESDK_ControlSurfaceChannelFlag_HasSolo | kADOBESDK_ControlSurfaceChannelFlag_IsAudioClip, -6.f, {}, 0, true, 0.25f}},
+        {13, {"Bus \xE0\xB8\x81", kADOBESDK_ControlSurfaceChannelFlag_HasMute | kADOBESDK_ControlSurfaceChannelFlag_IsBus, 0.f, {}, 2, false, 0.75f}},
+        {99, {"Master", kADOBESDK_ControlSurfaceChannelFlag_IsMaster, 0.f, {}, 0, false, 0.f}},
     };
     selectedChannel = 11;
     clipMixerMode = false;
+    trackControlsMode = 0;
 }
 SPErr setClipMode(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_Boolean mode) { clipMixerMode = mode; return enter("SetClipMixerMode(" + std::to_string(mode) + ")"); }
 SPErr getClipMode(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_Boolean* out) { *out = clipMixerMode; return enter("GetClipMixerMode"); }
@@ -170,6 +177,116 @@ SPErr getFader(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChann
 SPErr channelName(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t length, ADOBESDK_String* out) {
     if (SPErr error = enter("GetChannelName(" + std::to_string(id) + "," + std::to_string(length) + ")")) return error;
     return give(channels.at(id).name, out);
+}
+SPErr selectNextChannel(ADOBESDK_ControlSurfaceHostMixerRef) {
+    for (size_t i = 0; i < std::size(kChannelIDs); ++i)
+        if (kChannelIDs[i] == selectedChannel) { selectedChannel = kChannelIDs[(i + 1) % std::size(kChannelIDs)]; break; }
+    return enter("SelectNextChannel");
+}
+SPErr selectPrevChannel(ADOBESDK_ControlSurfaceHostMixerRef) {
+    for (size_t i = 0; i < std::size(kChannelIDs); ++i)
+        if (kChannelIDs[i] == selectedChannel) { selectedChannel = kChannelIDs[(i + std::size(kChannelIDs) - 1) % std::size(kChannelIDs)]; break; }
+    return enter("SelectPreviousChannel");
+}
+SPErr numAudioChannels(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t* out) {
+    *out = 2; return enter("GetChannelNumAudioChannels(" + std::to_string(id) + ")");
+}
+SPErr meterValues(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t n, float* out) {
+    for (uint32_t i = 0; i < n; ++i) out[i] = -12.f - float(i) * 3.f;
+    return enter("GetChannelMeterValues(" + std::to_string(id) + "," + std::to_string(n) + ")");
+}
+SPErr hasComponent(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t comp, ADOBESDK_Boolean* out) {
+    *out = ADOBESDK_Boolean(comp == kADOBESDK_ControlSurfaceComponentIndex_Insert1 ? kAdobesdk_True : kAdobesdk_False);
+    return enter("HasComponent(" + std::to_string(id) + "," + std::to_string(comp) + ")");
+}
+SPErr componentName(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t comp, uint32_t len, ADOBESDK_String* out) {
+    if (SPErr error = enter("GetComponentName(" + std::to_string(id) + "," + std::to_string(comp) + "," + std::to_string(len) + ")")) return error;
+    return give("Parametric EQ", out);
+}
+SPErr setComponentBypass(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t comp, ADOBESDK_Boolean b) {
+    channels.at(id).compBypass = b;
+    return enter("SetComponentBypass(" + std::to_string(id) + "," + std::to_string(comp) + "," + std::to_string(b) + ")");
+}
+SPErr getComponentBypass(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t comp, ADOBESDK_Boolean* out) {
+    *out = channels.at(id).compBypass;
+    return enter("GetComponentBypass(" + std::to_string(id) + "," + std::to_string(comp) + ")");
+}
+SPErr componentParamCount(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t comp, uint32_t* out) {
+    *out = 1; return enter("GetComponentParameterCount(" + std::to_string(id) + "," + std::to_string(comp) + ")");
+}
+SPErr componentParamName(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t comp, uint32_t p, uint32_t, ADOBESDK_String* out) {
+    if (SPErr error = enter("GetComponentParameterName(" + std::to_string(id) + "," + std::to_string(comp) + "," + std::to_string(p) + ")")) return error;
+    return give("Gain", out);
+}
+SPErr componentParamDisplay(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t comp, uint32_t p, uint32_t, ADOBESDK_String* out) {
+    if (SPErr error = enter("GetComponentParameterDisplay(" + std::to_string(id) + "," + std::to_string(comp) + "," + std::to_string(p) + ")")) return error;
+    return give("0.0 dB", out);
+}
+SPErr setComponentParamValue(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t comp, uint32_t p, float v) {
+    channels.at(id).compParam = v;
+    return enter("SetComponentParameterValue(" + std::to_string(id) + "," + std::to_string(comp) + "," + std::to_string(p) + "," + number(v) + ")");
+}
+SPErr getComponentParamValue(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t comp, uint32_t p, float* out) {
+    *out = channels.at(id).compParam;
+    return enter("GetComponentParameterValue(" + std::to_string(id) + "," + std::to_string(comp) + "," + std::to_string(p) + ")");
+}
+SPErr spinComponentParamValue(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t comp, uint32_t p, float amt) {
+    channels.at(id).compParam += amt;
+    return enter("SpinComponentParameterValue(" + std::to_string(id) + "," + std::to_string(comp) + "," + std::to_string(p) + "," + number(amt) + ")");
+}
+SPErr setAutomationMode(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, ADOBESDK_ControlSurfaceAutomationMode m) {
+    channels.at(id).automationMode = m;
+    return enter("SetAutomationMode(" + std::to_string(id) + "," + std::to_string(m) + ")");
+}
+SPErr getAutomationMode(ADOBESDK_ControlSurfaceHostMixerRef, ADOBESDK_ControlSurfaceChannelID id, ADOBESDK_ControlSurfaceAutomationMode* out) {
+    *out = channels.at(id).automationMode;
+    return enter("GetAutomationMode(" + std::to_string(id) + ")");
+}
+SPErr setTrackControlsMode(ADOBESDK_ControlSurfaceHostMixerRef, uint32_t mode) {
+    trackControlsMode = mode;
+    return enter("SetTrackControlsMode(" + std::to_string(mode) + ")");
+}
+
+std::map<std::string, float> cgParams;
+std::map<std::string, bool> cgBypass;
+void resetColorGrade() { cgParams = {{"cg.exposure", 0.25f}}; cgBypass = {{"cg.exposure", false}}; }
+SPErr cgActiveOp(ADOBESDK_ControlSurfaceHostColorGradeRef, uint32_t* out) { *out = kADOBESDK_ControlSurfaceColorGradeOperation_Adjust; return enter("GetActiveOperationType"); }
+SPErr cgActiveZone(ADOBESDK_ControlSurfaceHostColorGradeRef, uint32_t ztype, uint32_t* out) {
+    if (SPErr err = enter("GetActiveZone(" + std::to_string(ztype) + ")")) return err;
+    if (ztype == kADOBESDK_ControlSurfaceColorGradeZoneType_Luminance) { *out = kADOBESDK_ControlSurfaceColorGradeZone_Global; return kSPNoError; }
+    return kSPBadParameterError;
+}
+SPErr cgFloatCount(ADOBESDK_ControlSurfaceHostColorGradeRef, uint32_t op, uint32_t mod, uint32_t* out) {
+    *out = 1; return enter("GetFloatParameterCount(" + std::to_string(op) + "," + std::to_string(mod) + ")");
+}
+SPErr cgFloatParam(ADOBESDK_ControlSurfaceHostColorGradeRef, uint32_t op, uint32_t mod, uint32_t idx,
+    ADOBESDK_String* id, ADOBESDK_String* name, ADOBESDK_String* shortName,
+    float* def, float* mn, float* mx, uint32_t* zoneAvail, float* step, uint32_t* dispType) {
+    if (SPErr err = enter("GetFloatParameter(" + std::to_string(op) + "," + std::to_string(mod) + "," + std::to_string(idx) + ")")) return err;
+    give("cg.exposure", id); give("Exposure", name); give("Exp", shortName);
+    *def = 0.f; *mn = -5.f; *mx = 5.f; *zoneAvail = kADOBESDK_ControlSurfaceColorGradeZoneAvailability_All;
+    *step = 0.05f; *dispType = kADOBESDK_ControlSurfaceFloatParamDisplayType_Number;
+    return kSPNoError;
+}
+SPErr cgGetFloat(ADOBESDK_ControlSurfaceHostColorGradeRef, const ADOBESDK_String* id, uint32_t zone, float* out) {
+    if (SPErr err = enter("GetFloatParameterValue(" + text(id) + "," + std::to_string(zone) + ")")) return err;
+    *out = cgParams.at(text(id)); return kSPNoError;
+}
+SPErr cgChangeFloat(ADOBESDK_ControlSurfaceHostColorGradeRef, const ADOBESDK_String* id, uint32_t zone, float delta, float* out) {
+    if (SPErr err = enter("ChangeFloatParameterValue(" + text(id) + "," + std::to_string(zone) + "," + number(delta) + ")")) return err;
+    *out = cgParams.at(text(id)) += delta; return kSPNoError;
+}
+SPErr cgResetFloat(ADOBESDK_ControlSurfaceHostColorGradeRef, const ADOBESDK_String* id, uint32_t zone, float* out) {
+    if (SPErr err = enter("ResetFloatParameter(" + text(id) + "," + std::to_string(zone) + ")")) return err;
+    *out = cgParams.at(text(id)) = 0.f; return kSPNoError;
+}
+SPErr cgGetBypass(ADOBESDK_ControlSurfaceHostColorGradeRef, const ADOBESDK_String* id, uint32_t zone, ADOBESDK_Boolean* out) {
+    if (SPErr err = enter("GetParameterBypass(" + text(id) + "," + std::to_string(zone) + ")")) return err;
+    *out = cgBypass.at(text(id)); return kSPNoError;
+}
+SPErr cgToggleBypass(ADOBESDK_ControlSurfaceHostColorGradeRef, const ADOBESDK_String* id, uint32_t zone, ADOBESDK_Boolean* out) {
+    if (SPErr err = enter("ToggleParameterBypass(" + text(id) + "," + std::to_string(zone) + ")")) return err;
+    bool& b = cgBypass.at(text(id)); b = !b; *out = b; return kSPNoError;
 }
 
 std::map<std::string, float> parameters;
@@ -255,6 +372,7 @@ ADOBESDK_ControlSurfaceHostMixerSuite1 mixerSuite{};
 ADOBESDK_ControlSurfaceHostLumetriSuite1 lumetriSuite{};
 ADOBESDK_ControlSurfaceHostTransportSuite1 transportSuite{};
 ADOBESDK_ControlSurfaceHostMarkerSuite1 markerSuite{};
+ADOBESDK_ControlSurfaceHostColorGradeSuite1 colorGradeSuite{};
 
 template<class Ref> SPErr hostRef(const char* name, void* suite, Ref* out) {
     if (SPErr error = enter(name)) return error;
@@ -266,6 +384,7 @@ SPErr mixerRef(ADOBESDK_ControlSurfaceHostRef, ADOBESDK_ControlSurfaceHostMixerR
 SPErr lumetriRef(ADOBESDK_ControlSurfaceHostRef, ADOBESDK_ControlSurfaceHostLumetriRef* out) { return hostRef("GetLumetriRef", &lumetriSuite, out); }
 SPErr transportRef(ADOBESDK_ControlSurfaceHostRef, ADOBESDK_ControlSurfaceHostTransportRef* out) { return hostRef("GetTransportRef", &transportSuite, out); }
 SPErr markerRef(ADOBESDK_ControlSurfaceHostRef, ADOBESDK_ControlSurfaceHostMarkerRef* out) { return hostRef("GetMarkerRef", &markerSuite, out); }
+SPErr colorGradeRef(ADOBESDK_ControlSurfaceHostRef, ADOBESDK_ControlSurfaceHostColorGradeRef* out) { return hostRef("GetColorGradeRef", &colorGradeSuite, out); }
 SPErr appMode(ADOBESDK_ControlSurfaceHostRef, uint32_t* out) { *out = kADOBESDK_ControlSurfaceAppMode_Color; return enter("GetAppMode"); }
 
 SPErr allocateList(SPStringPoolRef, SPPluginListRef, SPSuiteListRef* out) { *out = reinterpret_cast<SPSuiteListRef>(new int(1)); ++lists; return kSPNoError; }
@@ -284,7 +403,7 @@ SPErr acquire(const char* name, int version, const void** out) {
         {kADOBESDK_StringSuite, &stringSuite}, {kSPSuitesSuite, &suitesSuite}, {kADOBESDK_ControlSurfaceHostSuite, &hostSuite},
         {kADOBESDK_ControlSurfaceHostCommandSuite, &commandSuite}, {kADOBESDK_ControlSurfaceHostMixerSuite, &mixerSuite},
         {kADOBESDK_ControlSurfaceHostLumetriSuite, &lumetriSuite}, {kADOBESDK_ControlSurfaceHostTransportSuite, &transportSuite},
-        {kADOBESDK_ControlSurfaceHostMarkerSuite, &markerSuite}};
+        {kADOBESDK_ControlSurfaceHostMarkerSuite, &markerSuite}, {kADOBESDK_ControlSurfaceHostColorGradeSuite, &colorGradeSuite}};
     const auto found = offered.find(suite);
     if (found == offered.end()) return kSPCantAcquirePluginError;
     *out = found->second;
@@ -305,13 +424,31 @@ void installFakes(SPBasicSuite& basic) {
     stringSuite.AllocateFromUTF8 = allocate; stringSuite.DisposeString = dispose; stringSuite.CopyToUTF8String = copyString;
     suitesSuite.AllocateSuiteList = allocateList; suitesSuite.FreeSuiteList = freeList; suitesSuite.AddSuite = addSuite;
     hostSuite.GetCommandRef = commandRef; hostSuite.GetMixerRef = mixerRef; hostSuite.GetLumetriRef = lumetriRef;
-    hostSuite.GetTransportRef = transportRef; hostSuite.GetMarkerRef = markerRef; hostSuite.GetAppMode = appMode;
+    hostSuite.GetTransportRef = transportRef; hostSuite.GetMarkerRef = markerRef;
+    hostSuite.GetColorGradeRef = colorGradeRef; hostSuite.GetAppMode = appMode;
     commandSuite.GetCommandCount = commandCount; commandSuite.GetCommand = getCommand; commandSuite.ExecuteCommand = execute;
     mixerSuite.SetClipMixerMode = setClipMode; mixerSuite.GetClipMixerMode = getClipMode; mixerSuite.GetChannelCount = channelCount;
     mixerSuite.GetChannelIDForIndex = channelForIndex; mixerSuite.GetMasterChannelID = masterChannel;
     mixerSuite.SetChannelState = setState; mixerSuite.GetChannelState = getState; mixerSuite.GetChannelFlags = channelFlags;
-    mixerSuite.SetSelectedChannelID = selectChannel; mixerSuite.GetSelectedChannelID = selected; mixerSuite.AddChannelOffset = addOffset;
-    mixerSuite.SetChannelFaderValue = setFader; mixerSuite.GetChannelFaderValue = getFader; mixerSuite.GetChannelName = channelName;
+    mixerSuite.SetSelectedChannelID = selectChannel; mixerSuite.GetSelectedChannelID = selected;
+    mixerSuite.SelectNextChannel = selectNextChannel; mixerSuite.SelectPreviousChannel = selectPrevChannel;
+    mixerSuite.AddChannelOffset = addOffset;
+    mixerSuite.SetChannelFaderValue = setFader; mixerSuite.GetChannelFaderValue = getFader;
+    mixerSuite.GetChannelNumAudioChannels = numAudioChannels; mixerSuite.GetChannelMeterValues = meterValues;
+    mixerSuite.GetChannelName = channelName;
+    mixerSuite.HasComponent = hasComponent; mixerSuite.GetComponentName = componentName;
+    mixerSuite.SetComponentBypass = setComponentBypass; mixerSuite.GetComponentBypass = getComponentBypass;
+    mixerSuite.GetComponentParameterCount = componentParamCount; mixerSuite.GetComponentParameterName = componentParamName;
+    mixerSuite.GetComponentParameterDisplay = componentParamDisplay;
+    mixerSuite.SetComponentParameterValue = setComponentParamValue; mixerSuite.GetComponentParameterValue = getComponentParamValue;
+    mixerSuite.SpinComponentParameterValue = spinComponentParamValue;
+    mixerSuite.SetAutomationMode = setAutomationMode; mixerSuite.GetAutomationMode = getAutomationMode;
+    mixerSuite.SetTrackControlsMode = setTrackControlsMode;
+    colorGradeSuite.GetActiveOperationType = cgActiveOp; colorGradeSuite.GetActiveZone = cgActiveZone;
+    colorGradeSuite.GetFloatParameterCount = cgFloatCount; colorGradeSuite.GetFloatParameter = cgFloatParam;
+    colorGradeSuite.GetFloatParameterValue = cgGetFloat; colorGradeSuite.ChangeFloatParameterValue = cgChangeFloat;
+    colorGradeSuite.ResetFloatParameter = cgResetFloat; colorGradeSuite.GetParameterBypass = cgGetBypass;
+    colorGradeSuite.ToggleParameterBypass = cgToggleBypass;
     lumetriSuite.GetParameterCount = parameterCount; lumetriSuite.GetParameter = parameter; lumetriSuite.GetParameterValue = parameterValue;
     lumetriSuite.ChangeParameterValue = changeParameter; lumetriSuite.ResetParameter = resetParameter; lumetriSuite.GetMenuCount = menuCount;
     lumetriSuite.GetMenu = menu; lumetriSuite.GetMenuValue = menuValue; lumetriSuite.ChangeMenuValue = changeMenu;
@@ -392,7 +529,7 @@ public:
 struct Plugin {
     ADOBESDK_ControlSurfacePluginFuncs funcs{};
     const ADOBESDK_ControlSurfacePluginSuite1* plugin = nullptr;
-    const ADOBESDK_ControlSurfaceSuite2* surface = nullptr;
+    const ADOBESDK_ControlSurfaceSuite3* surface = nullptr;
     ADOBESDK_ControlSurfacePluginRef instance = nullptr;
     ADOBESDK_ControlSurfaceRef ref = nullptr;
     bool shut = false;
@@ -405,8 +542,9 @@ struct Plugin {
     void start() {
         check(funcs.Startup() == kSPNoError, "Startup failed");
         plugin = registered<ADOBESDK_ControlSurfacePluginSuite1>(kADOBESDK_ControlSurfacePluginSuite, 1);
-        surface = registered<ADOBESDK_ControlSurfaceSuite2>(kADOBESDK_ControlSurfaceSuite, 2);
-        check(registered<ADOBESDK_ControlSurfaceSuite2>(kADOBESDK_ControlSurfaceSuite, 1) == surface, "surface suite 1 differs");
+        surface = registered<ADOBESDK_ControlSurfaceSuite3>(kADOBESDK_ControlSurfaceSuite, 3);
+        check(registered<ADOBESDK_ControlSurfaceSuite3>(kADOBESDK_ControlSurfaceSuite, 2) == surface, "surface suite 2 differs");
+        check(registered<ADOBESDK_ControlSurfaceSuite3>(kADOBESDK_ControlSurfaceSuite, 1) == surface, "surface suite 1 differs");
         check(funcs.CreatePluginInstance(&instance) == kSPNoError && instance, "CreatePluginInstance failed");
     }
     SPErr connect() {
@@ -439,9 +577,9 @@ struct Case { std::string request; std::vector<std::string> reply, calls, absent
 void verbs(Plugin& p) {
     const std::vector<Case> cases = {
         {R"({"id":"a1","verb":"host.info"})",
-         {R"("id":"a1")", R"("plugin":"CutDeck Bridge")", R"("version":"0.1.1")", R"("hostSuiteVersion":3)", R"("appMode":1)",
-          R"("maxConcurrentTicks":1)",
-          R"("suites":{"command":true,"mixer":true,"lumetri":true,"transport":true,"marker":true})"}, {"GetAppMode"}},
+         {R"("id":"a1")", R"("plugin":"CutDeck Bridge")", R"("version":"0.2.0")", R"("hostSuiteVersion":3)", R"("appMode":1)",
+          R"("maxConcurrentTicks":1)", R"("tableHash":")", R"("denyHash":")", R"("eventPipe":")",
+          R"("suites":{"command":true,"mixer":true,"lumetri":true,"transport":true,"marker":true,"colorgrade":true})"}, {"GetAppMode"}},
         {R"({"id":"a2","verb":"cmd.list","args":{"offset":2,"limit":3}})",
          {R"("total":130,"offset":2)", R"({"index":2,"contextID":"context.timeline")",
           R"({"index":4,"contextID":"global","contextName":"Application","commandID":"cmd.edit.undo","commandName":"Undo"})"},
@@ -463,12 +601,36 @@ void verbs(Plugin& p) {
         {R"({"id":"m4","verb":"mixer.set","args":{"channel":11,"fader":-3.5}})", {R"("fader":-3.5)"}, {"SetChannelFaderValue(11,-3.5)"}, {"GetChannelFaderValue(11)"}},
         {R"({"id":"m5","verb":"mixer.set","args":{"clip_mixer_mode":true}})", {R"("clipMixerMode":true)"}, {"SetClipMixerMode(1)"}},
         {R"({"id":"m6","verb":"mixer.set","args":{"select":13}})", {R"("selected":13)"}, {"SetSelectedChannelID(13)"}},
+        {R"({"id":"m6b","verb":"mixer.set","args":{"select_next":true}})", {R"("action":"select_next")"}, {"SelectNextChannel"}},
+        {R"({"id":"m6c","verb":"mixer.set","args":{"select_prev":true}})", {R"("action":"select_prev")"}, {"SelectPreviousChannel"}},
+        {R"({"id":"m6d","verb":"mixer.set","args":{"track_controls_mode":2}})", {R"("trackControlsMode":2)"}, {"SetTrackControlsMode(2)"}},
+        {R"({"id":"m6e","verb":"mixer.set","args":{"channel":11,"to":-2.0}})", {R"("fader":-2)"}, {"SetChannelFaderValue(11,-2)"}},
+        {R"({"id":"m6f","verb":"mixer.set","args":{"channel":11,"delta":1.5}})", {R"("fader":-0.5)"}, {"GetChannelFaderValue(11)", "SetChannelFaderValue(11,-0.5)"}},
+        {R"({"id":"mm1","verb":"mixer.meters","args":{"channel":11}})", {R"("channels":2,"levels":[-12,-15])"}, {"GetChannelNumAudioChannels(11)", "GetChannelMeterValues(11,2)"}},
+        {R"({"id":"mc1","verb":"mixer.components","args":{"channel":11,"start":101,"count":2}})", {R"("name":"Parametric EQ","bypass":false,"paramCount":1)"}, {"HasComponent(11,101)"}},
+        {R"({"id":"mc2","verb":"mixer.component_get","args":{"channel":11,"component":101,"param":0}})", {R"("name":"Gain","display":"0.0 dB","value":0.5)"}, {"GetComponentParameterValue(11,101,0)"}},
+        {R"({"id":"mc3","verb":"mixer.component_set","args":{"channel":11,"component":101,"bypass":true}})", {R"("bypass":true)"}, {"SetComponentBypass(11,101,1)"}},
+        {R"({"id":"mc4","verb":"mixer.component_set","args":{"channel":11,"component":101,"param":0,"value":0.8}})", {R"("value":0.8)"}, {"SetComponentParameterValue(11,101,0,0.8)"}},
+        {R"({"id":"mc5","verb":"mixer.component_set","args":{"channel":11,"component":101,"param":0,"spin":0.1}})", {R"("spin":0.1)"}, {"SpinComponentParameterValue(11,101,0,0.1)"}},
+        {R"({"id":"ma1","verb":"mixer.automation","args":{"channel":11}})", {R"("mode":1)"}, {"GetAutomationMode(11)"}},
+        {R"({"id":"ma2","verb":"mixer.automation","args":{"channel":11,"mode":3}})", {R"("mode":3)"}, {"SetAutomationMode(11,3)"}},
         {R"({"id":"m7","verb":"mixer.set","args":{"offset":-2}})", {R"("offsetAdded":-2)"}, {"AddChannelOffset(-2)"}},
         {R"({"id":"l1","verb":"lumetri.list"})",
          {R"({"id":"basic.exposure","name":"Exposure","min":-4,"max":4})", R"("menus":[{"id":"creative.look","name":"Look"}])"}, {"GetParameter(1)", "GetMenu(0)"}},
         {R"({"id":"l2","verb":"lumetri.get","args":{"parameter":"basic.exposure"}})", {R"("value":0.5)"}, {"GetParameterValue(basic.exposure)"}},
         {R"({"id":"l3","verb":"lumetri.get","args":{"menu":"creative.look"}})", {R"("value":"None")"}, {"GetMenuValue(creative.look)"}},
         {R"({"id":"l4","verb":"lumetri.set","args":{"parameter":"basic.exposure","delta":0.25}})", {R"("value":0.75)"}, {"ChangeParameterValue(basic.exposure,0.25)"}},
+        {R"({"id":"l4b","verb":"lumetri.set","args":{"parameter":"basic.exposure","to":1.25}})", {R"("value":1.25)"}, {"GetParameterValue(basic.exposure)", "ChangeParameterValue(basic.exposure,0.5)"}},
+        {R"({"id":"cg1","verb":"colorgrade.info"})", {R"("operation":1,"luminanceZone":1,"hueZone":null)"}, {"GetActiveOperationType", "GetActiveZone(0)", "GetActiveZone(1)"}},
+        {R"({"id":"cg2","verb":"colorgrade.list","args":{"operation":1,"module":0}})", {R"({"id":"cg.exposure","name":"Exposure","shortName":"Exp")"}, {"GetFloatParameterCount(1,0)", "GetFloatParameter(1,0,0)"}},
+        {R"({"id":"cg3","verb":"colorgrade.get","args":{"parameter":"cg.exposure","zone":1}})", {R"("value":0.25,"bypass":false)"}, {"GetFloatParameterValue(cg.exposure,1)", "GetParameterBypass(cg.exposure,1)"}},
+        {R"({"id":"cg4","verb":"colorgrade.set","args":{"parameter":"cg.exposure","zone":1,"to":1.5}})", {R"("value":1.5)"}, {"ChangeFloatParameterValue(cg.exposure,1,1.25)"}},
+        {R"({"id":"cg5","verb":"colorgrade.set","args":{"parameter":"cg.exposure","zone":1,"toggle_bypass":true}})", {R"("bypass":true)"}, {"ToggleParameterBypass(cg.exposure,1)"}},
+        {R"({"id":"cg6","verb":"colorgrade.reset","args":{"parameter":"cg.exposure","zone":1}})", {R"("value":0)"}, {"ResetFloatParameter(cg.exposure,1)"}},
+        {R"({"id":"b1","verb":"batch","ops":[{"verb":"mixer.get","args":{"channel":12}},{"verb":"transport.do","args":{"action":"play"}}]})",
+         {R"("completed":2,"total":2)", R"("error":null)"}, {"GetChannelFaderValue(12)", "Play"}},
+        {R"({"id":"b2","verb":"batch","ops":[{"verb":"transport.do","args":{"action":"stop"}},{"verb":"cmd.run","args":{"context":"global","command":"cmd.file.exit"}}]})",
+         {R"("completed":1,"total":2)", R"("index":1,"code":"denied")"}, {"Stop"}},
         {R"({"id":"l5","verb":"lumetri.set","args":{"menu":"creative.look","delta":1}})", {R"("value":"SL BLUE")"}, {"ChangeMenuValue(creative.look,1)"}},
         {R"({"id":"l6","verb":"lumetri.set","args":{"mode":3}})", {R"("mode":3)"}, {"SetMode(3)"}},
         {R"({"id":"l7","verb":"lumetri.reset","args":{"parameter":"basic.exposure"}})", {R"("value":0)"}, {"ResetParameter(basic.exposure)"}},
@@ -517,7 +679,7 @@ void errors(Plugin& p) {
         {R"({"id":"e13","verb":"lumetri.set","args":{"mode":3,"delta":1}})", "bad_request"},
         {R"({"id":"e14","verb":"nope.nope"})", "unknown_verb"},
         {R"({"id":"d1","verb":"cmd.run","args":{"context":"global","command":"cmd.file.exportmedia"}})", "denied"},
-        {R"({"id":"d2","verb":"cmd.run","args":{"context":"global","command":"cmd.app.exit"}})", "denied"},
+        {R"({"id":"d2","verb":"cmd.run","args":{"context":"global","command":"cmd.file.exit"}})", "denied"},
         {R"({"id":"d3","verb":"cmd.run","args":{"context":"global","command":"cmd.clip.speed"}})", "denied"},
         {R"({"id":"d4","verb":"cmd.run","args":{"context":"context.timeline","command":"cmd.edit.undo"}})", "not_found"},
     };
@@ -610,20 +772,56 @@ void teardownMidRequest(Plugin& p, const char* how) {
 void pluginSuites(Plugin& p) {
     for (const auto& [name, version] : std::vector<std::pair<const char*, int>>{
              {kADOBESDK_ControlSurfaceCommandSuite, 1}, {kADOBESDK_ControlSurfaceTransportSuite, 1}, {kADOBESDK_ControlSurfaceMixerSuite, 2},
-             {kADOBESDK_ControlSurfaceMixerSuite, 1}, {kADOBESDK_ControlSurfaceMarkerSuite, 1}, {kADOBESDK_ControlSurfaceLumetriSuite, 1}})
+             {kADOBESDK_ControlSurfaceMixerSuite, 1}, {kADOBESDK_ControlSurfaceMarkerSuite, 1}, {kADOBESDK_ControlSurfaceLumetriSuite, 1},
+             {kADOBESDK_ControlSurfaceColorGradeSuite, 1}})
         p.registered<void>(name, version);
     ADOBESDK_ControlSurfaceTransportRef transport = nullptr;
     ADOBESDK_ControlSurfaceMixerRef mixer = nullptr;
     ADOBESDK_ControlSurfaceMarkerRef marker = nullptr;
     ADOBESDK_ControlSurfaceCommandRef command = nullptr;
     ADOBESDK_ControlSurfaceLumetriRef lumetri = nullptr;
-    auto colorGrade = reinterpret_cast<ADOBESDK_ControlSurfaceColorGradeRef>(&hostSuite);
+    ADOBESDK_ControlSurfaceColorGradeRef colorGrade = nullptr;
     check(p.surface->GetTransportRef(p.ref, &transport) == kSPNoError && transport, "no plugin transport ref");
     check(p.surface->GetMixerRef(p.ref, &mixer) == kSPNoError && mixer, "no plugin mixer ref");
     check(p.surface->GetMarkerRef(p.ref, &marker) == kSPNoError && marker, "no plugin marker ref");
     check(p.surface->GetCommandRef(p.ref, &command) == kSPNoError && command, "no plugin command ref");
     check(p.surface->GetLumetriRef(p.ref, &lumetri) == kSPNoError && lumetri, "no plugin Lumetri ref");
-    check(p.surface->GetColorGradeRef(p.ref, &colorGrade) == kSPNoError && !colorGrade, "ColorGrade ref offered");
+    check(p.surface->GetColorGradeRef(p.ref, &colorGrade) == kSPNoError && colorGrade, "no plugin ColorGrade ref");
+    // B10: verify event pipe receives plugin callbacks (with time display dedupe).
+    const std::wstring evPath = pipePath + L"Events";
+    HANDLE evPipe = INVALID_HANDLE_VALUE;
+    for (int attempt = 0; attempt < 50 && evPipe == INVALID_HANDLE_VALUE; ++attempt) {
+        evPipe = CreateFileW(evPath.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+        if (evPipe == INVALID_HANDLE_VALUE) Sleep(10);
+    }
+    check(evPipe != INVALID_HANDLE_VALUE, "could not open event pipe");
+    auto* pluginTransport = p.registered<ADOBESDK_ControlSurfaceTransportSuite1>(kADOBESDK_ControlSurfaceTransportSuite, 1);
+    auto* pluginCg = p.registered<ADOBESDK_ControlSurfaceColorGradeSuite1>(kADOBESDK_ControlSurfaceColorGradeSuite, 1);
+    ADOBESDK_String td{}, cgId{};
+    give("00:00:05:00", &td);
+    give("cg.exposure", &cgId);
+    check(pluginTransport->SetPlayState(transport, kAdobesdk_True) == kSPNoError, "SetPlayState");
+    check(pluginTransport->SetTimeDisplay(transport, 2, &td) == kSPNoError, "SetTimeDisplay 1");
+    check(pluginTransport->SetTimeDisplay(transport, 2, &td) == kSPNoError, "SetTimeDisplay 2");
+    check(pluginCg->FloatParameterValueChanged(colorGrade, &cgId, 1, 0.75f) == kSPNoError, "FloatParameterValueChanged");
+    dispose(&td);
+    dispose(&cgId);
+    const std::string ev1 = [&] {
+        std::string buf;
+        char chunk[4096];
+        DWORD nread = 0;
+        while (std::count(buf.begin(), buf.end(), '\n') < 3 && ReadFile(evPipe, chunk, sizeof chunk, &nread, nullptr) && nread)
+            buf.append(chunk, nread);
+        return buf;
+    }();
+    CloseHandle(evPipe);
+    size_t p1 = ev1.find('\n'), p2 = p1 == std::string::npos ? std::string::npos : ev1.find('\n', p1 + 1),
+           p3 = p2 == std::string::npos ? std::string::npos : ev1.find('\n', p2 + 1);
+    check(p1 != std::string::npos && p2 != std::string::npos && p3 != std::string::npos, "expected 3 event lines, got: " + ev1);
+    const std::string line1 = ev1.substr(0, p1), line2 = ev1.substr(p1 + 1, p2 - p1 - 1), line3 = ev1.substr(p2 + 1, p3 - p2 - 1);
+    check(contains(line1, R"("event":"transport.state")") && contains(line1, R"("state":"play")"), "event 1 missing play: " + line1);
+    check(contains(line2, R"("event":"transport.time")") && contains(line2, R"("time":"00:00:05:00")"), "event 2 missing time: " + line2);
+    check(contains(line3, R"("event":"colorgrade.param")") && contains(line3, R"("parameter":"cg.exposure")"), "event 3 missing colorgrade (dedup check): " + line3);
     auto* pluginMixer = p.registered<ADOBESDK_ControlSurfaceMixerSuite2>(kADOBESDK_ControlSurfaceMixerSuite, 2);
     uint32_t strips = 0;
     ADOBESDK_Boolean master = kAdobesdk_True;
@@ -635,7 +833,7 @@ void pluginSuites(Plugin& p) {
     check(buttons->GetUserButtonCount(command, &buttonTotal) == kSPNoError && buttonTotal == 0, "plugin exposed buttons");
     uint32_t flags = 0;
     check(p.surface->GetControlSurfaceFlags(p.ref, &flags) == kSPNoError && flags == kADOBESDK_ControlSurfaceFlag_CanDisplayUnicode, "flags");
-    std::cout << "PASS plugin-side suites registered; surface hands out every ref but ColorGrade\n";
+    std::cout << "PASS plugin-side suites registered + ColorGrade + event pipe\n";
 }
 
 // One scenario: Startup, Connect, run `body`, then the host's normal teardown and leak checks.
@@ -647,6 +845,7 @@ void run(const ADOBESDK_ControlSurfacePluginFuncs& funcs, const std::string& nam
     if (name == "partial") faults["GetMixerRef"] = kSPBadParameterError;
     resetMixer();
     resetLumetri();
+    resetColorGrade();
     Plugin p;
     p.funcs = funcs;
     if (name == "startup-failure") {
@@ -896,7 +1095,7 @@ void expectKept() {
         check(keeps && count == 1, suite + " held " + std::to_string(count) + " times after the fence expired");
         ++kept;
     }
-    check(kept == 7, std::to_string(kept) + " suites kept after the fence expired, not 7");
+    check(kept == 8, std::to_string(kept) + " suites kept after the fence expired, not 8");
     acquisitions.clear();
 }
 
@@ -909,6 +1108,7 @@ void runHeld(const ADOBESDK_ControlSurfacePluginFuncs& funcs, const std::string&
     afterRelease = 0;
     resetMixer();
     resetLumetri();
+    resetColorGrade();
     Plugin p;
     p.funcs = funcs;
     p.start();
@@ -1142,6 +1342,7 @@ int perf(const ADOBESDK_ControlSurfacePluginFuncs& funcs, int ticks) {
     scenario = "perf";
     resetMixer();
     resetLumetri();
+    resetColorGrade();
     Plugin p;
     p.funcs = funcs;
     p.start();
@@ -1175,6 +1376,7 @@ int serve(const ADOBESDK_ControlSurfacePluginFuncs& funcs, double seconds) {
     scenario = "serve";
     resetMixer();
     resetLumetri();
+    resetColorGrade();
     Plugin p;
     p.funcs = funcs;
     p.start();
@@ -1258,9 +1460,10 @@ int wmain(int argc, wchar_t** argv) {
         run(funcs, "errors", errors);
         run(funcs, "timeout", timeout);
         run(funcs, "host-v1", [](Plugin& p) {
-            expectOk(p.call(R"({"id":"v1","verb":"host.info"})"), {R"("hostSuiteVersion":1,"appMode":null)", R"("lumetri":false)"}, "host.info on v1");
+            expectOk(p.call(R"({"id":"v1","verb":"host.info"})"), {R"("hostSuiteVersion":1,"appMode":null)", R"("lumetri":false)", R"("colorgrade":false)"}, "host.info on v1");
             expectError(p.call(R"({"id":"v2","verb":"lumetri.list"})"), "unavailable", "lumetri.list on v1");
-            check(!called("GetLumetriRef") && !called("GetAppMode"), "a HostSuite 2/3 member was called on HostSuite 1");
+            expectError(p.call(R"({"id":"v3","verb":"colorgrade.info"})"), "unavailable", "colorgrade.info on v1");
+            check(!called("GetLumetriRef") && !called("GetColorGradeRef") && !called("GetAppMode"), "a HostSuite 2/3 member was called on HostSuite 1");
         });
         run(funcs, "partial", [](Plugin& p) {
             expectOk(p.call(R"({"id":"p1","verb":"host.info"})"), {R"("mixer":false)"}, "host.info without mixer");

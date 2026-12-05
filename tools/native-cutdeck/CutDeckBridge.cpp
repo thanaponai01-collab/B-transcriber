@@ -1,5 +1,5 @@
-// CutDeck Bridge: a Premiere Control Surface plugin that serves the host's command, mixer, Lumetri,
-// transport and marker suites as JSON lines over a local named pipe. See README.md.
+// CutDeck Bridge v0.2: a Premiere Control Surface plugin that serves command, mixer, Lumetri,
+// ColorGrade (Suite3), transport, marker, batch execution and async event streaming over local named pipes.
 // SDK declarations come from Premiere Pro 27.0 C++ SDK/Examples/Headers; SDK files are not redistributed.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -8,6 +8,7 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <cstdint>
 #include <deque>
 #include <filesystem>
 #include <fstream>
@@ -16,14 +17,17 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <unordered_map>
 #include <vector>
 #include <adobesdk/AdobesdkStringSuite.h>
+#include <adobesdk/controlsurface/host/ControlSurfaceHostColorGradeSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostCommandSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostLumetriSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostMarkerSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostMixerSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostTransportSuite.h>
+#include <adobesdk/controlsurface/plugin/ControlSurfaceColorGradeSuite.h>
 #include <adobesdk/controlsurface/plugin/ControlSurfaceCommandSuite.h>
 #include <adobesdk/controlsurface/plugin/ControlSurfaceLumetriSuite.h>
 #include <adobesdk/controlsurface/plugin/ControlSurfaceMarkerSuite.h>
@@ -31,12 +35,13 @@
 #include <adobesdk/controlsurface/plugin/ControlSurfacePluginSuite.h>
 #include <adobesdk/controlsurface/plugin/ControlSurfaceSuite.h>
 #include <adobesdk/controlsurface/plugin/ControlSurfaceTransportSuite.h>
+#include "DenyList.h"
 #include "Json.h"
 
 namespace {
 const char* const kPluginID = "CutDeck.Bridge";
 const char* const kDisplayName = "CutDeck Bridge";
-const char* const kVersion = "0.1.1";
+const char* const kVersion = "0.2.0";
 constexpr int64_t kDefaultTimeoutMs = 2000;
 constexpr auto kFence = std::chrono::milliseconds(1000);
 constexpr int64_t kMaxTimeoutMs = 30000;
@@ -44,12 +49,15 @@ constexpr size_t kMaxLine = 64 * 1024;
 constexpr int64_t kDefaultPage = 200;
 constexpr int64_t kMaxPage = 500;
 constexpr uint32_t kMaxNameLength = 256;
+constexpr size_t kMaxEventQueue = 256;
+constexpr size_t kMaxBatchOps = 64;
 
 SPBasicSuite* basic = nullptr;
 SPSuitesSuite* suites = nullptr;
 SPSuiteListRef suiteList = nullptr;
 ADOBESDK_StringSuite1* strings = nullptr;
 std::string pipePath;
+std::string eventPipePath;
 std::atomic<int> maxConcurrentTicks{0};
 // Set when stop() gave up waiting for a tick: a verb may still be inside the host, so no host suite
 // and no string suite is released again until the DLL unloads.
@@ -83,7 +91,6 @@ SPErr makeString(const char* text, ADOBESDK_String* out) {
     return strings->AllocateFromUTF8(reinterpret_cast<const ADOBESDK_UTF8Char*>(text), out);
 }
 
-// Every refusal a verb can give. `sdk` carries the host's SPErr when the host refused.
 struct Failure {
     std::string code, message;
     std::optional<SPErr> sdk;
@@ -93,9 +100,25 @@ void must(SPErr error, const char* function) {
     if (error != kSPNoError) throw Failure{"sdk_error", std::string(function) + " failed", error};
 }
 
-// A string the host never filled stays all zero. The live host has only been seen disposing filled ones.
 void dispose(ADOBESDK_String& value) {
     if (value.opaque[0] || value.opaque[1]) strings->DisposeString(&value);
+}
+
+std::string readHostString(const ADOBESDK_String* value) noexcept {
+    if (!strings || !value || (!value->opaque[0] && !value->opaque[1])) return {};
+    try {
+        uint32_t size = 256;
+        std::vector<ADOBESDK_UTF8Char> buffer(size);
+        SPErr error = strings->CopyToUTF8String(value, buffer.data(), &size);
+        if (error == kADOBESDK_Error_StringBufferTooSmall) {
+            buffer.resize(size);
+            error = strings->CopyToUTF8String(value, buffer.data(), &size);
+        }
+        if (error != kSPNoError) return {};
+        return reinterpret_cast<const char*>(buffer.data());
+    } catch (...) {
+        return {};
+    }
 }
 
 struct HostString {
@@ -125,8 +148,15 @@ struct SdkString {
     ~SdkString() { dispose(value); }
 };
 
-// The host suites and refs one connection holds. A family whose suite or ref failed stays null,
-// and its verbs answer `unavailable`.
+struct CommandRow { std::string context, contextName, command, name; };
+
+struct CommandCache {
+    uint32_t count = 0;
+    bool loaded = false;
+    std::unordered_map<std::string, CommandRow> byKey;
+    std::string tableHash;
+};
+
 struct Host {
     ADOBESDK_ControlSurfaceHostRef ref = nullptr;
     ADOBESDK_ControlSurfaceHostSuite3* suite = nullptr;
@@ -141,6 +171,9 @@ struct Host {
     ADOBESDK_ControlSurfaceHostTransportRef transportRef = nullptr;
     ADOBESDK_ControlSurfaceHostMarkerSuite1* marker = nullptr;
     ADOBESDK_ControlSurfaceHostMarkerRef markerRef = nullptr;
+    ADOBESDK_ControlSurfaceHostColorGradeSuite1* colorgrade = nullptr;
+    ADOBESDK_ControlSurfaceHostColorGradeRef colorgradeRef = nullptr;
+    CommandCache commandCache;
 
     template<class Suite, class Ref>
     void family(const char* name, const char* stage, Suite*& out, Ref& outRef, SPErr (*getRef)(ADOBESDK_ControlSurfaceHostRef, Ref*)) {
@@ -156,7 +189,6 @@ struct Host {
     SPErr attach(ADOBESDK_ControlSurfaceHostRef hostRef) {
         ref = hostRef;
         SPErr error = kSPCantAcquirePluginError;
-        // GetLumetriRef is new in HostSuite 2 and GetAppMode in 3; take the newest the host offers.
         for (version = kADOBESDK_ControlSurfaceHostSuite_Version3; version >= 1; --version)
             if ((error = ::acquire(kADOBESDK_ControlSurfaceHostSuite, version, &suite)) == kSPNoError) break;
         trace("acquire_host_suite", error == kSPNoError ? version : error);
@@ -166,6 +198,7 @@ struct Host {
         family(kADOBESDK_ControlSurfaceHostLumetriSuite, "lumetri_ref", lumetri, lumetriRef, version >= 2 ? suite->GetLumetriRef : nullptr);
         family(kADOBESDK_ControlSurfaceHostTransportSuite, "transport_ref", transport, transportRef, suite->GetTransportRef);
         family(kADOBESDK_ControlSurfaceHostMarkerSuite, "marker_ref", marker, markerRef, suite->GetMarkerRef);
+        family(kADOBESDK_ControlSurfaceHostColorGradeSuite, "colorgrade_ref", colorgrade, colorgradeRef, version >= 3 ? suite->GetColorGradeRef : nullptr);
         return kSPNoError;
     }
 
@@ -175,6 +208,7 @@ struct Host {
         if (lumetri) basic->ReleaseSuite(kADOBESDK_ControlSurfaceHostLumetriSuite, 1);
         if (transport) basic->ReleaseSuite(kADOBESDK_ControlSurfaceHostTransportSuite, 1);
         if (marker) basic->ReleaseSuite(kADOBESDK_ControlSurfaceHostMarkerSuite, 1);
+        if (colorgrade) basic->ReleaseSuite(kADOBESDK_ControlSurfaceHostColorGradeSuite, 1);
         if (suite) basic->ReleaseSuite(kADOBESDK_ControlSurfaceHostSuite, version);
         *this = Host{};
     }
@@ -218,32 +252,6 @@ void unused(const json::Args& args, std::initializer_list<const char*> names, co
         if (args.count(name)) refuse("bad_request", std::string("argument ") + name + " does not apply to " + with);
 }
 
-std::string lower(std::string text) {
-    std::transform(text.begin(), text.end(), text.begin(), [](char c) { return c >= 'A' && c <= 'Z' ? char(c - 'A' + 'a') : c; });
-    return text;
-}
-bool hasWord(const std::string& text, const std::string& word) {
-    const auto alnum = [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); };
-    for (size_t at = text.find(word); at != std::string::npos; at = text.find(word, at + 1)) {
-        const size_t end = at + word.size();
-        if ((at == 0 || !alnum(text[at - 1])) && (end == text.size() || !alnum(text[end]))) return true;
-    }
-    return false;
-}
-// cutdeck/menu.py never runs dialog items or quit/close/open/new/import/export/save-as/revert/help
-// items: a modal dialog opened on the host tick can hang Premiere. The command table has no menu
-// path, so this matches whole words in both the command ID and its name, and errs wide.
-bool neverRun(const std::string& commandID, const std::string& commandName) {
-    static const char* const kWords[] = {"exit", "quit", "close", "open", "new", "import", "export",
-        "save as", "saveas", "save a copy", "saveacopy", "revert", "help"};
-    const std::string id = lower(commandID), name = lower(commandName);
-    const auto endsWith = [&](const char* suffix) { const std::string s(suffix); return name.size() >= s.size() && name.compare(name.size() - s.size(), s.size(), s) == 0; };
-    if (endsWith("...") || endsWith("\xE2\x80\xA6")) return true;
-    for (const char* word : kWords) if (hasWord(id, word) || hasWord(name, word)) return true;
-    return false;
-}
-
-struct CommandRow { std::string context, contextName, command, name; };
 SPErr readCommand(const Host& host, uint32_t index, CommandRow& row) {
     HostString context, contextName, command, name;
     const SPErr error = host.command->GetCommand(host.commandRef, index, &context.value, &contextName.value, &command.value, &name.value);
@@ -251,18 +259,71 @@ SPErr readCommand(const Host& host, uint32_t index, CommandRow& row) {
     return error;
 }
 
+void fnvFeed(uint64_t& h, std::string_view s) {
+    for (unsigned char c : s) {
+        h ^= uint64_t(c);
+        h *= 1099511628211ULL;
+    }
+    h ^= 0xFFULL;
+    h *= 1099511628211ULL;
+}
+
+std::string hex64(uint64_t h) {
+    static const char* kHex = "0123456789abcdef";
+    std::string out(16, '0');
+    for (int i = 15; i >= 0; --i) {
+        out[i] = kHex[h & 0xF];
+        h >>= 4;
+    }
+    return out;
+}
+
+void ensureCommandCache(Host& host, bool force = false) {
+    const auto* suite = need(host.command, "command");
+    uint32_t total = 0;
+    must(suite->GetCommandCount(host.commandRef, &total), "GetCommandCount");
+    if (!force && host.commandCache.loaded && host.commandCache.count == total) return;
+
+    std::unordered_map<std::string, CommandRow> map;
+    map.reserve(total);
+    uint64_t h = 14695981039346656037ULL;
+    for (uint32_t index = 0; index < total; ++index) {
+        CommandRow row;
+        if (readCommand(host, index, row) == kSPNoError) {
+            fnvFeed(h, row.context);
+            fnvFeed(h, row.command);
+            fnvFeed(h, row.name);
+            map.emplace(row.context + '\0' + row.command, std::move(row));
+        }
+    }
+    host.commandCache.byKey = std::move(map);
+    host.commandCache.count = total;
+    host.commandCache.tableHash = hex64(h);
+    host.commandCache.loaded = true;
+}
+
 std::string hostInfo(Host& host, const json::Args&) {
     json::Object families;
     families.boolean("command", host.command != nullptr).boolean("mixer", host.mixer != nullptr)
         .boolean("lumetri", host.lumetri != nullptr).boolean("transport", host.transport != nullptr)
-        .boolean("marker", host.marker != nullptr);
+        .boolean("marker", host.marker != nullptr).boolean("colorgrade", host.colorgrade != nullptr);
     json::Object out;
-    out.str("plugin", kDisplayName).str("version", kVersion).str("pipe", pipePath).integer("hostSuiteVersion", host.version);
+    out.str("plugin", kDisplayName).str("version", kVersion).str("pipe", pipePath)
+        .str("eventPipe", eventPipePath).str("denyHash", cutdeck_deny::kDenyJsonHash)
+        .integer("hostSuiteVersion", host.version);
     if (host.version >= 3) {
         uint32_t mode = 0;
         must(host.suite->GetAppMode(host.ref, &mode), "GetAppMode");
         out.integer("appMode", mode);
     } else out.null("appMode");
+    if (host.command != nullptr) {
+        try {
+            ensureCommandCache(host);
+            out.str("tableHash", host.commandCache.tableHash);
+        } catch (const Failure&) {
+            out.null("tableHash");
+        }
+    } else out.null("tableHash");
     out.integer("maxConcurrentTicks", maxConcurrentTicks);
     return out.raw("suites", families.done()).done();
 }
@@ -292,18 +353,21 @@ std::string commandList(Host& host, const json::Args& args) {
 std::string commandRun(Host& host, const json::Args& args) {
     const auto* suite = need(host.command, "command");
     const auto context = required<std::string>(args, "context"), command = required<std::string>(args, "command");
-    uint32_t total = 0;
-    must(suite->GetCommandCount(host.commandRef, &total), "GetCommandCount");
-    std::optional<CommandRow> match;
-    for (uint32_t index = 0; index < total && !match; ++index) {
-        CommandRow row;
-        if (readCommand(host, index, row) == kSPNoError && row.context == context && row.command == command) match = row;
+    const bool wasLoaded = host.commandCache.loaded;
+    ensureCommandCache(host);
+    const std::string key = context + '\0' + command;
+    auto it = host.commandCache.byKey.find(key);
+    if (it == host.commandCache.byKey.end() && wasLoaded) {
+        ensureCommandCache(host, true);
+        it = host.commandCache.byKey.find(key);
     }
-    if (!match) refuse("not_found", "no command " + command + " in context " + context);
-    if (neverRun(match->command, match->name)) refuse("denied", match->name + " is never run: it may quit, close, open, import, export, save or show a dialog");
+    if (it == host.commandCache.byKey.end()) refuse("not_found", "no command " + command + " in context " + context);
+    const CommandRow& match = it->second;
+    if (cutdeck_deny::isDenied(match.command, match.name))
+        refuse("denied", match.name + " is never run: denied by CutDeck DenyList");
     SdkString contextString(context), commandString(command);
     must(suite->ExecuteCommand(host.commandRef, &contextString.value, &commandString.value), "ExecuteCommand");
-    return json::Object().str("status", "dispatched").str("context", context).str("command", command).str("commandName", match->name).done();
+    return json::Object().str("status", "dispatched").str("context", context).str("command", command).str("commandName", match.name).done();
 }
 
 struct ChannelState { const char* name; uint32_t index; uint32_t flag; };
@@ -349,7 +413,6 @@ std::string mixerGet(Host& host, const json::Args& args) {
     must(suite->GetChannelFaderValue(host.mixerRef, id, &fader), "GetChannelFaderValue");
     json::Object out;
     out.integer("id", id).str("name", channelName(host, id)).integer("flags", flags).real("fader", fader);
-    // A state the channel's flags don't offer is reported as null instead of asking the host.
     for (const auto& state : kChannelStates) {
         if (!(flags & state.flag)) { out.null(state.name); continue; }
         ADOBESDK_Boolean value = kAdobesdk_False;
@@ -359,12 +422,12 @@ std::string mixerGet(Host& host, const json::Args& args) {
     return out.done();
 }
 
-// One setting per request. Premiere applies a mixer set on a later tick (live 2026-12-03: a getter
-// in the same tick still returned the old mute and fader), so the reply echoes what was asked and
-// says "dispatched"; read it back with mixer.get.
 std::string mixerSet(Host& host, const json::Args& args) {
     const auto* suite = need(host.mixer, "mixer");
-    const std::string field = only(args, {"clip_mixer_mode", "offset", "select", "mute", "solo", "record", "fader"});
+    const std::string field = only(args, {
+        "clip_mixer_mode", "offset", "select", "select_next", "select_prev",
+        "track_controls_mode", "mute", "solo", "record", "fader", "to", "delta"
+    });
     if (field == "clip_mixer_mode") {
         unused(args, {"channel"}, "clip_mixer_mode");
         const ADOBESDK_Boolean mode = required<bool>(args, "clip_mixer_mode");
@@ -384,16 +447,125 @@ std::string mixerSet(Host& host, const json::Args& args) {
         must(suite->SetSelectedChannelID(host.mixerRef, id), "SetSelectedChannelID");
         return json::Object().str("status", "dispatched").integer("selected", id).done();
     }
+    if (field == "select_next" || field == "select_prev") {
+        unused(args, {"channel"}, field.c_str());
+        if (!required<bool>(args, field.c_str())) refuse("bad_request", field + " must be true");
+        if (field == "select_next") must(suite->SelectNextChannel(host.mixerRef), "SelectNextChannel");
+        else must(suite->SelectPreviousChannel(host.mixerRef), "SelectPreviousChannel");
+        return json::Object().str("status", "dispatched").str("action", field).done();
+    }
+    if (field == "track_controls_mode") {
+        unused(args, {"channel"}, "track_controls_mode");
+        const uint32_t mode = u32(required<int64_t>(args, "track_controls_mode"), "track_controls_mode");
+        must(suite->SetTrackControlsMode(host.mixerRef, mode), "SetTrackControlsMode");
+        return json::Object().str("status", "dispatched").integer("trackControlsMode", mode).done();
+    }
     const ADOBESDK_ControlSurfaceChannelID id = u32(required<int64_t>(args, "channel"), "channel");
-    if (field == "fader") {
-        const float db = float(required<double>(args, "fader"));
+    if (field == "fader" || field == "to") {
+        const float db = float(required<double>(args, field.c_str()));
         must(suite->SetChannelFaderValue(host.mixerRef, id, db), "SetChannelFaderValue");
         return json::Object().str("status", "dispatched").integer("id", id).real("fader", db).done();
+    }
+    if (field == "delta") {
+        const float delta = float(required<double>(args, "delta"));
+        float cur = 0;
+        must(suite->GetChannelFaderValue(host.mixerRef, id, &cur), "GetChannelFaderValue");
+        const float next = cur + delta;
+        must(suite->SetChannelFaderValue(host.mixerRef, id, next), "SetChannelFaderValue");
+        return json::Object().str("status", "dispatched").integer("id", id).real("fader", next).done();
     }
     const auto state = std::find_if(std::begin(kChannelStates), std::end(kChannelStates), [&](const ChannelState& s) { return field == s.name; });
     const ADOBESDK_Boolean value = required<bool>(args, state->name);
     must(suite->SetChannelState(host.mixerRef, id, state->index, value), "SetChannelState");
     return json::Object().str("status", "dispatched").integer("id", id).boolean(state->name, value).done();
+}
+
+std::string mixerMeters(Host& host, const json::Args& args) {
+    const auto* suite = need(host.mixer, "mixer");
+    const ADOBESDK_ControlSurfaceChannelID id = u32(required<int64_t>(args, "channel"), "channel");
+    uint32_t n = 0;
+    must(suite->GetChannelNumAudioChannels(host.mixerRef, id, &n), "GetChannelNumAudioChannels");
+    if (n > 64) refuse("sdk_error", "GetChannelNumAudioChannels returned >64");
+    std::vector<std::string> levels;
+    if (n > 0) {
+        std::vector<float> buf(n, 0.f);
+        must(suite->GetChannelMeterValues(host.mixerRef, id, n, buf.data()), "GetChannelMeterValues");
+        levels.reserve(n);
+        for (float v : buf) levels.push_back(json::number(v));
+    }
+    return json::Object().integer("id", id).integer("channels", n).raw("levels", json::array(levels)).done();
+}
+
+std::string mixerComponents(Host& host, const json::Args& args) {
+    const auto* suite = need(host.mixer, "mixer");
+    const ADOBESDK_ControlSurfaceChannelID id = u32(required<int64_t>(args, "channel"), "channel");
+    const uint32_t start = u32(arg<int64_t>(args, "start").value_or(kADOBESDK_ControlSurfaceComponentIndex_InsertFirst), "start");
+    const int64_t count = arg<int64_t>(args, "count").value_or(16);
+    if (count < 1 || count > 32) refuse("bad_request", "count must be 1 to 32");
+    std::vector<std::string> comps;
+    for (int64_t i = 0; i < count; ++i) {
+        const uint32_t slot = start + uint32_t(i);
+        ADOBESDK_Boolean has = kAdobesdk_False;
+        if (suite->HasComponent(host.mixerRef, id, slot, &has) != kSPNoError || !has) continue;
+        HostString name;
+        must(suite->GetComponentName(host.mixerRef, id, slot, kMaxNameLength, &name.value), "GetComponentName");
+        ADOBESDK_Boolean bypass = kAdobesdk_False;
+        must(suite->GetComponentBypass(host.mixerRef, id, slot, &bypass), "GetComponentBypass");
+        uint32_t paramCount = 0;
+        must(suite->GetComponentParameterCount(host.mixerRef, id, slot, &paramCount), "GetComponentParameterCount");
+        comps.push_back(json::Object().integer("index", slot).str("name", name.utf8())
+            .boolean("bypass", bypass).integer("paramCount", paramCount).done());
+    }
+    return json::Object().integer("id", id).raw("components", json::array(comps)).done();
+}
+
+std::string mixerComponentGet(Host& host, const json::Args& args) {
+    const auto* suite = need(host.mixer, "mixer");
+    const ADOBESDK_ControlSurfaceChannelID id = u32(required<int64_t>(args, "channel"), "channel");
+    const uint32_t comp = u32(required<int64_t>(args, "component"), "component");
+    const uint32_t param = u32(required<int64_t>(args, "param"), "param");
+    HostString name, display;
+    float value = 0.f;
+    must(suite->GetComponentParameterName(host.mixerRef, id, comp, param, kMaxNameLength, &name.value), "GetComponentParameterName");
+    must(suite->GetComponentParameterDisplay(host.mixerRef, id, comp, param, kMaxNameLength, &display.value), "GetComponentParameterDisplay");
+    must(suite->GetComponentParameterValue(host.mixerRef, id, comp, param, &value), "GetComponentParameterValue");
+    return json::Object().integer("id", id).integer("component", comp).integer("param", param)
+        .str("name", name.utf8()).str("display", display.utf8()).real("value", value).done();
+}
+
+std::string mixerComponentSet(Host& host, const json::Args& args) {
+    const auto* suite = need(host.mixer, "mixer");
+    const ADOBESDK_ControlSurfaceChannelID id = u32(required<int64_t>(args, "channel"), "channel");
+    const uint32_t comp = u32(required<int64_t>(args, "component"), "component");
+    const std::string field = only(args, {"bypass", "value", "spin"});
+    if (field == "bypass") {
+        unused(args, {"param"}, "bypass");
+        const ADOBESDK_Boolean bypass = required<bool>(args, "bypass");
+        must(suite->SetComponentBypass(host.mixerRef, id, comp, bypass), "SetComponentBypass");
+        return json::Object().str("status", "dispatched").integer("id", id).integer("component", comp).boolean("bypass", bypass).done();
+    }
+    const uint32_t param = u32(required<int64_t>(args, "param"), "param");
+    if (field == "value") {
+        const float val = float(required<double>(args, "value"));
+        must(suite->SetComponentParameterValue(host.mixerRef, id, comp, param, val), "SetComponentParameterValue");
+        return json::Object().str("status", "dispatched").integer("id", id).integer("component", comp).integer("param", param).real("value", val).done();
+    }
+    const float amount = float(required<double>(args, "spin"));
+    must(suite->SpinComponentParameterValue(host.mixerRef, id, comp, param, amount), "SpinComponentParameterValue");
+    return json::Object().str("status", "dispatched").integer("id", id).integer("component", comp).integer("param", param).real("spin", amount).done();
+}
+
+std::string mixerAutomation(Host& host, const json::Args& args) {
+    const auto* suite = need(host.mixer, "mixer");
+    const ADOBESDK_ControlSurfaceChannelID id = u32(required<int64_t>(args, "channel"), "channel");
+    if (auto mode = arg<int64_t>(args, "mode")) {
+        const uint32_t m = u32(*mode, "mode");
+        must(suite->SetAutomationMode(host.mixerRef, id, m), "SetAutomationMode");
+        return json::Object().str("status", "dispatched").integer("id", id).integer("mode", m).done();
+    }
+    ADOBESDK_ControlSurfaceAutomationMode mode = 0;
+    must(suite->GetAutomationMode(host.mixerRef, id, &mode), "GetAutomationMode");
+    return json::Object().integer("id", id).integer("mode", mode).done();
 }
 
 std::string lumetriList(Host& host, const json::Args&) {
@@ -431,12 +603,11 @@ std::string lumetriGet(Host& host, const json::Args& args) {
     return json::Object().str("menu", id).str("value", value.utf8()).done();
 }
 
-// The header has no absolute setter: parameters and menus change by a delta.
 std::string lumetriSet(Host& host, const json::Args& args) {
     const auto* suite = need(host.lumetri, "lumetri");
     const std::string field = only(args, {"parameter", "menu", "mode"});
     if (field == "mode") {
-        unused(args, {"delta"}, "mode");
+        unused(args, {"delta", "to"}, "mode");
         uint32_t mode = u32(required<int64_t>(args, "mode"), "mode");
         must(suite->SetMode(host.lumetriRef, mode, &mode), "SetMode");
         return json::Object().integer("mode", mode).done();
@@ -444,10 +615,20 @@ std::string lumetriSet(Host& host, const json::Args& args) {
     const auto id = required<std::string>(args, field.c_str());
     SdkString key(id);
     if (field == "parameter") {
+        const std::string how = only(args, {"delta", "to"});
+        float delta = 0;
+        if (how == "to") {
+            float cur = 0;
+            must(suite->GetParameterValue(host.lumetriRef, &key.value, &cur), "GetParameterValue");
+            delta = float(required<double>(args, "to")) - cur;
+        } else {
+            delta = float(required<double>(args, "delta"));
+        }
         float value = 0;
-        must(suite->ChangeParameterValue(host.lumetriRef, &key.value, float(required<double>(args, "delta")), &value), "ChangeParameterValue");
+        must(suite->ChangeParameterValue(host.lumetriRef, &key.value, delta, &value), "ChangeParameterValue");
         return json::Object().str("parameter", id).real("value", value).done();
     }
+    unused(args, {"to"}, "menu");
     const int64_t delta = required<int64_t>(args, "delta");
     if (delta < INT32_MIN || delta > INT32_MAX) refuse("bad_request", "argument delta is out of range");
     HostString value;
@@ -468,6 +649,90 @@ std::string lumetriReset(Host& host, const json::Args& args) {
     HostString value;
     must(suite->ResetMenu(host.lumetriRef, &key.value, &value.value), "ResetMenu");
     return json::Object().str("menu", id).str("value", value.utf8()).done();
+}
+
+std::string colorgradeInfo(Host& host, const json::Args&) {
+    const auto* suite = need(host.colorgrade, "colorgrade");
+    uint32_t op = 0;
+    must(suite->GetActiveOperationType(host.colorgradeRef, &op), "GetActiveOperationType");
+    json::Object out;
+    out.integer("operation", op);
+    uint32_t lumZone = 0;
+    if (suite->GetActiveZone(host.colorgradeRef, kADOBESDK_ControlSurfaceColorGradeZoneType_Luminance, &lumZone) == kSPNoError)
+        out.integer("luminanceZone", lumZone);
+    else out.null("luminanceZone");
+    uint32_t hueZone = 0;
+    if (suite->GetActiveZone(host.colorgradeRef, kADOBESDK_ControlSurfaceColorGradeZoneType_Hue, &hueZone) == kSPNoError)
+        out.integer("hueZone", hueZone);
+    else out.null("hueZone");
+    return out.done();
+}
+
+std::string colorgradeList(Host& host, const json::Args& args) {
+    const auto* suite = need(host.colorgrade, "colorgrade");
+    const uint32_t op = u32(arg<int64_t>(args, "operation").value_or(kADOBESDK_ControlSurfaceColorGradeOperation_Adjust), "operation");
+    const uint32_t mod = u32(arg<int64_t>(args, "module").value_or(0), "module");
+    uint32_t count = 0;
+    must(suite->GetFloatParameterCount(host.colorgradeRef, op, mod, &count), "GetFloatParameterCount");
+    std::vector<std::string> params;
+    for (uint32_t i = 0; i < count; ++i) {
+        HostString id, name, shortName;
+        float def = 0, mn = 0, mx = 0, step = 0;
+        uint32_t zoneAvail = 0, dispType = 0;
+        must(suite->GetFloatParameter(host.colorgradeRef, op, mod, i, &id.value, &name.value, &shortName.value,
+            &def, &mn, &mx, &zoneAvail, &step, &dispType), "GetFloatParameter");
+        params.push_back(json::Object().str("id", id.utf8()).str("name", name.utf8()).str("shortName", shortName.utf8())
+            .real("default", def).real("min", mn).real("max", mx).integer("zoneAvailability", zoneAvail)
+            .real("stepSize", step).integer("displayType", dispType).done());
+    }
+    return json::Object().integer("operation", op).integer("module", mod).raw("parameters", json::array(params)).done();
+}
+
+std::string colorgradeGet(Host& host, const json::Args& args) {
+    const auto* suite = need(host.colorgrade, "colorgrade");
+    const auto id = required<std::string>(args, "parameter");
+    const uint32_t zone = u32(arg<int64_t>(args, "zone").value_or(kADOBESDK_ControlSurfaceColorGradeZone_None), "zone");
+    SdkString key(id);
+    float value = 0;
+    ADOBESDK_Boolean bypass = kAdobesdk_False;
+    must(suite->GetFloatParameterValue(host.colorgradeRef, &key.value, zone, &value), "GetFloatParameterValue");
+    must(suite->GetParameterBypass(host.colorgradeRef, &key.value, zone, &bypass), "GetParameterBypass");
+    return json::Object().str("parameter", id).integer("zone", zone).real("value", value).boolean("bypass", bypass).done();
+}
+
+std::string colorgradeSet(Host& host, const json::Args& args) {
+    const auto* suite = need(host.colorgrade, "colorgrade");
+    const auto id = required<std::string>(args, "parameter");
+    const uint32_t zone = u32(arg<int64_t>(args, "zone").value_or(kADOBESDK_ControlSurfaceColorGradeZone_None), "zone");
+    const std::string how = only(args, {"delta", "to", "toggle_bypass"});
+    SdkString key(id);
+    if (how == "toggle_bypass") {
+        if (!required<bool>(args, "toggle_bypass")) refuse("bad_request", "toggle_bypass must be true");
+        ADOBESDK_Boolean bypass = kAdobesdk_False;
+        must(suite->ToggleParameterBypass(host.colorgradeRef, &key.value, zone, &bypass), "ToggleParameterBypass");
+        return json::Object().str("parameter", id).integer("zone", zone).boolean("bypass", bypass).done();
+    }
+    float delta = 0;
+    if (how == "to") {
+        float cur = 0;
+        must(suite->GetFloatParameterValue(host.colorgradeRef, &key.value, zone, &cur), "GetFloatParameterValue");
+        delta = float(required<double>(args, "to")) - cur;
+    } else {
+        delta = float(required<double>(args, "delta"));
+    }
+    float newVal = 0;
+    must(suite->ChangeFloatParameterValue(host.colorgradeRef, &key.value, zone, delta, &newVal), "ChangeFloatParameterValue");
+    return json::Object().str("parameter", id).integer("zone", zone).real("value", newVal).done();
+}
+
+std::string colorgradeReset(Host& host, const json::Args& args) {
+    const auto* suite = need(host.colorgrade, "colorgrade");
+    const auto id = required<std::string>(args, "parameter");
+    const uint32_t zone = u32(arg<int64_t>(args, "zone").value_or(kADOBESDK_ControlSurfaceColorGradeZone_None), "zone");
+    SdkString key(id);
+    float newVal = 0;
+    must(suite->ResetFloatParameter(host.colorgradeRef, &key.value, zone, &newVal), "ResetFloatParameter");
+    return json::Object().str("parameter", id).integer("zone", zone).real("value", newVal).done();
 }
 
 std::string transportGet(Host& host, const json::Args&) {
@@ -547,7 +812,7 @@ std::string markerGoto(Host& host, const json::Args& args) {
 struct Verb {
     const char* name;
     std::string (*run)(Host&, const json::Args&);
-    const char* args;  // space-separated argument names the verb accepts
+    const char* args;
 };
 const Verb kVerbs[] = {
     {"host.info", hostInfo, ""},
@@ -555,16 +820,32 @@ const Verb kVerbs[] = {
     {"cmd.run", commandRun, "context command"},
     {"mixer.list", mixerList, ""},
     {"mixer.get", mixerGet, "channel"},
-    {"mixer.set", mixerSet, "channel clip_mixer_mode offset select mute solo record fader"},
+    {"mixer.set", mixerSet, "channel clip_mixer_mode offset select select_next select_prev track_controls_mode mute solo record fader to delta"},
+    {"mixer.meters", mixerMeters, "channel"},
+    {"mixer.components", mixerComponents, "channel start count"},
+    {"mixer.component_get", mixerComponentGet, "channel component param"},
+    {"mixer.component_set", mixerComponentSet, "channel component bypass param value spin"},
+    {"mixer.automation", mixerAutomation, "channel mode"},
     {"lumetri.list", lumetriList, ""},
     {"lumetri.get", lumetriGet, "parameter menu"},
-    {"lumetri.set", lumetriSet, "parameter menu delta mode"},
+    {"lumetri.set", lumetriSet, "parameter menu delta to mode"},
     {"lumetri.reset", lumetriReset, "parameter menu"},
+    {"colorgrade.info", colorgradeInfo, ""},
+    {"colorgrade.list", colorgradeList, "operation module"},
+    {"colorgrade.get", colorgradeGet, "parameter zone"},
+    {"colorgrade.set", colorgradeSet, "parameter zone delta to toggle_bypass"},
+    {"colorgrade.reset", colorgradeReset, "parameter zone"},
     {"transport.get", transportGet, ""},
     {"transport.do", transportDo, "action ticks ticks_per_revolution shuttle"},
     {"marker.list", markerList, ""},
     {"marker.goto", markerGoto, "index"},
+    {"batch", nullptr, ""},
 };
+
+const Verb* findVerb(const std::string& name) {
+    const auto it = std::find_if(std::begin(kVerbs), std::end(kVerbs), [&](const Verb& v) { return name == v.name; });
+    return it == std::end(kVerbs) ? nullptr : it;
+}
 
 bool accepts(const Verb& verb, const std::string& name) {
     return !name.empty() && name.find(' ') == std::string::npos && (" " + std::string(verb.args) + " ").find(" " + name + " ") != std::string::npos;
@@ -583,20 +864,16 @@ std::string reply(const std::string& id, const Failure& failure) {
     return out.boolean("ok", false).raw("error", error.done()).done();
 }
 
-// A request moves pending -> running -> done on the host tick, or pending -> expired on the pipe
-// thread. Both claims are one compare-exchange, so an expired request can never run later.
 enum class JobState { Pending, Running, Done, Expired };
 struct Job {
     json::Request request;
     const Verb* verb = nullptr;
+    std::vector<const Verb*> opVerbs;
     std::atomic<JobState> state{JobState::Pending};
     std::string reply;
     bool claim(JobState from, JobState to) { return state.compare_exchange_strong(from, to); }
 };
 
-// A bridge that was ever in the `live` slot is never freed: an Update may have loaded it just before
-// the slot was cleared and still be inside tick(). So no thread frees under a tick, the tick path
-// never frees, and each Connect leaks one stopped bridge.
 class Bridge {
 public:
     Host host;
@@ -607,38 +884,56 @@ public:
         pipe = CreateNamedPipeA(pipePath.c_str(), PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | FILE_FLAG_FIRST_PIPE_INSTANCE,
             PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS, 1, 64 * 1024, 64 * 1024, 0, nullptr);
         if (pipe == INVALID_HANDLE_VALUE) { trace("pipe_create_failed", long(GetLastError())); return kSPBadParameterError; }
+        eventPipe = CreateNamedPipeA(eventPipePath.c_str(), PIPE_ACCESS_OUTBOUND | FILE_FLAG_OVERLAPPED | FILE_FLAG_FIRST_PIPE_INSTANCE,
+            PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS, 1, 64 * 1024, 0, 0, nullptr);
+        if (eventPipe == INVALID_HANDLE_VALUE) {
+            trace("event_pipe_create_failed", long(GetLastError()));
+            CloseHandle(pipe); pipe = INVALID_HANDLE_VALUE;
+            return kSPBadParameterError;
+        }
         stopEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
         ioEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
-        if (!stopEvent || !ioEvent) return kSPOutOfMemoryError;
+        eventIoEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        if (!stopEvent || !ioEvent || !eventIoEvent) return kSPOutOfMemoryError;
         try {
             worker = std::thread([this] {
                 try { serve(); } catch (...) { trace("pipe_thread_failed"); }
+            });
+            eventWorker = std::thread([this] {
+                try { serveEvents(); } catch (...) { trace("event_thread_failed"); }
             });
         } catch (...) { return kSPOutOfMemoryError; }
         return kSPNoError;
     }
 
-    // Runs once per bridge, after the slot is cleared. It wakes a waiting request and joins the pipe
-    // thread, which never waits without a deadline. Then the host fence: a tick that enters now makes
-    // no host call, and stop() waits at most kFence for the ticks already inside. If one is left, a
-    // verb may still be in the host, so no host suite is released and Shutdown keeps the string suite.
     void stop() {
         {
             std::lock_guard<std::mutex> lock(mutex);
             stopping = true;
         }
+        {
+            std::lock_guard<std::mutex> elock(eventMutex);
+        }
         wake.notify_all();
+        eventWake.notify_all();
         if (stopEvent) SetEvent(stopEvent);
         if (worker.joinable()) worker.join();
+        if (eventWorker.joinable()) eventWorker.join();
         if (pipe != INVALID_HANDLE_VALUE) CloseHandle(pipe);
+        if (eventPipe != INVALID_HANDLE_VALUE) CloseHandle(eventPipe);
         if (ioEvent) CloseHandle(ioEvent);
+        if (eventIoEvent) CloseHandle(eventIoEvent);
         if (stopEvent) CloseHandle(stopEvent);
-        pipe = INVALID_HANDLE_VALUE;
-        ioEvent = stopEvent = nullptr;
+        pipe = eventPipe = INVALID_HANDLE_VALUE;
+        ioEvent = eventIoEvent = stopEvent = nullptr;
         {
             std::lock_guard<std::mutex> lock(mutex);
             queue.clear();
             queued = false;
+        }
+        {
+            std::lock_guard<std::mutex> lock(eventMutex);
+            eventQueue.clear();
         }
         const auto deadline = std::chrono::steady_clock::now() + kFence;
         bool fenced = ticksIn == 0;
@@ -650,12 +945,7 @@ public:
         else if (!fenceExpired) host.release();
     }
 
-    // Runs on the host's Update callback: the only place an SDK call is made. Calls may overlap, and
-    // one at a time runs verbs.
-    // With an empty queue it touches only atomics: no lock, no allocation, no wait, no throw.
     void tick() {
-        // Counted before `stopping` is read, both sequentially consistent, so stop() sees every tick
-        // that read `stopping` as false.
         const int inFlight = ++ticksIn;
         const Leave leave{ticksIn};
         for (int most = maxConcurrentTicks; inFlight > most && !maxConcurrentTicks.compare_exchange_weak(most, inFlight);) {}
@@ -680,6 +970,20 @@ public:
         }
     }
 
+    void pushEvent(std::string jsonLine, bool isTime = false, const std::string& timeKey = {}) noexcept {
+        try {
+            if (stopping) return;
+            std::lock_guard<std::mutex> lock(eventMutex);
+            if (isTime) {
+                if (timeKey == lastTimeKey) return;
+                lastTimeKey = timeKey;
+            }
+            if (eventQueue.size() >= kMaxEventQueue) eventQueue.pop_front();
+            eventQueue.push_back(std::move(jsonLine));
+            eventWake.notify_one();
+        } catch (...) { }
+    }
+
 private:
     enum class Io { Done, Stopped, Failed };
     struct Leave {
@@ -691,68 +995,120 @@ private:
         ~Lower() { flag = false; }
     };
 
-    HANDLE pipe = INVALID_HANDLE_VALUE, stopEvent = nullptr, ioEvent = nullptr;
-    std::thread worker;
+    HANDLE pipe = INVALID_HANDLE_VALUE, eventPipe = INVALID_HANDLE_VALUE;
+    HANDLE stopEvent = nullptr, ioEvent = nullptr, eventIoEvent = nullptr;
+    std::thread worker, eventWorker;
     std::mutex mutex;
     std::condition_variable wake;
+    std::mutex eventMutex;
+    std::condition_variable eventWake;
+    std::deque<std::string> eventQueue;
+    std::string lastTimeKey;
     std::atomic<bool> stopping{false};
     std::atomic<int> ticksIn{0};
     std::deque<std::shared_ptr<Job>> queue;
-    std::atomic<bool> queued{false};  // set with `queue` under `mutex`; tick() reads it before locking
+    std::atomic<bool> queued{false};
+
+    std::string runBatch(const Job& job) {
+        const size_t total = job.request.ops.size();
+        std::vector<std::string> results;
+        results.reserve(total);
+        for (size_t idx = 0; idx < total; ++idx) {
+            try {
+                results.push_back(job.opVerbs[idx]->run(host, job.request.ops[idx].args));
+            } catch (const Failure& f) {
+                json::Object err;
+                err.integer("index", int64_t(idx)).str("code", f.code);
+                if (f.sdk) err.integer("sdk", *f.sdk); else err.null("sdk");
+                err.str("message", f.message);
+                return json::Object().integer("completed", int64_t(idx)).integer("total", int64_t(total))
+                    .raw("results", json::array(results)).raw("error", err.done()).done();
+            }
+        }
+        return json::Object().integer("completed", int64_t(total)).integer("total", int64_t(total))
+            .raw("results", json::array(results)).null("error").done();
+    }
 
     std::string run(const Job& job) noexcept {
         const auto& id = job.request.id;
         try {
-            try { return reply(id, job.verb->run(host, job.request.args)); }
+            try {
+                if (job.verb->run == nullptr) return reply(id, runBatch(job));
+                return reply(id, job.verb->run(host, job.request.args));
+            }
             catch (const Failure& failure) { return reply(id, failure); }
             catch (const std::exception& error) { return reply(id, Failure{"internal", error.what(), std::nullopt}); }
             catch (...) { return reply(id, Failure{"internal", "unknown exception", std::nullopt}); }
         } catch (...) { return "{\"id\":null,\"ok\":false,\"error\":{\"code\":\"internal\",\"sdk\":null,\"message\":\"reply failed\"}}"; }
     }
 
-    Io finish(OVERLAPPED& io, BOOL started, DWORD* bytes) {
+    Io finishOn(HANDLE h, OVERLAPPED& io, BOOL started, DWORD* bytes) {
         if (!started && GetLastError() != ERROR_IO_PENDING) return Io::Failed;
         const HANDLE events[] = {io.hEvent, stopEvent};
         if (WaitForMultipleObjects(2, events, FALSE, INFINITE) == WAIT_OBJECT_0)
-            return GetOverlappedResult(pipe, &io, bytes, FALSE) ? Io::Done : Io::Failed;
-        CancelIoEx(pipe, &io);
-        GetOverlappedResult(pipe, &io, bytes, TRUE);
+            return GetOverlappedResult(h, &io, bytes, FALSE) ? Io::Done : Io::Failed;
+        CancelIoEx(h, &io);
+        GetOverlappedResult(h, &io, bytes, TRUE);
         return Io::Stopped;
     }
 
-    OVERLAPPED overlapped() {
-        ResetEvent(ioEvent);
+    OVERLAPPED overlapped(HANDLE ev) {
+        ResetEvent(ev);
         OVERLAPPED io{};
-        io.hEvent = ioEvent;
+        io.hEvent = ev;
         return io;
     }
 
-    bool write(const std::string& line) {
+    bool writeLine(HANDLE h, HANDLE ev, const std::string& line) {
         const std::string data = line + '\n';
-        OVERLAPPED io = overlapped();
+        OVERLAPPED io = overlapped(ev);
         DWORD written = 0;
-        const BOOL started = WriteFile(pipe, data.data(), DWORD(data.size()), nullptr, &io);
-        return finish(io, started, &written) == Io::Done && written == data.size();
+        const BOOL started = WriteFile(h, data.data(), DWORD(data.size()), nullptr, &io);
+        return finishOn(h, io, started, &written) == Io::Done && written == data.size();
+    }
+
+    void serveEvents() {
+        for (;;) {
+            OVERLAPPED io = overlapped(eventIoEvent);
+            DWORD ignored = 0;
+            const BOOL started = ConnectNamedPipe(eventPipe, &io);
+            const Io result = !started && GetLastError() == ERROR_PIPE_CONNECTED ? Io::Done : finishOn(eventPipe, io, started, &ignored);
+            if (result == Io::Stopped) return;
+            if (result == Io::Done) {
+                for (;;) {
+                    std::string line;
+                    {
+                        std::unique_lock<std::mutex> lock(eventMutex);
+                        eventWake.wait(lock, [&] { return stopping || !eventQueue.empty(); });
+                        if (stopping) return;
+                        line = std::move(eventQueue.front());
+                        eventQueue.pop_front();
+                    }
+                    if (!writeLine(eventPipe, eventIoEvent, line)) break;
+                    if (stopping) return;
+                }
+            }
+            DisconnectNamedPipe(eventPipe);
+            if (result == Io::Failed && WaitForSingleObject(stopEvent, 50) == WAIT_OBJECT_0) return;
+        }
     }
 
     void serve() {
         for (;;) {
-            OVERLAPPED io = overlapped();
+            OVERLAPPED io = overlapped(ioEvent);
             DWORD ignored = 0;
             const BOOL started = ConnectNamedPipe(pipe, &io);
-            const Io result = !started && GetLastError() == ERROR_PIPE_CONNECTED ? Io::Done : finish(io, started, &ignored);
+            const Io result = !started && GetLastError() == ERROR_PIPE_CONNECTED ? Io::Done : finishOn(pipe, io, started, &ignored);
             if (result == Io::Stopped) return;
             if (result == Io::Done && !serveClient()) return;
-            // Not DisconnectNamedPipe on stop: it would discard the shutting_down reply.
             DisconnectNamedPipe(pipe);
             if (result == Io::Failed && WaitForSingleObject(stopEvent, 50) == WAIT_OBJECT_0) return;
         }
     }
 
-    // Returns false when the bridge is stopping, true when this client is finished.
     bool serveClient() {
         std::string buffer;
-        bool skipping = false;  // after an oversized line, drop bytes up to its newline
+        bool skipping = false;
         char chunk[4096];
         for (;;) {
             for (size_t end; (end = buffer.find('\n')) != std::string::npos;) {
@@ -761,40 +1117,57 @@ private:
                 if (skipping) { skipping = false; continue; }
                 if (!line.empty() && line.back() == '\r') line.pop_back();
                 if (line.empty()) continue;
-                const bool sent = write(answer(line));
+                const bool sent = writeLine(pipe, ioEvent, answer(line));
                 if (stopping) return false;
                 if (!sent) return true;
             }
             if (buffer.size() > kMaxLine) {
                 buffer.clear();
-                if (!skipping && !write(reply("", Failure{"bad_request", "a request line is longer than " + std::to_string(kMaxLine) + " bytes", std::nullopt})))
+                if (!skipping && !writeLine(pipe, ioEvent, reply("", Failure{"bad_request", "a request line is longer than " + std::to_string(kMaxLine) + " bytes", std::nullopt})))
                     return !stopping;
                 skipping = true;
             }
-            // A read that finds bytes waiting completes at once and never sees stopEvent, so a
-            // client that keeps writing would hold Disconnect here without this check.
             if (stopping) return false;
-            OVERLAPPED io = overlapped();
+            OVERLAPPED io = overlapped(ioEvent);
             DWORD read = 0;
             const BOOL started = ReadFile(pipe, chunk, sizeof chunk, nullptr, &io);
-            const Io result = finish(io, started, &read);
+            const Io result = finishOn(pipe, io, started, &read);
             if (result == Io::Stopped) return false;
             if (result == Io::Failed || read == 0) return true;
             buffer.append(chunk, read);
         }
     }
 
-    // Parses and checks on the pipe thread, then hands the request to the tick and waits.
     std::string answer(const std::string& line) {
         auto job = std::make_shared<Job>();
         json::Parser parser(line);
         const auto& id = job->request.id;
         if (!parser.request(job->request)) return reply(id, Failure{"bad_request", parser.message(), std::nullopt});
-        const auto verb = std::find_if(std::begin(kVerbs), std::end(kVerbs), [&](const Verb& v) { return job->request.verb == v.name; });
-        if (verb == std::end(kVerbs)) return reply(id, Failure{"unknown_verb", "no verb " + job->request.verb, std::nullopt});
-        for (const auto& entry : job->request.args)
-            if (!accepts(*verb, entry.first))
-                return reply(id, Failure{"bad_request", verb->name + std::string(" takes no argument ") + entry.first, std::nullopt});
+        const Verb* verb = findVerb(job->request.verb);
+        if (!verb) return reply(id, Failure{"unknown_verb", "no verb " + job->request.verb, std::nullopt});
+        if (job->request.verb == "batch") {
+            if (!job->request.args.empty())
+                return reply(id, Failure{"bad_request", "batch takes ops, not args", std::nullopt});
+            if (job->request.ops.empty() || job->request.ops.size() > kMaxBatchOps)
+                return reply(id, Failure{"bad_request", "batch requires 1 to 64 ops", std::nullopt});
+            job->opVerbs.reserve(job->request.ops.size());
+            for (const auto& op : job->request.ops) {
+                if (op.verb == "batch")
+                    return reply(id, Failure{"bad_request", "batch cannot be nested", std::nullopt});
+                const Verb* ov = findVerb(op.verb);
+                if (!ov) return reply(id, Failure{"unknown_verb", "no verb " + op.verb, std::nullopt});
+                for (const auto& entry : op.args)
+                    if (!accepts(*ov, entry.first))
+                        return reply(id, Failure{"bad_request", ov->name + std::string(" takes no argument ") + entry.first, std::nullopt});
+                job->opVerbs.push_back(ov);
+            }
+        } else {
+            if (!job->request.ops.empty())
+                return reply(id, Failure{"bad_request", verb->name + std::string(" takes no ops"), std::nullopt});
+            for (const auto& entry : job->request.args)
+                if (!accepts(*verb, entry.first))
+                    return reply(id, Failure{"bad_request", verb->name + std::string(" takes no argument ") + entry.first, std::nullopt});
+        }
         const int64_t timeout = std::min(job->request.timeoutMs.value_or(kDefaultTimeoutMs), kMaxTimeoutMs);
         if (timeout < 1) return reply(id, Failure{"bad_request", "timeout_ms must be at least 1", std::nullopt});
         job->verb = verb;
@@ -809,23 +1182,19 @@ private:
             if (verbInHost) return reply(id, Failure{"busy", "another verb was still inside the host after " + std::to_string(timeout) + " ms; this request did not run", std::nullopt});
             return reply(id, Failure{"timeout", "no host tick ran the request within " + std::to_string(timeout) + " ms", std::nullopt});
         }
-        // A tick took the job and its verb is still inside the host. Waiting for it with no deadline
-        // would hang Disconnect behind a verb that never returns, so answer now: the caller reads back.
         return reply(id, Failure{"still_running", (stopping ? std::string("the bridge is disconnecting")
             : "the request passed its " + std::to_string(timeout) + " ms timeout") + " while running in the host; it may still finish", std::nullopt});
     }
 };
 
-// An instance points at its connected bridge. Update reaches the bridge only through `live`, with
-// one lock-free atomic pointer load, and never reads the Instance, which Premiere may delete under
-// it. The pipe name allows one bridge per process, so one slot serves every instance.
 struct Instance { Bridge* bridge = nullptr; };
 std::vector<Instance*> instances;
 std::atomic<Bridge*> live{nullptr};
 
-// Disconnect, DeletePluginInstance and Shutdown end a connection here: clear the slot, then stop()
-// once. An Update that comes after the slot is cleared returns on the null check and never touches
-// the bridge's tick count, so overlapping ticks cannot hold up the fence. The bridge is not freed.
+void emitEvent(std::string line, bool isTime = false, const std::string& timeKey = {}) noexcept {
+    if (Bridge* b = live.load()) b->pushEvent(std::move(line), isTime, timeKey);
+}
+
 void end(Instance& instance) {
     Bridge* const bridge = instance.bridge;
     if (!bridge) return;
@@ -844,7 +1213,7 @@ SPErr connect(ADOBESDK_ControlSurfacePluginRef ref, ADOBESDK_ControlSurfaceHostR
         auto bridge = std::make_unique<Bridge>();
         const SPErr error = bridge->start(host);
         trace("connect_result", error);
-        if (error != kSPNoError) { bridge->stop(); return error; }  // never published, so it is freed
+        if (error != kSPNoError) { bridge->stop(); return error; }
         instance->bridge = bridge.get();
         live.store(bridge.release());
         *out = reinterpret_cast<ADOBESDK_ControlSurfaceRef>(instance);
@@ -875,16 +1244,84 @@ SPErr focus(ADOBESDK_ControlSurfacePluginRef) { return kSPNoError; }
 SPErr configID(ADOBESDK_ControlSurfaceRef, ADOBESDK_String* out) { return makeString(kPluginID, out); }
 SPErr flags(ADOBESDK_ControlSurfaceRef, uint32_t* out) { *out = kADOBESDK_ControlSurfaceFlag_CanDisplayUnicode; return kSPNoError; }
 
-// GetCommandRef failed live until the plugin registered its own command suite, and the transport
-// ref needed the plugin's transport suite (PREMIERE_FACTS). So every family gets a plugin-side
-// suite that ignores the host's notifications, and the surface hands out a real ref for each.
 template<class Ref> SPErr surfaceRef(ADOBESDK_ControlSurfaceRef ref, Ref* out) {
     if (!ref || !out) return kSPBadParameterError;
     *out = reinterpret_cast<Ref>(ref);
     return kSPNoError;
 }
-template<class Ref> SPErr noInterface(ADOBESDK_ControlSurfaceRef, Ref* out) { *out = nullptr; return kSPNoError; }
 template<class... Ignored> SPErr ignore(Ignored...) { return kSPNoError; }
+
+// Transport callbacks -> B10 event stream
+template<const char* Name> SPErr onTransportBool(ADOBESDK_ControlSurfaceTransportRef, ADOBESDK_Boolean state) {
+    emitEvent(json::Object().str("event", "transport.state").str("state", Name).boolean("value", state != 0).done());
+    return kSPNoError;
+}
+constexpr char kEvStop[] = "stop", kEvPlay[] = "play", kEvRecord[] = "record", kEvRewind[] = "rewind",
+               kEvForward[] = "forward", kEvCycle[] = "cycle", kEvPause[] = "pause";
+SPErr onTimeDisplay(ADOBESDK_ControlSurfaceTransportRef, uint32_t mode, const ADOBESDK_String* str) {
+    const std::string t = readHostString(str);
+    emitEvent(json::Object().str("event", "transport.time").integer("mode", mode).str("time", t).done(),
+        true, std::to_string(mode) + "|" + t);
+    return kSPNoError;
+}
+
+// Mixer callbacks -> B10 event stream
+SPErr onMixerChannelState(ADOBESDK_ControlSurfaceMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t idx, ADOBESDK_Boolean state) {
+    emitEvent(json::Object().str("event", "mixer.state").integer("channel", id).integer("index", idx).boolean("value", state != 0).done());
+    return kSPNoError;
+}
+SPErr onMixerAutomation(ADOBESDK_ControlSurfaceMixerRef, ADOBESDK_ControlSurfaceChannelID id, ADOBESDK_ControlSurfaceAutomationMode mode) {
+    emitEvent(json::Object().str("event", "mixer.automation").integer("channel", id).integer("mode", mode).done());
+    return kSPNoError;
+}
+SPErr onMixerBypass(ADOBESDK_ControlSurfaceMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t comp, ADOBESDK_Boolean bypass) {
+    emitEvent(json::Object().str("event", "mixer.component_bypass").integer("channel", id).integer("component", comp).boolean("bypass", bypass != 0).done());
+    return kSPNoError;
+}
+SPErr onMixerParam(ADOBESDK_ControlSurfaceMixerRef, ADOBESDK_ControlSurfaceChannelID id, uint32_t comp, uint32_t param, float value) {
+    emitEvent(json::Object().str("event", "mixer.component_param").integer("channel", id).integer("component", comp).integer("param", param).real("value", value).done());
+    return kSPNoError;
+}
+
+// Lumetri callbacks -> B10 event stream
+SPErr onLumetriMode(ADOBESDK_ControlSurfaceLumetriRef, uint32_t mode) {
+    emitEvent(json::Object().str("event", "lumetri.mode").integer("mode", mode).done());
+    return kSPNoError;
+}
+SPErr onLumetriParam(ADOBESDK_ControlSurfaceLumetriRef, const ADOBESDK_String* id, float value) {
+    emitEvent(json::Object().str("event", "lumetri.param").str("parameter", readHostString(id)).real("value", value).done());
+    return kSPNoError;
+}
+SPErr onLumetriMenu(ADOBESDK_ControlSurfaceLumetriRef, const ADOBESDK_String* id, const ADOBESDK_String* disp) {
+    emitEvent(json::Object().str("event", "lumetri.menu").str("menu", readHostString(id)).str("value", readHostString(disp)).done());
+    return kSPNoError;
+}
+SPErr onLumetriAll(ADOBESDK_ControlSurfaceLumetriRef) {
+    emitEvent(json::Object().str("event", "lumetri.all_changed").done());
+    return kSPNoError;
+}
+
+// ColorGrade callbacks -> B10 event stream
+SPErr onCgParam(ADOBESDK_ControlSurfaceColorGradeRef, const ADOBESDK_String* id, uint32_t zone, float value) {
+    emitEvent(json::Object().str("event", "colorgrade.param").str("parameter", readHostString(id)).integer("zone", zone).real("value", value).done());
+    return kSPNoError;
+}
+SPErr onCgBypass(ADOBESDK_ControlSurfaceColorGradeRef, const ADOBESDK_String* id, uint32_t zone, ADOBESDK_Boolean bypass) {
+    emitEvent(json::Object().str("event", "colorgrade.bypass").str("parameter", readHostString(id)).integer("zone", zone).boolean("bypass", bypass != 0).done());
+    return kSPNoError;
+}
+SPErr onCgZone(ADOBESDK_ControlSurfaceColorGradeRef, uint32_t zoneType, uint32_t activeZone) {
+    emitEvent(json::Object().str("event", "colorgrade.zone").integer("zoneType", zoneType).integer("zone", activeZone).done());
+    return kSPNoError;
+}
+SPErr onCgOp(ADOBESDK_ControlSurfaceColorGradeRef, uint32_t opType) {
+    emitEvent(json::Object().str("event", "colorgrade.operation").integer("operation", opType).done());
+    return kSPNoError;
+}
+SPErr onCgClip(ADOBESDK_ControlSurfaceColorGradeRef) {
+    emitEvent(json::Object().str("event", "colorgrade.clip_changed").done());
+    return kSPNoError;
+}
 
 SPErr buttonCount(ADOBESDK_ControlSurfaceCommandRef, uint32_t* out) {
     if (!out) return kSPBadParameterError;
@@ -895,22 +1332,30 @@ SPErr buttonID(ADOBESDK_ControlSurfaceCommandRef, uint32_t, ADOBESDK_String*) { 
 SPErr buttonName(ADOBESDK_ControlSurfaceCommandRef, const ADOBESDK_String*, ADOBESDK_String*) { return kSPBadParameterError; }
 SPErr setButton(ADOBESDK_ControlSurfaceCommandRef, const ADOBESDK_String*, const ADOBESDK_String*, const ADOBESDK_String*) { return kSPBadParameterError; }
 SPErr getButton(ADOBESDK_ControlSurfaceCommandRef, const ADOBESDK_String*, ADOBESDK_String*, ADOBESDK_String*) { return kSPBadParameterError; }
-// Indeterminate: the header's value for "channel strips are not exposed by this plug-in".
 SPErr maxChannelStrips(ADOBESDK_ControlSurfaceMixerRef, uint32_t* out) { *out = kADOBESDK_ControlSurfaceChannelChannelCount_Indeterminate; return kSPNoError; }
 SPErr masterAsRegular(ADOBESDK_ControlSurfaceMixerRef, ADOBESDK_Boolean* out) { *out = kAdobesdk_False; return kSPNoError; }
 
 ADOBESDK_ControlSurfaceCommandSuite1 commandSuite = {buttonCount, buttonID, buttonName, setButton, getButton};
-ADOBESDK_ControlSurfaceTransportSuite1 transportSuite = {ignore, ignore, ignore, ignore, ignore, ignore, ignore, ignore};
+ADOBESDK_ControlSurfaceTransportSuite1 transportSuite = {
+    onTransportBool<kEvStop>, onTransportBool<kEvPlay>, onTransportBool<kEvRecord>,
+    onTransportBool<kEvRewind>, onTransportBool<kEvForward>, onTransportBool<kEvCycle>,
+    onTransportBool<kEvPause>, onTimeDisplay
+};
 ADOBESDK_ControlSurfaceMixerSuite2 mixerSuite = {
-    maxChannelStrips, ignore, ignore, ignore, ignore, ignore, ignore, ignore, ignore, ignore, masterAsRegular};
+    maxChannelStrips, ignore, ignore, onMixerChannelState, onMixerAutomation,
+    ignore, ignore, ignore, onMixerBypass, onMixerParam, masterAsRegular
+};
 ADOBESDK_ControlSurfaceMarkerSuite1 markerSuite = {ignore, ignore};
-ADOBESDK_ControlSurfaceLumetriSuite1 lumetriSuite = {ignore, ignore, ignore, ignore};
-ADOBESDK_ControlSurfaceSuite2 surfaceSuite = {
+ADOBESDK_ControlSurfaceLumetriSuite1 lumetriSuite = {onLumetriMode, onLumetriParam, onLumetriMenu, onLumetriAll};
+ADOBESDK_ControlSurfaceColorGradeSuite1 colorGradeSuite = {onCgParam, onCgBypass, onCgZone, onCgOp, onCgClip};
+ADOBESDK_ControlSurfaceSuite3 surfaceSuite = {
     configID, flags, surfaceRef<ADOBESDK_ControlSurfaceTransportRef>, surfaceRef<ADOBESDK_ControlSurfaceMixerRef>,
     surfaceRef<ADOBESDK_ControlSurfaceMarkerRef>, surfaceRef<ADOBESDK_ControlSurfaceCommandRef>, update,
-    surfaceRef<ADOBESDK_ControlSurfaceLumetriRef>, noInterface<ADOBESDK_ControlSurfaceColorGradeRef>};
+    surfaceRef<ADOBESDK_ControlSurfaceLumetriRef>, surfaceRef<ADOBESDK_ControlSurfaceColorGradeRef>
+};
 ADOBESDK_ControlSurfacePluginSuite1 pluginSuite = {
-    connect, disconnect, pluginID, displayName, getSettings, setSettings, hasDialog, dialog, focus, focus};
+    connect, disconnect, pluginID, displayName, getSettings, setSettings, hasDialog, dialog, focus, focus
+};
 
 SPErr shutdown() {
     trace("shutdown");
@@ -925,6 +1370,9 @@ SPErr startup() {
     char name[256]{};
     const DWORD length = GetEnvironmentVariableA("CUTDECK_NATIVE_PIPE", name, sizeof name);
     pipePath = std::string("\\\\.\\pipe\\") + (length && length < sizeof name ? name : "CutDeckNative");
+    char evName[256]{};
+    const DWORD evLen = GetEnvironmentVariableA("CUTDECK_NATIVE_EVENTS_PIPE", evName, sizeof evName);
+    eventPipePath = evLen && evLen < sizeof evName ? std::string("\\\\.\\pipe\\") + evName : (pipePath + "Events");
     SPErr error = acquire(kADOBESDK_StringSuite, 1, &strings);
     if (error == kSPNoError) error = acquire(kSPSuitesSuite, kSPSuitesSuiteVersion, &suites);
     if (error == kSPNoError) error = suites->AllocateSuiteList(kSPRuntimeStringPool, kSPRuntimePluginList, &suiteList);
@@ -936,6 +1384,8 @@ SPErr startup() {
         {kADOBESDK_ControlSurfaceMixerSuite, 1, &mixerSuite},
         {kADOBESDK_ControlSurfaceMarkerSuite, 1, &markerSuite},
         {kADOBESDK_ControlSurfaceLumetriSuite, 1, &lumetriSuite},
+        {kADOBESDK_ControlSurfaceColorGradeSuite, 1, &colorGradeSuite},
+        {kADOBESDK_ControlSurfaceSuite, 3, &surfaceSuite},
         {kADOBESDK_ControlSurfaceSuite, 2, &surfaceSuite},
         {kADOBESDK_ControlSurfaceSuite, 1, &surfaceSuite},
     };

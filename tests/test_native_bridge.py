@@ -161,8 +161,12 @@ def test_a_held_pipe_is_busy_and_never_reaches_the_menu(monkeypatch):
 def test_host_info(bridge):
     info = native_bridge.call("host.info")
     assert info["plugin"] == "CutDeck Bridge"
+    assert info["version"] == "0.2.0"
     assert info["pipe"] == native_bridge.pipe_path()
-    assert info["suites"] == {"command": True, "mixer": True, "lumetri": True, "transport": True, "marker": True}
+    assert info["eventPipe"] == native_bridge.event_pipe_path()
+    assert isinstance(info["tableHash"], str) and len(info["tableHash"]) == 16
+    assert isinstance(info["denyHash"], str) and len(info["denyHash"]) == 16
+    assert info["suites"] == {"command": True, "mixer": True, "lumetri": True, "transport": True, "marker": True, "colorgrade": True}
     assert info["maxConcurrentTicks"] == 1
 
 
@@ -192,3 +196,41 @@ def test_refusals_raise_typed_errors(bridge, verb, args, code):
     with pytest.raises(NativeBridgeError) as raised:
         native_bridge.call(verb, **args)
     assert (raised.value.code, raised.value.sdk) == (code, None)
+
+
+def test_v02_batch_and_to_setters(bridge):
+    res = native_bridge.batch([
+        {"verb": "lumetri.set", "args": {"parameter": "basic.exposure", "to": 1.25}},
+        {"verb": "mixer.set", "args": {"channel": 11, "to": -2.5}},
+        {"verb": "mixer.set", "args": {"channel": 11, "delta": 0.5}},
+        {"verb": "mixer.set", "args": {"select_next": True}},
+    ])
+    assert res["completed"] == 4 and res["total"] == 4 and res["error"] is None
+    assert res["results"][0]["value"] == pytest.approx(1.25)
+    assert res["results"][2]["fader"] == pytest.approx(-2.0)
+
+    # Partial non-atomic failure stops on denied op and refuses client-side cmd.run.
+    with pytest.raises(NativeBridgeError) as denied_err:
+        native_bridge.batch([
+            {"verb": "transport.do", "args": {"action": "stop"}},
+            {"verb": "cmd.run", "args": {"context": "global", "command": "cmd.file.exportmedia"}},
+        ])
+    assert denied_err.value.code == "denied"
+
+
+def test_v02_colorgrade_and_mixer_extensions(bridge):
+    cg_info = native_bridge.call("colorgrade.info")
+    assert cg_info["operation"] == 1
+    assert native_bridge.call("colorgrade.list", operation=1, module=0)["parameters"][0]["id"] == "cg.exposure"
+    assert native_bridge.call("colorgrade.set", parameter="cg.exposure", zone=1, to=1.5)["value"] == pytest.approx(1.5)
+    assert native_bridge.call("colorgrade.get", parameter="cg.exposure", zone=1)["value"] == pytest.approx(1.5)
+    assert native_bridge.call("colorgrade.reset", parameter="cg.exposure", zone=1)["value"] == pytest.approx(0.0)
+
+    meters = native_bridge.call("mixer.meters", channel=11)
+    assert meters["channels"] == 2 and len(meters["levels"]) == 2
+    comps = native_bridge.call("mixer.components", channel=11)
+    assert comps["components"][0]["name"] == "Parametric EQ"
+    assert native_bridge.call("mixer.component_get", channel=11, component=101, param=0)["name"] == "Gain"
+    assert native_bridge.call("mixer.component_set", channel=11, component=101, param=0, value=0.6)["value"] == pytest.approx(0.6)
+    assert native_bridge.call("mixer.automation", channel=11, mode=3)["mode"] == 3
+    assert native_bridge.call("mixer.automation", channel=11)["mode"] == 3

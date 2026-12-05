@@ -22,8 +22,9 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
 
+from cutdeck._native_core import get_core
 from cutdeck.prproj_donor import _MOTION, _NUMERIC, _object_text, _replace_once, _video_clip
-from cutdeck.prproj_reader import PPRO_TICKS_PER_SECOND, _Objects, read_project
+from cutdeck.prproj_reader import PPRO_TICKS_PER_SECOND, _LazyObjects, _LazyRoot, _Objects, read_project
 
 _POINT = {"position", "anchor"}
 _MOTION_PARAMS = _NUMERIC | _POINT | {"uniform"}
@@ -281,9 +282,30 @@ class _Compiler:
     appended: list[str] = field(default_factory=list)
     _default_motion_comp: ET.Element | None = None
     _checked_default_motion: bool = False
+    _doc: object | None = None
 
     @classmethod
-    def from_xml(cls, xml: str) -> _Compiler:
+    def _from_doc(cls, doc, *, index_prototypes: bool = True) -> _Compiler:
+        root = _LazyRoot(doc)
+        objs = _LazyObjects(doc)
+        next_oid = doc.max_oid + 1
+        next_node_id = doc.max_node_id + 1
+        by_path, basenames = _index_prototypes(root, objs) if index_prototypes else ({}, {})
+        return cls(doc.xml, root, objs, next_oid, next_node_id, by_path, basenames, _doc=doc)
+
+    @classmethod
+    def from_path(cls, path: str | Path, *, index_prototypes: bool = True) -> _Compiler:
+        core = get_core()
+        if core is not None:
+            return cls._from_doc(core.PrprojDoc.open(str(path)), index_prototypes=index_prototypes)
+        xml = gzip.decompress(Path(path).read_bytes()).decode("utf-8")
+        return cls.from_xml(xml, index_prototypes=index_prototypes)
+
+    @classmethod
+    def from_xml(cls, xml: str, *, index_prototypes: bool = True) -> _Compiler:
+        core = get_core()
+        if core is not None:
+            return cls._from_doc(core.PrprojDoc.from_xml(xml), index_prototypes=index_prototypes)
         root = ET.fromstring(xml)
         objs = _Objects(root)
         next_oid = max((int(k) for k in objs.by_id if k.isdigit()), default=0) + 1
@@ -293,12 +315,16 @@ class _Compiler:
             if n.text and n.text.isdigit() and int(n.text) < 4_000_000_000
         ]
         next_node_id = max(node_ids, default=1_000_000) + 1
-        by_path, basenames = _index_prototypes(root, objs)
+        by_path, basenames = _index_prototypes(root, objs) if index_prototypes else ({}, {})
         oid_spans, uid_spans = _index_object_spans(xml)
         return cls(xml, root, objs, next_oid, next_node_id, by_path, basenames, oid_spans, uid_spans)
 
     def object_span(self, el: ET.Element) -> tuple[int, int]:
         tag, oid = el.tag, el.get("ObjectID")
+        if self._doc is not None:
+            if not oid:
+                raise ValueError(f"expected one <{tag} ObjectID={oid}>, found 0")
+            return self._doc.object_span(tag, oid, False)
         span = self.oid_spans.get((tag, oid)) if oid else None
         if span is None:
             raise ValueError(f"expected one <{tag} ObjectID={oid}>, found 0")
@@ -307,6 +333,11 @@ class _Compiler:
         return span
 
     def object_text(self, el: ET.Element) -> str:
+        if self._doc is not None:
+            tag, oid = el.tag, el.get("ObjectID")
+            if not oid:
+                raise ValueError(f"expected one <{tag} ObjectID={oid}>, found 0")
+            return self._doc.object_text(tag, oid, False)
         start, end = self.object_span(el)
         return self.xml[start:end]
 
@@ -314,6 +345,8 @@ class _Compiler:
         tag, uid = el.tag, el.get("ObjectUID")
         if not uid:
             raise ValueError(f"<{tag}> has no ObjectUID")
+        if self._doc is not None:
+            return self._doc.object_span(tag, uid, True)
         span = self.uid_spans.get((tag, uid))
         if span is None:
             raise ValueError(f"expected one <{tag} ObjectUID={uid}>, found 0")
@@ -332,7 +365,7 @@ class _Compiler:
         return nid
 
     def sequence_by_name(self, name: str) -> ET.Element:
-        matches = [el for el in self.root if el.tag == "Sequence" and el.findtext("Name") == name]
+        matches = [el for el in self.root.findall("Sequence") if el.findtext("Name") == name]
         if len(matches) != 1:
             raise ValueError(f"expected one sequence named {name!r}, found {len(matches)}")
         return matches[0]
@@ -736,21 +769,31 @@ def _link_object_xml(link_oid: str, v_oid: str, a_oid: str) -> str:
 def verify_compiled(src: str | Path, dst: str | Path, spec: dict, *, name: str) -> list[str]:
     """Verify XML integrity and read-back fidelity of ``dst`` against ``spec``."""
     problems: list[str] = []
-    src_root = ET.fromstring(gzip.decompress(Path(src).read_bytes()).decode("utf-8"))
-    dst_root = ET.fromstring(gzip.decompress(Path(dst).read_bytes()).decode("utf-8"))
+    core = get_core()
+    if core is not None:
+        src_doc = core.PrprojDoc.open(str(src))
+        dst_doc = core.PrprojDoc.open(str(dst))
+        if dst_doc.duplicate_oid_count:
+            problems.append(f"duplicate ObjectID count: {dst_doc.duplicate_oid_count}")
+        extra_dangling = set(dst_doc.dangling_refs()) - set(src_doc.dangling_refs())
+        if extra_dangling:
+            problems.append(f"new dangling ObjectRef(s): {sorted(extra_dangling)}")
+    else:
+        src_root = ET.fromstring(gzip.decompress(Path(src).read_bytes()).decode("utf-8"))
+        dst_root = ET.fromstring(gzip.decompress(Path(dst).read_bytes()).decode("utf-8"))
 
-    ids = [el.get("ObjectID") for el in dst_root if el.get("ObjectID")]
-    if len(ids) != len(set(ids)):
-        problems.append(f"duplicate ObjectID count: {len(ids) - len(set(ids))}")
+        ids = [el.get("ObjectID") for el in dst_root if el.get("ObjectID")]
+        if len(ids) != len(set(ids)):
+            problems.append(f"duplicate ObjectID count: {len(ids) - len(set(ids))}")
 
-    dangling = lambda r: {
-        d.get("ObjectRef")
-        for d in r.iter()
-        if d.get("ObjectRef") and d.get("ObjectRef") not in _Objects(r).by_id
-    }
-    extra_dangling = dangling(dst_root) - dangling(src_root)
-    if extra_dangling:
-        problems.append(f"new dangling ObjectRef(s): {sorted(extra_dangling)}")
+        dangling = lambda r: {
+            d.get("ObjectRef")
+            for d in r.iter()
+            if d.get("ObjectRef") and d.get("ObjectRef") not in _Objects(r).by_id
+        }
+        extra_dangling = dangling(dst_root) - dangling(src_root)
+        if extra_dangling:
+            problems.append(f"new dangling ObjectRef(s): {sorted(extra_dangling)}")
 
     proj = read_project(dst)
     seqs = [s for s in proj["sequences"] if s["name"] == name]
@@ -841,8 +884,7 @@ def compile_sequence(
     if seq_name == seed:
         raise ValueError("output sequence name must differ from seed_sequence")
 
-    xml = gzip.decompress(Path(src).read_bytes()).decode("utf-8")
-    comp = _Compiler.from_xml(xml)
+    comp = _Compiler.from_path(src, index_prototypes=True)
     seed_el = comp.sequence_by_name(seed)
 
     video_tracks: list[ET.Element] = []
@@ -954,8 +996,12 @@ def compile_sequence(
     added_text = "".join(f"\t{blk}\n" for blk in [*comp.appended, *link_blocks])
     out_xml = _replace_once(out_xml, "</PremiereData>", added_text + "</PremiereData>", "</PremiereData>")
 
-    Path(dst).parent.mkdir(parents=True, exist_ok=True)
-    Path(dst).write_bytes(gzip.compress(out_xml.encode("utf-8"), compresslevel=1))
+    core = get_core()
+    if core is not None:
+        core.write_gzip(str(dst), out_xml.encode("utf-8"), 1)
+    else:
+        Path(dst).parent.mkdir(parents=True, exist_ok=True)
+        Path(dst).write_bytes(gzip.compress(out_xml.encode("utf-8"), compresslevel=1))
 
     if verify:
         problems = verify_compiled(src, dst, spec, name=seq_name)
