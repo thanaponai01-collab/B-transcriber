@@ -6,7 +6,7 @@
 
 const workflow = require("../workflow.js");
 const { findUncuttable } = require("../timeline/nativeCut.js");
-const { activeProjectAndSequence, openAndActivate } = require("../host/project.js");
+const { activeProjectAndSequence, allSequences, openAndActivate, runTransaction, withFreshHandles } = require("../host/project.js");
 const { TICKS_PER_SECOND } = require("../host/ticks.js");
 
 const KEY = "cutdeck.xml.lastJob";
@@ -108,25 +108,76 @@ function createRoughCutFeature({
     await nativeCut(job);
   }
 
+  async function cloneForInPlace(project, sequence, resultName) {
+    const before = new Set((await allSequences(project)).map((s) => String(s.guid)));
+    await withFreshHandles(async () => {
+      const freshProj = await ppro.Project.getActiveProject();
+      const freshSeq = (await allSequences(freshProj)).find((s) => String(s.guid) === String(sequence.guid)) || sequence;
+      runTransaction(freshProj, `CutDeck: copy ${sequence.name}`, (compound) => {
+        if (!compound.addAction(freshSeq.createCloneAction())) throw new Error("addAction(copy sequence) returned false");
+      });
+    });
+    const created = await withFreshHandles(async () => (await allSequences(project)).filter((s) => !before.has(String(s.guid))));
+    if (created.length !== 1) throw new Error(`Copying "${sequence.name}" gave ${created.length} new sequences.`);
+    const copyId = String(created[0].guid);
+    await withFreshHandles(async () => {
+      const freshProj = await ppro.Project.getActiveProject();
+      const target = (await allSequences(freshProj)).find((s) => String(s.guid) === copyId) || created[0];
+      const item = await target.getProjectItem();
+      runTransaction(freshProj, `CutDeck: name ${resultName}`, (compound) => {
+        if (!compound.addAction(item.createSetNameAction(resultName))) throw new Error("addAction(rename) returned false");
+      });
+    });
+    return copyId;
+  }
+
+  // Offline compiled cut via duplicate -> save -> stage/verify -> close -> atomic replace -> reopen.
+  // Avoids Project.importSequences (which spawns a permanent 8-9 GB PProHeadless.exe per donor path).
+  // APIs (reference/adobe/api/premierepro.txt): Project.close (:488), Project.open (:512),
+  // CloseProjectOptions (:144-151), OpenProjectOptions (:465-472). Proven live 2026-12-05.
   async function compiledCut(project, sequence, job) {
     const started = Date.now();
+    const copyId = await cloneForInPlace(project, sequence, job.result_name);
     await project.save();
+    const projectPath = project.path;
     const sliced = await rpc({
       type: "slice_cuts",
-      project_path: project.path,
-      sequence_id: sequence.guid.toString(),
-      sequence_name: sequence.name,
+      project_path: projectPath,
+      sequence_id: copyId,
+      sequence_name: job.result_name,
       result_name: job.result_name,
       cuts: job.cuts,
+      in_place: true,
+      stage_only: true,
     });
-    await project.importSequences(sliced.donor_path, [ppro.Guid.fromString(sliced.sequence_id)]);
-    const imported = (await project.getSequences()).find((s) => String(s.guid) === sliced.sequence_id);
-    if (imported) await openAndActivate(project, imported);
+    const closeOpts = new ppro.CloseProjectOptions();
+    closeOpts.setPromptIfDirty(false);
+    closeOpts.setShowCancelButton(false);
+    const openOpts = new ppro.OpenProjectOptions();
+    openOpts.setAddToMRUList(false);
+    openOpts.setShowWarningDialog(false);
+    openOpts.setShowConvertProjectDialog(false);
+    openOpts.setShowLocateFileDialog(false);
+    await project.close(closeOpts);
+    let reopened = null;
+    try {
+      await rpc({
+        type: "commit_prproj",
+        project_path: projectPath,
+        staged_path: sliced.staged_path,
+      });
+    } finally {
+      reopened = await ppro.Project.open(projectPath, openOpts);
+    }
+    if (reopened) {
+      const target = (await reopened.getSequences()).find((s) => String(s.guid) === copyId);
+      if (target) await openAndActivate(reopened, target);
+    }
     return {
       cuts: sliced.cuts,
       removedTicks: BigInt(sliced.removed_ticks || 0),
       splits: sliced.splits || 0,
-      steps: 1,
+      steps: 0,
       name: sliced.name,
       elapsedSeconds: (Date.now() - started) / 1000,
     };
@@ -155,7 +206,9 @@ function createRoughCutFeature({
     const seconds = Number(r.removedTicks * 10n / TICKS_PER_SECOND) / 10;
     ctl.setStatus(`${r.cuts} cuts · ${seconds.toFixed(1)} seconds removed, cut in ${r.elapsedSeconds.toFixed(0)} s.\nOpened ${r.name}`
       + (r.splits ? `\n${r.splits} clips were split: the pieces' audio is not linked to their video (select both to move them).` : "")
-      + `\nChecked clip by clip. Undo takes ${r.steps} Ctrl+Z; your original sequence is untouched.`
+      + (r.steps
+        ? `\nChecked clip by clip. Undo takes ${r.steps} Ctrl+Z; your original sequence is untouched.`
+        : "\nChecked clip by clip. Your original sequence is untouched (project reloaded; backup saved).")
       + (r.timings ? `\nTime: ${Object.entries(r.timings).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(" · ")} s` : ""), "ready");
   }
 

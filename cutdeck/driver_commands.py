@@ -622,6 +622,14 @@ async def _make_subclip(premiere: Premiere, args: dict) -> dict:
 _GUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
 
+def _open_project_arguments(args: dict, jobs) -> dict:
+    path = _one_line(args.get("path"), "path")
+    cleaned = path.removeprefix("\\\\?\\")
+    if not cleaned.lower().endswith(".prproj") or not Path(cleaned).is_absolute() or not Path(cleaned).is_file():
+        raise ValueError("path must be an existing .prproj file (absolute path)")
+    return {"path": cleaned}
+
+
 def _import_sequences_arguments(args: dict, jobs) -> dict:
     path, ids = args.get("path"), args.get("sequence_ids")
     if not (isinstance(path, str) and Path(path).is_absolute() and Path(path).suffix.lower() == ".prproj"
@@ -926,6 +934,18 @@ CONTROL_COMMANDS: dict[str, Command] = {
         Save the open project (File > Save).
         """,
         ()),
+    "close_project": Command(
+        120, _no_arguments, "write",
+        """
+        Close the active Premiere project silently (internal reload step for in-place compiled routes).
+        """,
+        ()),
+    "open_project": Command(
+        120, _open_project_arguments, "write",
+        """
+        Open an existing `.prproj` at `path` silently (internal reload step for in-place compiled routes).
+        """,
+        (("path", str),)),
     "export_frame": Command(
         60, _export_frame_arguments, "read",
         """
@@ -1008,22 +1028,38 @@ def _compile_sequence_arguments(args: dict, jobs) -> dict:
 
 
 async def _compile_sequence(premiere: Premiere, args: dict) -> dict:
+    from cutdeck import compiled_routes, prproj_compile
     if args.get("src"):
         src_path = args["src"]
-    elif args["save"]:
-        src_path = (await premiere("save_project", {}))["path"].removeprefix("\\\\?\\")
-    else:
-        proj = await premiere("list_project", {"depth": 1})
-        src_path = (proj.get("path") or "").removeprefix("\\\\?\\")
-        if not src_path or not Path(src_path).is_file():
-            raise RuntimeError("open project is not saved on disk; save it or pass save=True")
+        spec = {"seed_sequence": args["seed_sequence"], "name": args["name"], "items": args["items"]}
+        with tempfile.TemporaryDirectory(prefix="cutdeck-compile-") as tmpdir:
+            dst_path = Path(tmpdir) / f"{uuid.uuid4().hex}.prproj"
+            compiled = prproj_compile.compile_sequence(src_path, dst_path, spec, verify=True)
+            imported = await premiere("import_sequences", {"path": str(dst_path), "sequence_ids": [compiled["sequence_id"]]})
+        if args["open"]:
+            await premiere("open_sequence", {"sequence": compiled["name"]})
+        return {
+            **compiled,
+            "src": str(src_path),
+            "imported": imported,
+            "opened": args["open"],
+            "note": "Compiled offline from external src and imported via Project.importSequences.",
+        }
 
-    spec = {"seed_sequence": args["seed_sequence"], "name": args["name"], "items": args["items"]}
-    from cutdeck import prproj_compile
-    with tempfile.TemporaryDirectory(prefix="cutdeck-compile-") as tmpdir:
-        dst_path = Path(tmpdir) / f"{uuid.uuid4().hex}.prproj"
-        compiled = prproj_compile.compile_sequence(src_path, dst_path, spec, verify=True)
-        imported = await premiere("import_sequences", {"path": str(dst_path), "sequence_ids": [compiled["sequence_id"]]})
+    await premiere("duplicate_sequence", {"sequence_name": args["seed_sequence"], "result_name": args["name"]})
+    src_path = Path((await premiere("save_project", {}))["path"].removeprefix("\\\\?\\"))
+    spec = {"seed_sequence": args["name"], "name": args["name"], "items": args["items"]}
+    staged_path = src_path.with_name(f".{src_path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        compiled = prproj_compile.compile_sequence(src_path, staged_path, spec, verify=True, in_place=True)
+    except Exception:
+        staged_path.unlink(missing_ok=True)
+        try:
+            await premiere("remove_sequences", {"sequences": [args["name"]]})
+        except Exception:
+            pass
+        raise
+    await compiled_routes.commit_staged_in_place(premiere, src_path, staged_path)
 
     if args["open"]:
         await premiere("open_sequence", {"sequence": compiled["name"]})
@@ -1031,9 +1067,8 @@ async def _compile_sequence(premiere: Premiere, args: dict) -> dict:
     return {
         **compiled,
         "src": str(src_path),
-        "imported": imported,
         "opened": args["open"],
-        "note": "Compiled offline and imported in one Project.importSequences call (one Edit > Undo removes it).",
+        "note": "Compiled offline in place and reloaded via Project.close/open (zero PProHeadless.exe).",
     }
 
 

@@ -291,6 +291,7 @@ class Jobs:
         "frame_bounds": "_on_frame_bounds",
         "text_box": "_on_text_box",
         "slice_cuts": "_on_slice_cuts",
+        "commit_prproj": "_on_commit_prproj",
     }
 
     async def dispatch(self, req: dict, client: Client | None = None) -> dict:
@@ -459,6 +460,34 @@ class Jobs:
         cuts = req.get("cuts")
         if not isinstance(cuts, dict) or not cuts.get("ticks_per_frame"):
             raise ValueError("cuts must include ticks_per_frame and cuts_frames")
+        in_place = bool(req.get("in_place"))
+        if in_place:
+            staged_path = src_path.with_name(f".{src_path.name}.{uuid.uuid4().hex}.tmp")
+            try:
+                sliced = await asyncio.to_thread(
+                    prproj_slice.slice_cuts,
+                    src_path,
+                    staged_path,
+                    sequence_name=req.get("sequence_name"),
+                    sequence_id=req.get("sequence_id"),
+                    result_name=req.get("result_name"),
+                    cuts_frames=cuts.get("cuts_frames") or [],
+                    ticks_per_frame=cuts["ticks_per_frame"],
+                    verify=True,
+                    in_place=True,
+                )
+            except Exception:
+                staged_path.unlink(missing_ok=True)
+                raise
+            if req.get("stage_only"):
+                return {"staged_path": str(staged_path), **sliced}
+            backup = await asyncio.to_thread(
+                prproj_slice.backup_and_replace_prproj,
+                src_path,
+                staged_path,
+                backup_dir=self.directory / "_backups",
+            )
+            return {"backup_path": str(backup) if backup else None, **sliced}
         donors_dir = self.directory / "_donors"
         donors_dir.mkdir(parents=True, exist_ok=True)
         cutoff = time.time() - 3600
@@ -481,6 +510,26 @@ class Jobs:
             verify=True,
         )
         return {"donor_path": str(dst_path), **sliced}
+
+    async def _on_commit_prproj(self, req: dict, client: Client | None) -> dict:
+        """Atomically replace a closed project's .prproj with a verified staged file (backing up the original)."""
+        src_raw = req.get("project_path")
+        staged_raw = req.get("staged_path")
+        if not isinstance(src_raw, str) or not src_raw.strip():
+            raise ValueError("project_path is required")
+        if not isinstance(staged_raw, str) or not staged_raw.strip():
+            raise ValueError("staged_path is required")
+        src_path = Path(src_raw.removeprefix("\\\\?\\"))
+        staged_path = Path(staged_raw.removeprefix("\\\\?\\"))
+        if not staged_path.is_file():
+            raise ValueError(f"Staged project not found on disk: {staged_path}")
+        backup = await asyncio.to_thread(
+            prproj_slice.backup_and_replace_prproj,
+            src_path,
+            staged_path,
+            backup_dir=self.directory / "_backups",
+        )
+        return {"committed": True, "path": str(src_path), "backup_path": str(backup) if backup else None}
 
     def _start(self, job: dict, sequence: Sequence) -> dict:
         start, end = range_from_ticks(sequence, job["context"])

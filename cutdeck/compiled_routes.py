@@ -1,7 +1,8 @@
 """compiled_routes.py — Phase 3 compiled-route dispatch for heavy sequence commands.
 
-Routes:
-- ``apply_cuts``: always compiled (``prproj_slice.slice_cuts`` + ``import_sequences``).
+Routes (using duplicate -> save -> offline patch/verify -> close -> atomic replace -> reopen,
+avoiding Project.importSequences and its permanent PProHeadless.exe RAM leak):
+- ``apply_cuts``: always compiled (``prproj_slice.slice_cuts`` in place + close/reopen).
 - ``cut_copy``: auto-routed — live UXP when ``< LIVE_MAX_CUTS`` cuts AND
   ``< LIVE_MAX_CLIPS`` clips on the source sequence; compiled otherwise.
 - ``build_sequence``: always compiled for new builds (``into`` is false and items use
@@ -12,7 +13,6 @@ from __future__ import annotations
 
 import asyncio
 import ntpath
-import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -23,10 +23,30 @@ from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND
 
 LIVE_MAX_CUTS = 50
 LIVE_MAX_CLIPS = 300
+BACKUP_DIR = Path("output/premiere/_backups")
 
 
 def _norm_win_path(p: str) -> str:
     return ntpath.normcase(ntpath.normpath(p.removeprefix("\\\\?\\").replace("/", "\\")))
+
+
+async def commit_staged_in_place(premiere: Premiere, src_path: Path, staged_path: Path) -> Path | None:
+    """Close the active project, atomically swap ``staged_path`` onto ``src_path`` with a backup,
+    and reopen ``src_path`` (even if the swap fails)."""
+    await premiere("close_project", {})
+    backup: Path | None = None
+    try:
+        backup = await asyncio.to_thread(
+            prproj_slice.backup_and_replace_prproj,
+            src_path,
+            staged_path,
+            backup_dir=BACKUP_DIR,
+        )
+    finally:
+        if staged_path.exists():
+            staged_path.unlink(missing_ok=True)
+        await premiere("open_project", {"path": str(src_path)})
+    return backup
 
 
 async def _compiled_slice_cuts(
@@ -40,32 +60,45 @@ async def _compiled_slice_cuts(
     t0 = time.monotonic()
     timings: dict[str, float] = {}
 
+    t_dup = time.monotonic()
+    dup = await premiere("duplicate_sequence", {"sequence_name": sequence_name, "result_name": result_name})
+    copy_id = dup["sequence_id"]
+    timings["duplicate"] = round(time.monotonic() - t_dup, 3)
+
     t_save = time.monotonic()
     saved = await premiere("save_project", {})
-    src_path = (saved.get("path") or "").removeprefix("\\\\?\\")
-    if not src_path or not Path(src_path).is_file():
+    src_path = Path((saved.get("path") or "").removeprefix("\\\\?\\"))
+    if not str(src_path) or not src_path.is_file():
         raise ValueError("open project is not saved on disk")
     timings["save project"] = round(time.monotonic() - t_save, 3)
 
-    with tempfile.TemporaryDirectory(prefix="cutdeck-slice-") as tmpdir:
-        dst_path = Path(tmpdir) / f"{uuid.uuid4().hex}.prproj"
-        t_slice = time.monotonic()
+    staged_path = src_path.with_name(f".{src_path.name}.{uuid.uuid4().hex}.tmp")
+    t_slice = time.monotonic()
+    try:
         sliced = await asyncio.to_thread(
             prproj_slice.slice_cuts,
             src_path,
-            dst_path,
-            sequence_name=sequence_name,
-            sequence_id=sequence_id,
+            staged_path,
+            sequence_name=result_name,
+            sequence_id=copy_id,
             result_name=result_name,
             cuts_frames=cuts["cuts_frames"],
             ticks_per_frame=cuts["ticks_per_frame"],
             verify=True,
+            in_place=True,
         )
-        timings["slice"] = round(time.monotonic() - t_slice, 3)
+    except Exception:
+        staged_path.unlink(missing_ok=True)
+        try:
+            await premiere("remove_sequences", {"sequences": [result_name]})
+        except Exception:
+            pass
+        raise
+    timings["slice"] = round(time.monotonic() - t_slice, 3)
 
-        t_imp = time.monotonic()
-        await premiere("import_sequences", {"path": str(dst_path), "sequence_ids": [sliced["sequence_id"]]})
-        timings["import"] = round(time.monotonic() - t_imp, 3)
+    t_reload = time.monotonic()
+    await commit_staged_in_place(premiere, src_path, staged_path)
+    timings["reload"] = round(time.monotonic() - t_reload, 3)
 
     t_open = time.monotonic()
     await premiere("open_sequence", {"sequence": sliced["name"]})
@@ -75,7 +108,7 @@ async def _compiled_slice_cuts(
         "cuts": sliced["cuts"],
         "removed_seconds": sliced["removed_seconds"],
         "splits": sliced["splits"],
-        "undo_steps": 1,
+        "undo_steps": 0,
         "name": sliced["name"],
         "sequence_id": sliced["sequence_id"],
         "elapsed_seconds": round(time.monotonic() - t0, 3),
@@ -201,16 +234,32 @@ async def _try_build_sequence(args: dict, premiere: Premiere) -> dict | None:
     if items is None:
         return None
 
-    spec = {"seed_sequence": args["base"], "name": args["name"], "items": items}
-    with tempfile.TemporaryDirectory(prefix="cutdeck-compile-") as tmpdir:
-        dst_path = Path(tmpdir) / f"{uuid.uuid4().hex}.prproj"
+    await premiere("duplicate_sequence", {"sequence_name": args["base"], "result_name": args["name"]})
+    await premiere("save_project", {})
+    spec = {"seed_sequence": args["name"], "name": args["name"], "items": items}
+    src = Path(src_path)
+    staged_path = src.with_name(f".{src.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        compiled = await asyncio.to_thread(
+            prproj_compile.compile_sequence, src, staged_path, spec, verify=True, in_place=True
+        )
+    except ValueError as exc:
+        staged_path.unlink(missing_ok=True)
         try:
-            compiled = await asyncio.to_thread(prproj_compile.compile_sequence, src_path, dst_path, spec, verify=True)
-        except ValueError as exc:
-            if any(msg in str(exc) for msg in _FALLBACK_ERRORS):
-                return None
-            raise
-        await premiere("import_sequences", {"path": str(dst_path), "sequence_ids": [compiled["sequence_id"]]})
+            await premiere("remove_sequences", {"sequences": [args["name"]]})
+        except Exception:
+            pass
+        if any(msg in str(exc) for msg in _FALLBACK_ERRORS):
+            return None
+        raise
+    except Exception:
+        staged_path.unlink(missing_ok=True)
+        try:
+            await premiere("remove_sequences", {"sequences": [args["name"]]})
+        except Exception:
+            pass
+        raise
+    await commit_staged_in_place(premiere, src, staged_path)
 
     if args.get("mark_whole"):
         await premiere("open_sequence", {"sequence": compiled["name"]})

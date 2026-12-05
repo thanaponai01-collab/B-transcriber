@@ -69,40 +69,112 @@ test("roughCut.follow: a cut that failed before any copy stays resumable", async
   assert.notEqual(storage.getItem(KEY), null);
 });
 
-test("roughCut.follow: compiledCut imports the sliced sequence and opens it via project.openSequence", async () => {
+function makeInPlaceHost(calls) {
+  const sourceSeq = {
+    name: "Shoot",
+    guid: { toString: () => "seq-1" },
+    createCloneAction: () => ({ kind: "clone" }),
+  };
+  let seqs = [sourceSeq];
+  const copySeq = {
+    name: "Shoot Copy",
+    guid: { toString: () => "seq-2" },
+    getProjectItem: async () => ({
+      createSetNameAction: (n) => ({ kind: "rename", name: n }),
+    }),
+  };
+  const project = {
+    path: "/tmp/proj.prproj",
+    getActiveSequence: async () => sourceSeq,
+    getSequences: async () => seqs,
+    executeTransaction(build) {
+      const actions = [];
+      build({ addAction: (a) => { actions.push(a); return true; } });
+      for (const a of actions) {
+        if (a.kind === "clone") { calls.push("clone"); seqs = [sourceSeq, copySeq]; }
+        if (a.kind === "rename") { calls.push(["rename", a.name]); copySeq.name = a.name; }
+      }
+      return true;
+    },
+    save: async () => { calls.push("save"); return true; },
+    close: async () => { calls.push("close"); return true; },
+    openSequence: async (s) => { calls.push(["openSequence", s]); return true; },
+    setActiveSequence: async (s) => { calls.push(["setActiveSequence", s]); return true; },
+  };
+  class CloseProjectOptions {
+    setPromptIfDirty() { return this; }
+    setShowCancelButton() { return this; }
+  }
+  class OpenProjectOptions {
+    setAddToMRUList() { return this; }
+    setShowWarningDialog() { return this; }
+    setShowConvertProjectDialog() { return this; }
+    setShowLocateFileDialog() { return this; }
+  }
+  const ppro = {
+    CloseProjectOptions,
+    OpenProjectOptions,
+    Project: {
+      getActiveProject: async () => project,
+      open: async (p) => { calls.push(["open", p]); return project; },
+    },
+  };
+  return { ppro, project, copySeq };
+}
+
+test("roughCut.follow: compiledCut duplicates, saves, stages, closes, commits, reopens and opens the sequence", async () => {
   const ctl = createController({ render: () => {} });
   const job = { job_id: "job-9", state: "ready", output: "native", cuts: { cuts_frames: [[1, 2]], ticks_per_frame: "1" },
     context: { sequence_id: "seq-1", sequence_name: "Shoot" }, result_name: "Shoot_Cut" };
   const storage = createMockStorage({ [KEY]: JSON.stringify(job) });
-  const sourceSeq = { name: "Shoot", guid: { toString: () => "seq-1" } };
-  const importedSeq = { name: "Shoot_Cut", guid: { toString: () => "seq-2" } };
   const calls = [];
-  const project = {
-    path: "/tmp/proj.prproj",
-    getActiveSequence: async () => sourceSeq,
-    save: async () => { calls.push("save"); return true; },
-    importSequences: async (donorPath, guids) => { calls.push(["importSequences", donorPath, guids]); return true; },
-    getSequences: async () => [sourceSeq, importedSeq],
-    openSequence: async (s) => { calls.push(["openSequence", s]); return true; },
-    setActiveSequence: async (s) => { calls.push(["setActiveSequence", s]); return true; },
-  };
-  const ppro = {
-    Project: { getActiveProject: async () => project },
-    Guid: { fromString: (s) => ({ raw: s }) },
-  };
+  const { ppro, copySeq } = makeInPlaceHost(calls);
   const rpc = async (req) => {
     calls.push(["rpc", req.type]);
-    return { donor_path: "/tmp/donor.prproj", sequence_id: "seq-2", name: "Shoot_Cut", cuts: 1, removed_ticks: "254016000000", splits: 0 };
+    if (req.type === "slice_cuts") {
+      assert.equal(req.in_place, true);
+      assert.equal(req.stage_only, true);
+      assert.equal(req.sequence_id, "seq-2");
+      return { staged_path: "/tmp/.proj.prproj.tmp", sequence_id: "seq-2", name: "Shoot_Cut", cuts: 1, removed_ticks: "254016000000", splits: 0 };
+    }
+    if (req.type === "commit_prproj") {
+      assert.equal(req.staged_path, "/tmp/.proj.prproj.tmp");
+      return { committed: true };
+    }
+    return {};
   };
   const roughCut = createRoughCutFeature({ ppro, ctl, rpc, storage });
   await roughCut.follow({ ...job });
   assert.deepEqual(calls, [
+    "clone",
+    ["rename", "Shoot_Cut"],
     "save",
     ["rpc", "slice_cuts"],
-    ["importSequences", "/tmp/donor.prproj", [{ raw: "seq-2" }]],
-    ["openSequence", importedSeq],
-    ["setActiveSequence", importedSeq],
+    "close",
+    ["rpc", "commit_prproj"],
+    ["open", "/tmp/proj.prproj"],
+    ["openSequence", copySeq],
+    ["setActiveSequence", copySeq],
   ]);
   assert.equal(storage.getItem(KEY), null);
   assert.equal(ctl.state.status.level, "ready");
+});
+
+test("roughCut.follow: compiledCut still reopens the project if commit_prproj fails", async () => {
+  const ctl = createController({ render: () => {} });
+  const job = { job_id: "job-10", state: "ready", output: "native", cuts: { cuts_frames: [[1, 2]], ticks_per_frame: "1" },
+    context: { sequence_id: "seq-1", sequence_name: "Shoot" }, result_name: "Shoot_Cut" };
+  const storage = createMockStorage({ [KEY]: JSON.stringify(job) });
+  const calls = [];
+  const { ppro } = makeInPlaceHost(calls);
+  const rpc = async (req) => {
+    calls.push(["rpc", req.type]);
+    if (req.type === "slice_cuts") {
+      return { staged_path: "/tmp/.proj.prproj.tmp", sequence_id: "seq-2", name: "Shoot_Cut", cuts: 1, removed_ticks: "0", splits: 0 };
+    }
+    throw new Error("commit boom");
+  };
+  const roughCut = createRoughCutFeature({ ppro, ctl, rpc, storage });
+  await assert.rejects(roughCut.follow({ ...job }), /commit boom/);
+  assert.ok(calls.some((c) => Array.isArray(c) && c[0] === "open" && c[1] === "/tmp/proj.prproj"));
 });
