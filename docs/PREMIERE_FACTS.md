@@ -625,7 +625,7 @@ yet Ctrl+Z and a Ctrl+Alt binding did nothing live (*Menu and keyboard routes*) 
 | `inspect_selection` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
 | `build_sequence` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-004515-timeline-listen` |
 | `reload_panel` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-213003-edit-max-interview` |
-| `cut_copy` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
+| `cut_copy` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline`; compiled route (`>= 50` cuts, 55 cuts → 56 V1+A1 pieces, 0-tick read-back, `undo_steps: 1`, 20.1 s): `output/verify-cutdeck/runs/20261205-114404-phase3-compiled-routes` (27.0.0.88, 2026-12-05) |
 | `create_sequence` | uxp | LIVE | 27.0.0 | 2026-11-21 | `output/premiere-re/live/scratch_log.jsonl` (general control pass) |
 | `create_project` | uxp | LIVE | 27.0.0 | 2026-11-26 | `output/premiere/premiere_commands.jsonl` call `a72e01b6`; this file, *Track items*: `Project.createProject` row |
 | `duplicate_sequence` | uxp | LIVE | 27.0.0 | 2026-11-23 | `output/verify-cutdeck/runs/20261123-223331-issue130-cross-seq-paste` |
@@ -660,10 +660,10 @@ yet Ctrl+Z and a Ctrl+Alt binding did nothing live (*Menu and keyboard routes*) 
 | `clean_speech` | uxp | LIVE | 27.0.0 | 2026-11-26 | `output/premiere/premiere_commands.jsonl` call `a83d8c86` |
 | `plan_pieces` | uxp | LIVE | 27.0.0 | 2026-11-29 | `output/verify-cutdeck/runs/20261129-093046-pad-in-30` (pad_in_ms 30 vs 60 on a copy of 20260713; earlier `20261122-015758-short-placed`) |
 | `paste_from` | uxp, menu, native | LIVE | 27.0.0.88 | 2026-12-03 | `output/verify-cutdeck/runs/20261203-124355-focus-timeline` (calls `05`, `08`; focus by `open_sequence`, Copy/Paste `route: native`) |
-| `paste_pieces` | uxp, menu | LIVE | 27.0.0 | 2026-11-26 | `output/premiere/premiere_commands.jsonl` call `c0b32b04`; this file, *Track items*: paste_pieces soak |
+| `paste_pieces` | uxp, menu | LIVE | 27.0.0 | 2026-11-26 | `output/premiere/premiere_commands.jsonl` call `c0b32b04`; this file, *Track items*: paste_pieces soak; compiled template route (0-tick read-back, `temporaries_left: []`, 1 `Edit > Undo` removes import): `output/verify-cutdeck/runs/20261205-114404-phase3-compiled-routes` (27.0.0.88, 2026-12-05) |
 | `hks_handover` | uxp | LIVE | 27.0.0 | 2026-11-26 | `output/verify-cutdeck/runs/20261126-163421-hks-gates` (`08-hks_handover-handover-1125v1`: 1125 v1 fail, same_frame_share 0.705; the save and the offline read give the same cut hash) |
 | `hks_status` | uxp | LIVE | 27.0.0 | 2026-11-26 | `output/verify-cutdeck/runs/20261126-163421-hks-gates` (`04-hks_status-status`: 13 of 13 UXP sequence ids equal the saved `.prproj` ObjectUIDs) |
-| `arrange` | uxp | LIVE | 27.0.0 | 2026-11-24 | `output/verify-cutdeck/runs/20261124-131438-arrange` |
+| `arrange` | uxp | LIVE | 27.0.0 | 2026-11-24 | `output/verify-cutdeck/runs/20261124-131438-arrange`; compiled route (`missing: []`, `unexpected: []`): `output/verify-cutdeck/runs/20261205-114404-phase3-compiled-routes` (27.0.0.88, 2026-12-05) |
 | `keep_words` | uxp | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-020524-real-sequences` |
 | `screenshot` | pixels | LIVE | 27.0.0 | 2026-11-22 | `output/verify-cutdeck/runs/20261122-000256-maintain-timeline` |
 | `list_key_commands` | keys | LIVE | 27.0.0 | 2026-11-21 | `output/verify-cutdeck/runs/20261121-232401-place-text-busy` |

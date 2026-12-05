@@ -5,8 +5,8 @@
 // Must not know: the DOM, UI panels, Adjustment Layer or Effects logic.
 
 const workflow = require("../workflow.js");
-const { applyNativeCut, findUncuttable } = require("../timeline/nativeCut.js");
-const { activeProjectAndSequence } = require("../host/project.js");
+const { findUncuttable } = require("../timeline/nativeCut.js");
+const { activeProjectAndSequence, openAndActivate } = require("../host/project.js");
 const { TICKS_PER_SECOND } = require("../host/ticks.js");
 
 const KEY = "cutdeck.xml.lastJob";
@@ -26,7 +26,7 @@ function createRoughCutFeature({
   rpc,
   ensureHelper,
   storage = typeof localStorage !== "undefined" ? localStorage : null,
-  applyCut = applyNativeCut,
+  applyCut = null,
   scanUncuttable = findUncuttable,
   progressText = () => "Processing sequence in helper… Cuts stay inside marked In/Out.",
 }) {
@@ -108,7 +108,31 @@ function createRoughCutFeature({
     await nativeCut(job);
   }
 
-  // The cuts are applied natively to a copy of the analysed sequence.
+  async function compiledCut(project, sequence, job) {
+    const started = Date.now();
+    await project.save();
+    const sliced = await rpc({
+      type: "slice_cuts",
+      project_path: project.path,
+      sequence_id: sequence.guid.toString(),
+      sequence_name: sequence.name,
+      result_name: job.result_name,
+      cuts: job.cuts,
+    });
+    await project.importSequences(sliced.donor_path, [ppro.Guid.fromString(sliced.sequence_id)]);
+    const imported = (await project.getSequences()).find((s) => String(s.guid) === sliced.sequence_id);
+    if (imported) await openAndActivate(ppro, project, imported);
+    return {
+      cuts: sliced.cuts,
+      removedTicks: BigInt(sliced.removed_ticks || 0),
+      splits: sliced.splits || 0,
+      steps: 1,
+      name: sliced.name,
+      elapsedSeconds: (Date.now() - started) / 1000,
+    };
+  }
+
+  // The cuts are applied via the offline compiled route (or test-injected applyCut).
   async function nativeCut(job) {
     const { project, sequence } = await activeProjectAndSequence(ppro, {
       sequenceErrorMessage: `Open "${job.context.sequence_name}" to cut it, then Resume — or Dismiss it to start a new Rough Cut.`,
@@ -119,7 +143,9 @@ function createRoughCutFeature({
     ctl.setStatus("Cutting a copy of your sequence in Premiere…", "busy");
     let r;
     try {
-      r = await applyCut(ppro, project, sequence, job.cuts, job.result_name);
+      r = applyCut
+        ? await applyCut(ppro, project, sequence, job.cuts, job.result_name)
+        : await compiledCut(project, sequence, job);
     } catch (error) {
       // A copy exists now: resuming would cut the source again into a second one.
       if (error && (error.copyCreated || error.staleSource)) clearJob();

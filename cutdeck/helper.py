@@ -33,7 +33,7 @@ import uuid
 from cutdeck.commands.core import command_entries, unknown_command
 from cutdeck.commands.rough_cut import DEFAULT_PRESET, check_preset, presets
 from cutdeck.driver_commands import COMMANDS, MAX_MARKERS, PANEL_COMMANDS, prune_frames  # noqa: F401 (MAX_MARKERS: tests)
-from cutdeck import actions, crash_capture, frame_bounds, native_bridge, program_frame, sequence_model, text_box
+from cutdeck import actions, compiled_routes, crash_capture, frame_bounds, native_bridge, program_frame, prproj_slice, sequence_model, text_box
 from cutdeck.helper_protocol import PORT, VERSION
 from cutdeck.sequence_model import Sequence, check_reference_audio
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND, SequenceRefusal
@@ -276,6 +276,7 @@ class Jobs:
         "camera_cuts": "_on_camera_cuts",
         "frame_bounds": "_on_frame_bounds",
         "text_box": "_on_text_box",
+        "slice_cuts": "_on_slice_cuts",
     }
 
     async def dispatch(self, req: dict, client: Client | None = None) -> dict:
@@ -433,6 +434,40 @@ class Jobs:
         # save and the font (text_box.py). On a worker thread: it reads and shapes.
         return await asyncio.to_thread(text_box.request, req)
 
+    async def _on_slice_cuts(self, req: dict, client: Client | None) -> dict:
+        """Offline .prproj cut slicer for the UXP panel's Rough Cut button (never calls back into the panel)."""
+        src_raw = req.get("project_path")
+        if not isinstance(src_raw, str) or not src_raw.strip():
+            raise ValueError("project_path must be the saved .prproj path")
+        src_path = Path(src_raw.removeprefix("\\\\?\\"))
+        if not src_path.is_file():
+            raise ValueError(f"Saved project not found on disk: {src_path}")
+        cuts = req.get("cuts")
+        if not isinstance(cuts, dict) or not cuts.get("ticks_per_frame"):
+            raise ValueError("cuts must include ticks_per_frame and cuts_frames")
+        donors_dir = self.directory / "_donors"
+        donors_dir.mkdir(parents=True, exist_ok=True)
+        cutoff = time.time() - 3600
+        for old in donors_dir.glob("*.prproj"):
+            try:
+                if old.stat().st_mtime < cutoff:
+                    old.unlink()
+            except OSError:
+                pass
+        dst_path = donors_dir / f"{uuid.uuid4().hex}.prproj"
+        sliced = await asyncio.to_thread(
+            prproj_slice.slice_cuts,
+            src_path,
+            dst_path,
+            sequence_name=req.get("sequence_name"),
+            sequence_id=req.get("sequence_id"),
+            result_name=req.get("result_name"),
+            cuts_frames=cuts.get("cuts_frames") or [],
+            ticks_per_frame=cuts["ticks_per_frame"],
+            verify=True,
+        )
+        return {"donor_path": str(dst_path), **sliced}
+
     def _start(self, job: dict, sequence: Sequence) -> dict:
         start, end = range_from_ticks(sequence, job["context"])
         job["reference_track"] = reference_audio_track(sequence, job["context"])
@@ -562,6 +597,18 @@ class Jobs:
                     result = await program_frame.try_export_frame_via_transmit(
                         self._call_driver, prepared_args, self.directory / "frames"
                     )
+                elif command in ("apply_cuts", "cut_copy", "build_sequence"):
+                    prepared_args = spec.prepare(args, self._hydrated_job)
+                    token = PARENT.set(call)
+                    try:
+                        result = await asyncio.wait_for(
+                            compiled_routes.try_compiled_route(command, prepared_args, self.premiere),
+                            spec.timeout_s,
+                        )
+                    except asyncio.TimeoutError:
+                        raise ValueError(f"{command} did not finish in time") from None
+                    finally:
+                        PARENT.reset(token)
                 if result is None:
                     result = await self._call_driver(command, args)
                 if command == "export_frame" and isinstance(result, dict) and isinstance(result.get("path"), str):

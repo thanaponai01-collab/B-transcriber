@@ -21,6 +21,8 @@ const CLONE_GAP = 2n * TICKS_PER_SECOND;
 const MOVE_BATCH = 3000;
 const SPLIT_BATCH = 3000;
 const STALE_READ_RETRIES = 3;
+const MAX_LIVE_CUTS = 50;
+const MAX_LIVE_CLIPS = 300;
 
 const kindOf = (c) => c.kind; // "video" | "audio" from readSequence
 const itemKey = (c) => `${kindOf(c)}|${c.track}|${c.start}`;
@@ -395,7 +397,13 @@ async function applyNativeCut(ppro, project, source, cutsJson, resultName) {
   };
   const callStarted = Date.now();
   const cuts = cutsToTicks(cutsJson, await source.getTimebase());
+  if (cuts.length >= MAX_LIVE_CUTS) {
+    throw new Error(`Refusing live UXP cut (${cuts.length} cuts): exceeds live limit (${MAX_LIVE_CUTS} cuts / ${MAX_LIVE_CLIPS} clips); use the compiled route.`);
+  }
   const before = await timed("read source", () => readItems(ppro, source, cuts));
+  if (before.items.length >= MAX_LIVE_CLIPS) {
+    throw new Error(`Refusing live UXP cut (${before.items.length} clips): exceeds live limit (${MAX_LIVE_CUTS} cuts / ${MAX_LIVE_CLIPS} clips); use the compiled route.`);
+  }
   const refusal = planCutApply(before.transitions, cuts).refusal || planCutApply(before.items, cuts).refusal;
   if (refusal) throw new Error(`Cannot cut natively: ${refusal}`);
 
@@ -479,4 +487,4 @@ async function applyNativeCut(ppro, project, source, cutsJson, resultName) {
   }
 }
 
-module.exports = { applyNativeCut, findUncuttable };
+module.exports = { applyNativeCut, findUncuttable, MAX_LIVE_CUTS, MAX_LIVE_CLIPS };
