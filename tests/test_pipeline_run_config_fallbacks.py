@@ -83,7 +83,7 @@ def test_ingest_settings_is_the_single_mapping_and_matches_config_yaml():
     from_yaml = ingest_settings(cfg)
     assert from_fallbacks == from_yaml
     assert set(from_yaml) == {
-        "vad_threshold", "vad_min_speech_ms", "vad_min_silence_ms",
+        "vad_threshold", "vad_min_speech_ms", "vad_min_silence_ms", "vad_lanes",
         "rms_gate_enabled", "rms_gate_floor_db",
         "rms_gate_floor_percentile", "rms_gate_min_gap_ms",
     }
