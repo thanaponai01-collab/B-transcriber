@@ -7,16 +7,14 @@ marker suite has no command: it saw no sequence markers live (PREMIERE_FACTS "Br
 cutdeck/driver_commands.py lists them in the one table."""
 from __future__ import annotations
 
-import asyncio
 import textwrap
-import time
 
-from cutdeck import keys, menu, native_bridge, native_registry
+from cutdeck import actions, menu, native_bridge, native_registry
 from cutdeck.commands.core import Command, Premiere, _flag, _focus_arguments, _nonblank, _sequence
 
 MAX_PAGE = 500  # the bridge's cmd.list limit
-# transport.do actions with a live run (PREMIERE_FACTS "Bridge transport.do"); the bridge has more.
-TRANSPORT_ACTIONS = ("play", "stop", "goto_start", "jog")
+# Fallback tuple; live validation uses native_registry.transport_actions() / mixer_sets().
+TRANSPORT_ACTIONS = native_registry.DEFAULT_TRANSPORT_ACTIONS
 BOOLEAN, NUMBER, WHOLE = "true or false", "a number", "a whole number from 0"
 MIXER_SETS = {"mute": BOOLEAN, "solo": BOOLEAN, "record": BOOLEAN, "fader": NUMBER, "select": WHOLE,
               "clip_mixer_mode": BOOLEAN}
@@ -38,21 +36,24 @@ def _list_commands_arguments(args: dict, jobs) -> dict:
 def _command_arguments(args: dict, jobs) -> dict:
     context = _nonblank(args.get("context", "global"), "context must be a context id (premiere_native_list_commands)")
     command = _nonblank(args.get("command"), "command must be a command id (premiere_native_list_commands)")
-    return {"verb": "cmd.run", "args": {"context": context, "command": command}, **_focus_arguments(args)}
+    verify = _flag(args, "verify")
+    return {"verb": "cmd.run", "args": {"context": context, "command": command}, "verify": verify,
+            **_focus_arguments(args)}
 
 
 def _mixer_arguments(args: dict, jobs) -> dict:
     channel = args.get("channel")
     if channel is not None and not _is(channel, WHOLE):
         raise ValueError("channel must be a mixer channel id (premiere_native_mixer with no arguments lists them)")
-    sets = [name for name in MIXER_SETS if args.get(name) is not None]
+    allowed_sets = {name: MIXER_SETS[name] for name in native_registry.mixer_sets() if name in MIXER_SETS}
+    sets = [name for name in allowed_sets if args.get(name) is not None]
     if len(sets) > 1:
-        raise ValueError(f"set one of {', '.join(MIXER_SETS)} per call, not {', '.join(sets)}")
+        raise ValueError(f"set one of {', '.join(allowed_sets)} per call, not {', '.join(sets)}")
     if not sets:
         return {"verb": "mixer.get", "args": {"channel": channel}} if channel is not None else {"verb": "mixer.list", "args": {}}
     name = sets[0]
-    if not _is(args[name], MIXER_SETS[name]):
-        raise ValueError(f"{name} must be {MIXER_SETS[name]}")
+    if not _is(args[name], allowed_sets[name]):
+        raise ValueError(f"{name} must be {allowed_sets[name]}")
     if (channel is None) == (name in ("mute", "solo", "record", "fader")):
         raise ValueError(f"{name} {'needs' if channel is None else 'takes no'} channel")
     return {"verb": "mixer.set", "args": {**({} if channel is None else {"channel": channel}), name: args[name]}}
@@ -82,8 +83,9 @@ def _transport_arguments(args: dict, jobs) -> dict:
     action, jog = args.get("action"), {k: args[k] for k in ("ticks", "ticks_per_revolution") if args.get(k) is not None}
     if action is None and not jog:
         return {"verb": "transport.get", "args": {}}
-    if action not in TRANSPORT_ACTIONS:
-        raise ValueError(f"action must be one of {', '.join(TRANSPORT_ACTIONS)} (the actions proven live)")
+    allowed = native_registry.transport_actions()
+    if action not in allowed:
+        raise ValueError(f"action must be one of {', '.join(allowed)} (the actions proven live)")
     if action == "jog":
         if len(jog) < 2 or not all(_is(v, NUMBER) for v in jog.values()) or jog["ticks_per_revolution"] <= 0:
             raise ValueError("jog needs ticks (a number, negative goes back) and ticks_per_revolution (above 0)")
@@ -92,64 +94,35 @@ def _transport_arguments(args: dict, jobs) -> dict:
     return {"verb": "transport.do", "args": {"action": action, **jog}}
 
 
-SETTLE_S, POLL_S = 2.0, 0.05  # how long a track command's read-back waits for Premiere's tick
+SETTLE_S, POLL_S = actions.SETTLE_S, actions.POLL_S  # how long a write command's read-back waits for Premiere's tick
 
 
 def _track_counts(sequence: dict) -> dict:
-    return {"video": sequence["video_track_count"], "audio": sequence["audio_track_count"]}
-
-
-def _state(timeline: dict) -> dict:
-    tracks = [{**t, "clips": [{k: v for k, v in c.items() if k != "selected"} for c in t["clips"]]} for t in timeline["tracks"]]
-    return {**{k: v for k, v in timeline.items() if k not in ("playhead_ticks", "active", "timings")}, "tracks": tracks}
-
-
-async def _read_state(premiere: Premiere) -> dict:
-    return _state(await premiere("read_timeline", {}))
-
-
-def _state_counts(state: dict) -> dict:
-    return {kind: sum(t["kind"] == kind for t in state["tracks"]) for kind in ("video", "audio")}
-
-
-def _differences(now: dict, then: dict) -> list[str]:
-    a, b = ({t["id"]: t for t in s["tracks"]} for s in (now, then))
-    return ([k for k in sorted(now.keys() | then.keys()) if k != "tracks" and now.get(k) != then.get(k)]
-            + sorted(i for i in a.keys() | b.keys() if a.get(i) != b.get(i)))
+    return actions._track_counts(sequence)
 
 
 def _track_command(command: str):
     async def run(args: dict, premiere: Premiere) -> dict:
-        route = native_registry.ROUTED.get(command)
+        route = native_registry.get_routed().get(command)
         if route is None:
             raise ValueError(f"{command} has no proof that routes (docs/research/native-proofs.json); nothing was sent")
-        await keys.run_focused(premiere, route.proof.panel, args.get("sequence"), lambda: {}, front=False)
-        writes_seen = native_bridge.receipts.writes
-        before = await premiere("read_sequence", {})
-        before_state = await _read_state(premiere)
-        await asyncio.to_thread(native_bridge.call, "cmd.run", context=route.spec.context, command=command)
-        after, deadline = before, time.monotonic() + SETTLE_S
-        while _track_counts(after) == _track_counts(before) and time.monotonic() < deadline:
-            await asyncio.sleep(POLL_S)
-            after = await premiere("read_sequence", {})
-        changed = _track_counts(after) != _track_counts(before)
-        receipt, refused = None, None
-        if changed:
-            refused = await _not_one_project() or (None if after.get("project_path") else "the project has no saved path")
-            if refused is None:
-                after_state = await _read_state(premiere)
-                receipt = native_bridge.receipts.mint(writes_seen, command, after["project_path"], after["name"], before_state, after_state)
-                if receipt is None:
-                    refused = "another write command began during this one, and Undo could revert it"
-        return {"sequence": after["name"], "project_path": after.get("project_path"), "command": command,
-                "changed": changed, "before": _track_counts(before), "after": _track_counts(after),
-                "undo_receipt": receipt, **({"undo_receipt_refused": refused} if refused else {})}
+        return await actions.verified_native_write(
+            premiere,
+            route.spec.context,
+            command,
+            focus=route.proof.panel,
+            sequence=args.get("sequence"),
+            summary_fn=_track_counts,
+            check_single_project=_not_one_project,
+            settle_s=SETTLE_S,
+            poll_s=POLL_S,
+        )
     return run
 
 
 async def _not_one_project() -> str | None:
     try:
-        projects = await asyncio.to_thread(menu.open_projects)
+        projects = await actions.run_on_ui_input(menu.open_projects)
     except Exception as error:
         return f"cannot tell how many projects are open ({error})"
     if len(projects) != 1:
@@ -162,28 +135,13 @@ def _undo_arguments(args: dict, jobs) -> dict:
 
 
 async def _native_undo(args: dict, premiere: Premiere) -> dict:
-    with native_bridge.receipts.undoing():
-        receipt = native_bridge.receipts.redeem(args["receipt"])
-        if (refused := await _not_one_project()) is not None:
-            raise native_bridge.denied("history", refused)
-        await keys.run_focused(premiere, "timeline", receipt.sequence, lambda: {}, front=False)
-        now = await premiere("read_sequence", {})
-        state = await _read_state(premiere)
-        if now.get("project_path") != receipt.project or state != receipt.after:
-            differs = _differences(state, receipt.after) or ["project_path"]
-            raise native_bridge.denied("history", f"{now['name']} in {now.get('project_path')} no longer reads as "
-                                                  f"{receipt.command} left it in {receipt.project} (differs: {', '.join(differs)}): "
-                                                  "something changed since, and Undo would revert that")
-        await asyncio.to_thread(native_bridge.undo, receipt)
-        expected = _state_counts(receipt.before)
-        after, deadline = now, time.monotonic() + SETTLE_S
-        while _track_counts(after) != expected and time.monotonic() < deadline:
-            await asyncio.sleep(POLL_S)
-            after = await premiere("read_sequence", {})
-        differs = _differences(await _read_state(premiere), receipt.before)
-        return {"sequence": after["name"], "undid": receipt.command, "restored": not differs,
-                "before": _state_counts(receipt.after), "after": _track_counts(after), "expected": expected,
-                **({"differs": differs} if differs else {})}
+    return await actions.verified_native_undo(
+        premiere,
+        args["receipt"],
+        check_single_project=_not_one_project,
+        settle_s=SETTLE_S,
+        poll_s=POLL_S,
+    )
 
 
 def _track_arguments(args: dict, jobs) -> dict:
@@ -191,13 +149,17 @@ def _track_arguments(args: dict, jobs) -> dict:
 
 
 async def _call(args: dict, premiere: Premiere) -> dict:
-    return await asyncio.to_thread(native_bridge.call, args["verb"], **args["args"])
+    return await actions.run_on_bridge(lambda: native_bridge.call(args["verb"], **args["args"]))
 
 
 async def _run_command(args: dict, premiere: Premiere) -> dict:
-    native_bridge.admit(args["args"]["context"], args["args"]["command"])
-    return await keys.run_focused(premiere, args["focus"], args["sequence"],
-                                  lambda: native_bridge.call(args["verb"], **args["args"]), front=False)
+    return await actions.run_native_command(
+        args,
+        premiere,
+        check_single_project=_not_one_project,
+        settle_s=SETTLE_S,
+        poll_s=POLL_S,
+    )
 
 
 _ROUTED_DOC = """
@@ -239,7 +201,8 @@ COMMANDS: dict[str, Command] = {
         in neither the menu nor the shortcut file, or when no input and no foreground are wanted;
         premiere_menu_command and premiere_key_command take this route by themselves for these ids.
         """ + _ROUTED_DOC,
-        (("context", str, "global"), ("command", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
+        (("context", str, "global"), ("command", str), ("focus", str | None, "timeline"), ("sequence", str | None, None),
+         ("verify", bool, False)),
         run=_run_command, routes=("native", "menu", "keys", "uxp")),
     "native_mixer": Command(
         30, _mixer_arguments, "write",

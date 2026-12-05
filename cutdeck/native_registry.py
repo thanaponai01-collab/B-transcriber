@@ -174,16 +174,7 @@ def _one_of(row: dict, field: str, kind) -> None:
 
 
 def load_proofs(path: Path = PROOFS) -> dict[tuple[str, str], Proof]:
-    proofs: dict[tuple[str, str], Proof] = {}
-    for row in json.loads(path.read_text(encoding="utf-8"))["proofs"]:
-        for field, kind in (("effect", Effect), ("undo", Undo), ("foreground", Foreground)):
-            _one_of(row, field, kind)
-        date.fromisoformat(row["at"])
-        proof = Proof(**row)
-        if (proof.context, proof.id) in proofs:
-            raise ValueError(f"{proof.context} {proof.id}: two proofs")
-        proofs[(proof.context, proof.id)] = proof
-    return proofs
+    return _load_file(path)[0]
 
 
 def imported_unstamped(proof: Proof) -> bool:
@@ -211,20 +202,89 @@ FOCUS_SPECS: dict[str, CommandSpec] = {
     "effect_controls": _spec("uif.window.Effect Controls"),
 }
 
-_PROOFS = load_proofs()
-ROUTED = routed(_PROOFS)
-FOCUS_ROUTED = {panel: r for panel, s in FOCUS_SPECS.items() if (r := _route(s, _PROOFS)) is not None}
+DEFAULT_TRANSPORT_ACTIONS: tuple[str, ...] = ("play", "stop", "goto_start", "jog")
+DEFAULT_MIXER_SETS: tuple[str, ...] = ("mute", "solo", "record", "fader", "select", "clip_mixer_mode")
+
+_PROOFS_MTIME_NS: int | None = None
+_CAPABILITIES: dict[str, tuple[str, ...]] = {}
+_PROOFS: dict[tuple[str, str], Proof] = {}
+ROUTED: dict[str, Route] = {}
+FOCUS_ROUTED: dict[str, Route] = {}
+_INITIAL_ROUTED: dict[str, Route] = ROUTED
+_INITIAL_FOCUS_ROUTED: dict[str, Route] = FOCUS_ROUTED
 MENU = {s.menu_path: s.id for s in SPECS if s.menu_path is not None}
 
 
+def _load_file(path: Path = PROOFS) -> tuple[dict[tuple[str, str], Proof], dict[str, tuple[str, ...]]]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    proofs: dict[tuple[str, str], Proof] = {}
+    for row in data["proofs"]:
+        for field, kind in (("effect", Effect), ("undo", Undo), ("foreground", Foreground)):
+            _one_of(row, field, kind)
+        date.fromisoformat(row["at"])
+        proof = Proof(**row)
+        if (proof.context, proof.id) in proofs:
+            raise ValueError(f"{proof.context} {proof.id}: two proofs")
+        proofs[(proof.context, proof.id)] = proof
+    raw_caps = data.get("capabilities") or {}
+    caps = {k: tuple(v) for k, v in raw_caps.items() if isinstance(v, list)}
+    return proofs, caps
+
+
+def reload_if_changed(path: Path | None = None) -> bool:
+    """Reload proofs and capabilities when `path` mtime changes; preserve test monkeypatches on ROUTED."""
+    global _PROOFS_MTIME_NS, _CAPABILITIES, _PROOFS, ROUTED, FOCUS_ROUTED, _INITIAL_ROUTED, _INITIAL_FOCUS_ROUTED
+    target = PROOFS if path is None else path
+    try:
+        mtime_ns = target.stat().st_mtime_ns
+    except OSError:
+        return False
+    if mtime_ns == _PROOFS_MTIME_NS:
+        return False
+    proofs, caps = _load_file(target)
+    _PROOFS_MTIME_NS = mtime_ns
+    _PROOFS = proofs
+    _CAPABILITIES = caps
+    if ROUTED is _INITIAL_ROUTED:
+        ROUTED = routed(proofs)
+        _INITIAL_ROUTED = ROUTED
+    if FOCUS_ROUTED is _INITIAL_FOCUS_ROUTED:
+        FOCUS_ROUTED = {panel: r for panel, s in FOCUS_SPECS.items() if (r := _route(s, proofs)) is not None}
+        _INITIAL_FOCUS_ROUTED = FOCUS_ROUTED
+    return True
+
+
+def get_routed() -> dict[str, Route]:
+    reload_if_changed()
+    return ROUTED
+
+
+def get_focus_routed() -> dict[str, Route]:
+    reload_if_changed()
+    return FOCUS_ROUTED
+
+
+def transport_actions() -> tuple[str, ...]:
+    reload_if_changed()
+    return _CAPABILITIES.get("transport_actions", DEFAULT_TRANSPORT_ACTIONS)
+
+
+def mixer_sets() -> tuple[str, ...]:
+    reload_if_changed()
+    return _CAPABILITIES.get("mixer_sets", DEFAULT_MIXER_SETS)
+
+
+reload_if_changed()
+
+
 def command_for(menu_path: str | None = None, key_command: str | None = None, focus: str | None = None) -> Route | None:
-    route = ROUTED.get(MENU.get(menu_path) if menu_path is not None else key_command)
+    route = get_routed().get(MENU.get(menu_path) if menu_path is not None else key_command)
     return route if route is not None and focus in (route.proof.panel, None) else None
 
 
 def describe() -> str:
     lines = []
-    for id, r in ROUTED.items():
+    for id, r in get_routed().items():
         p = r.proof
         lines.append(f"- {id} ({p.context}{', ' + r.spec.menu_path if r.spec.menu_path else ''}): {p.effect}, "
                      f"panel {p.panel}, foreground {p.foreground}, run {p.run}, {p.at}, Premiere {p.premiere}")

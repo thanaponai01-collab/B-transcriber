@@ -33,7 +33,7 @@ import uuid
 from cutdeck.commands.core import command_entries, unknown_command
 from cutdeck.commands.rough_cut import DEFAULT_PRESET, check_preset, presets
 from cutdeck.driver_commands import COMMANDS, MAX_MARKERS, PANEL_COMMANDS, prune_frames  # noqa: F401 (MAX_MARKERS: tests)
-from cutdeck import crash_capture, frame_bounds, native_bridge, sequence_model, text_box
+from cutdeck import actions, crash_capture, frame_bounds, native_bridge, program_frame, sequence_model, text_box
 from cutdeck.helper_protocol import PORT, VERSION
 from cutdeck.sequence_model import Sequence, check_reference_audio
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND, SequenceRefusal
@@ -63,7 +63,29 @@ TERMINAL_STATES = frozenset({"ready", "no_cuts", "failed", "interrupted"})
 RESTARTING = "CutDeck helper is restarting; try again in a moment"
 # Helper commands that never reach the panel, named in the no-panel refusal so an agent knows what it
 # can still do (save, look) while the panel is gone. tests/test_cutdeck_helper_v2.py runs each with none.
-PANEL_FREE = ("menu_command with focus null", "list_menu", "list_key_commands", "screenshot")
+PANEL_FREE = (
+    "menu_command with focus null",
+    "list_menu",
+    "list_key_commands",
+    "screenshot",
+    "native_list_commands",
+    "native_command with focus null",
+    "native_mixer",
+    "native_lumetri",
+    "native_transport",
+)
+_FOCUS_INVALIDATING_COMMANDS = frozenset({
+    "create_sequence",
+    "duplicate_sequence",
+    "remove_sequences",
+    "remove_rough_cuts",
+    "dialog",
+    "set_speed",
+    "paste_attributes",
+    "edit_text",
+    "srt_subtitles",
+    "set_transition_setting",
+})
 
 
 _PROGRESS_LINE = re.compile(r"PROGRESS:(\d{1,3}):(.+)")
@@ -227,6 +249,8 @@ class Jobs:
         # The panel runs one call at a time and refuses a second as "busy": calls wait their turn here,
         # so a refusal means the user's own panel action, not another caller (or the panel's poll).
         self.panel_turn = asyncio.Lock()
+        self.lanes = actions.ExecutionLanes(panel_lock=self.panel_turn)
+        self.focus = actions.FocusManager()
         self.panel_holder: str | None = None
         self._last_poll: str | None = None  # the last logged hks_status poll answer, as JSON
         self.driver_commands: list[str] = []
@@ -521,6 +545,8 @@ class Jobs:
         held = POLL_LINES.set([]) if poll else None
         self._log_command({"call": call, "event": "start", "command": command, "caller": CALLER.get(),
                            "parent": PARENT.get(), "hint": spec.hint if spec else None, "args": args})
+        lanes_token = actions.CURRENT_LANES.set(self.lanes)
+        focus_token = actions.CURRENT_FOCUS.set(self.focus)
         try:
             if spec is None or not isinstance(args, dict):
                 raise ValueError(unknown_command(COMMANDS, command))
@@ -530,7 +556,14 @@ class Jobs:
             if spec.hint != "read" and command not in ("native_undo", "hks_status"):  # hks_status writes only the helper's records
                 native_bridge.receipts.note_write()
             if spec.run is None:
-                result = await self._call_driver(command, args)
+                result = None
+                if command == "export_frame":
+                    prepared_args = spec.prepare(args, self._hydrated_job)
+                    result = await program_frame.try_export_frame_via_transmit(
+                        self._call_driver, prepared_args, self.directory / "frames"
+                    )
+                if result is None:
+                    result = await self._call_driver(command, args)
                 if command == "export_frame" and isinstance(result, dict) and isinstance(result.get("path"), str):
                     try:
                         prune_frames(Path(result["path"]))
@@ -546,12 +579,22 @@ class Jobs:
                     raise ValueError(f"{command} did not finish in time") from None
                 finally:
                     PARENT.reset(token)
+            if command == "open_sequence":
+                seq_name = result.get("name") if isinstance(result, dict) else None
+                self.focus.record("timeline", seq_name or args.get("sequence"))
+            elif command in _FOCUS_INVALIDATING_COMMANDS:
+                self.focus.invalidate()
         except BaseException as e:
+            if command in _FOCUS_INVALIDATING_COMMANDS:
+                self.focus.invalidate()
             self._log_command_end({"call": call, "event": "end", "ok": False, "error": f"{type(e).__name__}: {e}"})
             if held is not None:
                 self._last_poll = None
                 self._write_held(held)
             raise
+        finally:
+            actions.CURRENT_FOCUS.reset(focus_token)
+            actions.CURRENT_LANES.reset(lanes_token)
         # A read changes nothing, so its result can't explain a diff; only its size is kept.
         outcome = ({"result_bytes": len(json.dumps(result, default=str))} if spec.hint == "read"
                    else {"result": result})
@@ -656,6 +699,7 @@ class Jobs:
             watchers.discard(client)
         if self.driver is client:
             self.driver, self.driver_commands = None, []
+            self.focus.invalidate()
             self.driver_lost_at = datetime.now().strftime("%H:%M:%S")
             print(f"driver disconnected {self.driver_lost_at}", flush=True)
         lost = []

@@ -1109,6 +1109,45 @@ test("adjust feature: onAddFrameHold with withoutExport: true sets finish-in-Pre
   assert.match(ctl.state.status.text, /Hold clip placed on V2 & selected! In Premiere: Right-click > Add Frame Hold to finish\./);
 });
 
+test("adjust feature: onAddFrameHold with withoutExport: true invokes bridge native_command when rpc provided and falls back on error", async () => {
+  const ctl = createController({ render: () => {}, initialState: {} });
+  const fakeFrameHold = {
+    addFrameHold: async () => ({
+      success: true,
+      withoutExport: true,
+      sourceTrack: 1,
+      targetTrack: 2,
+      holdSecs: "3.0",
+    }),
+  };
+  const rpcCalls = [];
+  const adjustOk = createAdjustFeature({
+    ppro: {},
+    ctl,
+    frameHold: fakeFrameHold,
+    rpc: async (msg) => {
+      rpcCalls.push(msg);
+      return { ok: true, result: { status: "dispatched" } };
+    },
+  });
+  await adjustOk.onAddFrameHold({ withoutExport: true });
+  assert.deepEqual(rpcCalls, [{
+    type: "premiere",
+    command: "native_command",
+    args: { command: "cmd.clip.videooptions.addframehold", focus: null },
+  }]);
+  assert.equal(ctl.state.status.text, "Placed & applied Frame Hold on V2!");
+
+  const adjustFallback = createAdjustFeature({
+    ppro: {},
+    ctl,
+    frameHold: fakeFrameHold,
+    rpc: async () => { throw new Error("bridge offline"); },
+  });
+  await adjustFallback.onAddFrameHold({ withoutExport: true });
+  assert.match(ctl.state.status.text, /Right-click > Add Frame Hold to finish\./);
+});
+
 test("frameHold: isolateClipTrackForExport mutes only other video and caption tracks, and restoreIsolatedTracks restores them", async () => {
   const muteStates = {
     v0: false,

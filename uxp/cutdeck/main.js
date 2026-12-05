@@ -93,7 +93,7 @@ const sync = createSyncFeature({ ppro, ctl: mainCtl, rpc, ensureHelper, lastJob:
 const transcript = createTranscriptFeature({ ppro, ctl: mainCtl, rpc, ensureHelper, lastJob: roughCut.lastJob });
 // HKS gate status: the quiet connection, so a helper that is down never reaches the status dot.
 const hks = createHksFeature({ ctl: mainCtl, rpc: quietRpc });
-const adjust = createAdjustFeature({ ppro, ctl: mainCtl, storage });
+const adjust = createAdjustFeature({ ppro, ctl: mainCtl, storage, rpc: quietRpc });
 const presets = createPresetsFeature({ ppro, ctl: mainCtl, presetStore, storage });
 const probes = createProbesFeature({
   ppro,
@@ -108,6 +108,7 @@ const align = createAlignFeature({
   ctl: alignCtl,
   uxp,
   rpc,
+  transportRpc: quietRpc,
   ensureHelper,
   // Transform reads run only while the Transform or Align tab is showing (onTab also stops the poll).
   isMounted: () => isToolsTab(mainCtl.state.tab),

@@ -1,4 +1,8 @@
 {
+  "capabilities": {
+    "transport_actions": ["play", "stop", "goto_start", "jog"],
+    "mixer_sets": ["mute", "solo", "record", "fader", "select", "clip_mixer_mode"]
+  },
   "proofs": [
     {
       "context": "global",

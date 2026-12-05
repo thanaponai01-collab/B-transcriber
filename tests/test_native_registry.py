@@ -105,3 +105,36 @@ def test_help_lists_each_routed_id_with_its_proof_run_date_and_panel():
     for id, r in reg.ROUTED.items():
         line = next((l for l in doc.splitlines() if l.startswith(f"- {id} (")), None)
         assert line and f"run {r.proof.run}, {r.proof.at}" in line and f"panel {r.proof.panel}" in line, id
+
+
+def test_reload_if_changed_picks_up_updated_proofs_and_capabilities(tmp_path, monkeypatch):
+    import os
+    from cutdeck.commands import native
+
+    data = json.loads(reg.PROOFS.read_text(encoding="utf-8"))
+    temp_proofs = tmp_path / "native-proofs.json"
+    temp_proofs.write_text(json.dumps(data), encoding="utf-8")
+
+    monkeypatch.setattr(reg, "PROOFS", temp_proofs)
+    monkeypatch.setattr(reg, "_PROOFS_MTIME_NS", None)
+    try:
+        assert reg.reload_if_changed(temp_proofs) is True
+        assert reg.reload_if_changed(temp_proofs) is False
+        assert "cmd.sequence.lift" in reg.get_routed()
+        assert reg.transport_actions() == ("play", "stop", "goto_start", "jog")
+
+        data["proofs"] = [r for r in data["proofs"] if r["id"] != "cmd.sequence.lift"]
+        data["capabilities"] = {"transport_actions": ["play", "stop"], "mixer_sets": ["mute"]}
+        temp_proofs.write_text(json.dumps(data), encoding="utf-8")
+        stat = temp_proofs.stat()
+        os.utime(temp_proofs, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000))
+
+        assert reg.reload_if_changed(temp_proofs) is True
+        assert "cmd.sequence.lift" not in reg.get_routed()
+        assert reg.transport_actions() == ("play", "stop")
+        with pytest.raises(ValueError, match="play, stop"):
+            native.COMMANDS["native_transport"].prepare({"action": "jog", "ticks": 10, "ticks_per_revolution": 100}, None)
+    finally:
+        monkeypatch.undo()
+        reg._PROOFS_MTIME_NS = None
+        reg.reload_if_changed()

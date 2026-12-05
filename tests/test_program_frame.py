@@ -96,3 +96,37 @@ def test_a_playback_frame_another_tick_or_a_playhead_that_landed_elsewhere_falls
     assert read_frame(premiere, "S", "300", reader)[1] == "export_frame"
     premiere.push_as = Push(999, W, H, play_mode=0)
     assert read_frame(premiere, "S", "400", reader)[1] == "export_frame"
+
+
+def test_try_export_frame_via_transmit_fast_paths_and_fallbacks(world, tmp_path):
+    import asyncio
+    from pathlib import Path
+    from cutdeck.program_frame import try_export_frame_via_transmit
+
+    premiere, writer, reader = world
+    frames_dir = tmp_path / "frames"
+
+    async def call_driver(command, args):
+        return premiere(command, args)
+
+    # Full-res PNG skips Transmit to avoid helper PNG encode regression
+    assert asyncio.run(try_export_frame_via_transmit(call_driver, {"ticks": "100", "format": "png"}, frames_dir, reader)) is None
+    assert premiere.calls == []
+
+    # JPEG fast path uses Transmit and writes a scaled/full JPEG
+    res_jpg = asyncio.run(try_export_frame_via_transmit(call_driver, {"sequence": "S", "ticks": "100", "format": "jpg"}, frames_dir, reader))
+    assert res_jpg is not None and res_jpg["route"] == "transmit"
+    assert res_jpg["width"] == W and res_jpg["height"] == H
+    assert Path(res_jpg["path"]).is_file() and premiere.calls == ["set_playhead"]
+
+    # Scaled PNG fast path uses Transmit and resizes
+    res_png = asyncio.run(try_export_frame_via_transmit(call_driver, {"sequence": "S", "ticks": "200", "format": "png", "scale": 0.5}, frames_dir, reader))
+    assert res_png is not None and res_png["route"] == "transmit"
+    assert res_png["width"] == W // 2 and res_png["height"] == H // 2
+    assert Path(res_png["path"]).is_file()
+
+    # Inactive writer falls back cleanly without seeking
+    writer.set_active(False)
+    calls_before = len(premiere.calls)
+    assert asyncio.run(try_export_frame_via_transmit(call_driver, {"ticks": "300", "format": "jpg"}, frames_dir, reader)) is None
+    assert len(premiere.calls) == calls_before

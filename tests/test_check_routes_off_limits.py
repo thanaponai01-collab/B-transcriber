@@ -18,3 +18,10 @@ def test_first_party_routes_are_caught(code):
 @pytest.mark.parametrize("code", ["localhost:31110", "127.0.0.1:7891", "port = 3111"])
 def test_other_ports_pass(code):
     assert not check_routes.OFF_LIMITS_CODE.search(code)
+
+
+def test_transitive_routes_derives_composite_subcommand_routes():
+    from cutdeck.driver_commands import COMMANDS
+    trans = check_routes.transitive_routes(COMMANDS)
+    assert set(trans["paste_pieces"]) >= {"uxp", "menu", "keys", "native"}
+    assert set(trans["multicam_cut"]) >= {"menu", "native", "uxp", "keys"}

@@ -435,3 +435,98 @@ def test_another_clients_write_during_native_undo_voids_it_and_sends_nothing(tmp
     with pytest.raises(NativeBridgeError, match="denied: history: native Undo runs only for the receipt just redeemed"):
         add_then_undo(tmp_path, monkeypatch, {2: ("set_playhead", {"ticks": "0"})})
     assert bridge.sent == [("cmd.run", {"context": "global", "command": "cmd.sequence.addvideotrack"})]
+
+
+def test_native_command_verify_and_undo_works_for_non_track_commands(tmp_path, bridge, monkeypatch):
+    from cutdeck.commands import native
+    monkeypatch.setattr(native, "POLL_S", 0)
+    monkeypatch.setattr(native, "SETTLE_S", 0.1)
+
+    class LiftPanel(TrackPanel):
+        def __init__(self):
+            super().__init__((3, 4))
+            self.step = 0
+
+        async def __call__(self, command, args):
+            if command == "read_timeline":
+                self.step += 1
+                self.clip_end = "100" if self.step <= 1 else "50" if self.step <= 3 else "100"
+            return await super().__call__(command, args)
+
+    panel = LiftPanel()
+    out = helper_run(tmp_path, monkeypatch, panel, "native_command",
+                     {"command": "cmd.sequence.lift", "sequence": "Edit", "verify": True})
+    assert out["changed"] is True
+    assert out["after"]["changed_keys"] == ["V1", "A1", "A2", "A3", "A4"] or "V1" in out["after"]["changed_keys"]
+    receipt = out["undo_receipt"]
+    assert receipt and receipt.startswith("undo-")
+
+    undone = helper_run(tmp_path, monkeypatch, panel, "native_undo", {"receipt": receipt})
+    assert undone["restored"] is True and undone["undid"] == "cmd.sequence.lift"
+    assert bridge.sent[-1] == ("cmd.run", {"context": "global", "command": "cmd.edit.undo"})
+
+
+def test_focus_manager_caches_burst_and_invalidates_on_sequence_change(tmp_path, bridge, monkeypatch):
+    from cutdeck import actions
+    monkeypatch.setattr(keys, "run_focused", RUN_FOCUSED)
+    monkeypatch.setattr(actions, "_ORIG_RUN_FOCUSED", RUN_FOCUSED)
+    jobs = Jobs(tmp_path)
+    opened = []
+
+    async def driver(self, command, args):
+        if command == "open_sequence":
+            opened.append(args["sequence"])
+            return {"name": args["sequence"]}
+        if command == "read_sequence":
+            return {"name": opened[-1] if opened else "Edit"}
+        if command == "create_sequence":
+            return {"name": args["name"]}
+        return {}
+    monkeypatch.setattr(Jobs, "_call_driver", driver)
+
+    async def scenario():
+        await jobs.premiere("native_command", {"command": "cmd.sequence.lift", "sequence": "Edit"})
+        r2 = await jobs.premiere("native_command", {"command": "cmd.sequence.lift", "sequence": "Edit"})
+        assert opened == ["Edit"] and r2["focus"] == {"focused": "timeline", "via": "cached"}
+        await jobs.premiere("open_sequence", {"sequence": "Other"})
+        r3 = await jobs.premiere("native_command", {"command": "cmd.sequence.lift", "sequence": "Other"})
+        assert opened == ["Edit", "Other"] and r3["focus"] == {"focused": "timeline", "via": "cached"}
+        jobs.focus.invalidate()
+        await jobs.premiere("native_command", {"command": "cmd.sequence.lift", "sequence": "Other"})
+        assert opened == ["Edit", "Other", "Other"]
+
+    asyncio.run(scenario())
+
+
+def test_execution_lanes_run_bridge_while_panel_held_and_serialize_bridge(tmp_path, monkeypatch):
+    import threading
+    import time
+    jobs = Jobs(tmp_path)
+    active_bridge = 0
+    max_bridge = 0
+    lock = threading.Lock()
+
+    def slow_send(verb, timeout, args):
+        nonlocal active_bridge, max_bridge
+        with lock:
+            active_bridge += 1
+            max_bridge = max(max_bridge, active_bridge)
+        time.sleep(0.03)
+        with lock:
+            active_bridge -= 1
+        return {"ok": True}
+
+    monkeypatch.setattr(native_bridge, "_send", slow_send)
+
+    async def scenario():
+        await jobs.panel_turn.acquire()
+        try:
+            res = await asyncio.gather(
+                jobs.premiere("native_transport", {}),
+                jobs.premiere("native_mixer", {}),
+            )
+            assert len(res) == 2 and max_bridge == 1
+        finally:
+            jobs.panel_turn.release()
+
+    asyncio.run(scenario())

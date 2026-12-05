@@ -89,7 +89,7 @@ function showTypedValue(st, field, text) {
   if (field === "uniform-scale" && st.fields.scaleWidth) st.fields.scaleWidth.locked = value !== false;
 }
 
-function createAlignFeature({ ppro, ctl, uxp = null, rpc = null, ensureHelper = null, isMounted = null, isMainBusy = null }) {
+function createAlignFeature({ ppro, ctl, uxp = null, rpc = null, transportRpc = null, ensureHelper = null, isMounted = null, isMainBusy = null }) {
   // Copy uses the probes feature's clipboard code, against this panel's own status.
   const copier = createProbesFeature({ ppro, ctl, uxp });
   // Measuring a Graphic's text needs the helper (it compares the two saved frames).
@@ -134,10 +134,20 @@ function createAlignFeature({ ppro, ctl, uxp = null, rpc = null, ensureHelper = 
   let pendingSlide = null;
   let slidePromise = null;
 
-  // Premiere has no "is playing" read, but the playhead moving between two timer ticks means it
-  // is playing (or being scrubbed). Sequence.getPlayerPosition: premierepro.txt:575.
+  // Query transport state via Bridge on bridge_lane (zero UXP main-thread calls); fall back to
+  // getPlayerPosition when the helper/Bridge is unavailable. Sequence.getPlayerPosition: premierepro.txt:575.
   let lastPlayheadTicks = null;
+  const bridgeRpc = transportRpc || rpc;
   async function playheadMoved() {
+    if (typeof bridgeRpc === "function") {
+      try {
+        const reply = await bridgeRpc({ type: "premiere", command: "native_transport", args: {} });
+        const transport = reply && reply.result;
+        if (transport && typeof transport.play === "boolean") {
+          return transport.play;
+        }
+      } catch (_) {}
+    }
     try {
       const { sequence } = await activeProjectAndSequence(ppro, { requireProject: false, requireSequence: false });
       if (!sequence || typeof sequence.getPlayerPosition !== "function") return false;
