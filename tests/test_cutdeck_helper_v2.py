@@ -224,8 +224,8 @@ def test_a_panel_that_disconnects_fails_the_pending_call(tmp_path):
 def test_without_a_panel_the_routes_the_refusal_names_still_run(tmp_path, monkeypatch):
     # The refusal tells a stranded agent how to save and look (2026-11-24: an agent sent File > Save
     # with the default timeline focus, which needs the panel, and concluded nothing could save).
-    from cutdeck import keys, menu, screenshot
-    posted = []
+    from cutdeck import keys, menu, native_bridge, screenshot
+    posted, bridge_calls = [], []
     monkeypatch.setattr(menu, "invoke", lambda path, front=False: posted.append(path) or {"menu": path})
     monkeypatch.setattr(keys, "_bring_to_front", lambda hwnd: True)  # no real Premiere to bring forward
     monkeypatch.setattr(keys.screenshot, "premiere_window", lambda: 1)
@@ -233,9 +233,18 @@ def test_without_a_panel_the_routes_the_refusal_names_still_run(tmp_path, monkey
     monkeypatch.setattr(keys, "list_commands", lambda query: [])
     monkeypatch.setattr(keys, "active_kys", lambda: "Win.kys")
     monkeypatch.setattr(screenshot, "capture", lambda: {"path": "C:/shot.png"})
-    runs = {"menu_command with focus null": ("menu_command", {"path": "File > Save", "focus": None}),
-            "list_menu": ("list_menu", {}), "list_key_commands": ("list_key_commands", {}),
-            "screenshot": ("screenshot", {})}
+    monkeypatch.setattr(native_bridge, "_send", lambda verb, timeout, args: bridge_calls.append((verb, args)) or {"ok": True})
+    runs = {
+        "menu_command with focus null": ("menu_command", {"path": "File > Save", "focus": None}),
+        "list_menu": ("list_menu", {}),
+        "list_key_commands": ("list_key_commands", {}),
+        "screenshot": ("screenshot", {}),
+        "native_list_commands": ("native_list_commands", {}),
+        "native_command with focus null": ("native_command", {"command": "cmd.sequence.lift", "focus": None}),
+        "native_mixer": ("native_mixer", {}),
+        "native_lumetri": ("native_lumetri", {}),
+        "native_transport": ("native_transport", {}),
+    }
     assert set(runs) == set(helper.PANEL_FREE)
 
     async def body(port):
@@ -250,6 +259,7 @@ def test_without_a_panel_the_routes_the_refusal_names_still_run(tmp_path, monkey
         for command, args in runs.values():
             await backend.premiere(command, args)
         assert posted == ["File > Save"]
+        assert [v for v, _ in bridge_calls] == ["cmd.list", "cmd.run", "mixer.list", "lumetri.list", "transport.get"]
 
     asyncio.run(_with_helper(Jobs(tmp_path), body))
 

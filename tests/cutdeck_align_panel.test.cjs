@@ -914,3 +914,42 @@ test("scrubbing stops at a param's range and Anti-flicker scrubs in hundredths",
   delete global.window;
   delete global.document;
 });
+
+test("align feature: poll checks native_transport via rpc and skips UXP read while playing, falling back on error", async () => {
+  const { createAlignFeature } = require("../uxp/cutdeck/features/align.js");
+  let uxpReads = 0;
+  let playing = true;
+  let rpcShouldFail = false;
+  const rpcCalls = [];
+  const ppro = {
+    Project: {
+      getActiveProject: async () => ({
+        getActiveSequence: async () => {
+          uxpReads++;
+          return null;
+        },
+      }),
+    },
+  };
+  const feature = createAlignFeature({
+    ppro,
+    ctl: { state: {}, render() {}, setStatus() {} },
+    rpc: async (msg) => {
+      rpcCalls.push(msg);
+      if (rpcShouldFail) throw new Error("helper down");
+      return { ok: true, result: { play: playing } };
+    },
+  });
+
+  await feature.poll();
+  assert.deepEqual(rpcCalls, [{ type: "premiere", command: "native_transport", args: {} }]);
+  assert.equal(uxpReads, 0);
+
+  playing = false;
+  await feature.poll();
+  assert.equal(uxpReads, 1);
+
+  rpcShouldFail = true;
+  await feature.poll();
+  assert.ok(uxpReads > 1);
+});

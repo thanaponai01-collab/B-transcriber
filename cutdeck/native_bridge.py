@@ -153,8 +153,8 @@ def admit(context: str, command: str) -> None:
     refused = deny.native(command)
     if refused is not None:
         raise denied(refused.name, f"{command} is never run through the Bridge: {refused.reason}")
-    route = native_registry.ROUTED.get(command) or next(
-        (r for r in native_registry.FOCUS_ROUTED.values() if r.spec.id == command), None)
+    route = native_registry.get_routed().get(command) or next(
+        (r for r in native_registry.get_focus_routed().values() if r.spec.id == command), None)
     if route is None or route.spec.context != context:
         raise denied("unregistered", f"{context} {command} has no Route in cutdeck/native_registry.py (a live proof that routes)")
 

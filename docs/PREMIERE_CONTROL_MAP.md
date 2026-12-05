@@ -148,3 +148,82 @@ Each route is covered by the helper's record keyed by GUID and cut hash (`cutdec
 2. **Done 2026-11-21:** the menu and keyboard routes (PREMIERE_FACTS *Menu and keyboard routes*).
 3. Native plugin (CutDeck Bridge, `tools/native-cutdeck/`): installed and gated live 2026-12-03 (PREMIERE_FACTS). `pp.py` commands on it (`native_*`) run live with route proof rows 2026-12-03; the same day every menu/key replay case was re-driven through it (PREMIERE_FACTS "Bridge `cmd.run` against the menu route's goldens").
 4. **Done 2026-11-21:** `MogrtText` probed on 27.0 (reads AE text; write BROKEN). Text goes in through `place_text` (baked template).
+
+## Generated command table
+
+<!-- BEGIN GENERATED: COMMAND_TABLE -->
+| Command | Hint | Declared Routes | Transitive Routes | Proof |
+|---|---|---|---|---|
+| `read_sequence` | read | uxp | uxp | LIVE 2026-11-21 (27.0.0) |
+| `read_audio_range` | read | uxp | uxp | LIVE 2026-10-06 (26.5) |
+| `apply_cuts` | write | uxp | uxp | LIVE 2026-09-24 (26.5) |
+| `add_markers` | write | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `run_probe` | read | uxp | uxp | LIVE 2026-11-21 (27.0.0) |
+| `inspect_selection` | read | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `build_sequence` | write | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `reload_panel` | write | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `cut_copy` | write | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `create_sequence` | write | uxp | uxp | LIVE 2026-11-21 (27.0.0) |
+| `duplicate_sequence` | write | uxp | uxp | LIVE 2026-11-23 (27.0.0) |
+| `export_sequence` | write | uxp | uxp | LIVE 2026-11-25 (27.0.0) |
+| `read_timeline` | read | uxp | uxp | LIVE 2026-11-21 (27.0.0) |
+| `list_project` | read | uxp | uxp | LIVE 2026-11-21 (27.0.0) |
+| `open_sequence` | write | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `remove_rough_cuts` | destructive | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `remove_sequences` | destructive | uxp | uxp | LIVE 2026-11-29 (27.0.0) |
+| `set_playhead` | write | uxp | uxp | LIVE 2026-11-21 (27.0.0) |
+| `set_in_out` | write | uxp | uxp | LIVE 2026-11-21 (27.0.0) |
+| `make_subsequence` | write | uxp | uxp | LIVE 2026-11-24 (27.0.0) |
+| `remove_piece` | destructive | uxp | uxp | LIVE 2026-11-24 (27.0.0) |
+| `select_clips` | write | uxp | uxp | LIVE 2026-11-21 (27.0.0) |
+| `edit_clips` | destructive | uxp | uxp | LIVE 2026-11-21 (27.0.0) |
+| `place_media` | write | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `place_text` | write | uxp | uxp | LIVE 2026-11-21 (27.0.0) |
+| `list_effects` | read | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `add_effect` | write | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `set_param` | write | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `add_transition` | write | uxp | uxp | LIVE 2026-11-29 (27.0.0) |
+| `set_transition` | write | uxp | uxp | LIVE 2026-11-29 (27.0.0) |
+| `remove_markers` | write | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `import_files` | write | uxp | uxp | LIVE 2026-11-25 (27.0.0) |
+| `add_subclip` | write | uxp | uxp | LIVE 2026-11-30 (27.0.0) |
+| `finish_multicam` | write | uxp | uxp | LIVE 2026-11-30 (27.0.0) |
+| `make_subclip` | write | uxp | uxp | LIVE 2026-11-30 (27.0.0) |
+| `import_sequences` | write | uxp | uxp | LIVE 2026-11-23 (27.0.0) |
+| `create_project` | write | uxp | uxp | LIVE 2026-11-26 (27.0.0) |
+| `save_project` | write | uxp | uxp | LIVE 2026-11-23 (27.0.0) |
+| `export_frame` | read | uxp | uxp | LIVE 2026-11-30 (27.0.0.88) |
+| `rough_cut` | write | uxp | uxp | LIVE 2026-12-01 (27.0.0.88) |
+| `timeline_transcript` | read | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `cut_words` | write | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `clean_speech` | write | uxp | uxp | LIVE 2026-11-26 (27.0.0) |
+| `plan_pieces` | read | uxp | uxp | LIVE 2026-11-29 (27.0.0) |
+| `paste_from` | write | uxp, menu, native | uxp, menu, native, keys | LIVE 2026-12-03 (27.0.0.88) |
+| `paste_pieces` | write | uxp, menu | uxp, menu, keys, native | LIVE 2026-11-26 (27.0.0) |
+| `arrange` | write | uxp | uxp | LIVE 2026-11-24 (27.0.0) |
+| `keep_words` | write | uxp | uxp | LIVE 2026-11-22 (27.0.0) |
+| `screenshot` | read | pixels | pixels | LIVE 2026-11-22 (27.0.0) |
+| `list_key_commands` | read | keys | keys | LIVE 2026-11-21 (27.0.0) |
+| `key_command` | destructive | keys, menu, native, uxp | keys, menu, native, uxp | LIVE 2026-12-03 (27.0.0) |
+| `list_menu` | read | menu | menu | LIVE 2026-11-21 (27.0.0) |
+| `set_speed` | destructive | premiere_ui, menu, uxp | premiere_ui, menu, uxp | LIVE 2026-12-03 (27.0.0.88) |
+| `set_transition_setting` | destructive | premiere_ui, uxp | premiere_ui, uxp | LIVE 2026-11-29 (27.0.0.88) |
+| `create_multicam` | write | premiere_ui, keys, menu, uxp | premiere_ui, keys, menu, uxp | LIVE 2026-11-30 (27.0.0) |
+| `multicam_cut` | destructive | menu, native, uxp | menu, native, uxp, keys | LIVE 2026-12-03 (27.0.0.88) |
+| `paste_attributes` | destructive | premiere_ui, menu, native, uxp | premiere_ui, menu, native, uxp, keys | LIVE 2026-12-03 (27.0.0.88) |
+| `edit_text` | destructive | premiere_ui, uxp | premiere_ui, uxp | LIVE 2026-11-30 (27.0.0) |
+| `srt_subtitles` | destructive | premiere_ui, menu, uxp | premiere_ui, menu, uxp, keys, native | LIVE 2026-12-03 (27.0.0.88) |
+| `menu_command` | destructive | menu, keys, native, uxp | menu, keys, native, uxp | LIVE 2026-12-03 (27.0.0) |
+| `native_list_commands` | read | native | native | LIVE 2026-12-03 (27.0.0) |
+| `native_command` | destructive | native, menu, keys, uxp | native, menu, keys, uxp | LIVE 2026-12-03 (27.0.0) |
+| `native_mixer` | write | native | native | LIVE 2026-12-03 (27.0.0) |
+| `native_lumetri` | write | native | native | LIVE 2026-12-03 (27.0.0) |
+| `native_transport` | write | native | native | LIVE 2026-12-03 (27.0.0) |
+| `add_video_track` | write | native, uxp, menu | native, uxp, menu | LIVE 2026-12-03 (27.0.0) |
+| `delete_empty_tracks` | destructive | native, uxp, menu | native, uxp, menu | LIVE 2026-12-03 (27.0.0) |
+| `native_undo` | destructive | native, menu, uxp | native, menu, uxp | LIVE 2026-12-03 (27.0.0) |
+| `hks_handover` | write | uxp | uxp | LIVE 2026-11-26 (27.0.0) |
+| `hks_status` | write | uxp | uxp | LIVE 2026-11-26 (27.0.0) |
+| `dialog` | destructive | premiere_ui, menu, uxp | premiere_ui, menu, uxp | LIVE 2026-12-03 (27.0.0.88) |
+| `compile_sequence` | write | uxp | uxp | LIVE 2026-11-30 (27.0.0.88) |
+<!-- END GENERATED: COMMAND_TABLE -->

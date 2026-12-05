@@ -20,7 +20,7 @@ from __future__ import annotations
 import asyncio
 import time
 
-from cutdeck import keys, menu, native_bridge, native_registry, native_routes, premiere_ui, prproj_reader
+from cutdeck import actions, keys, menu, native_registry, premiere_ui, prproj_reader
 from cutdeck.sequence_timing import PPRO_TICKS_PER_SECOND
 
 
@@ -101,7 +101,7 @@ def _clips(timeline: dict, track: str | None = None) -> list[dict]:
 
 
 def _switch_route(camera: int) -> native_registry.Route | None:
-    return native_registry.ROUTED.get(f"cmd.multicam.choosenocut.camera{camera}")
+    return native_registry.get_routed().get(f"cmd.multicam.choosenocut.camera{camera}")
 
 
 def _check_multicam(project: dict, seq: str, index: int, cuts: list[dict]) -> None:
@@ -119,14 +119,7 @@ def _check_multicam(project: dict, seq: str, index: int, cuts: list[dict]) -> No
 
 
 async def _bridge_switch(premiere, seq: str, route: native_registry.Route) -> bool:
-    try:
-        await keys.run_focused(premiere, "timeline", seq, lambda: native_bridge.call(
-            "cmd.run", context=route.spec.context, command=route.spec.id), front=False)
-    except native_bridge.NativeBridgeError as error:
-        if error.code not in native_routes.FALLBACK:
-            raise
-        return False
-    return True
+    return await actions.run_multicam_switch(premiere, seq, route)
 
 
 async def _menu_switch(premiere, seq: str, cut: dict, clip: str, steps: int) -> None:

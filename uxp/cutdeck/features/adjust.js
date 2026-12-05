@@ -69,6 +69,7 @@ function createAdjustFeature({
   ppro,
   ctl,
   storage = typeof localStorage !== "undefined" ? localStorage : null,
+  rpc = null,
   timeline,
   effects,
   frameHold,
@@ -170,7 +171,22 @@ function createAdjustFeature({
     ctl.setStatus(withoutExport ? "Cloning clip to track above at playhead…" : "Exporting and placing Frame Hold…", "busy");
     const res = await getFh().addFrameHold(ppro, { ...options, withoutExport });
     if (res && res.withoutExport) {
-      ctl.setStatus(`Hold clip placed on V${res.targetTrack} & selected! In Premiere: Right-click > Add Frame Hold to finish.`, "ready");
+      let appliedNative = false;
+      if (typeof rpc === "function") {
+        try {
+          await rpc({
+            type: "premiere",
+            command: "native_command",
+            args: { command: "cmd.clip.videooptions.addframehold", focus: null },
+          });
+          appliedNative = true;
+        } catch (_) {}
+      }
+      if (appliedNative) {
+        ctl.setStatus(`Placed & applied Frame Hold on V${res.targetTrack}!`, "ready");
+      } else {
+        ctl.setStatus(`Hold clip placed on V${res.targetTrack} & selected! In Premiere: Right-click > Add Frame Hold to finish.`, "ready");
+      }
     } else if (res) {
       const locationNote = res.inProjectFolder ? "saved in project CutDeck folder" : "original clip untouched";
       ctl.setStatus(`Placed Frame Hold on V${res.targetTrack} (${res.holdSecs}s hold, ${locationNote})!`, "ready");
