@@ -3,7 +3,9 @@
 // SDK declarations come from Premiere Pro 27.0 C++ SDK/Examples/Headers; SDK files are not redistributed.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
+#define PSAPI_VERSION 2
 #include <Windows.h>
+#include <Psapi.h>
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -19,6 +21,7 @@
 #include <thread>
 #include <unordered_map>
 #include <vector>
+#include <PrSDKMemoryManagerSuite.h>
 #include <adobesdk/AdobesdkStringSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostColorGradeSuite.h>
 #include <adobesdk/controlsurface/host/ControlSurfaceHostCommandSuite.h>
@@ -173,6 +176,11 @@ struct Host {
     ADOBESDK_ControlSurfaceHostMarkerRef markerRef = nullptr;
     ADOBESDK_ControlSurfaceHostColorGradeSuite1* colorgrade = nullptr;
     ADOBESDK_ControlSurfaceHostColorGradeRef colorgradeRef = nullptr;
+    PrSDKMemoryManagerSuite* memory = nullptr;
+    int memoryVersion = 0;
+    int64_t reservedBytes = 0;
+    std::vector<csSDK_uint32> phantomBlocks;
+    int64_t phantomBytes = 0;
     CommandCache commandCache;
 
     template<class Suite, class Ref>
@@ -199,10 +207,30 @@ struct Host {
         family(kADOBESDK_ControlSurfaceHostTransportSuite, "transport_ref", transport, transportRef, suite->GetTransportRef);
         family(kADOBESDK_ControlSurfaceHostMarkerSuite, "marker_ref", marker, markerRef, suite->GetMarkerRef);
         family(kADOBESDK_ControlSurfaceHostColorGradeSuite, "colorgrade_ref", colorgrade, colorgradeRef, version >= 3 ? suite->GetColorGradeRef : nullptr);
+        SPErr memErr = ::acquire(kPrSDKMemoryManagerSuite, kPrSDKMemoryManagerSuiteVersion4, &memory);
+        if (memErr == kSPNoError) {
+            memoryVersion = kPrSDKMemoryManagerSuiteVersion4;
+        } else {
+            memErr = ::acquire(kPrSDKMemoryManagerSuite, kPrSDKMemoryManagerSuiteVersion3, &memory);
+            memoryVersion = memErr == kSPNoError ? kPrSDKMemoryManagerSuiteVersion3 : 0;
+        }
+        trace("memory_suite", memErr == kSPNoError ? memoryVersion : memErr);
         return kSPNoError;
     }
 
     void release() {
+        if (memory) {
+            if (reservedBytes != 0) {
+                if (memoryVersion >= kPrSDKMemoryManagerSuiteVersion4 && memory->AdjustReservedMemorySize)
+                    memory->AdjustReservedMemorySize(0x4344424Du, -reservedBytes);
+                else if (memory->ReserveMemory)
+                    memory->ReserveMemory(0x4344424Du, 0);
+            }
+            if (memory->RemoveBlock) {
+                for (csSDK_uint32 id : phantomBlocks) memory->RemoveBlock(id);
+            }
+            basic->ReleaseSuite(kPrSDKMemoryManagerSuite, memoryVersion);
+        }
         if (command) basic->ReleaseSuite(kADOBESDK_ControlSurfaceHostCommandSuite, 1);
         if (mixer) basic->ReleaseSuite(kADOBESDK_ControlSurfaceHostMixerSuite, 1);
         if (lumetri) basic->ReleaseSuite(kADOBESDK_ControlSurfaceHostLumetriSuite, 1);
@@ -809,6 +837,130 @@ std::string markerGoto(Host& host, const json::Args& args) {
     return json::Object().str("status", "dispatched").integer("index", index).done();
 }
 
+constexpr csSDK_uint32 kMemoryPluginID = 0x4344424Du; // 'CDBM'
+void noopPurgeCallback(void*, csSDK_uint32) {}
+
+struct OsMem {
+    double privateMB = 0.0;
+    double workingSetMB = 0.0;
+    double peakWorkingSetMB = 0.0;
+};
+
+OsMem readOsMemory() {
+    PROCESS_MEMORY_COUNTERS_EX pmc{};
+    pmc.cb = sizeof(pmc);
+    OsMem out;
+    if (GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&pmc), sizeof(pmc))) {
+        constexpr double kMB = 1024.0 * 1024.0;
+        out.privateMB = double(pmc.PrivateUsage) / kMB;
+        out.workingSetMB = double(pmc.WorkingSetSize) / kMB;
+        out.peakWorkingSetMB = double(pmc.PeakWorkingSetSize) / kMB;
+    }
+    return out;
+}
+
+std::string formatMemoryStats(const Host& host) {
+    const OsMem os = readOsMemory();
+    constexpr double kMB = 1024.0 * 1024.0;
+    json::Object out;
+    out.real("privateMB", os.privateMB)
+        .real("workingSetMB", os.workingSetMB)
+        .real("peakWorkingSetMB", os.peakWorkingSetMB)
+        .boolean("memorySuiteAcquired", host.memory != nullptr)
+        .integer("memorySuiteVersion", host.memoryVersion)
+        .real("reservedMB", double(host.reservedBytes) / kMB)
+        .integer("phantomBlocks", int64_t(host.phantomBlocks.size()))
+        .real("phantomMB", double(host.phantomBytes) / kMB);
+    if (host.memory && host.memory->GetMemoryManagerSize) {
+        csSDK_uint64 mmSize = 0;
+        const prSuiteError err = host.memory->GetMemoryManagerSize(&mmSize);
+        if (err == suiteError_NoError) {
+            out.integer("memoryManagerBytes", int64_t(mmSize))
+                .real("memoryManagerMB", double(mmSize) / kMB);
+        } else {
+            out.null("memoryManagerBytes").integer("memoryManagerError", int64_t(err));
+        }
+    } else {
+        out.null("memoryManagerBytes");
+    }
+    return out.done();
+}
+
+std::string memoryStats(Host& host, const json::Args&) {
+    return formatMemoryStats(host);
+}
+
+std::string memoryReserve(Host& host, const json::Args& args) {
+    if (!host.memory) refuse("unavailable", "Premiere Memory Manager Suite was not acquired");
+    const int64_t mb = required<int64_t>(args, "mb");
+    if (mb < 0 || mb > 65536) refuse("bad_request", "mb must be 0 to 65536");
+    const std::string before = formatMemoryStats(host);
+    const int64_t targetBytes = mb * 1024LL * 1024LL;
+    const int64_t delta = targetBytes - host.reservedBytes;
+    prSuiteError err = suiteError_NoError;
+    const char* method = "none";
+    if (host.memoryVersion >= kPrSDKMemoryManagerSuiteVersion4 && host.memory->AdjustReservedMemorySize) {
+        method = "AdjustReservedMemorySize";
+        err = host.memory->AdjustReservedMemorySize(kMemoryPluginID, delta);
+    } else if (host.memory->ReserveMemory) {
+        method = "ReserveMemory";
+        const csSDK_uint32 clamped = targetBytes > int64_t(UINT32_MAX) ? UINT32_MAX : csSDK_uint32(targetBytes);
+        err = host.memory->ReserveMemory(kMemoryPluginID, clamped);
+    } else {
+        refuse("unavailable", "MemoryManagerSuite has no reserve function");
+    }
+    if (err != suiteError_NoError)
+        throw Failure{"sdk_error", std::string(method) + " failed", SPErr(err)};
+    host.reservedBytes = targetBytes;
+    return json::Object()
+        .str("method", method)
+        .integer("deltaBytes", delta)
+        .raw("before", before)
+        .raw("after", formatMemoryStats(host))
+        .done();
+}
+
+std::string memoryBalloon(Host& host, const json::Args& args) {
+    if (!host.memory) refuse("unavailable", "Premiere Memory Manager Suite was not acquired");
+    if (!host.memory->AddBlock || !host.memory->RemoveBlock)
+        refuse("unavailable", "MemoryManagerSuite lacks AddBlock/RemoveBlock");
+    const int64_t mb = required<int64_t>(args, "mb");
+    if (mb < 0 || mb > 65536) refuse("bad_request", "mb must be 0 to 65536");
+    const int64_t chunkMB = arg<int64_t>(args, "chunk_mb").value_or(256);
+    if (chunkMB < 1 || chunkMB > 4096) refuse("bad_request", "chunk_mb must be 1 to 4096");
+    const std::string before = formatMemoryStats(host);
+    for (csSDK_uint32 id : host.phantomBlocks) host.memory->RemoveBlock(id);
+    host.phantomBlocks.clear();
+    host.phantomBytes = 0;
+    int64_t remaining = mb;
+    while (remaining > 0) {
+        const int64_t thisMB = std::min(remaining, chunkMB);
+        const csSDK_size_t bytes = csSDK_size_t(thisMB) * 1024ULL * 1024ULL;
+        csSDK_uint32 id = 0;
+        const prSuiteError err = host.memory->AddBlock(bytes, noopPurgeCallback, nullptr, &id);
+        if (err != suiteError_NoError)
+            throw Failure{"sdk_error", "AddBlock failed", SPErr(err)};
+        if (host.memory->TouchBlock) host.memory->TouchBlock(id);
+        host.phantomBlocks.push_back(id);
+        host.phantomBytes += int64_t(bytes);
+        remaining -= thisMB;
+    }
+    return json::Object()
+        .raw("before", before)
+        .raw("after", formatMemoryStats(host))
+        .done();
+}
+
+std::string memoryTrim(Host& host, const json::Args&) {
+    const std::string before = formatMemoryStats(host);
+    const BOOL ok = EmptyWorkingSet(GetCurrentProcess());
+    return json::Object()
+        .boolean("emptyWorkingSetOk", ok != FALSE)
+        .raw("before", before)
+        .raw("after", formatMemoryStats(host))
+        .done();
+}
+
 struct Verb {
     const char* name;
     std::string (*run)(Host&, const json::Args&);
@@ -839,6 +991,10 @@ const Verb kVerbs[] = {
     {"transport.do", transportDo, "action ticks ticks_per_revolution shuttle"},
     {"marker.list", markerList, ""},
     {"marker.goto", markerGoto, "index"},
+    {"memory.stats", memoryStats, ""},
+    {"memory.reserve", memoryReserve, "mb"},
+    {"memory.balloon", memoryBalloon, "mb chunk_mb"},
+    {"memory.trim", memoryTrim, ""},
     {"batch", nullptr, ""},
 };
 
