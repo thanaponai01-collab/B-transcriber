@@ -134,7 +134,7 @@ def _key(path: str) -> str:
     return audit_key(path)
 
 
-def audio_features(path: str, cache: Path = CACHE) -> tuple[np.ndarray, np.ndarray]:
+def audio_features(path: str, cache: Path = CACHE, audio: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
     """(log-mel ``[frames, N_MELS]``, loudness dB ``[frames]``) of ``path`` at ``FPS`` frames per
     second, frame i centred on i / FPS s. The audio is streamed from ffmpeg and cached."""
     out = cache / f"{_key(path)}.{FEATURES}.npz"
@@ -143,15 +143,12 @@ def audio_features(path: str, cache: Path = CACHE) -> tuple[np.ndarray, np.ndarr
         z = np.load(out)
         return z["mel"].astype(np.float32), z["db"].astype(np.float32)
     bank, window = _mel_bank(), np.hanning(WIN).astype(np.float32)
-    proc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", path, "-vn", "-ac", "1", "-ar", str(SR),
-                             "-f", "s16le", "-"], stdout=subprocess.PIPE)
     carry = np.zeros(WIN // 2, np.float32)  # centre frame 0 on t = 0
     mels, dbs = [], []
-    while True:
-        raw = proc.stdout.read(SR * 2 * 60)
-        if not raw:
-            break
-        x = np.concatenate([carry, np.frombuffer(raw, np.int16).astype(np.float32) / 32768])
+
+    def _consume(samples: np.ndarray) -> None:
+        nonlocal carry
+        x = np.concatenate([carry, samples])
         n = max(0, (len(x) - WIN) // HOP + 1)
         if n:
             frames = x[np.arange(WIN)[None, :] + HOP * np.arange(n)[:, None]]
@@ -159,8 +156,22 @@ def audio_features(path: str, cache: Path = CACHE) -> tuple[np.ndarray, np.ndarr
             mels.append(np.log10(power @ bank.T + 1e-10).astype(np.float16))
             dbs.append((10 * np.log10((frames ** 2).mean(axis=1) + 1e-10)).astype(np.float16))
         carry = x[n * HOP:]
-    if proc.wait() != 0:
-        raise RuntimeError(f"ffmpeg failed reading {path}")
+
+    if audio is not None:
+        arr = np.asarray(audio, dtype=np.float32)
+        step = SR * 60
+        for i in range(0, len(arr), step):
+            _consume(arr[i:i + step])
+    else:
+        proc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", path, "-vn", "-ac", "1", "-ar", str(SR),
+                                 "-f", "s16le", "-"], stdout=subprocess.PIPE)
+        while True:
+            raw = proc.stdout.read(SR * 2 * 60)
+            if not raw:
+                break
+            _consume(np.frombuffer(raw, np.int16).astype(np.float32) / 32768)
+        if proc.wait() != 0:
+            raise RuntimeError(f"ffmpeg failed reading {path}")
     mel, db = np.concatenate(mels), np.concatenate(dbs)
     cache.mkdir(parents=True, exist_ok=True)
     np.savez(out, mel=mel, db=db)

@@ -159,6 +159,7 @@ def retime_words(words: list[dict], cues: list, align: AlignWindow, alignable: C
     were placed: ``start_by`` "snap" / "ctc" / "engine", ``end_by`` "snap" / "engine"."""
     out = [dict(w) for w in words]
     last_letter: dict[int, float] = {}
+    tasks: list[tuple[int, int, list[int], list[str]]] = []
     for c in cues:
         idx = [i for i, w in enumerate(words) if c.start_ms <= w["start_ms"] < c.end_ms]
         lo = max(c.start_ms - pad_ms, 0)
@@ -176,13 +177,21 @@ def retime_words(words: list[dict], cues: list, align: AlignWindow, alignable: C
                 continue
             hi = min(c.end_ms + pad_ms, duration_ms, max(hi_wall, c.end_ms)) if i is None else words[i]["start_ms"]
             if run and hi > lo:
-                for j, span in zip(run, align(lo, hi, [words[j]["text"] for j in run])):
-                    if span is not None:
-                        out[j]["start_ms"] = int(round(span[0]))
-                        last_letter[j] = span[1]
+                tasks.append((lo, hi, run, [words[j]["text"] for j in run]))
             run = []
             if i is not None:
                 lo = words[i]["end_ms"]
+
+    if tasks:
+        if hasattr(align, "align_batch"):
+            results = align.align_batch([(lo, hi, texts) for lo, hi, _, texts in tasks])
+        else:
+            results = [align(lo, hi, texts) for lo, hi, _, texts in tasks]
+        for (_, _, run, _), spans in zip(tasks, results):
+            for j, span in zip(run, spans):
+                if span is not None:
+                    out[j]["start_ms"] = int(round(span[0]))
+                    last_letter[j] = span[1]
     for i, w in enumerate(out):
         w["start_by"] = "ctc" if i in last_letter else "engine"
     if snap is not None:
@@ -246,7 +255,8 @@ def align_words(words: list[dict], cues: list, audio: np.ndarray, sr: int, devic
         onsets = flux_onsets(audio, sr)
         snap = lambda s, prev: snap_to_flux(s, prev, onsets, lev)
     snap_end = (lambda s, a: snap_end_to_sound(s, a, lev, **ek)) if cfg.get("snap_ends", True) else None
-    aligner = ThaiCTCAligner(audio, sr, cfg.get("model", DEFAULT_MODEL), device)
+    aligner = ThaiCTCAligner(audio, sr, cfg.get("model", DEFAULT_MODEL), device,
+                             batch_size=int(cfg.get("batch_size", 16)))
     aligner.load()
     try:
         new = retime_words(words, cues, aligner, aligner.alignable, int(cfg.get("pad_ms", 400)),
@@ -282,14 +292,19 @@ def export_checkpoint(out: str = DEFAULT_MODEL, hub_model: str = HUB_MODEL) -> N
 
 
 class ThaiCTCAligner:
-    def __init__(self, audio: np.ndarray, sr: int, model: str = DEFAULT_MODEL, device: str = "cuda"):
+    def __init__(self, audio: np.ndarray, sr: int, model: str = DEFAULT_MODEL, device: str = "cuda",
+                 batch_size: int = 16):
         if sr != 16000:
             raise ValueError(f"the CTC model needs 16 kHz audio, got {sr} Hz")
         self._audio, self._sr, self._name, self._device = audio, sr, model, device
+        self._batch_size = max(1, int(batch_size))
         self._model = None
+        self._torch = None
+        self._torchaudio = None
 
     def load(self) -> None:
         import torch
+        import torchaudio
         from torchaudio.models import wav2vec2_model
         ck = torch.load(model_path(self._name), weights_only=True)
         model = wav2vec2_model(**ck["config"])
@@ -297,19 +312,21 @@ class ThaiCTCAligner:
         dtype = torch.float16 if self._device == "cuda" else torch.float32
         self._model = model.to(self._device, dtype).eval()
         self._vocab, self._blank = ck["vocab"], ck["blank"]
+        self._torch = torch
+        self._torchaudio = torchaudio
 
     def alignable(self, text: str) -> bool:
         return any(self._vocab.get(ch, self._blank) != self._blank for ch in text)
 
     def unload(self) -> None:
-        import torch
+        torch = self._torch
+        if torch is None:
+            import torch
         self._model = None
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
-    def __call__(self, lo_ms: int, hi_ms: int, texts: list[str]) -> list[tuple[float, float] | None]:
-        import torch
-        import torchaudio
+    def _prepare_window(self, lo_ms: int, hi_ms: int, texts: list[str]):
         ids, owner = [], []
         for wi, text in enumerate(texts):
             for ch in text:
@@ -318,19 +335,21 @@ class ThaiCTCAligner:
                     owner.append(wi)
         seg = self._audio[lo_ms * self._sr // 1000:hi_ms * self._sr // 1000]
         if not ids or len(seg) < self._sr // 10:
-            return [None] * len(texts)
-        seg = (seg - seg.mean()) / np.sqrt(seg.var() + 1e-7)  # the model's input normalisation
-        x = torch.from_numpy(seg.astype(np.float32))[None].to(self._device)
-        with torch.inference_mode():
-            logits = self._model(x.half() if self._device == "cuda" else x)[0].float()
-        lp = torch.log_softmax(logits, -1)
+            return None
+        norm = ((seg - seg.mean()) / np.sqrt(seg.var() + 1e-7)).astype(np.float32, copy=False)
+        return ids, owner, norm
+
+    def _decode_forced_align(self, lp, ids: list[int], owner: list[int],
+                             lo_ms: int, hi_ms: int, n_texts: int) -> list[tuple[float, float] | None]:
         if len(ids) > lp.shape[1]:
-            return [None] * len(texts)
+            return [None] * n_texts
         try:
-            path, _ = torchaudio.functional.forced_align(lp, torch.tensor([ids], device=lp.device), blank=self._blank)
+            path, _ = self._torchaudio.functional.forced_align(
+                lp, self._torch.tensor([ids], device=lp.device), blank=self._blank
+            )
         except RuntimeError as e:  # more letters than the window can hold once repeats need blanks
             logger.info("word_align: window %d-%d ms not aligned (%s)", lo_ms, hi_ms, e)
-            return [None] * len(texts)
+            return [None] * n_texts
         frame_ms = (hi_ms - lo_ms) / lp.shape[1]
         spans: dict[int, tuple[int, int]] = {}
         k, prev = -1, self._blank
@@ -343,4 +362,61 @@ class ThaiCTCAligner:
                 spans[w] = (min(s, f), max(e, f))
             prev = tok
         return [(lo_ms + spans[i][0] * frame_ms, lo_ms + (spans[i][1] + 1) * frame_ms) if i in spans else None
-                for i in range(len(texts))]
+                for i in range(n_texts)]
+
+    def __call__(self, lo_ms: int, hi_ms: int, texts: list[str]) -> list[tuple[float, float] | None]:
+        prepared = self._prepare_window(lo_ms, hi_ms, texts)
+        if prepared is None:
+            return [None] * len(texts)
+        ids, owner, norm = prepared
+        torch = self._torch
+        x = torch.from_numpy(norm)[None].to(self._device)
+        with torch.inference_mode():
+            logits = self._model(x.half() if self._device == "cuda" else x)[0].float()
+        lp = torch.log_softmax(logits, -1)
+        return self._decode_forced_align(lp, ids, owner, lo_ms, hi_ms, len(texts))
+
+    def align_batch(self, windows: list[tuple[int, int, list[str]]],
+                    batch_size: int | None = None) -> list[list[tuple[float, float] | None]]:
+        if not windows:
+            return []
+        torch = self._torch
+        out: list[list[tuple[float, float] | None]] = [[None] * len(texts) for _, _, texts in windows]
+        valid = []
+        for idx, (lo_ms, hi_ms, texts) in enumerate(windows):
+            prepared = self._prepare_window(lo_ms, hi_ms, texts)
+            if prepared is not None:
+                ids, owner, norm = prepared
+                valid.append((idx, lo_ms, hi_ms, len(texts), ids, owner, norm))
+        if not valid:
+            return out
+        valid.sort(key=lambda item: len(item[6]))
+        bs = max(1, int(batch_size or self._batch_size))
+        pos = 0
+        while pos < len(valid):
+            chunk = valid[pos:pos + bs]
+            max_len = max(len(item[6]) for item in chunk)
+            x_np = np.zeros((len(chunk), max_len), dtype=np.float32)
+            seg_lens = []
+            for i, item in enumerate(chunk):
+                seg = item[6]
+                x_np[i, :len(seg)] = seg
+                seg_lens.append(len(seg))
+            try:
+                x = torch.from_numpy(x_np).to(self._device)
+                lengths = torch.tensor(seg_lens, device=self._device, dtype=torch.long)
+                with torch.inference_mode():
+                    logits, out_lengths = self._model(x.half() if self._device == "cuda" else x, lengths)
+                for i, (orig_idx, lo_ms, hi_ms, n_texts, ids, owner, _) in enumerate(chunk):
+                    out_len = int(out_lengths[i]) if out_lengths is not None else logits.shape[1]
+                    lp = torch.log_softmax(logits[i, :out_len].float(), -1).unsqueeze(0)
+                    out[orig_idx] = self._decode_forced_align(lp, ids, owner, lo_ms, hi_ms, n_texts)
+                pos += len(chunk)
+            except torch.cuda.OutOfMemoryError:
+                if bs == 1:
+                    raise
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+                bs = max(1, bs // 2)
+                logger.warning("word_align CUDA OOM; retrying with batch_size=%d", bs)
+        return out

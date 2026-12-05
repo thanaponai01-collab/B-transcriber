@@ -32,7 +32,9 @@ Output, in ``episode.json`` (``hks_episode``) keyed by footage file, in source s
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -94,9 +96,10 @@ class Faces:
 
 def frames(path, a: float, b: float, fps: float = FPS, w: int = W, h: int = H):
     """RGB frames of [a, b) at ``fps``, streamed from one ffmpeg."""
-    cmd = ["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", str(path),
+    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", str(path),
            "-vf", f"fps={fps},scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE,
+                            **({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}))
     size = w * h * 3
     try:
         while (buf := proc.stdout.read(size)) and len(buf) == size:
@@ -135,11 +138,26 @@ def window_kind(rows: list[list[dict]], small_faces) -> str:
     return "wide" if small_faces() else "no_face"
 
 
+_dims_cache: dict[str, tuple[int, int]] = {}
+
+
+def _video_dims(path) -> tuple[int, int]:
+    key = str(path)
+    if key not in _dims_cache:
+        probe = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+             "stream=width,height", "-of", "csv=p=0", key],
+            capture_output=True, text=True,
+            **({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}),
+        )
+        fw, fh = (int(x) for x in probe.stdout.strip().split(",")[:2])
+        _dims_cache[key] = (fw, fh)
+    return _dims_cache[key]
+
+
 def quarters(path, t: float, faces: Faces) -> int:
     """Faces in the four overlapping quarters of the native frame at ``t`` (people too small at 960x540)."""
-    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                            "stream=width,height", "-of", "csv=p=0", str(path)], capture_output=True, text=True)
-    fw, fh = (int(x) for x in probe.stdout.strip().split(",")[:2])
+    fw, fh = _video_dims(path)
     frame = next(frames(path, t, t + 1, 1, fw, fh), None)
     if frame is None:
         return 0
@@ -174,10 +192,33 @@ def shot_windows(path, a: float, b: float, faces: Faces) -> list[tuple[float, fl
     return out
 
 
-def find(path, shots: list[tuple[float, float]], faces: Faces) -> list[list]:
+_WORKER_FACES: Faces | None = None
+
+
+def _init_worker(model: Path) -> None:
+    global _WORKER_FACES
+    _WORKER_FACES = Faces(model)
+
+
+def _scan_shot(task: tuple[str, float, float]) -> list[list]:
+    path, a, b = task
+    assert _WORKER_FACES is not None
+    return runs(shot_windows(path, a, b, _WORKER_FACES))
+
+
+def find(path, shots: list[tuple[float, float]], faces: Faces | None = None,
+         *, model: Path = MODEL, workers: int = 1) -> list[list]:
+    if faces is None and workers > 1 and len(shots) > 1:
+        with ProcessPoolExecutor(max_workers=min(workers, len(shots)),
+                                 initializer=_init_worker, initargs=(model,)) as pool:
+            found = []
+            for part in pool.map(_scan_shot, [(str(path), a, b) for a, b in shots]):
+                found += part
+            return found
+    active = faces or Faces(model)
     found = []
     for a, b in shots:
-        found += runs(shot_windows(path, a, b, faces))
+        found += runs(shot_windows(path, a, b, active))
     return found
 
 
@@ -198,17 +239,20 @@ def completed(day: str, name: str, entry: dict, path: Path, out: Path) -> dict:
     return entry
 
 
-def run_day(folder: Path, model: Path = MODEL, out: Path = hks_episode.OUT) -> dict:
+def run_day(folder: Path, model: Path = MODEL, out: Path = hks_episode.OUT,
+            workers: int | None = None) -> dict:
     day = folder.name[:8]
     ep = hks_episode.load(day, out)
     paths = footage_paths(folder)
-    faces = Faces(model)
+    workers = min(6, os.cpu_count() or 1) if workers is None else workers
+    faces = Faces(model) if workers <= 1 else None
     result = {}
     for name, entry in ep["files"].items():
         path = paths.get(name.lower())
         if path is None or "layout" not in entry:
             continue
-        result[name] = find(path, studio_shots(completed(day, name, entry, path, out)), faces)
+        result[name] = find(path, studio_shots(completed(day, name, entry, path, out)),
+                            faces, model=model, workers=workers)
         hks_episode.update(day, name, "still_people", result[name], out)
     return result
 

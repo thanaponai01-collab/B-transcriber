@@ -21,8 +21,7 @@ import tempfile
 import uuid
 from pathlib import Path
 
-from cutdeck import (keys, menu, mogrt_text, multicam, native_routes, premiere_ui, prproj_compile, prproj_reader,
-                     screenshot, srt_subtitles)
+from cutdeck import mogrt_text, prproj_reader
 from cutdeck import timeline_transcript, word_cut  # noqa: F401 (tests patch them here)
 from cutdeck.commands.core import (Command, PIECE_SUFFIX, Premiere, _flag, _focus_arguments, _nonblank, _optional_ticks,
                                    _range_arguments, _sequence, _ticks)
@@ -1020,6 +1019,7 @@ async def _compile_sequence(premiere: Premiere, args: dict) -> dict:
             raise RuntimeError("open project is not saved on disk; save it or pass save=True")
 
     spec = {"seed_sequence": args["seed_sequence"], "name": args["name"], "items": args["items"]}
+    from cutdeck import prproj_compile
     with tempfile.TemporaryDirectory(prefix="cutdeck-compile-") as tmpdir:
         dst_path = Path(tmpdir) / f"{uuid.uuid4().hex}.prproj"
         compiled = prproj_compile.compile_sequence(src_path, dst_path, spec, verify=True)
@@ -1108,13 +1108,65 @@ def _edit_text_arguments(args: dict, jobs) -> dict:
 
 
 async def _list_key_commands(args: dict, premiere: Premiere) -> dict:
+    from cutdeck import keys
     found = await asyncio.to_thread(keys.list_commands, args["query"])
     return {"shortcuts_file": str(keys.active_kys()), "count": len(found), "commands": found[:300]}
 
 
 async def _list_menu(args: dict, premiere: Premiere) -> dict:
+    from cutdeck import menu
     found = await asyncio.to_thread(menu.list_items, args["query"])
     return {"count": len(found), "items": found[:400]}
+
+
+def _run_screenshot(args: dict, premiere: Premiere):
+    from cutdeck import screenshot
+    return asyncio.to_thread(screenshot.capture)
+
+
+def _run_key_command(args: dict, premiere: Premiere):
+    from cutdeck import native_routes
+    return native_routes.run_key(args, premiere)
+
+
+def _run_menu_command(args: dict, premiere: Premiere):
+    from cutdeck import native_routes
+    return native_routes.run_menu(args, premiere)
+
+
+def _run_set_speed(args: dict, premiere: Premiere):
+    from cutdeck import premiere_ui
+    return premiere_ui.set_speed(premiere, args)
+
+
+def _run_set_transition_setting(args: dict, premiere: Premiere):
+    from cutdeck import premiere_ui
+    return premiere_ui.set_transition_setting(premiere, args)
+
+
+def _run_create_multicam(args: dict, premiere: Premiere):
+    from cutdeck import multicam
+    return multicam.create_multicam(premiere, args)
+
+
+def _run_multicam_cut(args: dict, premiere: Premiere):
+    from cutdeck import multicam
+    return multicam.multicam_cut(premiere, args)
+
+
+def _run_paste_attributes(args: dict, premiere: Premiere):
+    from cutdeck import premiere_ui
+    return premiere_ui.paste_attributes(premiere, args)
+
+
+def _run_edit_text(args: dict, premiere: Premiere):
+    from cutdeck import premiere_ui
+    return premiere_ui.edit_text(premiere, args)
+
+
+def _run_srt_subtitles(args: dict, premiere: Premiere):
+    from cutdeck import srt_subtitles
+    return srt_subtitles.run(premiere, args)
 
 
 HELPER_COMMANDS: dict[str, Command] = {
@@ -1135,7 +1187,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         helper running, not the panel; Premiere must not be minimised.
         """,
         (),
-        run=lambda args, premiere: asyncio.to_thread(screenshot.capture), routes=("pixels",)),
+        run=_run_screenshot, routes=("pixels",)),
     "list_key_commands": Command(
         30, _query_arguments, "read",
         """
@@ -1163,7 +1215,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         A `lost` reply means the Bridge may have run the command: read back before retrying, never retry blind.
         """,
         (("command", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
-        run=native_routes.run_key, routes=("keys", "menu", "native", "uxp")),
+        run=_run_key_command, routes=("keys", "menu", "native", "uxp")),
     "list_menu": Command(
         30, _query_arguments, "read",
         """
@@ -1185,7 +1237,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         over the keyboard for a few seconds.
         """,
         (("clips", list[str]), ("speed", float), ("reverse", bool, False), ("ripple", bool, False), ("sequence", str | None, None)),
-        run=lambda args, premiere: premiere_ui.set_speed(premiere, args), routes=("premiere_ui", "menu", "uxp")),
+        run=_run_set_speed, routes=("premiere_ui", "menu", "uxp")),
     "set_transition_setting": Command(
         90, _set_transition_setting_arguments, "destructive",
         """
@@ -1200,7 +1252,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         for a few seconds.
         """,
         (("track", str), ("at_ticks", str), ("setting", str), ("value", float | bool | str), ("sequence", str | None, None)),
-        run=lambda args, premiere: premiere_ui.set_transition_setting(premiere, args), routes=("premiere_ui", "uxp")),
+        run=_run_set_transition_setting, routes=("premiere_ui", "uxp")),
     "create_multicam": Command(
         240, _create_multicam_arguments, "write",
         """
@@ -1212,7 +1264,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         the project and returns each camera's track and synced start, read from the save.
         """,
         (("media", list[str]), ("name", str), ("edit_sequence", str | None, None)),
-        run=lambda args, premiere: multicam.create_multicam(premiere, args), routes=("premiere_ui", "keys", "menu", "uxp")),
+        run=_run_create_multicam, routes=("premiere_ui", "keys", "menu", "uxp")),
     "multicam_cut": Command(
         300, _multicam_cut_arguments, "destructive",
         """
@@ -1223,7 +1275,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         Saves the project and returns every segment's camera, read from the save.
         """,
         (("sequence", str), ("cuts", list[dict]), ("track", str, "V1")),
-        run=lambda args, premiere: multicam.multicam_cut(premiere, args), routes=("menu", "native", "uxp")),
+        run=_run_multicam_cut, routes=("menu", "native", "uxp")),
     "paste_attributes": Command(
         300, _paste_attributes_arguments, "destructive",
         """
@@ -1237,7 +1289,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         reverts it. Takes over the keyboard briefly.
         """,
         (("source", str), ("clips", list[str]), ("sequence", str | None, None)),
-        run=lambda args, premiere: premiere_ui.paste_attributes(premiere, args),
+        run=_run_paste_attributes,
         routes=("premiere_ui", "menu", "native", "uxp")),
     "edit_text": Command(
         120, _edit_text_arguments, "destructive",
@@ -1255,7 +1307,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         Takes the mouse and keyboard for a few seconds.
         """,
         (("clip", str), ("text", str), ("at_ticks", str | None, None), ("sequence", str | None, None)),
-        run=lambda args, premiere: premiere_ui.edit_text(premiere, args), routes=("premiere_ui", "uxp")),
+        run=_run_edit_text, routes=("premiere_ui", "uxp")),
     "srt_subtitles": Command(
         300, _srt_subtitles_arguments, "destructive",
         """
@@ -1281,7 +1333,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         """,
         (("sequence", str), ("srt", str), ("track", int | None, None), ("style", int, 1),
          ("position", list[float] | None, None), ("scale", float | None, None), ("upgrade", bool, True)),
-        run=lambda args, premiere: srt_subtitles.run(premiere, args), routes=("premiere_ui", "menu", "uxp")),
+        run=_run_srt_subtitles, routes=("premiere_ui", "menu", "uxp")),
     "menu_command": Command(
         60, _menu_command_arguments, "destructive",
         """
@@ -1300,7 +1352,7 @@ HELPER_COMMANDS: dict[str, Command] = {
         A `lost` reply means the Bridge may have run the command: read back before retrying, never retry blind.
         """,
         (("path", str), ("focus", str | None, "timeline"), ("sequence", str | None, None)),
-        run=native_routes.run_menu, routes=("menu", "keys", "native", "uxp")),
+        run=_run_menu_command, routes=("menu", "keys", "native", "uxp")),
     **_NATIVE,
     "hks_handover": _HKS["hks_handover"],
     "hks_status": _HKS["hks_status"],

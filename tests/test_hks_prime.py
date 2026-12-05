@@ -79,3 +79,17 @@ def test_the_cli_prints_a_thai_file_name(tmp_path):
                          cwd=ROOT)
     assert out.returncode == 0, out.stderr.decode("utf-8", "replace")
     assert b"scan, layout, clock" in out.stdout
+
+
+def test_prime_audio_fills_breaks_and_levels_from_one_decode(tmp_path):
+    from cutdeck import hks_breaks, timeline_transcript
+    video = _clip(tmp_path / "clip.mp4")
+    b_cache = tmp_path / "breaks"
+    levels_file = tmp_path / "levels.npy"
+    assert hks_prime.prime_audio(video, breaks_cache=b_cache, levels_path=levels_file) == ["breaks", "levels"]
+    assert levels_file.is_file()
+    mel, db = hks_breaks.audio_features(str(video), cache=b_cache)
+    assert len(mel) > 0 and len(db) == len(mel)
+    lv = timeline_transcript.source_levels(str(video), levels_file)
+    assert len(lv) > 0
+    assert hks_prime.prime_audio(video, breaks_cache=b_cache, levels_path=levels_file) == []
